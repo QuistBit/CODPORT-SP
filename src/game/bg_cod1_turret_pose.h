@@ -24,9 +24,11 @@ static int C1TP_Axis(const float q[4],float axis[3][3]){
  axis[1][0]=s*(q[0]*q[1]-q[3]*q[2]);axis[1][1]=1-s*(q[0]*q[0]+q[2]*q[2]);axis[1][2]=s*(q[1]*q[2]+q[3]*q[0]);
  axis[2][0]=s*(q[0]*q[2]+q[3]*q[1]);axis[2][1]=s*(q[1]*q[2]-q[3]*q[0]);axis[2][2]=1-s*(q[0]*q[0]+q[1]*q[1]);return 1;
 }
-static int C1TP_StaticResource(const c1mrResource_t *resource,const float angles[3],c1tpStaticPose_t *out){
+static int C1TP_BuildPose(const c1mrResource_t *resource,const float angles[3],int bipod,c1tpStaticPose_t *out){
  C1TRModel model;c1ntcTurretControl_t controls;c1tpStaticPose_t pose;unsigned i;int k,parent,controlled;float local[4],axis[3][3];
- if(!resource||!angles||!out||resource->skeleton.rootCount!=1||!C1TR_Model(resource,&model)||!C1NTC_Turret(angles,&controls))return 0;
+ if(!resource||!angles||!out||resource->skeleton.rootCount!=1||
+    !(bipod?C1TR_Model(resource,&model):C1TR_Tags(resource,&model))||
+    !C1NTC_Turret(angles,&controls))return 0;
  memset(&pose,0,sizeof(pose));pose.bones=model.bones;pose.flash=model.flash;
  for(i=0;i<pose.bones;i++){
   const c1mrTransform_t *bind=&resource->skeleton.local[i];parent=resource->skeleton.parent[i];controlled=(int)i==model.aim||(int)i==model.animatedAim||(int)i==model.flash;
@@ -45,15 +47,22 @@ static int C1TP_StaticResource(const c1mrResource_t *resource,const float angles
  memcpy(out,&pose,sizeof(pose));return 1;
 }
 
+static int C1TP_StaticResource(const c1mrResource_t *resource,const float angles[3],c1tpStaticPose_t *out){
+ return C1TP_BuildPose(resource,angles,1,out);
+}
+
 #include "../qcommon/cod1_native_start_origin.h"
 typedef struct {float position[3],forward[3];} c1tpWorldFlash_t;
 /* A detached geometric transform of an already supplied model-local pose.
  * The live caller must still prove that pose belongs to this allocation,
  * model and authoritative simulation tick. This is never a fire permit. */
-static int C1TP_WorldFlash(const c1tpStaticPose_t *pose,const float origin[3],const float baseAngles[3],c1tpWorldFlash_t *out){
+static int C1TP_WorldMuzzle(const c1tpStaticPose_t *pose,const float origin[3],const float baseAngles[3],c1tpWorldFlash_t *out){
  c1tpWorldFlash_t value;float axis[3][3],zero[3]={0,0,0};
- if(!pose||!origin||!baseAngles||!out||pose->bones!=13||pose->flash<0||pose->flash>=(int)pose->bones||!C1TP_Axis(pose->q[pose->flash],axis))return 0;
+ if(!pose||!origin||!baseAngles||!out||!pose->bones||pose->bones>=C1MR_BONES_MAX||pose->flash<0||pose->flash>=(int)pose->bones||!C1TP_Axis(pose->q[pose->flash],axis))return 0;
  if(!C1NSO_Transform(origin,baseAngles,pose->p[pose->flash],value.position)||!C1NSO_Transform(zero,baseAngles,axis[0],value.forward))return 0;
  memcpy(out,&value,sizeof(value));return 1;
+}
+static int C1TP_WorldFlash(const c1tpStaticPose_t *pose,const float origin[3],const float baseAngles[3],c1tpWorldFlash_t *out){
+ return pose&&pose->bones==13&&C1TP_WorldMuzzle(pose,origin,baseAngles,out);
 }
 #endif

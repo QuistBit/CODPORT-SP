@@ -17,6 +17,7 @@ CHECK = r"""
 #include <io.h>
 #include "cod1_precache.h"
 #include "cod1_model_resource.h"
+#include "bg_cod1_turret_pose.h"
 int Q_stricmp(const char*a,const char*b){return _stricmp(a,b);}
 int Q_stricmpn(const char*a,const char*b,int n){return _strnicmp(a,b,n);}
 static void *Z_Malloc(int size){assert(size>0);return calloc(1,size);}
@@ -37,8 +38,31 @@ static int word(void){
  assert(fread(&n,4,1,stdin)==1&&n>=0&&n<=CP_BLOB_MAX);
  return n;
 }
+static void checkGun(const c1mrResource_t*r,int bipod){
+ c1tpStaticPose_t idle,turn,saved;
+ c1tpWorldFlash_t a,b;
+ c1mrResource_t invalid;
+ C1TRModel tags;
+ const float zero[3]={0},controls[3]={0,35,0},offset[3]={4,20,7},base[3]={0,42,0};
+ assert(C1TR_Tags(r,&tags)&&tags.aim>=0&&tags.flash>=0);
+ assert(C1TR_Model(r,&tags)==bipod);
+ assert(C1TP_StaticResource(r,zero,&idle)==bipod);
+ assert(C1TP_BuildPose(r,zero,0,&idle)&&C1TP_BuildPose(r,controls,0,&turn));
+ assert(idle.bones==(bipod?13:3)&&idle.bones==turn.bones&&idle.flash==tags.flash);
+ assert(!memcmp(idle.p[tags.aim],turn.p[tags.aim],12));
+ assert(C1TP_WorldMuzzle(&idle,offset,base,&a)&&C1TP_WorldMuzzle(&turn,offset,base,&b));
+ assert(memcmp(a.forward,b.forward,12)&&C1TP_WorldFlash(&turn,offset,base,&b)==bipod);
+ saved=idle;invalid=*r;
+ strcpy(invalid.skeleton.boneName[0],"tag_aim");
+ assert(!C1TP_BuildPose(&invalid,controls,0,&idle)&&!memcmp(&idle,&saved,sizeof(idle)));
+ invalid=*r;invalid.skeleton.parent[tags.flash]=tags.flash;
+ assert(!C1TP_BuildPose(&invalid,controls,0,&idle)&&!memcmp(&idle,&saved,sizeof(idle)));
+ invalid=*r;strcpy(invalid.skeleton.boneName[tags.flash],"detached");
+ assert(C1TP_BuildPose(&invalid,controls,0,&idle)&&idle.flash==-1);
+ assert(!C1TP_WorldMuzzle(&idle,offset,base,&a));
+}
 int main(void){
- int total,loaded=0,spaces=0;
+ int total,loaded=0,spaces=0,guns=0;
  const char*bad[]={""," "," first","last ","a /b","a/ b","a/b /c","one//two","a\tb","x\\y","a:b","x/y?","folder/..","./name"};
  assert(CD_LodPath("sub/asset with spaces")&&!CD_Path("sub/asset with spaces",64));
  assert(!Cod1PrecacheName("xmodel/asset with spaces",1));
@@ -70,12 +94,17 @@ int main(void){
   assert(r&&cod1PrecacheBank[0].collision&&r->skeleton.boneCount>0);
   assert(!strcmp(r->model.lodName[0],r->partsName)&&CD_LodPath(r->partsName));
   if(strchr(r->partsName,' ')){assert(!CD_Path(r->partsName,C1MR_NAME_MAX));spaces++;}
+  if(!strcmp(model,"xmodel/vehicle_plane_stuka_gun")||
+     !strcmp(model,"xmodel/vehicle_tank_panzeriv_machinegun")||
+     !strcmp(model,"xmodel/mg42_bipod")){
+   checkGun(r,!strcmp(model,"xmodel/mg42_bipod"));guns++;
+  }
   SV_Cod1PrecacheClearScene();
   assert(SV_Cod1ModelResourceReference(&result,&valid)==COD1_PRECACHE_STALE);
   loaded++;
   for(int j=0;j<2;j++)free(blobs[j]);
  }
- printf("PASS %d v14 XModel/parts registrations and scene retirement, %d with embedded spaces\n",loaded,spaces);
+ printf("PASS %d v14 XModel/parts registrations and scene retirement, %d with embedded spaces, %d gun poses\n",loaded,spaces,guns);
  return 0;
 }
 """

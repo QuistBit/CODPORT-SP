@@ -54,9 +54,32 @@ static int C1TR_ReadBipod(const cwDef_t *d,int index,C1TRWeapon *out){C1TRWeapon
 static int C1TR_Weapon(const cwDef_t *d,C1TRWeapon *out){
  return d&&!strcmp(d->name,"mg42_bipod_stand")&&C1TR_ReadBipod(d,0,out);
 }
-static int C1TR_Model(const c1mrResource_t *r,C1TRModel *out){C1TRModel p;unsigned i;if(!r||!out||!r->skeleton.boneCount||r->skeleton.boneCount>=128)return 0;memset(&p,0,sizeof(p));p.flash=p.pivot=p.aim=p.animatedAim=-1;p.bones=r->skeleton.boneCount;
- for(i=0;i<p.bones;i++){const char *n=r->skeleton.boneName[i];if(!strcmp(n,"tag_flash")){if(p.flash>=0)return 0;p.flash=i;}if(!strcmp(n,"tag_pivot")){if(p.pivot>=0)return 0;p.pivot=i;}if(!strcmp(n,"tag_aim")){if(p.aim>=0)return 0;p.aim=i;}if(!strcmp(n,"tag_aim_animated")){if(p.animatedAim>=0)return 0;p.animatedAim=i;}}
- if(p.flash<0||p.pivot<0||p.aim<0||p.animatedAim<0)return 0;p.requiresCurrentPreparedPose=1;*out=p;return 1;
+/* GAME 22DC0 applies the controls by name. A vehicle gun can have just
+ * tag_aim and tag_flash. Record absent optional rows as -1 and reject
+ * ambiguous control names before touching the destination. */
+static int C1TR_Tags(const c1mrResource_t *r,C1TRModel *out){
+ C1TRModel p={0};
+ if(!r||!out||!r->skeleton.boneCount||r->skeleton.boneCount>=C1MR_BONES_MAX)return 0;
+ p.flash=p.pivot=p.aim=p.animatedAim=-1;p.bones=r->skeleton.boneCount;
+ for(unsigned i=0;i<p.bones;i++){
+  const char*n=r->skeleton.boneName[i];
+  int*row=NULL;
+  if(!memchr(n,0,sizeof(r->skeleton.boneName[i]))||!*n)return 0;
+  if(!strcmp(n,"tag_flash"))row=&p.flash;
+  else if(!strcmp(n,"tag_pivot"))row=&p.pivot;
+  else if(!strcmp(n,"tag_aim"))row=&p.aim;
+  else if(!strcmp(n,"tag_aim_animated"))row=&p.animatedAim;
+  if(row){if(*row>=0)return 0;*row=(int)i;}
+ }
+ p.requiresCurrentPreparedPose=1;
+ *out=p;
+ return 1;
+}
+static int C1TR_Model(const c1mrResource_t *r,C1TRModel *out){
+ C1TRModel p;
+ if(!out||!C1TR_Tags(r,&p)||p.flash<0||p.pivot<0||p.aim<0||p.animatedAim<0)return 0;
+ *out=p;
+ return 1;
 }
 /* Native intern comparison from gamex86 200333F0, not donor-mode names. */
 static int C1TR_ModeBits(const char *name,unsigned *out){unsigned bits;if(!name||!out)return 0;if(!strcmp(name,"auto_ai"))bits=3;else if(!strcmp(name,"auto_nonai"))bits=2;else if(!strcmp(name,"manual"))bits=0;else if(!strcmp(name,"manual_ai"))bits=1;else return 0;*out=bits;return 1;}
