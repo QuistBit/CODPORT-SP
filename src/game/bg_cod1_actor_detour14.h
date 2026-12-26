@@ -122,12 +122,35 @@ static int C1AD14Side(unsigned char *p,const float *origin,const float *first,
     *changed=1;
     return 1;
 }
-/* The first choice and a retry from STOP check a peer at the
- * destination even outside the close running corridor. */
-static int C1AD14GoalCheck(const C1AF14Frame*v,const C1AF14Stage*s,const unsigned char*p,float look){
+/* 53FBB chooses when to check the destination. 54544 can also
+ * run on the long retry after both bends fail. */
+static int C1AD14BeforeBend(const C1AF14Frame*v,const unsigned char*p,float look){
     unsigned flags=p[0x3b8];
-    if(v->category==1)return !(flags&3)&&look<60&&s->nearSquared<1406.25f;
+    if(v->category==1)return !(flags&3)&&look<60;
     return !(flags&2)||(!(flags&1)&&look<60);
+}
+/* 5468F inherits the two resolved references, even outside the close
+ * running corridor. 54645 instead binds the owner to the peer in its
+ * goal. In both cases +6FE still names the immediate obstruction. */
+static int C1AD14Yield(unsigned char*p,const C1AF14Frame*v,C1AF14Stage*s,
+    const C1AF14Member*r,const float*other,int player){
+    C1AF14Link peer=s->links[s->nearIndex];
+    if(!player&&peer.blocker==v->owner+1)return 0;
+    if(!player&&peer.driver&&peer.driver!=v->owner+1&&v->members[v->owner].state!=5)
+        s->links[v->owner]=peer;
+    else{
+        int occupied;
+        if(v->category==1&&s->nearSquared>=1406.25f)return 0;
+        occupied=player?C1AD14GoalRadius(v,other):C1AD14YieldGoal(v,r,other);
+        if(occupied!=1)return occupied;
+    }
+    if(v->now>INT32_MAX-500)return -1;
+    if(C1PFShort(p,0x384)<0)C1PFSetShort(p,0x384,0);
+    s->classified=1;s->pairedStop=1;
+    s->store6fe=s->tail!=r->slot;s->tail=r->slot;
+    s->deadline=0;s->store774=1;
+    s->timeout=v->now+500;s->store770=1;
+    return 1;
 }
 
 /* GAME 53F7D..543B3, running Actors. A retained peer is measured at
@@ -164,25 +187,9 @@ static int C1AD14Inner(unsigned char *p,const C1AF14Frame *v,C1AF14Stage *s,
     if(!player&&(r->kind!=C1AF14_ACTOR||r->motionKnown!=1||r->team!=v->members[v->owner].team||
        !C1MMP14_Vec(r->delta)||!C1MMP14_Vec(v->velocity)||(unsigned)v->inRange>1u||
        C1AF14PossibleContact(r,s->nearSquared)))return 0;
-    /* 54645 keeps the path, clears the retry and delays travel for
-     * half a second. A peer yielding to us cannot take this branch
-     * in reverse. The owner still has to complete the stationary scan
-     * and bind both live allocations before publishing the decision. */
-    if(!player&&(unsigned)r->yieldsToOwner>1u)return 0;
-    if(player?v->category!=1:(!r->yieldsToOwner&&C1AD14GoalCheck(v,s,p,look))){
-        /* The client has no Actor +78F. Outside category 1 compare its
-         * physical position directly to the owner's goal volume. */
-        int occupied=player?C1AD14GoalRadius(v,other):C1AD14YieldGoal(v,r,other);
-        if(occupied<0)return 0;
-        if(occupied){
-            if(v->now>INT32_MAX-500)return 0;
-            if(cursor<0)C1PFSetShort(p,0x384,0);
-            s->classified=1;s->pairedStop=1;
-            s->store6fe=s->tail!=r->slot;s->tail=r->slot;
-            s->deadline=0;s->store774=1;
-            s->timeout=v->now+500;s->store770=1;
-            return 1;
-        }
+    if(player?v->category!=1:C1AD14BeforeBend(v,p,look)){
+        int yield=C1AD14Yield(p,v,s,r,other,player);
+        if(yield)return yield>0;
     }
     /* At the end of a travel pause the feet can still be stopped.
      * Retry the same obstruction in category 7. A live deadline for
@@ -260,39 +267,27 @@ blocked:
         }
         return 1;
     }
-    /* GAME 54544..54877. A running owner only waits at close range.
-     * Outside category 1, check the goal after a failed bend as well.
-     * A stopped peer in range normally gets the longer retry. */
-    if(action==214||action==215){
-        /* Here both sides failed. Goal travel keeps its path and
-         * schedules the next bend. Occupancy before the bend still
-         * has priority and can create a half-second pair above. */
+    /* 543C2 tests both actions. A second 214/215 can still wait
+     * behind the first, while other peers take the long retry. */
+    if(action==214||action==215||action==500||action==100||action==211){
+        const int reverse=s->links[s->nearIndex].blocker==v->owner+1;
+        const int shortTurn=!(p[0x3b8]&1)&&look<60;
+        const int special=r->state==9||r->state==10;
+        if((action==214||action==215)&&r->action!=214&&r->action!=215)goto retry;
+        if(v->category==1&&s->nearSquared>=1406.25f)return 1;
+        if(r->goalKnown!=1||(unsigned)r->inRange>1u)return 0;
+        if(s->nearSquared>=3600.f&&!shortTurn)goto retry;
+        if(cursor<0&&shortTurn){
+            if(r->category==1||r->category==7||special)goto retry;
+            C1PFSetShort(p,0x384,0);
+        }else if(!cursor&&((r->category==7&&r->inRange)||special))goto retry;
+        s->classified=1;s->timeout=v->now+500;s->store770=1;
+        s->pairedStop=!reverse;s->peerDelay=reverse;
+        return 1;
+retry:
         s->classified=v->category!=1;
         s->deadline=v->now+1000;s->store774=1;
-        return 1;
-    }
-    if((action==500||action==100||action==211)&&(v->category!=1||s->nearSquared<1406.25f)){
-        int occupied=0;
-        if(r->goalKnown!=1||(unsigned)r->inRange>1u)return 0;
-        if(v->category!=1&&!r->yieldsToOwner){
-            occupied=C1AD14YieldGoal(v,r,other);
-            if(occupied<0)return 0;
-        }
-        /* 5444B distinguishes the first physical contact from
-         * ordinary progress. With a short lookahead a peer in RUN
-         * or STOP receives the long bend retry instead of a pair. */
-        const int shortTurn=!(p[0x3b8]&1)&&look<60;
-        const int retry=cursor<0&&shortTurn&&(r->category==1||r->category==7);
-        if(occupied||(!retry&&!(cursor==0&&r->category==7&&r->inRange)&&
-           (s->nearSquared<3600.f||shortTurn))){
-            if(cursor<0&&occupied)C1PFSetShort(p,0x384,0);
-            s->classified=1;s->timeout=v->now+500;s->store770=1;
-            s->pairedStop=!r->yieldsToOwner;s->peerDelay=r->yieldsToOwner;
-            if(occupied){s->deadline=0;s->store774=1;}
-        }else{
-            s->classified=v->category!=1;
-            s->deadline=v->now+1000;s->store774=1;
-        }
+        if(s->classified&&!C1AD14BeforeBend(v,p,look)&&C1AD14Yield(p,v,s,r,other,0)<0)return 0;
         return 1;
     }
     return s->nearSquared>=1406.25f;
@@ -328,6 +323,10 @@ static int C1AD14Try(unsigned char *out,const unsigned char *p,const C1AF14Frame
     ok=C1AD14Inner(copy,v,&s,other,action,query,contact,ctx);
 #endif
     if(!ok||!C1PFData(copy,v->origin))return 0;
+    if(s.pairedStop&&!s.links[v->owner].driver){
+        s.links[v->owner].driver=(unsigned char)(v->owner+1);
+        s.links[v->owner].blocker=(unsigned char)(s.nearIndex+1);
+    }
     C1PFSetShort(copy,0x38a,s.tail);
     memcpy(out,copy,sizeof(copy));*step=s;
     return 1;

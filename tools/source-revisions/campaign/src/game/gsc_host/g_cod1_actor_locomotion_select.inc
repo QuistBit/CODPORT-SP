@@ -130,7 +130,7 @@ static int ActorMapRetainedStop(const cod1ActorRecord_t*a){
   * +774 retry alone. It does not own a half-second pair. */
  const int pair=ActorMapYieldState(a);
  if(pair<0||(pair&&(a->mapPath.singleWait||!a->mapPath.timeout||a->mapPath.timeout<now||
-    (tail!=2047&&tail!=(int)a->avoidance77c.owner.slot))))return 0;
+    (tail!=2047&&(pair==2?!tail:tail!=(int)a->avoidance77c.owner.slot)))))return 0;
  return a->combat.receipt==a->goalGraphReceipt&&
     a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&
     a->mapPath.frame&&a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&
@@ -301,7 +301,7 @@ static int ActorMapRootDelay(const cod1ActorRecord_t*a){
  if(pair<0||(pair?a->mapPath.singleWait!=0:a->mapPath.singleWait!=1))return 0;
  if(!count)return !a->pathGraphReceipt&&!C1PFWord(p,0x380);
  return a->pathGraphReceipt==a->goalGraphReceipt&&C1PFData(p,a->nativeData.entity.origin)&&
-    (tail==2047||(pair&&tail==(int)a->avoidance77c.owner.slot));
+    (tail==2047||(pair==2?(tail>0&&tail<2046):pair==1&&tail==(int)a->avoidance77c.owner.slot));
 }
 static int ActorMapStopDelay(const cod1ActorRecord_t*a,int now){
  return now>=0&&a->mapPath.timeout>now&&a->mapPath.timeout-now<=500&&

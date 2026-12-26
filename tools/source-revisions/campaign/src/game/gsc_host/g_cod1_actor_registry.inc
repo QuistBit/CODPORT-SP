@@ -442,8 +442,13 @@ static void ActorThreatRelease(cod1SentientRecord_t *retiring,
         observer->serial != other->serial ||
         !ActorRefEqual(&observer->owner, &other->owner)) return;
 
-    if(freeAllocation&&retiring->serial&&observer->avoidance77c.serial==retiring->serial&&
-       ActorRefEqual(&observer->avoidance77c.owner,&retiring->owner)){
+    if(freeAllocation&&retiring->serial&&
+       ((observer->avoidance77c.serial==retiring->serial&&
+         ActorRefEqual(&observer->avoidance77c.owner,&retiring->owner))||
+        (observer->avoidance778.serial==retiring->serial&&
+         ActorRefEqual(&observer->avoidance778.owner,&retiring->owner)))){
+        /* The wait can outlive either allocation. Do not bind a reused slot. */
+        if(observer->mapPath.timeout>level.time)observer->mapPath.singleWait=1;
         memset(&observer->avoidance778,0,sizeof(observer->avoidance778));
         memset(&observer->avoidance77c,0,sizeof(observer->avoidance77c));
     }

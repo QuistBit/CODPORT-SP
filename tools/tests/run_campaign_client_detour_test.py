@@ -59,7 +59,8 @@ int main(int argc,char**argv){
    r->team=2;
    if(actors){
     r->kind=C1AF14_ACTOR;r->slot=536;r->goalKnown=r->motionKnown=1;r->hit=2047;
-    r->yieldsToOwner=h.back;r->inRange=h.pr;r->category=h.pc;
+    if(h.back)r->link=(C1AF14Link){2,1};
+    r->inRange=h.pr;r->category=h.pc;
    }else{
     r->kind=C1AF14_OTHER;r->slot=0;r->player=1;
    }

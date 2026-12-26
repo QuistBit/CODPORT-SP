@@ -132,21 +132,26 @@ static int ActorMapContactHeld(const cod1ActorLease_t*l,const cod1ActorRecord_t*
    a==cod1Actors+l->actorIndex&&l->serial==a->serial&&ActorLeaseValid(l)&&
    ActorMapContactState(a)&&ActorMapSeparationPeer(l,&a->mapPath.contact);
 }
-/* 53460 can retain a self-owned wait while the peer is still live.
- * A slot alone is never sufficient. Longer avoidance chains need their
- * own resolution and cannot stand in for this one-hop relationship. */
+/* The wait can be direct (1) or inherited (2). +778 always names
+ * an Actor allocation, +77C can also name a live SP client. Never
+ * reconstruct either reference from the immediate obstacle at +6FE. */
 static int ActorMapYieldState(const cod1ActorRecord_t*a){
  const Cod1ObservationTarget empty={0};
- const Cod1ObservationTarget*self=&a->avoidance778,*peer=&a->avoidance77c;
+ const Cod1ObservationTarget*driver=&a->avoidance778,*peer=&a->avoidance77c;
  cod1ActorLease_t target;
- if(!memcmp(self,&empty,sizeof(empty))&&!memcmp(peer,&empty,sizeof(empty)))return 0;
- if(!self->serial||self->serial!=a->serial||!ActorRefEqual(&self->owner,&a->owner)||
-    !peer->serial||peer->owner.slot==a->owner.slot||peer->owner.epoch!=a->owner.epoch||
+ if(!memcmp(driver,&empty,sizeof(empty))&&!memcmp(peer,&empty,sizeof(empty)))return 0;
+ if(!driver->serial||driver->owner.epoch!=a->owner.epoch||
+    !peer->serial||peer->owner.slot==a->owner.slot||peer->owner.slot==driver->owner.slot||
+    peer->owner.epoch!=a->owner.epoch||
     (peer->owner.slot?
      (!ActorGoalLease(&peer->owner,&target)||target.kind!=COD1_ACTOR_LEASE_ACTOR):
      (!SentientLeaseForEntity(&peer->owner,&target)||!ActorMapPlayerObstacle(&target)))||
     target.serial!=peer->serial||!ActorRefEqual(&target.entity,&peer->owner))return -1;
- return 1;
+ if(driver->owner.slot==a->owner.slot)
+  return driver->serial==a->serial&&ActorRefEqual(&driver->owner,&a->owner)?1:-1;
+ if(!ActorGoalLease(&driver->owner,&target)||target.kind!=COD1_ACTOR_LEASE_ACTOR||
+    target.serial!=driver->serial||!ActorRefEqual(&target.entity,&driver->owner))return -1;
+ return 2;
 }
 /* 548C7 can keep an ordinary route while 53500 returns 1. Its stop MAIN
  * still owns physics and touches. Do not mark the destination reached. */
@@ -171,7 +176,7 @@ static int ActorMapTravelStop(const cod1ActorRecord_t*a,int now){
     (a->mapPath.contact.serial||(a->defaults.cell0774>now&&a->defaults.cell0774-now<=1000))));
  if(a->mapPath.timeout-now>500||(unsigned)tail>2047u)return 0;
  if(a->mapPath.singleWait)return !pair&&a->mapPath.singleWait==1;
- return pair&&tail==(int)a->avoidance77c.owner.slot;
+ return pair==2?(tail>0&&tail<2046):pair==1&&tail==(int)a->avoidance77c.owner.slot;
 }
 static int ActorMapMovementState(const cod1ActorRecord_t*a){
  return a->alive?ActorMapSelectedPath(a):

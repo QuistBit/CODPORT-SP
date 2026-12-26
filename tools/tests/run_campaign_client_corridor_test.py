@@ -105,7 +105,7 @@ static void oncoming(void){
  memset(&step,0x5a,sizeof(step));saved=step;
  assert(!C1AF14Scan(path,&v,&step)&&!memcmp(&step,&saved,sizeof(step)));
  v.now--;assert(C1AF14Scan(path,&v,&step)&&step.opposing&&step.timeout==INT32_MAX);
- v.now=37500;r->yieldsToOwner=1;
+ v.now=37500;r->category=7;r->link=(C1AF14Link){2,1};
  assert(C1AF14Scan(path,&v,&step)&&!step.opposing&&step.classified==-1);
  printf("PASS oncoming waits=%d other=%d retained deadline, tail, timeout and overflow\n",kept,passed);
 }

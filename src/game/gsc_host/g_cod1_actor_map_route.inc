@@ -138,7 +138,8 @@ static int ActorMapContactDispatch(const cod1ActorLease_t*l,cod1ActorRecord_t*a,
  if(!ActorMapContactHeld(l,a))return 0;
  x=g_entities[l->entity.slot].r.currentOrigin;
  y=g_entities[peer->entity.slot].r.currentOrigin;
- change=C1AS14Dispatch(x,y,ActorMapYieldState(a),a->defaults.allocation.cell025c,
+ change=ActorMapYieldState(a);
+ change=C1AS14Dispatch(x,y,change==2?1:change,a->defaults.allocation.cell025c,
                        (const unsigned char*)a->defaults.pathWords);
  if(change==C1AS14_INVALID)return 0;
  if(change==C1AS14_RETAIN)return 1;
@@ -189,11 +190,11 @@ static int ActorMapCombatGait(const unsigned char*path,const C1AG14Input*in,C1AG
 /* A state-4 stop can precede a fresh route in the same visit.
  * 53500 preserves a live +778/+77C pair while +770 is in the
  * future, even if the new path already owns an empty +6FE. */
-static int ActorMapCombatYield(const cod1ActorRecord_t*a,int now,int tail){
+static int ActorMapCombatYield(const cod1ActorRecord_t*a,int now,int tail,int pair){
  const int state=a->turretMount.currentStack[0],action=a->scriptedController.timer28;
  return a->alive&&a->combat.active&&a->combat.receipt==a->goalGraphReceipt&&
   a->goalGraphReceipt&&!a->mapPath.singleWait&&now>=0&&a->mapPath.timeout>0&&
-  a->mapPath.timeout-now<=500&&(tail==2047||tail==(int)a->avoidance77c.owner.slot)&&
+  a->mapPath.timeout-now<=500&&(tail==2047||(pair==2?(tail>0&&tail<2046):tail==(int)a->avoidance77c.owner.slot))&&
   (state==1?action==100:state==2&&(action==211||action==214||action==215));
 }
 /* The Actor encountered by 53A21 is not necessarily the nearest
@@ -252,12 +253,65 @@ static int ActorMapScanCurrent(const C1MapScanPlane*bound,const C1AF14Member*m){
  return ActorRefEqual(&next.binding.ref,&bound->binding.ref)&&next.binding.actorSerial==bound->binding.actorSerial&&
   (m->plane!=C1AF14_SENTIENT||ActorSameSenseOwner(&next.target,&bound->target));
 }
+/* +778/+77C are independent of the physical tail. Carry the original
+ * lease for each row through the scan instead of binding a slot twice. */
+static unsigned char ActorMapYieldRow(const cod1ActorLease_t*rows,const Cod1ObservationTarget*t){
+ unsigned i;
+ for(i=0;i<C1AF14_ROWS;i++)if(rows[i].serial&&rows[i].serial==t->serial&&
+     ActorRefEqual(&rows[i].entity,&t->owner))return (unsigned char)(i+1);
+ return 255;
+}
+static void ActorMapYieldInput(const cod1ActorLease_t*rows,const cod1ActorRecord_t*a,C1AF14Member*p){
+ const int top=a->turretMount.currentTop;
+ const int pair=ActorMapYieldState(a);
+ p->state=(unsigned)top<sizeof(a->turretMount.currentStack)/sizeof(a->turretMount.currentStack[0])?
+     a->turretMount.currentStack[top]:-1;
+ p->action=a->scriptedController.timer28;
+ p->category=a->defaults.allocation.cell025c;
+ p->until=a->mapPath.timeout;
+ p->scheduled=(int)a->nativeData.entity.cell01a4;
+ if(pair<0||p->state<0)p->link.driver=255;
+ else if(pair){
+  p->link.driver=ActorMapYieldRow(rows,&a->avoidance778);
+  p->link.blocker=ActorMapYieldRow(rows,&a->avoidance77c);
+ }
+}
+/* Traces and the independent 53330 scan may have changed a third
+ * allocation. Validate every participating row before the first write. */
+static int ActorMapYieldCurrent(const cod1ActorLease_t*rows,const C1AF14Frame*v,const C1AF14Stage*s){
+ unsigned i;
+ if(level.time!=v->now)return 0;
+ for(i=0;i<C1AF14_ROWS;i++)if(s->used[i]||(s->nearKind&&i==s->nearIndex)){
+  cod1ActorLease_t now;
+  const C1AF14Member*p=v->members+i;
+  C1AF14Member q={0};
+  if(!ActorPerceptionMemberLease(cod1Sentients+i,&now)||!ActorSameSenseOwner(rows+i,&now)||
+     p->team!=cod1Sentients[i].defaults.team)return 0;
+  if(p->player){
+   if(!ActorMapPlayerObstacle(&now))return 0;
+   continue;
+  }
+  if(now.kind!=COD1_ACTOR_LEASE_ACTOR||now.actorIndex>=COD1_ACTOR_CAPACITY)return 0;
+  ActorMapYieldInput(rows,cod1Actors+now.actorIndex,&q);
+  if(q.state!=p->state||q.action!=p->action||q.category!=p->category||q.until!=p->until||
+     q.scheduled!=p->scheduled||q.link.driver!=p->link.driver||q.link.blocker!=p->link.blocker)return 0;
+ }
+ return 1;
+}
+static void ActorMapPublishYield(const cod1ActorLease_t*rows,cod1ActorRecord_t*a,C1AF14Link q,int now){
+ Cod1ObservationTarget driver={0},blocker={0};
+ if(q.driver){
+  driver.owner=rows[q.driver-1].entity;driver.serial=rows[q.driver-1].serial;
+  blocker.owner=rows[q.blocker-1].entity;blocker.serial=rows[q.blocker-1].serial;
+ }else if(a->mapPath.timeout>now)a->mapPath.singleWait=1;
+ a->avoidance778=driver;a->avoidance77c=blocker;
+}
 static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_t*l,cod1ActorRecord_t*a,int now,uint64_t frame){
  C1AF14Frame v={0};
  C1AF14Stage step={0};
  C1AG14Input in={0};
  C1AG14Result gait={0};
- Cod1ObservationTarget self={0},blocker={0};
+ cod1ActorLease_t rows[C1AF14_ROWS]={0};
  cod1ActorLease_t contact={0};
  C1MapScanPlane planes[C1AF14_ROWS];
  const int prior=ActorMapYieldState(a);
@@ -265,7 +319,8 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
  unsigned char candidate[C1PF_BYTES];
  int discard;
  unsigned i;
- if((unsigned)COD1_SENTIENT_CAPACITY!=(unsigned)C1AF14_ROWS||C1PFShort(path,0x380)<=0||
+ if((unsigned)COD1_SENTIENT_CAPACITY!=(unsigned)C1AF14_ROWS||l->sentientIndex>=C1AF14_ROWS||
+    C1PFShort(path,0x380)<=0||
     a->pathGraphReceipt!=a->goalGraphReceipt||!a->pathGraphReceipt)return 0;
  v.now=now;v.owner=l->sentientIndex;v.category=a->defaults.allocation.cell025c;
  if(!v.category){
@@ -275,14 +330,14 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
   v.firstSelection=1;
  }
  v.deadline=a->defaults.cell0774;v.timeout=a->mapPath.timeout;
- /* Normalize a verified self link for this private scan. Keep the
-  * live pair until the stationary scan and gait have both succeeded. */
+ /* Keep live references untouched through the stationary scan,
+  * both bends and gait selection. */
  if(prior<0||(prior&&(a->combat.active?
-     !ActorMapCombatYield(a,now,C1PFShort(path,0x38a)):!a->mapPath.timeout)))return 0;
+     !ActorMapCombatYield(a,now,C1PFShort(path,0x38a),prior):!a->mapPath.timeout)))return 0;
  /* 214 clears the delay before selecting a gait. Stage this write
   * until the independent stop scan and any detour traces succeed. */
  if(a->combat.active&&a->scriptedController.timer28==214)v.timeout=0;
- v.empty778=1;
+ v.empty778=!prior;
  v.nonzero11d0=a->mapPath.contact.serial!=0;
  /* 5AEFE calls 53500 with argument zero. This uses the fixed
   * 30-unit separation before the common speed comparison. */
@@ -301,6 +356,9 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
   cod1ActorLease_t owner;
   if(t->activation<0){p->kind=C1AF14_FREE;continue;}
   if(!ActorPerceptionMemberLease(t,&owner))return 0;
+  if(owner.sentientIndex!=i||(owner.kind==COD1_ACTOR_LEASE_ACTOR&&owner.actorIndex>=COD1_ACTOR_CAPACITY)||
+     (i==v.owner&&!ActorSameSenseOwner(l,&owner)))return 0;
+  rows[i]=owner;
   p->slot=owner.entity.slot;p->team=t->defaults.team;
   p->kind=owner.kind==COD1_ACTOR_LEASE_ACTOR?C1AF14_ACTOR:C1AF14_OTHER;
   if(owner.kind==COD1_ACTOR_LEASE_PLAYER){
@@ -316,24 +374,21 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
    if(peer->serial!=owner.serial||peer->sentientIndex!=i)return 0;
    if(p->team==4&&(peer->alive||peer->scriptedController.timer28!=401||
       !ActorMapDeathSource(peer)))return 0;
-   if(ActorMapYieldState(peer)>=0&&(!peer->avoidance778.serial||
-      (peer->avoidance77c.serial==l->serial&&ActorRefEqual(&peer->avoidance77c.owner,&l->entity)))){
-    p->yieldsToOwner=peer->avoidance778.serial!=0;
-    p->motionKnown=1;
-    p->goalKnown=1;p->inRange=peer->rawGoalCell078f;
-    p->category=peer->defaults.allocation.cell025c;
-    p->hit=(int)peer->defaults.lifeWords[(0x35c-0x26c)/4];
-    if((unsigned)p->hit<ENTITYNUM_WORLD)p->plane=ActorMapScanPlane(&owner,peer,p->hit,planes+i);
-    /* 53A09 treats a peer with a current contact as stationary. */
-    if(!peer->mapPath.contact.serial)
-     memcpy(p->delta,peer->defaults.lifeWords+(0x298-0x26c)/4,sizeof(p->delta));
-   }
+   p->motionKnown=1;
+   p->goalKnown=1;p->inRange=peer->rawGoalCell078f;
+   p->hit=(int)peer->defaults.lifeWords[(0x35c-0x26c)/4];
+   if((unsigned)p->hit<ENTITYNUM_WORLD)p->plane=ActorMapScanPlane(&owner,peer,p->hit,planes+i);
+   /* 53A09 also treats a peer with a current contact as stationary. */
+   if(!peer->mapPath.contact.serial)
+    memcpy(p->delta,peer->defaults.lifeWords+(0x298-0x26c)/4,sizeof(p->delta));
   }
   memcpy(p->trBase,g_entities[p->slot].s.pos.trBase,sizeof(p->trBase));
  }
+ for(i=0;i<C1AF14_ROWS;i++)if(v.members[i].kind==C1AF14_ACTOR)
+  ActorMapYieldInput(rows,cod1Actors+rows[i].actorIndex,v.members+i);
  discard=C1AS14Discard(path,&v);
  if(discard){
-  if(!ActorMapStopScan(l,now,&contact))return 0;
+  if(!C1AF14Begin(&v,&step)||!ActorMapStopScan(l,now,&contact))return 0;
   step.classified=1;
   in.stationaryComplete=1;
  }else{
@@ -358,8 +413,7 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
       other.entity.slot!=(unsigned)step.tail||
       (C1AF14AlliedClient(&v,&step)?!ActorMapPlayerObstacle(&other):other.kind!=COD1_ACTOR_LEASE_ACTOR)||
       (!contact.serial&&!ActorMapStopScan(l,now,&contact)))return 0;
-   self.serial=l->serial;self.owner=l->entity;
-   blocker.serial=other.serial;blocker.owner=other.entity;
+   if(!ActorSameSenseOwner(&other,rows+step.nearIndex)||!step.links[v.owner].driver)return 0;
    in.stationaryComplete=1;
   }
   if(scanned&&(a->combat.active||a->positionPostinit)&&
@@ -389,6 +443,7 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
  }else if(!C1AG14Decide(path,&in,&gait))return 0;
  if(contact.serial&&(!ActorMapSeparationPeer(l,&contact)||gait.category!=7||
     (gait.action!=C1AG14_WALK&&gait.action!=C1AG14_STOP)))return 0;
+ if(!ActorMapYieldCurrent(rows,&v,&step))return 0;
  if(discard){
   if((!contact.serial&&gait.action!=C1AG14_STOP)||gait.category!=7||
      gait.cell0120!=(a->combat.active||in.inRange?4:2))return 0;
@@ -403,23 +458,21 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
     l->entity.slot,now,contact.entity.slot,!!a->mapPath.contact.serial,gait.action,C1PFShort(path,0x380));
   a->mapPath.contact=contact;
  }
- if(step.pairedStop||(prior&&!C1AF14KeepPair(&v))){
-  /* A retained +770 in a held pose outlives the old pair. The new
-   * stationary choice still owns this wait until the scheduled time. */
-  if(!step.pairedStop&&v.now<v.timeout)a->mapPath.singleWait=1;
-  a->avoidance778=self;a->avoidance77c=blocker;
-  if(g_debugMove.integer)
-   G_Printf("[map yield] owner=%u tick=%d peer=%u wait=%d count=%d\n",
-    l->entity.slot,now,blocker.owner.slot,step.pairedStop?step.timeout-now:0,C1PFShort(path,0x380));
+ for(i=0;i<C1AF14_ROWS;i++){
+  const C1AF14Link q=step.links[i],old=v.members[i].link;
+  if(q.driver!=old.driver||q.blocker!=old.blocker)
+   ActorMapPublishYield(rows,cod1Actors+rows[i].actorIndex,q,now);
  }
+ if(g_debugMove.integer&&(step.pairedStop||(prior&&!step.links[v.owner].driver)))
+  G_Printf("[map yield] owner=%u tick=%d peer=%u wait=%d count=%d driver=%u tail=%d\n",
+   l->entity.slot,now,a->avoidance77c.owner.slot,step.pairedStop?step.timeout-now:0,C1PFShort(path,0x380),
+   a->avoidance778.owner.slot,step.tail);
  C1AF14WriteTail(path,&step);
  if(path==candidate)memcpy(a->defaults.pathWords,candidate,sizeof(candidate));
  if(step.store774)a->defaults.cell0774=step.deadline;
- /* An existing +11D0 resumes 53500 with a one-tick +770 wait.
-  * It has no +778/+77C pair. A longer wait already in progress
-  * remains untouched, even if a contact is first seen during it. */
- if(step.store770||v.now>=v.timeout)a->mapPath.singleWait=step.opposing||step.peerDelay||
-   (!a->combat.active&&v.nonzero11d0&&step.store770);
+ /* +11D0 can extend +770 for a tick while a valid pair survives. */
+ if(step.store770||v.now>=v.timeout)a->mapPath.singleWait=!step.links[v.owner].driver&&
+   (step.opposing||step.peerDelay||(!a->combat.active&&v.nonzero11d0&&step.store770));
  if(g_debugMove.integer&&step.opposing)
   G_Printf("[map oncoming] owner=%u tick=%d until=%d count=%d tail=%d retry=%d\n",
    l->entity.slot,now,step.timeout,C1PFShort(path,0x380),step.tail,step.deadline);

@@ -2,19 +2,24 @@
 #define BG_COD1_ACTOR_FILTER14_H
 #include "bg_cod1_path_follow.h"
 
-/* First pass of GAME 53500, supplied interval, nonempty path, no retained
- * avoidance chain. All 36 physical Sentient positions are
+/* First pass of GAME 53500, supplied interval, nonempty path.
+ * All 36 physical Sentient positions are
  * explicit. A zero-initialized row has unknown occupancy, not vacancy.
  * The caller owns liveness, reciprocal links, epoch and the two position
  * sources through the entire transaction. This header touches no live data. */
 enum { C1AF14_SOLID=1,C1AF14_SENTIENT=2 };
 enum { C1AF14_FREE=-1, C1AF14_ACTOR=1, C1AF14_OTHER=2, C1AF14_ROWS=36 };
+/* One-based Sentient rows, zero for an absent +778/+77C pair.
+ * The driver is always an Actor. The blocker may be the SP player. */
+typedef struct { unsigned char driver,blocker; } C1AF14Link;
 typedef struct {
     int kind,slot,team;
     float trBase[3];
     int motionKnown,hit,player,enemy;
     float delta[3];
-    int goalKnown,inRange,yieldsToOwner,category,plane;
+    int goalKnown,inRange,category,plane;
+    int until,scheduled,state,action;
+    C1AF14Link link;
 } C1AF14Member;
 typedef struct {
     int now,owner,category,nonzero11d0,empty778,timeout,deadline;
@@ -31,16 +36,58 @@ typedef struct {
     float limitSquared,nearSquared,direction[2];
     int timeout,deadline,tail;
     int clearPairs,store770,store6fe,store774,retire,pairedStop,opposing,peerDelay,resetCursor,contact;
+    C1AF14Link links[C1AF14_ROWS];
+    unsigned char used[C1AF14_ROWS];
 } C1AF14Stage;
 
+/* 53460 runs before the owner's time check and again for each Actor
+ * that passes the physical filters. Follow the actual +778 chain in
+ * scan order. Only the root's clock matters. A root keeps its own
+ * pair, even on the last tick. No scan writes another row's clock. */
+static int C1AF14Normalize(const C1AF14Frame*v,C1AF14Stage*s,int who){
+    C1AF14Link empty={0},q=s->links[who];
+    int row=who,n,category=who==v->owner?v->category:v->members[who].category;
+    s->used[who]=1;
+    for(n=0;n<32;n++){
+        const C1AF14Member *r=v->members+row;
+        if(!q.driver&&!q.blocker)break;
+        if(!q.driver||q.driver>C1AF14_ROWS||!q.blocker||q.blocker>C1AF14_ROWS||
+           v->members[q.driver-1].kind!=C1AF14_ACTOR||
+           (v->members[q.blocker-1].kind!=C1AF14_ACTOR&&!v->members[q.blocker-1].player)||
+           q.driver==q.blocker||q.blocker==row+1)return 0;
+        s->used[q.driver-1]=1;
+        s->used[q.blocker-1]=1;
+        if(category!=1&&category!=7)break;
+        if(q.driver==row+1){
+            if(row!=who){
+                int until=row==v->owner?v->timeout:r->until;
+                if(until<0||r->scheduled<0)return 0;
+                if(v->now>=r->scheduled){
+                    if(until>INT32_MAX-50)break;
+                    until+=50;
+                }
+                if(v->now>=until||q.blocker==who+1)break;
+            }
+            s->links[who]=q;
+            return 1;
+        }
+        row=q.driver-1;
+        q=s->links[row];
+    }
+    if(n==32)return 0;
+    s->links[who]=empty;
+    return 1;
+}
+static int C1AF14Begin(const C1AF14Frame*v,C1AF14Stage*s){
+    int i;
+    for(i=0;i<C1AF14_ROWS;i++)s->links[i]=v->members[i].link;
+    return C1AF14Normalize(v,s,v->owner);
+}
 /* 53500 reads the previous MAIN category, even after changing combat
  * actions. A hold can still select a bend or a stop. A running or
  * stopped Actor alone retains an old +778/+77C pair during +770. */
 static int C1AF14HeldPose(int category){
  return category>=2&&category<=4;
-}
-static int C1AF14KeepPair(const C1AF14Frame*v){
- return v->now<v->timeout&&(v->category==1||v->category==7);
 }
 static int C1AF14Validate(const unsigned char *p,const C1AF14Frame *v){
     uint32_t seen[64]={0};
@@ -55,7 +102,7 @@ static int C1AF14Validate(const unsigned char *p,const C1AF14Frame *v){
        (v->firstSelection?
            (v->firstSelection!=1||v->category||v->timeout||v->deadline||v->nonzero11d0):
            (v->category!=1&&!C1AF14HeldPose(v->category)&&v->category!=7)) ||
-       (unsigned)v->nonzero11d0>1u || v->empty778!=1 ||
+       (unsigned)v->nonzero11d0>1u || v->empty778!=!v->members[v->owner].link.driver ||
        (v->nonzero11d0 && v->timeout<=v->now && v->now>INT32_MAX-50) ||
        !C1MMP14_Vec(movement)||!C1MMP14_Vec(v->origin)||v->interval<0 ||
        !C1PFData(p,v->origin)||C1PFShort(p,0x384)<-1||C1PFShort(p,0x384)>2 ||
@@ -82,9 +129,9 @@ static int C1AF14Validate(const unsigned char *p,const C1AF14Frame *v){
 /* GAME 53A56 through 53DBC. The client is projected against
  * the Actor motion before the route tangent. A candidate in either
  * corridor can still require the second pass. Only admit a proven skip.
- * Caller has no avoidance chain and no preceding unresolved member. */
+ * The early in-range test includes a retained +778 pair. */
 static int C1AF14CorridorClear(const unsigned char*p,const C1AF14Frame*v,const C1AF14Member*r,
-    float a,float b,float x,float y,float speed,float projection,float squared){
+    float a,float b,float x,float y,float speed,float projection,float squared,int held){
     float t,lateralX,lateralY,d,dx,dy;
     int first;
     if(C1PFFloat(p,0x3b0)<=.001f)return 0;
@@ -94,7 +141,7 @@ static int C1AF14CorridorClear(const unsigned char*p,const C1AF14Frame*v,const C
     if(C1PFShort(p,0x38a)==r->slot){
         /* GAME 53B61 or 53C8D. Retained Actors and clients use the
          * same progress, bend and following-distance checks. */
-        if(v->inRange){
+        if(held){
             if((C1PFShort(p,0x384)||(p[0x3b8]&2))&&!(p[0x3b8]&1)&&
                sqrt((double)squared)+37.5>C1PFFloat(p,0x3ac))return 0;
         }else if(v->category==1&&v->now<v->deadline&&
@@ -126,20 +173,21 @@ static int C1AF14PossibleContact(const C1AF14Member*r,float squared){
         ((unsigned)r->hit>=2046u||(r->plane!=C1AF14_SOLID&&r->plane!=C1AF14_SENTIENT));
 }
 
-/* The owner supplies normalized movement after 539CE, including a peer
- * yielding to this actor. A close hit may create a new +11D0 link
- * (53A21), so defer it together with any real yielding decision. */
+/* 539CE resolves the peer before testing motion. A retained driver
+ * suppresses its velocity. An owner driving its own wait proceeds
+ * directly to the corridor test at 53B08. */
 /* -1 stops the owner immediately, 0 retains a candidate for the
  * second pass and 1 continues the scan. */
 static int C1AF14ActorClear(const unsigned char*p,const C1AF14Frame*v,const C1AF14Member*r,
-    float a,float b,float x,float y,float speed,float projection,float squared,float margin,float radius){
+    float a,float b,float x,float y,float speed,float projection,float squared,float margin,float radius,
+    C1AF14Link owner,C1AF14Link peer){
     float u,w;
     const float *velocity=v->velocity;
     if(r->motionKnown!=1 || !C1MMP14_Vec(r->delta) || !C1MMP14_Vec(velocity) ||
        (unsigned)v->inRange>1u || C1AF14PossibleContact(r,squared))return 0;
     u=(float)((double)r->delta[0]*20.0);
     w=(float)((double)r->delta[1]*20.0);
-    if((double)u*u+(double)w*w>=1.0){
+    if(!peer.driver&&owner.driver!=v->owner+1&&(double)u*u+(double)w*w>=1.0){
         /* 53AA0 uses the *initial* interval, before the speed maximum. */
         if(squared>=(float)((double)radius*radius))return 1;
         if((double)u*x+(double)w*y>=0){
@@ -149,12 +197,12 @@ static int C1AF14ActorClear(const unsigned char*p,const C1AF14Frame*v,const C1AF
         /* Opposed movement inside the original interval can pause an
          * actor already in range. No retry, tail or paired stop is
          * assigned, even if an earlier detour has a live deadline. */
-        if(v->inRange&&!r->yieldsToOwner&&r->team==v->members[v->owner].team)return -1;
-        if(v->inRange || (squared<900.f &&
+        if((v->inRange||owner.driver)&&peer.blocker!=v->owner+1&&r->team==v->members[v->owner].team)return -1;
+        if(v->inRange || owner.driver || (squared<900.f &&
            (double)velocity[0]*velocity[0]+(double)velocity[1]*velocity[1]<1.0))return 0;
         if(v->members[v->owner].slot<r->slot)return 1;
     }
-    return C1AF14CorridorClear(p,v,r,a,b,x,y,speed,projection,squared);
+    return C1AF14CorridorClear(p,v,r,a,b,x,y,speed,projection,squared,v->inRange||owner.driver);
 }
 
 /* Keep the nearest blocker in physical order. A provisional actor
@@ -165,7 +213,7 @@ static int C1AF14ScanInner(const unsigned char *p,const C1AF14Frame *v,C1AF14Sta
     float x,y,speed,radius,margin,look,dirx,diry,nearest;
     int player=0;
     unsigned i;
-    if(!C1AF14Validate(p,v))return 0;
+    if(!C1AF14Validate(p,v)||!C1AF14Begin(v,&s))return 0;
     s.clearPairs=1;s.tail=C1PFShort(p,0x38a);
     s.deadline=v->deadline;s.timeout=v->timeout;
     s.classified=1;s.nearIndex=C1AF14_ROWS;
@@ -209,14 +257,15 @@ static int C1AF14ScanInner(const unsigned char *p,const C1AF14Frame *v,C1AF14Sta
         if(r->kind==C1AF14_OTHER &&
            (r->team==excluded[v->members[v->owner].team] ||
             (r->player && r->team==v->members[v->owner].team)) &&
-           C1AF14CorridorClear(p,v,r,a,b,x,y,speed,projection,squared))continue;
+           C1AF14CorridorClear(p,v,r,a,b,x,y,speed,projection,squared,v->inRange||s.links[v->owner].driver))continue;
         if(r->kind==C1AF14_ACTOR){
+            if(!C1AF14Normalize(v,&s,(int)i))return 0;
             /* 53A11 selects the first near Actor whose own plane
              * hit a Sentient. This precedes both velocity rejection
              * and nearest-blocker selection. Keep the two rows separate. */
             if(!s.contact&&squared<900.f&&r->motionKnown==1&&
                r->plane==C1AF14_SENTIENT&&(unsigned)r->hit<2046u)s.contact=(int)i+1;
-            int clear=C1AF14ActorClear(p,v,r,a,b,x,y,speed,projection,squared,margin,radius);
+            int clear=C1AF14ActorClear(p,v,r,a,b,x,y,speed,projection,squared,margin,radius,s.links[v->owner],s.links[i]);
             if(clear>0)continue;
             if(clear<0){
                 if(v->now>INT32_MAX-500)return 0;
@@ -234,6 +283,8 @@ static int C1AF14ScanInner(const unsigned char *p,const C1AF14Frame *v,C1AF14Sta
         }
         nearest=squared;player=0;s.nearKind=r->kind;s.nearIndex=(int)i;
     }
+    /* 53ED1 drops both owner links before the bend and stop decisions. */
+    s.links[v->owner].driver=s.links[v->owner].blocker=0;
     if(s.nearKind){
         s.classified=-1;s.nearSquared=nearest;
         s.direction[0]=x;s.direction[1]=y;
@@ -336,7 +387,7 @@ static int C1AF14KeepsPath(const C1AF14Frame*v,const C1AF14Stage*s){
            (unsigned)s->nearIndex>=C1AF14_ROWS||s->nearIndex==v->owner)return 0;
         r=v->members+s->nearIndex;
         if(r->kind!=C1AF14_ACTOR||r->slot!=s->tail)return 0;
-        if(s->peerDelay)return s->peerDelay==1&&r->yieldsToOwner==1&&r->goalKnown==1&&
+        if(s->peerDelay)return s->peerDelay==1&&s->links[s->nearIndex].blocker==v->owner+1&&r->goalKnown==1&&
             (!r->inRange||(r->category!=7&&r->inRange==1))&&s->store770==1&&
             v->now<=INT32_MAX-500&&s->timeout==v->now+500;
         return s->store774==1&&!s->store770&&s->timeout==v->timeout&&

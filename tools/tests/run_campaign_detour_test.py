@@ -244,6 +244,7 @@ static void combatDetours(int scene){
   v.category=held?2+n%3:n&4?7:1;v.goal[0]=n&8?32.0f:-110.0f;v.inRange=0;
   v.goalRadius=50;v.personalSpace=40;
   v.timeout=n&256?6750:6500;v.deadline=n&128?7300:6450;
+  if(pair){v.empty778=0;v.members[0].link=(C1AF14Link){1,2};}
   if(held)v.delta[0]=0;
   if(touch)C1PFSetShort(p,0x384,-1);
   r->trBase[0]=(touch?postHit:held?cover:world?close:d)[(n>>9)&7];r->hit=world?2046:2047;
@@ -253,14 +254,16 @@ static void combatDetours(int scene){
    r->plane=r->hit==77?C1AF14_SOLID:r->hit==2046?0:C1AF14_SENTIENT;
   }
   r->goalKnown=1;r->inRange=!!(n&16);
-  r->yieldsToOwner=!!(n&32);r->category=r->yieldsToOwner?7:1;
+  if(n&32)r->link=(C1AF14Link){2,1};
+  r->category=n&32?7:1;
   C1PFSetShort(p,0x38a,n&64?81:2047);
   C1PFSetFloat(p,0x3ac,9.83f);C1PFSetFloat(p,0x3b0,0.001f);
   C1PFSetWord(p,0x3b8,16);
   memcpy(out,p,sizeof(p));
   assert(C1AF14Scan(p,&v,&step));
   if(step.classified<0)status=C1AD14Try(out,p,&v,&step,r->trBase,held&&(n&4)?500:action[n&3],trace,probe,&s);
-  if(step.pairedStop||!C1AF14KeepPair(&v))pair=step.pairedStop;
+  pair=step.links[0].driver;
+  assert((!pair&&!step.links[0].blocker)||(pair==1&&step.links[0].blocker==2));
   C1AF14WriteTail(out,&step);
   assert(status&&step.classified>=0);
   row[0]=step.classified;row[1]=step.timeout;row[2]=step.deadline;
@@ -275,7 +278,82 @@ static void combatDetours(int scene){
  }
  assert(!fclose(results));
 }
+/* GAME 53500 with an Actor yielding to a third Sentient. Both
+ * references are separate from the short at path+38A. */
+static void chainedDetours(void){
+ static const int category[4]={7,1,7,3},op[4]={0,214,215,100};
+ static const int mode[4]={100,211,214,215},cursor[4]={0,1,-1,2};
+ static const float d[8]={33.5f,37.4998f,37.5f,59,60,63,79,29};
+ int inherited=0,local=0;
+ FILE *f=fopen("chain.bin","wb");
+ assert(f);
+ for(int i=0;i<16384;++i){
+  C1AF14Frame v;
+  C1AF14Stage step;
+  unsigned char p[C1PF_BYTES],out[C1PF_BYTES];
+  Scene s={i&8192?0:7};
+  setup(p,&v);
+  C1AF14Member *r=v.members+1;
+  v.category=i&4?7:1;v.goal[0]=i&8?32.f:-110.f;v.inRange=0;
+  v.goalRadius=50;v.personalSpace=40;v.timeout=6500;v.deadline=6450;
+  v.members[0].state=4;
+  if(i&8192){v.members[0].link=(C1AF14Link){1,2};v.empty778=0;}
+  v.members[2]=v.members[0];v.members[2].slot=82;
+  v.members[2].trBase[0]=2000;v.members[2].link=(C1AF14Link){0};
+  r->trBase[0]=d[(i*37>>7)&7];r->goalKnown=1;r->inRange=!!(i&16);
+  r->link=(C1AF14Link){2,3};r->until=6900;r->state=4;
+  r->action=op[(i>>9)&3];r->category=category[(i>>6)&3];
+  C1PFSetShort(p,0x384,cursor[(i>>11)&3]);C1PFSetShort(p,0x38a,81);
+  C1PFSetFloat(p,0x3ac,(i*11>>4)&1?65.f:9.83f);C1PFSetFloat(p,0x3b0,(i*23>>5)&1?140.f:.001f);
+  C1PFSetWord(p,0x3b8,16+((i*17>>6)&3));
+  memcpy(out,p,sizeof(p));
+  assert(C1AF14Scan(p,&v,&step));
+  if(step.classified<0)assert(C1AD14Try(out,p,&v,&step,r->trBase,mode[i&3],trace,probe,&s));
+  C1AF14WriteTail(out,&step);
+  int row[]={step.classified,step.timeout,step.deadline,step.links[0].driver,
+             step.links[0].blocker,s.probe,step.links[1].driver,step.links[1].blocker};
+  inherited+=row[3]==2;local+=row[3]==1;
+  assert(fwrite(row,1,sizeof(row),f)==sizeof(row)&&fwrite(out,1,sizeof(out),f)==sizeof(out));
+ }
+ assert(!fclose(f));
+ printf("chains %d inherited, %d direct waits\n",inherited,local);
+}
+static void chainTiming(void){
+ C1AF14Frame v;
+ C1AF14Stage step,before;
+ unsigned char p[C1PF_BYTES];
+ setup(p,&v);
+ v.members[2]=v.members[0];v.members[2].slot=82;
+ v.members[3]=v.members[0];v.members[3].slot=83;
+ v.members[0].link=(C1AF14Link){2,3};v.empty778=0;v.timeout=7000;
+ v.members[1].link=(C1AF14Link){3,4};
+ v.members[2].link=(C1AF14Link){3,4};
+ for(int i=0;i<4;i++)v.members[i].category=1;
+ for(int k=0;k<2;k++){
+  v.members[2].until=6500;v.members[2].scheduled=k?6500:6600;
+  for(v.now=6499;v.now<=6550;v.now++){
+   int active=v.now<(k?6550:6500);
+   assert(C1AF14Scan(p,&v,&step)&&step.classified==1&&step.timeout==7000);
+   assert(step.links[0].driver==active*3&&step.links[0].blocker==active*4);
+   assert(step.links[1].driver==3&&step.links[2].driver==3);
+  }
+ }
+ v.now=6499;
+ v.members[2].link.blocker=1;
+ assert(C1AF14Scan(p,&v,&step)&&!step.links[0].driver&&!step.links[0].blocker);
+ v.members[2].link=(C1AF14Link){0};
+ assert(C1AF14Scan(p,&v,&step)&&!step.links[0].driver&&!step.links[0].blocker);
+ v.members[2].link=(C1AF14Link){2,4};
+ before=step;assert(!C1AF14Scan(p,&v,&step)&&!memcmp(&step,&before,sizeof(step)));
+ v.members[2].link=(C1AF14Link){3,4};v.category=3;
+ assert(C1AF14Scan(p,&v,&step)&&!step.links[0].driver&&!step.links[0].blocker);
+ v.category=7;v.members[0].link=(C1AF14Link){1,3};
+ assert(C1AF14Scan(p,&v,&step)&&step.links[0].driver==1&&step.links[0].blocker==3);
+ puts("PASS 104 root times, direct hold, reverse target, missing root, category and cycle");
+}
 int main(void){
+ chainTiming();
+ chainedDetours();
  combatDetours(0);
  combatDetours(1);
  combatDetours(2);
@@ -342,7 +420,7 @@ int main(void){
    setup(p,&v);
    v.category=7;v.interval=96;v.inRange=(n>>6)&1;
    v.delta[0]=0;v.velocity[0]=0;v.timeout=v.now-50*((n>>7)&3);v.deadline=v.now+(live?500:-50);
-   r->goalKnown=1;r->yieldsToOwner=back;r->inRange=range;r->category=back?7:1;
+   r->goalKnown=1;r->link=(C1AF14Link){2*back,back};r->inRange=range;r->category=back?7:1;
    r->trBase[0]=d[(n>>9)&3];r->delta[0]=3.89f;r->delta[1]=-4.322f;
    C1PFSetFloat(p,0x3ac,n<2048?7.33f:46.25f);C1PFSetFloat(p,0x3b0,0.001f);
    C1PFSetWord(p,0x3b8,16);
@@ -465,7 +543,7 @@ int main(void){
    setup(p,&v);
    v.category=cat;v.inRange=(n>>4)&1;v.goal[0]=-110;
    if(cat==7)v.delta[0]=v.velocity[0]=0;
-   r->goalKnown=1;r->yieldsToOwner=back;r->inRange=(n>>5)&1;r->category=back?7:1;
+   r->goalKnown=1;r->link=(C1AF14Link){2*back,back};r->inRange=(n>>5)&1;r->category=back?7:1;
    r->trBase[0]=d[(n>>6)&7];
    v.deadline=live?7300:6450;
    C1PFSetShort(p,0x38a,same?81:2047);
@@ -577,10 +655,10 @@ int main(void){
   }
   v.goal[0]=NAN;
   assert(!run(out,p,&v,&step,&scene));
-  v.goal[0]=35;r->yieldsToOwner=1;
+  v.goal[0]=35;r->category=7;r->link=(C1AF14Link){2,1};
   assert(run(out,p,&v,&step,&scene)&&!step.pairedStop&&!step.classified&&step.deadline==7300);
-  r->yieldsToOwner=2;assert(!run(out,p,&v,&step,&scene));
-  r->yieldsToOwner=0;
+  r->link.blocker=37;assert(!C1AF14Scan(p,&v,&step));
+  r->link=(C1AF14Link){0};
   v.now=INT32_MAX-499;memcpy(out,before,sizeof(out));
   assert(!run(out,p,&v,&step,&scene)&&!memcmp(out,before,sizeof(out)));
   v.now--;assert(run(out,p,&v,&step,&scene)&&step.timeout==INT32_MAX);
@@ -638,6 +716,12 @@ def main():
                         "/I" + str(ROOT / "src/game"), "/I" + str(ROOT / "src/qcommon"),
                         *flags, "detour.c", "/link", "/incremental:no"], cwd=path, check=True)
         subprocess.run([path / "detour.exe"], cwd=path, check=True)
+        chain = (path / "chain.bin").read_bytes()
+        digest = hashlib.sha256(chain).hexdigest()
+        if len(chain) != 16384 * 1016 or digest != "228771f1e77bade5c76ad3435f0fcaf38b6886f215aaa5c8f619673724eff1e3":
+            raise ValueError(f"chained yield decisions {len(chain)} bytes, SHA-256 {digest}")
+        print("PASS 16384 three-Actor decisions, 5287 inherited waits", digest)
+        del chain
         near = (path / "near.bin").read_bytes()
         digest = hashlib.sha256(near).hexdigest()
         if len(near) != 32768 * 1012 or digest != "548fdb1097c9be527776fb65086034fda209ece28955184da215e1a2bf16473e":

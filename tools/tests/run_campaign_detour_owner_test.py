@@ -38,8 +38,8 @@ typedef struct {
  struct {int active;uint64_t receipt;} combat;
  int alive,positionPostinit,rawGoalCell078f;
  unsigned sentientIndex;
- struct {int currentStack[2];} turretMount;
- struct {struct {unsigned nativeServerFlags;}entity;} nativeData;
+ struct {int currentStack[6],currentTop;} turretMount;
+ struct {struct {unsigned nativeServerFlags,cell01a4;}entity;} nativeData;
  struct {int timer28,currentSource,initTask;uint64_t selectionSerial,lastSelectionFrame;} scriptedController;
  struct {uint64_t assignment;struct {unsigned index;}node;} goal;
  struct {uint64_t goal,frame;int source,category,kind,timeout,singleWait;cod1ActorLease_t contact;} mapPath;
@@ -103,6 +103,14 @@ static int ActorMapStopScan(const cod1ActorLease_t*l,int now,cod1ActorLease_t*pe
   if(cod1Actors->mapPath.contact.serial)*peer=cod1Actors->mapPath.contact;
   else if(beside)*peer=ally;
  }
+ if(fail==22)cod1Actors[1].mapPath.timeout++;
+ if(fail==23)cod1Actors[1].nativeData.entity.cell01a4++;
+ if(fail==24)cod1Actors[1].avoidance778.owner.generation++;
+ if(fail==25)player.entity.generation++;
+ if(fail==26)cod1Actors[1].defaults.allocation.cell025c++;
+ if(fail==27)cod1Actors[1].scriptedController.timer28++;
+ if(fail==28)cod1Actors[1].turretMount.currentStack[0]++;
+ if(fail==29)cod1Sentients[1].defaults.team++;
  stopped++;return fail!=17;
 }
 #define ActorMapStopClear(l,n) ActorMapStopScan(l,n,NULL)
@@ -232,6 +240,46 @@ static void enter(int action,int newPath){
  if(newPath)C1PFSetShort(p,0x38a,2047);
  cod1Sentients[0].rawGoal.position[0]=320;
  op.firstInit=0;stopped=0;
+}
+static void relay(void){
+ cod1ActorRecord_t*a=cod1Actors,*b=a+1;
+ unsigned char*p=a->defaults.pathWords;
+ for(int k=0;k<12;k++){
+  enter(100,0);
+  level.time=38000;
+  a->defaults.allocation.cell025c=1;
+  C1PFSetFloat(p,0x3ac,28.53f);C1PFSetFloat(p,0x3b0,52);
+  b->defaults.allocation.cell025c=k==10||k==11?3:7;
+  b->mapPath.timeout=38200;b->nativeData.entity.cell01a4=38050;
+  b->avoidance778=(Cod1ObservationTarget){ally.serial,ally.entity};
+  b->avoidance77c=(Cod1ObservationTarget){player.serial,player.entity};
+  if(k>=10)cod1Sentients[0].rawGoal.position[0]=32;
+  g_entities[81].s.pos.trBase[0]=g_entities[81].r.currentOrigin[0]=k>=10?32:49.3f;
+  if(k>=1&&k<=8)fail=21+k;
+  if(k==9||k==10)fail=17;
+  if(fail){
+   cod1ActorRecord_t before=*a;
+   assert(!choose()&&!legs&&stopped==1&&!memcmp(&before,a,sizeof(before)));
+   assert(b->avoidance778.serial==ally.serial&&b->avoidance77c.serial==player.serial);
+   continue;
+  }
+  assert(choose()&&!legs&&stopped==1&&a->mapPath.timeout==38500);
+  assert(C1PFShort(p,0x38a)==81&&!a->defaults.cell0774);
+  if(k==11){
+   assert(ActorMapYieldState(a)==1&&a->avoidance77c.serial==ally.serial);
+   assert(!b->avoidance778.serial&&!b->avoidance77c.serial&&b->mapPath.singleWait&&b->mapPath.timeout==38200);
+   continue;
+  }
+  assert(ActorMapYieldState(a)==2&&a->avoidance778.serial==ally.serial&&a->avoidance77c.serial==player.serial);
+  a->defaults.allocation.cell025c=7;
+  level.time=38249;
+  assert(choose()&&ActorMapYieldState(a)==2&&!a->mapPath.singleWait);
+  assert(a->mapPath.timeout==38500&&C1PFShort(p,0x38a)==81);
+  level.time=38250;
+  assert(choose()&&!ActorMapYieldState(a)&&a->mapPath.singleWait&&a->mapPath.timeout==38500);
+  assert(b->avoidance778.serial==ally.serial&&b->avoidance77c.serial==player.serial);
+ }
+ puts("PASS inherited client wait, 50 ms expiry, staged peer cleanup, ten refused publications");
 }
 static void combat(void){
  const int actions[]={100,211,214,215};
@@ -462,6 +510,7 @@ int main(void){
   }
  }
  puts("PASS first touching neighbour, independent target, two moving gaits and five stale reads");
+ relay();
  combat();
  puts("PASS GAME client detour, first selection, travel, STOP, paired delay, release and 48 failed publications");
  return 0;
