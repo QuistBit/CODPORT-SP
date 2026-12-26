@@ -2,7 +2,40 @@
 #define BG_COD1_ACTOR_PATH_WALL_H
 #include "bg_cod1_path_follow.h"
 #include "bg_cod1_actor_physics.h"
-/* The owner supplies world contacts only, on a validated retained path.
+/* The caller binds each physical plane to a current allocation.
+ * 4FE50 uses the Actor retry time for a Sentient. For a solid
+ * object compare its last disconnect with the path stamp, even if
+ * the intervening disconnectpaths call removed no links. */
+typedef struct {
+ unsigned hit,flags;
+ int disconnected,sentient;
+} C1PWPlane;
+static int C1PWRetry(const C1PWPlane*plane,int stamp,int now,int retry){
+ return plane->sentient?now<retry:!(plane->flags&0x4000u)&&stamp>plane->disconnected;
+}
+/* 5035E..50489. The contact that blocks travel is distinct from
+ * the first plane used by GSC and from the physical ground slot.
+ * With a Sentient, keep the first such owner at +6FE and mark a
+ * zero cursor with -1. Only a solid can request a new graph path. */
+typedef struct {unsigned hit;int rebuild;} C1PWDecision;
+static C1PWDecision C1PWResolve(unsigned char*p,const C1PWPlane*first,const C1PWPlane*last,int blocked){
+ C1PWDecision out={first->hit,0};
+ if(last->hit==2047)return out;
+ if(!first->sentient&&!last->sentient){
+  out.rebuild=blocked;
+  return out;
+ }
+ C1PFSetShort(p,0x38a,(int)(first->sentient?first->hit:last->hit));
+ if(!C1PFShort(p,0x384))C1PFSetShort(p,0x384,-1);
+ out.hit=blocked?(first->sentient?first->hit:last->hit):2047;
+ return out;
+}
+/* When a rebuild preserves the point count, 50428 returns zero
+ * before the first plane is restored. The fallback keeps the last. */
+static unsigned C1PWPublishedHit(C1PWDecision choice,unsigned last,int sameCount){
+ return choice.rebuild&&sameCount?last:choice.hit;
+}
+/* On a validated retained path,
  * GAME 4FEB0 runs the same movement operation again after restoring
  * position, velocity, ground and the three ground fields. */
 typedef struct {
@@ -48,7 +81,7 @@ static int C1PWAdjust(const unsigned char*p,unsigned flags,const float hit[2],fl
  delta[0]=(float)x;delta[1]=(float)y;turn->side=side;
  return 1;
 }
-/* 502AB. Only a remaining world contact can request a rebuild.
+/* 502AB. Evaluate progress before dispatching the contact owner.
  * Compare squared horizontal progress with 1/16 of the last request. */
 static int C1PWRebuild(const unsigned char*p,unsigned prior,unsigned side,
  const float*from,const float*to,const float*delta){

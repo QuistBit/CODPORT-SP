@@ -1,5 +1,6 @@
 """Retained movement contact, retry and finish boundaries on x86."""
 import argparse
+import hashlib
 from pathlib import Path
 import subprocess
 import tempfile
@@ -12,7 +13,48 @@ FIXTURE = r"""
 #include <string.h>
 #include "bg_cod1_actor_path_wall.h"
 
+/* Reference 4FEB0 with controlled 669B0 movement results and a
+ * successful rebuild retaining the same count. Test the actual
+ * displacements as well as the first, last and retained contacts. */
+static void planes(void){
+ FILE*f=fopen("planes.bin","wb");
+ assert(f);
+ for(int i=0;i<32768;i++){
+  int mode=i>>9,now=27400,stamp=27200,retry=now+((mode&1)?50:0);
+  unsigned char p[C1PF_BYTES]={0};
+  float start[3]={32,0,-12},delta[3]={8,0,1},requests[3][3]={{0}},end[3];
+  unsigned flags=256u|((mode&6)<<1);
+  C1PWPlane first={0},current;
+  C1PWTurn turn={0};
+  int k;
+  C1PFSetShort(p,0x380,2);C1PFSetShort(p,0x382,3);
+  C1PFSetShort(p,0x384,!!(mode&8));C1PFSetShort(p,0x38a,2047);
+  C1PFSetFloat(p,12,1);memcpy(p+0x3c8,start,12);
+  C1PFSetWord(p,0x3b8,16);C1PFSetWord(p,0x3bc,stamp);
+  C1PFSetFloat(p,0x3b0,mode&16?.001f:84.f);
+  for(k=0;k<3;k++){
+   int kind=(i>>(3*k))&7;
+   current=(C1PWPlane){!kind?2047:kind==1?2046:414+k,kind==3?0x4000u:0,
+    kind==4?stamp:kind==5?stamp-1:kind==6?stamp+1:0,kind==7};
+   if(!k)first=current;
+   memcpy(requests[k],delta,12);
+   memcpy(end,start,12);if(!((mode+k)&2)){end[0]=40;end[2]=-11;}
+   if(k==2||(!k&&current.hit==2047)||((mode&32)&&k==!!(mode&4))||
+      !C1PWRetry(&current,stamp,now,retry)||(!k&&!C1PWActive(p)))break;
+   float at[2]={27,((mode+k)&4)?5.f:-5.f},normal[2]={0,1};
+   assert(C1PWAdjust(p,flags,at,normal,delta,&turn));
+  }
+  int blocked=C1PWRebuild(p,flags,turn.side,start,end,delta);
+  C1PWDecision d=C1PWResolve(p,&first,&current,blocked);
+  int row[]={k+1,d.rebuild,(int)((flags&~12u)|turn.side),
+   (int)C1PWPublishedHit(d,current.hit,1),C1PFShort(p,0x384),C1PFShort(p,0x38a)};
+  assert(!d.rebuild||C1PWPublishedHit(d,current.hit,0)==first.hit);
+  assert(fwrite(row,sizeof(row),1,f)==1&&fwrite(requests,sizeof(requests),1,f)==1);
+ }
+ assert(!fclose(f));
+}
 int main(void){
+ planes();
  unsigned char p[C1PF_BYTES]={0},old[C1PF_BYTES],body[C1AP_BYTES];
  float from[3]={10,20,30},to[3]={12,20,-999},delta[3]={8,0,3};
  int i,k;
@@ -103,6 +145,11 @@ def main():
                         "/I" + str(ROOT / "src/game"), "/I" + str(ROOT / "src/qcommon"), *flags, "wall.c",
                         "/link", "/incremental:no"], cwd=path, check=True)
         subprocess.run([path / "wall.exe"], cwd=path, check=True)
+        data = (path / "planes.bin").read_bytes()
+        digest = hashlib.sha256(data).hexdigest()
+        if len(data) != 32768 * 60 or digest != "d5db6b3ac38c68a47c6db762a6be963bbcac5fbbfb9b492d41848fa0aed53e90":
+            raise ValueError(f"contact decisions {len(data)} bytes, SHA-256 {digest}")
+        print("PASS 32768 wall, object, disconnect and Sentient plane sequences", digest)
 
 
 if __name__ == "__main__":
