@@ -314,11 +314,18 @@ int G_Cod1TurretPlacedTurn(gentity_t*e){
  C1TMaskRecord*m;
  int next,handler,ready,first,ok;
  if(!e||!e->classname||e->s.eType!=ET_GENERAL||
-    (Q_stricmp(e->classname,"misc_mg42")&&Q_stricmp(e->classname,"misc_turret"))||
-    !TurretMapGunSelected())return 1;
- if(!G_Cod1EntityCapture(e,&ref))return 0;
+    (Q_stricmp(e->classname,"misc_mg42")&&Q_stricmp(e->classname,"misc_turret")))return 1;
+ if(!G_Cod1EntityCapture(e,&ref))return !TurretMapGunSelected();
+ if(!TurretMapGunSelected()&&!G_Cod1TurretFactoryOwns(&ref))return 1;
  r=TurretFind(&ref);
- if(!r)return 1; /* Dynamic spawns have their own owner and clock. */
+ if(!r){
+  int changed;
+  if(!G_Cod1TurretFactoryTurn(&ref,&changed))return 0;
+  if(!changed)return 1;
+  return G_Cod1TurretFactoryOwns(&ref)&&
+    G_Cod1GscPlacedGunEvent(&cod1GenericMapOwner,&ref,level.time,0)&&
+    G_Cod1EntitySameAllocation(&ref)&&G_Cod1TurretFactoryOwns(&ref);
+ }
  ready=C1TI14_Schedule(level.time,r->due,r->handler,&next,&handler);
  if(ready<=0)return !ready;
  if(cod1TurretFrameBusyEpoch||!G_Cod1TurretNavigationMask(&ref,&contents)||contents!=0x200004u||

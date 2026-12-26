@@ -1821,6 +1821,7 @@ static int EntityVisibilityPlaced(const GscEntityRef *ref){
 #include "g_cod1_actor_spawn_sight.inc"
 #include "g_cod1_turret_use.inc"
 #include "g_cod1_turret_map_think.inc"
+#include "g_cod1_turret_scripted.inc"
 #include "g_cod1_actor_active_prone.inc"
 #include "g_cod1_actor_immediate_host.inc"
 #include "g_cod1_actor_bullet.inc"

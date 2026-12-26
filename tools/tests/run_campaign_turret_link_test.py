@@ -10,6 +10,7 @@ from run_campaign_player_link_test import ROOT, GAME, span, stage
 OWNER = r"""
 #include "bg_cod1_weapondef.h"
 #include "bg_cod1_turret_constructor14.h"
+#include "bg_cod1_turret_target.h"
 #include "cod1_precache.h"
 static struct {
  unsigned epoch,incarnation,id,failed,registered[2],complete[2];

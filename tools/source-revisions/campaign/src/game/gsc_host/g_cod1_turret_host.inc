@@ -1,6 +1,7 @@
 /* Real native-CoD allocation and authoritative current pose. No donor spawn,
  * no renderer pose readback. Firing admission is a separate guarded contract. */
 #include "../bg_cod1_turret_pose.h"
+#include "g_cod1_turret_scripted.h"
 #include "../bg_cod1_turret_wire.h"
 #include "../../qcommon/cod1_turret_animated_pose14.h"
 #include "../bg_cod1_turret_target.h"
@@ -30,19 +31,23 @@ static C1TRecord cod1Turrets[C1T_CAPACITY];
 typedef struct {int valid;C1TRecord owner;gentity_t body;} C1TMaskRecord;
 static C1TMaskRecord cod1TurretMasks[C1T_CAPACITY];
 static c1mrResource_t cod1TurretModel;
+typedef struct {cod1ModelResourceReference_t reference;c1mrResource_t resource;} C1TScriptedModel;
+static C1TScriptedModel cod1ScriptedModels[C1T_CAPACITY];
 static C1TRPlaced cod1TurretDefs[C1TR_BIPOD_COUNT];
 static c1aw14Skeleton_t *cod1TurretAnimatedSkeleton;
 static uint64_t cod1TurretResourceEpoch;
 static int cod1TurretBusy;
 static uint64_t cod1TurretFrameBusyEpoch;
 static int TurretStoragePrivate(const void *p,size_t n) {
- return ActorOverlap(p,n,cod1TurretMasks,sizeof(cod1TurretMasks))||ActorUnmountedTagPrivate(p,n)||ActorImmediatePrivate(p,n)||ActorGenericPrivate(p,n)||ActorLookPrivate(p,n)||TurretActorTagPrivate(p,n)||TurretShotPrivate(p,n)||TurretActorPublisherPrivate(p,n)||TurretMountedPrivate(p,n)||TurretFitPrivate(p,n)||TurretAnimationPrivate(p,n)||TurretMountPrivate(p,n)||ActorOverlap(p,n,&cod1TurretAnimatedSkeleton,sizeof(cod1TurretAnimatedSkeleton))||ActorOverlap(p,n,cod1TurretAnimatedSkeleton,sizeof(c1aw14Skeleton_t))||TurretBankPrivate(p,n)||ActorOverlap(p,n,cod1Turrets,sizeof(cod1Turrets))||ActorOverlap(p,n,&cod1TurretModel,sizeof(cod1TurretModel))||
+ return ActorOverlap(p,n,cod1ScriptedModels,sizeof(cod1ScriptedModels))||
+  ActorOverlap(p,n,cod1TurretMasks,sizeof(cod1TurretMasks))||ActorUnmountedTagPrivate(p,n)||ActorImmediatePrivate(p,n)||ActorGenericPrivate(p,n)||ActorLookPrivate(p,n)||TurretActorTagPrivate(p,n)||TurretShotPrivate(p,n)||TurretActorPublisherPrivate(p,n)||TurretMountedPrivate(p,n)||TurretFitPrivate(p,n)||TurretAnimationPrivate(p,n)||TurretMountPrivate(p,n)||ActorOverlap(p,n,&cod1TurretAnimatedSkeleton,sizeof(cod1TurretAnimatedSkeleton))||ActorOverlap(p,n,cod1TurretAnimatedSkeleton,sizeof(c1aw14Skeleton_t))||TurretBankPrivate(p,n)||ActorOverlap(p,n,cod1Turrets,sizeof(cod1Turrets))||ActorOverlap(p,n,&cod1TurretModel,sizeof(cod1TurretModel))||
   ActorOverlap(p,n,cod1TurretDefs,sizeof(cod1TurretDefs))||ActorOverlap(p,n,&cod1TurretResourceEpoch,sizeof(cod1TurretResourceEpoch))||
   ActorOverlap(p,n,&cod1TurretBusy,sizeof(cod1TurretBusy))||
   ActorOverlap(p,n,&cod1TurretFrameBusyEpoch,sizeof(cod1TurretFrameBusyEpoch))||
   ActorOverlap(p,n,G_Cod1TurretControlHost(),sizeof(GscTurretHost));
 }
 static void TurretReset(void) {
+ memset(cod1ScriptedModels,0,sizeof(cod1ScriptedModels));
  memset(cod1TurretMasks,0,sizeof(cod1TurretMasks));
  ActorUnmountedTagReset();ActorImmediateReset();ActorLookReset();ActorGenericReset();TurretActorTagReset();TurretShotReset();TurretActorPublisherReset();TurretMountedReset();TurretFitReset();TurretAnimationReset();TurretMountReset();TurretBankReset();C1AW14_Free(cod1TurretAnimatedSkeleton);cod1TurretAnimatedSkeleton=NULL;
  memset(cod1Turrets,0,sizeof(cod1Turrets));memset(&cod1TurretModel,0,sizeof(cod1TurretModel));

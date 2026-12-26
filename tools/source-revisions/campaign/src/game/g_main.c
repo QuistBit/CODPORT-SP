@@ -2972,7 +2972,7 @@ static void G_RunFrameEntity(int i, gentity_t *ent) {
     }
     if(G_Cod1ScriptMotionFrame(ent)==2)return;
 	if(!G_Cod1EntityLinkRunEntity(ent)){G_Error("CoD structural link frame lost its current owner");return;}
-    if(!G_Cod1TurretPlacedTurn(ent)){G_Error("CoD placed turret lost its current turn at slot %d",i);return;}
+    if(!G_Cod1TurretPlacedTurn(ent)){G_Error("CoD turret lost its current turn at slot %d",i);return;}
 #endif
 	G_RunThink( ent );
 }

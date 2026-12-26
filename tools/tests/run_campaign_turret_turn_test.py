@@ -19,6 +19,7 @@ CHECK = r"""
 #include <limits.h>
 #include <fcntl.h>
 #include <io.h>
+#include "cod1_model_resource.h"
 #include "bg_cod1_turret_bipod.h"
 #include "bg_cod1_turret_pose.h"
 #include "bg_cod1_turret_target.h"
@@ -32,7 +33,7 @@ typedef struct {uint64_t serial;GscEntityRef owner;} Cod1ObservationTarget;
 typedef struct { int gunActive,gunTick; } C1TARecord;
 typedef struct { int scriptEventIndex; } Status;
 typedef struct { int inuse;const char *classname;
- struct {int eType,loopSound,cod1TurretTick;float cod1TurretAngles[3];} s;
+ struct {int eType,loopSound,cod1TurretTick,modelindex;float cod1TurretAngles[3];} s;
  struct {float currentOrigin[3],currentAngles[3];int linked,contents;}r;
  Status scriptStatusCurrent,scriptStatus; } gentity_t;
 typedef struct {unsigned version,bytes,contentsMask;int passEntity[2];float start[3],end[3],mins[3],maxs[3];}cod1SpatialTraceQuery_t;
@@ -225,7 +226,7 @@ static int TurretTargetEyeCurrent(const cod1ActorLease_t*l,int n,const float*eye
 }
 static int G_Cod1GscPlacedGunEvent(const cod1ActorBankOwner_t*b,const GscEntityRef*gun,int now,int release){
  assert(b==&cod1GenericMapOwner&&b->program==271&&level.time==now&&release==stops);
- assert(!memcmp(gun,&owner,sizeof(*gun))&&cod1TurretFrameBusyEpoch==41);
+ assert(!memcmp(gun,&owner,sizeof(*gun))&&cod1TurretFrameBusyEpoch==(TEST_GUN.used?41:0));
  if(release){++released;assert(!TEST_GUN.actor.epoch);}else ++notes;
  if(mode==21)++owner.generation;
  return mode!=22;
@@ -276,7 +277,74 @@ static int trap_Cod1SpatialPointSight(cod1SpatialTraceQuery_t*q,int seed,int*out
  if(mode==40)cod1SentientByEntity[slot]=0;
  return mode==41?0:COD1_SPATIAL_OK;
 }
+/* Shared by the unoccupied and placed turn test. The VFS and registry
+ * serve the actual PK3 blobs. The scheduler, bridge, pose and tracking
+ * are the production implementations included below. */
+#define MAX_QPATH 64
+#define Q_stricmpn _strnicmp
+#define COD1_PRECACHE_H
+@PRECACHE_TYPES@
+#include "gsc_host/g_cod1_turret_scripted.h"
+typedef struct FakeSession GscSession;
+typedef struct {int unused;} trajectory_t;
+@FACTORY_ROW@
+static int gscFactoryTurretBusy,gscFactoryTurretCancelled;
+static int gscTestBusy,gscTestCompleted,gscTestStopRequested;
+static uint64_t gscSoundEpoch=41;
+static const unsigned char*blob[2];
+static int sizes[2],opened,closed,fault,validated,partsRead;
+static const c1mrResource_t*liveModel;
+static cwDef_t definition;
+typedef int fileHandle_t;
+enum {FS_READ=1};
+static uint64_t G_Cod1EntityMapEpoch(void){return cod1EntityEpoch;}
+static GscTurretFactoryRow*GscTurretFactoryFind(const GscEntityRef*ref){
+ return gscFactoryTurrets->present&&!memcmp(ref,&gscFactoryTurrets->owner,sizeof(*ref))?gscFactoryTurrets:NULL;
+}
+static int GscTurretFactoryThreadCurrent(const GscEntityRef*ref,uint64_t serial){
+ return serial==9&&GscTurretFactoryFind(ref)&&G_Cod1EntitySameAllocation(ref);
+}
+static int G_Cod1TurretFactoryOwns(const GscEntityRef*ref){return GscTurretFactoryFind(ref)!=NULL;}
+static int G_Cod1TurretPlacedOwner(const GscEntityRef*ref){return TurretFind(ref)!=NULL;}
+static int G_Cod1TurretPlacedSlotBusy(unsigned i){return i!=0||TEST_GUN.used;}
+double CW_Number(const cwDef_t*d,const char*key){
+ assert(d==&definition&&(!strcmp(key,"vertTurnSpeed")||!strcmp(key,"horTurnSpeed")));
+ return 40;
+}
+static int trap_FS_FOpenFile(const char*name,int*h,int mode){
+ int i=strncmp(name,"xmodel/",7)!=0;
+ assert(mode==FS_READ&&opened==closed);
+ if(i)assert(!strncmp(name,"xmodelparts/",12)&&!strcmp(name+12,liveModel->partsName));
+ else assert(!strcmp(name,"xmodel/gun"));
+ *h=i+1;opened++;
+ return fault==2&&i?-1:sizes[i];
+}
+static void trap_FS_Read(void*out,int len,int h){
+ assert(h>=1&&h<=2&&len==sizes[h-1]);
+ memcpy(out,blob[h-1],len);
+ if(fault==3)((unsigned char*)out)[0]=99;
+}
+static void trap_FS_FCloseFile(int h){assert(h&&opened==closed+1);closed++;}
+static int trap_Cod1ModelResourceReference(const cod1ModelResourceReference_t*in,cod1ModelResourceReference_t*out){
+ assert(in->operation==COD1_MODEL_RESOURCE_VALIDATE&&in->scene==81);
+ validated++;*out=*in;
+ if(fault==1)out->scene++;
+ if(fault==7&&validated==3)level.restarted=1;
+ return 1;
+}
+static int trap_Cod1ModelPartName(const cod1ModelResourceReference_t*in,int i,cod1ModelPartNameResult_t*out){
+ assert(in->scene==81&&i>=0&&(unsigned)i<liveModel->skeleton.boneCount);
+ out->count=liveModel->skeleton.boneCount;partsRead++;
+ strcpy(out->name,liveModel->skeleton.boneName[i]);
+ if(fault==4)out->count++;
+ if(fault==5)out->name[0]='?';
+ if(fault==6)gscFactoryTurretCancelled=1;
+ return 1;
+}
+@MODEL_STORAGE@
 #include "gsc_host/g_cod1_turret_map_think.inc"
+#include "gsc_host/g_cod1_turret_scripted.inc"
+@FACTORY_TURN@
 static void init(int stop,int test,float pitch,float yaw){
  mode=test;blocked=stop;draws=prepared=0;
  memset(cod1TurretMasks,0,sizeof(cod1TurretMasks));
@@ -762,6 +830,54 @@ static void prePlayer(void){
   assert(TEST_GUN.controls[1]==0&&TEST_GUN.controls[0]==TEST_GUN.restPitch);
  }
 }
+static void scriptedTicks(const c1mrResource_t*model,const unsigned char*a,const unsigned char*b,const unsigned lengths[2]){
+ GscTurretFactoryRow*r=gscFactoryTurrets;
+ liveModel=model;blob[0]=a;blob[1]=b;sizes[0]=lengths[0];sizes[1]=lengths[1];
+ for(fault=7;fault>=0;--fault){
+  memset(cod1ScriptedModels,0,sizeof(cod1ScriptedModels));
+  memset(r,0,sizeof(*r));opened=closed=validated=partsRead=0;
+  init(8,0,0,15);TEST_GUN.used=0;TEST_GUN.due=1150;TEST_GUN.handler=12;
+  cod1TurretResourceEpoch=0;
+  r->owner=owner;r->present=r->committed=1;r->serial=9;r->resource=&definition;
+  r->modelIndex=ent.s.modelindex=5;
+  r->due=1100;r->handler=13;r->tracking.yaw=15;r->tracking.lastTickMs=950;
+  r->modelResource=(cod1ModelResourceReference_t){1,sizeof(r->modelResource),COD1_MODEL_RESOURCE_QUERY,2,81,1,0,"xmodel/gun"};
+  r->record.inuse=1;r->record.flags=2;r->record.team=1;r->record.private78=-1;
+  r->record.restPitch=-90;r->record.convergenceMs=2600;r->record.rangeSquared=1000000;
+  r->record.pitchMin=r->record.yawMin=-45;r->record.pitchMax=r->record.yawMax=45;
+  level.time=1099;
+  assert(G_Cod1TurretPlacedTurn(&ent)&&!validated&&!opened);
+  level.time=1100;
+  assert(G_Cod1TurretPlacedTurn(&ent)==!fault);
+  assert(!gscFactoryTurretBusy&&!cod1TurretFrameBusyEpoch&&opened==closed);
+  if(fault){
+   assert(r->due==1100&&r->handler==13&&r->record.restPitch==-90);
+   continue;
+  }
+  assert(r->due==1150&&r->handler==12&&opened==2&&partsRead==model->skeleton.boneCount);
+  assert(r->record.restPitch==(model==&loaded?expected.pitch[8]:-90));
+  assert(G_Cod1TurretPlacedTurn(&ent)&&validated==3);
+  autoSetup(1,1);TEST_GUN.used=0;pool[35].activation=-2;
+  c1tpStaticPose_t idle;
+  assert(C1TP_BuildPose(model,(float[]){0,15,0},0,&idle));
+  assert(C1TP_WorldMuzzle(&idle,ent.r.currentOrigin,ent.r.currentAngles,&TEST_GUN.flash));
+  assert(G_Cod1TurretPlacedTurn(&ent)&&r->due==1200&&r->record.private78==6);
+  assert(r->tracking.hasTarget&&r->record.state==r->tracking.trackingState&&notes==!!r->record.state);
+  /* A turn that has not closed the 5-degree cone gets up to 250 ms.
+   * The transition must wake the script exactly once, including a late tick. */
+  for(int j=0;j<5;j++){
+   level.time+=50;
+   assert(G_Cod1TurretPlacedTurn(&ent)&&r->tracking.hasTarget);
+   assert(r->record.state==r->tracking.trackingState&&notes==!!r->record.state);
+  }
+  assert(G_Cod1TurretPlacedTurn(&ent)&&notes==1&&opened==2&&partsRead==model->skeleton.boneCount);
+  level.time+=253;r->record.flags&=~3;
+  assert(G_Cod1TurretPlacedTurn(&ent)&&r->due==level.time+50&&!r->tracking.hasTarget&&notes==2);
+  assert(opened==2&&closed==2);
+ }
+ r->present=0;fault=0;memset(cod1SentientByEntity,0,sizeof(cod1SentientByEntity));
+ printf("PASS %u-bone factory schedule, registered pose, live scan, state transitions and 7 refusals\n",model->skeleton.boneCount);
+}
 static int scriptChecks,failAt;
 static int scriptedCurrent(void*ctx){
  return ctx==&owner&&++scriptChecks!=failAt;
@@ -809,7 +925,7 @@ int main(void){
  assert(fread(lengths,4,2,stdin)==2&&lengths[0]<=sizeof(model)&&lengths[1]<=sizeof(parts));
  assert(fread(model,1,lengths[0],stdin)==lengths[0]&&fread(parts,1,lengths[1],stdin)==lengths[1]);
  assert(C1MR_DecodeResource("mg42_bipod",model,lengths[0],"MG42_bipod1",parts,lengths[1],&loaded));
- scriptedTurns(&loaded);
+ scriptedTurns(&loaded);scriptedTicks(&loaded,model,parts,lengths);
  for(int j=0;j<2;j++){
   c1mrResource_t gun;
   char lod[128]={0};
@@ -818,7 +934,7 @@ int main(void){
   assert(lengths[0]>30&&memchr(model+30,0,lengths[0]-30)&&strlen((char*)model+30)<sizeof(lod));
   strcpy(lod,(char*)model+30);
   assert(C1MR_DecodeResource("gun",model,lengths[0],lod,parts,lengths[1],&gun));
-  scriptedTurns(&gun);
+  scriptedTurns(&gun);scriptedTicks(&gun,model,parts,lengths);
  }
  memset(cod1SentientByEntity,0,sizeof(cod1SentientByEntity));
  memset(cod1Sentients,0,sizeof(cod1Sentients));
@@ -899,10 +1015,17 @@ def main():
                 begin, end = text.rindex("static ", 0, pos), text.index("\n}", pos)
                 calls.append(text[begin:end + 2])
         code = code.replace("@GUNNER_CALLS@", "\n".join(calls))
+        bank = (GAME / "cod1_precache.h").read_text(encoding="utf-8")
+        code = code.replace("@PRECACHE_TYPES@", bank[bank.index("#define COD1_PRECACHE_VERSION"):bank.rindex("#endif")])
+        factory = (OVERLAY / "gsc_host/g_cod1_turret_factory.inc").read_text(encoding="utf-8")
+        code = code.replace("@FACTORY_ROW@", factory[factory.index("typedef struct {"):factory.index("static GscTurretFactoryRow gscFactoryTurretBefore")])
+        code = code.replace("@MODEL_STORAGE@", host[host.index("typedef struct {cod1ModelResourceReference_t reference;"):host.index("static C1TRPlaced cod1TurretDefs")])
+        code = code.replace("@FACTORY_TURN@", factory[factory.index("typedef struct {", factory.index("static int GscTurretFactoryFrames(")):])
         (path / "turn.c").write_text(code, encoding="utf-8")
         flags = ["/Od", "/fsanitize=address", "/Zi"] if args.asan else ["/O2"]
         subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", "/fp:precise", *flags,
-                        "/I" + str(OVERLAY), "/I" + str(GAME), "turn.c", "/link",
+                        "/I" + str(OVERLAY), "/I" + str(GAME), "/I" + str(OVERLAY.parent / "qcommon"),
+                        "/I" + str(ROOT / "src/qcommon"), "turn.c", "/link",
                         "/incremental:no"], cwd=path, check=True)
         subprocess.run([path / "turn.exe"], input=data, cwd=path, check=True)
 

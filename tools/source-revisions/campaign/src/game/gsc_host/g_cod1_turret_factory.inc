@@ -1,8 +1,7 @@
-/* GAME31150/233D0. Native-created turrets initially have no model: the GSC
- * assigns it later. This owner admits that genuine unlinked, unoccupied phase.
- * Registered model fields are a separate phase, not a current DObj/pose.
- * Model firstthink, linked/target/occupied frames and nonempty weapon scripts
- * remain explicit boundaries; no stand-in model or manufactured tag is used. */
+/* GAME 31150 / 233D0. A spawnTurret allocation starts without a model.
+ * setmodel owns the registered resource. The ordinary entity visit uses
+ * its live transform and samples the actual unoccupied rig before aiming. */
+#include "g_cod1_turret_scripted.h"
 #include "../g_cod1_turret_factory.h"
 #include "../bg_cod1_turret_spawn_resources14.h"
 #include "../bg_cod1_turret_initial_pose14.h"
@@ -12,12 +11,13 @@ typedef struct {
  int present,committed,broken,definition,handler,due;
  uint64_t serial,program,sessionId,itemEpoch,itemIncarnation;GscSession*session;GscEntityRef owner;
  unsigned registry;const cwDef_t*resource;cwDef_t definitionBytes;
- C1TS14Record record;C1TS14EntityProjection spawn;float controls[3];
+ C1TS14Record record;C1TS14EntityProjection spawn;
+ c1ttState_t tracking;GscEntityRef target;
  /* Keep the constructor immutable. Only a native pose publication may
   * advance the live trajectories checked by the thread and frame owners. */
  trajectory_t pos,apos;
  /* Zero is the original constructor's no-model phase. A positive index
-  * owns registered resource + fields only; firstthink still needs a DObj. */
+  * owns a registered source. It conveys no sampled pose or firing right. */
  int modelIndex;const char*modelPath;char model[MAX_QPATH];
  cod1ModelResourceReference_t modelResource;
 } GscTurretFactoryRow;
@@ -179,7 +179,7 @@ static int GscTurretFactoryPrepare(void*u,const GscTurretSpawnRequest*input,GscT
  e->s.eType=ET_GENERAL;e->s.groundEntityNum=ENTITYNUM_NONE;e->takedamage=qtrue;e->health=r->spawn.health;e->damage=r->spawn.damage;
  e->r.contents=r->spawn.contents;e->r.svFlags|=SVF_USE_CURRENT_ORIGIN;e->r.svFlags&=~SVF_NOCLIENT;VectorCopy(r->spawn.mins,e->r.mins);VectorCopy(r->spawn.maxs,e->r.maxs);
  G_SetOrigin(e,r->spawn.origin);G_SetAngle(e,r->spawn.angles);e->s.pos.trType=TR_STATIONARY;e->s.apos.trType=TR_INTERPOLATE;
- r->pos=e->s.pos;r->apos=e->s.apos;
+ r->pos=e->s.pos;r->apos=e->s.apos;r->tracking.lastTickMs=level.time-50;
  saved=*r;trap_LinkEntity(e);if(memcmp(&saved,r,sizeof(saved))||!GscTurretFactoryCurrent(&l)||!GscTurretFactoryBody(r))goto done;ok=1;
 done:gscFactoryTurretBusy=0;if(!ok)GscTestError(error,cap,"turret constructor allocation/precache/script/resource/owner boundary refused");return ok;
 }
@@ -202,19 +202,76 @@ static int GscTurretFactoryFinish(void*u,const GscTurretSpawnTicket*input,int co
  r->committed=1;G_Printf("[turret factory] committed slot=%u weapon=%s due=%d model=none\n",r->owner.slot,r->resource->name,r->due);return 1;
 }
 static const GscTurretSpawnHost gscTurretFactoryHost={NULL,GscTurretFactoryPrepare,GscTurretFactoryFinish};
-static int GscTurretFactoryFrames(int now,int(*current)(void*),void*context){unsigned i;int next,handler,status,ok=0;C1TS14Record record;C1TU14Projection projection;
- if(gscFactoryTurretBusy){gscFactoryTurretCancelled=1;return 0;}if(!current)return 0;gscFactoryTurretBusy=1;gscFactoryTurretCancelled=0;
+/* The Session admits the frame before the VM buckets. Type-10 turns are
+ * owned by the subsequent entity visit, after any parent/tag movement.
+ * This boundary still validates the complete set of native allocations. */
+static int GscTurretFactoryFrames(int now,int(*current)(void*),void*context){
+ int ok=0;
+ if(gscFactoryTurretBusy){gscFactoryTurretCancelled=1;return 0;}
+ if(!current)return 0;
+ gscFactoryTurretBusy=1;gscFactoryTurretCancelled=0;
  if(!GscTurretFactoryFrameFence(now,current,context))goto done;
- for(i=0;i<C1TS14_CAPACITY;i++){GscTurretFactoryRow*r=gscFactoryTurrets+i;if(!r->present)continue;
-  if(!r->committed||r->session!=gscTestSession||r->sessionId!=gscTestId||!GscTurretFactoryBody(r))goto done;
-  status=C1TI14_Schedule(now,r->due,r->handler,&next,&handler);if(status<0)goto done;if(!status)continue;
-  /* A registered model is not evidence that native tag/pose work ran. Do
-   * not silently take the missing-model branch or advance its schedule. */
-  if(r->modelIndex)goto done;
-  if(r->handler==13){/* No DObj/model: both native tag lookups are absent. */r->due=next;r->handler=handler;G_Printf("[turret factory] firstthink slot=%u tick=%d missing_model_tags=1 next=%d\n",r->owner.slot,now,next);continue;}
-  if(!C1TU14_Update(&r->record,r->controls,now,&record,&projection)||projection.stopEventSound||projection.notifyStateChange||projection.loopSound)goto done;
-  r->record=record;memcpy(r->controls,projection.controls,12);r->due=projection.nextThink;r->handler=handler;
+ for(unsigned i=0;i<C1TS14_CAPACITY;i++){
+  const GscTurretFactoryRow*r=gscFactoryTurrets+i;
+  if(r->present&&(!r->committed||r->session!=gscTestSession||r->sessionId!=gscTestId))goto done;
  }
- ok=GscTurretFactoryFrameFence(now,current,context);
-done:gscFactoryTurretBusy=0;return ok;
+ ok=1;
+done:
+ gscFactoryTurretBusy=0;
+ return ok;
+}
+typedef struct {
+ GscTurretFactoryRow*row,before;
+ gentity_t body;
+ int time,frame,previous;
+} GscTurretDue;
+static int GscTurretDueCurrent(void*ctx){
+ const GscTurretDue*t=ctx;
+ const GscEntityRef*ref=&t->before.owner;
+ return gscFactoryTurretBusy&&!gscFactoryTurretCancelled&&!gscTestBusy&&
+  !gscTestCompleted&&!gscTestStopRequested&&!level.spawning&&!level.restarted&&
+  level.time==t->time&&level.framenum==t->frame&&level.previousTime==t->previous&&
+  gscSoundEpoch==ref->epoch&&G_Cod1EntityMapEpoch()==ref->epoch&&
+  !memcmp(t->row,&t->before,sizeof(t->before))&&GscTurretFactoryThreadCurrent(ref,t->before.serial)&&
+  !memcmp(g_entities+ref->slot,&t->body,sizeof(t->body));
+}
+int G_Cod1TurretFactoryTurn(const GscEntityRef*ref,int*changed){
+ GscTurretFactoryRow*r=GscTurretFactoryFind(ref);
+ GscTurretDue t;
+ cod1TurretStep_t step={0};
+ C1TU14Projection projection;
+ int next,handler,status,ok=0;
+ if(!ref||!changed)return 0;
+ *changed=0;
+ if(!r)return 1;
+ if(gscFactoryTurretBusy){gscFactoryTurretCancelled=1;return 0;}
+ if(!GscTurretFactoryThreadCurrent(ref,r->serial)||G_Cod1TurretPlacedOwner(ref))return 0;
+ status=C1TI14_Schedule(level.time,r->due,r->handler,&next,&handler);
+ if(status<=0)return status==0;
+ t.row=r;t.before=*r;t.body=g_entities[ref->slot];
+ t.time=level.time;t.frame=level.framenum;t.previous=level.previousTime;
+ gscFactoryTurretBusy=1;gscFactoryTurretCancelled=0;
+ if(!GscTurretDueCurrent(&t))goto done;
+ step.first=r->handler==13;step.owner=*ref;step.target=r->target;
+ step.record=r->record;step.tracking=r->tracking;
+ if(r->modelIndex){
+  step.modelIndex=r->modelIndex;step.resource=r->modelResource;
+  step.pool=(int)(r-gscFactoryTurrets);
+  step.pitchRate=(float)CW_Number(r->resource,"vertTurnSpeed");
+  step.yawRate=(float)CW_Number(r->resource,"horTurnSpeed");
+  if(r->record.soundMsec>0||!G_Cod1ScriptedTurretStep(&step,GscTurretDueCurrent,&t))goto done;
+ }else if(!step.first){
+  float controls[3]={step.tracking.pitch,step.tracking.yaw,step.tracking.pitchCorrection};
+  if(step.target.epoch||!C1TU14_Update(&r->record,controls,t.time,&step.record,&projection)||
+     projection.loopSound||projection.stopEventSound||projection.nextThink!=next)goto done;
+  step.tracking.pitch=projection.controls[0];step.tracking.yaw=projection.controls[1];
+  step.tracking.pitchCorrection=projection.controls[2];step.tracking.lastTickMs=t.time;
+ }
+ if(!GscTurretDueCurrent(&t))goto done;
+ *changed=(step.record.state==0)!=(r->record.state==0);
+ r->record=step.record;r->tracking=step.tracking;
+ r->due=next;r->handler=handler;ok=1;
+done:
+ gscFactoryTurretBusy=0;
+ return ok;
 }
