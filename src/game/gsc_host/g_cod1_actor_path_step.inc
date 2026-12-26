@@ -400,7 +400,7 @@ static int ActorMapTravelAngles(const C1MapMovement*c,const C1PathStep*plan,cons
   if(!ActorMapDirectFacing(now,plan->path,row)||
      !ActorVisibleAngles(origin,c->enemy,offset,mode?t->alternate:t->base))return 0;
  }else if(!mode){
-  t->base[0]=0;t->base[1]=t->base[2]=plan->heading;
+  C1PathStepFacing(plan,o->pitch,o->yaw,o->yawCopy,t->base);
  }else if(mode!=1)return 0;
  t->desired=mode?t->alternate[2]:t->base[2];
  return 1;
@@ -925,12 +925,13 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
   }
   t->category=7;
  }else{
+  const cod1ActorOrientationDefaults_t*o=&a->nativeData.orientation;
   if(!ActorMapPrepareTravel(&c,&plan,position,t->root.translation,C1APU(life,0xf0)))goto fail;
-  t->base[1]=t->base[2]=plan.heading;t->category=1;
+  C1PathStepFacing(&plan,o->pitch,o->yaw,o->yawCopy,t->base);t->category=1;
  }
  stage=4;
  if(!rootMotion){
-  t->physics=1;t->desired=plan.heading;
+  t->physics=1;t->desired=t->base[2];
   memcpy(t->alternate,a->orientAngles138,12);memcpy(t->world,plan.delta,12);
   if(!combat&&c.overrideMode){
    const cod1ActorOrientationDefaults_t*o=&a->nativeData.orientation;

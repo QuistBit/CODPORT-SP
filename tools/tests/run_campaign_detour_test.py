@@ -83,7 +83,7 @@ typedef struct {
  struct { int currentSource;uint64_t selectionSerial,lastSelectionFrame; } scriptedController;
  struct { unsigned char pathWords[C1PF_BYTES];int cell0774,lifeWords[32]; } defaults;
 } cod1ActorRecord_t;
-enum { COD1_ACTOR_LEASE_PLAYER=1,COD1_ACTOR_LEASE_ACTOR=2 };
+enum { COD1_ACTOR_LEASE_PLAYER=1,COD1_ACTOR_LEASE_ACTOR=2,COD1_CRITICAL_STATE=8 };
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){
  return a->slot==b->slot&&a->epoch==b->epoch&&a->generation==b->generation;
 }
@@ -752,7 +752,10 @@ def main():
         b = detour.index("static int ActorMapDetourCurrent(", a)
         c = registry.index("static int ActorDeathLifetime(")
         d = registry.index("int G_Cod1BspLinkedOwner(", c)
-        case = FIXTURE.replace("/* YIELD_DECISION */", player + "\n" + motion[start:end] + registry[c:d] + detour[a:b])
+        select = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_locomotion_select.inc").read_text("utf-8")
+        held = select.index("static int ActorMapCriticalStopOwner(")
+        critical = select[held:select.index("\n}", held) + 2]
+        case = FIXTURE.replace("/* YIELD_DECISION */", player + "\n" + critical + "\n" + motion[start:end] + registry[c:d] + detour[a:b])
         (path / "detour.c").write_text(case, encoding="utf-8")
         subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3", "/fp:precise",
                         "/I" + str(ROOT / "src/game"), "/I" + str(ROOT / "src/qcommon"),

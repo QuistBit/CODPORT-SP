@@ -70,8 +70,79 @@ static void previousPlane(void){
  }
  printf("PASS previous plane: %d updates and %d refused providers, negative cursor, actor probe and player mask\n",count,rejected);
 }
+static void approach(unsigned char*p,float length){
+ memset(p,0,C1PF_BYTES);
+ C1PFSetShort(p,0x380,2);C1PFSetShort(p,0x382,2);C1PFSetShort(p,0x38a,2047);
+ C1PFSetFloat(p,4,length);C1PFSetFloat(p,16,1);C1PFSetFloat(p,20,160);
+ C1PFSetFloat(p,32,length-160);C1PFSetFloat(p,0x390,length);
+ C1PFSetFloat(p,0x39c,1);C1PFSetFloat(p,0x3a8,1);C1PFSetFloat(p,0x3ac,1);
+ C1PFSetFloat(p,0x3b0,64);C1PFSetFloat(p,0x3c4,160);C1PFSetFloat(p,0x3cc,length-160);
+}
+static void boundaries(void){
+ static const struct {float x,y;unsigned packed;} cases[]={
+  {1,0,0},{1,1,8192},{0,1,16384},{-1,1,24576},{-1,0,32768},
+  {-1,-1,40960},{0,-1,49152},{1,-1,57344},
+  {.470973909f,.882147133f,11269},{-.999703526f,.0243495386f,32514},
+  {-.44506678f,.895497382f,21194},{-.999837577f,.0180232991f,32580},
+  {-.681022346f,-.732262611f,41338}
+ };
+ unsigned char path[C1PF_BYTES];
+ float position[3]={0},root[3]={.2f,0,0};
+ const C1PathStepTrace clear={1,-1};
+ approach(path,0);
+ for(unsigned i=0;i<sizeof(cases)/sizeof(*cases);i++){
+  C1PathStep next;
+  C1PathHeading h={0};
+  h.direction[9][0]=cases[i].x;h.direction[9][1]=cases[i].y;
+  assert(C1PathStepPrepare(&next,path,&h,position,root,clear)&&!next.retainFacing);
+  assert(next.heading==cases[i].packed*(360.f/65536));
+ }
+ printf("PASS turn angles: 8 compass points and 5 short-angle boundaries\n");
+}
+static void arriving(void){
+ const C1PathStepTrace clear={1,-1};
+ unsigned char path[C1PF_BYTES];
+ float position[3]={0},root[3]={-.000026f,.2f,0},base[3];
+ C1PathHeading h={0};
+ C1PathStep next;
+ approach(path,0);
+ /* Stand on the end point for more than two full history wraps.
+  * The last nonzero sample is overwritten on the tenth tick. */
+ h.direction[9][1]=1;
+ for(unsigned i=1;i<=23;i++){
+  assert(C1PathStepPrepare(&next,path,&h,position,root,clear));
+  assert(C1PFShort(next.path,0x380)==2&&C1PFFloat(next.path,0x3ac)==0);
+  assert(!next.delta[0]&&!next.delta[1]&&!next.delta[2]);
+  assert(next.retainFacing==(i>=10)&&next.history.next==i%10);
+  C1PathStepFacing(&next,3,33,72,base);
+  if(i>=10){assert(base[0]==3&&base[1]==33&&base[2]==72);}
+  else{assert(!base[0]&&base[1]==90&&base[2]==90);}
+  h=next.history;memcpy(path,next.path,sizeof(path));
+ }
+ for(int lower=0;lower<2;lower++)for(int i=0;i<3;i++){
+  float length=i==0?1:i==1?59.9998f:60;
+  straight(path,1,length,70);
+  C1PFSetShort(path,0x380,lower+1);C1PFSetShort(path,0x382,2);C1PFSetShort(path,0x386,lower);
+  assert(C1PathStepPrepare(&next,path,&h,position,root,clear));
+  assert(next.retainFacing==(i<2)&&next.history.direction[h.next][1]==1);
+  C1PathStepFacing(&next,3,33,72,base);
+  assert(base[0]==(i<2?3:0)&&base[1]==(i<2?33:90)&&base[2]==(i<2?72:90));
+ }
+ approach(path,1);
+ assert(C1PathStepPrepare(&next,path,&h,position,root,clear));
+ assert(!next.retainFacing&&next.heading==90);
+ approach(path,100);memset(&h,0,sizeof(h));
+ h.direction[9][1]=-.55555556f;h.direction[8][1]=-.5625f;
+ assert(C1PathStepPrepare(&next,path,&h,position,root,clear)&&next.retainFacing);
+ assert(next.history.direction[0][1]==1&&next.history.direction[8][1]==-.5f&&next.history.direction[9][1]==-.5f);
+ h.direction[8][0]=.0001f;
+ assert(C1PathStepPrepare(&next,path,&h,position,root,clear)&&!next.retainFacing&&next.heading==0);
+ printf("PASS facing at arrival: 23 stationary steps, 7 final/active distances, 2 opposing histories\n");
+}
 int main(void){
  previousPlane();
+ arriving();
+ boundaries();
  static const float strides[7][3]={{0,0,0},{.5f,0,.25f},{0,1.5f,0},{3,4,0},{4,-3,8},{10,0,0},{0,-300,0}};
  static const float lengths[7]={0,.5f,1.5f,5,5,10,300};
  unsigned char path[C1PF_BYTES],saved[C1PF_BYTES];
