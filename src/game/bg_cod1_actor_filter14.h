@@ -32,6 +32,15 @@ typedef struct {
     int clearPairs,store770,store6fe,store774,retire,pairedStop,opposing,peerDelay;
 } C1AF14Stage;
 
+/* 53500 reads the previous MAIN category, even after changing combat
+ * actions. A hold can still select a bend or a stop. A running or
+ * stopped Actor alone retains an old +778/+77C pair during +770. */
+static int C1AF14HeldPose(int category){
+ return category>=2&&category<=4;
+}
+static int C1AF14KeepPair(const C1AF14Frame*v){
+ return v->now<v->timeout&&(v->category==1||v->category==7);
+}
 static int C1AF14Validate(const unsigned char *p,const C1AF14Frame *v){
     uint32_t seen[64]={0};
     float movement[3]={v->delta[0],v->delta[1],v->interval};
@@ -44,7 +53,7 @@ static int C1AF14Validate(const unsigned char *p,const C1AF14Frame *v){
         * sets an animation category. Only that visit may carry zero. */
        (v->firstSelection?
            (v->firstSelection!=1||v->category||v->timeout||v->deadline||v->nonzero11d0):
-           ((v->category<1 || v->category>4) && v->category!=7)) ||
+           (v->category!=1&&!C1AF14HeldPose(v->category)&&v->category!=7)) ||
        (unsigned)v->nonzero11d0>1u || v->empty778!=1 ||
        (v->nonzero11d0 && v->timeout<=v->now && v->now>INT32_MAX-50) ||
        !C1MMP14_Vec(movement)||!C1MMP14_Vec(v->origin)||v->interval<0 ||
@@ -304,7 +313,8 @@ static int C1AF14KeepsPath(const C1AF14Frame*v,const C1AF14Stage*s){
     if(s->nearKind==C1AF14_ACTOR){
         const C1AF14Member *r;
         int close=s->nearSquared<1406.25f;
-        if((v->category!=7&&!v->firstSelection&&!(v->category==1&&close&&s->peerDelay))||
+        if((v->category!=7&&!v->firstSelection&&!C1AF14HeldPose(v->category)&&
+      !(v->category==1&&close&&s->peerDelay))||
            s->clearPairs!=2||s->opposing||v->now<v->timeout||
            (unsigned)s->nearIndex>=C1AF14_ROWS||s->nearIndex==v->owner)return 0;
         r=v->members+s->nearIndex;

@@ -142,7 +142,9 @@ static int C1AD14Inner(unsigned char *p,const C1AF14Frame *v,C1AF14Stage *s,
     int i,partial,side,changed;
     float look=C1PFFloat(p,0x3ac),origin[3],dir[2],first[3],second[3],shift[2];
     const int player=C1AF14AlliedClient(v,s);
-    if(s->classified!=-1||(!player&&v->category!=1&&v->category!=7&&!v->firstSelection)||!C1MMP14_Vec(other))return 0;
+    /* The scan validated the prior pose. Categories 2, 3 and 4 can
+  * enter from cover before the new movement pose has been selected. */
+ if(s->classified!=-1||!C1MMP14_Vec(other))return 0;
     if(!s->nearKind){
         if(!cursor||s->tail==2047)return 0;
         if(C1AD14Dist(v->origin,other)>=3600){

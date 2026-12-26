@@ -319,7 +319,10 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
     l->entity.slot,now,contact.entity.slot,!!a->mapPath.contact.serial,gait.action,C1PFShort(path,0x380));
   a->mapPath.contact=contact;
  }
- if(step.pairedStop||(prior&&v.now>=v.timeout)){
+ if(step.pairedStop||(prior&&!C1AF14KeepPair(&v))){
+  /* A retained +770 in a held pose outlives the old pair. The new
+   * stationary choice still owns this wait until the scheduled time. */
+  if(!step.pairedStop&&v.now<v.timeout)a->mapPath.singleWait=1;
   a->avoidance778=self;a->avoidance77c=blocker;
   if(g_debugMove.integer)
    G_Printf("[map yield] owner=%u tick=%d peer=%u wait=%d count=%d\n",

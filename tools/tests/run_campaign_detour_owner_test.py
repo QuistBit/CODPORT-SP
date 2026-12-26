@@ -344,6 +344,31 @@ int main(void){
  }
  readFault=0;
  puts("PASS contact with WORLD, independent alignment bytes and ten protected path view fields");
+ for(int cat=2;cat<=4;cat++){
+  for(int wait=0;wait<2;wait++){
+   enter(100,1);a->defaults.allocation.cell025c=cat;
+   if(!wait)level.time=38000;
+   a->defaults.lifeWords[(0x298-0x26c)/4]=0;
+   g_entities[81].s.pos.trBase[0]=g_entities[81].r.currentOrigin[0]=87;
+   for(int i=0;i<4;i++){
+    C1PFSetFloat(p,28*i,(float)(320-80*i));C1PFSetFloat(p,28*i+12,1);
+    C1PFSetFloat(p,28*i+20,80);
+   }
+   C1PFSetShort(p,0x380,5);C1PFSetShort(p,0x382,5);C1PFSetShort(p,0x388,3);
+   C1PFSetFloat(p,0x3c4,80);C1PFSetFloat(p,0x3ac,1.81f);
+   reason[0]=0;
+   assert(choose()&&!reason[0]&&stopped==1&&a->mapPath.category==7&&C1PFShort(p,0x380)==5);
+   if(wait){
+    assert(!legs&&!ActorMapYieldState(a)&&a->mapPath.singleWait==1);
+    assert(a->mapPath.timeout==38000&&C1PFShort(p,0x38a)==2047);
+    level.time=38000;a->defaults.allocation.cell025c=7;
+    assert(choose()&&stopped==2);
+   }
+   assert(legs&&ActorMapYieldState(a)==1&&!a->mapPath.singleWait);
+   assert(a->mapPath.timeout==38500&&C1PFShort(p,0x38a)==81);
+  }
+ }
+ puts("PASS six held-pose cover choices at 87 units with five points, waiting pair release and reacquisition");
  combat();
  puts("PASS GAME client detour, first selection, travel, STOP, paired delay, release and 48 failed publications");
  return 0;

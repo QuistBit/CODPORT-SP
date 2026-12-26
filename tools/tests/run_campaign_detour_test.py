@@ -220,14 +220,16 @@ static void owners(void){
 /* Compare every byte, including the two retry clocks, the one-hop
  * wait, contact count and the three-point path after each decision.
  * The reference used the same synthetic hull, slots and flat floor. */
-static void combatDetours(int world){
+static void combatDetours(int scene){
+ const int world=scene==1,held=scene==2;
+ static const float cover[8]={29,32,37.5f,50,60,63,87,111};
  static const int action[4]={100,211,214,215};
  static const float d[8]={32,37.4998f,37.5f,50,59.99f,60,63,79};
  static const float close[8]={15.25f,22,25,27.5f,29,29.5f,29.999f,30};
  static const int blocks[4]={7,0,1,3};
  int n;
  unsigned char p[C1PF_BYTES],out[C1PF_BYTES];
- FILE *results=fopen(world?"world.bin":"combat.bin","wb");
+ FILE *results=fopen(held?"held.bin":world?"world.bin":"combat.bin","wb");
  assert(results&&sizeof(int)==4&&sizeof(p)==984);
  for(n=0;n<32768;n++){
   C1AF14Frame v;
@@ -236,10 +238,11 @@ static void combatDetours(int world){
   Scene s={blocks[(n>>12)&3]};
   setup(p,&v);
   C1AF14Member *r=v.members+1;
-  v.category=n&4?7:1;v.goal[0]=n&8?32.0f:-110.0f;v.inRange=0;
+  v.category=held?2+n%3:n&4?7:1;v.goal[0]=n&8?32.0f:-110.0f;v.inRange=0;
   v.goalRadius=50;v.personalSpace=40;
   v.timeout=n&256?6750:6500;v.deadline=n&128?7300:6450;
-  r->trBase[0]=(world?close:d)[(n>>9)&7];r->hit=world?2046:2047;
+  if(held)v.delta[0]=0;
+  r->trBase[0]=(held?cover:world?close:d)[(n>>9)&7];r->hit=world?2046:2047;
   r->goalKnown=1;r->inRange=!!(n&16);
   r->yieldsToOwner=!!(n&32);r->category=r->yieldsToOwner?7:1;
   C1PFSetShort(p,0x38a,n&64?81:2047);
@@ -247,8 +250,8 @@ static void combatDetours(int world){
   C1PFSetWord(p,0x3b8,16);
   memcpy(out,p,sizeof(p));
   assert(C1AF14Scan(p,&v,&step));
-  if(step.classified<0)status=C1AD14Try(out,p,&v,&step,r->trBase,action[n&3],trace,probe,&s);
-  if(step.pairedStop||v.now>=v.timeout)pair=step.pairedStop;
+  if(step.classified<0)status=C1AD14Try(out,p,&v,&step,r->trBase,held&&(n&4)?500:action[n&3],trace,probe,&s);
+  if(step.pairedStop||!C1AF14KeepPair(&v))pair=step.pairedStop;
   if(step.store6fe)C1PFSetShort(out,0x38a,step.tail);
   assert(status&&step.classified>=0);
   row[0]=step.classified;row[1]=step.timeout;row[2]=step.deadline;
@@ -261,6 +264,7 @@ static void combatDetours(int world){
 int main(void){
  combatDetours(0);
  combatDetours(1);
+ combatDetours(2);
  {
   C1AF14Member r={0};
   for(int hit=0;hit<=2048;hit++){
@@ -583,6 +587,12 @@ def main():
                         "/I" + str(ROOT / "src/game"), "/I" + str(ROOT / "src/qcommon"),
                         *flags, "detour.c", "/link", "/incremental:no"], cwd=path, check=True)
         subprocess.run([path / "detour.exe"], cwd=path, check=True)
+        held = (path / "held.bin").read_bytes()
+        digest = hashlib.sha256(held).hexdigest()
+        if len(held) != 32768 * 1008 or digest != "05a77edfd181622be00230c8b1fab17efae028f633f951fde51c2673a0b8dc4c":
+            raise ValueError(f"prior pose path decisions {len(held)} bytes, SHA-256 {digest}")
+        print("PASS 32768 prior categories 2, 3, 4 through actions 100, 211, 214, 215, 500", digest)
+        del held
         wall = (path / "world.bin").read_bytes()
         digest = hashlib.sha256(wall).hexdigest()
         if len(wall) != 32768 * 1008 or digest != "b683f6634c1412e616189a1d857bea5aec283f334d1e080a20a56a3f8d3eee19":
