@@ -31,6 +31,7 @@ enum { EMPTY, RESERVE, HELPER, TURRET, SPAWNER, ACTOR, VEHICLE, SOLID, POINT, MO
 enum { MASK=0x00820011u };
 static unsigned role[MAX_GENTITIES],actorFlags,refused,reads,backend,fault;
 static cod1ActorPathView_t actor;
+gentity_t*g_camEnt;
 void QDECL G_Printf(const char*fmt,...){(void)fmt;}
 int trap_Milliseconds(void){return 1;}
 uint64_t G_Cod1EntityMapEpoch(void){return cod1EntityEpoch;}
@@ -39,15 +40,20 @@ static int G_Cod1BodyReserveCurrent(const GscEntityRef*q){return role[q->slot]==
 static int G_Cod1ScriptHelperCurrent(const GscEntityRef*q){return role[q->slot]==HELPER;}
 static int Cod1PathEntityTurretCurrent(const GscEntityRef*q){return role[q->slot]==TURRET;}
 static int Cod1PathEntitySpawnerCurrent(const GscEntityRef*q){return role[q->slot]==SPAWNER;}
-static int Cod1PathVehicle(const GscEntityRef*q){return role[q->slot]==VEHICLE;}
+static int Cod1PathVehicle(const GscEntityRef*q){return role[q->slot]==VEHICLE?2:0;}
 static int Cod1PathProjectionRecord(const GscEntityRef*q){return q->slot==TRIGGER;}
 int G_Cod1ActorPathRead(const GscEntityRef*q,cod1ActorPathView_t*out){
- if(role[q->slot]!=ACTOR)return 0;
+ ++reads;if(role[q->slot]!=ACTOR)return 0;
  *out=actor;out->lease.entity=*q;out->flags=actorFlags;return 1;
 }
-static int G_Cod1PathEntityRead(const GscEntityRef*q,uint32_t*out){
- ++reads;*out=cod1PathEntities[q->slot].flags;return !refused;
-}
+#define Cod1DoorCurrent(q) 0
+#define G_Cod1PathTriggerMultipleCurrent(q) ((q)->slot==TRIGGER)
+#define G_Cod1PathTriggerHurtCurrent(q) 0
+#define G_Cod1SpawnPointCurrent(q) ((q)->slot==POINT&&!refused)
+#define Cod1InfoPointCurrent(q) 0
+#define Cod1PathEntityModelCurrent(q) ((q)->slot==MODEL)
+#define Cod1HealthCurrent(q) ((q)->slot==ITEM)
+#define Cod1PathProjectionActive(q,c) 0
 static int G_Cod1VehiclePathState(const GscEntityRef*q,int m){abort();}
 static int Cod1PlacementMasked(const GscEntityRef*);
 static int Cod1PathQueryTrace(const cod1SpatialTraceQuery_t*,trace_t*,uint32_t,int);
@@ -126,6 +132,10 @@ static void setup(int dynamic){
   else if(i==TRIGGER){r->kind=14;e->r.contents=r->nativeContents=0x40000000u;}
   else if(i==ITEM){r->kind=8;}
  }
+ g_camEnt=g_entities+HELPER;
+ g_entities[RESERVE].neverFree=qtrue;
+ cod1PathEntities[TURRET].kind=10;cod1PathEntities[SPAWNER].kind=11;
+ cod1PathEntities[ACTOR].present=cod1PathEntities[VEHICLE].present=0;
  memset(&input,0,sizeof(input));input.contentsMask=MASK;
  input.mins[0]=input.mins[1]=-15;input.maxs[0]=input.maxs[1]=15;input.maxs[2]=30;
  input.passEntity[0]=input.passEntity[1]=ENTITYNUM_NONE;
@@ -134,20 +144,41 @@ static void unchanged(void){
  static C1SpawnTraceRow empty[MAX_GENTITIES];
  assert(!cod1SpawnTraceBusy&&!memcmp(cod1SpawnTraceRows,empty,sizeof(empty)));
 }
+static void flags(void){
+ GscEntityRef ref,stale;
+ uint32_t f=9;
+ setup(0);assert(G_Cod1EntityCapture(&g_entities[ACTOR],&ref));
+ for(int i=0;i<8;i++){
+  actorFlags=(unsigned)i<<12;
+  assert(G_Cod1PathEntityRead(&ref,&f)&&f==(actorFlags&0x3000u));
+  assert(G_Cod1ContactFlags(&ref,&f)&&f==(actorFlags&0x4000u));
+ }
+ f=9;
+ cod1PathEntities[ACTOR].present=1;
+ assert(!G_Cod1PathEntityRead(&ref,&f)&&f==9);
+ assert(!G_Cod1ContactFlags(&ref,&f)&&f==9);
+ assert(!G_Cod1PathSpawnWorldReady());
+ cod1PathEntities[ACTOR].present=0;
+ stale=ref;stale.generation++;reads=0;
+ assert(!G_Cod1PathEntityRead(&stale,&f)&&!reads&&f==9);
+ assert(!G_Cod1PathEntityRead(&ref,&cod1PathEntities[ACTOR].flags)&&!reads);
+ assert(!G_Cod1ContactFlags(&ref,NULL)&&!reads);
+}
 int main(void){
+ flags();
  trace_t result,old;uint64_t receipt;unsigned n=0;
  for(unsigned i=0;i<=35;i++){
   if(i>=30&&i<=33)continue;
   setup(0);assert(G_Cod1PathSpawnWorldReady());reads=0;fault=i;
   memset(&old,0x55,sizeof(old));result=old;
   assert(G_Cod1PathNodePlaceTrace(&input,&result)==!i);
-  if(!i){assert(result.fraction==.375f&&reads==2*(DYNAMIC-ACTOR));}
+  if(!i){assert(result.fraction==.375f&&reads==2*(DYNAMIC-1));}
   else {assert(!memcmp(&result,&old,sizeof(old)));n++;}
   assert(backend==1&&input.contentsMask==MASK);unchanged();
  }
  for(unsigned i=1;i<=29;i++){
   setup(0);assert(G_Cod1PathNodeWorldBegin(&receipt));
-  reads=0;assert(G_Cod1PathNodeWorldCurrent(receipt)&&reads==DYNAMIC-ACTOR);
+  reads=0;assert(G_Cod1PathNodeWorldCurrent(receipt)&&reads==DYNAMIC-1);
   disturb(i);assert(!G_Cod1PathNodeWorldCurrent(receipt)&&!cod1NodeWorldReceipt);n++;
  }
  for(unsigned i=0;i<=35;i++){
@@ -175,7 +206,7 @@ int main(void){
   assert(!G_Cod1PathSpawnTrace(&input,&result)&&!memcmp(&result,&old,sizeof(old)));
   unchanged();
  }
- printf("PASS queried and masked path worlds, one read per ordinary slot per boundary, %u changed calls refused\n",n);
+ printf("PASS queried and masked path worlds, one Actor lookup per live row per capture and validation, %u changed calls refused\n",n);
  return 0;
 }
 """
@@ -194,6 +225,7 @@ def source():
     ])
     return "\n".join([
         HOST.replace("@RECORDS@", records),
+        span(text, "static int Cod1PathFlagsCurrent(", "/* Original6B180 is a non-linked"),
         routine(registry, "static int Cod1PlacementDynamic("),
         span(text, "static int Cod1ModelExcluded(", "/* Separate typed path-flag proof"),
         CHECK,

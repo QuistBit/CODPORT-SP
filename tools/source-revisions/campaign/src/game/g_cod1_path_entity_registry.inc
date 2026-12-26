@@ -401,22 +401,25 @@ static int Cod1PathVehicle(const GscEntityRef *ref){
                        strcmp(e->classname,"sound_blend"))) return 0;
  return G_Cod1VehiclePathState(ref,Cod1PlacementMasked(ref));
 }
-static int Cod1EntityFlagRead(const GscEntityRef*input,uint32_t*out,int contact){
- GscEntityRef ref;const C1PathEntityRecord*r;cod1ActorPathView_t actor;
- if(!input||!out||Cod1PathEntityOverlap(out,sizeof(*out)))return 0;ref=*input;
- if(!G_Cod1EntitySameAllocation(&ref))return 0;r=&cod1PathEntities[ref.slot];
+/* The caller captured ref and read its Actor once in this callback-free
+ * visit. Null is a negative lookup, never permission to prefer a second
+ * native owner over an existing Actor. */
+static int Cod1PathFlagsCurrent(const GscEntityRef*input,uint32_t*out,int contact,
+ const cod1ActorPathView_t*actor){
+ const GscEntityRef ref=*input;
+ const C1PathEntityRecord*r=cod1PathEntities+ref.slot;
  if(!r->present||r->entity.epoch!=ref.epoch||r->entity.generation!=ref.generation||r->entity.slot!=ref.slot){
   int vehicle=Cod1PathVehicle(&ref);
   if(vehicle){
-   if(G_Cod1ActorPathRead(&ref,&actor))return 0;
+   if(actor)return 0;
    *out=vehicle==1&&!contact?0x1000u:0;return 1;
   }
-  if(!G_Cod1ActorPathRead(&ref,&actor))return 0;
-  *out=actor.flags&(contact?0x4000u:0x3000u);return 1;
+  if(!actor)return 0;
+  *out=actor->flags&(contact?0x4000u:0x3000u);return 1;
  }
  if(r->kind==10||r->kind==11)return 0; /* Initial turret proof is mask-specific only. */
  /* Two simultaneous native owners cannot be resolved by lookup priority. */
- if(G_Cod1ActorPathRead(&ref,&actor))return 0;
+ if(actor)return 0;
  if((r->kind==12||r->kind==13)&&!Cod1DoorCurrent(&ref))return 0;
  if((r->kind==2||r->kind==14)&&!G_Cod1PathTriggerMultipleCurrent(&ref))return 0;
  if(r->kind==16&&!G_Cod1PathTriggerHurtCurrent(&ref))return 0;
@@ -428,6 +431,13 @@ static int Cod1EntityFlagRead(const GscEntityRef*input,uint32_t*out,int contact)
     (g_entities[ref.slot].r.contents!=r->shape.contents&&
      !Cod1PathProjectionActive(&ref,(uint32_t)g_entities[ref.slot].r.contents))))return 0;
  *out=contact?(r->flags&0x4000u):r->flags;return 1;
+}
+static int Cod1EntityFlagRead(const GscEntityRef*input,uint32_t*out,int contact){
+ GscEntityRef ref;cod1ActorPathView_t actor;
+ if(!input||!out||Cod1PathEntityOverlap(out,sizeof(*out)))return 0;
+ ref=*input;
+ if(!G_Cod1EntitySameAllocation(&ref))return 0;
+ return Cod1PathFlagsCurrent(&ref,out,contact,G_Cod1ActorPathRead(&ref,&actor)?&actor:NULL);
 }
 int G_Cod1PathEntityRead(const GscEntityRef*input,uint32_t*out){
  return Cod1EntityFlagRead(input,out,0);
@@ -691,13 +701,15 @@ static int Cod1PathWorldRow(int i,uint32_t mask,int noDynamic,int mode,C1SpawnTr
  else if(row&&row->active!=!!e->inuse)return 0;
  if(!e->inuse)return 1;
  if(!G_Cod1EntityCapture(e,&ref))return 0;
- reserve=G_Cod1BodyReserveCurrent(&ref);
- helper=G_Cod1ScriptHelperCurrent(&ref);
- turret=Cod1PathEntityTurretCurrent(&ref);
- spawner=Cod1PathEntitySpawnerCurrent(&ref);
+ /* Only reject impossible roles early. Each positive candidate still
+  * needs its full current allocation, birth and state checks. */
+ reserve=e->neverFree&&G_Cod1BodyReserveCurrent(&ref);
+ helper=e==g_camEnt&&G_Cod1ScriptHelperCurrent(&ref);
+ turret=r->kind==10&&Cod1PathEntityTurretCurrent(&ref);
+ spawner=r->kind==11&&Cod1PathEntitySpawnerCurrent(&ref);
  ordinary=!reserve&&!helper&&!turret&&!spawner;
- if(ordinary&&!G_Cod1PathEntityRead(&ref,&flags))return 0;
  actor=(ordinary||row)?G_Cod1ActorPathRead(&ref,&a):0;
+ if(ordinary&&!Cod1PathFlagsCurrent(&ref,&flags,0,actor?&a:NULL))return 0;
  if(mode==C1_PATH_CAPTURE){
   row->ref=ref;row->isReserve=reserve;row->isHelper=helper;row->isTurret=turret;row->isSpawner=spawner;
   row->flags=flags;row->shared=e->r;row->state=e->s;row->isActor=actor;
@@ -911,15 +923,8 @@ static int Cod1NodeWorldCapture(uint64_t*out,int stage){
  cod1NodeStaging=stage;
  cod1NodeWorldEpoch=G_Cod1EntityMapEpoch();cod1NodeWorldCount=level.num_entities;cod1NodeWorldTime=level.time;
  memset(cod1NodeWorldRows,0,sizeof(cod1NodeWorldRows));
- for(i=0;i<cod1NodeWorldCount;i++){
-  C1SpawnTraceRow*r=cod1NodeWorldRows+i;gentity_t*e=g_entities+i;
-  if(!(r->active=!!e->inuse))continue;
-  if(!G_Cod1EntityCapture(e,&r->ref))goto fail;
-  r->isReserve=G_Cod1BodyReserveCurrent(&r->ref);r->isHelper=G_Cod1ScriptHelperCurrent(&r->ref);
-  r->isTurret=Cod1PathEntityTurretCurrent(&r->ref);r->isSpawner=Cod1PathEntitySpawnerCurrent(&r->ref);
-  if(!r->isReserve&&!r->isHelper&&!r->isTurret&&!r->isSpawner&&!G_Cod1PathEntityRead(&r->ref,&r->flags))goto fail;
-  r->shared=e->r;r->state=e->s;r->isActor=G_Cod1ActorPathRead(&r->ref,&r->actor);
- }
+ for(i=0;i<cod1NodeWorldCount;i++)
+  if(!Cod1PathWorldRow(i,0x00820011u,stage?C1_NODE_NORMAL:1,C1_PATH_CAPTURE,cod1NodeWorldRows+i))goto fail;
  cod1NodeWorldReceipt=++cod1NodeWorldSerial;
  if(!G_Cod1PathNodeWorldCurrent(cod1NodeWorldReceipt))return 0;
  *out=cod1NodeWorldReceipt;return 1;
