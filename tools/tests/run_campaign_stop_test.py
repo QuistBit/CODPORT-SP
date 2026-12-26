@@ -668,6 +668,51 @@ static void validateStop(void){
   side.pathGraphReceipt=side.goalGraphReceipt;
   C1PFSetShort((unsigned char*)side.defaults.pathWords,0x380,2);
   assert(ActorMapCombatSearching(&side)&&ActorMapSelectedPath(&side));
+  /* Reproduce a 4 -> 2 transition at t=188250. 53F68 wrote +770
+   * at 187800. The search step owns the replacement path immediately. */
+  for(int paired=0;paired<2;paired++)for(int remaining=1;remaining<=500;remaining++){
+   cod1ActorRecord_t next=side,bad,prior;
+   const int now=188300-remaining;
+   next.pair=paired;next.avoidance77c.owner.slot=21;
+   next.mapPath.timeout=188300;next.mapPath.singleWait=!paired;
+   C1PFSetShort(next.defaults.pathWords,0x382,2);C1PFSetShort(next.defaults.pathWords,0x38a,2047);
+   prior=next;
+   assert(ActorMapCombatWait(&next,now)&&ActorMapStopDelay(&next,now));
+   assert(!ActorMapCombatWait(&next,187799)&&!ActorMapStopDelay(&next,188300));
+   assert(!memcmp(&next,&prior,sizeof(next))&&!ActorMapRetainedStop(&next));
+#define REFUSE_ROOT_WAIT(op) do{bad=next;op;assert(!ActorMapCombatWait(&bad,now));}while(0)
+   REFUSE_ROOT_WAIT(bad.pair=-1);
+   REFUSE_ROOT_WAIT(bad.pair=!paired);
+   REFUSE_ROOT_WAIT(bad.mapPath.singleWait=2);
+   REFUSE_ROOT_WAIT(bad.mapPath.contact.serial=21);
+   REFUSE_ROOT_WAIT(bad.pathGraphReceipt++);
+   REFUSE_ROOT_WAIT(bad.mapPath.goal++);
+   REFUSE_ROOT_WAIT(bad.combat.receipt++);
+   REFUSE_ROOT_WAIT(bad.critical.stack[0]=4);
+   REFUSE_ROOT_WAIT(bad.turretMount.currentStack[0]=4);
+   REFUSE_ROOT_WAIT(bad.defaults.allocation.cell0120=4);
+   REFUSE_ROOT_WAIT(bad.pathPlanning=1);
+   REFUSE_ROOT_WAIT(bad.scriptedController.timer28=210);
+   REFUSE_ROOT_WAIT(bad.mapPath.category=7);
+   REFUSE_ROOT_WAIT(bad.alive=0);
+   REFUSE_ROOT_WAIT(C1PFSetShort(bad.defaults.pathWords,0x382,1));
+   REFUSE_ROOT_WAIT(C1PFSetShort(bad.defaults.pathWords,0x386,2));
+   REFUSE_ROOT_WAIT(C1PFSetShort(bad.defaults.pathWords,0x38a,22));
+#undef REFUSE_ROOT_WAIT
+   C1PFSetShort(next.defaults.pathWords,0x38a,21);
+   assert(ActorMapStopDelay(&next,now)==paired);
+   next=prior;next.defaults.allocation.cell0120=4;
+   next.mapPath.category=1;next.mapPath.source=2;
+   assert(ActorMapCombatMoving(&next)&&!ActorMapStopDelay(&next,now));
+   next=prior;next.scriptedController.timer28=203;next.defaults.allocation.cell0120=4;
+   assert(ActorMapCombatWait(&next,now));
+   next.pathGraphReceipt=0;C1PFSetWord(next.defaults.pathWords,0x380,0);
+   assert(ActorMapCombatWait(&next,now));
+   next.scriptedController.timer28=202;next.defaults.allocation.cell0120=3;
+   next.mapPath.source=GSC_MAP_COMBAT;next.mapPath.category=4;
+   assert(ActorMapCombatWait(&next,now));
+  }
+  puts("PASS 1000 combat search and root delays across retirement, replanning and deadline expiry");
   side.defaults.allocation.cell0120=4;assert(!ActorMapSelectedPath(&side));
   side.scriptedController.timer28=207;assert(ActorMapSelectedPath(&side));
   side.scriptedController.timer28=208;assert(!ActorMapSelectedPath(&side));

@@ -156,21 +156,6 @@ static int ActorMapGoalReplaced(const cod1ActorRecord_t*a){
    a->mapPath.goal<a->goal.assignment&&!a->pathGraphReceipt&&
    !C1PFWord((const unsigned char*)a->defaults.pathWords,0x380);
 }
-/* Enemy proximity at 53F4A starts the half-second +770 delay.
- * This is a path decision, not an instruction to skip physics. */
-static int ActorMapStopDelay(const cod1ActorRecord_t*a,int now){
- return now>=0&&a->mapPath.timeout>now&&a->mapPath.timeout-now<=500&&
-    (a->mapPath.goal==a->goal.assignment||ActorMapGoalReplaced(a))&&
-    ActorMapCombatStopped(a);
-}
-/* At 4 -> 2, the previous stop still owns the +770 delay. The new
- * combat action has not been selected yet. Only accept that delay from
- * a verified, retained route. State entry does not retire the timer. */
-static int ActorMapCombatWait(const cod1ActorRecord_t*a,int now){
- return a->combat.active?ActorMapStopDelay(a,now):
-    a->turretMount.currentStack[0]==4&&a->critical.stack[0]==4&&
-    now>=0&&a->mapPath.timeout>now&&ActorMapTravelStop(a,now);
-}
 static int ActorMapCombatStationary(const cod1ActorRecord_t*a){
  return a->combat.active&&a->mapPath.frame&&a->mapPath.goal&&a->mapPath.goal<=a->goal.assignment&&
    a->mapPath.source==GSC_MAP_COMBAT&&a->mapPath.category==4&&!a->mapPath.kind&&
@@ -296,6 +281,37 @@ static int ActorMapSelectedPath(const cod1ActorRecord_t*a){
  return !a->pathPlanning&&(ActorMapStopped(a)||
    (a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&
     C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)>0));
+}
+/* Enemy proximity at 53F4A starts the half-second +770 delay.
+ * 52A30 retires +6F4 and +774 but leaves +770 on the Actor. On
+ * success 5A670 can select the search MAIN and install a new route
+ * within that interval. Only the next 5AEFE travel decision consumes
+ * the delay via 53500. The intervening MAIN still runs root motion. */
+static int ActorMapRootDelay(const cod1ActorRecord_t*a){
+ const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
+ const int count=C1PFShort(p,0x380),tail=C1PFShort(p,0x38a);
+ int pair;
+ if(!a->alive||!a->combat.active||!a->goalGraphReceipt||a->combat.receipt!=a->goalGraphReceipt||
+    a->mapPath.contact.serial||!ActorMapSelectedPath(a)||
+    !(ActorMapCombatSearching(a)||ActorMapCombatStationary(a)||ActorMapCoverFiring(a)))return 0;
+ pair=ActorMapYieldState(a);
+ if(pair<0||(pair?a->mapPath.singleWait!=0:a->mapPath.singleWait!=1))return 0;
+ if(!count)return !a->pathGraphReceipt&&!C1PFWord(p,0x380);
+ return a->pathGraphReceipt==a->goalGraphReceipt&&C1PFData(p,a->nativeData.entity.origin)&&
+    (tail==2047||(pair&&tail==(int)a->avoidance77c.owner.slot));
+}
+static int ActorMapStopDelay(const cod1ActorRecord_t*a,int now){
+ return now>=0&&a->mapPath.timeout>now&&a->mapPath.timeout-now<=500&&
+    (a->mapPath.goal==a->goal.assignment||ActorMapGoalReplaced(a))&&
+    (ActorMapCombatStopped(a)||ActorMapRootDelay(a));
+}
+/* At 4 -> 2, the previous stop still owns the +770 delay. The new
+ * combat action has not been selected yet. Only accept that delay from
+ * a verified, retained route. State entry does not retire the timer. */
+static int ActorMapCombatWait(const cod1ActorRecord_t*a,int now){
+ return a->combat.active?ActorMapStopDelay(a,now):
+    a->turretMount.currentStack[0]==4&&a->critical.stack[0]==4&&
+    now>=0&&a->mapPath.timeout>now&&ActorMapTravelStop(a,now);
 }
 /* 66CB0 dispatches through the current stack, even with a POP pending.
  * Only the state-2 callback consults the queued top at +BC. */
