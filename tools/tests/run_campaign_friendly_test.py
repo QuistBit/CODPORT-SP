@@ -37,9 +37,10 @@ static int Cod1PlacedGraphCurrent(void){return ++calls!=stale;}
 
 typedef struct {
  GscEntityRef owner,enemy;
- uint64_t serial,claimGraph;
+ uint64_t serial,claimGraph,chainGraph;
+ unsigned followPending;
  struct {int team;} defaults;
- struct {unsigned node0040,node004c;} rawGoal;
+ struct {unsigned node0040,node004c;GscEntityRef entityGoal;} rawGoal;
 } cod1SentientRecord_t;
 typedef struct {int timer28,timer2c,timer34;} cod1ActorScriptedController_t;
 typedef struct {
@@ -63,6 +64,10 @@ static int cod1SentientByEntity[MAX_GENTITIES],cod1ActorByEntity[MAX_GENTITIES];
 static int actorValid,active,events,waiters,lastTick,traceMode,traces;
 static cod1ActorLease_t player,ally;
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
+static cod1SentientRecord_t* ActorFollowTarget(const cod1SentientRecord_t*s){
+ return ActorRefEqual(&s->rawGoal.entityGoal,&player.entity)&&
+        s->followPending==(unsigned)!s->rawGoal.node004c?cod1Sentients:NULL;
+}
 static int ActorLeaseValid(const cod1ActorLease_t*l){
  return !memcmp(l,&player,sizeof(player))||(actorValid&&!memcmp(l,&ally,sizeof(ally)));
 }
@@ -215,7 +220,16 @@ static void position(void){
    assert(!p->claimGraph&&s->rawGoal.node0040==1&&a->combat.coverRoot==5);
    assert(!a->critical.command_count&&events==2&&!cod1Friendly.deadline);stale=0;
   }
+  if(k==3){
+   s->rawGoal.entityGoal=player.entity;s->rawGoal.node004c=2;s->chainGraph=41;
+   assert(!ActorFriendlyPosition(&cod1Friendly,level.time)&&s->rawGoal.node004c==2&&!s->followPending);
+   s->chainGraph=42;++s->rawGoal.entityGoal.generation;
+   assert(!ActorFriendlyPosition(&cod1Friendly,level.time)&&s->rawGoal.node0040&&!s->followPending);
+   --s->rawGoal.entityGoal.generation;
+  }
   press();assert(events==3+k&&!s->claimGraph&&!s->rawGoal.node0040&&!s->rawGoal.node004c);
+  assert(s->followPending==(unsigned)(k>=3));
+  if(k>=3)assert(ActorRefEqual(&s->rawGoal.entityGoal,&player.entity)&&s->chainGraph==42);
   assert(!a->combat.coverRoot&&!a->turretMount.claimedNode40&&p->claimGraph==42);
   assert(p->rawGoal.node0040==n.index+1&&p->rawGoal.node004c==n.index+1);
   assert(G_Cod1CoverOwned(42,2,level.time,player.serial,n.index+1).kind==6);
@@ -236,6 +250,7 @@ int main(void){
  level.clients=&client;level.num_entities=8;pm->ps=&client.ps;
  g_entities[0].client=&client;g_entities[0].inuse=1;g_entities[0].health=600;
  client.ps.commandTime=1;client.ps.stats[STAT_HEALTH]=600;
+ player.entity.epoch=ally.entity.epoch=51;
  player.kind=COD1_ACTOR_LEASE_PLAYER;player.serial=43;player.entity.generation=1;
  ally.kind=COD1_ACTOR_LEASE_ACTOR;ally.serial=58;ally.entity.slot=7;ally.sentientIndex=1;
  ally.entity.generation=2;cod1SentientByEntity[7]=2;cod1ActorByEntity[7]=1;

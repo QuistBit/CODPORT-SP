@@ -4,7 +4,7 @@ typedef struct {
     cod1FollowResult_t result;
     cod1SentientRecord_t *target;
     uint64_t graph;
-    int now;
+    int now,heldThisTick;
     int (*current)(void*);
     void *context;
 } C1FollowGoalPlan;
@@ -16,7 +16,7 @@ static int ActorProbeFollowPath(const cod1ActorRecord_t*,const cod1SentientRecor
  * may refresh in that case. A new script assignment still needs release. */
 static int ActorFollowClaimCurrent(const cod1ActorRecord_t *a,const cod1SentientRecord_t *s,
                                    const cod1SentientRecord_t *leader){
-    return a&&s->rawGoal.node004c&&s->defaults.team==2&&leader!=s&&leader->defaults.team==2&&
+    return a&&(s->rawGoal.node004c||s->followPending)&&s->defaults.team==2&&leader!=s&&leader->defaults.team==2&&
         a->combat.active&&a->combat.receipt==s->chainGraph&&s->claimGraph==s->chainGraph&&
         ActorCoverBinding(a)&&cod1Sentients+a->sentientIndex==s&&
         s->enemy.epoch&&ActorRefEqual(&s->enemy,&a->combat.enemy)&&
@@ -59,6 +59,7 @@ static int ActorChooseFollowGoal(const cod1ActorRecord_t *actor,const cod1Sentie
     if(!G_Cod1FollowSelect(&q,&plan->result)){
         EntityError(error,capacity,"setgoalentity could not resolve the published friendly chain");return 0;
     }
+    plan->heldThisTick=q.sameTick&&plan->result.kept;
     /* 52050 skips equal XYZ (including signed zero) and an observer
      * with no cached start. 73515 can retain the old rank without a trial. */
     if(plan->result.destination&&!plan->result.kept&&self->observation54&&
@@ -76,20 +77,18 @@ static void ActorCommitFollowGoal(cod1SentientRecord_t *self,const C1FollowGoalP
     int changed;
     if(!plan->target)return;
     changed=self->rawGoal.node004c!=r->destination||!self->followTime;
-    plan->target->node0044=r->anchor;
-    plan->target->anchorTime=plan->now;
+    if(!plan->heldThisTick){
+        plan->target->node0044=r->anchor;
+        plan->target->anchorTime=plan->now;
+    }
     self->followTime=plan->now;
     self->followSerial=plan->target->serial;
-    if(r->destination){
-        self->chainGraph=plan->graph;
-        self->rawGoal.node004c=r->destination;
-        if(r->radius!=0){
-            self->defaults.goalradius=r->radius;
-            self->defaults.goalradiusSquared=r->square;
-        }
-    }else{
-        self->rawGoal.node004c=0;
-        if(!self->node0044)self->chainGraph=0;
+    self->chainGraph=plan->graph;
+    self->rawGoal.node004c=r->destination;
+    self->followPending=!r->destination;
+    if(r->destination&&r->radius!=0){
+        self->defaults.goalradius=r->radius;
+        self->defaults.goalradiusSquared=r->square;
     }
     if(g_debugMove.integer>1&&changed)
         G_Printf("[follow goal] owner=%u target=%u tick=%d anchor=%u destination=%u\n",
@@ -105,7 +104,7 @@ static cod1SentientRecord_t *ActorFollowTarget(const cod1SentientRecord_t *self)
     cod1SentientRecord_t *target;
     unsigned index;
     if(!self->followSerial||!self->followTime||self->followTime>level.time||
-       !self->rawGoal.node004c||!self->chainGraph||!G_Cod1EntitySameAllocation(ref))return NULL;
+       self->followPending!=(unsigned)!self->rawGoal.node004c||!self->chainGraph||!G_Cod1EntitySameAllocation(ref))return NULL;
     index=cod1SentientByEntity[ref->slot];
     if(!index||index>COD1_SENTIENT_CAPACITY)return NULL;
     target=cod1Sentients+index-1;
@@ -131,12 +130,13 @@ static int ActorRefreshFollowGoal(cod1ActorRecord_t *a,cod1SentientRecord_t *s,
     }
     plan.current=current;plan.context=context;
     if(!ActorChooseFollowGoal(a,s,target,&plan,error,capacity))return 0;
-    if(!plan.result.destination){
-        EntityError(error,capacity,"follow route requires release of its previous point");return 0;
-    }
     ActorCommitFollowGoal(s,&plan);
-    memcpy(s->rawGoal.position,plan.result.position,12);
-    memcpy(a->goal.position,plan.result.position,12);
+    /* 73A80 leaves position and radius alone on a miss. The next
+     * formation update may select a real point on this same order. */
+    if(plan.result.destination){
+        memcpy(s->rawGoal.position,plan.result.position,12);
+        memcpy(a->goal.position,plan.result.position,12);
+    }
     return 1;
 }
 

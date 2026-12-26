@@ -172,7 +172,7 @@ static void boundaries(void){
 #undef REFUSE
 }
 /* Drive the public goal owner with the same graph as the matrix. */
-#define COD1_SENTIENT_CAPACITY 6
+#define COD1_SENTIENT_CAPACITY 10
 #define COD1_ACTOR_LEASE_PLAYER 1
 #define COD1_ACTOR_LEASE_ACTOR 2
 typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
@@ -186,8 +186,8 @@ typedef struct {uint64_t serial;GscEntityRef owner;} Cod1ObservationTarget;
 typedef struct {int assigned;uint64_t assignment;float position[3];} cod1ActorGoalSnapshot_t;
 typedef struct {
     struct {struct {int followmin,followmax;} allocation;uint32_t pathWords[246],cell0774;} defaults;
-    struct {struct {uint32_t word[5];} row[6];} observations;
-    Cod1ObservationTarget observationTargets[6];
+    struct {struct {uint32_t word[5];} row[COD1_SENTIENT_CAPACITY];} observations;
+    Cod1ObservationTarget observationTargets[COD1_SENTIENT_CAPACITY];
     struct {int busy;} motion;
     unsigned sentientIndex;
     uint64_t serial;
@@ -201,20 +201,22 @@ typedef struct {
 typedef struct {
     GscEntityRef owner,enemy;
     uint64_t serial,claimGraph,chainGraph,followSerial;
-    unsigned kind,node0044,observation54;uint64_t nearestGraphReceipt;
+    unsigned kind,node0044,observation54,followPending,actorIndex;
+    unsigned char observation58,observation59;
+    uint64_t nearestGraphReceipt;
     int activation,anchorTime,followTime;
     struct {unsigned team;float goalradius,goalradiusSquared,cell0020;} defaults;
     struct {GscEntityRef entityGoal;float position[3];unsigned node0040,node004c;} rawGoal;
 } cod1SentientRecord_t;
-static unsigned cod1SentientByEntity[6];
-static cod1SentientRecord_t cod1Sentients[6];
-static cod1ActorRecord_t cod1Actors[6];
-static gentity_t g_entities[6];
+static unsigned cod1SentientByEntity[COD1_SENTIENT_CAPACITY];
+static cod1SentientRecord_t cod1Sentients[COD1_SENTIENT_CAPACITY];
+static cod1ActorRecord_t cod1Actors[COD1_SENTIENT_CAPACITY];
+static gentity_t g_entities[COD1_SENTIENT_CAPACITY];
 static int cod1ActorGoalBusy,cod1ActorGoalCancelled;
 static struct {int integer;} g_debugMove;
 static void G_Printf(const char*fmt,...){(void)fmt;assert(0);}
 static int ActorRefEqual(const GscEntityRef *a,const GscEntityRef *b){return !memcmp(a,b,sizeof(*a));}
-static int G_Cod1EntitySameAllocation(const GscEntityRef *a){return a->epoch==57&&a->slot<6&&a->generation==1;}
+static int G_Cod1EntitySameAllocation(const GscEntityRef *a){return a->epoch==57&&a->slot<COD1_SENTIENT_CAPACITY&&a->generation==1;}
 static int ActorPerceptionMemberLease(const cod1SentientRecord_t *s,cod1ActorLease_t *l){
     unsigned i=(unsigned)(s-cod1Sentients);
     *l=(cod1ActorLease_t){s->owner,s->serial,s->kind,i,i};
@@ -225,6 +227,9 @@ static int ActorGoalLease(const GscEntityRef *a,cod1ActorLease_t *l){
 }
 static void EntityError(char *s,size_t n,const char *msg){snprintf(s,n,"%s",msg);}
 static int current(void *p){assert(cod1ActorGoalBusy);return *(int*)p;}
+#define COD1_ACTOR_CAPACITY 6
+static int G_Cod1NodeRetiringChain(uint64_t receipt){return receipt!=0;}
+/* retire follow graph */
 /* live cover binding */
 #include "gsc_host/g_cod1_actor_entity_goal.inc"
 /* combat order */
@@ -266,7 +271,7 @@ static int Cod1GraphResourceCurrent(const int*r){
 }
 static int ActorLeaseValid(const cod1ActorLease_t*l){
  cod1ActorLease_t v;
- return l->sentientIndex<6&&ActorPerceptionMemberLease(cod1Sentients+l->sentientIndex,&v)&&
+ return l->sentientIndex<COD1_SENTIENT_CAPACITY&&ActorPerceptionMemberLease(cod1Sentients+l->sentientIndex,&v)&&
   l->serial==v.serial&&l->kind==v.kind&&l->actorIndex==v.actorIndex&&ActorRefEqual(&l->entity,&v.entity);
 }
 static int ActorRouteSight(void*p,const float*a,const float*b,const float*c,const float*d,
@@ -478,8 +483,145 @@ static void followTravel(void){
  puts("PASS entity assignment and refresh through cached start, preserved blocked order, 22 failed providers or stale owners");
 }
 
+static void pending(void){
+ cod1SentientRecord_t*s=cod1Sentients;
+ cod1ActorRecord_t*a=cod1Actors+1;
+ char why[120]={0};
+ unsigned char*path=(unsigned char*)a->defaults.pathWords;
+ C1PSNode vertices[4]={0};
+ C1PSLink edges[4]={0};
+ graph.count=4;
+ memset(s,0,sizeof(cod1Sentients));memset(cod1Actors,0,sizeof(cod1Actors));
+ memset(g_entities,0,sizeof(g_entities));checks=queries=released=fault=0;
+ level.time=7000;level.framenum=81;level.previousTime=6950;
+ for(unsigned k=0;k<6;k++){
+  s[k].serial=k+22;s[k].owner=(GscEntityRef){57,k,1};
+  s[k].kind=k?COD1_ACTOR_LEASE_ACTOR:COD1_ACTOR_LEASE_PLAYER;
+  s[k].defaults.team=2;cod1SentientByEntity[k]=k+1;
+  s[k].actorIndex=k;
+  if(k<4){
+   row(k,1,k+1,k-1,400.f*k,k==2?7.f:19.f);
+   vertices[k].first=k;vertices[k].active=1;vertices[k].origin[0]=400.f*k;
+   edges[k].distance=400;edges[k].target=k^1;
+   nodes[k*116+0x20]=nodes[k*116+0x24]=1;
+  }
+ }
+ C1NTree*tree=C1NTreeBuild(nodes,4*116,4);
+ nav=(C1PNGraph){nodes,4,tree,vertices,edges,4};
+ assert(tree&&C1PNGraphMatchesSearch(&nav));
+ a->owner=s[1].owner;a->serial=s[1].serial;a->sentientIndex=1;
+ a->alive=a->nativeDataInitialized=1;a->defaults.allocation.followmin=-3;a->defaults.allocation.followmax=-1;
+ C1PFSetShort(path,0x38a,2047);C1PFSetFloat(path,0x3b0,32768);
+ s[0].node0044=4;s[0].chainGraph=9;
+ s[1].rawGoal.position[0]=1100;s[1].defaults.goalradius=12;s[1].defaults.goalradiusSquared=144;
+ s[1].observation54=4;s[1].nearestGraphReceipt=9;
+ g_entities[0].r.currentOrigin[0]=1200;g_entities[1].r.currentOrigin[0]=1160;
+ for(unsigned k=2;k<6;k++){s[k].rawGoal.node004c=k-1;s[k].chainGraph=9;}
+ /* The new leader is real even when no member can yield a point. */
+ assert(assign(1,1)&&s[1].followPending&&ActorFollowTarget(s+1)==s);
+ assert(!s[1].rawGoal.node004c&&s[1].chainGraph==9&&s[1].followTime==7000);
+ assert(s[1].rawGoal.position[0]==1100&&s[1].defaults.goalradius==12&&!checks);
+ a->goal.position[0]=1100;a->goal.assignment=1;a->goalGraphReceipt=9;
+ assert(ActorMapCombatOrder(a,s+1));
+ s[1].followPending=0;assert(!ActorFollowTarget(s+1));s[1].followPending=1;
+ ++s[0].serial;assert(!ActorFollowTarget(s+1));--s[0].serial;
+ level.time+=50;
+ assert(ActorRefreshFollowGoal(a,s+1,why,sizeof(why),frame,NULL)&&s[1].followPending);
+ assert(!checks&&s[1].followTime==7050);
+ /* The newly vacant point must still be physically reachable. */
+ s[4].rawGoal.node004c=0;edges[3].blocked[2]=1;level.time+=50;
+ assert(ActorRefreshFollowGoal(a,s+1,why,sizeof(why),frame,NULL)&&s[1].followPending);
+ assert(s[1].followTime==7100&&checks==2&&!queries&&a->goal.position[0]==1100&&s[1].defaults.goalradius==12);
+ edges[3].blocked[2]=0;level.time+=50;
+ assert(ActorRefreshFollowGoal(a,s+1,why,sizeof(why),frame,NULL)&&!s[1].followPending);
+ assert(s[1].rawGoal.node004c==3&&s[1].defaults.goalradius==7&&a->goal.position[0]==800&&a->goal.assignment==1);
+ s[1].followPending=1;assert(!ActorFollowTarget(s+1));s[1].followPending=0;
+ s[0].anchorTime=7000;
+ assert(ActorRefreshFollowGoal(a,s+1,why,sizeof(why),frame,NULL)&&s[0].anchorTime==7000);
+ /* Move the anchor to another chain. Its only point is taken. */
+ half(nodes+3*116+0x50,2);half(nodes+3*116+0x52,1);half(nodes+3*116+0x54,-1);
+ level.time+=50;
+ assert(ActorRefreshFollowGoal(a,s+1,why,sizeof(why),frame,NULL)&&s[1].followPending);
+ assert(s[1].followTime==7200&&!s[1].rawGoal.node004c&&a->goal.position[0]==800&&s[1].defaults.goalradius==7);
+ G_Cod1SentientGraphReleased(10);assert(ActorFollowTarget(s+1)==s);
+ G_Cod1SentientGraphReleased(9);assert(!s[1].followPending&&!s[1].chainGraph&&!s[1].followTime&&!s[1].followSerial);
+ assert(!ActorFollowTarget(s+1)&&!s[1].nearestGraphReceipt&&!s[1].observation54);
+ C1NTreeFree(tree);
+ puts("PASS exhausted chain, blocked candidate, later assignment, repeated tick, new group and retirement");
+}
+
+/* The reference observations varied the result of the nearest-point
+ * provider. With no candidate the same chain still exists, but no node
+ * participates in the navigation query (the index mask omits type 0). */
+static void replayFollow(void){
+ FILE*f=fopen("cached.bin","wb");
+ C1PSNode vertices[8]={0};
+ C1PSLink edges[8]={0};
+ cod1SentientRecord_t*s=cod1Sentients;
+ cod1ActorRecord_t*a=cod1Actors+1;
+ char why[120]={0};
+ int searches=0;
+ assert(f);
+ graph.count=8;fault=0;
+ for(int k=0;k<8;k++){
+  row(k,1,k+1,k-1,100.f*k,k%3==0?0.f:k%3==1?1.5f:50.f);
+  vertices[k].first=k;vertices[k].active=1;vertices[k].origin[0]=100.f*k;
+  edges[k].distance=100;edges[k].target=k^1;
+  nodes[k*116+0x20]=nodes[k*116+0x24]=1;
+ }
+ C1NTree*tree=C1NTreeBuild(nodes,8*116,8);
+ nav=(C1PNGraph){nodes,8,tree,vertices,edges,8};
+ assert(tree&&C1PNGraphMatchesSearch(&nav));
+ for(int full=0;full<=1;full++)
+ for(int cached=0;cached<=1;cached++)
+ for(int valid=0;valid<=1;valid++)
+ for(int fallback=0;fallback<=1;fallback++)
+ for(int miss=0;miss<=1;miss++)
+ for(int rank=1;rank<=7;rank++)
+ for(int tick=0;tick<400;tick+=50){
+  unsigned char*path=(unsigned char*)a->defaults.pathWords;
+  memset(s,0,sizeof(cod1Sentients));memset(cod1Actors,0,sizeof(cod1Actors));memset(g_entities,0,sizeof(g_entities));
+  for(unsigned k=0;k<COD1_SENTIENT_CAPACITY;k++){
+   s[k].serial=k+22;s[k].owner=(GscEntityRef){57,k,1};
+   s[k].kind=k?COD1_ACTOR_LEASE_ACTOR:COD1_ACTOR_LEASE_PLAYER;
+   s[k].defaults.team=2;cod1SentientByEntity[k]=k+1;
+   if(k>=2&&full){s[k].rawGoal.node004c=k-1;s[k].chainGraph=9;}
+  }
+  a->owner=s[1].owner;a->serial=s[1].serial;a->sentientIndex=1;
+  a->alive=a->nativeDataInitialized=1;a->defaults.allocation.followmin=-3;a->defaults.allocation.followmax=-1;
+  C1PFSetFloat(path,0x3b0,32768);
+  s[0].node0044=rank+1;s[0].anchorTime=4900;s[0].chainGraph=9;
+  s[1].rawGoal.position[0]=183;s[1].rawGoal.position[1]=17;s[1].rawGoal.position[2]=45;
+  s[1].defaults.goalradius=27;s[1].defaults.goalradiusSquared=729;
+  s[1].observation54=cached?rank:0;s[1].nearestGraphReceipt=9;
+  s[1].observation58=(unsigned char)valid;s[1].observation59=(unsigned char)fallback;
+  g_entities[0].r.currentOrigin[0]=rank*100.f;
+  g_entities[1].r.currentOrigin[0]=-600;g_entities[1].r.currentOrigin[1]=30;g_entities[1].r.currentOrigin[2]=20;
+  for(int phase=0;phase<=1;phase++){
+   for(unsigned k=0;k<8;k++){
+    if(phase)s[2+k].rawGoal.node004c=0;
+    nodes[116*k+0x24]=(!phase&&miss)?0:1;
+   }
+   level.time=5000+tick+50*phase;checks=queries=0;
+   if(!phase){
+    assert(assign(1,1));
+    a->goal.assignment=1;a->goalGraphReceipt=9;
+    memcpy(a->goal.position,s[1].rawGoal.position,12);
+   }else assert(ActorRefreshFollowGoal(a,s+1,why,sizeof(why),frame,NULL));
+   int row[13]={full,cached,valid,fallback,miss,rank,tick,phase,!!checks,
+    (int)s[0].node0044-1,s[0].anchorTime,(int)s[1].rawGoal.node004c-1,s[1].followTime};
+   const float radius[2]={s[1].defaults.goalradius,s[1].defaults.goalradiusSquared};
+   assert(!checks||checks==2);searches+=!!checks;
+   assert(!memcmp(a->goal.position,s[1].rawGoal.position,12)&&ActorFollowTarget(s+1)==s);
+   assert(fwrite(row,4,13,f)==13&&fwrite(s[1].rawGoal.position,4,3,f)==3&&fwrite(radius,4,2,f)==2);
+  }
+ }
+ assert(!fclose(f)&&searches==1120);
+ C1NTreeFree(tree);
+}
+
 int main(void){
-    matrix(0);matrix(1);boundaries();followers();followTravel();
+    matrix(0);matrix(1);boundaries();followers();followTravel();pending();replayFollow();
     return 0;
 }
 """
@@ -504,6 +646,8 @@ def main():
         start=registry.index('static int ActorCoverBinding(')
         binding=registry[start:registry.index('\n}',start)+2]
         code=FIXTURE.replace('/* combat order */',order).replace('/* live cover binding */',binding)
+        start = registry.index('void G_Cod1SentientGraphReleased(')
+        code = code.replace('/* retire follow graph */', registry[start:registry.index('\n}',start)+2])
         host = ROOT / "tools/source-revisions/campaign/src/game"
         api = (SRC / "g_cod1_navigation_route.h").read_text("utf-8")
         stage = (host / "g_cod1_node_graph_stage.inc").read_text("utf-8")
@@ -520,6 +664,10 @@ def main():
         actual=(out/'actual.bin').read_bytes()
         assert len(actual)==6144*32
         assert hashlib.sha256(actual).hexdigest()=='6226ab8f8e4ab6692086a63c4097ce3bf8783ff6e1f78bf210666eb6a455a6d0'
+        cached=(out/'cached.bin').read_bytes()
+        assert len(cached)==3584*72
+        assert hashlib.sha256(cached).hexdigest()=='bb1b97bf8c80ae75f05d855b146e46e615bd6a9fd1bce8e26ad1c1e41279e6bf'
+        print('PASS 3584 GAME formation updates including 1120 cached-start searches')
         repeated=(out/'repeat.bin').read_bytes()
         assert len(repeated)==6144*36
         assert hashlib.sha256(repeated).hexdigest()=='1614d171a0c41df0539d7fe4b5c4c0c46da7b63622a68c0e7af954bec5ed3215'

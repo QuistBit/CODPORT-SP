@@ -23,7 +23,7 @@ typedef struct {struct {int connected;}pers;} gclient_t;
 typedef struct {gclient_t*client;const char*classname,*target;int touch,spawnflags;} gentity_t;
 typedef struct {GscEntityRef entity;unsigned sentientIndex,kind,actorIndex;} cod1ActorLease_t;
 typedef struct {
- uint64_t chainGraph;unsigned node0044;
+ uint64_t chainGraph;unsigned node0044,followPending;
  struct {unsigned node0040,node004c;}rawGoal;
  struct {float goalradius,goalradiusSquared;}defaults;
 } cod1SentientRecord_t;

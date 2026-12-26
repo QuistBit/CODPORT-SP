@@ -34,6 +34,7 @@ typedef struct {
 } cod1ActorRecord_t;
 typedef struct {
  int enemyKnown;GscEntityRef enemy;
+ unsigned followPending;
  struct {GscEntityRef entityGoal;unsigned node004c,node0040;float position[3];} rawGoal;
  cod1SentientDefaults_t defaults;
 } cod1SentientRecord_t;

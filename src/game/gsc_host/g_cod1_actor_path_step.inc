@@ -906,7 +906,7 @@ static int ActorMapGoalFrame(C1MapPoseCall*p){
     !assignment||a->mapPath.goal!=assignment||
     (a->mapPath.contact.serial&&(!ActorMapRetainedStop(a)||!ActorMapContactHeld(l,a)))||
     !ActorMapRouteGoal(l,a)||(s->rawGoal.node0040&&!ActorCoverBinding(a))||
-    (s->rawGoal.node004c&&!ActorFollowTarget(s))||
+    ((s->rawGoal.node004c||s->followPending)&&!ActorFollowTarget(s))||
     memcmp(e->r.currentOrigin,a->nativeData.entity.origin,12))return 0;
  inRange=ActorMapGoalRange(path,e->r.currentOrigin,s->rawGoal.position,s->defaults.goalradius);
  if(inRange<0)return 0;

@@ -25,7 +25,7 @@ typedef struct {
 typedef struct {int nativeClass268,initialized,initTask,entered,resumed4,invalid,force250,currentSource;uint64_t selectionSerial,actorSerial,lastSelectionFrame,runtime,catalog;} cod1ActorScriptedController_t;
 typedef struct {
  struct {GscEntityRef entityGoal;unsigned node0040,node004c;float position[3];} rawGoal;
- uint64_t claimGraph,chainGraph;
+ uint64_t claimGraph,chainGraph;unsigned followPending;
  struct {int team;float cell0020,goalradius;} defaults;
 } cod1SentientRecord_t;
 typedef struct {

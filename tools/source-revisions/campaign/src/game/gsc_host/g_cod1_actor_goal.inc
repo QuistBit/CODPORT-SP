@@ -36,8 +36,8 @@ static int ActorGoalReadPosition(const cod1ActorLease_t *l,C1PostinitPosition *v
     GscEntityRef empty={0};
     if(enemy)memset(enemy,0,sizeof(*enemy));
     if (!s->enemyKnown ||
-        (follow?(!s->rawGoal.entityGoal.epoch||!s->rawGoal.node004c):
-         (memcmp(&s->rawGoal.entityGoal,&empty,sizeof(empty))||s->rawGoal.node004c)) ||
+        (follow?(!s->rawGoal.entityGoal.epoch||s->followPending!=(unsigned)!s->rawGoal.node004c):
+         (memcmp(&s->rawGoal.entityGoal,&empty,sizeof(empty))||s->rawGoal.node004c||s->followPending)) ||
         (s->rawGoal.node0040&&(!enemy||!a->combat.active||!ActorCoverBinding(a))) ||
         memcmp(a->nativeData.entity.origin,g_entities[l->entity.slot].r.currentOrigin,12)) return 0;
     if(memcmp(&s->enemy,&empty,sizeof(empty))&&

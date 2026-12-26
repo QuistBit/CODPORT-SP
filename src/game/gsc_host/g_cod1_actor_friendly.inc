@@ -107,13 +107,15 @@ static int ActorFriendlyPosition(const C1FriendlyFrame*f,int now){
     cod1SentientRecord_t*from=cod1Sentients+f->actor.sentientIndex;
     cod1SentientRecord_t*to=cod1Sentients+f->player.sentientIndex;
     const unsigned slot=from->rawGoal.node0040,previous=to->rawGoal.node0040;
+    const int following=from->rawGoal.entityGoal.epoch&&(from->rawGoal.node004c||from->followPending);
     const float*pos=g_entities[f->actor.entity.slot].r.currentOrigin;
     unsigned char path[C1PF_BYTES];
     cod1ActorCriticalState_t queue;
     C1AC14Node node;
     int i,state=0,retire=0,reset=0,append=0;
     if(!slot)return !from->claimGraph&&!a->turretMount.claimedNode40;
-    if(!ActorClaimRead(&f->actor,now,&node)||to->defaults.team!=from->defaults.team||
+    if((following&&(from->chainGraph!=from->claimGraph||!ActorFollowTarget(from)))||
+       !ActorClaimRead(&f->actor,now,&node)||to->defaults.team!=from->defaults.team||
        (previous?to->claimGraph!=from->claimGraph:to->claimGraph!=0)||
        (unsigned)a->turretMount.currentTop>=6)return 0;
     for(i=a->turretMount.currentTop;i>=0;i--){
@@ -150,6 +152,9 @@ static int ActorFriendlyPosition(const C1FriendlyFrame*f,int now){
                         f->player.serial,previous,state==5))return 0;
     to->claimGraph=from->claimGraph;to->rawGoal.node0040=to->rawGoal.node004c=slot;
     from->claimGraph=0;from->rawGoal.node0040=from->rawGoal.node004c=0;
+    /* Giving the physical point to the player does not end a live
+     * setgoalentity. Let the next formation pass choose its replacement. */
+    if(following)from->followPending=1;
     a->turretMount.claimedNode40=0;a->combat.coverRoot=0;
     if(append)ActorStateQueueCommit(a,&queue);
     if(retire){memcpy(a->defaults.pathWords,path,sizeof(path));a->pathGraphReceipt=0;}

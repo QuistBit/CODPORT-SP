@@ -85,7 +85,7 @@ static int ActorMapCombatOrder(const cod1ActorRecord_t*a,const cod1SentientRecor
  const cod1SentientRecord_t*leader;
  const unsigned team=t->defaults.team;
  if(team!=1&&team!=2)return 0;
- if(!t->rawGoal.node004c)return !t->rawGoal.entityGoal.epoch;
+ if(!t->rawGoal.node004c&&!t->followPending)return !t->rawGoal.entityGoal.epoch;
  if(team!=2||a->goal.assigned||!a->goal.assignment||!a->goalGraphReceipt||
     t->chainGraph!=a->goalGraphReceipt||!ActorRefEqual(&a->owner,&t->owner)||
     memcmp(a->goal.position,t->rawGoal.position,12))return 0;
@@ -223,7 +223,7 @@ static int ActorCoverTravel(C1MapEngagement*c,const cod1ActorLease_t*target,
  unsigned i;
  if(!ActorMapNodeRoute(c,target,n,pass))return 0;
  if(!*pass||!C1PFShort(p,0x380))return 1;
- if(c->member->rawGoal.node004c&&!ActorMapCombatOrder(a,c->member))return 0;
+ if((c->member->rawGoal.node004c||c->member->followPending)&&!ActorMapCombatOrder(a,c->member))return 0;
  for(i=0;i<COD1_SENTIENT_CAPACITY;i++){
   const cod1SentientRecord_t*s=cod1Sentients+i;
   const float*enemy;

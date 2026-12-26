@@ -342,7 +342,7 @@ static int ActorMapPositionFields(const cod1ActorRecord_t*a,const cod1SentientRe
   !a->stationaryGoal&&!a->goal.assigned&&!a->goal.changed&&
   !node->epoch&&!node->index&&!node->generation&&
   (entity->epoch?ActorFollowTarget(s)!=NULL:
-    (!entity->slot&&!entity->generation&&!s->rawGoal.node004c))&&
+    (!entity->slot&&!entity->generation&&!s->rawGoal.node004c&&!s->followPending))&&
   C1MMP14_Vec(s->rawGoal.position)&&isfinite(s->defaults.cell0020)&&
   isfinite(s->defaults.goalradius)&&s->defaults.goalradius>=0;
 }
