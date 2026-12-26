@@ -183,6 +183,7 @@ int main(void){
 
 STAGE = r"""
 #include "cod1_actor_path_stance14.h"
+#include "g_cod1_actor_postinit_target.h"
 #include "cod1_gsc/gsc_map_ordinary_source.h"
 #include "g_cod1_actor_critical_core.h"
 #include "g_cod1_actor_state_consumer_core.h"
@@ -195,7 +196,7 @@ typedef struct {
 typedef struct {
  struct {struct {float origin[3];} entity;} nativeData;
  uint64_t pathGraphReceipt,goalGraphReceipt,serial,positionAssignment;
- int pathPlanning,alive,positionPostinit,pair;
+ int pathPlanning,alive,positionPostinit,pair,rawGoalCell078f;
  struct {struct {unsigned slot;} owner;} avoidance77c;
  uint32_t nativeMode264;
  unsigned sentientIndex;
@@ -203,7 +204,7 @@ typedef struct {
  struct {int active,coverRoot;uint64_t receipt;struct {uint64_t epoch;} enemy;} combat;
  struct {int currentTop,currentStack[6],claimedNode40,mounted;struct {uint64_t epoch;} occupiedGun,requestedGun;} turretMount;
  cod1ActorCriticalState_t critical;
- struct {unsigned char pathWords[C1PF_BYTES];int cell0774;struct {int cell0120;} allocation;} defaults;
+ struct {unsigned char pathWords[C1PF_BYTES];int cell0774;struct {int cell0120,cell0134;} allocation;} defaults;
  struct {struct {uint64_t serial;}contact;uint64_t frame,goal,deathSelection,deathGoal;int deathFrom,kind,category,source,timeout,singleWait;} mapPath;
  struct {int assigned;uint64_t assignment;int changed;} goal;
  struct {int active,busy;} motion;
@@ -226,11 +227,16 @@ static int ActorDeathLifetime(const cod1ActorRecord_t*a){
  return !a->alive&&!a->turretMount.currentTop&&a->critical.stack[0]==6&&
     a->critical.command_count==1&&a->critical.commands[0].operation==1&&a->critical.commands[0].state==6;
 }
-static struct {struct {unsigned node0040;} rawGoal;} cod1Sentients[1];
+typedef struct {
+ struct {unsigned node0040,node004c;float position[3];} rawGoal;
+ struct {float cell0020,goalradius,goalangletolerance;} defaults;
+ int followPending;
+} cod1SentientRecord_t;
+static cod1SentientRecord_t cod1Sentients[1];
 static int ActorCoverBinding(const cod1ActorRecord_t*a){
  return !a->sentientIndex&&a->turretMount.claimedNode40&&cod1Sentients[0].rawGoal.node0040!=0;
 }
-typedef struct {unsigned actorIndex,sentientIndex;} cod1ActorLease_t;
+typedef struct {unsigned actorIndex,sentientIndex;struct {unsigned slot;}entity;} cod1ActorLease_t;
 typedef struct {int reading,physical;uint64_t receipt;cod1ActorLease_t lease;void*source;} R243StanceGameFrame;
 typedef struct {uint64_t selection;} C1MapGoalOwner;
 static int change,local,selection=37;
@@ -278,6 +284,51 @@ static int StancePhysical(const unsigned char*p){return 21;}
 static int G_Cod1NodeGraphStance(void*s,uint64_t r,int i){assert(i==21&&r==11);return 3;}
 """
 GUARDS = r"""
+typedef struct {uint64_t generation;int now;} C1MCRequest;
+typedef struct {cod1ActorLease_t lease;} C1MCPrepared;
+typedef struct {struct {const C1MCRequest*q;C1MCPrepared owner;}clock;const C1MCPrepared*borrowed;} C1MapPoseCall;
+typedef struct {struct {float currentOrigin[3],currentAngles[3];}r;} gentity_t;
+static gentity_t g_entities[1];
+static int notified,changed;
+static struct {int integer;}g_debugMove;
+enum {YAW=1};
+#define G_Printf printf
+static int ActorLeaseValid(const cod1ActorLease_t*l){return l&&!l->actorIndex&&!l->sentientIndex&&!l->entity.slot;}
+static int ActorMapPublishCurrent(C1MapPoseCall*c){return c->borrowed==&c->clock.owner&&!changed;}
+static int ActorMapContactHeld(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ return ActorLeaseValid(l)&&a==cod1Actors&&ActorMapRootPeerCurrent(a);
+}
+static const void*ActorFollowTarget(const cod1SentientRecord_t*s){return NULL;}
+static int G_Cod1GscMapActorGoal(const C1MCRequest*q,const C1MCPrepared*p){
+ assert(p&&ActorLeaseValid(&p->lease)&&q->generation==cod1Actors[0].mapPath.frame);
+ assert(cod1Actors[0].rawGoalCell078f==1);
+ ++notified;return 1;
+}
+/* completed movement */
+static void rootArrival(const cod1ActorRecord_t*owner){
+ cod1ActorRecord_t save=cod1Actors[0],*a=cod1Actors;
+ cod1SentientRecord_t old=cod1Sentients[0];
+ C1MCRequest q={owner->mapPath.frame,204500};
+ C1MapPoseCall c={0};
+ c.clock.q=&q;c.borrowed=&c.clock.owner;
+ *a=*owner;a->goal.assigned=1;a->mapPath.contact.serial=22;
+ memset(cod1Sentients,0,sizeof(cod1Sentients));cod1Sentients[0].defaults.goalradius=16;
+ memcpy(g_entities[0].r.currentOrigin,a->nativeData.entity.origin,12);
+ memcpy(cod1Sentients[0].rawGoal.position,g_entities[0].r.currentOrigin,12);
+ assert(ActorMapCombatRoot(a));
+ notified=0;
+ assert(ActorMapGoalFrame(&c)&&notified==1&&a->rawGoalCell078f);
+ assert(ActorMapGoalFrame(&c)&&notified==2&&a->rawGoalCell078f);
+ cod1Sentients[0].rawGoal.position[0]+=32;
+ assert(ActorMapGoalFrame(&c)&&notified==2&&!a->rawGoalCell078f);
+ cod1Sentients[0].rawGoal.position[0]-=32;
+ a->mapPath.contact.serial++;assert(!ActorMapGoalFrame(&c));a->mapPath.contact.serial--;
+ ++q.generation;assert(!ActorMapGoalFrame(&c));--q.generation;
+ ++a->goal.assignment;assert(!ActorMapGoalFrame(&c));--a->goal.assignment;
+ changed=1;assert(!ActorMapGoalFrame(&c));changed=0;
+ assert(notified==2&&!a->rawGoalCell078f);
+ *a=save;cod1Sentients[0]=old;
+}
 static cod1ActorCriticalState_t ActorStateQueueKernel(cod1ActorRecord_t*a){return a->critical;}
 static void ActorControllerActualRead(cod1ActorRecord_t*a,cod1ActorActualState_t*dst){
  memset(dst,0,sizeof(*dst));
@@ -693,6 +744,7 @@ static void validateStop(void){
  }
  change=0;
  puts("PASS exposed combat stance=24 stale=16");
+ rootArrival(&src);
  {
   cod1ActorRecord_t*owner=cod1Actors;
   *owner=src;owner->alive=0;owner->critical.stack[0]=6;
@@ -770,6 +822,8 @@ static void validateStop(void){
    next.mapPath.contact.serial=22;next.mapPath.source=3;
    next.mapPath.timeout=204500;next.pair=1;next.mapPath.singleWait=0;
    assert(ActorMapStopped(&next)&&ActorMapCombatSearching(&next));
+   rootArrival(&next);
+   next.mapPath.source=GSC_MAP_REACQUIRE;rootArrival(&next);next.mapPath.source=3;
    assert(ActorMapCombatRoot(&next)&&ActorMapStopDelay(&next,204500-remaining));
    assert(!ActorMapCombatMoving(&next)&&!ActorMapCombatStopped(&next));
    bad=next;bad.scriptedController.timer28=200;assert(!ActorMapSelectedPath(&bad));
@@ -781,6 +835,7 @@ static void validateStop(void){
    bad.scriptedController.selectionSerial=9;assert(ActorMapSelectedPath(&bad));
    ++bad.mapPath.frame;assert(!ActorMapSelectedPath(&bad));
   }
+  puts("PASS 2001 combat root arrivals, repeated and out-of-range checks and 8004 stale frames");
   puts("PASS 1000 search walks, released peers and 5000 wrong actions, categories, headings or selections");
   for(int action=200;action<=215;action++){
    side.scriptedController.timer28=action;
@@ -1092,6 +1147,10 @@ def stop_guard():
     override = step[step.index("static int ActorMapOverrideCurrent("):step.index("static int ActorMapLinkAndContact(")]
     travel = step[step.index("static int ActorMapTravelStop("):step.index("static int ActorMapMovementState(", step.index("static int ActorMapTravelStop("))]
     stop_owner = "static int ActorMapCriticalStopOwner(const cod1ActorRecord_t*);\n"
+    arrival = step[step.index("static int ActorMapPathBeyond("):step.index("/* 63490.")]
+    start = step.index("static int ActorMapGoalFrame(")
+    arrival += step[start:step.index("\n}", start) + 2]
+    guards = guards.replace("/* completed movement */", arrival)
     return STAGE + stop_owner + travel + select[a:b] + select[a0:b0] + pending + stance[c:d] + guards.replace("/* stop override */", override)
 
 

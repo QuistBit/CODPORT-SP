@@ -1085,8 +1085,11 @@ static int ActorMapGoalFrame(C1MapPoseCall*p){
  int before=a->rawGoalCell078f,inRange,notify;
  if(!ActorMapPublishCurrent(p)||!ActorLeaseValid(l)||a->mapPath.frame!=q->generation||
     !assignment||a->mapPath.goal!=assignment||
+    /* STEP can retain a live peer while combat uses root motion.
+     * Its category does not change the script goal or its waiter. */
     (a->mapPath.contact.serial&&(!ActorMapContactHeld(l,a)||
-     !ActorMapStopped(a)&&!(a->combat.active?ActorMapRetainedStop(a):ActorMapTravelStop(a,q->now))))||
+     (!ActorMapStopped(a)&&!(a->combat.active?(ActorMapRetainedStop(a)||ActorMapCombatRoot(a)):
+                                               ActorMapTravelStop(a,q->now)))))||
     !ActorMapRouteGoal(l,a)||(s->rawGoal.node0040&&!ActorCoverBinding(a))||
     ((s->rawGoal.node004c||s->followPending)&&!ActorFollowTarget(s))||
     memcmp(e->r.currentOrigin,a->nativeData.entity.origin,12))return 0;
