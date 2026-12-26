@@ -25,17 +25,23 @@ static double C1AD14Dist(const float *origin,const float *other){
  * occupy the owner's destination. Use the peer's current position here
  * even though the preceding corridor test used its trajectory base.
  * Return -1 for missing input, 0 to resume 53FEB, 1 for the paired stop. */
-static int C1AD14YieldGoal(const C1AF14Frame*v,const C1AF14Member*r,const float*other){
+static int C1AD14GoalRadius(const C1AF14Frame*v,const float*other){
     float z,radius,distance,settings[3]={v->goalRadius,v->personalSpace,0};
-    if(r->goalKnown!=1||(unsigned)r->inRange>1u)return -1;
-    if(!r->inRange)return 0;
     if(!C1MMP14_Vec(v->goal)||!C1MMP14_Vec(settings)||v->goalRadius<0||v->personalSpace<0)return -1;
     z=(float)((double)other[2]-v->goal[2]);
     if((double)z*z>=6400.0)return 0;
     radius=v->goalRadius<v->personalSpace?v->goalRadius:v->personalSpace;
     if(radius<30)radius=30;
     distance=(float)C1AD14Dist(v->goal,other);
-    return distance<(float)((double)radius*radius)&&C1AD14Dist(v->goal,v->origin)>distance;
+    return distance<(float)((double)radius*radius);
+}
+static int C1AD14YieldGoal(const C1AF14Frame*v,const C1AF14Member*r,const float*other){
+    int inside;
+    if(r->goalKnown!=1||(unsigned)r->inRange>1u)return -1;
+    if(!r->inRange)return 0;
+    inside=C1AD14GoalRadius(v,other);
+    if(inside!=1)return inside;
+    return C1AD14Dist(v->goal,v->origin)>(float)C1AD14Dist(v->goal,other);
 }
 typedef struct {
     int pass,probe;
@@ -112,7 +118,7 @@ static int C1AD14Side(unsigned char *p,const float *origin,const float *first,
     C1PFSetWord(p,0x3b8,C1PFWord(p,0x3b8)&~0x43u);
     C1PFSetShort(p,0x380,i+1);C1PFSetShort(p,0x382,i+1);
     C1PFSetShort(p,0x384,2);
-    if(C1PFCarry(p,p,origin,1,world->query,world->contact,world->ctx)!=1)return 0;
+    if(C1PFCarry(p,p,origin,world->probe!=2047,world->query,world->contact,world->ctx)!=1)return 0;
     *changed=1;
     return 1;
 }
@@ -127,32 +133,35 @@ static int C1AD14Inner(unsigned char *p,const C1AF14Frame *v,C1AF14Stage *s,
     int upper=C1PFShort(p,0x388),lower=C1PFShort(p,0x386);
     int i,partial,side,changed;
     float look=C1PFFloat(p,0x3ac),origin[3],dir[2],first[3],second[3],shift[2];
-    if(s->classified!=-1||(v->category!=1&&v->category!=7)||!C1MMP14_Vec(other))return 0;
+    const int player=C1AF14AlliedClient(v,s);
+    if(s->classified!=-1||(!player&&v->category!=1&&v->category!=7)||!C1MMP14_Vec(other))return 0;
     if(!s->nearKind){
         if(!cursor||s->tail==2047)return 0;
         if(C1AD14Dist(v->origin,other)>=3600){
             s->tail=2047;s->store6fe=1;
-            if(v->category==7&&v->now>=v->deadline){
+            if(v->category!=1&&v->now>=v->deadline){
                 s->clearPairs=2;s->classified=1;
                 return 1;
             }
             s->deadline=0;s->store774=1;
-        }else if(v->category!=1)return 0;
+        }else if(!player&&v->category!=1)return 0;
         s->classified=0;
         return 1;
     }
-    if(s->nearKind!=C1AF14_ACTOR||(unsigned)s->nearIndex>=C1AF14_ROWS)return 0;
+    if((!player&&s->nearKind!=C1AF14_ACTOR)||(unsigned)s->nearIndex>=C1AF14_ROWS)return 0;
     r=v->members+s->nearIndex;
-    if(r->kind!=C1AF14_ACTOR||r->motionKnown!=1||r->team!=v->members[v->owner].team||
+    if(!player&&(r->kind!=C1AF14_ACTOR||r->motionKnown!=1||r->team!=v->members[v->owner].team||
        !C1MMP14_Vec(r->delta)||!C1MMP14_Vec(v->velocity)||(unsigned)v->inRange>1u||
-       (s->nearSquared<900.f&&r->hit!=2047))return 0;
+       (s->nearSquared<900.f&&r->hit!=2047)))return 0;
     /* 54645 keeps the path, clears the retry and delays travel for
      * half a second. A peer yielding to us cannot take this branch
      * in reverse. The owner still has to complete the stationary scan
      * and bind both live allocations before publishing the decision. */
-    if((unsigned)r->yieldsToOwner>1u)return 0;
-    if(!r->yieldsToOwner&&!(p[0x3b8]&3)&&look<60&&s->nearSquared<1406.25f){
-        int occupied=C1AD14YieldGoal(v,r,other);
+    if(!player&&(unsigned)r->yieldsToOwner>1u)return 0;
+    if(player?v->category!=1:(!r->yieldsToOwner&&!(p[0x3b8]&3)&&look<60&&s->nearSquared<1406.25f)){
+        /* The client has no Actor +78F. Outside category 1 compare its
+         * physical position directly to the owner's goal volume. */
+        int occupied=player?C1AD14GoalRadius(v,other):C1AD14YieldGoal(v,r,other);
         if(occupied<0)return 0;
         if(occupied){
             if(v->now>INT32_MAX-500)return 0;
@@ -166,7 +175,7 @@ static int C1AD14Inner(unsigned char *p,const C1AF14Frame *v,C1AF14Stage *s,
     /* At the end of a travel pause the feet can still be stopped.
      * Retry the same obstruction in category 7. A live deadline for
      * that same peer releases the gait before either leg is queried. */
-    if(v->category==7&&(action!=500||s->nearSquared<900.f||
+    if(!player&&v->category==7&&(action!=500||s->nearSquared<900.f||
        r->goalKnown!=1||(unsigned)r->inRange>1u))return 0;
     if(s->tail!=r->slot){
         s->tail=r->slot;s->store6fe=1;s->store774=1;s->deadline=0;
@@ -185,7 +194,11 @@ static int C1AD14Inner(unsigned char *p,const C1AF14Frame *v,C1AF14Stage *s,
     partial=C1PFFloat(p,0x3b4)!=0&&
         (double)(float)sqrt((double)s->nearSquared)+37.5<=look;
     if(i<lower&&!partial)goto blocked;
-    w.pass=v->members[v->owner].slot;w.probe=r->slot;w.mask=v->mask|4u;
+    /* GAME 61B30 tests a client in the capsule's collision mask.
+     * Only an Actor gets a separate targeted probe. The carried path
+     * has its own mask and retains the actual client slot (zero). */
+    w.pass=v->members[v->owner].slot;w.probe=player?2047:r->slot;
+    w.mask=v->mask|(player?0x4004u:4u);
     w.query=query;w.contact=contact;w.ctx=ctx;
     memcpy(origin,v->origin,12);
     memcpy(dir,s->direction,8);C1PFNormalize2(dir);
@@ -221,11 +234,19 @@ static int C1AD14Inner(unsigned char *p,const C1AF14Frame *v,C1AF14Stage *s,
         if(!C1AD14Side(p,origin,first,second,i,partial,&w,&changed))return 0;
         if(changed){
             s->deadline=v->now+1000;s->store774=1;
-            if(v->category==7)s->classified=1;
+            if(v->category!=1)s->classified=1;
             return 1;
         }
     }
 blocked:
+    if(player){
+        if(s->nearSquared<(v->category==1?1406.25f:3600.f)){
+            s->classified=1;s->pairedStop=1;s->timeout=v->now+500;s->store770=1;
+        }else if(v->category!=1){
+            s->classified=1;s->deadline=v->now+1000;s->store774=1;
+        }
+        return 1;
+    }
     /* When neither leg is available, a close travelling pair also
      * pauses outside the goal. Keep the retry for the same peer.
      * If the peer is already yielding, do not make a reciprocal pair.

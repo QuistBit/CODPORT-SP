@@ -266,6 +266,21 @@ static int C1AF14Scan(const unsigned char *p,const C1AF14Frame *v,C1AF14Stage *o
     return ok;
 }
 
+/* Resolve the same physical SP client for the selected obstruction
+ * or for a retained tail with no new candidate. The host checks its
+ * Sentient lease and both position sources around every trace. */
+static int C1AF14AlliedClient(const C1AF14Frame*v,const C1AF14Stage*s){
+    int i=s->nearIndex;
+    const C1AF14Member *r;
+    if((unsigned)v->owner>=C1AF14_ROWS)return 0;
+    if(!s->nearKind&&!s->tail){
+        for(i=0;i<C1AF14_ROWS;i++)if(v->members[i].player)break;
+    }else if(s->nearKind!=C1AF14_OTHER)return 0;
+    if((unsigned)i>=C1AF14_ROWS||i==v->owner)return 0;
+    r=v->members+i;
+    return r->kind==C1AF14_OTHER&&!r->slot&&r->player==1&&!r->enemy&&
+        r->team==v->members[v->owner].team&&(r->team==1||r->team==2);
+}
 /* 53500 can return 1 without calling 52A30. The current +770 delay
  * short-circuits the scan, opposing travel sets a fresh pause, or
  * 54877 drops the last peer outside
@@ -273,6 +288,12 @@ static int C1AF14Scan(const unsigned char *p,const C1AF14Frame *v,C1AF14Stage *o
  * All still require the independent 53330 check in the caller. */
 static int C1AF14KeepsPath(const C1AF14Frame*v,const C1AF14Stage*s){
     if(s->classified!=1 || s->retire || s->pairedStop || v->nonzero11d0)return 0;
+    if(s->nearKind==C1AF14_OTHER){
+        return C1AF14AlliedClient(v,s)&&!s->tail&&v->category!=1&&
+            !s->store770&&!s->opposing&&!s->peerDelay&&s->clearPairs==2&&
+            s->timeout==v->timeout&&v->now>=v->timeout&&s->store774==1&&
+            v->now<=INT32_MAX-1000&&s->deadline==v->now+1000;
+    }
     if(s->nearKind==C1AF14_ACTOR){
         const C1AF14Member *r;
         int close=s->nearSquared>=900.f&&s->nearSquared<1406.25f;
