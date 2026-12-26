@@ -46,8 +46,9 @@ static int ActorMapSightUpdate(void){
 /* INIT can select branch weights before the first MAIN has selected
  * a clip. The projection and the parent walk below have already checked
  * each positive row against its server clock. Require the complete live
- * tree here. The controller owns INIT while the Actor stays in the
- * same native-data phase as ActorClockLease.
+ * tree here. A direct MAIN can query the head after selecting its
+ * branches but before selecting its first clip. It still owns the
+ * INIT tree. Neither a later selection nor a different tree can use it.
  * Never turn a failed leaf, cut subtree or missing clip into
  * a bind pose. The ordinary empty-child rule supplies no bone channels. */
 static int ActorMapInitialBranches(const C1FActorTagCall*c,const c1XAnimTree_t*tree,
@@ -59,10 +60,18 @@ static int ActorMapInitialBranches(const C1FActorTagCall*c,const c1XAnimTree_t*t
     c->actorBefore.initialized||!c->actorBefore.nativeDataInitialized||
     !c->actorBefore.dataInitialized||!m->initialized||!m->entered||m->invalid||
     !m->initTask||m->actorSerial!=c->lease.serial||!m->revision||
-    m->currentSource||m->selectionSerial||m->entered_ms<0||m->entered_ms>r->tick||
+    m->entered_ms<0||m->entered_ms>r->tick||
     r->tick>c->now||!r->used||m->runtime!=r->runtime||m->catalog!=r->catalog||
     !r->notify||r->notify->serial||r->notify->nameCount||
     !count||count>C1AST14_NODES||tree->live!=count||bank->count)return 0;
+ if(m->currentSource||m->selectionSerial){
+  const cod1ActorRecord_t*a=&c->actorBefore;
+  if(c->sourcePose!=3||m->selectionSerial!=1||m->currentSource<1||m->currentSource>3||
+     m->currentSource!=a->mapPath.source||!m->lastSelectionFrame||
+     m->lastSelectionFrame!=a->mapPath.frame||m->lastSelectionFrame!=cod1FaceFrames[c->lease.actorIndex].frame||
+     r->tick!=c->now||m->initTask!=a->mapPath.directInit||a->mapPath.directTree!=c->treeOwnerIdentity||
+     !ActorMapDirectInitOwner(a,&c->lease,cod1GenericMapOwner.program))return 0;
+ }
  for(i=0;i<count;i++)if(nodes[i].leaf!=-1)return 0;
  return C1AST14_Node(bank,nodes,count,0,1,out,1,1,0);
 }
@@ -126,7 +135,13 @@ static int ActorMapSightPose(C1FActorTagCall*c,C1FActorTagResource*r,
  }
  if(!count||!active[0]||C1ASP14_Bits(nodes[0].currentWeight)!=0x3f800000u)return 0;
  if(!bank.count){
-  if(!ActorMapInitialBranches(c,tree,&bank,nodes,count,out))return 0;
+  if(!ActorMapInitialBranches(c,tree,&bank,nodes,count,out)){
+   if(g_debugMove.integer)
+    G_Printf("[map pose] no channels owner=%u tick=%d branches=%u live=%u selection=%llu source=%d\n",
+     c->lease.entity.slot,c->now,count,tree->live,c->actorBefore.scriptedController.selectionSerial,
+     c->actorBefore.scriptedController.currentSource);
+   return 0;
+  }
  }else if(!C1ASC14_Sample(&bank,nodes,count,out,128,partial))return 0;
  if(!ActorPronePosePacket(&c->actorBefore,c->now,controller)||
     !C1APP14_Apply(r->full,controller,out,bank.bones)||!ActorFaceTagFence(c))return 0;

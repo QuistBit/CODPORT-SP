@@ -21,16 +21,17 @@ typedef struct {unsigned slot;} GscEntityRef;
 typedef struct {unsigned actorIndex,sentientIndex,kind;uint64_t serial;GscEntityRef entity;} cod1ActorLease_t;
 typedef struct {uint64_t serial;unsigned nameCount;} Notify;
 typedef struct {int used,revision,tick,runtime,catalog;Notify*notify;void*nodes;} C1GARecord;
-typedef struct {int selected,open,poisoned,count,nextNote;} C1FaceFrame;
+typedef struct {int selected,open,poisoned,count,nextNote;uint64_t frame;} C1FaceFrame;
 typedef struct {
     int initialized,entered,invalid,initTask,revision,currentSource,selectionSerial,entered_ms,runtime,catalog;
-    uint64_t actorSerial;
+    uint64_t actorSerial,lastSelectionFrame;
 } cod1ActorScriptedController_t;
 typedef struct {
     int alive,initialized,dataInitialized,nativeDataInitialized,modelBusy,modelMethodBusy;
     struct {int busy;} spatial,dobj;
     uint64_t serial;
     unsigned sentientIndex;
+    struct {uint64_t directInit,directTree,frame;int source;} mapPath;
     cod1ActorScriptedController_t scriptedController;
 } cod1ActorRecord_t;
 typedef struct {int revision,high,live,capacity;void*rows;} Tree;
@@ -79,6 +80,10 @@ static float control[6];
 static int ActorPronePosePacket(const cod1ActorRecord_t*a,int time,float*v){memcpy(v,control,sizeof(control));return time==50;}
 @TAG@
 typedef Tree c1XAnimTree_t;
+static struct {uint64_t program;} cod1GenericMapOwner={7};
+static int ActorMapDirectInitOwner(const cod1ActorRecord_t*a,const cod1ActorLease_t*l,uint64_t program){
+    return program==7&&a->serial&&l->serial==a->serial;
+}
 @BRANCHES@
 static c1aw14Skeleton_t body,head;
 static c1at14Resource_t model;
@@ -183,6 +188,23 @@ static void firstBranches(void){
     LOST(c.scripted);LOST(c.treeOwnerIdentity);LOST(c.actorBefore.alive);BAD(c.actorBefore.initialized);
     LOST(c.actorBefore.nativeDataInitialized);LOST(c.actorBefore.dataInitialized);
     LOST(m->initialized);LOST(m->entered);LOST(m->revision);LOST(m->initTask);LOST(c.genericBefore.used);
+    /* The first ordinary MAIN has selected branches but not its clip.
+     * Sample the real component skeleton and duplicate head attachment. */
+    m->initTask=c.actorBefore.mapPath.directInit=2717;c.actorBefore.mapPath.directTree=c.treeOwnerIdentity;
+    m->lastSelectionFrame=c.actorBefore.mapPath.frame=cod1FaceFrames[0].frame=49;
+    c.sourcePose=3;m->selectionSerial=1;
+    for(int source=1;source<=3;++source){
+        m->currentSource=c.actorBefore.mapPath.source=source;
+        memset(out,0x55,sizeof(out));assert(SAMPLE&&!memcmp(out,empty,sizeof(out)));
+        assert(C1APP14_Apply(&assembly,control,out,5)&&C1AD14_Build(&assembly,out,5,&pose));
+        assert(pose.matrix[2][12]==4&&pose.matrix[2][14]==58&&!memcmp(pose.matrix[2],pose.matrix[3],64));
+        BAD(c.sourcePose);BAD(m->selectionSerial);BAD(m->currentSource);BAD(c.actorBefore.mapPath.directInit);
+        BAD(c.actorBefore.mapPath.directTree);BAD(c.actorBefore.mapPath.frame);BAD(cod1FaceFrames[0].frame);
+        BAD(m->lastSelectionFrame);BAD(c.actorBefore.serial);BAD(cod1GenericMapOwner.program);BAD(c.now);
+        BAD(nodes[1].leaf);BAD(bank.count);BAD(tree.live);BAD(notify.serial);BAD(notify.nameCount);
+    }
+    m->currentSource=c.actorBefore.mapPath.source=4;assert(!SAMPLE);
+    puts("PASS head and attachment before direct stop/run/walk clips, 49 stale projections rejected");
 #undef SAMPLE
 #undef BAD
 #undef LOST
