@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0723](../optimization/native-game-runtime/evidence/iteration-0721/README.md)** Фоули приблизился к цели. Прибытие пока не подтверждено, один боец продолжал уступать дорогу. Сохранение активной VM и разбор больших литералов Carride и Red Square остаются открытыми.
+
 **[E0722](../optimization/native-game-runtime/evidence/iteration-0720/README.md)** Tank Drive Country и Burnville дошли до игры. Dawnville прошла отказы подготовки, начала движение Фоули и остановилась на 7650 мс при выводе объекта в println. Carride и Red Square отклоняются при чтении целых литералов. Сохранение активной VM недоступно.
 
 **[E0721](../optimization/native-game-runtime/evidence/iteration-0719/README.md)** Pathfinder доходит до десантирования по сообщению пользователя. Запуск остальных карт и достижение целей после посадки этим выпуском не подтверждены.

@@ -4,6 +4,14 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0721 · [E0723](native-game-runtime/evidence/iteration-0721/README.md)
+
+Исправлены вывод объектов в GSC, поля WORLD, здоровье бойца, переход к движению, выбор ближайшего узла и события реплик. В Dawnville сценарий получил mortars и дошёл до 25700 мс без ошибки GSC. Оценки сохранены.
+
+Затронуты в технической работе — [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [GSC · значения, ссылки и массивы](ENGINE_SYSTEMS_READINESS.md#s-values), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [GSC · notify, waittill, endon и полезная нагрузка](ENGINE_SYSTEMS_READINESS.md#s-events), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [Sentient · состояние, команды и память](ENGINE_SYSTEMS_READINESS.md#s-sentient), [NPC AI · Think и порядок обработки](ENGINE_SYSTEMS_READINESS.md#s-think), [NPC AI · стек состояний и контроллеры](ENGINE_SYSTEMS_READINESS.md#s-state), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [Здоровье, урон и события попадания](ENGINE_SYSTEMS_READINESS.md#s-damage), [PathNodes · граф, видимость и связи](ENGINE_SYSTEMS_READINESS.md#s-nodes), [Навигация · поиск пути и цель](ENGINE_SYSTEMS_READINESS.md#s-route), [Передвижение и физика NPC](ENGINE_SYSTEMS_READINESS.md#s-motion), [Триггеры, области и активация](ENGINE_SYSTEMS_READINESS.md#s-trigger), [Жизненный цикл gentity_t · delete, G_FreeEntity и освобождение данных VM](ENGINE_SYSTEMS_READINESS.md#s-entity-lifetime), [GSC · встроенные методы и поля объектов](ENGINE_SYSTEMS_READINESS.md#s-natives), [Серверный кадр и планировщик GAME](ENGINE_SYSTEMS_READINESS.md#s-server), [CM и SV · формы, маски и трассировка](ENGINE_SYSTEMS_READINESS.md#s-collision), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [DObj · скелет, кости и теги](ENGINE_SYSTEMS_READINESS.md#s-dobj), [Notetrack · регистрация, доставка и продолжение](ENGINE_SYSTEMS_READINESS.md#s-notes), [Звук · S_RegisterSound, алиасы и декодирование](ENGINE_SYSTEMS_READINESS.md#s-sound), [Диалоги, голос и sounddone](ENGINE_SYSTEMS_READINESS.md#s-dialogue).
+
+Критерии и оценки не изменились.
+
 ## 0720 · [E0722](native-game-runtime/evidence/iteration-0720/README.md)
 
 По исходным сценариям исправлены запуск без начальной группы бойцов, очистка временных массивов VM, очередь команд, движение триггеров и переходы между назначенной целью, анимацией и репликой. На Dawnville достигнут вызов println в строке 3978. Оценки сохранены.
