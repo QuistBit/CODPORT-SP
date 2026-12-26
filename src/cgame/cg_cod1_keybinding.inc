@@ -1,6 +1,4 @@
 /* R135 original42 command cache, clocked by actual cg.time. */
-#include <ctype.h>
-#include <locale.h>
 static const char *const cg_cod1KeyBindingCommands[]={
     "+scores",
     "+speed",
@@ -177,15 +175,14 @@ static const struct {int retail;const char *name;} cg_cod1KeyBindingNames[]={
 static int cg_cod1KeyBindingReady,cg_cod1KeyBindingCachedTime=-1;
 static int cg_cod1KeyBindingPairs[42][2],cg_cod1KeyBindingCounts[42];
 static uint64_t cg_cod1KeyBindingGeneration;
-static int CG_Cod1KeyBindingCTypeReady(void) {
-    const char *locale=setlocale(LC_CTYPE,NULL);
-    return locale&&(!strcmp(locale,"C")||!strcmp(locale,"POSIX"));
+/* Raw key names and command tokens use ASCII regardless of UI or CRT locale. */
+static unsigned char CG_Cod1KeyBindingUpper(unsigned char c) {
+    return c>='a'&&c<='z'?(unsigned char)(c-'a'+'A'):c;
 }
 static int CG_Cod1KeyBindingEqual(const char *a,const char *b) {
     unsigned char x,y;
-    do {x=(unsigned char)*a++;y=(unsigned char)*b++;
-        if(x>='a'&&x<='z')x=(unsigned char)(x-'a'+'A');
-        if(y>='a'&&y<='z')y=(unsigned char)(y-'a'+'A');
+    do {x=CG_Cod1KeyBindingUpper((unsigned char)*a++);
+        y=CG_Cod1KeyBindingUpper((unsigned char)*b++);
         if(x!=y)return 0;
     }while(x);return 1;
 }
@@ -195,9 +192,9 @@ static int CG_Cod1KeyBindingCommand(const char *command) {
 }
 qboolean CG_Cod1KeyBindingName(int retail,char *out,int capacity) {
     const char *name=NULL;unsigned n;char tiny[5];static const char hex[]="0123456789abcdef";
-    if(!out||capacity!=COD1_KEYBINDING_NAME_CAP||retail<0||retail>255||!CG_Cod1KeyBindingCTypeReady())return qfalse;
+    if(!out||capacity!=COD1_KEYBINDING_NAME_CAP||retail<0||retail>255)return qfalse;
     memset(out,0,(size_t)capacity);
-    if(retail>32&&retail<127&&retail!='"') {out[0]=(char)toupper((unsigned char)retail);return qtrue;}
+    if(retail>32&&retail<127&&retail!='"') {out[0]=(char)CG_Cod1KeyBindingUpper((unsigned char)retail);return qtrue;}
     for(n=0;n<sizeof(cg_cod1KeyBindingNames)/sizeof(cg_cod1KeyBindingNames[0]);n++)
         if(cg_cod1KeyBindingNames[n].retail==retail){name=cg_cod1KeyBindingNames[n].name;break;}
     if(!name){tiny[0]='0';tiny[1]='x';tiny[2]=hex[(retail>>4)&15];tiny[3]=hex[retail&15];tiny[4]=0;name=tiny;}
@@ -210,13 +207,18 @@ void CG_Cod1KeyBindingReset(qboolean fresh) {
     for(n=0;n<42;n++){cg_cod1KeyBindingPairs[n][0]=-1;cg_cod1KeyBindingPairs[n][1]=0;cg_cod1KeyBindingCounts[n]=0;}
 }
 static int CG_Cod1KeyBindingRefresh(int now) {
-    int n,key,count,pair[2];char binding[COD1_KEYBINDING_BINDING_CAP];
+    int n,key,count,pair[2],classified[256],scanned=0;char binding[COD1_KEYBINDING_BINDING_CAP];
     for(n=0;n<42;n++) {
         count=0;pair[0]=pair[1]=-1;
         for(key=0;key<=255;key++) {
-            if(!trap_Cod1KeyBindingScan(key,binding,sizeof(binding))||
-               !memchr(binding,0,sizeof(binding)))return 0;
-            if(!binding[0]||!CG_Cod1KeyBindingEqual(binding,cg_cod1KeyBindingCommands[n]))continue;
+            /* The synchronous CL getter is read-only. Classify each key once
+             * per refresh, lazily so completed rows survive a later refusal. */
+            if(key==scanned) {
+                if(!trap_Cod1KeyBindingScan(key,binding,sizeof(binding))||
+                   !memchr(binding,0,sizeof(binding)))return 0;
+                classified[scanned++]=binding[0]?CG_Cod1KeyBindingCommand(binding):-1;
+            }
+            if(classified[key]!=n)continue;
             pair[count++]=key;if(count==2)break;
         }
         /* A later refusal retains the rows already refreshed, never rollback. */
@@ -234,13 +236,13 @@ static int CG_Cod1KeyBindingExpected(const char *command,char key1[128],char key
 qboolean CG_Cod1KeyBindingQuery(cod1KeyBindingQuery_t *query) {
     cod1KeyBindingQuery_t stamp,result;char key1[128],key2[128];int now,count;
     if(!query||!cg_cod1KeyBindingReady||cg.time<0||cg.mapRestart||cgs.gametype!=GT_SINGLE_PLAYER||
-       !CG_Cod1KeyBindingCTypeReady()||query->abi!=COD1_KEYBINDING_WIRE_ABI||!query->operation_id||
+       query->abi!=COD1_KEYBINDING_WIRE_ABI||!query->operation_id||
        !memchr(query->command,0,sizeof(query->command)))return qfalse;
     now=cg.time;stamp=*query;stamp.cg_time=now;
     if(query->phase==COD1_KEYBINDING_PHASE_QUERY) {
         if(query->cg_time!=-1||query->count!=-1||query->cgame_generation||query->key1[0]||query->key2[0])return qfalse;
         if(!trap_Cod1KeyBindingContext(&stamp)||cg.time!=now||!cg_cod1KeyBindingReady||
-           cg.mapRestart||cgs.gametype!=GT_SINGLE_PLAYER||!CG_Cod1KeyBindingCTypeReady()||
+           cg.mapRestart||cgs.gametype!=GT_SINGLE_PLAYER||
            !stamp.cgame_generation)return qfalse;
         if(cg_cod1KeyBindingGeneration&&cg_cod1KeyBindingGeneration!=stamp.cgame_generation)return qfalse;
         cg_cod1KeyBindingGeneration=stamp.cgame_generation;
@@ -252,7 +254,7 @@ qboolean CG_Cod1KeyBindingQuery(cod1KeyBindingQuery_t *query) {
     if(!CG_Cod1KeyBindingExpected(query->command,key1,key2,&count))return qfalse;
     if(!trap_Cod1KeyBindingContext(&stamp))return qfalse;
     if(cg.time!=now||!cg_cod1KeyBindingReady||cg.mapRestart||cgs.gametype!=GT_SINGLE_PLAYER||
-       !CG_Cod1KeyBindingCTypeReady()||stamp.cgame_generation!=cg_cod1KeyBindingGeneration)return qfalse;
+       stamp.cgame_generation!=cg_cod1KeyBindingGeneration)return qfalse;
     if(query->phase==COD1_KEYBINDING_PHASE_VALIDATE)
         return query->count==count&&!memcmp(query->key1,key1,128)&&!memcmp(query->key2,key2,128)?qtrue:qfalse;
     result=*query;result.cg_time=now;result.count=count;result.cgame_generation=stamp.cgame_generation;

@@ -13,6 +13,7 @@ FIXTURE = r"""
 #include <stdio.h>
 #include <string.h>
 #include <assert.h>
+#include <locale.h>
 #include "ui/keycodes.h"
 #include "game/bg_cod1_keybinding.h"
 typedef int qboolean;
@@ -42,7 +43,16 @@ static int VM_Call(vm_t*,int,int,int);
 #define Q_stricmp _stricmp
 #include "client/cl_cod1_keybinding.inc"
 #define trap_Cod1KeyBindingContext CL_Cod1KeyBindingContext
-#define trap_Cod1KeyBindingScan CL_Cod1KeyBindingScan
+static int scans;
+static int trap_Cod1KeyBindingScan(int n,char *buffer,int cap){
+ int ok;
+ scans++;
+ if(mode==11&&n==255)return 0;
+ ok=CL_Cod1KeyBindingScan(n,buffer,cap);
+ if(mode==12&&n==255)memset(buffer,'x',cap);
+ if(mode==13&&n==255)CL_Cod1KeyBindingStart();
+ return ok;
+}
 #include "cgame/cg_cod1_keybinding.inc"
 
 typedef struct {int type,port;} netadr_t;
@@ -110,7 +120,7 @@ static int VM_Call(vm_t *vm,int op,int low,int high){
 }
 static void setup(int state,int scoped,int paused){
  int i;
- mode=calls=reads=loading=ads=0;level.time=950;
+ mode=calls=reads=scans=loading=ads=0;level.time=950;
  completion=paused?100:0;reload.integer=paused;
  memset(keys,0,sizeof(keys));keys['f'].binding="+activate";
  sv.state=SS_GAME;sv.restarting=0;cl.serverId=sv.serverId=sv.restartedServerId=++serial;
@@ -144,22 +154,49 @@ static int request(const char *cmd,int count,const char *a,const char *b){
  return 1;
 }
 #define BEACON() request("+activate",1,"F","")
+/* Evaluate the original 42 independent ascending scans on the same CL
+ * mapping, then compare every row, including empty and duplicate keys. */
+static void compare_rows(void){
+ int h,n,k,i,count,pair[2];char binding[COD1_KEYBINDING_BINDING_CAP];
+ for(h=0;h<12;h++){
+  setup(CA_ACTIVE,0,0);
+  ads=h&1;
+  for(k=0;k<256;k++){
+   i=(k*17+h*7)%55;
+   keys[k].binding=i<42?cg_cod1KeyBindingCommands[i]:
+     i==42?"+cod1ads":i==43?"+attack2":i==44?"+ACTIVATE":i==45?"exec custom":NULL;
+  }
+  currentVM=cgvm;
+  assert(CG_Cod1KeyBindingRefresh(cg.time)&&scans<=256);
+  for(n=0;n<42;n++){
+   assert(CG_Cod1KeyBindingCommand(cg_cod1KeyBindingCommands[n])==n);
+   count=0;pair[0]=pair[1]=-1;
+   for(k=0;k<256;k++){
+    assert(CL_Cod1KeyBindingScan(k,binding,sizeof(binding)));
+    if(!CG_Cod1KeyBindingEqual(binding,cg_cod1KeyBindingCommands[n]))continue;
+    pair[count++]=k;if(count==2)break;
+   }
+   assert(cg_cod1KeyBindingCounts[n]==count&&!memcmp(cg_cod1KeyBindingPairs[n],pair,sizeof(pair)));
+  }
+  currentVM=gvm;
+ }
+}
 int main(void){
  int i,j,h,cached;
  for(i=0;i<2;++i)for(j=0;j<2;++j)for(h=0;h<3;++h){
   setup(i?CA_PRIMED:CA_ACTIVE,1,j);
   cl_language->integer=h==1;
   if(h==2)keys[K_F13].binding="screenshot";
-  assert(BEACON()&&calls==2&&reads>0);
+  assert(BEACON()&&calls==2&&scans==256&&reads==229);
  }
  setup(CA_ACTIVE,0,0);
  keys['f'].binding="+ACTIVATE";keys[K_JOY1].binding="+activate";
  keys[K_MOUSE1].binding="+activate";keys[K_POWER].binding="+activate";
  assert(request("+activate",2,"F","KEY_MOUSE1"));
  cached=reads;keys['f'].binding=NULL;
- assert(request("+activate",2,"F","KEY_MOUSE1")&&reads==cached);
+ assert(request("+activate",2,"F","KEY_MOUSE1")&&reads==cached&&scans==256);
  cg.time++;
- assert(request("+activate",2,"KEY_MOUSE1","KEY_JOY1")&&reads>cached);
+ assert(request("+activate",2,"KEY_MOUSE1","KEY_JOY1")&&reads>cached&&scans==512);
  keys[K_MOUSE1].binding=keys[K_JOY1].binding=NULL;cg.time++;
  assert(request("+activate",0,"KEY_UNBOUND",""));
  keys[K_MOUSE2].binding="+cod1ads";cg.time++;
@@ -187,7 +224,19 @@ int main(void){
  for(i=1;i<=10;i++){
   setup(CA_PRIMED,1,i==5);mode=i;assert(!BEACON());
  }
- printf("PASS %u GAME/SV/CL/CGAME queries, first snapshot, profile, cache, real tokens and lost owners\n",operations);
+ for(i=11;i<=12;i++){
+  setup(CA_PRIMED,1,1);mode=i;keys['a'].binding=keys['b'].binding="+scores";
+  assert(!BEACON()&&scans==256&&cg_cod1KeyBindingCachedTime==-1);
+  assert(cg_cod1KeyBindingCounts[0]==2&&cg_cod1KeyBindingCounts[1]==0);
+  mode=0;assert(BEACON()&&scans==512);
+ }
+ setup(CA_PRIMED,1,0);mode=13;assert(!BEACON()&&scans==256);
+ compare_rows();
+ assert(setlocale(LC_CTYPE,".1251"));
+ setup(CA_PRIMED,1,1);keys['f'].binding="+ACTIVATE";assert(BEACON()&&scans==256);
+ compare_rows();
+ assert(setlocale(LC_CTYPE,"C"));
+ printf("PASS %u GAME/SV/CL/CGAME queries, 10752 to 256 scans, 1008 matching rows, locales and lost owners\n",operations);
  return 0;
 }
 """

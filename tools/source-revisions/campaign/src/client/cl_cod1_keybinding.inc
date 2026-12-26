@@ -1,5 +1,4 @@
 /* R135 native configured-key owner. No KeynumToString or direct GAME cache. */
-#include <locale.h>
 #include "../game/bg_cod1_keybinding.h"
 static uint64_t cl_cod1KeyBindingGenerationCounter,cl_cod1KeyBindingGeneration;
 static vm_t *cl_cod1KeyBindingOwner;
@@ -272,14 +271,11 @@ static int CL_Cod1BindingState(void) {
  * language affects Key_KeynumToString only. A port-only shortcut has no
  * retail row and must not invalidate the other 255 rows or a whole script. */
 static const char *CL_Cod1KeyBindingProblem(void) {
-    const char *locale;
     if(!cl_cod1KeyBindingReady||!cl_cod1KeyBindingGeneration)return "not initialized";
     if(!cgvm||cgvm!=cl_cod1KeyBindingOwner||!cgvm->dllHandle||!cgvm->entryPoint)return "CGAME owner";
     if(!CL_Cod1BindingState())return "connection state";
     if(!cls.cgameStarted||clc.demoplaying)return "inactive CGAME or demo";
     if(cl.serverId!=cl_cod1KeyBindingServerId||cl.serverId<=0)return "server id";
-    locale=setlocale(LC_CTYPE,NULL);
-    if(!locale||(strcmp(locale,"C")&&strcmp(locale,"POSIX")))return "C character set";
     return NULL;
 }
 static qboolean CL_Cod1KeyBindingRefused(const char *why) {
