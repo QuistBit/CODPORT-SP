@@ -29,48 +29,52 @@ static int FactoryRetireCandidate(const GscEntityRef *ref,cod1ActorLease_t *leas
  * The frame must be closed. Freeing an open notification cursor here
  * would invalidate the caller. A cover claim belongs to this allocation
  * until ActorRetireSentient releases it through the ordinary free path. */
-static int FactoryRetireRoute(const GscEntityRef *ref,const cod1ActorLease_t *l){
+static const char*FactoryRetireRouteProblem(const GscEntityRef *ref,const cod1ActorLease_t *l){
  const unsigned i=l->actorIndex;
  const cod1ActorRecord_t *a=cod1Actors+i;
  const cod1SentientRecord_t *s=cod1Sentients+l->sentientIndex;
  const C1EntityLink *edge=cod1EntityLinks+ref->slot;
- C1MapGoalOwner goal={0};
+ const char *why;
  C1AC14Node claim;
  if(!GscMapOrdinarySource(a->scriptedController.currentSource)||
-    a->scriptedController.currentSource==GSC_MAP_DEATH||
-    a->scriptedAux.record!=FRESH_AUX_EMPTY||a->scriptedAux.link!=FRESH_LINK_UNATTACHED||
-    cod1NormalRecords[i]||edge->owner.epoch||edge->parent.epoch||edge->next||
-    edge->actorSerial||edge->named||cod1EntityLinkHeads[ref->slot]||
-    cod1FaceFrames[i].open||!cod1FaceFrames[i].done||
-    ActorMapRunningGoalOwner(l,&goal,0)!=2)return 0;
+    a->scriptedController.currentSource==GSC_MAP_DEATH)return "route MAIN";
+ if(a->scriptedAux.record!=FRESH_AUX_EMPTY||a->scriptedAux.link!=FRESH_LINK_UNATTACHED||
+    cod1NormalRecords[i])return "route scripted record";
+ if(edge->owner.epoch||edge->parent.epoch||edge->next||edge->actorSerial||edge->named)
+    return "route parent link";
+ if(cod1EntityLinkHeads[ref->slot])return "route child links";
+ if(cod1FaceFrames[i].open||!cod1FaceFrames[i].done)return "route open clock";
+ why=ActorMapRunningGoalProblem(l,0);
+ if(why)return why;
  if(s->rawGoal.node0040)
-  return level.time<=INT_MAX-5000&&ActorClaimRead(l,level.time,&claim);
- return !s->claimGraph&&!a->turretMount.claimedNode40;
+    return level.time<=INT_MAX-5000&&ActorClaimRead(l,level.time,&claim)?NULL:"route node owner";
+ return s->claimGraph||a->turretMount.claimedNode40?"route stale claim":NULL;
 }
-static int FactoryRetireEntry(const GscEntityRef *ref,const cod1ActorLease_t *l){
+static const char*FactoryRetireProblem(const GscEntityRef *ref,const cod1ActorLease_t *l){
  const cod1ActorRecord_t *a;
  const cod1ActorScriptedAux_t *aux;
  const C1NormalRecord *record;
  const C1GARecord *graph;
  unsigned i;
- if(!DeleteTransactionTopology(ref,l)||!RuntimeActorDeleteIdle()||
+ if(!DeleteTransactionTopology(ref,l))return "entity topology";
+ if(!RuntimeActorDeleteIdle()||
     cod1EntityLinkBusy||cod1NormalOperation.busy||cod1NormalUpdate.busy||actorStop.busy||
     cod1ControllerOperation.busy||cod1ControllerAnimation.busy||cod1FaceFrameOperation||
-    cod1MapTrees.poseBusy||cod1MapTrees.moving||cod1MapTrees.closing)return 0;
+    cod1MapTrees.poseBusy||cod1MapTrees.moving||cod1MapTrees.closing)return "active actor operation";
  i=l->actorIndex;a=cod1Actors+i;aux=&a->scriptedAux;
  graph=cod1GenericActors+i;record=cod1NormalRecords[i];
  if(!cod1GenericMapOwner.program||a->spawnCompletion.program!=cod1GenericMapOwner.program||
-    !ActorFactoryCompletedTarget(l,graph->runtime,graph->catalog)||
-    !a->alive||!a->spatial.linked||!g_entities[ref->slot].r.linked||!a->dobj.present||
-    a->motion.active||a->motion.busy||a->pathPlanning||a->turretMount.mounted||
-    a->turretMount.requestedGun.epoch||a->turretMount.occupiedGun.epoch||
-    a->scriptedController.invalid||a->scriptedController.actorSerial!=l->serial||
+    !ActorFactoryCompletedTarget(l,graph->runtime,graph->catalog))return "spawn owner";
+ if(!a->alive||!a->spatial.linked||!g_entities[ref->slot].r.linked||!a->dobj.present)return "actor world link";
+ if(a->motion.active||a->motion.busy||a->pathPlanning||a->turretMount.mounted||
+    a->turretMount.requestedGun.epoch||a->turretMount.occupiedGun.epoch)return "motion or turret";
+ if(a->scriptedController.invalid||a->scriptedController.actorSerial!=l->serial||
     !a->scriptedController.selectionSerial||
-    a->scriptedController.runtime!=graph->runtime||a->scriptedController.catalog!=graph->catalog||
-    !graph->nodes||!graph->notify||cod1MapTrees.deferred[i].used||
-    !ActorMapTreeForLease(l)||!cod1ActorXAnim[i].identity)return 0;
- if(aux->actorSerial!=l->serial||!aux->revision||aux->prefix!=FRESH_PREFIX_UNUSED)return 0;
- if(a->scriptedController.currentSource!=4)return FactoryRetireRoute(ref,l);
+    a->scriptedController.runtime!=graph->runtime||a->scriptedController.catalog!=graph->catalog)return "actor controller";
+ if(!graph->nodes||!graph->notify||cod1MapTrees.deferred[i].used||
+    !ActorMapTreeForLease(l)||!cod1ActorXAnim[i].identity)return "animation tree";
+ if(aux->actorSerial!=l->serial||!aux->revision||aux->prefix!=FRESH_PREFIX_UNUSED)return "scripted prefix";
+ if(a->scriptedController.currentSource!=4)return FactoryRetireRouteProblem(ref,l);
  return aux->revision<UINT64_MAX-1&&aux->record==FRESH_AUX_OWNED&&
     aux->link==FRESH_LINK_ATTACHED&&EntityLinkScripted(a)&&
     record&&record->present&&record->revision&&!memcmp(&record->lease,l,sizeof(*l))&&
@@ -79,7 +83,10 @@ static int FactoryRetireEntry(const GscEntityRef *ref,const cod1ActorLease_t *l)
     record->mapSelection==a->scriptedController.selectionSerial&&
     record->mapIdentity==cod1ActorXAnim[i].identity&&
     EntityLinkSame(&record->parent,&cod1EntityLinks[ref->slot].parent)&&
-    FactoryRetireEdge(ref,&record->parent);
+    FactoryRetireEdge(ref,&record->parent)?NULL:"linked MAIN";
+}
+static int FactoryRetireEntry(const GscEntityRef *ref,const cod1ActorLease_t *l){
+ return !FactoryRetireProblem(ref,l);
 }
 static int FactoryRetireAdmit(const GscEntityRef *ref,const cod1ActorLease_t *l,cod1ActorDeleteReceipt_t *out){
  const C1NormalRecord *record;

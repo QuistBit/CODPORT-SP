@@ -11,6 +11,7 @@ static void DeleteTransactionOwnerReset(void) {
 }
 static const cod1ActorDeleteOwnerHooks_t jumperRetireHooks;
 static const cod1ActorDeleteOwnerHooks_t factoryRetireHooks;
+static const char*FactoryRetireProblem(const GscEntityRef *,const cod1ActorLease_t *);
 static int FactoryRetireEntry(const GscEntityRef *,const cod1ActorLease_t *);
 static int FactoryRetireQuiesce(const GscEntityRef *,const cod1ActorLease_t *,int(*)(void*),void *);
 enum { DELETE_FACTORY_ACTOR=5 };
@@ -136,9 +137,10 @@ static int DeleteTransactionTopology(const GscEntityRef *ref,const cod1ActorLeas
     return DeleteTransactionShape(ref,lease)&&ActorDObjStageValid(lease,0);
 }
 static int DeleteActorEntry(const cod1ActorDeleteOwnerHooks_t *owner,const GscEntityRef *ref,
-                            const cod1ActorLease_t *lease,int *lane){
+                            const cod1ActorLease_t *lease,int *lane,const char **failure){
     if(owner->candidate==factoryRetireHooks.candidate){
-        if(!FactoryRetireEntry(ref,lease))return 0;
+        *failure=FactoryRetireProblem(ref,lease);
+        if(*failure)return 0;
         *lane=DELETE_FACTORY_ACTOR;
         return 1;
     }
@@ -188,6 +190,7 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
     cod1ActorLease_t actor;cod1ActorDeleteReceipt_t receipt;
     cod1ActorRecord_t beforeActor;gentity_t before;Cod1DeleteAttempt *attempt;
     Cod1DeleteItem item;int scriptItem=0;
+    const char *failure=NULL;
     cod1ActorDeleteOwnerHooks_t owner;
     int isActor=0,runtimeActor=0,hostTime,admitted=0,ok=0;Cod1RuntimeDeleteCall runtimeCall;
     (void)user;memset(&actor,0,sizeof(actor));memset(&receipt,0,sizeof(receipt));
@@ -206,8 +209,10 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
     if(jumperRetireHooks.candidate(&request.entity,&actor))owner=jumperRetireHooks;
     else if(factoryRetireHooks.candidate(&request.entity,&actor))owner=factoryRetireHooks;
     if(!EntityDeleteEligible(&request.entity)) {
-        if(!owner.candidate||!owner.candidate(&request.entity,&actor)||
-           !DeleteActorEntry(&owner,&request.entity,&actor,&runtimeActor))goto refuse;
+        if(!owner.candidate||!owner.candidate(&request.entity,&actor)){
+            failure="actor candidate";goto refuse;
+        }
+        if(!DeleteActorEntry(&owner,&request.entity,&actor,&runtimeActor,&failure))goto refuse;
         isActor=1;beforeActor=cod1Actors[actor.actorIndex];
     }
     if(!isActor&&G_Cod1ItemLifecycleOwns(&request.entity)){
@@ -296,8 +301,10 @@ done:
         return 1;
     }
 refuse:
-    if(g_debugMove.integer)G_Printf("[delete refused] owner=%u/%u tick=%d actor=%d admitted=%d lane=%d\n",
-        request.entity.slot,request.entity.generation,level.time,isActor,admitted,runtimeActor);
+    if(g_debugMove.integer)G_Printf("[delete refused] owner=%u/%u tick=%d actor=%d admitted=%d lane=%d reason=%s\n",
+        request.entity.slot,request.entity.generation,level.time,isActor,admitted,runtimeActor,
+        failure?failure:"transaction");
+    if(failure){EntityError(error,size,failure);return 0;}
     EntityError(error,size,"R204 delete requires a current entity or a confirmed actor owner. A failed death/free transaction is terminal");return 0;
 }
 const GscDeleteTransactionHost *G_Cod1EntityDeleteTransactionHost(void) {

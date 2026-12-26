@@ -6,26 +6,45 @@ extern int FoleyPrivateQueuedController(const GscEntityRef*,int,uint64_t,uint64_
 /* setgoalnode in a running MAIN has no state-9 record. Bind its actual
  * actor, sparse tree and graph receipt on both sides of node callbacks. */
 static int ActorMapStoredGoal(const cod1ActorLease_t*,const cod1ActorRecord_t*);
-static int ActorMapRunningGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out,int writing){
+/* A script may delete an actor as soon as its goal notification resumes.
+ * Validate the same owner without copying a goal-write snapshot into
+ * each of the delete transaction's repeated lifetime checks. */
+static const char*ActorMapRunningGoalProblem(const cod1ActorLease_t*l,int writing){
  const unsigned i=l->actorIndex;
  const cod1ActorRecord_t*a=cod1Actors+i;
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const C1GARecord*r=cod1GenericActors+i;
  const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
  const C1FaceFrame*f=cod1FaceFrames+i;
- if(!a->alive||!ActorGenericMapMatches(&cod1GenericMapOwner)||cod1GenericMapOwner.epoch!=l->entity.epoch||
-    !ActorMapFaceBound(i)||memcmp(l,&r->lease,sizeof(*l))||cod1MapTrees.projection[i].queued.selection||
-    !ActorLocomotionControllerCurrent(a,l->serial)||!m->initTask||m->force250||m->resumed4||
-    !m->selectionSerial||!GscMapControllerSource(m->currentSource)||m->currentSource!=a->mapPath.source||
-    !m->lastSelectionFrame||m->lastSelectionFrame!=a->mapPath.frame||m->nativeClass268!=a->mapPath.kind||
-    m->runtime!=r->runtime||m->catalog!=r->catalog||!ActorMapControllerStack(a)||
-    a->motion.active||a->motion.model||
-    a->stationaryGoal||a->pathPlanning||!a->mapPath.goal||a->mapPath.goal>a->goal.assignment||
-    !!cod1ActorGoalBusy!=writing||(writing&&cod1ActorGoalCancelled)||!ActorMapStoredGoal(l,a)||
-    f->tick>level.time||f->count||f->nextNote||
-    !(f->done&&!f->open||(!f->done&&f->open&&G_Cod1GscMapPathPartial(l,f->identity,f->frame)))||
-    (C1PFShort(p,0x380)?(a->pathGraphReceipt!=a->goalGraphReceipt||
-      !C1PFData(p,g_entities[l->entity.slot].r.currentOrigin)):a->pathGraphReceipt!=0))return -1;
+ if(!a->alive||!ActorGenericMapMatches(&cod1GenericMapOwner)||cod1GenericMapOwner.epoch!=l->entity.epoch)
+    return "goal actor or map";
+ if(!ActorMapFaceBound(i)||memcmp(l,&r->lease,sizeof(*l)))return "goal face owner";
+ if(cod1MapTrees.projection[i].queued.selection)return "goal queued selection";
+ if(!ActorLocomotionControllerCurrent(a,l->serial))return "goal locomotion controller";
+ if(!m->initTask||m->force250||m->resumed4||!m->selectionSerial)return "goal controller state";
+ if(!GscMapControllerSource(m->currentSource)||m->currentSource!=a->mapPath.source)
+    return "goal MAIN source";
+ if(!m->lastSelectionFrame||m->lastSelectionFrame!=a->mapPath.frame)return "goal selection frame";
+ if(m->nativeClass268!=a->mapPath.kind)return "goal movement class";
+ if(m->runtime!=r->runtime||m->catalog!=r->catalog||!ActorMapControllerStack(a))return "goal state stack";
+ if(a->motion.active||a->motion.model||a->stationaryGoal||a->pathPlanning)return "goal motion";
+ if(!a->mapPath.goal||a->mapPath.goal>a->goal.assignment)return "goal assignment";
+ if(!!cod1ActorGoalBusy!=writing||(writing&&cod1ActorGoalCancelled))return "goal operation";
+ if(!ActorMapStoredGoal(l,a))return "goal target";
+ if(f->tick>level.time||f->count||f->nextNote)return "goal notification cursor";
+ if(!(f->done&&!f->open||(!f->done&&f->open&&G_Cod1GscMapPathPartial(l,f->identity,f->frame))))
+    return "goal face frame";
+ if(C1PFShort(p,0x380)?(a->pathGraphReceipt!=a->goalGraphReceipt||
+    !C1PFData(p,g_entities[l->entity.slot].r.currentOrigin)):a->pathGraphReceipt!=0)return "goal path";
+ return NULL;
+}
+static int ActorMapRunningGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out,int writing){
+ const unsigned i=l->actorIndex;
+ const cod1ActorRecord_t*a=cod1Actors+i;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const C1GARecord*r=cod1GenericActors+i;
+ const C1FaceFrame*f=cod1FaceFrames+i;
+ if(ActorMapRunningGoalProblem(l,writing))return -1;
  out->controller=*m;out->aux=a->scriptedAux.revision;
  out->program=cod1GenericMapOwner.program;out->bank=cod1GenericMapOwner.id;
  out->early=cod1GenericMapOwner.early;out->peer=cod1GenericMapPeer;

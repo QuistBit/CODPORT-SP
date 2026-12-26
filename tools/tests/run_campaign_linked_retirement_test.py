@@ -13,6 +13,8 @@ CHECK = r"""
 #include <stdlib.h>
 #include <string.h>
 #include <limits.h>
+#include <math.h>
+#include "bg_cod1_path_follow.h"
 #include "cod1_gsc/gsc_map_ordinary_source.h"
 #include "bg_cod1_entity_link_math.h"
 #include "bg_cod1_scripted_link.h"
@@ -46,12 +48,16 @@ static Notes notes={28};
 static c1XAnimTree_t tree={6};
 static struct {unsigned order[C1GA_COUNT];} cod1GenericSourceOrder;
 @RECORD@
-typedef struct {int invalid,currentSource,entered,initialized;uint64_t actorSerial,selectionSerial,runtime,catalog,lastSelectionFrame;} cod1ActorScriptedController_t;
+typedef struct {int invalid,currentSource,entered,initialized,initTask,force250,resumed4,nativeClass268;uint64_t actorSerial,selectionSerial,runtime,catalog,lastSelectionFrame;} cod1ActorScriptedController_t;
 typedef struct {
- int alive,pathPlanning;
+ int alive,pathPlanning,stationaryGoal;
+ uint64_t pathGraphReceipt,goalGraphReceipt;
+ struct {int source,kind;uint64_t frame,goal;}mapPath;
+ struct {uint64_t assignment;}goal;
+ struct {uint32_t pathWords[C1PF_BYTES/4];}defaults;
  struct {int linked,busy;} spatial;
  struct {int present,busy;} dobj;
- struct {int active,busy;} motion;
+ struct {int active,busy,model;} motion;
  struct {uint64_t operation,program;} spawnCompletion;
  struct {int mounted,claimedNode40;GscEntityRef requestedGun,occupiedGun;} turretMount;
  cod1ActorScriptedController_t scriptedController;
@@ -64,8 +70,9 @@ static int cod1EntityDeleteBusy=1,cod1EntityLinkBusy,cod1FaceFrameOperation,reti
 static uint64_t cod1EntityEpoch=1;
 static struct {int busy;} cod1NormalOperation,cod1NormalUpdate,actorStop,cod1ControllerOperation,cod1ControllerAnimation,cod1GenericOperation;
 static int cod1EntityLinkCancelled,cod1MapActorCall,fault,explicitUnlink;
-static struct {int poseBusy,moving,closing;struct {int used;}deferred[2];struct {uint64_t tree,record;}projection[2];} cod1MapTrees;
-static struct {uint64_t program;}cod1GenericMapOwner={33};
+static struct {int poseBusy,moving,closing;struct {int used;}deferred[2];struct {uint64_t tree,record;struct {int selection;}queued;}projection[2];} cod1MapTrees;
+typedef struct {uint64_t program,epoch;} MapOwner;
+static MapOwner cod1GenericMapOwner={33,1};
 static struct {uint64_t revision;}cod1ScriptedResources={11};
 static struct {uint64_t identity;}cod1ActorXAnim[2];
 static gentity_t g_entities[MAX_GENTITIES];
@@ -122,14 +129,24 @@ static int G_Cod1EntityDeleteRetiredIdentity(const GscEntityRef*r,const cod1Acto
  return retired&&EntityLinkSame(r,&child)&&!memcmp(l,&live,sizeof(live));
 }
 typedef struct {unsigned node;} C1AC14Node;
-typedef struct {unsigned receipt;} C1MapGoalOwner;
 typedef struct {uint64_t claimGraph;struct {unsigned node0040;}rawGoal;}cod1SentientRecord_t;
 static cod1SentientRecord_t cod1Sentients[2];
-static struct {int open,done;}cod1FaceFrames[2];
-static int pathCurrent=1;
-static int ActorMapRunningGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out,int writing){
- assert(ActorLeaseValid(l)&&!writing);out->receipt=1;return pathCurrent?2:-1;
+typedef struct {int open,done,tick,count,nextNote;uint64_t identity,frame;}C1FaceFrame;
+static C1FaceFrame cod1FaceFrames[2];
+static int cod1ActorGoalBusy,cod1ActorGoalCancelled;
+static int ActorGenericMapMatches(const MapOwner*m){return m->program==33;}
+static int ActorMapFaceBound(unsigned i){return i==1&&cod1FaceFrames[i].identity==28;}
+static int ActorLocomotionControllerCurrent(const cod1ActorRecord_t*a,uint64_t serial){
+ return a->scriptedController.actorSerial==serial&&a->scriptedController.entered;
 }
+static int ActorMapControllerStack(const cod1ActorRecord_t*a){return a->scriptedController.initialized;}
+static int ActorMapStoredGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ return ActorLeaseValid(l)&&a->goal.assignment==2;
+}
+static int G_Cod1GscMapPathPartial(const cod1ActorLease_t*l,uint64_t identity,uint64_t frame){
+ return 0;
+}
+@ROUTE_OWNER@
 static int ActorClaimRead(const cod1ActorLease_t*l,int now,C1AC14Node*out){
  assert(ActorLeaseValid(l)&&now==level.time);
  const cod1SentientRecord_t*s=cod1Sentients+l->sentientIndex;
@@ -280,8 +297,12 @@ int main(void){
   assert(!cursor&&!h->commit(&r));
   /* Same allocation after its real detach, new native MAIN, no heap.
    * Neither the old receipt nor a stale child edge grants deletion. */
-  cod1FaceFrames[1].done=1;
-  a->scriptedController.currentSource=named?GSC_MAP_COMBAT:3;
+  cod1FaceFrames[1]=(C1FaceFrame){0,1,700,0,0,28,5};
+  a->scriptedController.entered=a->scriptedController.initialized=a->scriptedController.initTask=1;
+  a->scriptedController.lastSelectionFrame=a->mapPath.frame=5;
+  a->mapPath.goal=a->goal.assignment=2;
+  a->goalGraphReceipt=100;
+  a->mapPath.source=a->scriptedController.currentSource=named?GSC_MAP_COMBAT:2;
   a->scriptedController.selectionSerial=r.transaction;
   assert(!h->current(&r));
   assert(h->admit(&child,&l,&r)&&r.row==child.slot&&h->notified(&r));
@@ -291,7 +312,28 @@ int main(void){
   STALE(cod1EntityLinkHeads[index]);STALE(cod1MapTrees.deferred[1].used);
   STALE(cod1FaceFrames[1].open);STALE(a->turretMount.claimedNode40);
   cod1FaceFrames[1].done=0;assert(!h->current(&r));cod1FaceFrames[1].done=1;
-  pathCurrent=0;assert(!h->current(&r));pathCurrent=1;
+  STALE(a->mapPath.frame);STALE(a->mapPath.kind);STALE(a->mapPath.source);
+  STALE(a->scriptedController.force250);STALE(a->scriptedController.resumed4);
+  STALE(cod1MapTrees.projection[1].queued.selection);STALE(cod1GenericMapOwner.epoch);
+  STALE(cod1FaceFrames[1].identity);STALE(cod1FaceFrames[1].count);STALE(cod1FaceFrames[1].nextNote);
+  STALE(cod1ActorGoalBusy);STALE(a->motion.model);STALE(a->stationaryGoal);
+  STALE(a->pathGraphReceipt);STALE(a->goal.assignment);
+  a->mapPath.goal=3;assert(!h->current(&r)&&!strcmp(FactoryRetireProblem(&child,&l),"goal assignment"));
+  a->mapPath.goal=2;
+  /* Goal radius can resume delete before the last path segment is consumed. */
+  unsigned char*p=(unsigned char*)a->defaults.pathWords;
+  a->pathGraphReceipt=100;
+  C1PFSetShort(p,0x382,4);
+  for(int count=1;count<=2;count++){
+   C1PFSetShort(p,0x380,count);
+   assert(h->current(&r));
+   C1PFSetShort(p,0x386,count);assert(!h->current(&r));C1PFSetShort(p,0x386,0);
+   STALE(a->pathGraphReceipt);
+  }
+  assert(!FactoryRetireProblem(&child,&l));
+  cod1EntityLinkHeads[index]=2;
+  assert(!strcmp(FactoryRetireProblem(&child,&l),"route child links"));
+  cod1EntityLinkHeads[index]=0;
   C1NormalRecord stray={0};cod1NormalRecords[1]=&stray;assert(!h->current(&r));cod1NormalRecords[1]=NULL;
   int savedSource=a->scriptedController.currentSource;
   a->scriptedController.currentSource=4;assert(!h->current(&r));
@@ -299,7 +341,7 @@ int main(void){
   a->scriptedController.currentSource=GSC_MAP_TURRET_FIRST;assert(!h->current(&r));
   a->scriptedController.currentSource=savedSource;
   cod1SentientRecord_t*s=cod1Sentients+l.sentientIndex;
-  s->claimGraph=100;assert(!h->current(&r));
+  s->claimGraph=100;assert(!h->current(&r)&&!strcmp(FactoryRetireProblem(&child,&l),"route stale claim"));
   s->rawGoal.node0040=48;assert(!h->current(&r));
   a->turretMount.claimedNode40=1;assert(h->current(&r));
   STALE(s->claimGraph);STALE(s->rawGoal.node0040);
@@ -341,6 +383,8 @@ def main():
         routine(links, "int EntityLinkDetachChecked"), routine(links, "int EntityLinkDetach"),
         routine(update, "int ActorMapLiveRecord"), routine(mapping, "int ActorMapUnlinkOwner"),
         routine(mapping, "int ActorMapUnlinkRecord"), routine(records, "void ActorNormalReleaseOwned"), owner]))
+    ready = (host / "g_cod1_actor_map_ready.inc").read_text(encoding="utf-8")
+    code = code.replace("@ROUTE_OWNER@", routine(ready, "const char*ActorMapRunningGoalProblem"))
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "cases.c").write_text(code, encoding="utf-8")
