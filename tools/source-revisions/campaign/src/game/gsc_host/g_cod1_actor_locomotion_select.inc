@@ -539,6 +539,10 @@ static int ActorLocomotionSelect(const GscActorControllerRequest*input,GscActorC
   if(!selection&&o->map.bank.program){
    a->mapPath.directInit=m->initTask;a->mapPath.directTree=o->treeOwnerIdentity;
   }
+  /* POP still uses the retired route's lower index until the ordinary
+   * selection has actually replaced the scripted MAIN. */
+  if(o->map.bank.program&&m->currentSource==4)
+   memset(&a->mapPath.push,0,sizeof(a->mapPath.push));
   m->currentSource=source;m->selectionSerial=selection+1;m->resumed4=0;
  }else if(!selection||!service||!service->run)goto done;
  ActorFinishCategory(a);m->lastSelectionFrame=input->frame_generation;++m->revision;

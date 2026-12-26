@@ -22,7 +22,7 @@ typedef struct {
  uint64_t serial;
  GscEntityRef occupiedGun,requestedGun;
 } cod1ActorTurretMount_t;
-typedef struct {int initialized,initTask,entered,resumed4,invalid,force250,currentSource;uint64_t selectionSerial,actorSerial,lastSelectionFrame,runtime,catalog;} cod1ActorScriptedController_t;
+typedef struct {int nativeClass268,initialized,initTask,entered,resumed4,invalid,force250,currentSource;uint64_t selectionSerial,actorSerial,lastSelectionFrame,runtime,catalog;} cod1ActorScriptedController_t;
 typedef struct {
  struct {GscEntityRef entityGoal;unsigned node0040,node004c;float position[3];} rawGoal;
  uint64_t claimGraph,chainGraph;
@@ -45,24 +45,26 @@ typedef struct {
  struct {GscEntityRef gun;uint64_t program;int source;} mapTurret;
  struct {uint32_t pathWords[246],cell0774;} defaults;
  struct {uint64_t actorSerial,revision;int record,link,prefix,admitted;} scriptedAux;
- struct {uint64_t directInit,directTree,releasedFrame,releasedSelection,releasedLeaf,releasedSerial,releasedSlot,releasedTree,frame,goal,source;int category,kind;struct {uint64_t serial;} contact;} mapPath;
+ struct {uint64_t directInit,directTree,releasedFrame,releasedSelection,releasedLeaf,releasedSerial,releasedSlot,releasedTree,frame,goal,source;int category,kind;struct {uint64_t serial;} contact;struct {uint64_t selection,frame,tree,registration;unsigned lower;} push;} mapPath;
 } cod1ActorRecord_t;
 typedef struct {uint64_t selection_serial;} GscActorControllerPrefixRun;
 typedef struct {uint64_t receipt;int status;float position[3],yaw;} cod1NodeGoalSource_t;
 static int valid=1,bound=1,unrouted=1,ordinary=1,cod1ActorGoalBusy,cod1NormalRecords[1];
-static struct {struct {struct {uint64_t selection;} queued;} projection[1];} cod1MapTrees;
-typedef struct {uint64_t identity;int count,nextNote,tick;} C1FaceFrame;
+typedef struct {uint64_t selection,aux;} C1MapQueued;
+static struct {struct {C1MapQueued queued;} projection[1];} cod1MapTrees;
+typedef struct {uint64_t identity;int count,nextNote,tick;uint64_t frame;} C1FaceFrame;
 static C1FaceFrame cod1FaceFrames[1];
 static cod1SentientRecord_t cod1Sentients[1];
 enum { FRESH_AUX_EMPTY=0,FRESH_LINK_UNATTACHED=0,FRESH_PREFIX_UNUSED=0,FRESH_PREFIX_QUEUE_COMMITTED=1,COD1_ACTOR_CAPACITY=1 };
-static int C1PFShort(const unsigned char*p,int k){short s;memcpy(&s,p+k,2);return s;}
+#include "bg_cod1_path_follow.h"
 static int ActorDeathLifetime(const cod1ActorRecord_t*a){return !a->alive;}
 static int ActorLeaseValid(const cod1ActorLease_t*l){return valid;}
 static int ActorMapFaceBound(unsigned i){return bound;}
-static int ActorControllerUnrouted(const cod1ActorRecord_t*a){return unrouted;}
+static int ActorControllerMobileBase(const cod1ActorRecord_t*a){return unrouted;}
+@UNROUTED@
 static int ActorMapPainStack(const cod1ActorRecord_t*a){return 0;}
 static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){return ordinary;}
-static int C1MMP14_Vec(const float*a){return isfinite(a[0])&&isfinite(a[1])&&isfinite(a[2]);}
+
 static int ActorMapRawGoalCurrent(const cod1ActorLease_t*l,const float*goal){
  return valid&&!memcmp(goal,cod1Sentients[l->sentientIndex].rawGoal.position,12);
 }
@@ -142,14 +144,14 @@ static struct {uint64_t revision;} cod1LocoResources={39};
 static int cod1ActorGoalCancelled;
 static uint64_t cod1GenericMapPeer=4;
 static struct {int time;}level={1200};
-static struct {struct {int linked;}r;} g_entities[32];
+static struct {struct {int linked;float currentOrigin[3];}r;} g_entities[32];
 static int ActorGenericMapMatches(const void*p){return p&&bound;}
 static struct {uint64_t program,epoch,id,early;} cod1GenericMapOwner={701,64,87,27};
 static int factory=1;
 static int ActorFactoryCompletedTarget(const cod1ActorLease_t*l,uint64_t runtime,uint64_t catalog){
  return factory&&valid&&runtime&&catalog;
 }
-static uint32_t C1PFWord(const unsigned char*p,unsigned k){uint32_t n;memcpy(&n,p+k,4);return n;}
+
 static int ActorMapPainCurrent(const cod1ActorRecord_t*a){return 0;}
 static int ActorMapPainSource(const cod1ActorRecord_t*a){return 0;}
 static int ActorMapDeathSource(const cod1ActorRecord_t*a){return 0;}
@@ -165,7 +167,85 @@ static int TrainingJumperLanding(C1ControllerOperation*o,cod1ActorRecord_t*a){re
 static int FoleyArrivedSelect(C1ControllerOperation*o,cod1ActorRecord_t*a){return 0;}
 static int FoleyArrivedBody(C1ControllerOperation*o,cod1ActorRecord_t*a){return 0;}
 static int ActorControllerExitNine(C1ControllerOperation*o){return !o->recordPointerBefore&&!cod1NormalRecords[0];}
+typedef struct {uint64_t identity;C1MapQueued queued;} C1MapStartSeal;
+static int ActorMapBeforeBody(const C1GARecord*r){return 1;}
+static int ActorMapQueuedTree(const C1MapQueued*q,const cod1ActorLease_t*l,
+ const C1GARecord*r,uint64_t id,uint64_t frame){return 0;}
 @SCRIPTED@
+static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,int source,int direct){
+ cod1ActorRecord_t a=*owner,before;
+ C1ControllerOperation op={0};
+ cod1ActorScriptedController_t*m=&a.scriptedController;
+ cod1ActorActualState_t actual={{4},0,1400};
+ cod1ActorCriticalState_t queue={0};
+ cod1ActorStateCallbacks_t callbacks={&op,ActorControllerStateCallback};
+ C1GARecord*r=cod1GenericActors;
+ C1MapStartSeal seal={r->notify->ownerIdentity};
+ C1FaceFrame f={0};
+ unsigned char*path=(unsigned char*)a.defaults.pathWords;
+ op.map.bank.epoch=op.epoch=l->entity.epoch;op.map.bank.program=701;op.lease=*l;
+ op.before=&before;op.stage=&a;op.kind=C1CTRL_SELECT;op.busy=1;op.now=4900;
+ op.q.step.frame_generation=f.frame=71;op.treeOwnerIdentity=seal.identity;
+ r->notify->serial=7;
+ a.scriptedAux.admitted=1;a.scriptedAux.actorSerial=l->serial;
+ a.scriptedAux.prefix=FRESH_PREFIX_QUEUE_COMMITTED;
+ a.critical.top=1;a.critical.stack[1]=9;a.critical.command_count=1;
+ a.critical.commands[0].operation=2;a.critical.commands[0].state=9;
+ m->currentSource=a.mapPath.source=source;m->selectionSerial=direct?1:3;
+ m->lastSelectionFrame=a.mapPath.frame=70;a.mapPath.goal=a.goal.assignment;
+ a.mapPath.category=source==1?7:1;
+ if(direct){a.mapPath.directInit=m->initTask;a.mapPath.directTree=seal.identity;}
+ else{
+  a.mapPath.releasedFrame=60;a.mapPath.releasedTree=seal.identity;a.mapPath.releasedSerial=6;
+  a.mapPath.releasedLeaf=25;a.mapPath.releasedSlot=30;a.mapPath.releasedSelection=2;
+ }
+ if(source!=1){
+  a.pathGraphReceipt=a.goalGraphReceipt;
+  C1PFSetShort(path,0x380,4);C1PFSetShort(path,0x382,4);C1PFSetShort(path,0x386,1);
+  C1PFSetFloat(path,2*28,2);C1PFSetFloat(path,2*28+16,1);C1PFSetFloat(path,2*28+20,6);
+  C1PFSetFloat(path,0x3c4,1);C1PFSetFloat(path,0x3b0,3);
+  assert(C1PFData(path,g_entities[l->entity.slot].r.currentOrigin));
+ }
+ before=a;
+ assert(ActorControllerRecordDomain(&op,&a));
+#define BAD_PUSH(x) do{ ++x;assert(!ActorControllerRecordDomain(&op,&a));--x; }while(0)
+ BAD_PUSH(a.goal.assignment);BAD_PUSH(a.initialGoalAssignment);BAD_PUSH(a.goalGraphReceipt);
+ BAD_PUSH(a.mapPath.frame);BAD_PUSH(a.mapPath.source);BAD_PUSH(a.mapPath.goal);
+ BAD_PUSH(a.scriptedAux.admitted);BAD_PUSH(a.scriptedAux.prefix);BAD_PUSH(a.critical.command_count);
+ BAD_PUSH(a.critical.commands[0].operation);BAD_PUSH(a.critical.commands[0].state);
+ BAD_PUSH(op.treeOwnerIdentity);BAD_PUSH(op.map.queued.selection);BAD_PUSH(a.turretMount.currentTop);
+ BAD_PUSH(a.scriptedController.force250);BAD_PUSH(a.scriptedController.actorSerial);
+ BAD_PUSH(a.combat.active);BAD_PUSH(a.pathPlanning);BAD_PUSH(a.mapPath.contact.serial);
+ if(direct){BAD_PUSH(a.mapPath.directInit);BAD_PUSH(a.mapPath.directTree);}
+ else {BAD_PUSH(a.mapPath.releasedSelection);BAD_PUSH(a.mapPath.releasedTree);}
+ if(source!=1){
+  BAD_PUSH(a.pathGraphReceipt);C1PFSetShort(path,0x382,3);
+  assert(!ActorControllerRecordDomain(&op,&a));C1PFSetShort(path,0x382,4);
+ }
+ assert(!memcmp(&before,&a,sizeof(a)));
+ queue.commands[0].operation=2;queue.commands[0].state=9;queue.command_count=1;
+ assert(Cod1ActorStateConsume(&actual,&queue,op.now,&callbacks));
+ assert(actual.top==1&&actual.stack[1]==9&&m->force250&&!queue.command_count);
+ assert(a.mapPath.push.selection==m->selectionSerial&&a.mapPath.push.registration==7&&
+        !a.mapPath.directInit&&!a.mapPath.releasedTree&&!a.mapPath.frame&&!a.pathGraphReceipt);
+ assert(!C1PFWord(path,0x380)&&C1PFShort(path,0x386)==(source!=1));
+ if(source!=1)assert(C1PFFloat(path,0x3b0)==13);
+ a.turretMount.currentTop=1;a.turretMount.currentStack[1]=9;a.critical.command_count=0;
+ m->force250=0;before=a;
+ assert(ActorControllerRecordDomain(&op,&a));
+ BAD_PUSH(a.mapPath.push.selection);BAD_PUSH(a.mapPath.push.frame);BAD_PUSH(a.mapPath.push.lower);
+ BAD_PUSH(a.mapPath.push.registration);BAD_PUSH(a.mapPath.push.tree);BAD_PUSH(a.critical.command_count);
+#undef BAD_PUSH
+ m->currentSource=4;m->selectionSerial++;m->lastSelectionFrame=f.frame;
+ assert(ActorMapScriptedStartDomain(l,&a)&&!memcmp(&owner->goal,&a.goal,sizeof(a.goal)));
+ assert(ActorMapStartPredecessor(&seal,l,&a,r,&f));
+ m->selectionSerial++;assert(!ActorMapStartPredecessor(&seal,l,&a,r,&f));m->selectionSerial--;
+ f.frame++;assert(!ActorMapStartPredecessor(&seal,l,&a,r,&f));f.frame--;
+ r->notify->serial++;assert(!ActorMapStartPredecessor(&seal,l,&a,r,&f));r->notify->serial=0;
+ m->resumed4=1;
+ assert(ActorControllerUnrouted(&a));
+ C1PFSetShort(path,0x386,2);assert(!ActorControllerUnrouted(&a));
+}
 static void scripted_goal(const cod1ActorLease_t *l,const cod1ActorRecord_t*owner){
  cod1ActorRecord_t a=*owner,before;
  C1ControllerOperation op={0};
@@ -374,6 +454,8 @@ static void first_visit(void){
      p->mapPath.directInit++;assert(!ActorMapOrdinaryRegistration(&move,p,&registered));
      *p=saved;factory=1;
     }
+    for(int source=1;source<=3;source++)for(int direct=0;direct<=1;direct++)
+     moving_push(&l,p,source,direct);
     scripted_goal(&l,p);
     *p=original;cod1Nodes[2].type=1;
     s->rawGoal.position[0]=(float)(-1300+n);s->rawGoal.position[1]=8175;s->rawGoal.position[2]=172.125f;
@@ -518,6 +600,7 @@ static void first_visit(void){
  }
  assert(tracked==accepted);
  printf("PASS direct tree binds, revisits and scripted comparisons across %d selections\n",tracked);
+ printf("PASS 768 route to scripted PUSH transitions, area carry, initial and resumed ownership\n");
  printf("PASS 1024 placed node dispatches, 128 first and retained run selections, stale identities\n");
  printf("PASS 128 placed cover targets through scripted PUSH, first update, rebase and POP\n");
  printf("PASS 128 placed and 128 spawned INIT owners, 1792 cover goals and 2304 unrelated node types\n");
@@ -684,9 +767,15 @@ def main():
     initial.append(function(vm, "locomotion_first_source"))
     code = code.replace("@FIRST@", "\n".join(initial))
     controller = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_scripted_controller.inc").read_text(encoding="utf-8")
-    code = code.replace("@SCRIPTED@", "\n".join(function(controller, name) for name in (
+    pain = (ROOT / "src/game/gsc_host/g_cod1_actor_map_pain.inc").read_text(encoding="utf-8")
+    record = (ROOT / "src/game/gsc_host/g_cod1_actor_map_record.inc").read_text(encoding="utf-8")
+    code = code.replace("@UNROUTED@", function(controller, "ActorControllerUnrouted"))
+    clear = [function(pain, name) for name in ("ActorMapRetirePath", "ActorMapRetireCommit", "ActorMapClearPath")]
+    clear.append(function(record, "ActorMapStartPredecessor"))
+    code = code.replace("@SCRIPTED@", "\n".join(clear) + "\n" + "\n".join(function(controller, name) for name in (
         "ActorControllerFreshDomain", "ActorMapScriptedGoal", "ActorMapScriptedStartDomain",
-        "ActorMapFirstRecordGoal", "ActorMapRecordGoal", "ActorControllerRecordDomain",
+        "ActorMapFirstRecordGoal", "ActorMapRecordGoal", "ActorMapRouteScript",
+        "ActorMapRouteEnter", "ActorControllerRecordDomain",
         "ActorControllerRouteEmptyEnter", "ActorControllerStateCallback")))
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)

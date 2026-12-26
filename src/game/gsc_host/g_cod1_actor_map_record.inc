@@ -16,8 +16,16 @@ static int ActorMapStartPredecessor(const C1MapStartSeal*s,const cod1ActorLease_
  const cod1ActorRecord_t*a,const C1GARecord*r,const C1FaceFrame*f){
  const C1MapQueued*q=&s->queued;
  const cod1ActorScriptedController_t*m=&a->scriptedController;
- if(!q->selection)return m->selectionSerial==1&&ActorMapBeforeBody(r)&&
-     !memcmp(q,&cod1MapTrees.projection[l->actorIndex].queued,sizeof(*q));
+ if(!q->selection){
+  if(memcmp(q,&cod1MapTrees.projection[l->actorIndex].queued,sizeof(*q)))return 0;
+  if(!a->mapPath.push.selection)return m->selectionSerial==1&&ActorMapBeforeBody(r);
+  /* The selected MAIN consumed the real prior reference in this frame.
+   * Check the same live tree again before cancelling any body tracks. */
+  return a->mapPath.push.selection!=UINT64_MAX&&m->selectionSerial==a->mapPath.push.selection+1&&
+     m->lastSelectionFrame==f->frame&&a->mapPath.push.frame==f->frame&&
+     a->mapPath.push.tree==s->identity&&a->mapPath.push.registration==r->notify->serial&&
+     !m->force250&&!m->resumed4&&a->scriptedAux.admitted==1;
+ }
  return ActorMapQueuedTree(q,l,r,s->identity,f->frame)&&
      m->selectionSerial==q->selection+1&&!m->force250&&!m->resumed4&&
      a->scriptedAux.admitted==1&&a->scriptedAux.revision==q->aux+1;

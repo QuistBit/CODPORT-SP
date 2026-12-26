@@ -331,20 +331,24 @@ static int ActorControllerPendingGun(const cod1ActorTurretMount_t*m){
    (r=TurretFind(&m->requestedGun))!=NULL&&G_Cod1EntitySameAllocation(&r->owner)&&
    TurretRecordModule(r,module,sizeof(module)));
 }
-static int ActorControllerUnrouted(const cod1ActorRecord_t*a){
+static int ActorControllerMobileBase(const cod1ActorRecord_t*a){
  const cod1ActorTurretMount_t*m=&a->turretMount;
- /* Strict selected no-route/no-locomotion domain. Not a fabricated empty path. */
  return m->initialized&&m->serial==a->serial&&!m->mounted&&ActorControllerPendingGun(m)&&!m->occupiedGun.epoch&&
   !m->pendingOwnerNotify&&!m->pendingStateNotify&&!m->pendingStand&&
   m->blocker1164Known&&!m->blocker1164&&m->claimedNode40Known&&!m->claimedNode40&&
-  !a->motion.active&&a->dataInitialized&&a->nativeDataInitialized&&a->alive&&
-  a->defaults.pathWords[(0x6f4-0x374)/4]==0&&
-  (a->defaults.pathWords[(0x6f8-0x374)/4]>>16)==0;
+  !a->motion.active&&a->dataInitialized&&a->nativeDataInitialized&&a->alive;
+}
+static int ActorControllerUnrouted(const cod1ActorRecord_t*a){
+ const unsigned lower=a->defaults.pathWords[(0x6f8-0x374)/4]>>16;
+ /* 52A30 clears the count and total, not the lower index. A nonzero
+  * retained index belongs only to a witnessed PUSH from a real path. */
+ return ActorControllerMobileBase(a)&&!a->defaults.pathWords[(0x6f4-0x374)/4]&&
+    (a->mapPath.push.selection?(a->mapPath.push.lower==lower&&lower<=32):!lower);
 }
 /* A waittill can issue consecutive node commands inside the current
  * animation notification. No new controller selection has happened yet.
  * 0 is unrelated, -1 invalid, 1 owns a live record, 2 owns the ordinary
- * MAIN and 3 belongs to a completed dynamic INIT awaiting SELECT. */
+ * MAIN and 3 belongs to a completed placed or dynamic INIT awaiting SELECT. */
 static int ActorMapInitialGoalOwner(const cod1ActorLease_t*,C1MapGoalOwner*);
 static int ActorMapRunningGoalOwner(const cod1ActorLease_t*,C1MapGoalOwner*,int);
 static int ActorMapRecordTracks(const C1GARecord*,unsigned,uint64_t,int);
@@ -394,11 +398,14 @@ static int ActorControllerFreshDomain(const cod1ActorRecord_t*a){
  return !a->goal.assigned&&ActorControllerUnrouted(a);
 }
 static int ActorMapStoredGoal(const cod1ActorLease_t*,const cod1ActorRecord_t*);
-/* A node is a destination, not a path. PUSH 9 clears the route count,
- * not the Sentient position or the script's node. Only the completed
- * INIT owner may carry its explicit node into the first scripted MAIN. */
+/* PUSH 9 clears the route count and retains the Sentient position
+ * and the script's node from INIT or the intervening ordinary MAIN. */
 static int ActorMapScriptedGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
- return a->goal.assigned==1&&a->goal.assignment&&a->initialGoalAssignment==a->goal.assignment&&
+ return a->goal.assigned==1&&a->goal.assignment&&
+   (a->initialGoalAssignment==a->goal.assignment||
+    (a->mapPath.push.selection&&a->scriptedController.currentSource==4&&
+     a->mapPath.push.selection==a->scriptedController.selectionSerial-1&&
+     a->mapPath.push.frame==a->scriptedController.lastSelectionFrame))&&
     a->serial==l->serial&&l->serial&&ActorRefEqual(&a->owner,&l->entity)&&
     !cod1ActorGoalBusy&&!a->stationaryGoal&&!a->pathPlanning&&!a->pathGraphReceipt&&
     !a->motion.busy&&!a->motion.model&&!a->combat.active&&!a->combat.receipt&&
@@ -468,7 +475,80 @@ static int ActorMapRecordGoal(const C1ControllerOperation*o,const cod1ActorRecor
   return !node.receipt||node.yaw==cod1Sentients[l->sentientIndex].defaults.cell0020;
  }
 }
+static int ActorMapSelectedPath(const cod1ActorRecord_t*);
+static int ActorMapClearPath(cod1ActorRecord_t*,const float*);
+static int ActorMapDirectInitOwner(const cod1ActorRecord_t*,const cod1ActorLease_t*,uint64_t);
+/* 36E05 can queue a PUSH over an ordinary state-4 visit. A completed
+ * scripted POP is not required. Validate the outgoing MAIN and the
+ * intermediate post-ENTER actor separately, on each VM service fence. */
+static int ActorMapRouteScript(const C1ControllerOperation*o,const cod1ActorRecord_t*a){
+ const cod1ActorLease_t*l=&o->lease;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const uint64_t frame=o->q.step.frame_generation;
+ const C1GARecord*r;
+ if(o->kind!=C1CTRL_SELECT||!o->map.bank.program||o->map.bank.epoch!=o->epoch||
+    l->entity.epoch!=o->epoch||l->actorIndex>=COD1_ACTOR_CAPACITY||!frame||
+    o->q.step.locomotion_source||o->map.queued.selection||o->replacing9||!o->before||
+    o->recordPointerBefore||cod1NormalRecords[l->actorIndex]||!o->treeOwnerIdentity||
+    !l->serial||a->serial!=l->serial||!ActorRefEqual(&a->owner,&l->entity)||
+    !m->entered||!m->initialized||!m->initTask||m->invalid||m->force250||m->resumed4||
+    m->actorSerial!=l->serial||!m->selectionSerial||m->selectionSerial==UINT64_MAX||
+    !m->lastSelectionFrame||m->lastSelectionFrame>=frame||m->currentSource<1||m->currentSource>3||
+    !ActorControllerMobileBase(a)||a->combat.active||a->combat.receipt||a->combat.enemy.epoch||
+    a->stationaryGoal||a->pathPlanning||a->motion.busy||a->motion.model||
+    a->mapPath.contact.serial||cod1ActorGoalBusy||!a->goal.assignment||!a->goalGraphReceipt||
+    a->goalGraphReceipt!=o->before->goalGraphReceipt||
+    a->initialGoalAssignment!=o->before->initialGoalAssignment||
+    memcmp(&a->goal,&o->before->goal,sizeof(a->goal))||!ActorMapStoredGoal(l,a)||
+    a->scriptedAux.actorSerial!=l->serial||a->scriptedAux.admitted!=1||
+    a->scriptedAux.prefix!=FRESH_PREFIX_QUEUE_COMMITTED||a->scriptedAux.record!=FRESH_AUX_EMPTY||
+    !EntityLinkScripted(a)||a->turretMount.currentStack[0]!=4||
+    a->critical.top!=1||a->critical.stack[0]!=4||a->critical.stack[1]!=9)return 0;
+ r=cod1GenericActors+l->actorIndex;
+ if(!r->notify||r->notify->ownerIdentity!=o->treeOwnerIdentity||r->notify->serial==UINT64_MAX||
+    r->runtime!=m->runtime||r->catalog!=m->catalog||memcmp(&r->lease,l,sizeof(*l)))return 0;
+ if(a->mapPath.push.selection)
+  return a->mapPath.push.selection==m->selectionSerial&&a->mapPath.push.frame==frame&&
+     a->mapPath.push.tree==o->treeOwnerIdentity&&a->mapPath.push.registration==r->notify->serial&&
+     a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==9&&!a->critical.command_count&&
+     !a->mapPath.frame&&!a->mapPath.goal&&!a->mapPath.source&&!a->pathGraphReceipt&&ActorControllerUnrouted(a);
+ if(a->turretMount.currentTop||a->critical.command_count!=1||a->critical.commands[0].operation!=2||
+    a->critical.commands[0].state!=9||a->mapPath.frame!=m->lastSelectionFrame||
+    a->mapPath.source!=m->currentSource||a->mapPath.kind!=m->nativeClass268||
+    !a->mapPath.goal||a->mapPath.goal!=a->goal.assignment||!ActorMapSelectedPath(a)||
+    (a->pathGraphReceipt&&!C1PFData((const unsigned char*)a->defaults.pathWords,
+      g_entities[l->entity.slot].r.currentOrigin)))return 0;
+ if(a->mapPath.directInit||a->mapPath.directTree)
+  return a->mapPath.directInit==m->initTask&&a->mapPath.directTree==o->treeOwnerIdentity&&
+     !a->mapPath.releasedFrame&&!a->mapPath.releasedSelection&&!a->mapPath.releasedSerial&&
+     !a->mapPath.releasedLeaf&&!a->mapPath.releasedSlot&&!a->mapPath.releasedTree&&
+     ActorMapDirectInitOwner(a,l,o->map.bank.program);
+ return a->mapPath.releasedFrame&&a->mapPath.releasedFrame<=m->lastSelectionFrame&&
+    a->mapPath.releasedSelection&&a->mapPath.releasedSelection<m->selectionSerial&&
+    a->mapPath.releasedTree==o->treeOwnerIdentity&&a->mapPath.releasedSlot&&a->mapPath.releasedLeaf&&
+    a->mapPath.releasedSerial&&a->mapPath.releasedSerial<=r->notify->serial;
+}
+/* Work on the private state consumer copy. 5F2E0 carries the traversed
+ * area before 52A30 clears the route count. The destination survives. */
+static int ActorMapRouteEnter(const C1ControllerOperation*o,cod1ActorRecord_t*a){
+ const cod1ActorLease_t*l=&o->lease;
+ const unsigned lower=a->defaults.pathWords[(0x6f8-0x374)/4]>>16;
+ if(lower>32||!ActorMapClearPath(a,g_entities[l->entity.slot].r.currentOrigin))return 0;
+ a->mapPath.push.lower=lower;
+ a->mapPath.push.selection=a->scriptedController.selectionSerial;
+ a->mapPath.push.frame=o->q.step.frame_generation;
+ a->mapPath.push.tree=o->treeOwnerIdentity;
+ a->mapPath.push.registration=cod1GenericActors[l->actorIndex].notify->serial;
+ a->mapPath.frame=a->mapPath.goal=0;
+ a->mapPath.source=a->mapPath.kind=a->mapPath.category=0;
+ a->mapPath.directInit=a->mapPath.directTree=0;
+ a->mapPath.releasedFrame=a->mapPath.releasedTree=a->mapPath.releasedSlot=0;
+ a->mapPath.releasedSelection=a->mapPath.releasedSerial=a->mapPath.releasedLeaf=0;
+ return ActorControllerUnrouted(a);
+}
 static int ActorControllerRecordDomain(const C1ControllerOperation*o,const cod1ActorRecord_t*a){
+ if(o->map.bank.program&&a->scriptedController.currentSource>=1&&a->scriptedController.currentSource<=3)
+  return ActorMapRouteScript(o,a);
  return ActorControllerFreshDomain(a)||ActorMapFirstRecordGoal(o,a)||ActorMapRecordGoal(o,a);
 }
 /* After a grounded first goal, the empty native path and real script record still own row4/9 transitions. */
@@ -784,6 +864,10 @@ static int ActorControllerStateCallback(void*context,int phase,int state,int rel
   if(phase!=COD1_ACTOR_STATE_ENTER||o->recordPointerBefore||
      cod1NormalRecords[o->lease.actorIndex]||a->scriptedAux.record!=FRESH_AUX_EMPTY)return 0;
   o->replacing9=0;
+ }else if(o->map.bank.program&&a->scriptedController.currentSource>=1&&a->scriptedController.currentSource<=3){
+  if(!ActorMapRouteScript(o,a)||a->mapPath.push.selection)return 0;
+  if(phase==COD1_ACTOR_STATE_SUSPEND&&state==4&&related==9){*out=0;return 1;}
+  if(phase!=COD1_ACTOR_STATE_ENTER||state!=9||related!=a->turretMount.currentStack[1]||!ActorMapRouteEnter(o,a))return 0;
  }else if(!ActorControllerFreshDomain(a)&&!TrainingJumperLanding(o,a)){
   if(!(((phase==COD1_ACTOR_STATE_SUSPEND&&state==4)||(phase==COD1_ACTOR_STATE_ENTER&&state==9))&&
        (FoleyArrivedSelect(o,a)||ActorMapFirstRecordGoal(o,a))) &&
@@ -851,7 +935,9 @@ int G_Cod1ActorSelectWithCleanup(void*u,const GscActorControllerRequest*input,
  changed=m->force250||m->currentSource!=4;
  /* On restart, native 57080 retires the retained MAIN before clearing tracking. */
  if(changed){
-  int repeat=m->resumed4 || replaced;
+  int route=o->map.bank.program&&m->currentSource>=1&&m->currentSource<=3&&
+     a->mapPath.push.selection==m->selectionSerial&&a->mapPath.push.frame==input->frame_generation;
+  int repeat=m->resumed4 || replaced || route;
   /* The service exists only for an actual retained reference. The initial
    * stop reference has selection zero; native57080 depends on that reference,
    * independently of the old source/category request producers. */
