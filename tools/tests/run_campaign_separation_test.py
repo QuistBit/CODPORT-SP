@@ -21,7 +21,9 @@ typedef struct {GscEntityRef ref;} C1ContactOwner;
 typedef struct {
  int activation,travel,chain,alive,positionPostinit;
  uint64_t pathGraphReceipt,goalGraphReceipt;
- struct {int currentStack[2];}turretMount;
+ struct {int currentStack[2],currentTop;}turretMount;
+ int rawGoalCell078f;
+ struct {uint64_t assignment;} goal;
  unsigned serial,sentientIndex;
  GscEntityRef owner;
  struct {int active;uint64_t receipt;}combat;
@@ -32,7 +34,7 @@ typedef struct {
  }defaults;
  struct {C1ContactOwner hit;}contacts;
  struct {cod1ActorLease_t contact;int timeout;}mapPath;
- struct {int requestedCategory260;}scriptedController;
+ struct {int requestedCategory260,timer28,timer2c,timer34;}scriptedController;
 } cod1ActorRecord_t;
 typedef struct {cod1ActorLease_t lease;struct {int node0040;}rawGoal;} Sentient;
 typedef struct {float position[3];} C1AC14Node;
@@ -46,7 +48,7 @@ typedef struct {
  int inuse,*client;
 } gentity_t;
 static gentity_t g_entities[2048];
-static struct {int*clients;} level;
+static struct {int*clients;int time;} level;
 static struct {int program;unsigned epoch;}cod1GenericMapOwner={1,1};
 static int cod1ActorByEntity[2048],client,connected;
 static struct {int integer;}g_debugMove;
@@ -96,7 +98,7 @@ static int SentientLeaseForEntity(const GscEntityRef*ref,cod1ActorLease_t*l){
 }
 static int ActorMapYieldState(const cod1ActorRecord_t*a){return a->chain;}
 static int ActorMapCombatRoot(const cod1ActorRecord_t*a){
- return a->alive&&a->combat.active&&a->combat.receipt==12&&!a->travel;
+ return a->alive&&a->combat.active&&a->combat.receipt==12&&!a->travel&&a->scriptedController.timer28!=214;
 }
 static int ActorGoalLease(const GscEntityRef*ref,cod1ActorLease_t*l){
  if(ref->slot>=2046||!cod1SentientByEntity[ref->slot])return 0;
@@ -161,20 +163,21 @@ int main(void){
  }
  {
   char message[128],small[6];
-  for(int n=-1;n<=21;n++){
+  for(int n=-1;n<=22;n++){
    message[0]=0;
    assert(!ActorMapRouteFailure(&self,n,message,sizeof(message)));
    assert(strstr(message,"actor 121/4 route ")==message);
    if(n==3)assert(strstr(message,"gait or stationary scan"));
    if(n==17)assert(strstr(message,"contact dispatch"));
-   if(n<0||n>20)assert(strstr(message,"unknown phase"));else assert(!strstr(message,"unknown phase"));
+   if(n==21)assert(strstr(message,"combat exit"));
+  if(n<0||n>21)assert(strstr(message,"unknown phase"));else assert(!strstr(message,"unknown phase"));
    memcpy(message,"script reason",14);
    assert(!ActorMapRouteFailure(&self,n,message,sizeof(message))&&!strcmp(message,"script reason"));
    memset(small,'x',sizeof(small));small[0]=0;
    assert(!ActorMapRouteFailure(&self,n,small,5)&&!small[4]&&small[5]=='x');
    assert(!ActorMapRouteFailure(&self,n,NULL,0));
   }
-  puts("PASS 21 route phases, actor generation, preserved cause and bounded error buffers");
+  puts("PASS 22 route phases, actor generation, preserved cause and bounded error buffers");
   cod1ActorRecord_t saved=*a;
   a->turretMount.currentStack[0]=4;a->combat.active=0;
   a->alive=a->positionPostinit=1;a->pathGraphReceipt=a->goalGraphReceipt=12;
@@ -182,6 +185,28 @@ int main(void){
   unsigned char before[C1PF_BYTES];memcpy(before,p,sizeof(before));
   assert(scan(&self)==6&&!ActorMapStopClear(&self,100));
   a->mapPath.contact=first;a->mapPath.timeout=150;
+  {
+   cod1ActorRecord_t ordinary=*a,valid;
+   level.time=100;a->goal.assignment=8;a->travel=0;
+   a->combat.active=1;a->combat.receipt=12;a->turretMount.currentStack[0]=2;
+   a->scriptedController.timer28=214;a->scriptedController.timer2c=150;a->scriptedController.timer34=650;
+   valid=*a;
+   assert(ActorMapContactState(a)&&ActorMapContactHeld(&self,a)&&scan(&self)==6);
+#define INVALID_START(field,value) do{a->field=(value);assert(!ActorMapContactState(a));*a=valid;}while(0)
+   INVALID_START(alive,0);INVALID_START(turretMount.currentTop,1);INVALID_START(turretMount.currentStack[0],1);
+   INVALID_START(scriptedController.timer28,202);INVALID_START(scriptedController.timer2c,151);
+   INVALID_START(scriptedController.timer34,601);INVALID_START(rawGoalCell078f,1);
+   INVALID_START(goal.assignment,0);INVALID_START(combat.receipt,11);INVALID_START(pathGraphReceipt,0);
+   INVALID_START(goalGraphReceipt,0);
+#undef INVALID_START
+   C1PFSetShort(p,0x380,4);assert(!ActorMapContactState(a));*a=valid;
+   C1PFSetShort(p,0x380,0);assert(!ActorMapContactState(a));*a=valid;
+   C1PFSetShort(p,0x382,33);assert(!ActorMapContactState(a));*a=valid;
+   level.time+=50;assert(!ActorMapContactState(a));level.time=100;
+   a->mapPath.contact.serial++;assert(!ActorMapContactHeld(&self,a)&&scan(&self)<0);
+   *a=ordinary;
+   puts("PASS 214 contact during the first goal step and 16 rejected owners, paths or clocks");
+  }
   assert(ActorMapContactHeld(&self,a)&&ActorMapContactDispatch(&self,a,100));
   assert(a->mapPath.contact.serial==first.serial&&a->mapPath.timeout==150);
 #define REFUSE(field,value) do{unsigned char raw[sizeof(field)];memcpy(raw,&(field),sizeof(field));(field)=(value);   assert(scan(&self)<0&&!ActorMapContactDispatch(&self,a,100));memcpy(&(field),raw,sizeof(field));assert(scan(&self)==6);}while(0)

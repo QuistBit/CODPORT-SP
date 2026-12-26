@@ -109,7 +109,18 @@ static int ActorMapContactPeer(const cod1ActorLease_t*l,const cod1ActorLease_t*p
 static int ActorMapContactState(const cod1ActorRecord_t*a){
  const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
  const int count=C1PFShort(p,0x380);
- if(a->combat.active)return ActorMapCombatTravel(a);
+ if(a->combat.active){
+  if(ActorMapCombatTravel(a))return 1;
+  /* 5A42F sets 214 on a newly published route. 53500 and 53330
+   * test the contact before 5B227 advances the action to 215.
+   * This is not a selected travel MAIN or an open-ended stop. */
+  return a->alive&&a->turretMount.currentStack[0]==2&&!a->turretMount.currentTop&&
+   a->scriptedController.timer28==214&&level.time>=0&&level.time<=INT_MAX-550&&
+   a->scriptedController.timer2c==level.time+50&&a->scriptedController.timer34==level.time+550&&
+   !a->rawGoalCell078f&&a->goal.assignment&&a->goalGraphReceipt&&
+   a->combat.receipt==a->goalGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&
+   count>0&&count<=C1PFShort(p,0x382)&&C1PFShort(p,0x382)<=32;
+ }
  return a->alive&&a->positionPostinit&&!a->combat.receipt&&
     a->turretMount.currentStack[0]==4&&a->goalGraphReceipt&&
     (a->pathGraphReceipt?(a->pathGraphReceipt==a->goalGraphReceipt&&count>0&&

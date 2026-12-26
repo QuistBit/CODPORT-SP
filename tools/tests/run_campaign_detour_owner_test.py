@@ -41,7 +41,7 @@ typedef struct {
  unsigned sentientIndex;
  struct {int currentStack[6],currentTop;} turretMount;
  struct {struct {unsigned nativeServerFlags,cell01a4;}entity;} nativeData;
- struct {int timer28,currentSource,initTask;uint64_t selectionSerial,lastSelectionFrame;} scriptedController;
+ struct {int timer28,timer2c,timer34,currentSource,initTask;uint64_t selectionSerial,lastSelectionFrame;} scriptedController;
  struct {uint64_t assignment;struct {unsigned index;}node;} goal;
  struct {uint64_t goal,frame;int source,category,kind,timeout,singleWait;cod1ActorLease_t contact;} mapPath;
  struct {
@@ -97,11 +97,15 @@ static int ActorMapPathPlanning(C1MapPathOperation*c){
         !memcmp(cod1Sentients,&c->sentient,sizeof(c->sentient));
 }
 static int beside;
+static int ActorMapContactHeld(const cod1ActorLease_t*,const cod1ActorRecord_t*);
 static int ActorMapStopScan(const cod1ActorLease_t*l,int now,cod1ActorLease_t*peer){
  assert(ActorLeaseValid(l)&&level.time==now);
  if(peer){
   assert((cod1Actors->combat.active||cod1Actors->positionPostinit)&&!peer->serial);
-  if(cod1Actors->mapPath.contact.serial)*peer=cod1Actors->mapPath.contact;
+  if(cod1Actors->mapPath.contact.serial){
+   if(!ActorMapContactHeld(l,cod1Actors))return 0;
+   *peer=cod1Actors->mapPath.contact;
+  }
   else if(beside)*peer=ally;
  }
  if(fail==22)cod1Actors[1].mapPath.timeout++;
@@ -159,6 +163,8 @@ static int ActorMapDetourProbe(void*ctx,const float*a,const float*b,const float*
  if(fail==21)cod1SentientByEntity[80]=0;
  ++legs;*hit=1;return 1;
 }
+#define ActorMapCombatRoot(a) 0
+#define ActorMapCoverTravel(a) ((a)->turretMount.currentStack[0]==1&&(a)->scriptedController.timer28==100)
 @GAME@
 static int ActorMapDetourTrace(void*ctx,int cap,const float*a,const float*b,const float*lo,
  const float*hi,int pass,uint32_t mask,c1mmp14Trace_t*t){
@@ -335,6 +341,29 @@ static void combat(void){
  const int actions[]={100,211,214,215};
  cod1ActorRecord_t*a=cod1Actors;
  unsigned char*p=a->defaults.pathWords;
+ for(int moving=0;moving<2;moving++)for(int human=0;human<2;human++)
+ for(int age=0;age<64;age++){
+  setup(7,512);level.time=205000;
+  a->mapPath.goal=1;a->mapPath.frame=74;a->mapPath.source=3;
+  a->mapPath.category=7;a->mapPath.timeout=level.time-age;
+  a->mapPath.contact=human?player:ally;
+  a->turretMount.currentStack[0]=2;
+  a->combat.active=1;a->combat.receipt=9;
+  a->scriptedController.timer28=214;a->scriptedController.timer2c=level.time+50;
+  a->scriptedController.timer34=level.time+550;
+  if(!moving)a->defaults.lifeWords[(0x278-0x26c)/4]=0;
+  cod1ActorRecord_t saved=*a;
+  assert(choose()&&!legs&&stopped==1);
+  assert(!memcmp(p,saved.defaults.pathWords,C1PF_BYTES)&&a->pathGraphReceipt==9);
+  assert(!memcmp(&a->mapPath.contact,&saved.mapPath.contact,sizeof(a->mapPath.contact)));
+  assert(a->mapPath.frame==75&&a->mapPath.source==(moving?3:1)&&a->mapPath.category==7);
+  assert(!a->mapPath.singleWait&&a->mapPath.timeout==level.time+50);
+  a->scriptedController.timer28=215;
+  assert(ActorMapContactHeld(&owner,a));
+  *a=saved;a->scriptedController.timer2c--;saved=*a;
+  assert(!choose()&&!memcmp(&saved,a,sizeof(saved)));
+ }
+ puts("PASS 256 real 214 to 215 contact holds, both velocities and peer types, 256 rejected clocks");
  for(int k=0;k<4;k++)for(int fresh=0;fresh<2;fresh++){
   int action=actions[k];
   for(int j=0;j<12;j++){
@@ -586,6 +615,11 @@ def main():
     left = sense.index("static int ActorSameSenseOwner(")
     combat = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_map_combat.inc").read_text("utf-8")
     select = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_locomotion_select.inc").read_text("utf-8")
+    def contact(text, name):
+        start = text.index("static int " + name + "(")
+        return text[start:text.index("\n}", start) + 2] + "\n"
+    peers += contact(select, "ActorMapCombatTravel") + contact(motion, "ActorMapContactState")
+    peers += contact(motion, "ActorMapContactHeld")
     held = select.index("static int ActorMapCriticalStopOwner(")
     game = (
         select[held:select.index("\n}", held) + 2] + "\n"
