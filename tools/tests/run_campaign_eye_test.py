@@ -16,7 +16,20 @@ FIXTURE = r"""
 #define COD1_ACTOR_CAPACITY 2
 typedef struct { uint64_t epoch; unsigned slot,generation; } GscEntityRef;
 typedef struct { GscEntityRef entity; unsigned actorIndex,serial; } cod1ActorLease_t;
-typedef struct { uint64_t frame,identity; int done,open,count,nextNote,tick,gameFrame,poisoned; } C1FaceFrame;
+typedef struct {
+ uint64_t frame,identity,runtime,catalog;
+ int done,open,count,nextNote,tick,gameFrame,poisoned,suppressed;
+} C1FaceFrame;
+typedef struct {
+ uint64_t actorSerial,revision,runtime,catalog,initTask,selectionSerial,lastSelectionFrame;
+ int currentSource,initialized,entered,invalid,entered_ms;
+} cod1ActorScriptedController_t;
+typedef struct {
+ int selected,alive,initialized,nativeDataInitialized,dataInitialized;
+ cod1ActorScriptedController_t scriptedController;
+ struct {uint64_t frame;}mapPath;
+} cod1ActorRecord_t;
+static cod1ActorRecord_t cod1Actors[2];
 typedef struct { int sentinel; } C1ActorPoseRead;
 typedef struct { unsigned method,tag; } GscActorAnimationRequest;
 typedef struct { const GscActorAnimationRequest*q;cod1ActorLease_t lease; } C1ActorMapCommand;
@@ -59,12 +72,6 @@ static GscEntityRef muzzleOwner;
 static GscActorLookRequest stepRequest;
 static int receiverMethod=GSC_ACTOR_LOOK_MAY_MOVE;
 enum {GSC_MAP_DEATH=9};
-typedef struct {
- int selected;
- struct {int currentSource;uint64_t lastSelectionFrame;}scriptedController;
- struct {uint64_t frame;}mapPath;
-} cod1ActorRecord_t;
-static cod1ActorRecord_t cod1Actors[2];
 static int cod1EntityReady=1;
 static uint64_t cod1ActorEngineSceneBusyEpoch=99;
 static int ActorClockLease(const GscEntityRef*e,cod1ActorLease_t*l){
@@ -253,6 +260,30 @@ int main(void){
  memcpy(t.copiedName,"BIP01 HEAD",sizeof("BIP01 HEAD"));t.sourceRevision=UINT64_MAX;
  assert(ActorMapEyeTagOwned(&t,&t.sourceRevision)&&!t.sourceRevision);
  t.sourcePose=3;assert(ActorMapEyeTagOwned(&t,NULL));
+ {
+  cod1ActorRecord_t*a=cod1Actors+1;
+  cod1ActorScriptedController_t*m=&a->scriptedController;
+  C1FaceFrame running=*f;
+  memset(a,0,sizeof(*a));f->frame=0;f->done=0;
+  assert(!ActorMapEyeRead(&c.lease,250,&c.eye,0)&&!memcmp(&c.eye,&saved,sizeof(saved)));
+  a->alive=a->nativeDataInitialized=a->dataInitialized=m->initialized=m->entered=1;
+  m->actorSerial=c.lease.serial;m->revision=22;m->runtime=f->runtime=51;m->catalog=f->catalog=71;
+  m->initTask=UINT64_C(0x10000003a);m->entered_ms=250;
+  assert(ActorMapEyeRead(&c.lease,250,&c.eye,0)&&ActorMapEyeTagOwned(&t,NULL));
+  assert(!c.eye.frame&&!c.eye.partial&&c.eye.initTask==m->initTask&&c.eye.initRevision==22);
+  CHANGE(m->initTask,58);CHANGE(m->initTask,0);CHANGE(m->revision,23);CHANGE(m->actorSerial,21);
+  CHANGE(m->runtime,52);CHANGE(m->catalog,72);CHANGE(m->currentSource,1);CHANGE(m->selectionSerial,1);
+  CHANGE(m->entered_ms,249);CHANGE(m->initialized,0);CHANGE(m->entered,0);CHANGE(m->invalid,1);
+  CHANGE(a->alive,0);CHANGE(a->nativeDataInitialized,0);CHANGE(a->dataInitialized,0);CHANGE(a->initialized,1);
+  CHANGE(f->open,1);CHANGE(f->done,1);CHANGE(f->suppressed,1);CHANGE(f->frame,1);CHANGE(f->count,1);
+  CHANGE(f->nextNote,1);CHANGE(f->poisoned,1);CHANGE(f->tick,200);CHANGE(f->gameFrame,4);
+  CHANGE(cod1ActorXAnim[1].tree.revision,1);CHANGE(cod1GenericActors[1].revision,1);
+  level.time=300;level.framenum=6;
+  assert(!ActorMapEyeRead(&c.lease,300,&c.eye,0));
+  level.time=250;level.framenum=5;*f=running;
+  assert(!ActorMapEyeTagOwned(&t,NULL));c.eye=saved;
+  assert(ActorMapEyeTagOwned(&t,NULL));
+ }
  c.mapEye=3;c.current=ActorMapLookFrameCurrent;
  assert(!ActorMapEyeTagOwned(&t,NULL));
  memcpy(t.copiedName,"TAG_EYE",sizeof("TAG_EYE"));
@@ -319,7 +350,7 @@ int main(void){
  assert(ActorMapEyeRead(&c.lease,250,&c.eye,0)&&ActorMapEyeTagOwned(&t,NULL));
  f->gameFrame=INT_MAX;assert(!ActorMapEyeRead(&c.lease,250,&c.eye,0));
  c.lease.actorIndex=2;assert(!ActorMapEyeRead(&c.lease,250,&c.eye,0));
- printf("PASS map eye mutations=%d, current and previous frame, borrowed addresses\n",count);
+ printf("PASS map eye mutations=%d, INIT, current and previous frame, borrowed addresses\n",count);
  return 0;
 }
 """

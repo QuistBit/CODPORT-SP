@@ -167,7 +167,8 @@ static void attempt(int fault,int change,int op,int expected){
  case 21:case 22:clockPose.tick=1450;break;
  case 23:clockPose.tick=1450;clockPose.partial=1;break;
  case 24:clockPose.tick=1550;break;
- case 25:case 26:case 27:case 28:case 29:clockPose.tick=1450;readFault=op-24;break;
+ case 30:clockPose.frame=0;break; /* published INIT, first advance pending */
+  case 25:case 26:case 27:case 28:case 29:clockPose.tick=1450;readFault=op-24;break;
  }
  assert(ActorMapPhysicalPose(&call,&actor,&lease)==expected);
  assert(!cod1FaceTagBusy&&!cod1FaceTagOperation&&acquired==released);
@@ -182,7 +183,8 @@ int main(void){
  storage.sourcePose=3;assert(ActorMapLocalPoseOwned(&storage));
  storage.context=NULL;assert(!ActorMapLocalPoseOwned(&storage));
  int count,i;
- for(int open=0;open<=1;open++){
+ for(int t=0;t<3;t++){
+  int open=t==2?30:t;
   attempt(0,0,open,1);
   count=stage;
   for(i=1;i<=count;i++)attempt(i,0,open,0);
@@ -197,7 +199,7 @@ int main(void){
   for(i=2;i<=total;i++)attempt(0,i,prior,0);
  }
  for(i=23;i<=29;i++)attempt(0,0,i,0);
- printf("PASS physical map pose open/closed, previous live and pending, %d refusals, %d invalidations and 17 mismatched owners, separate ordinary provider\n",2*count,2*(count-1));
+ printf("PASS physical map pose INIT/open/closed, previous live and pending, %d refusals, %d invalidations and 17 mismatched owners, separate ordinary provider\n",2*count,2*(count-1));
  return 0;
 }
 """

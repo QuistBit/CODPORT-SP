@@ -35,7 +35,7 @@ static void ActorLookReset(void){ActorSightCancel();memset(&scriptTagCache,0,siz
  * a committed pose, including one stopped at a scheduler boundary.
  * It must never import the Training banks or drive time. */
 typedef struct {
- uint64_t frame,tree,record,identity,bank;
+ uint64_t frame,tree,record,identity,bank,initTask,initRevision;
  int gameFrame,tick,partial;
 } C1MapEyeRead;
 static int ActorMapEyeRead(const cod1ActorLease_t*l,int now,C1MapEyeRead*out,int verify){
@@ -49,14 +49,27 @@ static int ActorMapEyeRead(const cod1ActorLease_t*l,int now,C1MapEyeRead*out,int
     cod1LocoResources.revision==UINT64_MAX||cod1LocoStage)return 0;
  f=cod1FaceFrames+i;
  p.partial=!f->done&&f->open;
- if(!f->frame||f->poisoned||f->count||f->nextNote||f->tick>now||
-    (p.partial?(f->tick!=now||!G_Cod1GscMapPathPartial(l,f->identity,f->frame)):(!f->done||f->open))||
-    (f->tick==now?f->gameFrame!=level.framenum:
-     f->gameFrame==INT_MAX||f->gameFrame+1!=level.framenum))return 0;
+ if(f->poisoned||f->count||f->nextNote||f->tick>now)return 0;
+ if(!f->frame){
+  /* ActorControllerInitClock publishes a tree in the INIT invocation.
+   * ActorMapClock advances it only on the next GAME frame. A synchronous
+   * read here must keep the actual INIT owner and its committed revision. */
+  const cod1ActorRecord_t*a=cod1Actors+i;
+  const cod1ActorScriptedController_t*m=&a->scriptedController;
+  if(f->open||f->done||f->suppressed||f->tick!=now||f->gameFrame!=level.framenum||
+     !a->alive||a->initialized||!a->nativeDataInitialized||!a->dataInitialized||
+     !m->initialized||!m->entered||m->invalid||m->actorSerial!=l->serial||
+     !m->initTask||!m->revision||m->currentSource||m->selectionSerial||m->entered_ms!=now||
+     m->runtime!=f->runtime||m->catalog!=f->catalog)return 0;
+  p.initTask=m->initTask;p.initRevision=m->revision;
+ }else if((p.partial?(f->tick!=now||!G_Cod1GscMapPathPartial(l,f->identity,f->frame)):(!f->done||f->open))||
+          (f->tick==now?f->gameFrame!=level.framenum:
+           f->gameFrame==INT_MAX||f->gameFrame+1!=level.framenum))return 0;
  p.frame=f->frame;p.tree=cod1ActorXAnim[i].tree.revision;p.identity=f->identity;
  p.record=cod1GenericActors[i].revision;p.bank=cod1LocoResources.revision;
  p.tick=f->tick;p.gameFrame=f->gameFrame;
- if(verify)return p.partial==out->partial&&p.frame==out->frame&&p.tree==out->tree&&p.identity==out->identity&&
+ if(verify)return p.initTask==out->initTask&&p.initRevision==out->initRevision&&
+  p.partial==out->partial&&p.frame==out->frame&&p.tree==out->tree&&p.identity==out->identity&&
    p.record==out->record&&p.bank==out->bank&&p.tick==out->tick&&p.gameFrame==out->gameFrame;
  *out=p;return 1;
 }
