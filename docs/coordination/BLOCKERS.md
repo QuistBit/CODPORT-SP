@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0722](../optimization/native-game-runtime/evidence/iteration-0720/README.md)** Tank Drive Country и Burnville дошли до игры. Dawnville прошла отказы подготовки, начала движение Фоули и остановилась на 7650 мс при выводе объекта в println. Carride и Red Square отклоняются при чтении целых литералов. Сохранение активной VM недоступно.
+
 **[E0721](../optimization/native-game-runtime/evidence/iteration-0719/README.md)** Pathfinder доходит до десантирования по сообщению пользователя. Запуск остальных карт и достижение целей после посадки этим выпуском не подтверждены.
 
 **[E0720](../optimization/native-game-runtime/evidence/iteration-0718/README.md)** В ShootVolley пуля бойца 558 по пути к 585 встретила бойца 581. Физический контакт с противником отклонён на этапе 9. Урон и события этого выстрела пока не проходят.

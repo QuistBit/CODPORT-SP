@@ -4,6 +4,16 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0720 · [E0722](native-game-runtime/evidence/iteration-0720/README.md)
+
+По исходным сценариям исправлены запуск без начальной группы бойцов, очистка временных массивов VM, очередь команд, движение триггеров и переходы между назначенной целью, анимацией и репликой. На Dawnville достигнут вызов println в строке 3978. Оценки сохранены.
+
+Затронуты в технической работе — [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [GSC · notify, waittill, endon и полезная нагрузка](ENGINE_SYSTEMS_READINESS.md#s-events), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [Стационарное оружие и турели](ENGINE_SYSTEMS_READINESS.md#s-turret), [Транспорт · VehicleNode, движение и события](ENGINE_SYSTEMS_READINESS.md#s-vehicles), [Здоровье, урон и события попадания](ENGINE_SYSTEMS_READINESS.md#s-damage), [PathNodes · граф, видимость и связи](ENGINE_SYSTEMS_READINESS.md#s-nodes), [Навигация · поиск пути и цель](ENGINE_SYSTEMS_READINESS.md#s-route), [Передвижение и физика NPC](ENGINE_SYSTEMS_READINESS.md#s-motion), [Триггеры, области и активация](ENGINE_SYSTEMS_READINESS.md#s-trigger), [Связи сущностей · linkto, unlink и обход дочерних объектов](ENGINE_SYSTEMS_READINESS.md#s-entity-link), [Владелец программы карты, session и INIT](ENGINE_SYSTEMS_READINESS.md#s-bootstrap), [GSC · встроенные методы и поля объектов](ENGINE_SYSTEMS_READINESS.md#s-natives), [Реестры ресурсов, precache и configstrings](ENGINE_SYSTEMS_READINESS.md#s-resources), [Серверный кадр и планировщик GAME](ENGINE_SYSTEMS_READINESS.md#s-server), [Клиент ENGINE · подключение и смена состояния](ENGINE_SYSTEMS_READINESS.md#s-client), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [CGAME · кадр и построение сцены](ENGINE_SYSTEMS_READINESS.md#s-cgame), [Серверные snapshots и передача состояния](ENGINE_SYSTEMS_READINESS.md#s-snapshot), [Цели, компас, подсказки и HUD](ENGINE_SYSTEMS_READINESS.md#s-hud), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [DObj · скелет, кости и теги](ENGINE_SYSTEMS_READINESS.md#s-dobj).
+
+**Сверка зависимостей.** Проверены 82 системы, 201 зависимость без циклов и 167 уникальных путей исходников. Сопоставлены обе стороны очереди команд, владелец актёра и привязка узлов к графу, дерево анимаций GAME, обновление позы и регистрация событий. Отдельно проверены номера и состав сборок. Достигнутые границы не подтверждают прохождение кампании и сериализацию.
+
+Критерии и оценки не изменились.
+
 ## 0719 · [E0721](native-game-runtime/evidence/iteration-0719/README.md)
 
 Сценарии десанта в двух режимах VM, передача цели при повторном занятии слота бойца и состояние MG42 при подготовке графа. Пользователь подтвердил выход на десантирование в E0721. Оценки сохранены.
