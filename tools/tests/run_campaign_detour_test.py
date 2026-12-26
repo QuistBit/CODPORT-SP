@@ -221,7 +221,8 @@ static void owners(void){
  * wait, contact count and the three-point path after each decision.
  * The reference used the same synthetic hull, slots and flat floor. */
 static void combatDetours(int scene){
- const int world=scene==1,held=scene==2;
+ const int world=scene==1,held=scene==2,touch=scene==3;
+ static const float postHit[8]={29,32,37.5f,50,60,63,79,93};
  static const float cover[8]={29,32,37.5f,50,60,63,87,111};
  static const int action[4]={100,211,214,215};
  static const float d[8]={32,37.4998f,37.5f,50,59.99f,60,63,79};
@@ -229,7 +230,7 @@ static void combatDetours(int scene){
  static const int blocks[4]={7,0,1,3};
  int n;
  unsigned char p[C1PF_BYTES],out[C1PF_BYTES];
- FILE *results=fopen(held?"held.bin":world?"world.bin":"combat.bin","wb");
+ FILE *results=fopen(touch?"cursor.bin":held?"held.bin":world?"world.bin":"combat.bin","wb");
  assert(results&&sizeof(int)==4&&sizeof(p)==984);
  for(n=0;n<32768;n++){
   C1AF14Frame v;
@@ -242,7 +243,8 @@ static void combatDetours(int scene){
   v.goalRadius=50;v.personalSpace=40;
   v.timeout=n&256?6750:6500;v.deadline=n&128?7300:6450;
   if(held)v.delta[0]=0;
-  r->trBase[0]=(held?cover:world?close:d)[(n>>9)&7];r->hit=world?2046:2047;
+  if(touch)C1PFSetShort(p,0x384,-1);
+  r->trBase[0]=(touch?postHit:held?cover:world?close:d)[(n>>9)&7];r->hit=world?2046:2047;
   r->goalKnown=1;r->inRange=!!(n&16);
   r->yieldsToOwner=!!(n&32);r->category=r->yieldsToOwner?7:1;
   C1PFSetShort(p,0x38a,n&64?81:2047);
@@ -252,7 +254,7 @@ static void combatDetours(int scene){
   assert(C1AF14Scan(p,&v,&step));
   if(step.classified<0)status=C1AD14Try(out,p,&v,&step,r->trBase,held&&(n&4)?500:action[n&3],trace,probe,&s);
   if(step.pairedStop||!C1AF14KeepPair(&v))pair=step.pairedStop;
-  if(step.store6fe)C1PFSetShort(out,0x38a,step.tail);
+  C1AF14WriteTail(out,&step);
   assert(status&&step.classified>=0);
   row[0]=step.classified;row[1]=step.timeout;row[2]=step.deadline;
   row[3]=pair;row[4]=pair;row[5]=s.probe;
@@ -265,6 +267,25 @@ int main(void){
  combatDetours(0);
  combatDetours(1);
  combatDetours(2);
+ combatDetours(3);
+ for(int k=0;k<8;k++){
+  C1AF14Frame v;C1AF14Stage step;
+  unsigned char p[C1PF_BYTES],out[C1PF_BYTES];
+  float origin[3]={k&1?60.f:59.99f,0,0};
+  Scene scene={0};
+  setup(p,&v);v.members[1].trBase[0]=124;v.inRange=0;
+  v.category=k&2?7:1;v.deadline=k&4?7300:6450;
+  C1PFSetShort(p,0x384,-2);C1PFSetShort(p,0x38a,81);
+  assert(!C1AF14Scan(p,&v,&step));
+  C1PFSetShort(p,0x384,-1);
+  assert(C1AF14Scan(p,&v,&step)&&step.classified==-1&&!step.nearKind);
+  assert(C1AD14Try(out,p,&v,&step,origin,100,trace,probe,&scene));
+  assert(step.classified==(k==3)&&step.tail==((k&1)?2047:81));
+  assert(C1PFShort(out,0x384)==((k&1)?0:-1)&&!scene.probe);
+  assert(step.deadline==((k&1)&&k!=3?0:v.deadline));
+  assert(C1PFShort(p,0x384)==-1&&C1PFShort(p,0x38a)==81);
+ }
+ puts("PASS negative contact cursor retained at 59.99 and released at 60, invalid -2 rejected");
  {
   C1AF14Member r={0};
   for(int hit=0;hit<=2048;hit++){
@@ -587,6 +608,12 @@ def main():
                         "/I" + str(ROOT / "src/game"), "/I" + str(ROOT / "src/qcommon"),
                         *flags, "detour.c", "/link", "/incremental:no"], cwd=path, check=True)
         subprocess.run([path / "detour.exe"], cwd=path, check=True)
+        cursor = (path / "cursor.bin").read_bytes()
+        digest = hashlib.sha256(cursor).hexdigest()
+        if len(cursor) != 32768 * 1008 or digest != "d57d19940918e243459b6cad8d4c74bcd66548c1f2b68c3f7d68b38cba294bf1":
+            raise ValueError(f"contact cursor decisions {len(cursor)} bytes, SHA-256 {digest}")
+        print("PASS 32768 negative cursors after physical contact", digest)
+        del cursor
         held = (path / "held.bin").read_bytes()
         digest = hashlib.sha256(held).hexdigest()
         if len(held) != 32768 * 1008 or digest != "05a77edfd181622be00230c8b1fab17efae028f633f951fde51c2673a0b8dc4c":

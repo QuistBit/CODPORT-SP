@@ -148,13 +148,14 @@ static int C1AD14Inner(unsigned char *p,const C1AF14Frame *v,C1AF14Stage *s,
     if(!s->nearKind){
         if(!cursor||s->tail==2047)return 0;
         if(C1AD14Dist(v->origin,other)>=3600){
+            if(cursor<0)C1PFSetShort(p,0x384,0);
             s->tail=2047;s->store6fe=1;
             if(v->category!=1&&v->now>=v->deadline){
                 s->clearPairs=2;s->classified=1;
                 return 1;
             }
             s->deadline=0;s->store774=1;
-        }else if(!player&&v->category!=1)return 0;
+        }
         s->classified=0;
         return 1;
     }
@@ -175,6 +176,7 @@ static int C1AD14Inner(unsigned char *p,const C1AF14Frame *v,C1AF14Stage *s,
         if(occupied<0)return 0;
         if(occupied){
             if(v->now>INT32_MAX-500)return 0;
+            if(cursor<0)C1PFSetShort(p,0x384,0);
             s->classified=1;s->pairedStop=1;
             s->store6fe=s->tail!=r->slot;s->tail=r->slot;
             s->deadline=0;s->store774=1;
@@ -188,6 +190,7 @@ static int C1AD14Inner(unsigned char *p,const C1AF14Frame *v,C1AF14Stage *s,
     if(!player&&v->category!=1&&((action!=500&&action!=100&&action!=211&&action!=214&&action!=215)||
        r->goalKnown!=1||(unsigned)r->inRange>1u))return 0;
     if(s->tail!=r->slot){
+        if(cursor<0){cursor=0;C1PFSetShort(p,0x384,0);}
         s->tail=r->slot;s->store6fe=1;s->store774=1;s->deadline=0;
     }
     s->classified=0;s->clearPairs=2;
@@ -275,8 +278,14 @@ blocked:
             occupied=C1AD14YieldGoal(v,r,other);
             if(occupied<0)return 0;
         }
-        if(occupied||(!(r->category==7&&r->inRange)&&
-           (s->nearSquared<3600.f||(!(p[0x3b8]&1)&&look<60)))){
+        /* 5444B distinguishes the first physical contact from
+         * ordinary progress. With a short lookahead a peer in RUN
+         * or STOP receives the long bend retry instead of a pair. */
+        const int shortTurn=!(p[0x3b8]&1)&&look<60;
+        const int retry=cursor<0&&shortTurn&&(r->category==1||r->category==7);
+        if(occupied||(!retry&&!(cursor==0&&r->category==7&&r->inRange)&&
+           (s->nearSquared<3600.f||shortTurn))){
+            if(cursor<0&&occupied)C1PFSetShort(p,0x384,0);
             s->classified=1;s->timeout=v->now+500;s->store770=1;
             s->pairedStop=!r->yieldsToOwner;s->peerDelay=r->yieldsToOwner;
             if(occupied){s->deadline=0;s->store774=1;}

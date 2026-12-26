@@ -29,7 +29,7 @@ typedef struct {
     int classified,nearKind,nearIndex;
     float limitSquared,nearSquared,direction[2];
     int timeout,deadline,tail;
-    int clearPairs,store770,store6fe,store774,retire,pairedStop,opposing,peerDelay;
+    int clearPairs,store770,store6fe,store774,retire,pairedStop,opposing,peerDelay,resetCursor;
 } C1AF14Stage;
 
 /* 53500 reads the previous MAIN category, even after changing combat
@@ -57,7 +57,7 @@ static int C1AF14Validate(const unsigned char *p,const C1AF14Frame *v){
        (unsigned)v->nonzero11d0>1u || v->empty778!=1 ||
        (v->nonzero11d0 && v->timeout<=v->now && v->now>INT32_MAX-50) ||
        !C1MMP14_Vec(movement)||!C1MMP14_Vec(v->origin)||v->interval<0 ||
-       !C1PFData(p,v->origin)||C1PFShort(p,0x384)<0||C1PFShort(p,0x384)>2 ||
+       !C1PFData(p,v->origin)||C1PFShort(p,0x384)<-1||C1PFShort(p,0x384)>2 ||
        (unsigned)C1PFShort(p,0x38a)>2047u)return 0;
     for(i=0;i<C1AF14_ROWS;i++){
         const C1AF14Member *r=v->members+i;
@@ -234,7 +234,10 @@ static int C1AF14ScanInner(const unsigned char *p,const C1AF14Frame *v,C1AF14Sta
     }
     s.clearPairs=2;
     if(player){
-        if(s.tail!=0){s.tail=0;s.store6fe=1;s.deadline=0;s.store774=1;}
+        if(s.tail!=0){
+            s.tail=0;s.store6fe=1;s.deadline=0;s.store774=1;
+            s.resetCursor=C1PFShort(p,0x384)<0;
+        }
         s.classified=0;
         if(nearest<1406.25f){
             /* 53F4A → 52A30 for the selected enemy. The caller must retire
@@ -254,8 +257,15 @@ static int C1AF14ScanInner(const unsigned char *p,const C1AF14Frame *v,C1AF14Sta
         s.tail=2047;s.store6fe=1;
         if(v->category!=1 && v->now>=v->deadline){*out=s;return 1;}
     }
+    s.resetCursor=C1PFShort(p,0x384)<0;
     s.deadline=0;s.store774=1;s.classified=0;
     *out=s;return 1;
+}
+/* 53F06 and 54862 drop a negative cursor with the old peer. A
+ * positive cursor is real progress and survives the same transition. */
+static void C1AF14WriteTail(unsigned char*p,const C1AF14Stage*s){
+    if(s->resetCursor&&C1PFShort(p,0x384)<0)C1PFSetShort(p,0x384,0);
+    if(s->store6fe)C1PFSetShort(p,0x38a,s->tail);
 }
 static int C1AF14Scan(const unsigned char *p,const C1AF14Frame *v,C1AF14Stage *out){
     int ok;

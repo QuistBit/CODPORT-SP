@@ -328,7 +328,7 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
    G_Printf("[map yield] owner=%u tick=%d peer=%u wait=%d count=%d\n",
     l->entity.slot,now,blocker.owner.slot,step.pairedStop?step.timeout-now:0,C1PFShort(path,0x380));
  }
- if(step.store6fe)C1PFSetShort(path,0x38a,step.tail);
+ C1AF14WriteTail(path,&step);
  if(path==candidate)memcpy(a->defaults.pathWords,candidate,sizeof(candidate));
  if(step.store774)a->defaults.cell0774=step.deadline;
  /* An existing +11D0 resumes 53500 with a one-tick +770 wait.
