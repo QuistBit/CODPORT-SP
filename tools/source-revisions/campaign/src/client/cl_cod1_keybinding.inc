@@ -240,11 +240,6 @@ static int CL_Cod1KeyBindingPortForRetail(int retail) {
         if(cl_cod1KeyBindingKeyMap[n].retail==retail)return cl_cod1KeyBindingKeyMap[n].port;
     return -1;
 }
-static int CL_Cod1KeyBindingRetailForPort(int port) {
-    unsigned n;for(n=0;n<sizeof(cl_cod1KeyBindingKeyMap)/sizeof(cl_cod1KeyBindingKeyMap[0]);n++)
-        if(cl_cod1KeyBindingKeyMap[n].port==port)return cl_cod1KeyBindingKeyMap[n].retail;
-    return -1;
-}
 static void CL_Cod1KeyBindingStop(void) {
     cl_cod1KeyBindingReady=0;cl_cod1KeyBindingGeneration=0;
     cl_cod1KeyBindingOwner=NULL;cl_cod1KeyBindingServerId=0;
@@ -273,18 +268,24 @@ static int CL_Cod1BindingState(void) {
         (int)cls.state==cl_bindingPause.state && cl.serverId==cl_bindingPause.serverId &&
         cgvm==cl_bindingPause.owner && cl_cod1KeyBindingGeneration==cl_bindingPause.generation;
 }
-static int CL_Cod1KeyBindingDomainReady(int inspectBindings) {
-    const char *locale;int n;
-    if(!cl_cod1KeyBindingReady||!cl_cod1KeyBindingGeneration||!cgvm||
-       cgvm!=cl_cod1KeyBindingOwner||!cgvm->dllHandle||!cgvm->entryPoint||
-       !CL_Cod1BindingState()||!cls.cgameStarted||clc.demoplaying||
-       cl.serverId!=cl_cod1KeyBindingServerId||cl.serverId<=0||
-       !cl_language||cl_language->integer!=0)return 0;
+/* CGAME scans the retail key numbers and returns raw KEY_* tokens. UI
+ * language affects Key_KeynumToString only. A port-only shortcut has no
+ * retail row and must not invalidate the other 255 rows or a whole script. */
+static const char *CL_Cod1KeyBindingProblem(void) {
+    const char *locale;
+    if(!cl_cod1KeyBindingReady||!cl_cod1KeyBindingGeneration)return "not initialized";
+    if(!cgvm||cgvm!=cl_cod1KeyBindingOwner||!cgvm->dllHandle||!cgvm->entryPoint)return "CGAME owner";
+    if(!CL_Cod1BindingState())return "connection state";
+    if(!cls.cgameStarted||clc.demoplaying)return "inactive CGAME or demo";
+    if(cl.serverId!=cl_cod1KeyBindingServerId||cl.serverId<=0)return "server id";
     locale=setlocale(LC_CTYPE,NULL);
-    if(!locale||(strcmp(locale,"C")&&strcmp(locale,"POSIX")))return 0;
-    if(inspectBindings)for(n=0;n<MAX_KEYS;n++)
-        if(CL_Cod1KeyBindingRetailForPort(n)<0&&keys[n].binding&&keys[n].binding[0])return 0;
-    return 1;
+    if(!locale||(strcmp(locale,"C")&&strcmp(locale,"POSIX")))return "C character set";
+    return NULL;
+}
+static qboolean CL_Cod1KeyBindingRefused(const char *why) {
+    Com_Printf("[GSC binding] CL refused %s state=%d started=%d server=%d owner=%d scope=%d\n",
+               why,(int)cls.state,(int)cls.cgameStarted,cl.serverId,cl_cod1KeyBindingServerId,cl_bindingPause.serverId);
+    return qfalse;
 }
 static int CL_Cod1KeyBindingCommandValid(const char *command) {
     unsigned n;for(n=0;n<COD1_KEYBINDING_NAME_CAP;n++) {
@@ -304,7 +305,7 @@ static void *CL_Cod1KeyBindingPointer(int low,int high) {
     return (uint64_t)pointer==raw?(void *)pointer:NULL;
 }
 qboolean CL_Cod1KeyBindingContext(cod1KeyBindingQuery_t *query) {
-    if(!query||currentVM!=cgvm||!CL_Cod1KeyBindingDomainReady(1)||
+    if(!query||currentVM!=cgvm||CL_Cod1KeyBindingProblem()||
        query->abi!=COD1_KEYBINDING_WIRE_ABI||!query->operation_id||query->cg_time<0||
        !CL_Cod1KeyBindingCommandValid(query->command)||
        (query->phase!=COD1_KEYBINDING_PHASE_QUERY&&query->phase!=COD1_KEYBINDING_PHASE_VALIDATE))return qfalse;
@@ -328,7 +329,7 @@ static const char *CL_Cod1ScriptBinding(const char *binding) {
 qboolean CL_Cod1KeyBindingScan(int retail,char *buffer,int capacity) {
     const char *binding;int port,n;
     if(!buffer||capacity!=COD1_KEYBINDING_BINDING_CAP||retail<0||retail>255||
-       currentVM!=cgvm||!CL_Cod1KeyBindingDomainReady(0))return qfalse;
+       currentVM!=cgvm||CL_Cod1KeyBindingProblem())return qfalse;
     memset(buffer,0,(size_t)capacity);port=CL_Cod1KeyBindingPortForRetail(retail);
     if(port<0)return qtrue;
     binding=CL_Cod1ScriptBinding(Key_GetBinding(port));
@@ -337,7 +338,9 @@ qboolean CL_Cod1KeyBindingScan(int retail,char *buffer,int capacity) {
 }
 static qboolean CL_Cod1KeyBindingSubmit(cod1KeyBindingQuery_t *query) {
     cod1KeyBindingQuery_t before,reply;vm_t *owner;uint64_t generation,pointer;int accepted;
-    if(!query||!CL_Cod1KeyBindingDomainReady(1)||query->abi!=COD1_KEYBINDING_WIRE_ABI||
+    const char *why=CL_Cod1KeyBindingProblem();
+    if(why)return CL_Cod1KeyBindingRefused(why);
+    if(!query||query->abi!=COD1_KEYBINDING_WIRE_ABI||
        !query->operation_id||!CL_Cod1KeyBindingCommandValid(query->command))return qfalse;
     if(query->phase==COD1_KEYBINDING_PHASE_QUERY) {
         if(query->cg_time!=-1||query->count!=-1||query->cgame_generation||query->key1[0]||query->key2[0])return qfalse;
@@ -345,11 +348,14 @@ static qboolean CL_Cod1KeyBindingSubmit(cod1KeyBindingQuery_t *query) {
     before=*query;reply=before;owner=cgvm;generation=cl_cod1KeyBindingGeneration;
     pointer=(uint64_t)(uintptr_t)&reply;
     accepted=VM_Call(owner,CG_COD1_KEYBINDING_QUERY,(int)(uint32_t)pointer,(int)(uint32_t)(pointer>>32));
-    if(accepted!=1||!CL_Cod1KeyBindingDomainReady(1)||cgvm!=owner||
+    why=CL_Cod1KeyBindingProblem();
+    if(why)return CL_Cod1KeyBindingRefused(why);
+    if(accepted!=1)return CL_Cod1KeyBindingRefused("CGAME query");
+    if(cgvm!=owner||
        cl_cod1KeyBindingGeneration!=generation||reply.abi!=before.abi||
        reply.phase!=before.phase||reply.operation_id!=before.operation_id||
        memcmp(reply.command,before.command,sizeof(reply.command))||
-       reply.cgame_generation!=generation||!CL_Cod1KeyBindingResultValid(&reply))return qfalse;
+       reply.cgame_generation!=generation||!CL_Cod1KeyBindingResultValid(&reply))return CL_Cod1KeyBindingRefused("reply owner or format");
     if(before.phase==COD1_KEYBINDING_PHASE_VALIDATE)return !memcmp(&reply,&before,sizeof(reply))?qtrue:qfalse;
     *query=reply;return qtrue;
 }
@@ -360,7 +366,7 @@ qboolean CL_Cod1KeyBindingQuery(cod1KeyBindingQuery_t *query) {
 qboolean CL_Cod1KeyBindingStartupQuery(cod1KeyBindingQuery_t *query,int serverId) {
     qboolean accepted;
     if(!query || !query->operation_id || cl_bindingPause.serverId || serverId<=0 ||
-       serverId!=cl.serverId || !cl_cod1KeyBindingGeneration || !cgvm)return qfalse;
+       serverId!=cl.serverId || !cl_cod1KeyBindingGeneration || !cgvm)return CL_Cod1KeyBindingRefused("startup scope");
     cl_bindingPause.serverId=serverId;
     cl_bindingPause.state=(int)cls.state;
     cl_bindingPause.owner=cgvm;

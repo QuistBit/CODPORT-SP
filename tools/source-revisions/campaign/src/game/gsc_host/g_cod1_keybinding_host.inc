@@ -25,7 +25,8 @@ static int GscTestKeyBindingTransfer(GscKeyBindingRequest *query,uint64_t epoch,
     return 1;
 }
 static int GscTestKeyBindingQuery(void *user,uint64_t id,int now,GscKeyBindingRequest *query,char *error,size_t capacity) {
-    GscKeyBindingRequest before,result;GscSession *session;uint64_t epoch,pause;int hostTime,accepted;
+    GscKeyBindingRequest before,result;GscSession *session;uint64_t epoch,pause=0;int hostTime,accepted;
+    const char *why="invalid request";
     (void)user;
     if(!keybinding_no_alias(query,error,capacity))return 0;
     if(gscTestKeyBindingBusy){gscTestKeyBindingReentered=1;GscTestError(error,capacity,"getkeybinding query reentry refused");return 0;}
@@ -33,21 +34,33 @@ static int GscTestKeyBindingQuery(void *user,uint64_t id,int now,GscKeyBindingRe
     session=gscTestSession;epoch=G_Cod1EntityMapEpoch();hostTime=level.time;
     if(!keybinding_request_valid(query))goto refuse;
     before=*query;result=before;
-    if(!GscTestKeyBindingSame(session,id,epoch,now,hostTime)||!GscTestModuleReadCurrent()||
-       !GscTestKeyBindingSame(session,id,epoch,now,hostTime)||!keybinding_filled_same(&before,query))goto refuse;
+    why="GAME session before query";
+    if(!GscTestKeyBindingSame(session,id,epoch,now,hostTime))goto refuse;
+    why="GAME map before query";
+    if(!GscTestModuleReadCurrent()||!GscTestKeyBindingSame(session,id,epoch,now,hostTime)||
+       !keybinding_filled_same(&before,query))goto refuse;
     pause=G_Cod1BindingPauseCompletion(epoch);
     accepted=GscTestKeyBindingTransfer(&result,epoch,pause);
-    if(!GscTestKeyBindingSame(session,id,epoch,now,hostTime)||accepted!=1||
-       !keybinding_filled_same(&before,query)||!keybinding_reply_valid(&before,&result))goto refuse;
+    why="GAME session after query";
+    if(!GscTestKeyBindingSame(session,id,epoch,now,hostTime))goto refuse;
+    why=pause?"client query during fresh pause":"client query";
+    if(accepted!=1)goto refuse;
+    why="keybinding reply changed";
+    if(!keybinding_filled_same(&before,query)||!keybinding_reply_valid(&before,&result))goto refuse;
     /* Cvar/map/session fences can themselves invoke external callbacks. Check
      * them before an immutable phase2 CG lease validation; never re-query. */
+    why="GAME map before validation";
     if(!GscTestModuleReadCurrent()||!GscTestKeyBindingSame(session,id,epoch,now,hostTime)||
        !keybinding_filled_same(&before,query))goto refuse;
     {GscKeyBindingRequest lease=result,validated;lease.phase=COD1_KEYBINDING_PHASE_VALIDATE;validated=lease;
-     if(GscTestKeyBindingTransfer(&validated,epoch,pause)!=1||!GscTestKeyBindingSame(session,id,epoch,now,hostTime)||
+     why=pause?"client validation during fresh pause":"client validation";
+     if(GscTestKeyBindingTransfer(&validated,epoch,pause)!=1)goto refuse;
+     why="keybinding owner changed during validation";
+     if(!GscTestKeyBindingSame(session,id,epoch,now,hostTime)||
         !keybinding_filled_same(&lease,&validated)||!keybinding_filled_same(&before,query)||
         G_Cod1BindingPauseCompletion(epoch)!=pause)goto refuse;}
     *query=result;gscTestKeyBindingBusy=0;return 1;
 refuse:
-    gscTestKeyBindingBusy=0;GscTestError(error,capacity,"getkeybinding query invalid, stale or cancelled outside current fresh GAME owner");return 0;
+    G_Printf("[GSC binding] GAME refused %s time=%d logical=%d pause=%d\n",why,hostTime,now,pause!=0);
+    gscTestKeyBindingBusy=0;GscTestError(error,capacity,why);return 0;
 }

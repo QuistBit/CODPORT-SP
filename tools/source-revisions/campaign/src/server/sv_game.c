@@ -51,26 +51,53 @@ static qboolean SV_Cod1BindingPause(vm_t *owner,int serverId) {
         serverId==sv.restartedServerId && sv_reloading &&
         sv_reloading->integer==RELOAD_SAVEGAME && !Cvar_VariableIntegerValue("savegame_loading");
 }
+extern int SV_Cod1BindingStartupCurrent(void);
+static qboolean SV_Cod1BindingStartup(vm_t *owner,int serverId) {
+    return SV_Cod1BindingOwner(owner,serverId) && serverId>0 &&
+           serverId==sv.restartedServerId && (!sv_reloading || !sv_reloading->integer) &&
+           !Cvar_VariableIntegerValue("savegame_loading") && SV_Cod1BindingStartupCurrent();
+}
 static qboolean SV_Cod1KeyBindingQuery(int low,int high) {
     uint64_t raw;uintptr_t pointer;
     vm_t *owner=gvm;
-    int serverId=sv.serverId;
+    int serverId=sv.serverId,paused,startup;
     cod1KeyBindingQuery_t *query,before,copy;
-    if(!SV_Cod1BindingOwner(owner,serverId))return qfalse;
+    const char *why="GAME owner";
+    if(!SV_Cod1BindingOwner(owner,serverId))goto refused;
     raw=(uint64_t)(uint32_t)low|((uint64_t)(uint32_t)high<<32);pointer=(uintptr_t)raw;
     if((uint64_t)pointer!=raw||!pointer)return qfalse;
     query=(cod1KeyBindingQuery_t *)pointer;
-    if(!sv_reloading || !sv_reloading->integer)
-        return query->abi==COD1_KEYBINDING_WIRE_ABI ? CL_Cod1KeyBindingQuery(query) : qfalse;
-    if(!SV_Cod1BindingPause(owner,serverId) || query->abi!=COD1_KEYBINDING_STARTUP_ABI)return qfalse;
-    before=*query;copy=before;copy.abi=COD1_KEYBINDING_WIRE_ABI;
-    if(!CL_Cod1KeyBindingStartupQuery(&copy,serverId) || !SV_Cod1BindingPause(owner,serverId) ||
-       copy.abi!=COD1_KEYBINDING_WIRE_ABI || memcmp(query,&before,sizeof(before)))return qfalse;
-    copy.abi=COD1_KEYBINDING_STARTUP_ABI;
+    before=*query;
+    paused=sv_reloading&&sv_reloading->integer;
+    startup=!paused&&SV_Cod1BindingStartup(owner,serverId);
+    if(paused){
+        why="fresh pause";
+        if(before.abi!=COD1_KEYBINDING_STARTUP_ABI||!SV_Cod1BindingPause(owner,serverId))goto refused;
+    }else{
+        why="ordinary wire";
+        if(before.abi!=COD1_KEYBINDING_WIRE_ABI)goto refused;
+    }
+    /* A real CG_INIT may be complete before the first snapshot. Restrict
+     * CA_PRIMED to the verified fresh pause or the live BEGIN/END scope. */
+    copy=before;copy.abi=COD1_KEYBINDING_WIRE_ABI;
+    why="client query";
+    if(paused||startup){
+        if(!CL_Cod1KeyBindingStartupQuery(&copy,serverId))goto refused;
+    }else if(!CL_Cod1KeyBindingQuery(&copy))goto refused;
+    why="owner changed";
+    if(paused){
+        if(!SV_Cod1BindingPause(owner,serverId))goto refused;
+    }else if(!SV_Cod1BindingOwner(owner,serverId)||(sv_reloading&&sv_reloading->integer)||
+             startup!=SV_Cod1BindingStartup(owner,serverId))goto refused;
+    if(copy.abi!=COD1_KEYBINDING_WIRE_ABI||memcmp(query,&before,sizeof(before)))goto refused;
+    copy.abi=before.abi;
     *query=copy;
     return qtrue;
+refused:
+    Com_Printf("[GSC binding] SV refused %s server=%d restart=%d reload=%d\n",
+               why,serverId,sv.restartedServerId,sv_reloading?sv_reloading->integer:-1);
+    return qfalse;
 }
-
 
 #include "../game/botlib.h"
 #include "sv_cod1_ambient_module.inc"
