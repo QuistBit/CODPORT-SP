@@ -136,11 +136,16 @@ static int vehicle_node_field_builtin(const char*name){
  static const char*names[]={"targetname","target","origin","angles","speed","lookahead"};unsigned i;
  if(!name)return 0;for(i=0;i<6;i++)if(control_field_equal(name,names[i]))return i+1;return 0;
 }
-static int vehicle_node_field_kind(const char*name){
- unsigned i;int builtin=vehicle_node_field_builtin(name);
- if(builtin)return builtin<=2?GSC_VEHICLE_VALUE_STRING:builtin<=4?GSC_VEHICLE_VALUE_VECTOR:GSC_VEHICLE_VALUE_FLOAT;
+/* Independent VM schema for declaration-backed fields on both node classes. */
+static int bsp_declared_field_kind(const char*name){
+ unsigned i;if(!name)return GSC_VEHICLE_VALUE_UNDEFINED;
  for(i=0;i<sizeof(vehicleCustomFields)/sizeof(vehicleCustomFields[0]);i++)if(control_field_equal(name,vehicleCustomFields[i].name))return vehicleCustomFields[i].kind;
  return GSC_VEHICLE_VALUE_UNDEFINED;
+}
+static int vehicle_node_field_kind(const char*name){
+ int builtin=vehicle_node_field_builtin(name);
+ if(builtin)return builtin<=2?GSC_VEHICLE_VALUE_STRING:builtin<=4?GSC_VEHICLE_VALUE_VECTOR:GSC_VEHICLE_VALUE_FLOAT;
+ return bsp_declared_field_kind(name);
 }
 static int vehicle_node_field_read(GscRuntime*r,const Value*receiver,const char*name,int line,Value*out){
  VehicleNodeLease lease;GscVehicleNodeRef ref,expected;GscVehicleNodeField field;Value result;

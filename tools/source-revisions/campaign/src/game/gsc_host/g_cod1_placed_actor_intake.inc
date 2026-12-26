@@ -376,3 +376,22 @@ int G_Cod1PlacedActorRawField(const GscEntityRef *input,size_t index,char *key,s
     if(strlen(k)+1>key_size||strlen(v)+1>value_size){EntityError(error,size,"placed raw output capacity is unavailable");return 0;}
     memcpy(key,k,strlen(k)+1);memcpy(value,v,strlen(v)+1);return 1;
 }
+
+/* Authored nodes have no gentity allocation. Resolve their non-native
+ * fields against the same mounted declarations and CRT conversions as
+ * ordinary BSP entities, with the entity map epoch (not the node serial). */
+int G_Cod1BspNodeField(uint64_t epoch,const char *key,const char *text,GscNodeFieldValue *out){
+    GscStringCastValue value;GscNodeFieldValue staged={0};uint32_t i;
+    if(!key||!text||!out||!OrdinaryBspCurrent(epoch,cod1BspTextReceipt))return 0;
+    for(i=0;i<cod1BspDeclarations.count;i++)if(PlacedTextEqual(key,cod1BspDeclarations.fields[i].name))break;
+    if(i==cod1BspDeclarations.count||!PlacedDeclaredValue(cod1BspDeclarations.fields[i].type,text,&value))return 0;
+    switch(value.type){
+    case 1:
+        if(strlen(value.string)>=sizeof(staged.text))return 0;
+        staged.kind=GSC_NODE_VALUE_STRING;strcpy(staged.text,value.string);break;
+    case 4:staged.kind=GSC_NODE_VALUE_FLOAT;staged.number=value.number;break;
+    case 5:staged.kind=GSC_NODE_VALUE_INT32;staged.integer=value.integer;break;
+    default:return 0;
+    }
+    *out=staged;return 1;
+}

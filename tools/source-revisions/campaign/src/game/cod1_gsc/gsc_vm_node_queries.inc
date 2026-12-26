@@ -142,15 +142,22 @@ static int node_field_read(GscRuntime *r,const Value *receiver,const char *name,
     if(ok!=1)return rfail(r,line,"node field read refused: %s",error[0]?error:"host callback failed");
     if(!node_value_live(r,receiver,line,&alive))return 0;
     if(!alive)return rfail(r,line,"node field receiver retired before publication");
-    expected_kind=kind==GSC_NODE_FIELD_ORIGIN||kind==GSC_NODE_FIELD_ANGLES?GSC_NODE_VALUE_VECTOR:
+    if(kind==GSC_NODE_FIELD_RADIUS){
+        /* R233 native float+48 is always present, even though radiant declares an integer. */
+        if(field.kind!=GSC_NODE_VALUE_FLOAT)return rfail(r,line,"node radius host returned the wrong value kind");
+        expected_kind=GSC_NODE_VALUE_FLOAT;
+    }else if(!kind||kind==GSC_NODE_FIELD_SCRIPT_DELAY||kind==GSC_NODE_FIELD_SCRIPT_FALLBACK){
+        switch(bsp_declared_field_kind(name)){
+        case GSC_VEHICLE_VALUE_INT32:expected_kind=GSC_NODE_VALUE_INT32;break;
+        case GSC_VEHICLE_VALUE_FLOAT:expected_kind=GSC_NODE_VALUE_FLOAT;break;
+        case GSC_VEHICLE_VALUE_STRING:expected_kind=GSC_NODE_VALUE_STRING;break;
+        default:expected_kind=GSC_NODE_VALUE_UNDEFINED;break;
+        }
+    }else expected_kind=kind==GSC_NODE_FIELD_ORIGIN||kind==GSC_NODE_FIELD_ANGLES?GSC_NODE_VALUE_VECTOR:
         kind==GSC_NODE_FIELD_SPAWNFLAGS?GSC_NODE_VALUE_INT32:GSC_NODE_VALUE_STRING;
-    if(kind==GSC_NODE_FIELD_SCRIPT_DELAY||kind==GSC_NODE_FIELD_SCRIPT_FALLBACK)expected_kind=GSC_NODE_VALUE_FLOAT;
-    /* R233 native built-in float+48 is always present, never optional custom metadata. */
-    if(kind==GSC_NODE_FIELD_RADIUS){if(field.kind!=GSC_NODE_VALUE_FLOAT)return rfail(r,line,"node radius host returned the wrong value kind");expected_kind=GSC_NODE_VALUE_FLOAT;}
-    if(field.kind==GSC_NODE_VALUE_UNDEFINED) {*out=staged;return 1;}
-    if(!kind)return rfail(r,line,"node field host returned an unsupported present metadata field");
-    if(field.kind!=expected_kind&&!(expected_kind==GSC_NODE_VALUE_FLOAT&&field.kind==GSC_NODE_VALUE_INT32))
-        return rfail(r,line,"node field host returned the wrong value kind");
+    if(field.kind==GSC_NODE_VALUE_UNDEFINED){*out=staged;return 1;}
+    if(expected_kind==GSC_NODE_VALUE_UNDEFINED)return rfail(r,line,"node field host returned an unsupported present metadata field");
+    if(field.kind!=expected_kind)return rfail(r,line,"node field host returned the wrong value kind");
     if(field.kind==GSC_NODE_VALUE_INT32)scalar_integer(&staged,field.integer);
     else if(field.kind==GSC_NODE_VALUE_FLOAT) {
         if(!isfinite(field.number))return rfail(r,line,"node field host returned a nonfinite number");

@@ -337,6 +337,7 @@ static int Cod1NodeValidate(void *user,const GscNodeRef *input,int now_ms,int *a
 stale:Cod1NodeError(error,size,"node validation owner or session changed");
 done:cod1NodeBusy=0;return ok;
 }
+extern int G_Cod1BspNodeField(uint64_t epoch,const char *key,const char *text,GscNodeFieldValue *out);
 static int Cod1NodeValue(const Cod1NodeRecord *record,const cod1NodeGoalSource_t *placedNode,const char *field,GscNodeFieldValue *out,char *error,size_t size){
     const char *value;size_t n;memset(out,0,sizeof(*out));
     if(!strcmp(field,"radius")){
@@ -364,15 +365,21 @@ static int Cod1NodeValue(const Cod1NodeRecord *record,const cod1NodeGoalSource_t
         out->kind=GSC_NODE_VALUE_VECTOR;out->vector[0]=out->vector[2]=0.0f;out->vector[1]=yaw;return 1;
     }
     if(!strcmp(field,"spawnflags")){out->kind=GSC_NODE_VALUE_INT32;out->integer=record->spawnflags;return 1;}
-    value=!strcmp(field,"type")?cod1NodeTypes[record->type-1]:Cod1NodeRaw(record,field);
-    if(!value)return 1;
-    if(!strcmp(field,"script_delay")||!strcmp(field,"script_fallback")){
-        const char *cursor=value;int32_t integer;
-        if(Cod1NodeInteger(value,&integer)){out->kind=GSC_NODE_VALUE_INT32;out->integer=integer;return 1;}
-        if(!Cod1NodeFloat(&cursor,&out->number))return Cod1NodeError(error,size,"invalid authored node numeric metadata");
-        while(*cursor==' '||*cursor=='\t')cursor++;if(*cursor)return Cod1NodeError(error,size,"unsupported authored node numeric metadata");out->kind=GSC_NODE_VALUE_FLOAT;return 1;
+    if(!strcmp(field,"type"))value=cod1NodeTypes[record->type-1];
+    else if(!strcmp(field,"classname")||!strcmp(field,"targetname")||!strcmp(field,"target")||
+            !strcmp(field,"animscript")||!strcmp(field,"script_noteworthy"))value=Cod1NodeRaw(record,field);
+    else{
+        int i;
+        /* The last matching assignment supplies the declared value. Missing
+         * keys stay undefined, including the absent side of isdefined(). */
+        for(i=record->fields-1;i>=0;i--)if(!Q_stricmp(cod1NodeArena+record->key[i],field)){
+            if(!G_Cod1BspNodeField(cod1NodeOwnerEpoch,field,cod1NodeArena+record->value[i],out))
+                return Cod1NodeError(error,size,"present node metadata has no current declared conversion");
+            return 1;
+        }
+        return 1;
     }
-    if(strcmp(field,"type")&&strcmp(field,"classname")&&strcmp(field,"targetname")&&strcmp(field,"target")&&strcmp(field,"animscript")&&strcmp(field,"script_noteworthy"))return Cod1NodeError(error,size,"present node field has unsupported native value schema");
+    if(!value)return 1;
     if(!Cod1NodeText(value,sizeof(out->text),&n))return Cod1NodeError(error,size,"authored node text exceeds copied value capacity");
     out->kind=GSC_NODE_VALUE_STRING;memcpy(out->text,value,n+1);return 1;
 }
