@@ -36,6 +36,9 @@ static int ScriptBrushThreadCurrent(const GscEntityRef *ref,uint64_t generation)
     return e->classname && !strcmp(e->classname,"script_brushmodel") &&
         e->s.eType == ET_MOVER && e->r.bmodel && EntityControlInlineModel(e);
 }
+/* Resolve the live receiver only. The VM rechecks the returned owner
+ * on resumption. Exercises with changed epochs, generations and serials
+ * belong in the receiver tests, outside the running script. */
 static int ScriptThreadResolve(void *user,const GscEntityRef *input,
                               GscEntityExecutionCertificate *out,
                               char *error,size_t size) {
@@ -62,18 +65,11 @@ static int ScriptThreadResolve(void *user,const GscEntityRef *input,
         *out=certificate;return 1;
     }
     if(ScriptThreadTurretCurrent(&ref,ref.generation)) {
-        GscEntityRef stale=ref;
-        stale.generation^=1;
-        if(ScriptThreadTurretCurrent(&stale,stale.generation))return 0;
-        stale=ref; stale.epoch^=1;
-        if(ScriptThreadTurretCurrent(&stale,ref.generation) ||
-           ScriptThreadTurretCurrent(&ref,(uint64_t)ref.generation+1))return 0;
         memset(&certificate,0,sizeof(certificate));
         certificate.owner=ref;
         certificate.serial=ref.generation;
         certificate.current=ScriptThreadTurretCurrent;
         *out=certificate;
-        G_Printf("[Foley private] current turret thread slot=%u generation=%u stale rejected\n",ref.slot,ref.generation);
         return 1;
     }
     if (G_Cod1BombWallThreadCurrent(&ref, ref.generation)) {
@@ -93,29 +89,15 @@ static int ScriptThreadResolve(void *user,const GscEntityRef *input,
         return 1;
     }
     if(G_Cod1TouchThreadCurrent(&ref,ref.generation)){
-        GscEntityRef stale=ref;
-        stale.epoch^=1;
-        if(G_Cod1TouchThreadCurrent(&stale,ref.generation))return 0;
-        stale=ref;stale.generation^=1;
-        if(G_Cod1TouchThreadCurrent(&stale,stale.generation) ||
-           G_Cod1TouchThreadCurrent(&ref,(uint64_t)ref.generation+1))return 0;
         memset(&certificate,0,sizeof(certificate));
         certificate.owner=ref;certificate.serial=ref.generation;
         certificate.current=G_Cod1TouchThreadCurrent;*out=certificate;
-        G_Printf("[Foley private] current trigger_multiple thread slot=%u generation=%u stale rejected\n",ref.slot,ref.generation);
         return 1;
     }
     if(G_Cod1SignThreadCurrent(&ref,ref.generation)){
-        GscEntityRef stale=ref;
-        stale.epoch^=1;
-        if(G_Cod1SignThreadCurrent(&stale,ref.generation))return 0;
-        stale=ref;stale.generation^=1;
-        if(G_Cod1SignThreadCurrent(&stale,stale.generation) ||
-           G_Cod1SignThreadCurrent(&ref,(uint64_t)ref.generation+1))return 0;
         memset(&certificate,0,sizeof(certificate));certificate.owner=ref;
         certificate.serial=ref.generation;certificate.current=G_Cod1SignThreadCurrent;
         *out=certificate;
-        G_Printf("[Foley private] current trigger_lookat thread slot=%u generation=%u stale rejected\n",ref.slot,ref.generation);
         return 1;
     }
     if(G_Cod1VehicleThreadRead(&ref,&certificate)){*out=certificate;return 1;}
