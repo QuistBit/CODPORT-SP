@@ -59,6 +59,8 @@ int G_Cod1PathDoorScheduled(gentity_t *);
 int G_Cod1PathDoorThink(gentity_t *,int);
 int G_Cod1PathDoorTouchCurrent(gentity_t *);
 uint32_t G_Cod1TriggerMultipleContents(int);
+int G_Cod1PathTriggerHurtCurrent(const GscEntityRef *);
+int G_Cod1PathTriggerHurtBorn(gentity_t *,const GscEntityRef *);
 int G_Cod1PathTriggerMultipleCurrent(const GscEntityRef *);
 void G_Cod1PathTriggerMultipleBorn(gentity_t *,const GscEntityRef *);
 /* Actual completed BSP constructor only: 3=USE,4=lookat,5=damage.

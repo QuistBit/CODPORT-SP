@@ -222,9 +222,12 @@ static int Cod1MultipleClass(const gentity_t*e){
  return e->classname&&(!strcmp(e->classname,"trigger_multiple")||!strcmp(e->classname,"trigger_once")||
         (!strcmp(e->classname,"trigger_friendlychain")&&e->target&&*e->target));
 }
+static int Cod1BrushInputClass(const gentity_t*e){
+ return Cod1MultipleClass(e)||(e->classname&&!strcmp(e->classname,"trigger_hurt")&&e->model);
+}
 static int Cod1MultipleCapture(C1MultipleInput*b,const gentity_t*e){
  size_t n;
- if(!Cod1MultipleClass(e)||
+ if(!Cod1BrushInputClass(e)||
     e->client||e->r.linked||!VectorCompare(e->s.angles,vec3_origin))return 0;
  /* R50B: a missing BSP key leaves the initial index at zero. An
   * explicit bad string or a lost value must not take this path. */
@@ -240,7 +243,7 @@ static int Cod1MultipleSame(const C1MultipleInput*b,const GscEntityRef*ref,
                             const gentity_t*e,int stage,int index){
  gentity_t now;int i;
  if(!G_Cod1EntitySameAllocation(ref)||e!=g_entities+ref->slot||
-    !Cod1MultipleClass(e)||
+    !Cod1BrushInputClass(e)||
     (b->model[0]?(!e->model||strcmp(e->model,b->model)):
      (e->s.modelindex||!G_Cod1TriggerHasAbsentModelKey(e))))return 0;
  now=*e;
@@ -268,7 +271,7 @@ static void G_Cod1SpawnEventTrigger( gentity_t *ent, const GscEntityRef *ref, qb
     const int chain=!useBridge&&ent->classname&&!strcmp(ent->classname,"trigger_friendlychain");
     G_Cod1TriggerInert(ent);
     if(!useBridge){
-        if(!Cod1MultipleCapture(&input,ent)){G_Cod1TriggerRejected(ent,ref,"invalid multiple input",0);return;}
+        if(!Cod1MultipleClass(ent)||!Cod1MultipleCapture(&input,ent)){G_Cod1TriggerRejected(ent,ref,"invalid multiple input",0);return;}
         if(ent->spawnflags&&ent->spawnflags!=24){
             profile=G_Cod1GscFeature47(C1CP47_F_MODE);
             if(!Cod1MultipleSame(&input,ref,ent,0,0))return;
@@ -479,7 +482,8 @@ void InitTrigger( gentity_t *self ) {
 	qboolean nativeIndexBind = G_Cod1TriggerHasAbsentModelKey( self );
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
 	GscEntityRef checkedRef;
-	qboolean checkedEvent = self->touch == G_Cod1TriggerMultipleTouch || self->use == G_Cod1TriggerUse;
+	qboolean checkedEvent = self->touch == G_Cod1TriggerMultipleTouch || self->use == G_Cod1TriggerUse ||
+        (self->classname && !strcmp(self->classname,"trigger_hurt") && G_Cod1MapEntities());
 	if ( checkedEvent && !G_Cod1EntityCapture( self, &checkedRef ) ) {
 		return;
 	}
@@ -1064,11 +1068,53 @@ void hurt_use( gentity_t *self, gentity_t *other, gentity_t *activator ) {
 SP_trigger_hurt
 ==============
 */
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+/* GAME 43d00. Bind the real *N before exposing its native touch mask.
+ * The noise and life belong to this brush, including when started off. */
+static int Cod1SpawnHurt(gentity_t *e,const GscEntityRef *q){
+    C1MultipleInput input;int index,count,noise;
+    float life;
+    if(!level.spawning||!G_Cod1EntitySameAllocation(q)||e!=g_entities+q->slot||
+       !e->classname||strcmp(e->classname,"trigger_hurt")||!e->model||
+       (unsigned)e->spawnflags>63u||e->think||e->nextthink||e->timestamp)return 0;
+    G_Cod1TriggerInert(e);
+    if(!Cod1MultipleCapture(&input,e)||(index=G_Cod1TriggerInlineIndex(input.model))<=0)return 0;
+    count=G_Cod1TriggerModelCount(q);
+    if(count<=index||!Cod1MultipleSame(&input,q,e,0,index))return 0;
+    InitTrigger(e);
+    if(!Cod1MultipleSame(&input,q,e,1,index))return 0;
+    input.body=*e;
+    noise=G_SoundIndex("world_hurt_me");
+    if(noise<=0||noise>=MAX_SOUNDS||!Cod1MultipleSame(&input,q,e,0,index))return 0;
+    G_SpawnFloat("life","0",&life);
+    if(!isfinite(life)||!Cod1MultipleSame(&input,q,e,0,index))return 0;
+    e->noise_index=noise;e->delay=life;
+    if(!e->damage)e->damage=5;
+    e->use=hurt_use;if(!(e->spawnflags&1))e->touch=hurt_touch;
+    e->r.contents=(int)0x405c0008u;input.body=*e;
+    trap_LinkEntity(e);
+    return Cod1MultipleSame(&input,q,e,2,index)&&G_Cod1PathTriggerHurtBorn(e,q);
+}
+#endif
 void SP_trigger_hurt( gentity_t *self ) {
 
 	char    *life;
 	float dalife;
 
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+    if(G_Cod1MapEntities()&&g_gametype.integer==GT_SINGLE_PLAYER&&level.spawning){
+        GscEntityRef ref;
+        gentity_t dispatch=*self;
+        if(!G_Cod1EntityCapture(self,&ref))return;
+        if(G_Cod1GscTestEntityEventsEnabled()){
+            if(!G_Cod1EntitySameAllocation(&ref)||memcmp(self,&dispatch,sizeof(dispatch))||
+               !Cod1SpawnHurt(self,&ref))
+                G_Error("CoD trigger_hurt constructor lost inline brush or owner at slot %u",ref.slot);
+            return;
+        }
+        if(!G_Cod1EntitySameAllocation(&ref)||memcmp(self,&dispatch,sizeof(dispatch)))return;
+    }
+#endif
 	InitTrigger( self );
 
 	self->noise_index = G_SoundIndex( "sound/world/hurt_me.wav" );

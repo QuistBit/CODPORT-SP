@@ -9,6 +9,7 @@ typedef struct {
  entityShared_t shape;int model,type,spawnflags,takedamage;
  GscEntityRef doorPeer;int doorStage,doorDue;
  int once,implicitModel;
+ int hurtDamage,hurtSound;float hurtLife;
  float multipleWait,multipleRandom;
  entityState_t modelState;unsigned modelEpoch;int modelPortFlags;char modelName[MAX_QPATH];
  void (*touch)(gentity_t*,gentity_t*,trace_t*);
@@ -44,6 +45,7 @@ static void Cod1PathEntityDispatch(gentity_t*ent){
  r->kind=!strcmp(ent->classname,"func_door_rotating")?12:
   !strcmp(ent->classname,"trigger_friendlychain")?14:
   !strcmp(ent->classname,"info_notnull")?15:
+  !strcmp(ent->classname,"trigger_hurt")?16:
   !strcmp(ent->classname,"script_origin")?1:
   (!strcmp(ent->classname,"trigger_multiple")||!strcmp(ent->classname,"trigger_once"))?2:
   !strcmp(ent->classname,"trigger_use")?3:!strcmp(ent->classname,"trigger_lookat")?4:
@@ -57,7 +59,7 @@ static void Cod1PathEntityDispatch(gentity_t*ent){
  r->zeroAngles=ent->s.angles[0]==0&&ent->s.angles[1]==0&&ent->s.angles[2]==0;
  r->once=r->kind==2&&!strcmp(ent->classname,"trigger_once");
  r->implicitModel=r->kind==2&&!ent->model&&!ent->s.modelindex;
- if(r->kind==2||r->kind==14||r->kind==12){
+ if(r->kind==2||r->kind==14||r->kind==16||r->kind==12){
   r->spawnflags=ent->spawnflags;
   if(ent->model&&strlen(ent->model)<sizeof(r->modelName))memcpy(r->modelName,ent->model,strlen(ent->model)+1);
  }
@@ -137,6 +139,40 @@ int G_Cod1TowerDamageBrushCurrent(const GscEntityRef *ref){
  return e->r.linked && e->r.contents==r->shape.contents && e->s.modelindex==r->model &&
    e->classname && !strcmp(e->classname,"trigger_damage") && e->targetname && !strcmp(e->targetname,"moody_damage");
 }
+/* 43d00 retains the full 43890 mask. A use or a once contact may
+ * disable touch without removing the volume from the spatial world. */
+extern void hurt_touch(gentity_t *,gentity_t *,trace_t *);
+extern void hurt_use(gentity_t *,gentity_t *,gentity_t *);
+extern void hurt_think(gentity_t *);
+static int Cod1HurtBound(const C1PathEntityRecord *r,const gentity_t *e){
+    return r->zeroAngles&&!r->flags&&!r->projected&&e->inuse&&!e->client&&!e->item&&
+        e->classname&&!strcmp(e->classname,"trigger_hurt")&&e->s.eType==ET_INVISIBLE&&
+        e->r.linked&&e->r.bmodel&&(e->r.svFlags&SVF_NOCLIENT)&&
+        r->model>0&&e->s.modelindex==r->model&&e->model&&!strcmp(e->model,r->modelName)&&
+        r->nativeContents==0x405c0008u&&(unsigned)e->r.contents==r->nativeContents&&
+        !memcmp(e->r.mins,r->shape.mins,12)&&!memcmp(e->r.maxs,r->shape.maxs,12)&&
+        e->spawnflags==r->spawnflags&&(unsigned)e->spawnflags<=63u&&
+        !e->takedamage&&e->damage==r->hurtDamage&&e->noise_index==r->hurtSound&&
+        e->delay==r->hurtLife&&e->use==hurt_use&&(!e->touch||e->touch==hurt_touch)&&
+        ((!e->think&&!e->nextthink)||(e->think==hurt_think&&e->delay&&isfinite(e->wait)&&e->nextthink>0));
+}
+int G_Cod1PathTriggerHurtCurrent(const GscEntityRef *q){
+    const C1PathEntityRecord *r;
+    if(!G_Cod1EntitySameAllocation(q))return 0;
+    r=cod1PathEntities+q->slot;
+    return r->kind==16&&r->present&&r->birth==3&&!memcmp(&r->entity,q,sizeof(*q))&&
+        Cod1HurtBound(r,g_entities+q->slot);
+}
+int G_Cod1PathTriggerHurtBorn(gentity_t *e,const GscEntityRef *q){
+    C1PathEntityRecord *r=Cod1PathEntityPending(e,q,16);
+    if(!r||!r->modelName[0]||!e->damage||e->noise_index<=0||e->noise_index>=MAX_SOUNDS||
+       !isfinite(e->delay)||e->think||e->nextthink||e->timestamp||
+       ((e->spawnflags&1)?e->touch!=NULL:e->touch!=hurt_touch))return 0;
+    r->nativeContents=0x405c0008u;r->shape=e->r;r->model=e->s.modelindex;
+    r->hurtDamage=e->damage;r->hurtSound=e->noise_index;r->hurtLife=e->delay;
+    if(!Cod1HurtBound(r,e))return 0;
+    r->present=1;r->birth=3;return 1;
+}
 /* Freeze only construction data. A real triggerOff/On may relink the same
  * brush at another origin, but may not exchange its model or channel mask. */
 static int Cod1MultipleBound(const C1PathEntityRecord*r,const gentity_t*e){
@@ -194,6 +230,7 @@ static int Cod1TriggerRole(const GscEntityRef *q,const entityShared_t *before){
     !e->classname||e->s.number!=(int)q->slot||e->client||e->item||!e->inuse||
     !e->r.bmodel||!e->r.linked||!(e->r.svFlags&SVF_NOCLIENT)||
     e->s.eType!=ET_INVISIBLE||r->model!=e->s.modelindex||e->spawnflags!=r->spawnflags)return 0;
+ if(r->kind==16)return G_Cod1PathTriggerHurtCurrent(q)?16:0;
  if(r->kind==2)return !r->projected&&Cod1MultipleBound(r,e)?2:0;
  if(r->model<=0||!r->projected||r->shape.contents!=CONTENTS_TRIGGER||e->r.contents!=r->shape.contents||
     memcmp(before?before:&e->r,&r->shape,sizeof(r->shape))||e->s.eType!=r->type||
@@ -382,6 +419,7 @@ static int Cod1EntityFlagRead(const GscEntityRef*input,uint32_t*out,int contact)
  if(G_Cod1ActorPathRead(&ref,&actor))return 0;
  if((r->kind==12||r->kind==13)&&!Cod1DoorCurrent(&ref))return 0;
  if((r->kind==2||r->kind==14)&&!G_Cod1PathTriggerMultipleCurrent(&ref))return 0;
+ if(r->kind==16&&!G_Cod1PathTriggerHurtCurrent(&ref))return 0;
  if(r->kind==6&&!G_Cod1SpawnPointCurrent(&ref))return 0;
  if(r->kind==15&&!Cod1InfoPointCurrent(&ref))return 0;
  if(r->kind==7&&!Cod1PathEntityModelCurrent(&ref))return 0;
@@ -674,7 +712,7 @@ static int Cod1PathQueryWorldReady(uint32_t mask,int noDynamic){
       (((uint32_t)e->r.contents|r->nativeContents)&mask))goto refused;
   }
   else if(r->kind==1){if(e->r.contents)goto refused;}
-  else if(r->kind==2||r->kind==14||r->kind==12||r->kind==13){if((uint32_t)e->r.contents!=r->nativeContents)goto refused;}
+  else if(r->kind==2||r->kind==14||r->kind==16||r->kind==12||r->kind==13){if((uint32_t)e->r.contents!=r->nativeContents)goto refused;}
   else if(e->r.contents!=CONTENTS_SOLID||!e->r.bmodel||e->s.eType!=ET_MOVER)goto refused;
   continue;
 refused:

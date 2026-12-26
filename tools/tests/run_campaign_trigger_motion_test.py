@@ -31,6 +31,9 @@ int Q_stricmp(const char*a,const char*b){return _stricmp(a,b);}
 void G_Cod1TriggerMultipleTouch(gentity_t*a,gentity_t*b,trace_t*c){abort();}
 void G_Cod1TriggerUse(gentity_t*a,gentity_t*b,gentity_t*c){abort();}
 void G_FreeEntity(gentity_t*a){abort();}
+void hurt_touch(gentity_t*a,gentity_t*b,trace_t*c){abort();}
+void hurt_use(gentity_t*a,gentity_t*b,gentity_t*c){abort();}
+void hurt_think(gentity_t*a){abort();}
 void G_SetOrigin(gentity_t*e,vec3_t x){memcpy(e->r.currentOrigin,x,12);}
 static int EntityValidate(void*u,const GscEntityRef*q){return G_Cod1EntitySameAllocation(q);}
 static int EntitySetOrigin(void*u,const GscEntityRef*q,const float*p,char*err,size_t n){return 0;}
@@ -66,7 +69,7 @@ static void prepare(int kind,int flags){
  fault=0;level.spawning=1;level.num_entities=BRUSH+1;
  e->s.number=BRUSH;e->inuse=1;e->classname="noclass";
  Cod1PathEntityMapBirth(e);
- e->classname=kind==2?(once?"trigger_once":"trigger_multiple"):kind==3?"trigger_use":"trigger_damage";
+ e->classname=kind==2?(once?"trigger_once":"trigger_multiple"):kind==3?"trigger_use":kind==16?"trigger_hurt":"trigger_damage";
  e->model="*29";e->spawnflags=flags;e->wait=once?-1.0f:.5f;
  Cod1PathEntityDispatch(e);
  e->r.bmodel=1;e->s.modelindex=29;e->s.eType=ET_INVISIBLE;e->r.svFlags=SVF_NOCLIENT;
@@ -74,6 +77,10 @@ static void prepare(int kind,int flags){
  for(int i=0;i<3;i++){e->r.mins[i]=-i-1;e->r.maxs[i]=2*i+6;}
  if(kind==2&&!(flags&8))e->touch=G_Cod1TriggerMultipleTouch;
  if(kind==3)e->use=G_Cod1TriggerUse;
+ if(kind==16){
+    e->damage=10;e->noise_index=5;e->r.contents=0x405c0008u;e->use=hurt_use;
+    if(!(flags&1))e->touch=hurt_touch;
+ }
  if(kind==5){
     e->takedamage=flags==3;
     cod1DamageTriggerOwned[BRUSH]=1;cod1DamageTriggerRefs[BRUSH]=brush;
@@ -81,6 +88,7 @@ static void prepare(int kind,int flags){
  }
  server(e);
  if(kind==2)G_Cod1PathTriggerMultipleBorn(e,&brush);
+ else if(kind==16)assert(G_Cod1PathTriggerHurtBorn(e,&brush));
  else G_Cod1PathTriggerProjectedBorn(e,&brush,kind);
  level.spawning=0;
 }
@@ -89,20 +97,20 @@ static void prepare(int kind,int flags){
 TEST = r"""
 int main(void){
  int n=0,stale=0;
- for(int k=2;k<=5;k++){
-  if(k==4)continue;
-  for(int flags=0;flags<(k==5?512:k==2?32:1);flags++){
+ for(int k=2;k<=16;k++){
+  if(k!=2&&k!=3&&k!=5&&k!=16)continue;
+  for(int flags=0;flags<(k==5?512:k==2?32:k==16?64:1);flags++){
    gentity_t*e=g_entities+BRUSH;entityShared_t before;float o[3]={12,7,90},a[3]={10,90,35};
    prepare(k,flags);assert(G_Cod1PathTriggerRole(&brush)==k);
    assert(EntityControlSetOrigin(NULL,&brush,o,NULL,0));
    assert(G_Cod1PathTriggerRole(&brush)==k&&!memcmp(o,e->r.currentOrigin,12));
-   if(k!=2)assert(Cod1PathProjectionRecord(&brush));
+   if(k==3||k==5)assert(Cod1PathProjectionRecord(&brush));
    before=e->r;
    memcpy(e->r.currentAngles,a,12);
    trap_LinkEntity(e);
    assert(G_Cod1PathTriggerRelink(&brush,k,&before,o,a));
    assert(G_Cod1PathTriggerRole(&brush)==k);
-   if(k!=2){
+   if(k==3||k==5){
     assert(Cod1PathProjectionRecord(&brush));
     assert(!G_Cod1PathTriggerRelink(&brush,k,&before,o,a));
    }
@@ -162,7 +170,7 @@ def source():
         span(path, "static void Cod1PathEntityMapBirth(", "static void Cod1PathEntityOriginBorn("),
         routine(GAME / "g_cod1_path_entity_registry.inc", "void G_Cod1PathTriggerProjectedBorn("),
         routine(GAME / "g_cod1_path_entity_registry.inc", "static C1PathEntityRecord*Cod1PathProjectionRecord("),
-        span(path, "static int Cod1MultipleBound(", "/* The R204 fence passes"),
+        span(path, "/* 43d00 retains", "/* The R204 fence passes"),
         routine(controls, "static int EntityControlInlineModel("),
         routine(controls, "static int EntityTriggerOriginEligible("),
         routine(controls, "static int EntityControlSetOrigin("),

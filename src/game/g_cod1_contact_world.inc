@@ -39,6 +39,7 @@ static void Cod1ContactRecord(unsigned ordinal){
  else if(!strcmp(name,"trigger_use"))m->pending=3;
  else if(!strcmp(name,"trigger_lookat"))m->pending=4;
  else if(!strcmp(name,"trigger_damage"))m->pending=5;
+ else if(!strcmp(name,"trigger_hurt"))m->pending=16;
  else if(!strcmp(name,"script_brushmodel"))m->pending=6;
  else if(!strcmp(name,"func_door_rotating"))m->pending=12;
  else if(!strcmp(name,"trigger_friendlychain"))m->pending=14;
@@ -70,7 +71,8 @@ static void Cod1ContactOutcome(const GscEntityRef*ref,int spawned){
   else if(k==6){
    if(r->kind||strcmp(e->classname,"script_brushmodel")||e->r.contents!=CONTENTS_SOLID||e->s.eType!=ET_MOVER)goto fail;
   }else if(r->kind!=k||r->birth!=3||
-     ((k==2||k==14)?!G_Cod1PathTriggerMultipleCurrent(ref):!Cod1PathProjectionRecord(ref)))goto fail;
+     ((k==2||k==14)?!G_Cod1PathTriggerMultipleCurrent(ref):
+      k==16?!G_Cod1PathTriggerHurtCurrent(ref):!Cod1PathProjectionRecord(ref)))goto fail;
  }
  ++m->matched;m->pending=0;return;
 fail:m->failed=1;
@@ -118,7 +120,7 @@ static int Cod1ContactRow(unsigned slot,unsigned mask,C1NWRow*out,C1CWItem*item)
   return 1;
  }
  if(r->present&&r->birth==3&&!memcmp(&r->entity,&ref,sizeof(ref))&&
-    (r->kind==2||r->kind==14||r->kind==5||r->kind==8||r->kind==9||r->kind==13)){
+    (r->kind==2||r->kind==14||r->kind==16||r->kind==5||r->kind==8||r->kind==9||r->kind==13)){
   unsigned flags;
   if(!G_Cod1PathEntityRead(&ref,&flags))return 0;
   if(r->kind==8||r->kind==9){

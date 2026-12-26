@@ -59,7 +59,18 @@ static int G_Cod1TriggerModelCount(const GscEntityRef*ref){
  assert(G_Cod1EntitySameAllocation(ref));return MAX_GENTITIES;
 }
 static void G_Cod1TriggerRejected(gentity_t*e,const GscEntityRef*r,const char*reason,int use){refused++;}
-qboolean G_SpawnFloat(const char*k,const char*d,float*out){reads++;*out=(float)atof(d);return qfalse;}
+qboolean G_SpawnFloat(const char*k,const char*d,float*out){
+ reads++;*out=(float)atof(d);
+ if(!strcmp(k,"life")&&fault==5)*out=NAN;
+ return qfalse;
+}
+int G_SoundIndex(const char*s){
+ assert(!strcmp(s,"world_hurt_me"));
+ if(fault==6)owner.generation++;
+ return fault==4?0:57;
+}
+void hurt_touch(gentity_t*a,gentity_t*b,trace_t*c){fputs("unexpected hurt contact\n",stderr);abort();}
+
 void trap_LinkEntity(gentity_t*e){
  e->r.linked=qtrue;e->r.linkcount++;links++;
  if(links==1&&fault==1)owner.generation++;
@@ -114,6 +125,33 @@ static void point(float*origin,float*angles,int fail){
  e->s.origin[0]=origin[0];G_SetOrigin(e,e->s.origin);assert(Cod1InfoPointCurrent(&ref));
  owner.generation++;assert(!Cod1InfoPointCurrent(&ref));
 }
+static void hurt(int flags,int model,int dmg,int fail){
+ gentity_t*e=create("trigger_hurt",flags);GscEntityRef ref=owner;
+ int expect=flags>=0&&flags<=63&&model>0&&model<MAX_GENTITIES&&!fail;
+ char text[32];snprintf(text,sizeof(text),"*%d",model);
+ e->model=model<0?NULL:text;e->damage=dmg;
+ level.numSpawnVars=2;
+ level.spawnVars[0][0]="classname";level.spawnVars[0][1]=e->classname;
+ level.spawnVars[1][0]="model";level.spawnVars[1][1]=e->model;
+ fault=fail;Cod1ContactBeginMap();Cod1ContactRecord(1);Cod1PathEntityDispatch(e);
+ assert(Cod1SpawnHurt(e,&ref)==expect);
+ Cod1ContactOutcome(&ref,1);Cod1ContactSealMap(1,1);level.spawning=0;
+ if(!expect){
+  assert(!G_Cod1PathTriggerHurtCurrent(&ref)&&!cod1ContactMap.sealed);return;
+ }
+ assert(cod1ContactMap.sealed&&cod1ContactMap.matched==1&&reads==1&&links==2);
+ assert(G_Cod1PathTriggerHurtCurrent(&ref)&&!G_Cod1PathTriggerMultipleCurrent(&ref));
+ assert((unsigned)e->r.contents==0x405c0008u&&e->noise_index==57&&e->damage==(dmg?dmg:5));
+ assert(e->use==hurt_use&&e->touch==((flags&1)?NULL:hurt_touch));
+ e->use(e,NULL,NULL);assert(e->touch==((flags&1)?hurt_touch:NULL));
+ assert(G_Cod1PathTriggerHurtCurrent(&ref));
+ e->use(e,NULL,NULL);
+ e->damage++;assert(!G_Cod1PathTriggerHurtCurrent(&ref));e->damage--;
+ e->r.contents^=8;assert(!G_Cod1PathTriggerHurtCurrent(&ref));e->r.contents^=8;
+ e->touch=G_Cod1TriggerMultipleTouch;assert(!G_Cod1PathTriggerHurtCurrent(&ref));e->touch=NULL;
+ e->r.maxs[2]++;assert(!G_Cod1PathTriggerHurtCurrent(&ref));e->r.maxs[2]--;
+ owner.generation++;assert(!G_Cod1PathTriggerHurtCurrent(&ref));
+}
 static void contact(int flags,int model,int once,int fail){
  gentity_t*e=create(once?"trigger_once":"trigger_multiple",flags);GscEntityRef ref=owner;
  char text[32];snprintf(text,sizeof(text),"*%d",model);
@@ -144,11 +182,14 @@ static void contact(int flags,int model,int once,int fail){
  assert(!G_Cod1PathTriggerMultipleCurrent(&ref));
 }
 int main(void){
- int count,points=0,brushes=0;
+ int count,points=0,brushes=0,hurts=0;
  float origin[3]={12,-0.5f,-720},angles[3]={0,270,0};
  g_gametype.integer=GT_SINGLE_PLAYER;
  for(int i=0;i<=14;i++)point(origin,angles,i);
  for(int i=-1;i<=32;i++)for(int once=0;once<2;once++)contact(i,4,once,0);
+ for(int i=-1;i<=64;i++)hurt(i,5,0,0);
+ for(int i=1;i<=6;i++)hurt(0,5,10,i);
+ hurt(0,-1,5,0);hurt(0,0,5,0);hurt(0,MAX_GENTITIES,5,0);
  for(int i=1;i<=3;i++)contact(0,4,1,i);
  contact(0,0,1,0);contact(0,MAX_GENTITIES,1,0);
  contact(0,-1,1,0);contact(0,-1,0,0);
@@ -156,12 +197,13 @@ int main(void){
  _setmode(_fileno(stdin),_O_BINARY);
  assert(fread(&count,4,1,stdin)==1&&count>=0);
  for(int i=0;i<count;i++){
-  int row[3];assert(fread(row,4,3,stdin)==3);
+  int row[4];assert(fread(row,4,4,stdin)==4);
   assert(fread(origin,4,3,stdin)==3&&fread(angles,4,3,stdin)==3);
   if(!row[0]){point(origin,angles,0);points++;}
+  else if(row[0]==2){assert(row[2]>0);hurt(row[1],row[2],row[3],0);hurts++;}
   else{assert(row[1]>=0&&row[1]<32&&(row[2]>0||row[2]==-1)&&row[2]<MAX_GENTITIES);contact(row[1],row[2],1,0);brushes++;}
  }
- printf("PASS %d BSP points, %d once brushes, 32 channel combinations, invalid births and retired allocations\n",points,brushes);
+ printf("PASS %d BSP points, %d once brushes, %d hurt brushes, 32/64 flag combinations, invalid births and retired allocations\n",points,brushes,hurts);
  return 0;
 }
 """
@@ -174,9 +216,9 @@ def corpus(paths):
         for name in maps:
             for _, fields in entity_rows(lookup, name):
                 kind = fields.get(b"classname", b"").lower()
-                if kind not in (b"info_notnull", b"trigger_once"):
+                if kind not in (b"info_notnull", b"trigger_once", b"trigger_hurt"):
                     continue
-                brush = kind == b"trigger_once"
+                brush = 2 if kind == b"trigger_hurt" else int(kind == b"trigger_once")
                 flags = int(fields.get(b"spawnflags", b"0"))
                 model = fields.get(b"model")
                 assert not brush or model is None or model.startswith(b"*")
@@ -184,7 +226,7 @@ def corpus(paths):
                 xyz = [float(v) for key in (b"origin", b"angles")
                        for v in fields.get(key, b"0 0 0").split()]
                 assert not brush or not any(xyz[3:])
-                rows.append(struct.pack("<iii6f", brush, flags, index, *xyz))
+                rows.append(struct.pack("<iiii6f", brush, flags, index, int(fields.get(b"dmg", b"0")), *xyz))
     return struct.pack("<I", len(rows)) + b"".join(rows)
 
 
@@ -206,6 +248,9 @@ def main():
             function(trigger, "uint32_t G_Cod1TriggerMultipleContents("),
             host[host.index("typedef struct {"):host.index("static int Cod1PathProjectionActive(")],
             host[host.index("static void Cod1PathEntityMapBirth("):host.index("static void Cod1PathEntityOriginBorn(")],
+            function(trigger, "void hurt_think("),
+            function(trigger, "void hurt_use("),
+            host[host.index("/* 43d00 retains"):host.index("/* Freeze only construction data")],
             host[host.index("static int Cod1MultipleBound("):host.index("/* Allow a physical pose update")],
             host[host.index("static int Cod1InfoPointShape("):host.index("/* Actual original397F0")],
             function(trigger, "static int G_Cod1TriggerInlineIndex("),
@@ -214,6 +259,7 @@ def main():
             function(trigger, "void InitTrigger( gentity_t *self ) {"),
             trigger[trigger.index("typedef struct {gentity_t body;char model"):trigger.index("/* GAME 43B50")],
             function(trigger, "static int Cod1DispatchMultiple("),
+            function(trigger, "static int Cod1SpawnHurt("),
             contact[contact.index("typedef struct {"):contact.index("/* The unfiltered area")]]
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
