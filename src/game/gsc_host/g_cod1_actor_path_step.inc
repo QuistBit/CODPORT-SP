@@ -114,6 +114,11 @@ static int ActorMapContactState(const cod1ActorRecord_t*a){
  const int count=C1PFShort(p,0x380);
  if(a->combat.active){
   if(ActorMapCombatTravel(a))return 1;
+  /* 5AD00 performs the same scan for the empty 210 search as it
+   * does for 211. A retained or unrelated MAIN cannot acquire here. */
+  if(a->scriptedController.timer28==210)
+   return a->turretMount.currentStack[0]==2&&!a->turretMount.currentTop&&
+     !a->pathGraphReceipt&&!C1PFWord(p,0x380)&&ActorMapCombatRoot(a);
   /* 5A42F sets 214 on a newly published route. 53500 and 53330
    * test the contact before 5B227 advances the action to 215.
    * This is not a selected travel MAIN or an open-ended stop. */
@@ -830,13 +835,15 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  const int moving=combat&&ActorMapCombatMoving(a);
  const int searching=combat&&ActorMapCombatSearching(a);
  const int cover=combat&&ActorMapCoverFiring(a);
- const int aiming=combat&&!moving&&!stopped;
+ /* Search can select WALK with category 7. It still owns the
+  * combat heading and separates through the combat root interval. */
+ const int aiming=combat&&!moving&&(!stopped||searching);
  const int rootMotion=aiming||dying||pain;
  const int category=rootMotion?a->mapPath.category:(stopped?7:1);
  const int searchEnd=searching&&a->mapPath.category==7;
  if(!tree||memcmp(l,&r->lease,sizeof(*l))||!a->mapPath.frame||!ActorMapMovementState(a)||
     !a->mapPath.goal||!m->selectionSerial||
-    (dying?m->currentSource!=GSC_MAP_DEATH:pain?m->currentSource!=GSC_MAP_PAIN:aiming?m->currentSource!=(cover?a->mapPath.source:searching?GSC_MAP_REACQUIRE:GSC_MAP_COMBAT):
+    (dying?m->currentSource!=GSC_MAP_DEATH:pain?m->currentSource!=GSC_MAP_PAIN:aiming?m->currentSource!=(cover||searching?a->mapPath.source:GSC_MAP_COMBAT):
      (stopped?m->currentSource!=a->mapPath.source:(m->currentSource<(moving?1:2)||m->currentSource>3)))||
     a->defaults.allocation.cell025c!=category||(!cover&&!dying&&a->nativeMode264)||m->nativeClass268!=cover||
     (dying||pain?orientation!=1:combat?(searchEnd?(orientation!=3&&orientation!=4):

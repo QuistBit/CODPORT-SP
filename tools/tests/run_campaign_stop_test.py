@@ -764,6 +764,24 @@ static void validateStop(void){
   }
   puts("PASS 128 retained search paths through MAIN and queued transition, 1792 invalid inputs");
   side.mapPath.category=7;
+  for(int mode=3;mode<=4;++mode)for(int remaining=1;remaining<=500;++remaining){
+   cod1ActorRecord_t next=side,bad;
+   next.scriptedController.timer28=202;next.defaults.allocation.cell0120=mode;
+   next.mapPath.contact.serial=22;next.mapPath.source=3;
+   next.mapPath.timeout=204500;next.pair=1;next.mapPath.singleWait=0;
+   assert(ActorMapStopped(&next)&&ActorMapCombatSearching(&next));
+   assert(ActorMapCombatRoot(&next)&&ActorMapStopDelay(&next,204500-remaining));
+   assert(!ActorMapCombatMoving(&next)&&!ActorMapCombatStopped(&next));
+   bad=next;bad.scriptedController.timer28=200;assert(!ActorMapSelectedPath(&bad));
+   bad=next;bad.mapPath.category=2;assert(!ActorMapSelectedPath(&bad));
+   bad=next;bad.defaults.allocation.cell0120=1;assert(!ActorMapSelectedPath(&bad));
+   bad=next;bad.mapPath.contact.serial=0;bad.scriptedController.currentSource=GSC_MAP_REACQUIRE;
+   assert(!ActorMapSelectedPath(&bad));
+   bad.scriptedController.currentSource=3;bad.scriptedController.lastSelectionFrame=bad.mapPath.frame;
+   bad.scriptedController.selectionSerial=9;assert(ActorMapSelectedPath(&bad));
+   ++bad.mapPath.frame;assert(!ActorMapSelectedPath(&bad));
+  }
+  puts("PASS 1000 search walks, released peers and 5000 wrong actions, categories, headings or selections");
   for(int action=200;action<=215;action++){
    side.scriptedController.timer28=action;
    assert(ActorMapSelectedPath(&side)==(action==200||action==202));

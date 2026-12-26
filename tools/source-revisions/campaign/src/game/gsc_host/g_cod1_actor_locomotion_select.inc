@@ -195,8 +195,12 @@ static int ActorMapCombatSearching(const cod1ActorRecord_t*a){
  const int action=a->scriptedController.timer28;
  const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
  if(!a->combat.active||!a->mapPath.frame||!a->mapPath.goal||
-    a->mapPath.goal!=a->goal.assignment||a->mapPath.source!=GSC_MAP_REACQUIRE||
-    a->mapPath.kind)return 0;
+    a->mapPath.goal!=a->goal.assignment||a->mapPath.kind)return 0;
+ /* 572C0 retains the requested search MAIN at rest. With a contact
+  * and nonzero speed it selects WALK without advancing a path. */
+ if(a->mapPath.source==3)return action==202&&ActorMapStopShape(a)&&
+   (a->defaults.allocation.cell0120==3||a->defaults.allocation.cell0120==4);
+ if(a->mapPath.source!=GSC_MAP_REACQUIRE)return 0;
  if(a->mapPath.category==7)return (action==200||action==202)&&
    (a->defaults.allocation.cell0120==3||a->defaults.allocation.cell0120==4)&&
    !a->pathGraphReceipt&&!C1PFWord(p,0x380);

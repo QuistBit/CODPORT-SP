@@ -123,9 +123,6 @@ static int ActorMapRestSource(const cod1ActorLease_t*l,int now,cod1ActorLease_t*
  *out=peer;*source=action==C1AG14_WALK?3:1;
  return 1;
 }
-static int ActorMapStopClear(const cod1ActorLease_t*l,int now){
- return ActorMapStopScan(l,now,NULL);
-}
 /* 4E187 follows the state queue. Only the far branch can clear both
  * directions. A positive path projection requests category 1 locally.
  * Neither branch owns the existing +770 deadline. */

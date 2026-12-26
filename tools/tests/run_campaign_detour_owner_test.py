@@ -118,7 +118,6 @@ static int ActorMapStopScan(const cod1ActorLease_t*l,int now,cod1ActorLease_t*pe
  if(fail==29)cod1Sentients[1].defaults.team++;
  stopped++;return fail!=17;
 }
-#define ActorMapStopClear(l,n) ActorMapStopScan(l,n,NULL)
 #define ActorMapPathOwner(c) (current)
 #define ActorMapRouteGoal(l,a) (goal)
 #define ActorMapNewController(a,l,p) ((p)==3)

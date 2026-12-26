@@ -139,7 +139,7 @@ int main(void){
  cod1ActorRecord_t*a=cod1Actors+18,*b=cod1Actors+6,*c=cod1Actors+9;
  float*x=g_entities[self.entity.slot].r.currentOrigin;
  unsigned char*p=a->defaults.pathWords;
- assert(scan(&self)==6&&!ActorMapStopClear(&self,100));
+ assert(scan(&self)==6&&!ActorMapStopScan(&self,100,NULL));
  {
   const cod1ActorRecord_t saved=*a;
   a->alive=1;a->travel=0;a->combat.receipt=12;
@@ -183,7 +183,7 @@ int main(void){
   a->alive=a->positionPostinit=1;a->pathGraphReceipt=a->goalGraphReceipt=12;
   C1PFSetShort(p,0x380,3);C1PFSetShort(p,0x382,3);C1PFSetShort(p,0x38a,2047);
   unsigned char before[C1PF_BYTES];memcpy(before,p,sizeof(before));
-  assert(scan(&self)==6&&!ActorMapStopClear(&self,100));
+  assert(scan(&self)==6&&!ActorMapStopScan(&self,100,NULL));
   a->mapPath.contact=first;a->mapPath.timeout=150;
   {
    cod1ActorRecord_t ordinary=*a,valid;
@@ -204,6 +204,17 @@ int main(void){
    C1PFSetShort(p,0x382,33);assert(!ActorMapContactState(a));*a=valid;
    level.time+=50;assert(!ActorMapContactState(a));level.time=100;
    a->mapPath.contact.serial++;assert(!ActorMapContactHeld(&self,a)&&scan(&self)<0);
+   *a=valid;a->scriptedController.timer28=210;
+   a->pathGraphReceipt=0;C1PFSetWord(p,0x380,0);
+   a->mapPath.contact=(cod1ActorLease_t){0};
+   assert(ActorMapContactState(a)&&scan(&self)==6);
+   a->turretMount.currentTop=1;assert(scan(&self)<0);a->turretMount.currentTop=0;
+   C1PFSetShort(p,0x382,3);assert(scan(&self)<0);C1PFSetShort(p,0x382,0);
+   a->pathGraphReceipt=12;assert(scan(&self)<0);a->pathGraphReceipt=0;
+   a->combat.receipt=11;assert(scan(&self)<0);a->combat.receipt=12;
+   a->mapPath.contact=first;assert(scan(&self)==6);++a->mapPath.contact.serial;
+   assert(scan(&self)<0);
+   puts("PASS 210 search scan with fresh or retained peer and five invalid states");
    *a=ordinary;
    puts("PASS 214 contact during the first goal step and 16 rejected owners, paths or clocks");
   }
@@ -229,7 +240,7 @@ int main(void){
     assert(ActorMapRestSource(&self,100,&chosen,&source));
     assert(chosen.serial==(existing?next.serial:first.serial));
     assert(source==((double)v[0]*v[0]+(double)v[1]*v[1]>=1.?3:1));
-    assert(!memcmp(a,&held,sizeof(held))&&!ActorMapStopClear(&self,100));
+    assert(!memcmp(a,&held,sizeof(held))&&!ActorMapStopScan(&self,100,NULL));
     a->mapPath.contact=chosen;
     assert(ActorMapContactHeld(&self,a));
    }
@@ -256,16 +267,16 @@ int main(void){
   assert(scan(&self)<0);
   overKnown=1;
   a->combat.active=0;
-  assert(scan(&self)==32&&ActorMapStopClear(&self,100));
+  assert(scan(&self)==32&&ActorMapStopScan(&self,100,NULL));
   a->defaults.allocation.cell0134=3;assert(scan(&self)<0);
   a->defaults.allocation.cell0134=1;
   overKnown=0;assert(scan(&self)<0);overKnown=1;
   touch(c,0);
-  assert(scan(&self)<0&&!ActorMapStopClear(&self,100)); /* no path to retain */
+  assert(scan(&self)<0&&!ActorMapStopScan(&self,100,NULL)); /* no path to retain */
   a->turretMount.currentStack[0]=4;
   a->alive=a->positionPostinit=1;a->pathGraphReceipt=a->goalGraphReceipt=12;
   memcpy(p,before,sizeof(before));
-  assert(scan(&self)==9&&!ActorMapStopClear(&self,100));
+  assert(scan(&self)==9&&!ActorMapStopScan(&self,100,NULL));
   *a=saved;a->defaults.allocation.cell0134=1;
   puts("PASS ordinary scripted facing restricts separation to a Sentient contact");
  }
@@ -378,7 +389,7 @@ def main():
     parts = []
     for source, names in [(motion, ["ActorMapContactPeer", "ActorMapContactState", "ActorMapPlayerObstacle",
                                     "ActorMapSeparationPeer", "ActorMapContactHeld", "ActorMapRootPeerCurrent"]),
-                          (route, ["ActorMapRouteFailure", "ActorMapStopScan", "ActorMapRestSource", "ActorMapStopClear", "ActorMapContactDispatch"])]:
+                          (route, ["ActorMapRouteFailure", "ActorMapStopScan", "ActorMapRestSource", "ActorMapContactDispatch"])]:
         for name in names:
             start = source.index("static int " + name + "(")
             parts.append(source[start:source.index("\n}", start) + 2])

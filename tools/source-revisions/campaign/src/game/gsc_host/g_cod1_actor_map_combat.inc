@@ -672,16 +672,16 @@ static int ActorMapReacquireFire(C1MapPoseCall*,const cod1ActorLease_t*,int*,cha
 static int ActorMapReacquireMove(C1MapEngagement*,const cod1ActorLease_t*,int*);
 static int ActorMapReacquireNodes(C1MapEngagement*,const cod1ActorLease_t*,int*);
 static int ActorMapPursuitStep(C1MapEngagement*,const cod1ActorLease_t*,int*);
-static int ActorMapSearchEnd(C1MapEngagement*,const cod1ActorLease_t*,int*);
+static int ActorMapSearchEnd(C1MapEngagement*,const cod1ActorLease_t*,int*,int*);
 static int ActorMapPursue(C1MapEngagement*,const cod1ActorLease_t*,int*);
 static int ActorMapFinishSearch(C1MapEngagement*c,const cod1ActorLease_t*enemy){
  cod1ActorRecord_t*a=c->actor;
- int next;
- if(!ActorMapSearchEnd(c,enemy,&next))return 0;
+ int next,source;
+ if(!ActorMapSearchEnd(c,enemy,&next,&source))return 0;
  ActorMapCombatTimer(&a->scriptedController,c->now,next);
  a->mapPath.goal=a->goal.assignment;
  a->mapPath.frame=c->operation->frame.request.generation;
- a->mapPath.source=GSC_MAP_REACQUIRE;a->mapPath.category=7;a->mapPath.kind=0;
+ a->mapPath.source=source;a->mapPath.category=7;a->mapPath.kind=0;
  return 1;
 }
 /* 59080 -> 58F00. Cover travel uses 53500 with the same fixed

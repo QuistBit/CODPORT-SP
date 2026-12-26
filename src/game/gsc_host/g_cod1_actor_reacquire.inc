@@ -422,7 +422,7 @@ static int ActorMapSearchEye(C1MapPoseCall*frame,const cod1ActorLease_t*target,f
 /* 5AD00 ends movement with 572C0 and an unrestricted view angle.
  * 6A7D0 can reuse a positive observation from this tick. On a fresh
  * trace, 6A2B0 writes the hit independently of the fraction update. */
-static int ActorMapSearchEnd(C1MapEngagement*c,const cod1ActorLease_t*target,int*next){
+static int ActorMapSearchEnd(C1MapEngagement*c,const cod1ActorLease_t*target,int*next,int*source){
  cod1ActorRecord_t*a=c->actor;
  const cod1ActorLease_t*l=c->owner;
  const cod1ActorAllocatorDefaults_t*d=&a->defaults.allocation;
@@ -435,8 +435,10 @@ static int ActorMapSearchEnd(C1MapEngagement*c,const cod1ActorLease_t*target,int
  float cached;
  int seen,goal,required=0,previous,result=-1;
  uint32_t code;
- if(!ActorMapPathOwner(c->operation)||a->pathPlanning||a->mapPath.contact.serial||
-    !ActorLeaseValid(target)||!ActorMapStopClear(l,c->now)||
+ cod1ActorLease_t peer={0};
+ int gait;
+ if(!ActorMapPathOwner(c->operation)||a->pathPlanning||
+    !ActorLeaseValid(target)||!ActorMapRestSource(l,c->now,&peer,&gait)||
     !ActorMapSightFraction(a,target,c->now,1000,&cached)||
     !isfinite(d->visibilitythreshold)||!isfinite(d->fovcosine))return 0;
  row=a->observations.row+j;
@@ -460,6 +462,14 @@ static int ActorMapSearchEnd(C1MapEngagement*c,const cod1ActorLease_t*target,int
      (f->maxSquared&&(!G_Cod1DirectFogVisibility(&fog)||memcmp(&fog,&v.fog,sizeof(fog))))||
      !ActorMapSideCurrent(&v)||
      goal!=ActorSightRelation(&c->member->rawGoal.entityGoal,target))return 0;
+  /* The trace borrows the world. Check the same live peer and gait
+   * again before publishing any result of that borrowing call. */
+  if(peer.serial){
+   cod1ActorLease_t live={0};
+   int current;
+   if(!ActorMapRestSource(l,c->now,&live,&current)||current!=gait||
+      memcmp(&live,&peer,sizeof(peer)))return 0;
+  }
   seen=required&&result==0;
   memcpy(&code,&result,4);
   if(required)row->word[4]=code;
@@ -473,7 +483,11 @@ static int ActorMapSearchEnd(C1MapEngagement*c,const cod1ActorLease_t*target,int
   }
  }
  if(!seen)row->word[7]=INT_MAX;
- *next=cached>0?200:202;
+ /* 5AD00 updates visibility even if +11D0 blocks the return to
+  * attack. The peer is independent of the enemy and the leader. */
+ if(peer.serial)a->mapPath.contact=peer;
+ *source=gait==3?3:GSC_MAP_REACQUIRE;
+ *next=!peer.serial&&cached>0?200:202;
  if(g_debugMove.integer>1)
   G_Printf("[combat search end] owner=%u tick=%d checked=%d sight=%d cached=%.4f order=%d action=%d\n",
    l->entity.slot,c->now,required,seen,cached,(int32_t)row->word[7],*next);

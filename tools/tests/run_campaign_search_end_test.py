@@ -16,6 +16,7 @@ CHECK = r"""
 #include <stdint.h>
 #include <string.h>
 #include "src/qcommon/cod1_actor_perception14.h"
+#include "src/game/bg_cod1_actor_gait14.h"
 #define COD1_SENTIENT_CAPACITY 4
 #define G_Printf printf
 enum {COD1_SPATIAL_VERSION=1,COD1_SPATIAL_OK=1,GSC_MAP_REACQUIRE=6};
@@ -25,8 +26,8 @@ typedef struct {GscEntityRef owner;uint64_t serial;} Cod1ObservationTarget;
 typedef struct {int timer28,timer2c,timer34;} cod1ActorScriptedController_t;
 typedef struct {float visibilitythreshold,fovcosine,maxsightdistsqrd;} cod1ActorAllocatorDefaults_t;
 typedef struct {
- struct {cod1ActorAllocatorDefaults_t allocation;}defaults;
- struct {struct {uint64_t serial;}contact;uint64_t frame,goal;int source,category,kind;}mapPath;
+ struct {cod1ActorAllocatorDefaults_t allocation;uint32_t lifeWords[8];}defaults;
+ struct {cod1ActorLease_t contact;uint64_t frame,goal;int source,category,kind;}mapPath;
  struct {uint64_t assignment;}goal;
  int pathPlanning;
  cod1ActorScriptedController_t scriptedController;
@@ -53,6 +54,7 @@ static struct {int integer;}g_debugMove;
 static C1ActorEyeCache cod1ActorEyes[2];
 static cod1SentientRecord_t cod1Sentients[COD1_SENTIENT_CAPACITY];
 static cod1ActorRecord_t actor;
+static cod1ActorRecord_t*const cod1Actors=&actor;
 static C1MapPathOperation op;
 static const cod1ActorLease_t shooter={{7,596,2},22,0,1},opponent={{7,557,3},33,1,2};
 static const GscEntityRef player={7,0,9},ally={7,577,4};
@@ -68,7 +70,18 @@ static int ActorMapPathPlanning(C1MapPathOperation*p){
  return ActorMapPathOwner(p)&&!memcmp(&actor,&p->actor,sizeof(actor))&&
         !memcmp(cod1Sentients+1,&p->sentient,sizeof(p->sentient));
 }
-static int ActorMapStopClear(const cod1ActorLease_t*l,int n){return l==&shooter&&n==207050&&fail!=3;}
+static const cod1ActorLease_t neighbour={{7,576,2},99,3,3};
+static int contact,scans;
+static float speed[2];
+static int ActorMapStopScan(const cod1ActorLease_t*l,int n,cod1ActorLease_t*peer){
+ assert(peer&&l==&shooter&&n==207050);
+ ++scans;
+ if(fail==3||(scans>1&&fail==12))return 0;
+ if(contact)*peer=contact==1?neighbour:actor.mapPath.contact;
+ if(scans>1&&fail==13)++peer->serial;
+ if(scans>1&&fail==14)peer->entity.generation++;
+ return 1;
+}
 static int ActorMapReacquireEye(const cod1ActorLease_t*t,float*v){
  assert(!memcmp(t,&opponent,sizeof(*t)));memcpy(v,point,12);return 1;
 }
@@ -104,7 +117,9 @@ static void check(int kind,int result,int fault,int action,int reuse){
  const GscEntityRef empty={0};
  memset(&actor,0,sizeof(actor));memset(&op,0,sizeof(op));memset(cod1Sentients,0,sizeof(cod1Sentients));
  memset(cod1ActorEyes,0,sizeof(cod1ActorEyes));
- calls=borrow=0;attached=1;fail=fault;hit=result;
+ calls=borrow=scans=0;attached=1;fail=fault;hit=result;
+ memcpy(actor.defaults.lifeWords+3,speed,8);
+ if(contact==2)actor.mapPath.contact=neighbour;
  actor.goal.assignment=12;op.frame.request.generation=400;actor.scriptedController.timer28=action;
  actor.observationTargets[2]=(Cod1ObservationTarget){opponent.entity,opponent.serial};
  w=actor.observations.row[2].word;
@@ -124,16 +139,20 @@ static void check(int kind,int result,int fault,int action,int reuse){
  assert(ok==expected);
  assert(actor.nativeVisibilityQueriesF0==(unsigned)calls);
  if(!ok){
-  assert(calls==(fault==5||fault==6||fault==7||fault==8||fault==11));
+  assert(calls==(fault==5||fault==6||fault==7||fault==8||fault>=11));
   assert(borrow==(calls||fault==4));
   saved.nativeVisibilityQueriesF0=(unsigned)calls;
   assert(!memcmp(&actor,&saved,sizeof(actor)));
   return;
  }
  assert(calls==!reuse&&borrow==calls);
- assert(actor.scriptedController.timer28==(seen?200:202));
+ assert(scans==(contact&&!reuse?2:1));
+ assert(actor.scriptedController.timer28==(!contact&&seen?200:202));
  assert(actor.scriptedController.timer2c==207100&&actor.scriptedController.timer34==207600);
- assert(actor.mapPath.goal==12&&actor.mapPath.frame==400&&actor.mapPath.source==GSC_MAP_REACQUIRE);
+ assert(actor.mapPath.goal==12&&actor.mapPath.frame==400);
+ assert(actor.mapPath.source==(contact&&((double)speed[0]*speed[0]+(double)speed[1]*speed[1]>=1.)?3:GSC_MAP_REACQUIRE));
+ if(contact)assert(!memcmp(&actor.mapPath.contact,&neighbour,sizeof(neighbour)));
+ else assert(!actor.mapPath.contact.serial);
  assert(actor.mapPath.category==7&&!actor.mapPath.kind);
  assert((int)(w[0]&255)==seen&&w[2]==207050&&w[3]==(seen?207050:206700));
  assert(w[4]==(reuse?114:(unsigned)result)&&w[7]==(seen?0:INT_MAX));
@@ -157,6 +176,17 @@ int main(void){
   for(f=1;f<=11;++f)check(1,0,f,a,0);
  }
  puts("PASS 32 search endings (210/211, player, peer, enemy, no goal), 22 stale or cancelled transactions");
+ const float samples[]={0,.25f,-.5f,.75f,-.99999994f,1,-1.00001f,10};
+ int n=0,stale=0;
+ for(contact=1;contact<=2;++contact)for(a=210;a<=211;++a){
+  for(int x=0;x<8;++x)for(int y=0;y<8;++y)for(k=0;k<4;++k){
+   speed[0]=samples[x];speed[1]=samples[y];
+   check(k,0,0,a,0);check(k,157,0,a,0);check(k,-1,0,a,0);check(k,0,0,a,1);
+   n+=4;
+  }
+  for(f=12;f<=14;++f)for(k=0;k<4;++k){check(k,0,f,a,0);++stale;}
+ }
+ printf("PASS %d retained or new contacts on search exit, %d changed peers rejected\n",n,stale);
  return 0;
 }
 """
@@ -172,7 +202,8 @@ def source():
     sight=(HOST/"g_cod1_actor_spawn_sight.inc").read_text(encoding="utf-8")
     combat=(ACTIVE/"g_cod1_actor_map_combat.inc").read_text(encoding="utf-8")
     side=search[search.index("typedef struct {"):search.index("/* 5A670 and 5A520")]
-    parts=(function(sight,"ActorSightOwner"),function(sight,"ActorSightRelation"),
+    route=(HOST/"g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
+    parts=(function(route,"ActorMapRestSource"),function(sight,"ActorSightOwner"),function(sight,"ActorSightRelation"),
            sight[sight.index("static int ActorSightRequired("):sight.index("static int ActorSightReciprocal(")],
            function(combat,"ActorMapSightFraction"),function(search,"ActorMapSideCurrent"),
            function(search,"ActorMapSearchTrace"),function(search,"ActorMapSearchEnd"),
