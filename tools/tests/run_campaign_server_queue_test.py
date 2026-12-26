@@ -184,6 +184,56 @@ static void refusal_test(void) {
     assert(c->reliableSequence==2 && before==c->reliableCommands.rover);
     printf("PASS REFUSALS packet_commands=%d encoded_bytes=%d arena_limit=1 overlap=1\n",accepted,bytes);
 }
+
+/* Independent byte-map oracle. Sizes include the NUL even for empty strings. */
+static void placement_test(void) {
+    unsigned seed=13579;
+    int iter,i,j,pass,slot,length,start,chosen,old;
+    enum { CAP=769, SLOTS=91 };
+    int where[SLOTS], size[SLOTS], used[CAP]={0};
+    char gold[CAP]={0}, text[48];
+    reliableCommands_t *r;
+    setup();
+    r=&svs.clients[0].reliableCommands;
+    r->bufSize=CAP;
+    for (i=0;i<SLOTS;i++) where[i]=-1;
+    for (iter=0;iter<2400;iter++) {
+        seed=1664525u*seed+1013904223u;
+        slot=(seed>>16)%SLOTS;
+        length=1+(int)((seed>>5)%sizeof(text));
+        memset(text,'A'+(iter%26),length-1);
+        text[length-1]=0;
+        old=where[slot];
+        chosen=-1;
+        for (pass=0;pass<2 && chosen<0;pass++) {
+            start=pass?0:(int)(r->rover-r->buf);
+            for (i=start;i+length<=CAP;i++) {
+                for (j=0;j<length;j++)
+                    if (used[i+j] && used[i+j]!=slot+1) break;
+                if (j==length) {chosen=i;break;}
+            }
+        }
+        start=(int)(r->rover-r->buf);
+        assert(SV_AddReliableCommand(svs.clients,slot*11,text)==(chosen>=0));
+        if (chosen>=0) {
+            if (old>=0) {
+                for (j=0;j<size[slot];j++) used[old+j]=0;
+                memset(gold+old,0,size[slot]);
+            }
+            where[slot]=chosen;
+            size[slot]=length;
+            memcpy(gold+chosen,text,length);
+            for (j=0;j<length;j++) used[chosen+j]=slot+1;
+            start=chosen+length;
+        }
+        assert(r->rover==r->buf+start && !memcmp(r->buf,gold,CAP));
+        for (i=0;i<SLOTS;i++) {
+            assert(r->commands[i*11]==(where[i]<0 ? NULL : r->buf+where[i]));
+            assert(r->commandLengths[i*11]==(where[i]<0 ? 0 : size[i]-1));
+        }
+    }
+    printf("PASS PLACEMENT attempts=%d\n",iter);
+}
 """
 
 
@@ -219,6 +269,8 @@ def source():
         contents = read(name)
         return "\n".join(function(contents, sig) for sig in signatures)
 
+    init = read("server/sv_init.c")
+    span = re.search(r"typedef struct [{][^{}]+[}] svReliableSpan_t;", init)[0]
     header = read("client/client.h")
     row = re.search(r"char\s+serverCommands\[MAX_SERVER_COMMANDS\]\[MAX_TOKEN_CHARS\];", header)
     assert row
@@ -226,7 +278,9 @@ def source():
     begin = cg.index("qboolean CL_GetServerCommand(")
     client_selection = cg[begin:cg.index("rescan:", begin)] + "(void)cmd; (void)bigConfigString; return !strcmp(s,wanted);\n}"
     actual = "\n".join([
-        bodies("server/sv_init.c", "char *SV_GetReliableCommand(", "qboolean SV_AddReliableCommand(",
+        span,
+        bodies("server/sv_init.c", "char *SV_GetReliableCommand(", "static int QDECL SV_ReliableSpanOrder(",
+               "qboolean SV_AddReliableCommand(",
                "void SV_FreeAcknowledgedReliableCommands("),
         bodies("server/sv_main.c", "static qboolean SV_Cod1QueueChecked(",
                "qboolean SV_Cod1TrySendServerCommand("),
@@ -236,7 +290,7 @@ def source():
         bodies("client/cl_parse.c", "void CL_ParseCommandString("),
         client_selection,
     ])
-    return "\n".join([STUBS, actual, STARTUP, "int main(void){startup_test();refusal_test();return 0;}"])
+    return "\n".join([STUBS, actual, STARTUP, "int main(void){startup_test();refusal_test();placement_test();return 0;}"])
 
 
 def main():
@@ -265,7 +319,7 @@ def main():
         subprocess.run(cmd, check=True, cwd=work, timeout=120)
         result = subprocess.run([str(work / "test.exe")], cwd=work, input=payload, stdout=subprocess.PIPE,
                                 check=True, timeout=120)
-        assert b"PASS SERVER_QUEUE" in result.stdout and b"PASS REFUSALS" in result.stdout
+        assert all(line in result.stdout for line in (b"PASS SERVER_QUEUE", b"PASS REFUSALS", b"PASS PLACEMENT"))
         print(result.stdout.decode("ascii").strip())
 
 

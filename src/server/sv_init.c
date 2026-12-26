@@ -37,6 +37,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "sv_cod1_shared_api.h"
 #include "../qcommon/cod1_load_profile.h"
 #include <stdint.h>
+#include <stdlib.h>
 
 /*
 ===============
@@ -313,11 +314,21 @@ char *SV_GetReliableCommand( client_t *cl, int index ) {
 SV_AddReliableCommand
 ===============
 */
+typedef struct {
+	int start, end, slot;
+} svReliableSpan_t;
+
+static int QDECL SV_ReliableSpanOrder( const void *a, const void *b ) {
+	const svReliableSpan_t *left = a, *right = b;
+	return ( left->start > right->start ) - ( left->start < right->start );
+}
+
 /* R128: find a complete free allocation, including the terminating byte.
  * Pointer/length metadata defines occupied spans, including empty commands.
  * A failed search never moves the rover or overwrites a pending/ACK string. */
 qboolean SV_AddReliableCommand( client_t *cl, int index, const char *cmd ) {
-	int i, pass, start, end, advance, chosen = -1;
+	svReliableSpan_t spans[MAX_SERVER_COMMANDS];
+	int i, pass, count = 0, sorted = 1, start, chosen = -1;
 	size_t length;
 	uintptr_t begin, limit, pointer;
 	char *old;
@@ -347,7 +358,6 @@ qboolean SV_AddReliableCommand( client_t *cl, int index, const char *cmd ) {
 	 * sites provide MAX_SERVER_COMMANDS metadata slots. */
 	for ( i = 0; i < MAX_SERVER_COMMANDS; i++ ) {
 		int n = cl->reliableCommands.commandLengths[i];
-		int j;
 		pointer = (uintptr_t)cl->reliableCommands.commands[i];
 		if ( !pointer ) {
 			if ( n ) return qfalse;
@@ -357,32 +367,28 @@ qboolean SV_AddReliableCommand( client_t *cl, int index, const char *cmd ) {
 			 (uintptr_t)n >= limit - pointer ) {
 			return qfalse;
 		}
-		for ( j = 0; j < i; j++ ) {
-			uintptr_t earlier = (uintptr_t)cl->reliableCommands.commands[j];
-			if ( earlier && pointer < earlier + cl->reliableCommands.commandLengths[j] + 1 &&
-				 earlier < pointer + n + 1 ) return qfalse;
-		}
+		spans[count].start = (int)( pointer - begin );
+		spans[count].end = spans[count].start + n + 1;
+		spans[count].slot = i;
+		if ( count && spans[count-1].start > spans[count].start ) sorted = 0;
+		count++;
+	}
+
+	/* Startup normally appends in slot order. After wrap or replacement,
+	 * order only this local view. Validate the entire arena, including the
+	 * replaced slot, before allowing a single byte to change. */
+	if ( !sorted ) qsort( spans, count, sizeof( spans[0] ), SV_ReliableSpanOrder );
+	for ( i = 1; i < count; i++ ) {
+		if ( spans[i].start < spans[i-1].end ) return qfalse;
 	}
 	for ( pass = 0; pass < 2 && chosen < 0; pass++ ) {
 		start = pass ? 0 : (int)( (uintptr_t)cl->reliableCommands.rover - begin );
-		while ( (size_t)start + length + 1 <= (size_t)cl->reliableCommands.bufSize ) {
-			end = start + (int)length + 1;
-			advance = start;
-			for ( i = 0; i < MAX_SERVER_COMMANDS; i++ ) {
-				int occupied, occupiedEnd;
-				if ( i == index || !cl->reliableCommands.commands[i] ) continue;
-				occupied = (int)( (uintptr_t)cl->reliableCommands.commands[i] - begin );
-				occupiedEnd = occupied + cl->reliableCommands.commandLengths[i] + 1;
-				if ( start < occupiedEnd && occupied < end && occupiedEnd > advance ) {
-					advance = occupiedEnd;
-				}
-			}
-			if ( advance == start ) {
-				chosen = start;
-				break;
-			}
-			start = advance;
+		for ( i = 0; i < count; i++ ) {
+			if ( spans[i].slot == index || spans[i].end <= start ) continue;
+			if ( (size_t)start + length + 1 <= (size_t)spans[i].start ) break;
+			start = spans[i].end;
 		}
+		if ( (size_t)start + length + 1 <= (size_t)cl->reliableCommands.bufSize ) chosen = start;
 	}
 	if ( chosen < 0 ) return qfalse;
 
