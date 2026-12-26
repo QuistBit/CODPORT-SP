@@ -58,16 +58,20 @@ static int GscVehicleFxQuery(GscVehicleFxPin *pin,GscTagFxQuery *q,int now) {
     pin->frame=row.frame;q->bone_index=row.index;
     return 1;
 }
-static int GscVehicleFxSample(const GscVehicleFxPin *pin,const GscTagFxQuery *q,
+/* Failure text belongs to this immediate read. Do not retry the tag
+ * or advance the vehicle clock to obtain a diagnostic. */
+static const char *GscVehicleFxSampleError(const GscVehicleFxPin *pin,const GscTagFxQuery *q,
     cod1TagPose_t *pose) {
     cod1ScriptTagResult_t row;
     float world[12];
-    if(!GscVehicleFxCurrent(pin,q) || !pin->frame || q->bone_index<0 ||
-       G_Cod1VehicleScriptTag(&q->entity,&pin->model,q->tag,q->bone_index,&row)!=1 ||
-       row.frame!=pin->frame || row.index!=q->bone_index || row.hasMatrix!=1 ||
-       !GscVehicleFxCurrent(pin,q) ||
-       !C1EL_Parent(pin->origin,pin->angles,1,row.matrix,world))return 0;
+    if(!GscVehicleFxCurrent(pin,q) || !pin->frame || q->bone_index<0)return "vehicle binding";
+    if(G_Cod1VehicleScriptTag(&q->entity,&pin->model,q->tag,q->bone_index,&row)!=1)
+        return "vehicle bone sample";
+    if(row.frame!=pin->frame || row.index!=q->bone_index || row.hasMatrix!=1)
+        return "vehicle bone frame";
+    if(!GscVehicleFxCurrent(pin,q))return "vehicle changed during sample";
+    if(!C1EL_Parent(pin->origin,pin->angles,1,row.matrix,world))return "world transform";
     memcpy(pose->basis,world,sizeof(pose->basis));
     memcpy(pose->origin,world+9,sizeof(pose->origin));
-    return CT_PoseValid(pose);
+    return CT_PoseValid(pose)?NULL:"world pose";
 }

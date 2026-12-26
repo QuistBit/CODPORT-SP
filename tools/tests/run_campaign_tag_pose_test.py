@@ -67,6 +67,7 @@ static int G_Cod1VehicleScriptTag(const GscEntityRef *q,const GscTreeModel *seal
     memset(out,0,sizeof(*out));
     out->frame=31;out->index=7;
     if(index>=0){
+        if(mode==26)return 0;
         out->hasMatrix=1;
         for(i=0;i<3;i++)out->matrix[i][i]=1;
         out->matrix[3][0]=11;out->matrix[3][1]=-2;out->matrix[3][2]=5;
@@ -122,7 +123,9 @@ static int trap_Cod1TrySendServerCommand(int slot,const char *cmd){
 }
 #include "src/game/gsc_host/g_cod1_tag_fx_host.inc"
 
+static char reason[192];
 static int emit(void){
+    reason[0]=0;
     GscTagFxQuery q={0};
     GscTagFxEvent e={0};
     q.operation_id=1;q.phase=GSC_TAG_FX_MODEL;q.bone_index=-1;q.entity=owner;q.index=12;
@@ -138,7 +141,7 @@ static int emit(void){
     if(mode==23)e.model_identity++;
     if(mode==24)level.time++;
     if(mode==25)strcpy(e.token,"12Tag_muzzle");
-    return GscTestTagFxPublish(NULL,11,850,&e,NULL,0);
+    return GscTestTagFxPublish(NULL,11,850,&e,reason,sizeof(reason));
 }
 static void reset(int scenario){
     GscTestTagFxReset();mode=scenario;alive=1;reads=sends=actors=0;
@@ -260,9 +263,17 @@ int main(void){
     int i;
     cod1TagFx_t event;
     cod1TagPose_t pose;
-    for(i=1;i<=25;i++){
+    for(i=1;i<=26;i++){
         reset(i);
         assert(!emit()&&!sends&&!actors&&!gscTestTagFx.sequence&&!gscTestTagFx.tokens[1][0]);
+        if(i==4||i==5||i==11)assert(strstr(reason,"vehicle bone frame"));
+        if(i==6||i==9||i==10)assert(strstr(reason,"vehicle changed during sample"));
+        if(i==7)assert(strstr(reason,"world pose"));
+        if(i==8)assert(strstr(reason,"world transform"));
+        if(i==18)assert(strstr(reason,"resource after sample"));
+        if(i==19)assert(strstr(reason,"reliable queue")&&strstr(reason,"entity=4 fx=12 bone=7 tag=Tag_Muzzle"));
+        if(i==23||i==24||i==25)assert(strstr(reason,"request or scene"));
+        if(i==26)assert(strstr(reason,"vehicle bone sample"));
     }
     dispatch_check();
     cg.time=400;cgCod1ScriptFx.epoch=3;cgCod1ScriptFx.sequence=99;
@@ -293,7 +304,7 @@ int main(void){
     assert(argc==10&&!strcmp(args[1],"1"));assert(CG_Cod1FxDispatch(args[0],NULL,NULL));
     assert(plays==2&&cgCod1TagFx.sequence==1);
     codec(event);
-    puts("PASS c1t/c1l dispatch, 4096 exact poses, 25 GAME refusals, v1, dictionary, replay, independent sequences, EFX cancellation");
+    puts("PASS c1t/c1l dispatch, 4096 exact poses, 26 GAME refusals with separate sample and queue errors, v1, dictionary, replay, independent sequences, EFX cancellation");
     return 0;
 }
 """

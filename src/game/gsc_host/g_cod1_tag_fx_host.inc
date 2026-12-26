@@ -135,20 +135,27 @@ static int GscTestTagFxPublish(void *user,uint64_t id,int now,
 #else
     char command[COD1_TAG_FX_COMMAND_CAPACITY];
 #endif
-    uint64_t revision,sequence;int accepted=0,server_time,slot,insert,n;
+    const char *failure="request or scene";
+    uint64_t revision,sequence;int accepted=0,server_time,slot,insert,n,bone;
+    char reason[192];
     (void)user;
     if(!GscTestTagFxArguments(event,sizeof(*event),error,capacity))return 0;
-    if(gscTestTagFxBusy){gscTestStopRequested=1;goto refuse;}
-    if(!event)goto refuse;
+    if(gscTestTagFxBusy||!event){
+        if(gscTestTagFxBusy)gscTestStopRequested=1;
+        GscTestError(error,capacity,"tag FX publication refused: busy or missing event");return 0;
+    }
     before=copy=*event;lease=gscTestFx;server_time=level.time;
+    bone=gscTestTagFx.reply.bone_index;
     revision=gscTestTagFx.revision;sequence=gscTestTagFx.sequence;
     if(!tag_fx_event_valid(&copy) || id!=lease.id || sequence==UINT64_MAX ||
        !GscTestTagFxState(&lease,now,server_time,copy.operation_id,2,revision,sequence) ||
        gscTestTagFx.reply.bone_index<0 || copy.index!=gscTestTagFx.reply.index ||
        copy.model_identity!=gscTestTagFx.reply.model_identity ||
        !tag_fx_ref_same(&copy.entity,&gscTestTagFx.reply.entity) ||
-       memcmp(copy.tag,gscTestTagFx.reply.tag,sizeof(copy.tag)) ||
-       !G_Cod1EntityCapture(&g_entities[0],&player) || !GscTestQuakePlayerCurrent(&player))goto refuse;
+       memcmp(copy.tag,gscTestTagFx.reply.tag,sizeof(copy.tag)))goto refuse;
+    failure="player allocation";
+    if(!G_Cod1EntityCapture(&g_entities[0],&player) || !GscTestQuakePlayerCurrent(&player))goto refuse;
+    failure="token dictionary";
     slot=CT_FindSlot(gscTestTagFx.tokens,copy.token,&insert);
     if(!slot || (insert && revision==UINT64_MAX))goto refuse;
     memset(&wire,0,sizeof(wire));wire.epoch=lease.epoch;wire.sequence=sequence+1;
@@ -161,20 +168,29 @@ static int GscTestTagFxPublish(void *user,uint64_t id,int now,
      * call intervenes between that capture and the one reliable publication.
      * Repeated engine reads are bounded observations, not atomic cvar services. */
     for(n=0;n<2;++n) {
-        if(!GscTestFxAdmission(&lease) || !GscTestTagFxResource(&lease,now,copy.index) ||
-           !GscTestTagFxState(&lease,now,server_time,copy.operation_id,2,revision,sequence) ||
+        failure=n?"resource after sample":"resource before sample";
+        if(!GscTestFxAdmission(&lease) || !GscTestTagFxResource(&lease,now,copy.index))goto leave;
+        failure=n?"owner after sample":"owner before sample";
+        if(!GscTestTagFxState(&lease,now,server_time,copy.operation_id,2,revision,sequence) ||
            !GscTestQuakePlayerCurrent(&player) || memcmp(event,&before,sizeof(before)))goto leave;
         if(!n) {
 #if defined(COD1_VEHICLE_TAG_FX)
             if(gscTestTagFx.vehicle.active) {
-                if(!GscVehicleFxSample(&gscTestTagFx.vehicle,&gscTestTagFx.reply,&pose) ||
-                   !CT_EncodePose(command,sizeof(command),&wire,&pose))goto leave;
+                failure=GscVehicleFxSampleError(&gscTestTagFx.vehicle,&gscTestTagFx.reply,&pose);
+                if(failure)goto leave;
+                failure="pose encoding";
+                if(!CT_EncodePose(command,sizeof(command),&wire,&pose))goto leave;
             } else
 #endif
-            if(!G_Cod1EntityTagFxValidate(&copy,NULL,0) ||
-               !CT_EncodeCommand(command,sizeof(command),&wire))goto leave;
+            {
+                failure="actor tag validation";
+                if(!G_Cod1EntityTagFxValidate(&copy,NULL,0))goto leave;
+                failure="command encoding";
+                if(!CT_EncodeCommand(command,sizeof(command),&wire))goto leave;
+            }
         }
     }
+    failure="topology or token changed";
     if(!GscTestTagFxTopology(&gscTestTagFx.reply) ||
        slot!=CT_FindSlot(gscTestTagFx.tokens,copy.token,&n) || n!=insert)goto leave;
     /* Tentative commit before the atomic engine submission. A successful
@@ -184,6 +200,7 @@ static int GscTestTagFxPublish(void *user,uint64_t id,int now,
      * hostile typed test boundaries without writing a replacement scene. */
     if(insert){strcpy(gscTestTagFx.tokens[slot],copy.token);gscTestTagFx.revision=++revision;}
     gscTestTagFx.sequence=++sequence;gscTestTagFx.phase=3;
+    failure="reliable queue";
     if(!trap_Cod1TrySendServerCommand(0,command)) {
         if(GscTestTagFxState(&lease,now,server_time,copy.operation_id,3,revision,sequence) &&
            !strcmp(gscTestTagFx.tokens[slot],copy.token)) {
@@ -192,6 +209,7 @@ static int GscTestTagFxPublish(void *user,uint64_t id,int now,
         }
         goto leave;
     }
+    failure="owner after submission";
     accepted=GscTestTagFxState(&lease,now,server_time,copy.operation_id,3,revision,sequence) &&
         GscTestFxAdmission(&lease) && GscTestTagFxResource(&lease,now,copy.index) &&
         GscTestTagFxState(&lease,now,server_time,copy.operation_id,3,revision,sequence) &&
@@ -201,5 +219,7 @@ leave:
     gscTestTagFxBusy=0;
     if(accepted)return 1;
 refuse:
-    GscTestError(error,capacity,"tag FX publication refused: queue refusal, unregistered resource, full dictionary, stale model/owner or copied request");return 0;
+    snprintf(reason,sizeof(reason),"tag FX publication refused: %s (entity=%u fx=%d bone=%d tag=%.40s tick=%d)",
+        failure,(unsigned)copy.entity.slot,(int)copy.index,bone,copy.tag,server_time);
+    GscTestError(error,capacity,reason);return 0;
 }
