@@ -76,7 +76,41 @@ static int C1PFShort(const unsigned char*p,int offset){
 static int cod1EntityReady=1;
 static struct { int spawning,restarted; } level;
 static uint64_t cod1ActorEngineSceneBusyEpoch;
+static struct {struct {unsigned team;} defaults;} cod1Sentients[8];
+enum { C1_POSE_DEATH_SIGHT=2 };
+typedef struct {int pendingMuzzle;} C1ActorPoseRead;
+typedef struct {int reading;const GscEntityRef*ref;const C1ActorPoseRead*prior;} C1SightPeer;
+typedef struct {int now,cancelled;C1SightPeer*pair;cod1ActorLease_t target;} C1ActorSight;
+typedef struct {
+ int (*current)(void*);void*context;const GscEntityRef*borrowed;
+ const C1ActorPoseRead*poseRead;int now;char copiedName[24];cod1ActorLease_t lease;
+} C1FActorTagCall;
+static C1ActorSight*cod1Sight;
+static int ActorSightCurrent(void*ctx){return ctx==cod1Sight;}
 @FLOAT@
+static void check_sight(const GscEntityRef*r,const cod1ActorLease_t*l){
+ C1ActorPoseRead prior={C1_POSE_DEATH_SIGHT};
+ C1SightPeer p={1,r,NULL};
+ C1ActorSight o={195750,0,&p,*l};
+ C1FActorTagCall c={ActorSightCurrent,&o,r,NULL,o.now,"BIP01 HEAD"};
+ GscEntityRef other=*r;
+ cod1Sight=&o;
+ for(int prev=0;prev<2;prev++){
+  c.poseRead=p.prior=prev?&prior:NULL;
+  assert(ActorSightDeathTagLease(&c)&&!memcmp(&c.lease,l,sizeof(*l)));
+  c.borrowed=&other;assert(!ActorSightDeathTagLease(&c));c.borrowed=r;
+  c.context=NULL;assert(!ActorSightDeathTagLease(&c));c.context=&o;
+  c.current=NULL;assert(!ActorSightDeathTagLease(&c));c.current=ActorSightCurrent;
+  c.poseRead=prev?NULL:&prior;assert(!ActorSightDeathTagLease(&c));c.poseRead=p.prior;
+  ++c.now;assert(!ActorSightDeathTagLease(&c));--c.now;
+  o.cancelled=1;assert(!ActorSightDeathTagLease(&c));o.cancelled=0;
+  p.reading=0;assert(!ActorSightDeathTagLease(&c));p.reading=1;
+  ++o.target.serial;assert(!ActorSightDeathTagLease(&c));--o.target.serial;
+  strcpy(c.copiedName,"tag_flash");assert(!ActorSightDeathTagLease(&c));strcpy(c.copiedName,"BIP01 HEAD");
+  if(prev){prior.pendingMuzzle=1;assert(!ActorSightDeathTagLease(&c));prior.pendingMuzzle=C1_POSE_DEATH_SIGHT;}
+ }
+ cod1Sight=NULL;assert(!ActorSightDeathTagLease(&c));
+}
 static void check_heading(void){
  float x,aim[2]={-1,0},v[3]={0,-125,0};
  assert(ActorFloatRouteAngle(0,aim,v,0,&x)&&x==-90);
@@ -144,13 +178,29 @@ int main(void){
   assert(!ActorFloatReceiver(&ref,R243_ACTOR_FLOAT_PATH,&k));
   assert(ActorFloatReceiver(&ref,COD1_ACTOR_MOTION_ANGLE,&k)==j);
   if(j)assert(!memcmp(&k,&l,sizeof(k)));
+  if(j){
+   cod1ActorScriptedController_t *m=&a->scriptedController;
+   m->lastSelectionFrame=9;m->selectionSerial=93;m->entered=1;m->currentSource=GSC_MAP_DEATH;
+   cod1Sentients[7].defaults.team=2;
+   assert(ActorMapDeathSightLease(&ref,&k)==!i);
+   if(!i)check_sight(&ref,&l);
+   m->timer28=400;assert(ActorMapDeathSightLease(&ref,&k));
+   cod1Sentients[7].defaults.team=4;assert(!ActorMapDeathSightLease(&ref,&k));
+   cod1Sentients[7].defaults.team=1;
+   m->lastSelectionFrame++;assert(!ActorMapDeathSightLease(&ref,&k));--m->lastSelectionFrame;
+   m->invalid=1;assert(!ActorMapDeathSightLease(&ref,&k));m->invalid=0;
+   m->timer28=401;assert(!ActorMapDeathSightLease(&ref,&k));
+   *a=b;
+  }
   if(!j&&i){
    cod1ActorScriptedController_t *m=&a->scriptedController;
    m->lastSelectionFrame=a->mapPath.frame;m->selectionSerial=93;m->entered=1;
    m->currentSource=a->mapPath.source=2;m->nativeClass268=a->mapPath.kind=1;
    cod1ActorRecord_t pending=*a;
 #define ANGLE ActorFloatReceiver(&ref,COD1_ACTOR_MOTION_ANGLE,&k)
-#define NO_READ(x) do{x;assert(!ANGLE);*a=pending;++cases;}while(0)
+   cod1Sentients[7].defaults.team=1;
+   check_sight(&ref,&l);
+#define NO_READ(x) do{x;assert(!ANGLE&&!ActorMapDeathSightLease(&ref,&k));*a=pending;++cases;}while(0)
    assert(ANGLE&&!memcmp(&k,&l,sizeof(k))&&!memcmp(&pending,a,sizeof(pending)));
    assert(!ActorFloatReceiver(&ref,R243_ACTOR_FLOAT_PATH,&k)&&!ActorGoalLease(&ref,&k));
    NO_READ(--m->lastSelectionFrame);NO_READ(m->invalid=1);NO_READ(m->selectionSerial=0);
@@ -205,6 +255,7 @@ int main(void){
   k=l;++k.entity.generation;assert(!ActorScriptFlagWrite(&k.entity,"dropweapon",&setDrop));assert(!G_Cod1BspLinkedOwner(&k)&&!ActorClockLease(&k.entity,&l));
   assert(!ActorFloatReceiver(&k.entity,COD1_ACTOR_MOTION_ANGLE,&l));
  }
+ puts("PASS head-only sight across pending SET 6 and action 400, both frames, detach and changed owner");
  puts("PASS 4 direct flags on live and dying actors, queued and selected state 6, 12 excluded fields and rejected stale writes");
  printf("PASS four team names, state 6 clock and BSP lifetime, outgoing run and selected death headings, WORLD and player, %d invalid states, stale leases and goal refusal\n",cases);
  return 0;
@@ -245,7 +296,11 @@ def main():
     ready = (ROOT / "src/game/gsc_host/g_cod1_actor_map_ready.inc").read_text(encoding="utf-8")
     tags = ready[ready.index("static int ActorMapPendingTagLease("):]
     tags = tags[:tags.index("\n}") + 2]
-    code = code.replace("@FLOAT@", "\n".join([methods, sources, pending, tags, lease, angle]))
+    sight = (ROOT / "src/game/gsc_host/g_cod1_actor_spawn_sight.inc").read_text(encoding="utf-8")
+    a = ready.index("static int ActorMapDeathSightLease(")
+    b = sight.index("static int ActorSightDeathTagLease(")
+    code = code.replace("@FLOAT@", "\n".join([methods, sources, pending, tags, lease, angle,
+                         ready[a:ready.index("\n}",a)+2], sight[b:sight.index("\n}",b)+2]]))
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
         (path / "work.c").write_text(code, encoding="utf-8")

@@ -85,7 +85,7 @@ static int ActorSightReciprocal(c1per14Row_t*row,const c1per14Observation_t*samp
 }
 
 /* INIT and held normal UPDATE have separate, nontransferable owners.
- * Both require the current map bank, tree and a live target. */
+ * Both require the current map bank, tree and the target allocation. */
 /* The target can still be on the previous committed animation when its
  * own update follows the observer. Carry that read receipt separately.
  * Sampling its current pose never runs another Actor update. */
@@ -136,8 +136,10 @@ static int ActorSightPeerCurrent(const C1ActorSight*o){
  const cod1ActorRecord_t*a=cod1Actors+j;
  const C1GARecord*r=cod1GenericActors+j;
  const C1FaceFrame*f=cod1FaceFrames+j;
+ cod1ActorLease_t dying;
  if(!p||t->kind!=COD1_ACTOR_LEASE_ACTOR||j==o->observer.actorIndex||
-    !a->alive||!a->dobj.present||!ActorMapFaceBound(j)||!ActorMapLookModel(t,a)||
+    (!a->alive&&(!ActorMapDeathSightLease(&t->entity,&dying)||memcmp(&dying,t,sizeof(dying))))||
+    !a->dobj.present||!ActorMapFaceBound(j)||!ActorMapLookModel(t,a)||
     cod1MapTrees.deferred[j].used||!p->identity||cod1ActorXAnim[j].identity!=p->identity||
     memcmp(&r->lease,t,sizeof(*t))||memcmp(f,&p->clock,sizeof(*f))||
     f->tick>o->now||f->count||f->nextNote||
@@ -242,6 +244,16 @@ static int ActorSightCurrent(void*ctx){
     ActorSpawnControllerCurrent(&cod1SpawnControllerScope))&&ActorSightSame(o);
  o->checking=0;
  return ok;
+}
+static int ActorSightDeathTagLease(C1FActorTagCall*c){
+ const C1ActorSight*o=cod1Sight;
+ const C1SightPeer*p;
+ if(!o||o->cancelled||c->current!=ActorSightCurrent||c->context!=o||
+    !(p=o->pair)||!p->reading||c->borrowed!=p->ref||c->poseRead!=p->prior||
+    (p->prior&&p->prior->pendingMuzzle!=C1_POSE_DEATH_SIGHT)||
+    c->now!=o->now||strcmp(c->copiedName,"BIP01 HEAD"))return 0;
+ return ActorMapDeathSightLease(c->borrowed,&c->lease)&&
+    !memcmp(&c->lease,&o->target,sizeof(c->lease));
 }
 /* Reset increments this revision. The initial loaded bank can be revision 0. */
 static int ActorSightTagOwned(const C1FActorTagCall*c,uint64_t*bind){
@@ -364,10 +376,11 @@ static int ActorSpawnSight(const C1VisibilityPlan*p,const cod1ActorLease_t*t,cha
   peer->graph=cod1GenericActors[k];peer->tree=cod1ActorXAnim[k].tree;
   peer->clock=cod1FaceFrames[k];peer->actor=cod1Actors[k];peer->cache=cod1ActorEyes[k];
   if(peer->clock.tick<o->now){
-   if(!ActorPoseReadBegin(&targetRef,o->now,&prior))goto done;
+   if(!ActorPoseReadBeginMode(&targetRef,o->now,&prior,peer->actor.alive?0:C1_POSE_DEATH_SIGHT))goto done;
    peer->prior=&prior;
   }
  }else o->ps=level.clients->ps;
+ why="target ownership";
  if(!ActorSightCurrent(o)||!ActorSightProjection(o))goto done;
  why="target";
  d=&o->actor.defaults.allocation;ps=&o->ps;
@@ -418,6 +431,9 @@ static int ActorSpawnSight(const C1VisibilityPlan*p,const cod1ActorLease_t*t,cha
   }
  }
  if(update)ActorMapSightMirror(update,a,j,goal);
+ if(isPeer&&!o->pair->actor.alive&&g_debugMove.integer>1)
+  G_Printf("[death sight] observer=%u target=%u tick=%d base=%d pose=%d\n",
+    l->entity.slot,t->entity.slot,o->now,o->pair->actor.turretMount.currentStack[0],o->pair->clock.tick);
  ok=1;
 done:
  cod1Sight=NULL;free(o);

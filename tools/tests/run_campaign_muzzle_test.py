@@ -88,6 +88,10 @@ int G_Cod1GscActorReadPhase(cod1ActorReadPhase_t*out){*out=phase;return validPha
 static int ActorGenericReadOwnerCurrent(const C1GARecord*g,const C1GARecord*h,uint64_t id){
  return !memcmp(g,h,sizeof(*g))&&g->notify->ownerIdentity==id;
 }
+static int sight;
+static int ActorMapDeathSightLease(const GscEntityRef*e,cod1ActorLease_t*l){
+ return sight&&!cod1Actors->alive&&GscOwner(e,l);
+}
 #define C1_ACTOR_MAP_MUZZLE
 #include "gsc_host/g_cod1_actor_pose_read.inc"
 #undef C1_ACTOR_MAP_MUZZLE
@@ -271,6 +275,15 @@ int main(void){
 #undef PREPARE
   }
   pending=0;assert(!ActorLookPrepareQuery(&call,&read));
+  assert(!ActorPoseReadBeginMode(&ref,650,&read,C1_POSE_DEATH_SIGHT));
+  sight=1;
+  assert(ActorPoseReadBeginMode(&ref,650,&read,C1_POSE_DEATH_SIGHT)&&CURRENT());
+  FAIL(sight,0,CURRENT());FAIL(cod1Actors->alive,1,CURRENT());FAIL(phase.previousTime,550,CURRENT());
+  FAIL(f->gameFrame,11,CURRENT());FAIL(f->frame,10,CURRENT());FAIL(f->open,1,CURRENT());
+  FAIL(f->count,1,CURRENT());FAIL(g->revision,69,CURRENT());FAIL(notes.ownerIdentity,8,CURRENT());
+  assert(!ActorPoseReadBeginMode(&ref,650,&read,1)&&!ActorPoseReadBegin(&ref,650,&read));
+  sight=0;assert(!CURRENT());
+  puts("PASS sight-only previous frame, invalidation after detach and independent muzzle lease");
   cod1Actors->alive=1;assert(ActorPoseReadBegin(&ref,650,&read)&&CURRENT());
   cod1Actors->turretMount.mounted=1;
   cod1Actors->turretMount.occupiedGun=(GscEntityRef){19,25,9};

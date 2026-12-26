@@ -91,6 +91,25 @@ static int ActorMapPendingTagLease(const GscEntityRef*ref,cod1ActorLease_t*l){
  return !a->alive&&(ActorMapPendingCommand(a,NULL)||
    (a->turretMount.currentStack[0]==3&&ActorMapGunnerDeath(a)));
 }
+/* 6AA70 scans team membership, which 72F60 clears at action 401.
+ * Before that detach a target can be between lethal damage and SET 6,
+ * or playing action 400. Only the sight reader can borrow its head.
+ * The peer check separately holds the current or previous face frame. */
+static int ActorMapDeathSightLease(const GscEntityRef*ref,cod1ActorLease_t*l){
+ const cod1ActorRecord_t*a;
+ unsigned team;
+ if(!cod1EntityReady||level.spawning||level.restarted||!ActorClockLease(ref,l)||
+    cod1ActorEngineSceneBusyEpoch==ref->epoch||!ActorMapFaceBound(l->actorIndex))return 0;
+ a=cod1Actors+l->actorIndex;
+ team=cod1Sentients[l->sentientIndex].defaults.team;
+ if(a->alive||!a->spatial.linked||(team!=1&&team!=2))return 0;
+ if(a->turretMount.currentStack[0]!=6)
+  return ActorMapPendingCommand(a,NULL)||(a->turretMount.currentStack[0]==3&&ActorMapGunnerDeath(a));
+ return ActorMapDeathSource(a)&&a->scriptedController.timer28==400&&
+   a->scriptedController.currentSource==GSC_MAP_DEATH&&
+   a->scriptedController.lastSelectionFrame==a->mapPath.frame&&
+   a->scriptedController.selectionSerial&&a->scriptedController.entered&&!a->scriptedController.invalid;
+}
 /* initAnimTree -> UpdateAnimPose writes the same typed field after
  * ExitProne, on the selected death MAIN. No ordinary setter borrows it. */
 static int ActorMapDeathClockLease(const GscEntityRef*ref,cod1ActorLease_t*l,uint64_t predictionFrame){
