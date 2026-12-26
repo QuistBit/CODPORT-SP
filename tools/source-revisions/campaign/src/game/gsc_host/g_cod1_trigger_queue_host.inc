@@ -137,6 +137,42 @@ static int GscMapTriggerOffer(const GscEntityRef*receiver,const GscEntityRef*sou
  return GscTestTriggerCurrent(&c)&&C1TQ_Bind(&gscTriggerQueue,c.epoch,c.id)&&
         (!fromVm||gscTriggerQueue.count<C1TQ_CAPACITY)&&C1TQ_Offer(&gscTriggerQueue,receiver,source,&h);
 }
+extern int MapSessionShotBrush(GscSession*,uint64_t,int(*)(void*),void*,const GscActorLookRequest*,
+ const GscEntityRef*,int,int);
+
+/* 44170 is synchronous, 43810 normally queues. A full ring delivers
+ * trigger on the same invocation, without re-entering the scheduler. */
+int G_Cod1MapShotBrush(const cod1ActorShot_t*s,const GscEntityRef*receiver,int action,int amount){
+ GscTriggerContext c={gscTestSession,gscTestId,G_Cod1EntityMapEpoch(),0,level.time,NULL,NULL,0,1};
+ GscEntityRef target,source;
+ const GscActorLookRequest*q;
+ int ok;
+ if(!s||!gscTestBusy||!s->current||!s->context||s->now!=c.now||!s->seed||!s->draw||
+    !s->source.slot||s->source.epoch!=c.epoch||!GscTestTriggerCurrent(&c))return 0;
+ source=s->source;q=s->look;
+ if(!G_Cod1EntitySameAllocation(&source)||
+    (q&&(q->method!=GSC_ACTOR_LOOK_SHOOT||q->now_ms!=c.now||
+         memcmp(&q->entity,&source,sizeof(source))))||
+    s->current(s->context)!=1||!GscTestTriggerCurrent(&c)||!gscTestBusy||
+    !G_Cod1EntitySameAllocation(&source)||memcmp(&s->source,&source,sizeof(source)))return 0;
+ if(action==SH_CHECK)return !receiver&&!amount;
+ if(!receiver||!receiver->slot||receiver->slot==source.slot||receiver->epoch!=c.epoch||
+    !G_Cod1EntitySameAllocation(receiver)||
+    (action==SH_DAMAGE?amount<=0:action!=SH_TRIGGER||amount!=0))return 0;
+ target=*receiver;
+ if(action==SH_TRIGGER){
+  if(!C1TQ_Bind(&gscTriggerQueue,c.epoch,c.id))return 0;
+  if(gscTriggerQueue.count<C1TQ_CAPACITY)return GscMapTriggerOffer(&target,&source,1);
+  if(gscTriggerQueue.count!=C1TQ_CAPACITY)return 0;
+ }
+ ok=q ? MapSessionShotBrush(c.session,c.id,s->current,s->context,q,&target,action,amount) :
+     G_Cod1NativeTurretBrush(&source,&target,action,amount);
+ return ok==1&&GscTestTriggerCurrent(&c)&&gscTestBusy&&s->now==c.now&&
+    G_Cod1EntitySameAllocation(&target)&&G_Cod1EntitySameAllocation(&source)&&
+    !memcmp(receiver,&target,sizeof(target))&&!memcmp(&s->source,&source,sizeof(source))&&
+    s->look==q&&s->current(s->context)==1&&GscTestTriggerCurrent(&c);
+}
+
 /* WORLD reaches the same waves as a player. At capacity GAME 43810
  * sends trigger immediately. Use the existing statement, not an idle
  * Session entry. No nested bucket execution or source allocation. */

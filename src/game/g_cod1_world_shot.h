@@ -28,6 +28,20 @@ int G_Cod1VehicleDirectImpact(const GscEntityRef *,const GscEntityRef *,const Gs
 int G_Cod1VehicleExplosion(const GscEntityRef *,const GscEntityRef *,const float *,int,int,int,
                            int (*)(void *),void *);
 int G_Cod1VehicleBarrel(const cod1WorldShot_t *,int,const float [3][3],const float [3]);
+/* A map gun or Actor is already inside a live SHOOT call. The owner
+ * is the firing sentient, even after a rifle excludes an intermediate
+ * victim. Cooldown consumes that shot's next draw before publication. */
+typedef struct {
+ GscEntityRef source;
+ int now;
+ const GscActorLookRequest *look;
+ GscDamageFence current;
+ void *context;
+ uint32_t *seed;
+ uint32_t (*draw)(uint32_t*);
+} cod1ActorShot_t;
+int G_Cod1ActorShotTriggers(const cod1ActorShot_t*,const float*,const float*,int,int);
+int G_Cod1MapShotBrush(const cod1ActorShot_t*,const GscEntityRef*,int,int);
 int G_Cod1WorldShotTriggers(const cod1WorldShot_t *,const float *,const float *,int,int);
 int G_Cod1MapTriggerRandom(uint32_t *);
 int G_Cod1MapBlastTriggerOffer(const GscEntityRef *);

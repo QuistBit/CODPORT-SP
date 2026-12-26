@@ -19,6 +19,7 @@ typedef struct {
  /* Map Actor damage may release a different, physically occupied gun. */
  int (*release)(void *,uint64_t,const GscEntityRef*);
  int (*ray)(void*,uint64_t,const GscEntityRef*,const GscTurretRayHit*,unsigned);
+ int (*brush)(void*,uint64_t,const GscEntityRef*,const GscEntityRef*,int,int);
 } GscNativeTurretEvents;
 int gsc_runtime_select_native_turret_events(GscRuntime *);
 int gsc_session_select_native_turret_events(struct GscSession *,char *,size_t);

@@ -70,6 +70,17 @@ static int session_native_turret_emit(void*p,uint64_t token,int kind,int amount)
     l->checking=1;ok=l->native.emit(l->native.context,l->native.token,kind,amount);l->checking=0;
     return ok==1&&session_turret_current(l);
 }
+static int session_native_turret_brush(void*p,uint64_t token,const GscEntityRef*source,
+                                       const GscEntityRef*trigger,int action,int amount){
+ SessionR232TurretLease*l=session_native_turret_find(p,token);
+ int ok;
+ if(!l||l->checking){if(l)l->cancelled=1;return 0;}
+ if(!l->map||!l->issued||!l->native.brush)return 0;
+ l->checking=1;
+ ok=l->native.brush(l->native.context,l->native.token,source,trigger,action,amount);
+ l->checking=0;
+ return ok==1&&session_turret_current(l);
+}
 static int session_native_turret_ray(void*p,uint64_t token,const GscEntityRef*a,
  const GscTurretRayHit*hits,unsigned count){
     SessionR232TurretLease*l=session_native_turret_find(p,token);
@@ -111,6 +122,7 @@ int gsc_session_native_turret_events(GscSession*s,uint64_t id,int(*current)(void
     result.emit=session_native_turret_emit;result.end=session_native_turret_end;
     if(l->map&&l->native.release)result.release=session_native_turret_release;
     if(l->map&&l->native.ray)result.ray=session_native_turret_ray;
+ if(l->map&&l->native.brush)result.brush=session_native_turret_brush;
     *out=result;l->issued=1;return 1;
 }
 static int session_r237_frame_resources_current(GscSession*);

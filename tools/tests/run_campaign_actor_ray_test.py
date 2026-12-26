@@ -22,6 +22,7 @@ CHECK = r"""
 #include "gsc_host/g_cod1_vehicle_bullet.h"
 #include "g_cod1_gsc_combat.h"
 #include "g_cod1_native_turret_events.h"
+#include "g_cod1_world_shot.h"
 
 level_locals_t level;
 gentity_t g_entities[MAX_GENTITIES];
@@ -51,6 +52,15 @@ enum { COD1_ACTOR_LEASE_ACTOR=1, COD1_ACTOR_LEASE_PLAYER=2 };
 static cod1ActorRecord_t cod1Actors[1];
 static struct {struct {int team;}defaults;} cod1Sentients[1];
 static int calls,mode,rifle,valid,fence;
+static uint32_t pathSeed;
+static int segments,incident[13],rejectSegment;
+int G_Cod1ActorShotTriggers(const cod1ActorShot_t*q,const float*start,const float*end,int amount,int piercing){
+ assert(q->source.slot==72&&q->seed&&q->draw&&piercing==rifle);
+ assert(calls>0&&calls<=13&&start[0]==(calls-1)*10);
+ incident[calls-1]=amount;segments=calls;
+ if(mode==41||mode==46)q->draw(q->seed);
+ return calls!=rejectSegment;
+}
 static GscEntityRef barrier={5,166,8};
 static gentity_t*solidBrush(void){
  gentity_t*b=g_entities+166;memset(b,0,sizeof(*b));
@@ -403,9 +413,10 @@ int main(void){
   cod1Sentients[0].defaults.team=1;
   C1B14TraceRequest(&q,rayOwner,rifle,start,end);
   c.lease.entity=c.entity;c.lease.serial=9;
-  if(rayOwner==72)ok=ActorBulletTrace(&c,&v,&q,&trace,dir,1,rifle,125,&stage);
+  if(rayOwner==72)ok=ActorBulletTrace(&c,&v,&q,&trace,dir,1,rifle,125,&stage,&pathSeed);
   else{
-   C1ActorRay ray={c.entity,c.lease,1,mountedFence,&rayOwner};
+   C1ActorRay ray={c.entity,c.lease,1,mountedFence,&rayOwner,
+       {c.entity,c.now,NULL,mountedFence,&rayOwner,&pathSeed,C1TB_Draw}};
    ok=ActorBulletRay(&ray,&v,&q,&trace,dir,1,rifle,125,&stage);
   }
   if(mode==23||mode==24||mode==36){
@@ -437,11 +448,19 @@ int main(void){
   entityState_t e={0};
   gentity_t*b=solidBrush();
   c.entity.slot=72;c.entity.epoch=5;c.mapEye=1;
-  C1B14TraceRequest(&q,72,rifle,start,end);valid=fence=1;calls=0;
-  int ok=ActorBulletTrace(&c,&v,&q,&trace,dir,1,rifle,125,&stage);
+  C1B14TraceRequest(&q,72,rifle,start,end);valid=fence=1;segments=calls=0;
+  int ok=ActorBulletTrace(&c,&v,&q,&trace,dir,1,rifle,125,&stage,&pathSeed);
   assert(ok==(mode==41)&&stage==(mode==44?2:10)&&calls==1);
   assert(!v.strikes&&!v.allies&&!v.damage&&!v.hull.serial);
-  if(!ok){assert(!v.brush.owner.epoch);continue;}
+  if(!ok){assert(!v.brush.owner.epoch&&!segments);continue;}
+  assert(segments==1&&incident[0]==125);
+  C1ActorBulletContact rejected={0};
+  calls=0;rejectSegment=1;
+  assert(!ActorBulletTrace(&c,&rejected,&q,&trace,dir,1,rifle,125,&stage,&pathSeed)&&stage==15);
+  /* Stage 15 is after contact capture but before shot publication. */
+  assert(rejected.brush.owner.slot==166&&BulletBrushCurrent(&rejected.brush));
+  assert(!rejected.hull.serial&&!rejected.strikes&&!rejected.damage&&g_entities[0].health==600);
+  rejectSegment=0;
   assert(ActorBulletContactCurrent(&v)&&v.brush.owner.slot==166);
   e.time2=0x100;e.otherEntityNum=72;BulletBrushEvent(&e,&v.brush);
   assert(e.time2==(0x100|CI_NOMARKS)&&e.otherEntityNum2==166&&e.otherEntityNum==72);
@@ -488,7 +507,7 @@ int main(void){
   calls=0;valid=fence=1;
   c.entity.slot=72;c.entity.epoch=5;c.mapEye=1;
   C1B14TraceRequest(&q,72,rifle,start,end);
-  assert(ActorBulletTrace(&c,&v,&q,&trace,dir,1,rifle,125,&stage));
+  assert(ActorBulletTrace(&c,&v,&q,&trace,dir,1,rifle,125,&stage,&pathSeed));
   assert(ActorBulletContactCurrent(&v)&&g_entities[0].health==600&&t->health==hp);
   assert(v.damage==(mode==21?0:125));
   if(mode==22&&!rifle){assert(calls==2&&!v.hull.serial);continue;}
@@ -657,7 +676,11 @@ static void mountedRay(int kind,int god,int lethal,int hull,int immune,int fault
  if(kind==41||kind==46)assert(BulletBrushCurrent(&t.brush)&&!t.hasVictim&&tr.entityNum==166);
  else assert(!t.brush.owner.epoch&&tr.entityNum==70);
  assert(ok&&calls==(man?3:1)&&!t.hasVictim&&id==notices&&!phase&&planned==taken);
- assert(next.serial==1&&next.lastFrame==7100&&next.loopRemaining==300&&t.random.crt==100);
+ assert(segments==calls&&incident[0]==125);
+ if(man)assert(incident[1]==(foe?62:125)&&incident[2]==(foe?31:62));
+ uint32_t seed=100;
+ if(kind==41||kind==46)for(int j=0;j<calls;j++)C1TB_Draw(&seed);
+ assert(next.serial==1&&next.lastFrame==7100&&next.loopRemaining==300&&t.random.crt==seed);
  assert(t.gun.tracking.flags==99&&g_entities[69].s.loopSound&&reply.kind==GSC_TURRET_RESULT_VOID);
  assert(actions==foe&&g_entities[71].health==115-first&&g_entities[0].health==hp-second);
  assert(died==!!(second&&lethal)&&level.num_entities==((kind==41||kind==46)?167:73)+died&&t.sceneCount==level.num_entities);

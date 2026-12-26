@@ -54,7 +54,7 @@ typedef struct entity_s {
 } gentity_t;
 typedef int qboolean;
 typedef struct {int threshold,accumulate,threadModel,selected,retire,actor;} cod1NativeDamageTrigger_t;
-typedef struct {GscEntityRef shot,source;float published[3];int now,damage,markedOnly,bulletMask,mod;const cod1WorldShot_t *world;} cod1DamageSegment_t;
+typedef struct {GscEntityRef shot,source;float published[3];int now,damage,markedOnly,bulletMask,mod;const cod1WorldShot_t *world;const cod1ActorShot_t *actor;} cod1DamageSegment_t;
 static struct {int time,restarted,spawning,previousTime,framenum;}level;
 static GscSession session={1},*gscTestSession=&session;
 static GscRuntime vm;
@@ -63,6 +63,7 @@ static GscEntityRef brush={7,94,12},actor={7,71,24};
 static gentity_t g_entities[128];
 static cod1NativeDamageTrigger_t nativeDamageTriggers[128];
 static int posted,legacy,draws,fault;
+static int shooting,instant,brushAmount;
 static C1TQ gscTriggerQueue;
 #define queued (gscTriggerQueue.count+legacy)
 static R232ActorLookLease call;
@@ -143,6 +144,18 @@ static int entity_notify_internal(GscRuntime*r,const GscEntityRef*g,const char*n
  return fault==13?-1:0;
 }
 static int payload_deliver(GscRuntime*r,const GscEntityRef*e,const char*name,Value*v,int n,int line){
+ if(shooting){
+  assert(call.delivering&&session.busy&&r==&vm&&line==88&&!memcmp(&brush,e,sizeof(brush)));
+  assert(v[n-1].kind==V_ENTITY&&!memcmp(&v[n-1].entity,&actor,sizeof(actor)));
+  if(!strcmp(name,"damage")){
+   assert(n==2&&v[0].kind==V_NUMBER&&v[0].number==brushAmount);
+   posted++;
+  }else{
+   assert(n==1&&!strcmp(name,"trigger")&&posted&&queued==C1TQ_CAPACITY&&!instant);
+   instant++;
+  }
+  return fault==12?-1:0;
+ }
  if(penetration){
   int vehicle=e->slot==hull.slot;
   assert(posted<28&&line==88&&r==&vm&&!call.delivering);
@@ -295,6 +308,12 @@ int G_Cod1GscBlastBrushEvent(const GscEntityRef*t,int take,int death){
  return 1;
 }
 static void G_Cod1NativeDamageTriggerThink(gentity_t*e){assert(0);}
+static int G_Cod1NativeTurretBrush(const GscEntityRef*s,const GscEntityRef*t,int kind,int amount){
+ assert(!memcmp(s,&actor,sizeof(*s))&&!memcmp(t,&brush,sizeof(*t)));
+ if(kind==SH_DAMAGE){assert(amount==brushAmount);posted++;}
+ else {assert(kind==SH_TRIGGER&&!amount&&posted);instant++;}
+ return 1;
+}
 @BRIDGE@
 static void reset(int mode){
  gentity_t*t=g_entities+brush.slot;
@@ -361,6 +380,66 @@ static void beginShot(void){
  reset(0);
  call.melee=NULL;call.shot=&input;
  window.q.method=window.expected.method=input.method=original.method=GSC_ACTOR_LOOK_SHOOT;
+}
+static uint32_t roundDraw(uint32_t*seed){
+ assert(posted&&(*seed)==13&&!draws&&(queued==1||instant));
+ ++draws;*seed=15;return 8192;
+}
+static void testActorTriggers(void){
+ const vec3_t from={5,2,-14},to={-9,3,7};
+ gentity_t*t=g_entities+brush.slot;
+ cod1NativeDamageTrigger_t*a=nativeDamageTriggers+brush.slot;
+ uint32_t seed;
+ cod1ActorShot_t b={actor,17050,&window.q,session_map_actor_look_current,&window,&seed,roundDraw};
+ shooting=gscTestBusy=1;bulletFault=0;
+ for(int hand=0;hand<=1;hand++){
+  b.look=hand?&window.q:NULL;
+  for(int rifle=0;rifle<=1;rifle++)for(int flag=0;flag<512;flag++){
+   int block=(flag&(1+rifle))!=0;
+   beginShot();seed=13;instant=0;brushAmount=96;t->spawnflags=flag;
+   assert(G_Cod1ActorShotTriggers(&b,from,to,brushAmount,rifle));
+   assert(posted==1&&!legacy&&!instant&&queued==!block&&draws==!block);
+   assert(t->nextthink==(block?0:17425)&&seed==(block?13:15));
+   if(!block)assert(!memcmp(&gscTriggerQueue.records[0].source,&actor,sizeof(actor)));
+   brushAmount=48;
+   assert(G_Cod1ActorShotTriggers(&b,from,to,brushAmount,rifle));
+   assert(posted==2&&!instant&&queued==!block&&draws==!block);
+  }
+  beginShot();seed=13;brushAmount=36;instant=0;
+  assert(C1TQ_Bind(&gscTriggerQueue,7,17));gscTriggerQueue.count=C1TQ_CAPACITY;
+  assert(G_Cod1ActorShotTriggers(&b,from,to,36,1));
+  assert(posted==1&&instant==1&&draws==1&&queued==C1TQ_CAPACITY&&!ran&&!notified);
+  instant=0;
+  beginShot();seed=13;a->threshold=37;
+  assert(G_Cod1ActorShotTriggers(&b,from,to,36,0)&&posted==1&&!draws&&!queued);
+  beginShot();seed=13;linkThink=1;
+  assert(G_Cod1ActorShotTriggers(&b,from,to,36,1)&&posted==1&&!draws&&queued==1);
+  linkThink=0;
+ }
+ for(int i=1;i<=16;i++){
+  beginShot();seed=13;cod1ActorShot_t bad=b;
+  switch(i){
+   case 1:bad.now++;break;
+   case 2:bad.source.generation++;break;
+   case 3:bad.current=NULL;break;
+   case 4:bad.context=NULL;break;
+   case 5:call.shot=NULL;break;
+   case 6:call.delivering=1;break;
+   case 7:window.now++;break;
+   case 8:window.q.entity.generation++;break;
+   case 9:bad.seed=NULL;break;
+   case 10:bad.draw=NULL;break;
+   case 11:call.strikes=1;break;
+   case 12:call.hullDamage=1;break;
+   case 13:vm.event_payloads_enabled=0;break;
+   case 14:call.checking=1;break;
+   case 15:input.method=GSC_ACTOR_LOOK_MELEE;break;
+   case 16:gscTestBusy=0;break;
+  }
+  assert(!G_Cod1ActorShotTriggers(&bad,from,to,36,1)&&!posted&&!queued&&!draws&&seed==13);
+ }
+ shooting=gscTestBusy=0;
+ puts("PASS 2048 hand and mounted trigger filters, repeat damage, 2 inline overflows and 16 stale owners");
 }
 static void actorChain(void){
  penetration=2;
@@ -617,7 +696,7 @@ int main(void){
  int flag,i,blocked;
  gentity_t*t=g_entities+brush.slot;
  cod1NativeDamageTrigger_t*a=nativeDamageTriggers+brush.slot;
- testShots();testWorldShots();roundTriggers();
+ testShots();testActorTriggers();testWorldShots();roundTriggers();
  for(flag=0;flag<512;++flag){
   cod1DamageSegment_t segment={0};
   reset(0);t->spawnflags=flag;
@@ -745,13 +824,13 @@ def main():
     args = parser.parse_args()
     pieces = []
     for path, names in [
-        ("cod1_gsc/gsc_vm_r232_actor_look.inc", ["int R232MapMeleeDamage", "int R232MapVehicleBullet", "int R232MapActorBullet",
+        ("cod1_gsc/gsc_vm_r232_actor_look.inc", ["static int actor_look_brush", "int R232MapShotBrush", "int R232MapMeleeDamage", "int R232MapVehicleBullet", "int R232MapActorBullet",
                                                   "static int actor_look_hit", "static int actor_look_hits"]),
-        ("cod1_gsc/gsc_session_map_actor_look.inc", ["int MapSessionMeleeDamage", "int MapSessionVehicleBullet", "int MapSessionActorBullet"]),
+        ("cod1_gsc/gsc_session_map_actor_look.inc", ["int MapSessionShotBrush", "int MapSessionMeleeDamage", "int MapSessionVehicleBullet", "int MapSessionActorBullet"]),
         ("g_cod1_trigger_damage.inc", [
             "static int Cod1NativeSegmentCurrent", "static int Cod1NativeSegmentTrigger",
             "static int Cod1NativeDamageActivate", "int G_Cod1MeleeTriggerActivate",
-            "static int Cod1NativeDamageSegment", "int G_Cod1WorldShotTriggers", "int G_Cod1PlayerDamageTriggers",
+            "static int Cod1NativeDamageSegment", "int G_Cod1ActorShotTriggers", "int G_Cod1WorldShotTriggers", "int G_Cod1PlayerDamageTriggers",
             "int G_Cod1VehicleRoundTriggers", "static int Cod1BlastBrushNotify", "int G_Cod1MapBlastTriggerHit",
             "int G_Cod1NativeGrenadeSegment", "int G_Cod1NativeGrenadeImpactBrush"]),
         ("gsc_host/g_cod1_trigger_queue_host.inc", []),

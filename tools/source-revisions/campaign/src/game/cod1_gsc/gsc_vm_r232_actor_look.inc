@@ -62,33 +62,48 @@ static int actor_look_current(void *context) {
         (!l->has_argument||state_entity_live(r,&l->argument)==1)&&actor_look_scope(l)&&entity_task_current(r)&&actor_look_scope(l);
     l->checking=0;return ok&&r243_source_runtime_current(r);
 }
-/* GAME 44170 posts damage to each intersected trigger before applying
- * damage to the struck sentient. Only the current melee invocation can
- * publish this event. Do not enter Session or run a waiting task here. */
-int R232MapMeleeDamage(int(*current)(void*),void*ctx,const GscActorLookRequest*q,
-                       const GscEntityRef*trigger,int damage){
+/* GAME 44170 posts damage before testing the trigger or striking a body.
+ * Deliver on the existing invocation. No nested scheduler or Session entry.
+ * Only queue overflow uses the one-argument synchronous trigger notice. */
+static int actor_look_brush(int(*current)(void*),void*ctx,const GscActorLookRequest*q,
+ const GscEntityRef*trigger,int method,int action,int damage){
     R232ActorLookLease*l=ctx;
     GscRuntime*r;
     GscEntityRef hit;
     Value values[2]={{0}};
-    int ok;
+    int ok,count;
     if(current!=actor_look_current||!l||l->checking||!q||!trigger||damage<0||
-       l->melee!=q||!l->expected||l->delivering||q->method!=GSC_ACTOR_LOOK_MELEE||
+       !l->expected||l->delivering||q->method!=method||
        memcmp(q,l->expected,sizeof(*q))||memcmp(&l->entity,&q->entity,sizeof(l->entity))||
        !trigger->generation||trigger->epoch!=l->entity.epoch||trigger->slot==l->entity.slot||
        !(r=l->runtime)||!r->map_actor_look_enabled||!r->event_payloads_enabled||
        !r->endon_enabled||!r->r237_frame_buckets_enabled)return 0;
+    if(method==GSC_ACTOR_LOOK_MELEE){
+        if(l->melee!=q||action!=SH_DAMAGE)return 0;
+    }else{
+        if(method!=GSC_ACTOR_LOOK_SHOOT||l->shot!=q||l->strikes||l->hullDamage)return 0;
+        if(action==SH_DAMAGE?damage<=0:action!=SH_TRIGGER||damage!=0)return 0;
+    }
     hit=*trigger;
     l->delivering=1;
-    values[0].kind=V_NUMBER;values[0].number=(float)damage;
-    values[1].kind=V_ENTITY;values[1].entity=l->entity;
+    count=action==SH_DAMAGE?2:1;
+    if(count==2){values[0].kind=V_NUMBER;values[0].number=(float)damage;}
+    values[count-1].kind=V_ENTITY;values[count-1].entity=l->entity;
     ok=actor_look_current(l)&&state_entity_live(r,&hit)==1&&actor_look_current(l)&&
        !memcmp(&hit,trigger,sizeof(hit))&&!memcmp(q,l->expected,sizeof(*q))&&
-       payload_deliver(r,&hit,"damage",values,2,l->line)>=0&&
+       payload_deliver(r,&hit,count==2?"damage":"trigger",values,count,l->line)>=0&&
        actor_look_current(l)&&state_entity_live(r,&hit)==1&&actor_look_current(l)&&
        !memcmp(&hit,trigger,sizeof(hit))&&!memcmp(q,l->expected,sizeof(*q));
     l->delivering=0;
     return ok;
+}
+int R232MapMeleeDamage(int(*current)(void*),void*ctx,const GscActorLookRequest*q,
+ const GscEntityRef*trigger,int damage){
+ return actor_look_brush(current,ctx,q,trigger,GSC_ACTOR_LOOK_MELEE,SH_DAMAGE,damage);
+}
+int R232MapShotBrush(int(*current)(void*),void*ctx,const GscActorLookRequest*q,
+ const GscEntityRef*trigger,int action,int damage){
+ return actor_look_brush(current,ctx,q,trigger,GSC_ACTOR_LOOK_SHOOT,action,damage);
 }
 /* 492B2 can reach a vehicle after the player. Keep one terminal hull
  * on the invocation, outside the fixed-size player reply. No task wakes

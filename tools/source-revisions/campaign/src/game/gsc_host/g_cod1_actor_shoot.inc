@@ -256,6 +256,7 @@ static int ActorBulletStrikeCommit(const C1ActorBulletStrike*);
 extern int MapSessionActorBullet(int(*)(void*),void*,const GscActorLookRequest*,
                                  const GscEntityRef*,int,int,int,const GscEntityRef*);
 #include "g_cod1_bullet_brush.h"
+#include "../g_cod1_world_shot.h"
 typedef struct {
  cod1ActorLease_t player;
  cod1VehicleBullet_t hull;
@@ -381,6 +382,7 @@ typedef struct {
  int mapEye;
  int (*current)(void*);
  void*context;
+ cod1ActorShot_t trigger;
 } C1ActorRay;
 /* The first exclusion is the physical weapon (the shooter for a hand
  * weapon). Attribution stays with the firing Actor through every pass. */
@@ -391,7 +393,7 @@ static int ActorBulletRay(const C1ActorRay*c,C1ActorBulletContact*v,cod1Location
   cod1LocationTraceResult_t hit={0};
   GscEntityRef ref;
   float offset[3],width;
-  int inside;
+  int inside,struck=0,terminal=0;
   *stage=2;
   if(trap_Cod1LocationTrace(&copy,&hit)!=COD1_SPATIAL_OK||
      memcmp(&copy,query,sizeof(copy))||c->current(c->context)!=1||!ActorBulletContactCurrent(v))return 0;
@@ -420,35 +422,42 @@ static int ActorBulletRay(const C1ActorRay*c,C1ActorBulletContact*v,cod1Location
     memcpy(h->point,trace->endpos,sizeof(h->point));
     memcpy(h->direction,dir,sizeof(h->direction));
     if(!ActorBulletStrikePlan(h))return 0;
-    ++v->strikes;
-    if(!rifle||(damage/=2)<=0)return 1;
+    ++v->strikes;struck=1;
    }
-   query->owner=trace->entityNum;
-   memcpy(query->start,trace->endpos,sizeof(query->start));
-   continue;
-  }
-  if(trace->fraction==1||trace->entityNum==ENTITYNUM_WORLD)return 1;
-  /* 492B2 applies the damage left after any player penetration.
-   * 492BD recurses only through a Sentient. A vehicle terminates it. */
-  if(trace->entityNum!=0){
+  }else if(trace->fraction==1||trace->entityNum==ENTITYNUM_WORLD){
+   terminal=1;
+  }else if(trace->entityNum!=0){
+   /* 492B2 applies damage remaining after any previous body.
+    * 492BD recurses only through a Sentient. */
    *stage=10;
    if(!c->mapEye||trace->entityNum>=level.num_entities||trace->entityNum>=ENTITYNUM_WORLD||
       trace->entityNum==query->owner||trace->entityNum==c->entity.slot||v->hull.serial||
       v->brush.owner.epoch||!G_Cod1EntityCapture(g_entities+trace->entityNum,&ref))return 0;
-   if(R200BrushShape(g_entities+trace->entityNum))
-    return BulletBrushRead(&v->brush,&ref,&hit,query->mask);
-   return G_Cod1VehicleBulletRead(&ref,damage,&v->hull);
+   if(R200BrushShape(g_entities+trace->entityNum)){
+    if(!BulletBrushRead(&v->brush,&ref,&hit,query->mask))return 0;
+   }else if(!G_Cod1VehicleBulletRead(&ref,damage,&v->hull))return 0;
+   terminal=1;
+  }else{
+   *stage=3;
+   if(!c->mapEye||!ActorPlayerContactCapture(c->entity.epoch,v,trace->entityNum))return 0;
+   for(unsigned i=0;i<3;i++)offset[i]=(float)((double)trace->endpos[i]-v->before.origin[i]);
+   inside=C1AB14_PlayerWidth(dir,offset,&width);
+   if(inside<0)return 0;
+   if(inside&&!C1TS_FriendlyPass(1,team,1,v->team)){
+    *stage=4;
+    if(!ActorPlayerContactDamage(v,dir,damage))return 0;
+    struck=1;
+   }
   }
-  *stage=3;
-  if(!c->mapEye||!ActorPlayerContactCapture(c->entity.epoch,v,trace->entityNum))return 0;
-  for(unsigned i=0;i<3;i++)offset[i]=(float)((double)trace->endpos[i]-v->before.origin[i]);
-  inside=C1AB14_PlayerWidth(dir,offset,&width);
-  if(inside<0)return 0;
-  if(inside&&!C1TS_FriendlyPass(1,team,1,v->team)){
-   *stage=4;
-   if(!ActorPlayerContactDamage(v,dir,damage))return 0;
-   if(!rifle||(damage/=2)<=0)return 1;
+  /* Validate the physical endpoint first. No damage has been committed.
+   * Dispatch 44170 once, including a miss or friendly pass. A rifle
+   * halves damage only for the next segment after an actual strike. */
+  if(c->mapEye&&(!ActorRefEqual(&c->entity,&c->trigger.source)||
+     !G_Cod1ActorShotTriggers(&c->trigger,query->start,trace->endpos,damage,rifle)||
+     c->current(c->context)!=1||!ActorBulletContactCurrent(v))){
+   *stage=15;return 0;
   }
+  if(terminal||(struck&&(!rifle||(damage/=2)<=0)))return 1;
   query->owner=trace->entityNum;
   memcpy(query->start,trace->endpos,sizeof(query->start));
  }
@@ -458,8 +467,9 @@ static int ActorBulletRay(const C1ActorRay*c,C1ActorBulletContact*v,cod1Location
 
 static int ActorRayLookCurrent(void*ctx){return ActorLookFence((C1ALCall*)ctx);}
 static int ActorBulletTrace(C1ALCall*c,C1ActorBulletContact*v,cod1LocationTraceRequest_t*query,
- trace_t*trace,const float dir[3],int team,int rifle,int damage,int*stage){
- C1ActorRay ray={c->entity,c->lease,c->mapEye,ActorRayLookCurrent,c};
+ trace_t*trace,const float dir[3],int team,int rifle,int damage,int*stage,uint32_t*seed){
+ C1ActorRay ray={c->entity,c->lease,c->mapEye,ActorRayLookCurrent,c,
+  {c->entity,c->now,c->source,c->current,c->ctx,seed,C1TB_Draw}};
  return ActorBulletRay(&ray,v,query,trace,dir,team,rifle,damage,stage);
 }
 
@@ -513,7 +523,7 @@ static int ActorShoot(C1ALCall*c,const GscActorLookRequest*q,GscActorLookReply*o
  memcpy(basis[1],actor.nativeData.orientation.lookright,12);memcpy(basis[2],actor.nativeData.orientation.lookup,12);
  if(!C1TB_EndPoint(basis[0],basis[1],basis[2],muzzle.origin,0,&seed,end))return 0;
  C1B14TraceRequest(&query,c->entity.slot,rifle,muzzle.origin,end);
- if(!ActorBulletTrace(c,&contact,&query,&trace,basis[0],sentient.defaults.team,rifle,damage,&stage)){
+ if(!ActorBulletTrace(c,&contact,&query,&trace,basis[0],sentient.defaults.team,rifle,damage,&stage,&seed)){
   if(stage==10&&trace.entityNum>0&&trace.entityNum<level.num_entities&&trace.entityNum<ENTITYNUM_WORLD){
    const gentity_t*e=g_entities+trace.entityNum;
    G_Printf("[actor shoot] refused owner=%u tick=%d hit=%d class=%.48s type=%d model=%d brush=%d linked=%d damageable=%d contents=%08x trace=%08x\n",

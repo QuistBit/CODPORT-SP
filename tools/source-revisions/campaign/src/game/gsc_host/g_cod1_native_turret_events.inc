@@ -20,6 +20,19 @@ static void GscNativeTurretFailed(GameNativeTurretScope*l){
  if(!l)return;l->failed=1;
  if(l->session==gscTestSession&&l->id==gscTestId&&l->epoch==G_Cod1EntityMapEpoch())gscTestStopRequested=1;
 }
+int G_Cod1NativeTurretBrush(const GscEntityRef*source,const GscEntityRef*target,int action,int amount){
+ GameNativeTurretScope*l=gameNativeTurret;
+ int ok;
+ if(!GscNativeTurretScopeCurrent(l)||!l->placed||l->phase||l->ticket||l->checking||
+    !l->services.brush||!source||!target||!G_Cod1EntitySameAllocation(source)||
+    !G_Cod1EntitySameAllocation(target))goto fail;
+ l->checking=1;
+ ok=l->services.brush(l->services.context,l->services.token,source,target,action,amount);
+ l->checking=0;
+ if(ok==1&&GscNativeTurretScopeCurrent(l)&&G_Cod1EntitySameAllocation(source)&&
+    G_Cod1EntitySameAllocation(target))return 1;
+fail:GscNativeTurretFailed(l);return 0;
+}
 int G_Cod1NativeTurretRay(const GscEntityRef*source,const GscTurretRayHit*hits,unsigned count){
  GameNativeTurretScope*l=gameNativeTurret;
  int ok;

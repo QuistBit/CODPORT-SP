@@ -7,7 +7,7 @@ typedef struct {
  const GscProgram*program;GscMapExecutionCertificate map;
  GscEntityExecutionCertificate caller;
  GscTurretHost host;GscTurretRequest request,original;GscTurretReply reply;
- GscEntityRef victim,attacker,released;
+ GscEntityRef victim,attacker,released,brush;
  GscTurretRayHit ray[GSC_TURRET_RAY_LIMIT];
  unsigned count,index;
  int now,line,active,checking,emitting,hit,damage,death,own_cancelled;
@@ -65,7 +65,8 @@ static void native_turret_endon_cancelled(GscRuntime*r,Task*task,const GscEntity
  /* Observe the actual cancellation primitive, not status after arbitrary
   * validation callbacks which may have retired the Task for another reason. */
  if(l&&l->r==r&&l->task==task&&l->emitting&&native_turret_shape(l)&&!object&&owner&&
-    ((entity_ref_equal(owner,&l->victim)&&(!strcmp(event,"damage")||!strcmp(event,"death")))||
+    ((l->brush.epoch&&entity_ref_equal(owner,&l->brush)&&(!strcmp(event,"damage")||!strcmp(event,"trigger")))||
+     (entity_ref_equal(owner,&l->victim)&&(!strcmp(event,"damage")||!strcmp(event,"death")))||
      (l->released.epoch&&entity_ref_equal(owner,&l->released)&&!strcmp(event,"turretownerchange"))))
   l->own_cancelled=1;
 }
@@ -83,6 +84,36 @@ static int native_turret_live(NativeTurretOperation*l,const GscEntityRef*input){
  * recipient before the first physical hit, while the originating VM
  * task and all allocations are still live. Empty/friendly passes never
  * enter this sequence. The single-hit host uses the old Begin directly. */
+/* A trigger is neither a physical victim nor a release. Several brushes
+ * may receive damage before the ray reserves its first body. */
+static int native_turret_brush(void*p,uint64_t token,const GscEntityRef*source,
+                                const GscEntityRef*trigger,int action,int amount){
+ NativeTurretOperation*l=native_turret_find(p,token);
+ GscEntityRef a,b;
+ Value values[2]={{0}};
+ int ok,count;
+ if(!native_turret_shape(l)||!l->map_program||l->count||l->hit||l->damage||l->death||
+    l->checking||l->emitting||!source||!trigger||
+    (action==SH_DAMAGE?amount<=0:action!=SH_TRIGGER||amount!=0))return 0;
+ a=*source;b=*trigger;
+ if(!a.slot||!b.slot||a.slot==b.slot||a.slot==l->request.entity.slot||b.slot==l->request.entity.slot||
+    (l->attacker.epoch&&!entity_ref_equal(&l->attacker,&a)))return 0;
+ l->emitting=1;
+ ok=native_turret_live(l,&a)&&native_turret_live(l,&b)&&
+    entity_ref_equal(source,&a)&&entity_ref_equal(trigger,&b);
+ if(ok){
+  l->attacker=a;l->brush=b;
+  count=action==SH_DAMAGE?2:1;
+  if(count==2){values[0].kind=V_NUMBER;values[0].number=(float)amount;}
+  values[count-1].kind=V_ENTITY;values[count-1].entity=a;
+  ok=payload_deliver(l->r,&b,count==2?"damage":"trigger",values,count,l->line)>=0&&
+     native_turret_live(l,&a)&&native_turret_live(l,&b)&&
+     entity_ref_equal(source,&a)&&entity_ref_equal(trigger,&b);
+  memset(&l->brush,0,sizeof(l->brush));
+ }
+ l->emitting=0;
+ return ok&&native_turret_current(p,token);
+}
 static int native_turret_ray(void*p,uint64_t token,const GscEntityRef*actor,
  const GscTurretRayHit*input,unsigned count){
  NativeTurretOperation*l=native_turret_find(p,token);
@@ -92,7 +123,8 @@ static int native_turret_ray(void*p,uint64_t token,const GscEntityRef*actor,
     l->checking||l->emitting||!actor||!input||!count||count>GSC_TURRET_RAY_LIMIT)return 0;
  a=*actor;
  memcpy(v,input,count*sizeof(*v));
- if(a.slot==l->request.entity.slot||!native_turret_live(l,&a))return 0;
+ if((l->attacker.epoch&&!entity_ref_equal(&l->attacker,&a))||
+    a.slot==l->request.entity.slot||!native_turret_live(l,&a))return 0;
  for(unsigned i=0;i<count;++i){
   const GscTurretRayHit*h=v+i;
   if(h->take<=0||(unsigned)h->killed>1||h->victim.slot==a.slot||
@@ -183,7 +215,7 @@ int gsc_runtime_native_turret_events(GscRuntime*r,int(*current)(void*),void*cont
     !native_turret_shape(l)||l->checking||!out||!gsc_runtime_storage_separate(r,out,sizeof(*out)))return -1;
  memset(&s,0,sizeof(s));s.context=context;s.token=l->token;s.current=native_turret_current;
  s.begin=native_turret_begin;s.emit=native_turret_emit;s.end=native_turret_end;
- if(l->map_program){s.release=native_turret_release;s.ray=native_turret_ray;}
+ if(l->map_program){s.release=native_turret_release;s.ray=native_turret_ray;s.brush=native_turret_brush;}
  *out=s;return 1;
 }
 static int native_turret_shoot_invoke(GscRuntime*r,const Value*receiver,int argc,int line,Value*out){

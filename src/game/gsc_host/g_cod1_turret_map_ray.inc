@@ -96,7 +96,9 @@ static int TurretRayApply(C1TSTicket*t,const C1ActorBulletContact*v,const C1TMap
  return ok;
 }
 static int TurretShotMapRay(C1TSTicket*t,const c1tsPlan_t*plan,C1TSRecord*next,trace_t*tr,int*stage){
- C1ActorRay ray={t->lease.entity,t->lease,1,TurretRayCurrent,t};
+ c1tsPlan_t committed=*plan;
+ C1ActorRay ray={t->lease.entity,t->lease,1,TurretRayCurrent,t,
+   {t->lease.entity,t->request.now_ms,NULL,TurretRayCurrent,t,&committed.random.crt,C1TB_Draw}};
  C1ActorBulletContact v={0};
  C1TMapHit contacts[GSC_TURRET_RAY_LIMIT]={0};
  GscTurretRayHit events[GSC_TURRET_RAY_LIMIT]={0};
@@ -118,8 +120,8 @@ static int TurretShotMapRay(C1TSTicket*t,const c1tsPlan_t*plan,C1TSRecord*next,t
  }
  /* All traces and the Session reservation have succeeded. Consume
   * the shot exactly once before physical damage and A8 publication. */
- TurretShotAdvance(t,plan,next);
- t->state=*next;t->random=plan->random;t->gun.tracking.flags=plan->nativeFlags;
+ TurretShotAdvance(t,&committed,next);
+ t->state=*next;t->random=committed.random;t->gun.tracking.flags=plan->nativeFlags;
  for(unsigned i=0;i<total;++i){
   *stage=30+(int)i;
   if(!TurretRayApply(t,&v,contacts+i))return 0;
