@@ -105,6 +105,7 @@ typedef struct {
  const C1TargetScan*initial;
  cod1ActorLease_t observer,target;
  const C1MapPerception*update;
+ C1ALCall*script;
  cod1ActorBankOwner_t bank;
  int now,frame,cancelled,checking,queryIssued;
  uint64_t generation,peer,loco,look,face,scripted,identity;
@@ -126,6 +127,7 @@ static int ActorSightPrivate(const void*p,size_t n){
   (cod1TargetScan&&ActorOverlap(p,n,cod1TargetScan,sizeof(*cod1TargetScan)))||
   ActorOverlap(p,n,&cod1Sight,sizeof(cod1Sight))||
   (cod1Sight&&(ActorOverlap(p,n,cod1Sight,sizeof(*cod1Sight)+(cod1Sight->pair?sizeof(C1SightPeer):0))||
+    (cod1Sight->script&&ActorOverlap(p,n,cod1Sight->script,sizeof(*cod1Sight->script)))||
     (cod1Sight->update&&ActorOverlap(p,n,cod1Sight->update,sizeof(*cod1Sight->update)))));
 }
 static void ActorSightCancel(void){if(cod1Sight)cod1Sight->cancelled=1;}
@@ -172,6 +174,24 @@ static int ActorTargetPoseCurrent(const C1ActorSight*o){
     !x->tree.rows&&!x->tree.high&&!x->tree.live&&!x->tree.capacity&&
     !memcmp(&x->tree,&o->tree,sizeof(o->tree));
 }
+/* A CanSee expression holds its own VM operation.
+ * The callback and the copied request must still
+ * name the same observer, target and map animation registration. */
+static int ActorScriptSightOwner(C1ALCall*c,const cod1ActorLease_t*l,const cod1ActorLease_t*t){
+ const GscActorLookRequest*q;
+ const C1GARecord*r;
+ if(!c||!l||!t||c->mapEye!=2||c->mapCommand||c->poseRead||c->sourceOwned||
+    !c->source||!c->copy||!c->current||c->bytes!=sizeof(*q)||
+    memcmp(l,&c->lease,sizeof(*l))||l->sentientIndex==t->sentientIndex||
+    !ActorLeaseValid(l)||!ActorLeaseValid(t)||l->kind!=COD1_ACTOR_LEASE_ACTOR||
+    !cod1GenericMapOwner.program||cod1ControllerOperation.busy||cod1TargetScan||
+    cod1SpawnControllerScope.active||cod1PlacedControllerScope.active||cod1PlacedInitBusy||
+    !ActorLookScope(c))return 0;
+ q=c->copy;r=cod1GenericActors+l->actorIndex;
+ return q->method==GSC_ACTOR_LOOK_CAN_SEE&&q->now_ms==c->now&&
+    q->runtime_identity==r->runtime&&q->catalog_identity==r->catalog&&
+    ActorRefEqual(&q->entity,&l->entity)&&ActorRefEqual(&q->argument,&t->entity);
+}
 static int ActorSightSame(const C1ActorSight*o){
  const C1SpawnControllerScope*f=&cod1SpawnControllerScope;
  const cod1ActorLease_t*l=&o->observer,*t=&o->target;
@@ -184,7 +204,10 @@ static int ActorSightSame(const C1ActorSight*o){
  if(cod1Sight!=o||o->cancelled||o->now!=level.time||o->frame!=level.framenum||
     !cod1EntityActive||!cod1EntityReady||level.spawning||level.restarted||
     !o->bank.program||!o->bank.id||o->bank.epoch!=cod1EntityEpoch||
-    (o->initial?
+    (o->script?
+     (o->initial||o->update||memcmp(&o->bank,&cod1GenericMapOwner,sizeof(o->bank))||
+      !ActorScriptSightOwner(o->script,l,t)):
+     o->initial?
      (o->update||cod1ControllerOperation.busy||f->active||o->initial!=cod1TargetScan||
       !cod1PlacedTargetBusy||cod1PlacedTargetCancelled||
       memcmp(l,&o->initial->observer,sizeof(*l))||o->bank.program!=o->initial->scope.program||
@@ -198,7 +221,7 @@ static int ActorSightSame(const C1ActorSight*o){
     !ActorLeaseValid(l)||!ActorLeaseValid(t)||
     !G_Cod1ActorPlacedMapDataCurrent(&o->bank,C1GA_COUNT-1)||
     !C1AGO14_Matches(&cod1GenericSourceOrder,C1GA_COUNT,o->bank.epoch,o->bank.program)||
-    cod1NativeAnimEnabled||cod1NativeDObjEnabled||cod1ActorLookOperation.busy||
+    cod1NativeAnimEnabled||cod1NativeDObjEnabled||!!cod1ActorLookOperation.busy!=!!o->script||
     cod1FaceFrameOperation||cod1MapReview||cod1DisplacedReview||
     cod1MapTrees.poseBusy||cod1MapTrees.closing||cod1MapTrees.moving||cod1MapTrees.deferred[i].used||
     !o->generation||cod1MapTrees.generation!=o->generation||cod1GenericMapPeer!=o->peer||
@@ -210,9 +233,10 @@ static int ActorSightSame(const C1ActorSight*o){
  if(o->initial){
   if(!ActorTargetPoseCurrent(o))return 0;
  }else if(!m->initialized||!m->entered||!m->revision||m->actorSerial!=l->serial||
-    !m->initTask||(!o->update&&(m->initTask!=f->run.task_serial||m->entered_ms!=o->now))||
+    !m->initTask||(!o->update&&!o->script&&(m->initTask!=f->run.task_serial||m->entered_ms!=o->now))||
     m->runtime!=r->runtime||m->catalog!=r->catalog||
-    !c->selected||!c->scripted||c->open||c->tick!=o->now||c->gameFrame!=o->frame||
+    !c->selected||!c->scripted||(c->open&&(!o->script||!o->script->eye.partial))||
+    c->tick!=o->now||c->gameFrame!=o->frame||
     c->identity!=o->identity||memcmp(&c->lease,l,sizeof(*l))||memcmp(c,&o->clock,sizeof(*c))||
     !r->used||r->detachedMG||r->tick!=o->now||memcmp(&r->lease,l,sizeof(*l))||
     !ActorGenericReadOwnerCurrent(r,&o->graph,o->identity)||o->identity!=cod1ActorXAnim[i].identity||
@@ -238,7 +262,8 @@ static int ActorSightCurrent(void*ctx){
  /* Both ActorSightSame calls include the perception snapshot.
   * ActorControllerCurrent checks the live controller immediately before
   * and after invoking its provider. No controller exists on a path. */
- ok=ActorSightSame(o)&&(o->initial?ActorTargetScanCurrent(o->initial,&o->observer):
+ ok=ActorSightSame(o)&&(o->script?ActorLookFence(o->script):
+    o->initial?ActorTargetScanCurrent(o->initial,&o->observer):
     o->update?(o->update->path?ActorMapPerceptionCurrent(o->update):
                ActorControllerCurrent(o->update->owner)):
     ActorSpawnControllerCurrent(&cod1SpawnControllerScope))&&ActorSightSame(o);
@@ -323,8 +348,8 @@ static int ActorSightRelation(const GscEntityRef*ref,const cod1ActorLease_t*t){
  int same=ActorSightOwner(ref,t);
  return same<0&&G_Cod1EntitySameAllocation(ref)?0:same;
 }
-static int ActorSpawnSight(const C1VisibilityPlan*p,const cod1ActorLease_t*t,char*error,size_t cap,
- const C1MapPerception*update){
+static int ActorSightSample(const C1VisibilityPlan*p,const cod1ActorLease_t*t,char*error,size_t cap,
+ const C1MapPerception*update,C1ALCall*script){
  const cod1ActorLease_t*l=&p->observer;
  const unsigned i=l->actorIndex,j=t->sentientIndex;
  C1ActorSight*o;
@@ -347,17 +372,20 @@ static int ActorSpawnSight(const C1VisibilityPlan*p,const cod1ActorLease_t*t,cha
     (isPeer?(t->actorIndex==i||t->sentientIndex==l->sentientIndex||g_entities[t->entity.slot].client):
      (t->kind!=COD1_ACTOR_LEASE_PLAYER||t->entity.slot||!level.clients||level.maxclients<1||
       g_entities[t->entity.slot].client!=level.clients))||p->frame!=level.framenum||p->now!=level.time||
-    (update?(!ActorMapPerceptionSame(update)||memcmp(l,ActorMapSenseLease(update),sizeof(*l))):
+    (script?(update||!ActorScriptSightOwner(script,l,t)):
+     update?(!ActorMapPerceptionSame(update)||memcmp(l,ActorMapSenseLease(update),sizeof(*l))):
      cod1TargetScan?!ActorTargetScanCurrent(cod1TargetScan,l):
      (memcmp(l,&cod1SpawnControllerScope.lease,sizeof(*l))||!cod1SpawnControllerScope.active))){
-  EntityError(error,cap,update?"map native6A2B0 requires held UPDATE and a current observer/target pair":
+  EntityError(error,cap,script?"CanSee: changed script observer or target":
+   update?"map native6A2B0 requires held UPDATE and a current observer/target pair":
    cod1TargetScan?"spawn native6A2B0 requires a current node scan and observer/target pair":
    "spawn native6A2B0 requires returned map INIT and a current observer/target pair");return 0;
  }
  a=cod1Actors+i;
  if(!ActorVisibilityBinding(a,t)||a->nativeVisibilityQueriesF0!=p->queries)return 0;
  o=calloc(1,sizeof(*o)+(isPeer?sizeof(C1SightPeer):0));if(!o)return 0;
- if(!update&&cod1TargetScan)o->initial=cod1TargetScan;
+ if(script)o->script=script;
+ else if(!update&&cod1TargetScan)o->initial=cod1TargetScan;
  else if(!update)o->scope=cod1SpawnControllerScope;
  o->update=update;o->observer=*l;o->target=*t;o->bank=cod1GenericMapOwner;
  o->now=p->now;o->frame=p->frame;o->generation=cod1MapTrees.generation;o->peer=cod1GenericMapPeer;
@@ -439,11 +467,52 @@ done:
  cod1Sight=NULL;free(o);
  if(!ok){
   char message[192];
-  Com_sprintf(message,sizeof(message),"spawn native6A2B0 %s: observer=%u target=%u index=%u now=%d",
-   why,l->entity.slot,t->entity.slot,j,p->now);
+  Com_sprintf(message,sizeof(message),"%s native6A2B0 %s: observer=%u target=%u index=%u now=%d",
+   script?"CanSee":"spawn",why,l->entity.slot,t->entity.slot,j,p->now);
   EntityError(error,cap,message);
  }
  return ok;
+}
+
+static int ActorSpawnSight(const C1VisibilityPlan*p,const cod1ActorLease_t*t,char*error,size_t cap,
+ const C1MapPerception*update){
+ return ActorSightSample(p,t,error,cap,update,NULL);
+}
+/* 6A680 falls through to a single 6A2B0 observation on expiry.
+ * Keep the periodic scan cursor, threat selection and combat order.
+ * Never use invalid history as a cache hit, even on a reused index. */
+static int ActorMapScriptSight(C1ALCall*c,const cod1ActorLease_t*t,int latency,float*visibility,
+ char*error,size_t cap){
+ C1VisibilityPlan plan={0};
+ C1ALCall read;
+ const cod1ActorRecord_t*a;
+ const uint32_t*row;
+ uint32_t stamp;
+ float previous;
+ if(!c||!t||!visibility||latency<0||cod1Sight||!cod1GenericMapOwner.program||
+    c->now<=0||c->now!=level.time||!ActorLeaseValid(&c->lease)||!ActorLeaseValid(t)||
+    c->lease.sentientIndex==t->sentientIndex)return 0;
+ a=cod1Actors+c->lease.actorIndex;
+ if(!ActorVisibilityBinding(a,t))return 0;
+ row=a->observations.row[t->sentientIndex].word;
+ memcpy(&previous,row+1,sizeof(previous));
+ stamp=row[2];
+ if(!isfinite(previous)||previous<0||previous>1||stamp>(uint32_t)c->now)return 0;
+ read=*c;read.mapEye=2;
+ if(!ActorMapEyeRead(&read.lease,read.now,&read.eye,0)||
+    !ActorScriptSightOwner(&read,&c->lease,t)||
+    !ActorLookTracePose(&read,GSC_ACTOR_LOOK_CAN_SEE))return 0;
+ plan.observer=read.lease;plan.frame=level.framenum;plan.now=read.now;
+ plan.queries=a->nativeVisibilityQueriesF0;
+ if(!ActorSightSample(&plan,t,error,cap,NULL,&read))return 0;
+ /* No further provider call after publishing the row. */
+ if(cod1Sight||!ActorScriptSightOwner(&read,&c->lease,t)||row[2]!=(uint32_t)read.now||
+    !ActorMapSightFraction(a,t,read.now,latency,visibility))return 0;
+ if(g_debugMove.integer>1)
+    G_Printf("[script sight] owner=%u target=%u tick=%d prior=%u latency=%d traced=%d fraction=%.4f\n",
+       read.lease.entity.slot,t->entity.slot,read.now,stamp,latency,
+       plan.queries!=a->nativeVisibilityQueriesF0,*visibility);
+ return 1;
 }
 
 /* Threat selection has distinct issued-node and returned-INIT owners.

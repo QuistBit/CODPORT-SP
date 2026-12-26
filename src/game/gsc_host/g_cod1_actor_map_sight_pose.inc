@@ -41,7 +41,7 @@ static int ActorMapLocalProjection(C1FActorTagCall*c){
  return ok;
 }
 static int ActorMapSightUpdate(void){
- return cod1Sight&&(cod1Sight->initial||cod1Sight->update||(cod1Sight->pair&&cod1Sight->pair->reading));
+ return cod1Sight&&(cod1Sight->initial||cod1Sight->update||cod1Sight->script||(cod1Sight->pair&&cod1Sight->pair->reading));
 }
 /* INIT can select branch weights before the first MAIN has selected
  * a clip. The projection and the parent walk below have already checked

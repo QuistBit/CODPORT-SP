@@ -495,6 +495,7 @@ static int ActorLookTracePose(C1ALCall*c,unsigned method){
     c->entity.slot,c->now,method,g_entities[c->entity.slot].r.linkcount);
  return 1;
 }
+static int ActorMapScriptSight(C1ALCall*,const cod1ActorLease_t*,int,float*,char*,size_t);
 static int ActorLookInvokeCore(void*user,const GscActorLookRequest*input,GscActorLookReply*out,char*error,size_t cap,int(*current)(void*),void*ctx,int sourceOwned){
  C1ALCall c;C1ALMutation m;C1ActorPoseRead read;GscActorLookReply reply;cod1ActorNativeData_t native;gentity_t body;float origin[3],angles[3],matrix[16];int ok=0;(void)user;
  if(!input||!out||!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorLookPrivate(out,sizeof(*out))||ActorLookPrivate(error,cap))return 0;
@@ -562,12 +563,14 @@ done:if(ok&&(!(sourceOwned?(ActorLookScope(&c)&&ActorControllerLookSourcePure())
   cod1ActorLease_t target;
   const cod1ActorRecord_t*a=cod1Actors+c.lease.actorIndex;
   float fraction;
-  ok=SentientLeaseForEntity(&m.q.argument,&target)&&target.sentientIndex!=c.lease.sentientIndex&&
-     ActorMapSightFraction(a,&target,c.now,a->defaults.allocation.defaultsightlatency,&fraction);
+  int latency=a->defaults.allocation.defaultsightlatency;
+  ok=SentientLeaseForEntity(&m.q.argument,&target)&&target.sentientIndex!=c.lease.sentientIndex;
+  if(ok&&!ActorMapSightFraction(a,&target,c.now,latency,&fraction))
+     ok=ActorMapScriptSight(&c,&target,latency,&fraction,error,cap);
   if(ok){
    reply.kind=GSC_ACTOR_LOOK_RESULT_FLOAT;
    memcpy(reply.vector_bits,&fraction,4);
-  }else if(error&&cap)snprintf(error,cap,"CanSee: current target observation unavailable");
+  }else if(error&&cap&&!*error)snprintf(error,cap,"CanSee: current target observation unavailable");
  }
  if(ok)*out=reply;cod1ActorLookOperation.readStage=NULL;cod1ActorLookOperation.readBytes=0;cod1ActorLookOperation.busy=0;return ok;
 }

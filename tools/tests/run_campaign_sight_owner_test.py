@@ -16,6 +16,7 @@ typedef struct {
  int checking,cancelled,initial,observer;
  C1MapPerception*update;
  Pair*pair;
+ int*script;
 } C1ActorSight;
 static C1ActorSight*cod1Sight;
 static int cod1SpawnControllerScope;
@@ -29,6 +30,7 @@ static int provider(void){
  if(behavior==6)valid=0;
  return 1;
 }
+static int ActorLookFence(int*query){return query&&*query==12&&provider()&&valid;}
 static int ActorTargetScanCurrent(int init,int*observer){return init&&observer&&provider();}
 static int ActorSpawnControllerCurrent(int*scope){return scope&&provider();}
 static int ActorControllerScope(int owner){++scopes;return owner&&valid;}
@@ -76,6 +78,15 @@ int main(void){
   o.checking=1;assert(!ActorSightCurrent(&o)&&o.cancelled);o.checking=0;
   cod1Sight=NULL;assert(!ActorSightCurrent(&o)&&!ActorSightCurrent(NULL));++count;
  }
+ for(int edit=0;edit<7;edit++){
+  C1ActorSight o={0};int query=12;
+  o.script=&query;cod1Sight=&o;valid=1;providers=reads=scans=0;
+  ready=edit!=4;behavior=edit;moving=edit==5;snapshot=0;
+  assert(ActorSightCurrent(&o)==(edit==0));
+  assert(providers==(edit!=4&&edit!=5)&&!scans&&!o.checking);
+  assert(o.cancelled==(edit==3));cod1Sight=NULL;
+ }
+ puts("PASS CanSee owner checks around the VM provider, mutations and reentry");
  for(int i=0;i<256;i++){
   C1MapPerception p={i+1,NULL};
   C1ActorSight o={0};
