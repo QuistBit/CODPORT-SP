@@ -15,7 +15,12 @@ CHECK = r"""
 #include "bg_cod1_actor_look14.h"
 /* Isolate the admission predicate with a fixed identity and an
  * independently variable response from the STEP bucket owner. */
-typedef struct {unsigned actorIndex;} Lease;
+typedef struct {unsigned actorIndex,serial,entity;} Lease;
+enum {GSC_MAP_DEATH=9};
+typedef struct {
+ unsigned actorSerial,runtime,catalog,entered,invalid,force250,resumed4,selectionSerial,currentSource;
+ uint64_t lastSelectionFrame;
+} cod1ActorScriptedController_t;
 typedef struct {uint64_t frame;struct {uint64_t generation;}phase;} C1ActorPoseRead;
 enum {GSC_ACTOR_ANIMATION_SET=2,GSC_ACTOR_INTERRUPT_POINT=15};
 typedef struct {unsigned method;char notify[8];} Command;
@@ -29,8 +34,19 @@ static int ActorMapTriggerPoseCurrent(const C1ActorMapCommand*m,const int*r){
 static int ActorMapTriggerPathEdit(const C1ActorMapCommand*m,const int*r){
  return 0;
 }
-typedef struct {struct {uint64_t frame;}mapPath;} cod1ActorRecord_t;
-typedef struct {int open,done,count,nextNote,tick,gameFrame;uint64_t identity,frame;} C1FaceFrame;
+typedef struct {
+ struct {uint64_t frame;}mapPath;
+ unsigned serial,owner,death;
+ cod1ActorScriptedController_t scriptedController;
+} cod1ActorRecord_t;
+typedef struct {
+ int open,done,count,nextNote,tick,gameFrame;
+ uint64_t identity,frame;
+ unsigned suppressed,poisoned,selected,scripted,runtime,catalog;
+ Lease lease;
+} C1FaceFrame;
+static int ActorRefEqual(const unsigned*l,const unsigned*r){return *l==*r;}
+static int ActorMapDeathSource(const cod1ActorRecord_t*a){return a->death;}
 static cod1ActorRecord_t cod1Actors[1];
 static C1FaceFrame cod1FaceFrames[1];
 static struct {int time,framenum;}level={500,10};
@@ -55,6 +71,28 @@ static void blend_clocks(void){
  }
  printf("PASS %d blend clock combinations, %d admitted\n",total,passed);
 }
+static void manual_clocks(void){
+ C1ActorMapCommand c={{0},500};
+ C1FaceFrame*f=cod1FaceFrames;
+ cod1ActorRecord_t*a=cod1Actors;
+ *f=(C1FaceFrame){0,0,0,0,500,10,11,10,1,0,1,1,31,53,{0,7,3}};
+ *a=(cod1ActorRecord_t){{9},7,3,1,{7,31,53,1,0,0,0,75,GSC_MAP_DEATH,9}};
+ bound=1;partial=0;
+ assert(ActorMapBlendClock(&c));
+#define STALE(k,v) do {unsigned char prior[sizeof(k)];memcpy(prior,&(k),sizeof(k));(k)=(v);  assert(!ActorMapBlendClock(&c));memcpy(&(k),prior,sizeof(k));assert(ActorMapBlendClock(&c));}while(0)
+ STALE(f->suppressed,0);STALE(f->open,1);STALE(f->poisoned,1);
+ STALE(f->count,1);STALE(f->nextNote,1);STALE(f->tick,450);STALE(f->gameFrame,9);
+ STALE(f->scripted,0);STALE(f->selected,0);STALE(f->identity,0);
+ STALE(f->lease.serial,8);STALE(f->lease.entity,4);STALE(f->catalog,51);STALE(f->runtime,30);
+ STALE(a->death,0);STALE(a->scriptedController.actorSerial,8);
+ STALE(a->scriptedController.selectionSerial,0);STALE(a->scriptedController.lastSelectionFrame,8);
+ STALE(a->scriptedController.currentSource,3);STALE(a->mapPath.frame,8);STALE(a->mapPath.frame,11);
+ a->scriptedController.lastSelectionFrame=a->mapPath.frame=10;
+ assert(ActorMapBlendClock(&c));
+#undef STALE
+ memset(a,0,sizeof(*a));
+ puts("PASS manual death blends before and after the visit, 21 stale states");
+}
 static void movement_wave(void){
  C1ActorPoseRead p={10,{11}};
  Command q={GSC_ACTOR_ANIMATION_SET};
@@ -78,7 +116,7 @@ static void movement_wave(void){
  puts("PASS movement resume on trigger wave, 13 invalid states, current and prior clocks");
 }
 int main(void){
- blend_clocks();movement_wave();
+ blend_clocks();manual_clocks();movement_wave();
  c1al14State_t state={0};
  c1al14Result_t change;
  uint32_t nodes[]={4,2040,2059};
@@ -129,7 +167,10 @@ def main():
     source = (ROOT / "src/game/gsc_host/g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
     index = source.rindex("static int ActorMapBlendClock(")
     stop = source.index("static int ActorMapPathCommandCurrent(", index)
-    code = CHECK.replace("/* clock */", source[index:stop])
+    select = (GAME / "gsc_host/g_cod1_actor_locomotion_select.inc").read_text(encoding="utf-8")
+    first = select.index("static int ActorMapSuppressedDeath(")
+    death = select[first:select.index("\n}", first) + 2]
+    code = CHECK.replace("/* clock */", death + "\n" + source[index:stop])
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "target.c").write_text(code, encoding="utf-8")

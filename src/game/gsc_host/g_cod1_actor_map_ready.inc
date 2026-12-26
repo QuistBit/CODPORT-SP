@@ -131,21 +131,31 @@ int G_Cod1ActorMapPredictionRead(const GscEntityRef*ref,const C1MCRequest*q,
  *selection=m->selectionSerial;*selected=m->lastSelectionFrame;
  return 1;
 }
-/* A stopLookAt can follow its eye blends before this tick's actor pass.
- * Only the selected death MAIN can still own the last closed clock.
- * The look command verifies this same projection across the callbacks. */
+/* An ending combat child may finish its eye blends after death MAIN
+ * was selected. The animation clock can already have stepped once when
+ * the scheduler runs this child, before the next controller visit. A
+ * still open row needs the same live STEP bucket as the blends. Only
+ * stopLookAt can borrow this path. Its state write rechecks the exact
+ * tree, projection and clock on both sides of the VM callbacks. */
 static int ActorMapDeathLookLease(const GscEntityRef*ref,cod1ActorLease_t*l){
  const cod1ActorRecord_t*a;
+ const cod1ActorScriptedController_t*m;
  const C1FaceFrame*f;
  if(!cod1EntityReady||level.spawning||level.restarted||!ActorClockLease(ref,l)||
     cod1ActorEngineSceneBusyEpoch==ref->epoch||!ActorMapFaceBound(l->actorIndex))return 0;
- a=cod1Actors+l->actorIndex;f=cod1FaceFrames+l->actorIndex;
- return ActorMapDeathSource(a)&&a->scriptedController.currentSource==GSC_MAP_DEATH&&
-    a->scriptedController.lastSelectionFrame==a->mapPath.frame&&
-    f->frame==a->mapPath.frame&&f->done&&!f->open&&!f->poisoned&&!f->count&&!f->nextNote&&
+ a=cod1Actors+l->actorIndex;f=cod1FaceFrames+l->actorIndex;m=&a->scriptedController;
+ if(!ActorMapDeathSource(a)||m->currentSource!=GSC_MAP_DEATH||!m->entered||m->invalid||
+    !m->selectionSerial||m->actorSerial!=l->serial||m->runtime!=f->runtime||m->catalog!=f->catalog||
+    !m->lastSelectionFrame||m->lastSelectionFrame!=a->mapPath.frame||
+    f->poisoned||f->count||f->nextNote||f->suppressed)return 0;
+ if(f->frame==m->lastSelectionFrame)return f->done&&!f->open&&
     ((f->tick==level.time&&f->gameFrame==level.framenum)||
      (f->tick==level.previousTime&&f->tick<level.time&&f->gameFrame>=0&&
       f->gameFrame<INT_MAX&&f->gameFrame+1==level.framenum));
+ return f->frame>m->lastSelectionFrame&&f->frame-m->lastSelectionFrame==1&&
+    f->tick==level.time&&f->gameFrame==level.framenum&&
+    ((!f->open&&f->done)||(f->open&&!f->done&&
+      G_Cod1GscMapPathPartial(l,f->identity,f->frame)));
 }
 static int ActorMapPendingCoverMove(const cod1ActorLease_t*,const cod1ActorRecord_t*);
 /* The scheduler already holds a completed, same-frame clock. A pending

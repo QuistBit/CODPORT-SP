@@ -68,7 +68,7 @@ static int ActorMapLookFrameCurrent(void*p){return p!=NULL;}
 /* tag */
 static int live=1,normalReads,deathReads,animationReads,pending;
 static int SessionShot(void*ctx){return ctx==&pending;}
-static GscEntityRef muzzleOwner;
+static GscEntityRef muzzleOwner={5,11,3};
 static GscActorLookRequest stepRequest;
 static int receiverMethod=GSC_ACTOR_LOOK_MAY_MOVE;
 enum {GSC_MAP_DEATH=9};
@@ -193,6 +193,9 @@ int main(void){
     cod1ActorRecord_t*a=cod1Actors+1;
     receiverMethod=shot.method=stepRequest.method=GSC_ACTOR_LOOK_STOP;
     a->selected=1;a->scriptedController.currentSource=GSC_MAP_DEATH;
+    a->scriptedController.actorSerial=19;a->scriptedController.selectionSerial=41;
+    a->scriptedController.entered=1;
+    f->runtime=a->scriptedController.runtime=54;f->catalog=a->scriptedController.catalog=33;
     a->mapPath.frame=a->scriptedController.lastSelectionFrame=9;
     f->frame=9;f->identity=8;f->done=1;f->tick=200;f->gameFrame=4;
     call.bytes=sizeof(muzzleOwner);call.source=&muzzleOwner;
@@ -215,6 +218,33 @@ int main(void){
     REJECT_STOP(f->gameFrame,INT_MAX);REJECT_STOP(f->gameFrame,3);
     f->gameFrame=5;f->tick=250;assert(ActorLookAllocation(&call,&lease));
     REJECT_STOP(f->gameFrame,4);REJECT_STOP(f->tick,200);
+    /* A combat child woken by killanimscript can run after the next
+     * clock step and before the death controller has been revisited. */
+    a->mapPath.frame=a->scriptedController.lastSelectionFrame=8;
+    assert(ActorLookAllocation(&call,&lease)&&!ActorMapPendingMuzzle(&call,&lease));
+    cod1GenericActors[1].lease=lease;
+    assert(ActorMapEyeRead(&lease,250,&saved,0)&&ActorMapEyeRead(&lease,250,&saved,1));
+    REJECT_STOP(f->tick,200);REJECT_STOP(f->gameFrame,4);REJECT_STOP(f->frame,10);
+    REJECT_STOP(f->frame,7);REJECT_STOP(f->suppressed,1);REJECT_STOP(f->open,1);
+    REJECT_STOP(f->done,0);REJECT_STOP(f->poisoned,1);REJECT_STOP(f->nextNote,1);
+    REJECT_STOP(f->count,1);REJECT_STOP(f->runtime,55);REJECT_STOP(f->catalog,34);
+    REJECT_STOP(a->scriptedController.actorSerial,91);REJECT_STOP(a->scriptedController.selectionSerial,0);
+    REJECT_STOP(a->scriptedController.entered,0);REJECT_STOP(a->scriptedController.invalid,1);
+    REJECT_STOP(a->scriptedController.currentSource,3);REJECT_STOP(a->mapPath.frame,9);
+    REJECT_STOP(shot.entity.generation,99);
+    f->done=0;f->open=1;
+    assert(!ActorLookAllocation(&call,&lease));
+    inBucket=1;
+    assert(ActorLookAllocation(&call,&lease)&&!ActorMapEyeRead(&lease,250,&saved,1));
+    assert(ActorMapEyeRead(&lease,250,&saved,0)&&ActorMapEyeRead(&lease,250,&saved,1));
+    REJECT_STOP(f->identity,7);REJECT_STOP(f->count,1);REJECT_STOP(f->nextNote,1);
+    REJECT_STOP(f->poisoned,1);REJECT_STOP(f->tick,200);REJECT_STOP(f->done,1);
+    call.bytes=sizeof(muzzleOwner);call.source=&muzzleOwner;call.mapEye=0;
+    assert(ActorLookAllocation(&call,&lease));
+    REJECT_STOP(receiverMethod,GSC_ACTOR_LOOK_MELEE);REJECT_STOP(receiverMethod,GSC_ACTOR_LOOK_MAY_MOVE);
+    inBucket=0;assert(!ActorLookAllocation(&call,&lease)&&!ActorMapEyeRead(&lease,250,&saved,1));
+    f->open=0;f->done=1;a->mapPath.frame=a->scriptedController.lastSelectionFrame=9;
+    puts("PASS ending combat child on the next closed or in-bucket death clock, 27 stale states");
 #undef REJECT_STOP
     call.mapEye=0;receiverMethod=GSC_ACTOR_LOOK_MAY_MOVE;
     puts("PASS stopLookAt on the previous and current closed death selection, 23 stale states");

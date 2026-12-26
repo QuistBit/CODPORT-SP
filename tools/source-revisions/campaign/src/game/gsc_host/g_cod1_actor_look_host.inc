@@ -449,6 +449,9 @@ static int ActorMapLookCommand(C1ALCall*c,C1ALMutation*m,char*error,size_t cap){
     !ActorMapFaceBound(i))goto fail;
  memcpy(r->lookCells,stage.lookCells,sizeof(stage.lookCells));
  ++r->revision;ActorMapFaceProject(i);c->eye.record=r->revision;
+ if(g_debugMove.integer>1&&!cod1Actors[i].alive&&m->q.method==GSC_ACTOR_LOOK_STOP)
+  G_Printf("[map look] owner=%u tick=%d stop on death selected=%llu clock=%llu partial=%d\n",
+   c->entity.slot,c->now,cod1Actors[i].mapPath.frame,c->eye.frame,c->eye.partial);
  if(g_debugMove.integer>1&&!state.active&&m->q.method==GSC_ACTOR_LOOK_TARGET)
   G_Printf("[map look] owner=%u tick=%d acquired speed=%.4g\n",c->entity.slot,c->now,ActorFloatFromBits(m->q.scalar_bits[0]));
  return 1;
