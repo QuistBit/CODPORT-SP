@@ -39,7 +39,7 @@ static int ActorMapPendingCoverMove(const cod1ActorLease_t*l,const cod1ActorReco
     ActorMapCoverReceipt(level.time,l,a);
 }
 static int ActorMapCombatReturnSame(const C1MapPathOperation*c,const cod1ActorLease_t*l,
-                                    const cod1ActorRecord_t*a){
+                                    const cod1ActorRecord_t*a,uint64_t graph){
  const GscActorControllerPrefixRun*run=c->returned;
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  return run&&!memcmp(run,&c->completion,sizeof(*run))&&
@@ -50,10 +50,11 @@ static int ActorMapCombatReturnSame(const C1MapPathOperation*c,const cod1ActorLe
    m->resumed4&&m->currentSource==4&&!m->force250&&
    a->combat.active&&!a->turretMount.currentTop&&
    !a->mapPath.frame&&!a->mapPath.goal&&a->goal.assignment&&
-   (a->turretMount.currentStack[0]==2?ActorControllerUnrouted(a):ActorMapCoverReceipt(c->frame.request.now,l,a))&&
-   ActorMapRouteGoal(l,a);
+   (a->turretMount.currentStack[0]==2?ActorControllerUnrouted(a):
+    (graph?ActorCoverBinding(a):ActorMapCoverReceipt(c->frame.request.now,l,a)))&&
+   ActorMapSightGoal(l,a,graph);
 }
-static int ActorMapPathSightSame(const C1MapPathOperation*c){
+static int ActorMapPathSightCheck(const C1MapPathOperation*c,uint64_t graph){
  const cod1ActorLease_t*l;
  const cod1ActorRecord_t*a;
  const cod1ActorScriptedController_t*m;
@@ -67,20 +68,24 @@ static int ActorMapPathSightSame(const C1MapPathOperation*c){
  if(!ActorLeaseValid(l)||!a->alive||!ActorLocomotionControllerCurrent(a,l->serial)||
     !ActorMapControllerStack(a)||a->scriptedAux.record!=FRESH_AUX_EMPTY||
     a->scriptedAux.link!=FRESH_LINK_UNATTACHED)return 0;
- if(c->mount.key)return ActorMapTurretSightSame(c,l,a);
+ if(graph&&graph!=a->goalGraphReceipt)return 0;
+ if(c->mount.key)return ActorMapTurretSightSame(c,l,a,graph);
  if(a->turretMount.mounted)return 0;
  if(c->firstInit)return !c->returned&&c->firstInit==m->initTask&&
    !a->mapPath.frame&&!a->mapPath.source&&!a->mapPath.goal&&
-   ActorMapNewController(a,l,c->frame.request.binding.bank.program)&&ActorMapRouteGoal(l,a);
- if(c->returned)return ActorMapCombatReturnSame(c,l,a);
+   ActorMapNewController(a,l,c->frame.request.binding.bank.program)&&ActorMapSightGoal(l,a,graph);
+ if(c->returned)return ActorMapCombatReturnSame(c,l,a,graph);
  return a->mapPath.frame&&a->mapPath.frame<c->frame.request.generation&&
-   a->mapPath.goal&&a->mapPath.goal<=a->goal.assignment&&(a->goal.assigned||ActorMapRouteGoal(l,a))&&
+   a->mapPath.goal&&a->mapPath.goal<=a->goal.assignment&&(a->goal.assigned||ActorMapSightGoal(l,a,graph))&&
    m->lastSelectionFrame==a->mapPath.frame&&m->currentSource==a->mapPath.source&&
    (GscMapOrdinarySource(m->currentSource)||ActorMapPreviousTurret(c,a)||
     (m->force250&&ActorMapPainCurrent(a)&&a->turretMount.currentStack[0]==3&&
      m->currentSource==a->mapTurret.source&&ActorMapTurretStack(a)))&&
    m->selectionSerial&&m->nativeClass268==a->mapPath.kind&&
    !m->resumed4;
+}
+static int ActorMapPathSightSame(const C1MapPathOperation*c){
+ return ActorMapPathSightCheck(c,0);
 }
 static const cod1ActorLease_t *ActorMapSenseLease(const C1MapPerception*p){
  return p->path?&p->path->frame.clock.owner.lease:&p->seal.lease;
@@ -137,10 +142,11 @@ typedef struct {
  cod1ActorLease_t lease[2];
  C1SentientPosition point[2];
  cod1SentientRecord_t before[2];
+ uint64_t graph;
  int now,frame;
 } C1ThreatNodeRead;
-C1EnemyNodeResult G_Cod1NodeThreatPair(int,const C1SentientPosition[2],C1NRTrace,void*);
-static int ActorThreatPairSame(const C1ThreatNodeRead*q){
+C1EnemyNodeResult G_Cod1NodeThreatPair(uint64_t,int,const C1SentientPosition[2],C1NRTrace,void*);
+static int ActorThreatPairSame(const C1ThreatNodeRead*q,uint64_t graph){
  const cod1ActorLease_t*l=q->lease;
  C1SentientPosition point[2]={{0}};
  unsigned i;
@@ -154,20 +160,23 @@ static int ActorThreatPairSame(const C1ThreatNodeRead*q){
  }
  return ActorSameEndpoint(point,q->point)&&ActorSameEndpoint(point+1,q->point+1)&&
    ActorVisibilityBinding(cod1Actors+l->actorIndex,l+1)&&
-   (q->update?(ActorMapPerceptionSame(q->update)&&
+   (q->update?((graph?(!q->update->owner&&q->update->path&&
+      ActorMapPathSightCheck(q->update->path,graph)):ActorMapPerceptionSame(q->update))&&
       ActorSameSenseOwner(l,ActorMapSenseLease(q->update))):
      cod1SpawnControllerScope.active&&
      ActorSameSenseOwner(l,&cod1SpawnControllerScope.lease)&&!cod1SpawnControllerScope.cancelled);
 }
 static int ActorThreatPairCurrent(const C1ThreatNodeRead*q){
- return ActorThreatPairSame(q)&&(q->update?ActorMapPerceptionCurrent(q->update):
-    ActorThreatMapOwner(q->lease)==C1THREAT_INIT)&&ActorThreatPairSame(q);
+ return ActorThreatPairSame(q,0)&&(q->update?ActorMapPerceptionCurrent(q->update):
+    ActorThreatMapOwner(q->lease)==C1THREAT_INIT)&&ActorThreatPairSame(q,0);
 }
 static int ActorThreatPairTrace(void*ctx,const float*a,const float*mins,const float*maxs,
  const float*b,unsigned pass,unsigned pass2,unsigned mask,int*blocked){
- /* The graph is already borrowed. Do not enter a second graph read. */
- return ActorThreatPairSame(ctx)&&ActorRouteSight(NULL,a,mins,maxs,b,pass,pass2,mask,blocked)&&
-    ActorThreatPairSame(ctx);
+ /* The graph owns its busy flag during this callback. Validate the
+  * sealed frame against that same publication, never an idle lookup. */
+ const C1ThreatNodeRead*q=ctx;
+ return ActorThreatPairSame(q,q->graph)&&ActorRouteSight(NULL,a,mins,maxs,b,pass,pass2,mask,blocked)&&
+    ActorThreatPairSame(q,q->graph);
 }
 static int ActorMapThreatNodeSight(const C1MapPerception*update,const cod1ActorLease_t*l,
  const cod1ActorLease_t*t,int*visible,C1ThreatIssue*d){
@@ -182,8 +191,12 @@ static int ActorMapThreatNodeSight(const C1MapPerception*update,const cod1ActorL
   memcpy(q.before+i,cod1Sentients+q.lease[i].sentientIndex,sizeof(q.before[i]));
  }
  if(!ActorThreatPairCurrent(&q))return ActorThreatReject(d,t,"node pair before sight");
- result=G_Cod1NodeThreatPair(q.now,q.point,ActorThreatPairTrace,&q);
- if(!result.receipt)return ActorThreatReject(d,t,"node graph or world trace");
+ if(update&&update->path){
+  q.graph=update->path->actor.goalGraphReceipt;
+  if(!q.graph)return ActorThreatReject(d,t,"missing path publication");
+ }
+ result=G_Cod1NodeThreatPair(q.graph,q.now,q.point,ActorThreatPairTrace,&q);
+ if(!result.receipt||(q.graph&&result.receipt!=q.graph))return ActorThreatReject(d,t,"node graph or world trace");
  if(!ActorThreatPairCurrent(&q))return ActorThreatReject(d,t,"node pair after sight");
  /* Publish only after both lookups. A miss can preserve the previous
   * slot. Keep the saved path snapshot in step with these four fields. */

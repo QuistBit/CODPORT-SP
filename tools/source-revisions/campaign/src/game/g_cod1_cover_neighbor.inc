@@ -178,9 +178,10 @@ C1EnemyNodeResult G_Cod1NodeInterest(uint64_t receipt,int team,int now,
  if(!index||!position)return empty;
  return Cod1NeighborPair(receipt,team,now,input,sight,context,index,position);
 }
-/* An airborne observation can predate the first route. Use the actual
- * published graph and revalidate its resource and topology as above. */
-C1EnemyNodeResult G_Cod1NodeThreatPair(int now,const C1SentientPosition input[2],
+/* An airborne observation can predate the first route. A path owner
+ * must use its own publication. In both cases Cod1NeighborPair pins the
+ * resource and topology across the synchronous world callbacks. */
+C1EnemyNodeResult G_Cod1NodeThreatPair(uint64_t graph,int now,const C1SentientPosition input[2],
  C1NRTrace sight,void*context){
- return Cod1NeighborPair(cod1GraphReceipt,2,now,input,sight,context,NULL,NULL);
+ return Cod1NeighborPair(graph?graph:cod1GraphReceipt,2,now,input,sight,context,NULL,NULL);
 }

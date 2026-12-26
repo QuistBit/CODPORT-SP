@@ -130,10 +130,10 @@ static int ActorMapTurretEvents(C1MapEngagement*c,C1TRecord*r,char*error,size_t 
  * previous frame. Only this invocation can bridge the old selection
  * and the mounted stacks before SELECT has replaced that MAIN. */
 static int ActorMapTurretSightSame(const C1MapPathOperation*op,const cod1ActorLease_t*l,
-                                   const cod1ActorRecord_t*a){
+                                   const cod1ActorRecord_t*a,uint64_t graph){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const GscActorControllerPrefixRun*run=op->returned;
- if(!ActorMapTurretStack(a)||!ActorMapMountedPhysical(l)||!ActorMapRouteGoal(l,a)||
+ if(!ActorMapTurretStack(a)||!ActorMapMountedPhysical(l)||!ActorMapSightGoal(l,a,graph)||
     op->mount.key!=a->mapTurret.source||m->selectionSerial!=op->mount.selection||
     m->currentSource!=op->mount.previous||m->force250||a->mapPath.goal>a->goal.assignment)return 0;
  if(op->firstInit)return !run&&m->initTask==op->firstInit&&!a->mapPath.frame&&

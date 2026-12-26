@@ -59,10 +59,29 @@ typedef struct {
  uint64_t nearestGraphReceipt;
  unsigned observation54,observation58,observation59;
 } cod1SentientRecord_t;
-typedef struct {int nativeDataInitialized,pathPlanning;} Person;
+typedef struct {unsigned initTask,lastSelectionFrame,currentSource,selectionSerial,nativeClass268,resumed4,force250;} cod1ActorScriptedController_t;
+typedef struct {
+ int nativeDataInitialized,pathPlanning,alive;
+ uint64_t goalGraphReceipt;
+ struct {unsigned assigned,assignment;float position[3];}goal;
+ struct {unsigned frame,goal,source,kind;}mapPath;
+ struct {int record,link;}scriptedAux;
+ struct {int mounted,currentStack[2];}turretMount;
+ struct {int source;}mapTurret;
+ cod1ActorScriptedController_t scriptedController;
+} Person;
+typedef Person cod1ActorRecord_t;
 typedef struct {gclient_t*client;struct {float currentOrigin[3];}r;} gentity_t;
-typedef struct {cod1SentientRecord_t sentient;} Path;
-typedef struct {Path *path;cod1ActorLease_t owner;} C1MapPerception;
+typedef struct {
+ cod1SentientRecord_t sentient;
+ Person actor;
+ struct {struct {struct {cod1ActorLease_t lease;}owner;}clock;
+  struct {unsigned generation;struct {struct {unsigned program;}bank;}binding;}request;}frame;
+ struct {int key;}mount;
+ unsigned firstInit,returned;
+} Path;
+typedef Path C1MapPathOperation;
+typedef struct {Path *path;cod1ActorLease_t member;int owner;} C1MapPerception;
 static cod1SentientRecord_t cod1Sentients[2];
 static Person cod1Actors[2];
 static gentity_t g_entities[2];
@@ -75,11 +94,39 @@ static int ActorLeaseValid(const cod1ActorLease_t*l){
 static int ActorVisibilityBinding(const Person*a,const cod1ActorLease_t*l){
  return a==cod1Actors&&l->sentientIndex==1;
 }
+static int cod1ActorGoalBusy,cod1PlacedInitBusy,cod1FaceFrameOperation,retiredGoal;
+static struct {int active;}cod1PlacedControllerScope;
+static struct {int busy;}cod1ControllerOperation,cod1NormalUpdate,cod1GenericOperation;
+static struct {int parent,pending;}cod1ControllerProviderGate;
+static int ActorMapPathPlanning(Path*c){
+ return !memcmp(&c->sentient,cod1Sentients,sizeof(c->sentient))&&
+        !memcmp(&c->actor,cod1Actors,sizeof(c->actor));
+}
+static int ActorMapRawGoalCurrent(const cod1ActorLease_t*l,const float*goal){return goal[0]==5;}
+static int ActorMapPositionOnGraph(const cod1ActorLease_t*l,const Person*a,uint64_t graph){
+ return graph==a->goalGraphReceipt&&a->goal.assignment==1&&ActorMapRawGoalCurrent(l,a->goal.position);
+}
+static int ActorMapRouteGoal(const cod1ActorLease_t*l,const Person*a){
+ return !cod1ActorGoalBusy&&!retiredGoal&&!cod1GraphBusy&&ActorMapPositionOnGraph(l,a,cod1GraphReceipt);
+}
+#define ActorLocomotionControllerCurrent(a,s) ((s)==77)
+#define ActorMapControllerStack(a) ((a)->turretMount.currentStack[0]==1)
+#define FRESH_AUX_EMPTY 0
+#define FRESH_LINK_UNATTACHED 0
+#define ActorMapTurretSightSame(...) 0
+#define ActorMapNewController(a,l,p) ((p)==3)
+#define ActorMapCombatReturnSame(...) 0
+#define GscMapOrdinarySource(x) ((x)==2)
+#define ActorMapPreviousTurret(...) 0
+#define ActorMapPainCurrent(a) 0
+#define ActorMapTurretStack(a) 0
+@GOAL@
+@PATH_CHECK@
 static int ActorMapPerceptionSame(const C1MapPerception*p){
- return !p->path||!memcmp(&p->path->sentient,cod1Sentients,sizeof(p->path->sentient));
+ return !p->owner&&(!p->path||ActorMapPathSightSame(p->path));
 }
 static int ActorMapPerceptionCurrent(const C1MapPerception*p){return ActorMapPerceptionSame(p);}
-static const cod1ActorLease_t*ActorMapSenseLease(const C1MapPerception*p){return &p->owner;}
+static const cod1ActorLease_t*ActorMapSenseLease(const C1MapPerception*p){return &p->member;}
 static int ActorThreatMapOwner(const cod1ActorLease_t*l){return C1THREAT_INIT;}
 static int ActorRouteSight(void*ignored,const float*a,const float*mins,const float*maxs,const float*b,
  unsigned pass,unsigned pass2,unsigned mask,int*blocked){
@@ -95,6 +142,13 @@ static int ActorRouteSight(void*ignored,const float*a,const float*mins,const flo
  case 7:cod1SpawnControllerScope.cancelled=1;break;
  case 8:++cod1Sentients[1].observation54;break;
  case 9:return 0;
+ case 10:++cod1Actors->goalGraphReceipt;break;
+ case 11:cod1ActorGoalBusy=1;break;
+ case 12:++cod1Actors->mapPath.frame;break;
+ case 13:++cod1Actors->goal.position[0];break;
+ case 14:++cod1GraphTopologyRevision;break;
+ case 15:retiredGoal=1;break;
+ case 16:cod1ControllerOperation.busy=1;break;
  }
  return sight(&mode,a,mins,maxs,b,pass,pass2,mask,blocked);
 }
@@ -130,17 +184,32 @@ static void publication(void){
  Path path;
  C1MapPerception read={&path,l};
  int visible;
- for(traceMutation=0;traceMutation<10;traceMutation++){
+ for(traceMutation=0;traceMutation<17;traceMutation++){
+  memset(&path,0,sizeof(path));memset(cod1Actors,0,sizeof(cod1Actors));
+  cod1ActorGoalBusy=retiredGoal=cod1ControllerOperation.busy=0;
+  path.frame.clock.owner.lease=l;path.frame.request.generation=125;
+  cod1Actors->goalGraphReceipt=42;cod1Actors->alive=1;
+  cod1Actors->goal.assignment=1;cod1Actors->goal.position[0]=5;
+  cod1Actors->turretMount.currentStack[0]=1;
+  cod1Actors->mapPath.frame=cod1Actors->scriptedController.lastSelectionFrame=124;
+  cod1Actors->mapPath.goal=cod1Actors->scriptedController.selectionSerial=1;
+  cod1Actors->mapPath.source=cod1Actors->scriptedController.currentSource=2;
   cod1SentientRecord_t*s=cod1Sentients;
   memset(s,0,sizeof(cod1Sentients));memset(g_entities,0,sizeof(g_entities));
   s[0].owner=l.entity;s[1].owner=s[0].enemy=target.entity;
   s[0].enemyKnown=1;s[0].defaults.team=2;s[1].defaults.team=1;
   cod1Actors[0].nativeDataInitialized=cod1Actors[1].nativeDataInitialized=1;
   cod1Actors[1].pathPlanning=0;
-  cod1SpawnControllerScope.lease=l;cod1SpawnControllerScope.active=1;cod1SpawnControllerScope.cancelled=0;
+  cod1SpawnControllerScope.lease=l;cod1SpawnControllerScope.active=traceMutation==7;cod1SpawnControllerScope.cancelled=0;
   g_entities[0].r.currentOrigin[0]=9999;g_entities[1].r.currentOrigin[0]=56;
   C1ThreatIssue issue={0};
-  sampleCount=0;visible=33;path.sentient=*s;
+  sampleCount=0;visible=33;path.sentient=*s;path.actor=*cod1Actors;
+  if(traceMutation!=7){
+   assert(ActorMapPathSightSame(&path));
+   cod1GraphBusy=1;
+   assert(!ActorMapPathSightSame(&path)&&ActorMapPathSightCheck(&path,42)&&!ActorMapPathSightCheck(&path,43));
+   cod1GraphBusy=0;
+  }
   if(traceMutation){
    assert(!ActorMapThreatNodeSight(traceMutation==7?NULL:&read,&l,&target,&visible,&issue));
    assert(issue.reason&&issue.slot==target.entity.slot&&issue.generation==target.entity.generation);
@@ -154,7 +223,8 @@ static void publication(void){
   }
   assert(sampleCount==1&&!cod1GraphBusy);
  }
- puts("PASS pair cache publication, path mirror, reuse, and nine interrupted trace cases");
+ cod1ControllerOperation.busy=0;
+ puts("PASS held graph with live position goal, cache publication, path mirror, 16 interrupted traces");
 }
 static void neighborhood(C1DPGraphCandidate*g,const C1AC14Node*n){
  C1PSNode nodes[6]={0};
@@ -196,7 +266,8 @@ static void neighborhood(C1DPGraphCandidate*g,const C1AC14Node*n){
   C1SentientPosition pair[2]={{42,1,1,0,{0}},{42,2,1,0,{0}}};
   int saved=retired;
   g->visibility=&v;traces=0;
-#define MEMORY() G_Cod1NodeThreatPair(level.time,pair,sight,&mode)
+#define MEMORY() G_Cod1NodeThreatPair(0,level.time,pair,sight,&mode)
+  assert(!G_Cod1NodeThreatPair(43,level.time,pair,sight,&mode).receipt&&!traces);
   bits[0]=1;out=MEMORY();assert(out.receipt==42&&!out.visible&&!traces);
   bits[0]=2;out=MEMORY();assert(out.receipt==42&&out.visible&&!traces);
   pair[1].graph=44;assert(!MEMORY().receipt);pair[1].graph=42;
@@ -416,6 +487,11 @@ def main():
     reject = obs[obs.index("typedef struct {const char*reason;unsigned slot,generation;} C1ThreatIssue;"):obs.index("static int ActorThreatReport(")]
     code = CHECK.replace("@ENDPOINT@", same + reject + route[a:route.index("\n}", a) + 2])
     code = code.replace("@THREAT@", pose[b:pose.index("static int ActorMapThreatSelect(", b)])
+    goal = (host / "g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
+    a = goal.index("static int ActorMapSightGoal(")
+    code = code.replace("@GOAL@", goal[a:goal.index("\n}", a) + 2])
+    a = pose.index("static int ActorMapPathSightCheck(")
+    code = code.replace("@PATH_CHECK@", pose[a:pose.index("static const cod1ActorLease_t *ActorMapSenseLease(", a)])
     finish = (host / "g_cod1_actor_damage_finish.inc").read_text(encoding="utf-8")
     a = finish.index("static int ActorDamagePenalizesCover(")
     code = code.replace("@HIT_COVER@", finish[a:finish.index("\n}", a) + 2])

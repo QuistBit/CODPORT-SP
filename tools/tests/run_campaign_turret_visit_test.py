@@ -113,6 +113,9 @@ static int ActorMapPathPlanning(C1MapPathOperation*p){
 static int ActorMapRouteGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
  return ActorLeaseValid(l)&&a==cod1Actors+l->actorIndex&&a->goal.assignment==58;
 }
+static int ActorMapSightGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,uint64_t graph){
+ return (!graph||graph==a->goalGraphReceipt)&&ActorMapRouteGoal(l,a);
+}
 static int ActorMapNewController(const cod1ActorRecord_t*a,const cod1ActorLease_t*l,uint64_t program){
  return ActorMapRouteGoal(l,a)&&!a->scriptedController.selectionSerial&&program==777;
 }
@@ -200,11 +203,12 @@ static int ActorMapCoverEnter(void*ctx,int phase,int state,int related,int*out){
 static int ActorMapPathObserve(C1MapPathOperation*p,char*err,size_t cap){
  const cod1ActorLease_t*l=&p->frame.clock.owner.lease;
  cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
- assert(err&&cap&&ActorMapPathOwner(p)&&ActorMapTurretSightSame(p,l,a));
+ assert(err&&cap&&ActorMapPathOwner(p)&&ActorMapTurretSightSame(p,l,a,0));
+ assert(ActorMapTurretSightSame(p,l,a,17)&&!ActorMapTurretSightSame(p,l,a,18));
  assert(ActorMapMountedPhysical(l)&&ActorMapTurretStack(a)&&!a->pathGraphReceipt);
- ++p->mount.previous;assert(!ActorMapTurretSightSame(p,l,a));--p->mount.previous;
- ++p->mount.key;assert(!ActorMapTurretSightSame(p,l,a));--p->mount.key;
- ++p->mount.selection;assert(!ActorMapTurretSightSame(p,l,a));--p->mount.selection;
+ ++p->mount.previous;assert(!ActorMapTurretSightSame(p,l,a,0)&&!ActorMapTurretSightSame(p,l,a,17));--p->mount.previous;
+ ++p->mount.key;assert(!ActorMapTurretSightSame(p,l,a,0)&&!ActorMapTurretSightSame(p,l,a,17));--p->mount.key;
+ ++p->mount.selection;assert(!ActorMapTurretSightSame(p,l,a,0)&&!ActorMapTurretSightSame(p,l,a,17));--p->mount.selection;
  p->actor=*a;p->sentient=cod1Sentients[l->sentientIndex];++sights;return fail!=6;
 }
 static void start(int state,int weapon,int tracking,int mode){

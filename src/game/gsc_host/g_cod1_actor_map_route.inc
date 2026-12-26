@@ -444,6 +444,16 @@ static int ActorMapRouteGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a)
  return !cod1ActorGoalBusy&&ActorMapStoredGoal(l,a);
 }
 
+/* Only the synchronous enemy-node trace can supply a graph here.
+ * PathPlanning checks the full Actor and Sentient snapshots on each
+ * side of the trace. The enclosing query checks the live publication
+ * before entry and after release, including authored node identity. */
+static int ActorMapSightGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,uint64_t graph){
+ if(!graph)return ActorMapRouteGoal(l,a);
+ if(cod1ActorGoalBusy||graph!=a->goalGraphReceipt)return 0;
+ return a->goal.assigned?a->goal.assignment&&ActorMapRawGoalCurrent(l,a->goal.position):
+  ActorMapPositionOnGraph(l,a,graph);
+}
 static int ActorMapPathObserve(C1MapPathOperation*,char*,size_t);
 static int ActorMapPreviousTurret(const C1MapPathOperation*,const cod1ActorRecord_t*);
 #include "g_cod1_actor_map_combat.inc"
