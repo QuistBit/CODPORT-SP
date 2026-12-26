@@ -154,11 +154,23 @@ int main(void){
   assert(!memcmp(before,p,sizeof(before))&&a->mapPath.timeout==150);
   *a=saved;x[0]=0;
   puts("PASS ordinary stationary contact, 12 invalid owners, reciprocal separation with retained route");
+  a->defaults.allocation.cell0134=1;
+  assert(scan(&self)<0);
+  overKnown=1;
+  a->combat.active=0;
+  assert(scan(&self)==32&&ActorMapStopClear(&self,100));
+  a->defaults.allocation.cell0134=3;assert(scan(&self)<0);
+  a->defaults.allocation.cell0134=1;
+  overKnown=0;assert(scan(&self)<0);overKnown=1;
+  touch(c,0);
+  assert(scan(&self)<0&&!ActorMapStopClear(&self,100)); /* no path to retain */
+  a->turretMount.currentStack[0]=4;
+  a->alive=a->positionPostinit=1;a->pathGraphReceipt=a->goalGraphReceipt=12;
+  memcpy(p,before,sizeof(before));
+  assert(scan(&self)==9&&!ActorMapStopClear(&self,100));
+  *a=saved;a->defaults.allocation.cell0134=1;
+  puts("PASS ordinary scripted facing restricts separation to a Sentient contact");
  }
- a->defaults.allocation.cell0134=1;
- assert(scan(&self)<0);
- overKnown=1;
- assert(scan(&self)==32&&ActorMapStopClear(&self,100));
  touch(c,0);
  assert(scan(&self)==9);
  touch(b,120);

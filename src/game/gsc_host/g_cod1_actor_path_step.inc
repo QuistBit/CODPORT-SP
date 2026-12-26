@@ -203,12 +203,11 @@ static int ActorMapMovementCheck(const C1MapMovement*c,uint64_t interestGraph){
   if(c->target.serial||!ActorMapNoticeRead(l,a,level.time,&live)||
      memcmp(&live,&c->notice,sizeof(live)))return 0;
  }
- if(c->target.serial||a->mapPath.source==GSC_MAP_PAIN){
-  if(c->overrideMode!=a->defaults.allocation.cell0134||
-     (c->overrideMode&&(memcmp(&c->immediate,cod1ActorImmediate+i,sizeof(c->immediate))||
+ if(c->overrideMode!=a->defaults.allocation.cell0134||
+     (c->overrideMode&&(c->immediate.runtime!=r->runtime||c->immediate.catalog!=r->catalog||
+      memcmp(&c->immediate,cod1ActorImmediate+i,sizeof(c->immediate))||
       c->immediate.cell0138!=a->orientAngles138[0]||c->immediate.cell013c!=a->orientAngles138[1]||
       c->immediate.cell0140!=a->orientAngles138[2])))return 0;
- }
  if(c->target.serial){
   cod1ActorLease_t current;
   const cod1SentientRecord_t*t=cod1Sentients+l->sentientIndex;
@@ -642,7 +641,18 @@ static int ActorMapOverrideCurrent(const cod1ActorLease_t*l,const C1GARecord*r,
   * A live route would require a separate direction history lookup. */
  return (mode==1||mode==(pain?2u:3u))&&p->knownAngle&&p->known144&&!p->cell0144&&
     !memcmp(l,&p->lease,sizeof(*l))&&!memcmp(l,&r->lease,sizeof(*l))&&
-    p->runtime==r->runtime&&p->catalog==r->catalog&&p->tick<=now;
+    p->runtime==r->runtime&&p->catalog==r->catalog&&p->tick>=0&&p->tick<=now;
+}
+
+/* 55840 mode 1 retains both triples. Neither 552C0 nor 553E0
+ * runs. Translation can still follow the path while the Actor turns
+ * toward the script angle at +140. */
+static int ActorMapFixedHeading(unsigned mode,float pitch,float yaw,float copy,
+                               const float alternate[3],float base[3],float*desired){
+ if(mode!=1||!isfinite(pitch)||!isfinite(yaw)||!isfinite(copy)||
+    !isfinite(alternate[0])||!isfinite(alternate[1])||!isfinite(alternate[2]))return 0;
+ base[0]=pitch;base[1]=yaw;base[2]=copy;*desired=alternate[2];
+ return 1;
 }
 
 /* 55700 with no enemy. A goal can change after path selection and
@@ -717,7 +727,8 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
     a->defaults.allocation.cell025c!=category||(!cover&&!dying&&a->nativeMode264)||m->nativeClass268!=cover||
     (dying||pain?orientation!=1:combat?(searchEnd?(orientation!=3&&orientation!=4):
       orientation!=(cover?1:aiming&&(!searching||m->timer28==211)?3:4)):
-     (a->defaults.allocation.cell0134||(orientation!=2&&orientation!=4&&(!stopped||orientation!=5))))||
+     (a->defaults.allocation.cell0134?a->defaults.allocation.cell0134!=1:
+      (orientation!=2&&orientation!=4&&(!stopped||orientation!=5))))||
     (a->mapPath.contact.serial&&(!(held||waiting)||!ActorMapContactHeld(l,a)))||
     (a->mapPath.timeout>q->now&&!waiting&&(dying||!ActorMapStopDelay(a,q->now))))goto fail;
  stage=1;
@@ -732,7 +743,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  memcpy(c.path,a->defaults.pathWords,sizeof(c.path));c.count=a->motion.route.turnCount;
  c.history.next=a->motion.route.turnNext;
  memcpy(c.history.direction,a->motion.route.turnDirections,sizeof(c.history.direction));
- if(combat||pain){
+ if(!dying){
   c.overrideMode=a->defaults.allocation.cell0134;
   if(c.overrideMode){
    const C1AIRecord*p=cod1ActorImmediate+i;
@@ -761,7 +772,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  /* 55700 dispatches mode 4 to the path heading when there is no
   * current enemy and the Actor is still travelling. A standing Actor
   * instead requires 553E0, including its separate interest query. */
- if(!combat&&orientation==4){
+ if(!combat&&!c.overrideMode&&orientation==4){
   float v[2];
   const cod1SentientRecord_t*from=cod1Sentients+l->sentientIndex;
   memcpy(v,life+0xc,sizeof(v));
@@ -804,7 +815,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
    plan.step=(float)sqrt((double)plan.delta[0]*plan.delta[0]+(double)plan.delta[1]*plan.delta[1]);
   }
   t->base[0]=o->pitch;t->base[1]=o->yaw;t->base[2]=plan.heading=o->yawCopy;
-  if(!combat&&orientation==5){
+  if(!combat&&!c.overrideMode&&orientation==5){
    float goal=cod1Sentients[l->sentientIndex].defaults.cell0020;
    if(goal==-1.0f||!ActorQuantizeAngle(goal,&plan.heading))goto fail;
    t->base[0]=0;t->base[1]=t->base[2]=plan.heading;
@@ -818,7 +829,10 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  if(!rootMotion){
   t->physics=1;t->desired=plan.heading;
   memcpy(t->alternate,a->orientAngles138,12);memcpy(t->world,plan.delta,12);
-  if((moving||held)&&!ActorMapTravelAngles(&c,&plan,a,q->now,position,life,t))goto fail;
+  if(!combat&&c.overrideMode){
+   const cod1ActorOrientationDefaults_t*o=&a->nativeData.orientation;
+   if(!ActorMapFixedHeading(c.overrideMode,o->pitch,o->yaw,o->yawCopy,t->alternate,t->base,&t->desired))goto fail;
+  }else if((moving||held)&&!ActorMapTravelAngles(&c,&plan,a,q->now,position,life,t))goto fail;
   if(c.notice.target.serial){
    float offset;
    memcpy(&offset,&c.notice.offset,4);
@@ -834,7 +848,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
    if(!ActorInterestFacing(&c,position,t->base)||!ActorMapMovementCurrent(&c))goto fail;
    t->desired=t->base[2];
   }
-  /* A retained path owns the heading even when the clip itself turns. */
+  /* Body and look use the selected facing independently of the stride. */
   if(!isfinite(t->root.q2[0])||!isfinite(t->root.q2[1])||
      !C1ABT14_Apply(e->r.currentAngles[YAW],t->desired,c.turn[0],c.turn[1],c.turn[2],q->now,&t->body)||
      !C1AO14_Apply(c.look,c.overrideMode?t->alternate:t->base,1,&t->look))goto fail;

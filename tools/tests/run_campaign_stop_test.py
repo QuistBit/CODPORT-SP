@@ -367,6 +367,18 @@ typedef struct {cod1ActorLease_t lease;uint64_t runtime,catalog;} C1GARecord;
 typedef struct {cod1ActorLease_t lease;uint64_t runtime,catalog;int knownAngle,known144,cell0144,tick;} C1AIRecord;
 /* stop override */
 static void validateOverride(void){
+ /* Signed zero remains a real script value. The ordinary path heading
+  * must not replace the retained base or alternate turn. */
+ for(unsigned i=0;i<4096;i++){
+  float alternate[3]={40,17,i?(float)(i-2048.)/8.f:-0.f},old[3]={30,60,90},out[3]={1,2,3},desired=7;
+  for(unsigned j=0;j<8;j++)if(j!=1)assert(!ActorMapFixedHeading(j,30,60,90,alternate,out,&desired));
+  assert(desired==7&&out[0]==1&&out[1]==2&&out[2]==3);
+  assert(ActorMapFixedHeading(1,30,60,90,alternate,out,&desired));
+  assert(!memcmp(old,out,12)&&!memcmp(&desired,alternate+2,4));
+  alternate[i%3]=NAN;
+  assert(!ActorMapFixedHeading(1,30,60,90,alternate,out,&desired));
+ }
+ puts("PASS ordinary Actor fixed heading, both angle triples and override ownership");
  cod1ActorLease_t l={3,17};
  C1GARecord r={l,610,56};
  C1AIRecord p={l,610,56,1,1,0,981};
@@ -375,7 +387,7 @@ static void validateOverride(void){
   assert(ActorMapOverrideCurrent(&l,&r,&p,i,981,0)==(i==1||i==3));
   assert(ActorMapOverrideCurrent(&l,&r,&p,i,981,1)==(i==1||i==2));
  }
- for(i=0;i<9;i++){
+ for(i=0;i<10;i++){
   C1GARecord h=r;
   C1AIRecord v=p;
   switch(i){
@@ -388,6 +400,7 @@ static void validateOverride(void){
   case 6:h.runtime++;break;
   case 7:v.catalog++;break;
   case 8:v.tick++;break;
+  case 9:v.tick=-1;break;
   }
   assert(!ActorMapOverrideCurrent(&l,&h,&v,1,981,0));
   assert(!ActorMapOverrideCurrent(&l,&h,&v,3,981,0));
