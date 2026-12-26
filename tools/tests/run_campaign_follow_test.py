@@ -178,7 +178,7 @@ static void boundaries(void){
 typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct {GscEntityRef entity,target;int now_ms,positional;float position[3];struct {unsigned index;} node;} GscActorGoalRequest;
 typedef struct {struct {float origin[3];} ps;} client_t;
-typedef struct {client_t *client;struct {float currentOrigin[3];} r;} gentity_t;
+typedef struct {client_t *client;struct {float currentOrigin[3];int linked;} r;} gentity_t;
 typedef struct {
     GscEntityRef entity;uint64_t serial;unsigned kind,actorIndex,sentientIndex;
 } cod1ActorLease_t;
@@ -192,6 +192,7 @@ typedef struct {
     int positionPostinit,targetAttempted,placedTargetApplied,dynamicTargetApplied;
     uint64_t positionAssignment,initialGoalAssignment;
     struct {struct {float origin[3];} entity;} nativeData;
+    struct {int linked;} spatial;
     struct {struct {uint64_t serial;} contact;} mapPath;
     unsigned char rawGoalCell078f;
     unsigned sentientIndex;
@@ -315,6 +316,7 @@ static void followers(void){
         s[i].owner=(GscEntityRef){57,i,1};s[i].serial=22+i;
         s[i].kind=i?COD1_ACTOR_LEASE_ACTOR:COD1_ACTOR_LEASE_PLAYER;
         a[i].owner=s[i].owner;a[i].serial=s[i].serial;a[i].sentientIndex=i;
+        a[i].spatial.linked=g_entities[i].r.linked=1;
         s[i].defaults.team=2;s[i].defaults.goalradius=12;s[i].defaults.goalradiusSquared=144;
         s[i].rawGoal.position[0]=555;
         cod1SentientByEntity[i]=i+1;

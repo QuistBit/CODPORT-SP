@@ -140,6 +140,8 @@ static int current(void*u){
   if(fault==25)++cod1Sentients->followTime;
   if(fault==26)++cod1Actors->defaults.cell0774;
   if(fault==27)++request.entity.generation;
+  if(fault==32)g_entities[lease.entity.slot].r.linked=0;
+  if(fault==33)cod1Actors->spatial.linked=0;
   return ++currentCalls&&!(fault==19&&currentCalls==4);
 }
 #define G_Printf(...) ((void)0)
@@ -312,8 +314,44 @@ static void nodeFromFollow(void){
  }
  printf("PASS %d node, claim and follow transitions with 11 invalid reads\n",count);
 }
+static void currentPosition(void){
+ cod1ActorRecord_t*a=cod1Actors;
+ cod1SentientRecord_t*s=cod1Sentients;
+ const int rejected[]={5,7,8,22,23,26,27,32,33};
+ for(int placed=0;placed<=1;placed++)for(int same=0;same<=1;same++){
+  for(unsigned k=0;k<=sizeof(rejected)/sizeof(*rejected);k++){
+   reset(k);mode=3;request.positional=1;
+   a->positionPostinit=a->targetAttempted=1;
+   a->placedTargetApplied=placed;a->dynamicTargetApplied=!placed;
+   a->spatial.linked=g_entities[lease.entity.slot].r.linked=1;
+   a->rawGoalCell078f=1;s->defaults.cell0020=180;
+   request.position[0]=47;request.position[1]=-16958;request.position[2]=40.125f;
+   memcpy(a->nativeData.entity.origin,request.position,12);
+   memcpy(g_entities[lease.entity.slot].r.currentOrigin,request.position,12);
+   if(same)memcpy(s->rawGoal.position,request.position,12);
+   if(k){
+    fault=rejected[k-1];
+    assert(!vectorInvoke()&&!a->stationaryGoal&&!a->goal.assignment&&!a->goalGraphReceipt);
+    assert(!a->initialGoalAssignment&&!a->positionAssignment&&s->defaults.cell0020==180);
+   }else{
+    assert(vectorInvoke()&&!a->stationaryGoal&&!a->goal.assigned&&a->goal.assignment==1);
+    assert(a->initialGoalAssignment==1&&a->positionAssignment==1&&a->goalGraphReceipt==source.receipt);
+    assert(!memcmp(a->goal.position,request.position,12)&&!memcmp(s->rawGoal.position,request.position,12));
+    assert(s->defaults.cell0020==-1&&a->rawGoalCell078f&&a->goal.changed==!same);
+    assert(a->defaults.cell0774==(same?49:0)&&a->rawGoalCell07e4==(same?98:0));
+    assert(vectorInvoke()&&a->initialGoalAssignment==2&&a->positionAssignment==2&&!a->goal.changed);
+   }
+  }
+ }
+ reset(0);mode=0;request.positional=1;
+ a->spatial.linked=g_entities[lease.entity.slot].r.linked=1;
+ memset(g_entities[lease.entity.slot].r.currentOrigin,0,12);
+ assert(vectorInvoke()&&a->stationaryGoal&&a->stationaryGoalTick==level.time);
+ assert(!a->initialGoalAssignment&&!a->positionAssignment&&!a->goalGraphReceipt);
+ puts("PASS 4 placed and dynamic self.origin cases, repeat, 36 changed owners and legacy stationary dispatch");
+}
 int main(void){
- vectorGoals();nodeFromFollow();
+ vectorGoals();nodeFromFollow();currentPosition();
  int count=0,rejected=0;
  {
   char tiny[4]={0,0,0,42};
@@ -338,9 +376,12 @@ int main(void){
   if(mode==3){
    cod1Actors->spatial.linked=g_entities[lease.entity.slot].r.linked=1;
    request.positional=1;
-   assert(invoke()&&cod1Actors->stationaryGoal&&cod1Actors->stationaryGoalTick==level.time);
-   assert(cod1Actors->goal.assignment==3&&!cod1Actors->goal.assigned&&!cod1Actors->initialGoalAssignment);
-   assert(!cod1Actors->goalGraphReceipt&&!memcmp(request.position,cod1Sentients->rawGoal.position,12));
+   cod1Actors->positionPostinit=cod1Actors->targetAttempted=cod1Actors->placedTargetApplied=1;
+   assert(!vectorInvoke()&&cod1Actors->goal.assignment==2&&cod1Actors->goal.assigned);
+   source.receipt--;
+   assert(vectorInvoke()&&!cod1Actors->stationaryGoal&&cod1Actors->initialGoalAssignment==3);
+   assert(cod1Actors->goal.assignment==3&&!cod1Actors->goal.assigned&&cod1Actors->positionAssignment==3);
+   assert(cod1Actors->goalGraphReceipt==source.receipt&&!memcmp(request.position,cod1Sentients->rawGoal.position,12));
    request.positional=0;request.now_ms=level.time+=50;
    assert(invoke()&&!cod1Actors->stationaryGoal&&cod1Actors->initialGoalAssignment==4);
    assert(cod1Actors->goal.assignment==4&&cod1Actors->goalGraphReceipt==source.receipt);
@@ -355,7 +396,7 @@ int main(void){
    rejected++;
   }
  }
- printf("PASS 128 setgoalnode to stationary position and back, retaining assignment order\n");
+ printf("PASS 128 setgoalnode to self.origin and back, retaining graph and assignment order\n");
  printf("PASS %d GAME node commits and repeat positions, %d failed or changed callbacks rejected\n",count,rejected);
  return 0;
 }

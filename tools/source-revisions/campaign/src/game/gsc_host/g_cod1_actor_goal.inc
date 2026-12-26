@@ -196,10 +196,13 @@ static int ActorMapSetDestination(const GscActorGoalRequest*input,const GscActor
     C1AC14Node claim;
     C1MapLeaderOrder order={0};
     const int entity=q->positional==2;
+    const int atOrigin=mapped==3&&!entity&&!follow&&!a->positionAssignment&&
+        !memcmp(q->position,a->nativeData.entity.origin,12);
     const char*failure="position request changed";
     int ok=0,changed;
     if((q->positional!=1&&!entity)||mapped<1||mapped>3||q->now_ms!=now||!graph||
        (a->goalGraphReceipt&&a->goalGraphReceipt!=graph)||
+       (atOrigin&&(!a->spatial.linked||!g_entities[l->entity.slot].r.linked))||
        a->motion.busy||a->motion.active||a->motion.model||a->pathPlanning||
        !a->positionPostinit||!a->targetAttempted||a->dynamicTargetApplied==a->placedTargetApplied)
         return ActorGoalFailure(q,error,size,"position controller, graph or clock");
@@ -231,6 +234,7 @@ static int ActorMapSetDestination(const GscActorGoalRequest*input,const GscActor
        level.spawning||level.restarted||!ActorMapAvailable()||
        !ActorGoalBuffers(input,sizeof(*input),NULL,0,error,size)||memcmp(input,q,sizeof(*input))||
        !ActorGoalLease(&q->entity,&lease)||!ActorSameSenseOwner(l,&lease)||
+       (atOrigin&&!g_entities[l->entity.slot].r.linked)||
        memcmp(&before,a,sizeof(before))||memcmp(&prior,s,sizeof(prior)))goto done;
     failure=entity?"follow owner changed":"position owner changed";
     if(entity&&!ActorMapLeaderCurrent(&order))goto done;
@@ -295,15 +299,13 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
     }
     if(!ActorGoalLease(&q.entity,&lease)||!nodes)return ActorGoalFailure(&q,error,size,"actor lease or node host");
     if(q.positional){
-        const cod1ActorRecord_t*a=cod1Actors+lease.actorIndex;
-        const cod1SentientRecord_t*s=cod1Sentients+lease.sentientIndex;
         mapped=ActorMapGoalCapture(&lease,&owner);
         if(mapped<0)return ActorGoalFailure(&q,error,size,"position controller or animation owner");
-        /* Before the first body selection a stationary recruit can
-         * still relinquish its unstarted node at the current origin. */
-        if(mapped&&!(mapped==3&&!a->positionAssignment&&!s->rawGoal.entityGoal.epoch&&
-                     !memcmp(q.position,a->nativeData.entity.origin,12)))
-            return ActorMapSetDestination(input,&q,&lease,mapped,&owner,now,current,context,error,size);
+        /* 74490 -> 739A0 also runs when the vector is self.origin.
+         * Equal coordinates preserve the path but still replace a node
+         * and its yaw. The mapped controller owns Think and 4E2D0 even
+         * at rest. Only the separate Training host uses the old sweep. */
+        if(mapped)return ActorMapSetDestination(input,&q,&lease,mapped,&owner,now,current,context,error,size);
         if(ActorGoalSetStationary(input,&q,&lease,now,current,context))return 1;
         if(ActorGoalBuffers(input,sizeof(*input),NULL,0,error,size))ActorGoalFailure(&q,error,size,"stationary position");
         return 0;
