@@ -167,7 +167,11 @@ static int ActorMapPlacedGoalReady(const cod1ActorLease_t*l,const cod1ActorRecor
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  return !a->spawnCompletion.operation&&a->alive&&a->serial==l->serial&&l->serial&&
     ActorRefEqual(&a->owner,&l->entity)&&a->positionPostinit&&a->targetAttempted&&
-    a->placedTargetApplied&&!a->dynamicTargetApplied&&!a->stationaryGoal&&
+    a->placedTargetApplied&&!a->dynamicTargetApplied&&
+    (!a->stationaryGoal||(a->stationaryGoal==1&&!a->goal.assigned&&!a->goalGraphReceipt&&
+      !a->initialGoalAssignment&&a->stationaryGoalTick>=0&&a->stationaryGoalTick<=level.time&&
+      a->spatial.linked&&g_entities[l->entity.slot].r.linked&&
+      ActorMapRawGoalCurrent(l,a->nativeData.entity.origin)))&&
     m->initialized&&m->entered&&m->initTask&&!m->invalid&&m->actorSerial==l->serial&&
     m->runtime&&m->catalog&&!m->currentSource&&!m->selectionSerial&&!m->lastSelectionFrame&&
     !m->resumed4&&!m->force250&&!a->combat.active&&!a->combat.receipt&&!a->pathPlanning&&
@@ -195,7 +199,10 @@ static int ActorMapInitialGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out)
     memcmp(&r->lease,l,sizeof(*l))||m->runtime!=r->runtime||
     m->catalog!=r->catalog||f->count||f->nextNote||f->tick>level.time||
     r->notify->nameCount||r->notify->serial||cod1ActorGoalCancelled||
-    (a->goal.assignment?!ActorMapStoredGoal(l,a):(a->goal.assigned||a->goalGraphReceipt)))return -1;
+    /* setgoalpos at the current origin can supersede an earlier node.
+     * Its nonzero assignment is a sequence number, not a graph handle. */
+    (!a->stationaryGoal&&
+     (a->goal.assignment?!ActorMapStoredGoal(l,a):(a->goal.assigned||a->goalGraphReceipt))))return -1;
  out->controller=*m;out->aux=a->scriptedAux.revision;
  out->program=cod1GenericMapOwner.program;out->bank=cod1GenericMapOwner.id;
  out->early=cod1GenericMapOwner.early;out->peer=cod1GenericMapPeer;

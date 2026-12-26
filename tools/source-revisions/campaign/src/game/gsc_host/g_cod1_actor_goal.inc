@@ -126,7 +126,7 @@ static int ActorGoalSetStationary(const GscActorGoalRequest *borrowed,const GscA
  /* The position command replaces an unstarted node command immediately.
   * Keep assignment identities monotonic for readers retaining an old node. */
  if(previous.assigned){
-     memset(&a->goal,0,sizeof(a->goal));a->goalGraphReceipt=0;
+     memset(&a->goal,0,sizeof(a->goal));a->goalGraphReceipt=0;a->initialGoalAssignment=0;
      a->goal.assignment=previous.assignment+1;
  }
  a->stationaryGoal=1;a->stationaryGoalTick=now;
@@ -151,7 +151,7 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
     cod1PlacedGoal_t placed,last;
     C1MapGoalOwner owner,verified;int mapped=0,applyPosition;
     cod1NodeGoalSource_t node={0},currentNode;
-    uint64_t previousGraph,initial;float yaw;
+    uint64_t previousGraph,initial;int stationary,stationaryTick;float yaw;
     cod1ActorLease_t enemy={0},checkedEnemy;
     GscNodeFieldValue value;const GscNodeQueryHost *nodes=G_Cod1NodeQueryHost();int now,alive,i,ok=0;
     cod1ActorNativeData_t native;cod1SentientDefaults_t sentient;(void)user;
@@ -165,6 +165,8 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
     if(old.assignment==UINT64_MAX)return 0;
     previousGraph=cod1Actors[lease.actorIndex].goalGraphReceipt;
     initial=cod1Actors[lease.actorIndex].initialGoalAssignment;
+    stationary=cod1Actors[lease.actorIndex].stationaryGoal;
+    stationaryTick=cod1Actors[lease.actorIndex].stationaryGoalTick;
     placed=G_Cod1TrainingPlacedGoal(&q.entity,old.assignment+1,&q.node);
     if(placed.status<0)return 0;
     if(!placed.status){
@@ -190,6 +192,8 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
        !ActorGoalLease(&q.entity,&after)||memcmp(&after,&lease,sizeof(lease))||
        previousGraph!=cod1Actors[lease.actorIndex].goalGraphReceipt||
        initial!=cod1Actors[lease.actorIndex].initialGoalAssignment||
+       stationary!=cod1Actors[lease.actorIndex].stationaryGoal||
+       stationaryTick!=cod1Actors[lease.actorIndex].stationaryGoalTick||
        memcmp(&old,&cod1Actors[lease.actorIndex].goal,sizeof(old))||memcmp(&native,&cod1Actors[lease.actorIndex].nativeData,sizeof(native))||
        memcmp(&sentient,&cod1Sentients[lease.sentientIndex].defaults,sizeof(sentient)))goto done;
     /* Pure command commit. No movement completion, pose or initialized flag

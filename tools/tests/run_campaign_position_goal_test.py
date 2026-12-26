@@ -29,7 +29,9 @@ typedef struct {
  struct {int team;float cell0020,goalradius;} defaults;
 } cod1SentientRecord_t;
 typedef struct {
- int positionPostinit,targetAttempted,placedTargetApplied,dynamicTargetApplied,stationaryGoal,alive,pathPlanning;
+ int positionPostinit,targetAttempted,placedTargetApplied,dynamicTargetApplied,stationaryGoal,stationaryGoalTick,alive,pathPlanning;
+ struct {int linked;} spatial;
+ struct {struct {float origin[3];}entity;} nativeData;
  unsigned suppressionPlanes[4];
  uint64_t goalGraphReceipt,pathGraphReceipt,serial,initialGoalAssignment;
  struct {uint64_t operation,program,runtime,catalog,serial;} spawnCompletion;
@@ -140,6 +142,7 @@ static struct {uint64_t revision;} cod1LocoResources={39};
 static int cod1ActorGoalCancelled;
 static uint64_t cod1GenericMapPeer=4;
 static struct {int time;}level={1200};
+static struct {struct {int linked;}r;} g_entities[32];
 static int ActorGenericMapMatches(const void*p){return p&&bound;}
 static struct {uint64_t program,epoch,id,early;} cod1GenericMapOwner={701,64,87,27};
 static int factory=1;
@@ -299,6 +302,19 @@ static void first_visit(void){
     FAIL(p->critical.command_count);FAIL(p->turretMount.currentStack[0]);FAIL(p->critical.stack[0]);
     FAIL(p->scriptedAux.record);FAIL(p->scriptedAux.prefix);FAIL(p->scriptedController.currentSource);
     FAIL(p->spawnCompletion.operation);FAIL(p->scriptedController.force250);FAIL(cod1NormalRecords[0]);
+    /* An explicit node replaces the stationary command, even when a
+     * previous setgoalpos consumed an older node assignment. */
+    p->stationaryGoal=p->spatial.linked=g_entities[l.entity.slot].r.linked=1;
+    p->stationaryGoalTick=level.time;
+    memcpy(p->nativeData.entity.origin,s->rawGoal.position,12);
+    assert(ActorMapInitialGoalOwner(&l,&current)==3);
+    p->goal.assignment=7;
+    assert(ActorMapInitialGoalOwner(&l,&current)==3);
+    FAIL(p->stationaryGoal);FAIL(p->stationaryGoalTick);FAIL(p->nativeData.entity.origin[1]);
+    FAIL(p->initialGoalAssignment);FAIL(p->goalGraphReceipt);FAIL(p->goal.assigned);
+    g_entities[l.entity.slot].r.linked=0;assert(ActorMapInitialGoalOwner(&l,&current)==-1);
+    p->stationaryGoal=p->stationaryGoalTick=p->spatial.linked=0;
+    p->goal.assignment=0;
     FAIL(cod1MapTrees.projection[0].queued.selection);FAIL(p->pathGraphReceipt);
     placementOwner=0;assert(ActorMapInitialGoalOwner(&l,&current)==-1);placementOwner=1;
     p->goal.assigned=1;p->goal.assignment=p->initialGoalAssignment=2;
