@@ -43,6 +43,16 @@ static int deliver(int session,uint64_t id,const GscEntityRef*r,const char*event
 #define gsc_session_notify_entity deliver
 @OWNER@
 @CLOCK@
+typedef struct {
+ struct {uint64_t epoch;}scene;
+ GscEntityRef owner;int argc,unregisteredVoice;
+ struct {char notify[128];}request;
+ Cod1SSPlan plan;
+} GscSoundCall;
+static int GscSoundCurrent(GscSoundCall*c){
+ return c&&c->scene.epoch==17&&G_Cod1EntitySameAllocation(&c->owner);
+}
+@PLAN@
 static GscSoundOwner*s=gscSoundOwners+2;
 static int frame(int now){
  level.time=now;error[0]=0;
@@ -64,7 +74,7 @@ static C1NIdentity setup(int stream,int mode,int start){
  g_entities[0].client=&client;g_entities[2].health=80;g_entities[2].takedamage=1;
  s->owner=(GscEntityRef){17,2,25};s->session=31;
  s->voiced=stream;s->loadedCaption=!stream;s->voiceActive=s->voiceHasNotify=1;
- s->voicePacket.session=31;s->voicePacket.generation=25;
+ s->voicePacket.sound.channel=3;s->voicePacket.session=31;s->voicePacket.generation=25;
  s->voicePacket.sound.entity=2;s->voicePacket.sound.epoch=17;s->voicePacket.sound.sequence=49;
  C1NIdentity id=C1N_PacketIdentity(&s->voicePacket);
  assert(C1N_Begin(&s->pending,&id,"animscript facesound",mode,start,&ops));
@@ -102,7 +112,54 @@ static void interval(int stream,int mode,int start){
  id=setup(stream,mode,start);report(id,0,643);
  assert(frame(start+100)&&!frame(start+99)&&!count&&*error);
 }
+static void overlap(void){
+ static GscSoundCall c;
+ C1NIdentity id=setup(1,1,1000);
+ c.scene.epoch=17;c.owner=s->owner;c.argc=1;c.plan.count=2;
+ strcpy(c.request.notify,"animscript facesound");
+ for(int k=0;k<2;k++){
+  strcpy(c.plan.variants[k].channel,"voice");c.plan.variants[k].streamed=1;
+ }
+ C1NPending before=s->pending;
+ assert(GscSoundIndependentVoice(&c)&&!memcmp(&before,&s->pending,sizeof(before)));
+ s->voicePacket.session++;assert(!GscSoundIndependentVoice(&c));s->voicePacket.session--;
+ s->voicePacket.generation++;assert(!GscSoundIndependentVoice(&c));s->voicePacket.generation--;
+ s->voicePacket.sound.channel=1;assert(!GscSoundIndependentVoice(&c));s->voicePacket.sound.channel=3;
+ c.owner.generation++;assert(!GscSoundIndependentVoice(&c));c.owner.generation--;
+ c.scene.epoch++;assert(!GscSoundIndependentVoice(&c));c.scene.epoch--;
+ c.plan.variants[1].streamed=0;
+ strcpy(c.plan.variants[1].channel,"body");assert(!GscSoundIndependentVoice(&c));
+ strcpy(c.plan.variants[1].channel,"voice");c.plan.variants[0].streamed=0;
+ assert(GscSoundIndependentVoice(&c));
+ gscSoundStreamedSelected=2;assert(!GscSoundIndependentVoice(&c));
+ c.plan.variants[0].streamed=c.plan.variants[1].streamed=1;
+ assert(GscSoundIndependentVoice(&c));
+ gscSoundStreamedSelected=COD1_SS_CAMPAIGN_VOICE_PROFILE;
+ s->pendingSeparate=1;s->voiceHasNotify=0;s->voicePacket.sound.sequence++;
+ C1NIdentity next=C1N_PacketIdentity(&s->voicePacket);
+ report(next,0,350);report(next,1,350);
+ assert(!s->voiceActive&&!memcmp(&s->pending,&before,sizeof(before)));
+ report(id,0,950);
+ assert(frame(1949)&&!count&&frame(1950)&&count==1&&!native);
+ for(int first=0;first<2;first++)for(int second=0;second<2;second++){
+  id=setup(1,first,1000);c.argc=second?3:2;c.unregisteredVoice=0;
+  assert(!GscSoundIndependentVoice(&c));
+  gscTestQuake.sequence=49;gscSoundNativeCall=1;
+  assert(GscSoundPending(&c,1,1,second));
+  gscSoundNativeCall=0;
+  assert(count==1&&native==1&&c.unregisteredVoice==!(first&&second));
+  assert(s->pending.pending==(first&&second));
+  report(id,0,725);
+  assert(frame(1725)&&count==1);
+  if(first&&second){
+   ++id.sequence;report(id,0,826);
+   assert(frame(1826)&&count==2&&native==1);
+  }else assert(frame(6000)&&count==1);
+ }
+ puts("PASS independent streamed and loaded voice, delayed original report and 4 replacement mode pairs");
+}
 int main(void){
+ overlap();
  int n=0;
  for(int stream=0;stream<2;stream++)for(int mode=0;mode<2;mode++)
   for(int start=0;start<750;start+=50){interval(stream,mode,start);n++;}
@@ -120,7 +177,9 @@ def main():
     owner = host[host.index("typedef struct {GscEntityRef owner;Cod1ScriptSoundState"):host.index("static char gscSoundIndices")]
     clock = host[host.index("typedef struct {C1NIdentity identity;"):host.index("static void GscSoundNotifyReset(")]
     clock += host[host.index("static int GscSoundNotifyFlush("):host.index("static int GscSoundMode(")]
-    code = CHECK.replace("@OWNER@", owner).replace("@CLOCK@", clock)
+    plan = host[host.index("static int GscSoundVoicePlan("):host.index("/* Event AC carries no completion.")]
+    plan += host[host.index("static int GscSoundPending("):host.index("static int GscSoundInvokeSelected(")]
+    code = CHECK.replace("@OWNER@", owner).replace("@CLOCK@", clock).replace("@PLAN@", plan)
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "voice.c").write_text(code, encoding="utf-8")

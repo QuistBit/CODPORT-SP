@@ -43,19 +43,30 @@ static int GscSoundExists(void *user,const char *path) {
 static int GscSoundAlias(void *user,char *out,size_t cap) {
  GscSoundCall *c=user;size_t n=strlen(c->alias);if(!GscSoundCurrent(c)||n>=cap)return 0;memcpy(out,c->alias,n+1);return 1;
 }
+static int GscSoundVoicePlan(const Cod1SSPlan*plan,int allowLoaded){
+ unsigned i;
+ if(!gscSoundStreamedSelected||!plan->count||plan->count>COD1_SS_VARIANTS)return 0;
+ for(i=0;i<plan->count;i++){
+  const Cod1SSVariant*v=&plan->variants[i];
+  if(!Cod1SS_Equal(v->channel,"voice")||
+     (!v->streamed&&(!allowLoaded||v->subtitle[0]||
+                     gscSoundStreamedSelected!=COD1_SS_CAMPAIGN_VOICE_PROFILE)))return 0;
+ }
+ return 1;
+}
 /* Native event AC plays the next voice without replacing the older AD
  * notification. Its deadline still belongs to the sample reported for AD,
  * even after the audio channel switches to the new voice. */
 static int GscSoundIndependentVoice(const GscSoundCall *c){
  const GscSoundOwner *side=gscSoundOwners+c->owner.slot;
- unsigned i;
- if(c->argc!=1 || (!Cod1SS_Equal(c->map,"training")&&!(gscSoundStreamedSelected==COD1_SS_CAMPAIGN_VOICE_PROFILE&&Cod1SS_Equal(c->map,"us_intro"))) || !c->plan.count || !side->pending.pending ||
+ C1NIdentity voice=C1N_PacketIdentity(&side->voicePacket);
+ if(c->argc!=1||!side->pending.pending||
     !side->voiced || side->loadedCaption || side->voiceFailed ||
     side->pending.identity.epoch!=c->scene.epoch || side->pending.identity.session!=gscTestId ||
     side->pending.identity.entity!=c->owner.slot || side->pending.identity.generation!=c->owner.generation ||
-    (!side->pendingSeparate && side->voicePacket.sound.sequence!=side->pending.identity.sequence))return 0;
- for(i=0;i<c->plan.count;i++)if((!c->plan.variants[i].streamed&&gscSoundStreamedSelected!=COD1_SS_CAMPAIGN_VOICE_PROFILE) || !Cod1SS_Equal(c->plan.variants[i].channel,"voice"))return 0;
- return 1;
+    (!side->pendingSeparate&&(!C1N_SameOwner(&voice,&side->pending.identity)||
+     side->voicePacket.sound.channel!=3||voice.sequence!=side->pending.identity.sequence)))return 0;
+ return GscSoundVoicePlan(&c->plan,1);
 }
 /* Event AC carries no completion. CHAN_AUTO never replaces a stream,
  * and weapon/item use different mixer channels from CHAN_VOICE.
@@ -195,13 +206,12 @@ static int GscSoundPending(void *user,unsigned index,uint32_t notify,int32_t mod
  memset(&id,0,sizeof(id));id.epoch=c->scene.epoch;id.session=gscTestId;id.entity=c->owner.slot;id.generation=c->owner.generation;id.sequence=gscTestQuake.sequence+1;
  {GscSoundOwner *side=&gscSoundOwners[c->owner.slot];int conflict=0;
  int ok=C1N_BeginResult(&side->pending,&id,c->request.notify,mode,level.time,&ops,&conflict);
- if(conflict && side->voiced && c->plan.count && c->plan.variants[0].streamed &&
-    Cod1SS_Equal(c->plan.variants[0].channel,"voice") && Cod1SS_Equal(c->map,"training")){
+ if(conflict&&side->voiced&&GscSoundVoicePlan(&c->plan,0)){
   /* GAME 466A0 signalled the former waiter and declined the new name.
    * The AD event was already emitted, and the script method returns. */
   c->unregisteredVoice=1;
   side->pendingSeparate=0;
-  G_Printf("[Training voice] second notification declined owner=%u old=%s new=%s\n",
+  G_Printf("[voice] second notification declined owner=%u old=%s new=%s\n",
     id.entity,side->pending.notify,c->request.notify);
   return 1;
  }
@@ -249,7 +259,7 @@ static int GscSoundInvokeSelected(void *user,const GscEntityRef *owner,const cha
   if(!gscSoundStreamedSelected||!C1V_EncodePacket(command,sizeof(command),&p))goto refuse;
   if(GscSoundIndependentVoice(&c)){
    side->pendingSeparate=1;
-   if(g_debugMove.integer)G_Printf("[Training voice overlap] owner=%u old=%llu new=%llu start=%d duration=%d\n",
+   if(g_debugMove.integer)G_Printf("[voice overlap] owner=%u old=%llu new=%llu start=%d duration=%d\n",
      owner->slot,(unsigned long long)side->pending.identity.sequence,(unsigned long long)packet.sequence,
      (int)side->pending.start,side->pending.duration);
   }
