@@ -352,6 +352,18 @@ static int ActorMapDeferredHit(C1MapPoseCall*c){
         G_Cod1GscMapPoseCurrent(q,c->borrowed)&&ActorLeaseValid(l);
 }
 #include "g_cod1_actor_map_mounted_pose.inc"
+/* 4E685: invalidate the nearest-node result once at the common end
+ * of an Actor think, after movement and touch. State changes can dispatch
+ * again before reaching this point. Keep the node and fallback byte for
+ * 735D0: a new lookup without candidates can still use the old pointer. */
+static int ActorMapEndThink(C1MapPoseCall*c,unsigned body,int mounted){
+ const cod1ActorLease_t*l=&c->clock.owner.lease;
+ if(l->kind!=COD1_ACTOR_LEASE_ACTOR||l->actorIndex>=COD1_ACTOR_CAPACITY)return 0;
+ if(cod1Actors[l->actorIndex].mapPath.frame&&(!body||(!mounted&&!ActorMapMotionStep(c))))return 0;
+ if(!ActorMapPublishCurrent(c)||!ActorLeaseValid(l))return 0;
+ cod1Sentients[l->sentientIndex].observation58=0;
+ return 1;
+}
 int G_Cod1MapActorPublish(const C1MCRequest*q,const C1MCPrepared*row){
  unsigned i,j,body=0;
  int mounted;
@@ -375,7 +387,7 @@ int G_Cod1MapActorPublish(const C1MCRequest*q,const C1MCPrepared*row){
      !ActorMapClipRead(n,ref.epoch,&read))return 0;
   if(C1AGT14_Descendant(cod1GenericDefinitions,n,5))body=n;
  }
- if(cod1Actors[i].mapPath.frame&&(!body||(!mounted&&!ActorMapMotionStep(&call))))return 0;
+ if(!ActorMapEndThink(&call,body,mounted))return 0;
  if(!body)return ActorMapDeferredHit(&call);
  {
   const uint64_t before=tree->revision;
