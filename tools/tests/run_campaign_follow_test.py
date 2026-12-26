@@ -176,22 +176,27 @@ static void boundaries(void){
 #define COD1_ACTOR_LEASE_PLAYER 1
 #define COD1_ACTOR_LEASE_ACTOR 2
 typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
-typedef struct {GscEntityRef entity,target;} GscActorGoalRequest;
+typedef struct {GscEntityRef entity,target;int now_ms,positional;float position[3];struct {unsigned index;} node;} GscActorGoalRequest;
 typedef struct {struct {float origin[3];} ps;} client_t;
 typedef struct {client_t *client;struct {float currentOrigin[3];} r;} gentity_t;
 typedef struct {
     GscEntityRef entity;uint64_t serial;unsigned kind,actorIndex,sentientIndex;
 } cod1ActorLease_t;
 typedef struct {uint64_t serial;GscEntityRef owner;} Cod1ObservationTarget;
-typedef struct {int assigned;uint64_t assignment;float position[3];} cod1ActorGoalSnapshot_t;
+typedef struct {int assigned;uint64_t assignment;float position[3];int changed;} cod1ActorGoalSnapshot_t;
 typedef struct {
     struct {struct {int followmin,followmax;} allocation;uint32_t pathWords[246],cell0774;} defaults;
     struct {struct {uint32_t word[5];} row[COD1_SENTIENT_CAPACITY];} observations;
     Cod1ObservationTarget observationTargets[COD1_SENTIENT_CAPACITY];
-    struct {int busy;} motion;
+    struct {int busy,active,model;} motion;
+    int positionPostinit,targetAttempted,placedTargetApplied,dynamicTargetApplied;
+    uint64_t positionAssignment,initialGoalAssignment;
+    struct {struct {float origin[3];} entity;} nativeData;
+    struct {struct {uint64_t serial;} contact;} mapPath;
+    unsigned char rawGoalCell078f;
     unsigned sentientIndex;
     uint64_t serial;
-    struct {int claimedNode40Known,claimedNode40;} turretMount;
+    struct {int claimedNode40Known,claimedNode40,currentStack[4];} turretMount;
     struct {int active;uint64_t receipt;GscEntityRef enemy;} combat;
     cod1ActorGoalSnapshot_t goal;
     GscEntityRef owner;
@@ -204,7 +209,7 @@ typedef struct {
     unsigned kind,node0044,observation54,followPending,actorIndex;
     unsigned char observation58,observation59;
     uint64_t nearestGraphReceipt;
-    int activation,anchorTime,followTime;
+    int activation,anchorTime,followTime,enemyKnown;
     struct {unsigned team;float goalradius,goalradiusSquared,cell0020;} defaults;
     struct {GscEntityRef entityGoal;float position[3];unsigned node0040,node004c;} rawGoal;
 } cod1SentientRecord_t;
@@ -553,6 +558,7 @@ static void pending(void){
 /* The reference observations varied the result of the nearest-point
  * provider. With no candidate the same chain still exists, but no node
  * participates in the navigation query (the index mask omits type 0). */
+static void mappedCached(void);
 static void replayFollow(void){
  FILE*f=fopen("cached.bin","wb");
  C1PSNode vertices[8]={0};
@@ -617,11 +623,180 @@ static void replayFollow(void){
   }
  }
  assert(!fclose(f)&&searches==1120);
+ mappedCached();
  C1NTreeFree(tree);
 }
 
+#include "g_cod1_actor_postinit_target.h"
+typedef struct {int index;} C1AC14Node;
+typedef struct {uint64_t selection;} C1MapGoalOwner;
+static int swapped,replacementFault;
+static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*o){
+ o->selection=replacementFault==9?45:44;
+ return 2;
+}
+static int ActorMapAvailable(void){return 1;}
+static int ActorGoalBuffers(const void*p,size_t n,void*out,size_t bytes,char*error,size_t size){
+ return p&&n==sizeof(GscActorGoalRequest);
+}
+static int ActorMapContactHeld(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){return 0;}
+static int SentientLeaseForEntity(const GscEntityRef*r,cod1ActorLease_t*l){
+ return G_Cod1EntitySameAllocation(r)&&ActorPerceptionMemberLease(cod1Sentients+r->slot,l);
+}
+static int ActorClaimRead(const cod1ActorLease_t*l,int now,C1AC14Node*n){
+ return now==level.time&&ActorCoverBinding(cod1Actors+l->actorIndex);
+}
+static int ActorClaimChange(const cod1ActorLease_t*l,int now,const C1AC14Node*n){
+ cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
+ cod1SentientRecord_t*s=cod1Sentients+l->sentientIndex;
+ assert(!n&&ActorCoverBinding(a)&&s->rawGoal.node0040==s->rawGoal.node004c);
+ if(replacementFault==8)return 0;
+ swapped++;
+ s->rawGoal.node0040=0;s->claimGraph=0;a->turretMount.claimedNode40=0;
+ return 1;
+}
+/* mapped destination methods */
+static int editCurrent(void*ctx){
+ assert(cod1ActorGoalBusy);
+ switch(replacementFault){
+ case 1:return 0;
+ case 2:cod1ActorGoalCancelled=1;break;
+ case 3:++cod1Sentients[0].serial;break;
+ case 4:++cod1Sentients[2].node0044;break;
+ case 5:++cod1Actors[1].observations.row[0].word[2];break;
+ case 6:++cod1Sentients[0].anchorTime;break;
+ case 7:g_entities[0].r.currentOrigin[1]++;break;
+ case 10:++cod1Sentients[3].rawGoal.node004c;break;
+ case 11:++((GscActorGoalRequest*)ctx)->target.generation;break;
+ }
+ return 1;
+}
+static int mappedOrder(void){
+ cod1ActorLease_t l;
+ GscActorGoalRequest in={cod1Sentients[1].owner,cod1Sentients[0].owner},q;
+ C1MapGoalOwner owner={44};
+ char why[128]={0};
+ in.now_ms=level.time;in.positional=2;q=in;
+ assert(ActorGoalLease(&in.entity,&l));
+ int ok=ActorMapSetDestination(&in,&q,&l,2,&owner,level.time,editCurrent,&in,why,sizeof(why));
+ assert(!cod1ActorGoalBusy&&!cod1ActorGoalCancelled);
+ if(!ok&&!replacementFault&&!fault)fprintf(stderr,"mapped order refusal %s self=%u old=%u claim=%u ready=%d busy=%d\n",
+   why,in.entity.slot,cod1Sentients[1].rawGoal.node004c,cod1Sentients[1].rawGoal.node0040,cod1EntityReady,cod1GraphBusy);
+ assert(ok?!why[0]:!!why[0]);
+ return ok;
+}
+static void setupOrder(unsigned state,unsigned previous,int claim,unsigned count,int when,int inrange,float x){
+ cod1ActorRecord_t*a=cod1Actors+1;
+ cod1SentientRecord_t*s=cod1Sentients;
+ const uint32_t data[5]={73,4,103,103,0x106};
+ memset(cod1Actors,0,sizeof(cod1Actors));memset(s,0,sizeof(cod1Sentients));
+ memset(g_entities,0,sizeof(g_entities));memset(cod1SentientByEntity,0,sizeof(cod1SentientByEntity));
+ graph.count=8;level.time=5000;level.previousTime=4950;level.framenum=83;
+ fault=replacementFault=swapped=0;
+ for(unsigned i=0;i<8;i++)row(i,1,i+1,(int)i-1,100.f*i,i%3==0?0.f:i%3==1?1.5f:50.f);
+ for(unsigned i=0;i<4;i++){
+  s[i].owner=(GscEntityRef){57,i,1};s[i].serial=22+i;
+  s[i].kind=i?COD1_ACTOR_LEASE_ACTOR:COD1_ACTOR_LEASE_PLAYER;
+  s[i].defaults.team=2;cod1SentientByEntity[i]=i+1;
+ }
+ a->owner=s[1].owner;a->serial=s[1].serial;a->sentientIndex=1;
+ a->alive=a->nativeDataInitialized=a->placedTargetApplied=a->targetAttempted=a->positionPostinit=1;
+ a->defaults.allocation.followmin=-5;a->defaults.allocation.followmax=-1;
+ s[0].node0044=6;s[0].anchorTime=4900;s[0].chainGraph=9;
+ s[2].node0044=7;s[2].anchorTime=4900;s[2].chainGraph=9;
+ s[1].rawGoal.position[0]=400;s[1].rawGoal.position[2]=30;
+ s[1].defaults.goalradius=27;s[1].defaults.goalradiusSquared=729;
+ s[1].defaults.cell0020=124;s[1].enemyKnown=1;
+ g_entities[0].r.currentOrigin[0]=x;
+ g_entities[1].r.currentOrigin[0]=-600;g_entities[1].r.currentOrigin[1]=30;g_entities[1].r.currentOrigin[2]=20;
+ memcpy(a->nativeData.entity.origin,g_entities[1].r.currentOrigin,12);
+ a->goal.assignment=8;a->goal.assigned=!state;a->goalGraphReceipt=9;
+ memcpy(a->goal.position,s[1].rawGoal.position,12);
+ if(state){
+  unsigned old=state==1?0:2;
+  s[1].rawGoal.entityGoal=s[old].owner;s[1].followSerial=s[old].serial;
+  s[1].rawGoal.node004c=previous;s[1].followTime=when;
+  s[1].followPending=!previous;s[1].chainGraph=9;a->positionAssignment=8;
+ }
+ if(claim){
+  s[1].claimGraph=a->combat.receipt=9;s[1].rawGoal.node0040=4;
+  a->turretMount.claimedNode40Known=a->turretMount.claimedNode40=a->combat.active=1;
+  cover[3]=(Cod1CoverEntry){a->serial,INT_MAX,1};
+ }
+ a->defaults.pathWords[0x380/4]=count|(count<<16);
+ a->defaults.pathWords[0x384/4]=count?(count-1)<<16:0;
+ if(count)a->pathGraphReceipt=9;
+ a->defaults.cell0774=1000;a->rawGoalCell07e4=0x11223344;
+ a->rawGoalCell078f=(unsigned char)inrange;
+ memcpy(a->observations.row[0].word,data,sizeof(data));
+}
+static void mappedCached(void){
+ cod1ActorRecord_t*a=cod1Actors+1;
+ cod1SentientRecord_t*s=cod1Sentients+1;
+ for(int miss=0;miss<2;miss++)for(int fail=0;fail<=5;fail++){
+  static const int errors[]={0,1,2,7,10,20};
+  setupOrder(2,4,1,7,5000,0,500);
+  s->observation54=5;s->nearestGraphReceipt=9;
+  C1PFSetFloat((unsigned char*)a->defaults.pathWords,0x3b0,32768);
+  C1PFSetShort((unsigned char*)a->defaults.pathWords,0x38a,2047);
+  for(unsigned k=0;k<8;k++){
+   nodes[116*k+0x20]=1;nodes[116*k+0x24]=(unsigned char)!miss;
+  }
+  checks=queries=0;fault=errors[fail];
+  int ok=mappedOrder();
+  assert(ok==!fail&&checks&&!cod1GraphBusy);
+  if(fail){
+   assert(!swapped&&s->rawGoal.node004c==4&&s->rawGoal.node0040==4);
+   assert(a->goal.assignment==8&&a->pathGraphReceipt==9&&s->rawGoal.entityGoal.slot==2);
+   assert(a->defaults.pathWords[0x380/4]==(7|(7<<16)));
+  }else{
+   assert(swapped==1&&s->rawGoal.entityGoal.slot==0&&a->positionAssignment==9);
+   assert(!a->defaults.pathWords[0x380/4]&&!a->pathGraphReceipt&&s->followPending==(unsigned)miss);
+   assert(s->rawGoal.node004c==(miss?0:5));
+   assert(s->rawGoal.position[2]==(miss?30:0));
+  }
+ }
+ fault=0;
+ puts("PASS releasing a shared point with cached route, new destination, blocked path and ten failures");
+}
+static void mappedOrders(void){
+ cod1ActorRecord_t*a=cod1Actors+1;
+ cod1SentientRecord_t*s=cod1Sentients+1;
+ const unsigned previous[4]={0,3,4,8},counts[4]={0,1,7,32};
+ const float origins[4]={-120,350,540,780};
+ unsigned released=0,repeat=0,total=0;
+ FILE*f=fopen("replacement.bin","wb");assert(f);
+ for(unsigned state=0;state<3;state++)for(unsigned j=0;j<(state?4u:1u);j++)
+ for(int claim=0;claim<2;claim++)for(unsigned c=0;c<4;c++)
+ for(int tick=0;tick<2;tick++)for(int range=0;range<2;range++)for(unsigned pos=0;pos<4;pos++){
+  setupOrder(state,previous[j],claim,counts[c],tick?5000:4930,range,origins[pos]);
+  if(!mappedOrder()){fprintf(stderr,"case %u %u %d %u %d %d %u\n",state,j,claim,c,tick,range,pos);assert(0);}
+  assert(ActorFollowTarget(s)==cod1Sentients&&s->defaults.cell0020==-1);
+  assert(!a->goal.assigned&&a->positionAssignment==a->goal.assignment&&a->goal.assignment==(state==1?8:9));
+  assert(a->pathGraphReceipt==(state==1&&c?9:0)&&a->goalGraphReceipt==9);
+  assert(!memcmp(s->rawGoal.position,a->goal.position,12));
+  uint32_t result[19]={s->rawGoal.node0040,s->rawGoal.node004c,s->followTime,
+     cod1Sentients->node0044,cod1Sentients->anchorTime};
+  memcpy(result+5,s->rawGoal.position,12);memcpy(result+8,&s->defaults.goalradius,4);
+  memcpy(result+9,&s->defaults.goalradiusSquared,4);
+  memcpy(result+10,a->defaults.pathWords+0x380/4,8);
+  result[12]=a->defaults.cell0774;result[13]=a->rawGoalCell07e4;
+  memcpy(result+14,a->goalObservationTail,16);result[18]=a->rawGoalCell078f;
+  assert(fwrite(result,sizeof(result),1,f)==1);
+  released+=swapped;repeat+=state==1;total++;
+ }
+ assert(!fclose(f)&&total==1152&&released==64&&repeat==512);
+ for(int i=1;i<=11;i++){
+  setupOrder(2,4,1,7,5000,0,350);replacementFault=i;
+  assert(!mappedOrder()&&!swapped&&s->rawGoal.node0040==4&&s->rawGoal.node004c==4);
+  assert(s->rawGoal.entityGoal.slot==2&&a->goal.assignment==8&&a->pathGraphReceipt==9);
+  assert(s->defaults.cell0020==124&&a->defaults.pathWords[0x380/4]==(7|(7<<16)));
+  assert(a->defaults.cell0774==1000&&a->rawGoalCell07e4==0x11223344);
+ }
+ puts("PASS active follow, shared claims and 11 rejected changes during selection");
+}
 int main(void){
-    matrix(0);matrix(1);boundaries();followers();followTravel();pending();replayFollow();
+    matrix(0);matrix(1);boundaries();followers();followTravel();pending();replayFollow();mappedOrders();
     return 0;
 }
 """
@@ -657,10 +832,22 @@ def main():
         probe += stage[stage.index("/* Follow orders may"):stage.index("/* Stationary movement")]
         probe += route[route.index("/* 52050 asks"):route.index("static int ActorRoutePublish(")]
         code = code.replace("/* cached route code */", probe)
+        goal = (host / "gsc_host/g_cod1_actor_goal.inc").read_text("utf-8")
+        def method(src, name, kind="int"):
+            at = src.index("static " + kind + " " + name + "(")
+            return src[at:src.index("\n}", at)+2]
+        mapped = [method(route, "ActorSameSenseOwner"), method(goal, "ActorGoalReadPosition"),
+                  method(goal, "ActorGoalFailure"), method(goal, "ActorGoalPublishPosition", "void"),
+                  method(goal, "ActorMapSetDestination")]
+        code = code.replace("/* mapped destination methods */", "\n".join(mapped))
         (out/'follow.c').write_text(code,encoding='utf-8')
         subprocess.run(['cl','/nologo','/std:c11','/MT','/W3','/fp:precise','/I',ROOT/'tools/source-revisions/campaign/src/game','/I',SRC/'gsc_host','/I',SRC,
                         *flags,'follow.c','/link','/incremental:no'],cwd=out,check=True)
         subprocess.run([out/'follow.exe'],cwd=out,check=True)
+        replacement=(out/'replacement.bin').read_bytes()
+        assert len(replacement)==1152*76
+        assert hashlib.sha256(replacement).hexdigest()=='bdb9caf416d760700dd8540e265eee7829497979bf110ccb3b0c8cdfb7d79e40'
+        print('PASS 1152 GAME leader assignments, 512 repeated identities and 64 shared claim releases')
         actual=(out/'actual.bin').read_bytes()
         assert len(actual)==6144*32
         assert hashlib.sha256(actual).hexdigest()=='6226ab8f8e4ab6692086a63c4097ce3bf8783ff6e1f78bf210666eb6a455a6d0'

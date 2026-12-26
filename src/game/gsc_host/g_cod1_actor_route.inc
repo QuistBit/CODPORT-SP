@@ -272,6 +272,7 @@ static int ActorRouteTrace(void*context,int capsule,const float*a,const float*b,
 typedef struct {
  cod1ActorLease_t owner,leader;
  int now,previous,frame,goalBusy;
+ unsigned previousDestination;
  const C1FollowGoalPlan*plan;
  const cod1FollowRequest_t*query;
  const cod1ActorRouteGraphInput_t*in;
@@ -287,7 +288,7 @@ static int ActorFollowProbeOwners(const C1FollowProbe*c){
   c->goalBusy==!!cod1ActorGoalBusy&&ActorLeaseValid(l)&&ActorLeaseValid(&c->leader)&&
   a->alive&&a->nativeDataInitialized&&!a->pathPlanning&&
   s->nearestGraphReceipt==q->graph&&s->observation54==(unsigned)c->in->path.nearestNode+1&&
-  s->rawGoal.node004c==q->previous&&s->defaults.team==(unsigned)c->in->request.team&&
+  s->rawGoal.node004c==c->previousDestination&&s->defaults.team==(unsigned)c->in->request.team&&
   a->defaults.allocation.followmin==q->minimum&&a->defaults.allocation.followmax==q->maximum&&
   t->chainGraph==q->graph&&t->node0044==q->anchor&&
   !memcmp(q->origin,g_entities[l->entity.slot].r.currentOrigin,12)&&
@@ -305,6 +306,7 @@ static int ActorProbeFollowPath(const cod1ActorRecord_t*actor,const cod1Sentient
  cod1FollowRouteResult_t outcome;
  cod1ActorGoalSnapshot_t previous;
  uint64_t goalGraph=actor->goalGraphReceipt,pathGraph=actor->pathGraphReceipt;
+ uint32_t previousCounts=actor->defaults.pathWords[(0x6f4-0x374)/4];
  Cod1ObservationTarget binding;
  uint32_t observation[5];
  cod1FollowResult_t*v=&plan->result;
@@ -316,8 +318,11 @@ static int ActorProbeFollowPath(const cod1ActorRecord_t*actor,const cod1Sentient
     actor!=cod1Actors+c.owner.actorIndex||!ActorPerceptionMemberLease(target,&c.leader)||
     (C1PFShort((const unsigned char*)actor->defaults.pathWords,0x380)>0&&actor->pathGraphReceipt!=q->graph))return 0;
  c.now=q->now;c.previous=level.previousTime;c.frame=level.framenum;c.goalBusy=!!cod1ActorGoalBusy;
- c.plan=plan;c.query=q;c.in=&in;
+ c.plan=plan;c.query=q;c.in=&in;c.previousDestination=self->rawGoal.node004c;
  memcpy(in.path.words,actor->defaults.pathWords,sizeof(in.path.words));
+ /* A replacement starts the reachability trial with the counts already
+  * cleared. The live path still belongs to the old order until commit. */
+ if(plan->replacing)memset(in.path.words+0x380,0,4);
  in.path.nearestNode=(int)self->observation54-1;in.graphReceipt=q->graph;
  in.request.now=q->now;in.request.team=(int)self->defaults.team;
  memcpy(in.request.origin,q->origin,12);memcpy(in.request.goal,v->position,12);
@@ -327,6 +332,7 @@ static int ActorProbeFollowPath(const cod1ActorRecord_t*actor,const cod1Sentient
  memcpy(observation,actor->observations.row[c.leader.sentientIndex].word,sizeof(observation));
  if(!ActorFollowProbeOwners(&c))return 0;
  outcome=G_Cod1NodeGraphFollowRoute(q->epoch,v->destination,q->previous,&in,&services);
+ if(plan->replacing)memcpy(in.path.words+0x380,&previousCounts,4);
  if(!outcome.verified||!ActorFollowProbeOwners(&c)||
     actor->motion.busy||actor->pathGraphReceipt!=pathGraph||actor->goalGraphReceipt!=goalGraph||
     memcmp(&previous,&actor->goal,sizeof(previous))||

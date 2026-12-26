@@ -141,7 +141,17 @@ static int current(void*u){
   return ++currentCalls&&!(fault==19&&currentCalls==4);
 }
 #define G_Printf(...) ((void)0)
+static int ActorSameSenseOwner(const cod1ActorLease_t*a,const cod1ActorLease_t*b){
+ return !memcmp(&a->entity,&b->entity,sizeof(a->entity))&&a->serial==b->serial&&
+  a->actorIndex==b->actorIndex&&a->sentientIndex==b->sentientIndex;
+}
 #define ActorSetEntityGoal(...) 0
+/* The paired follow fixture binds this branch to the real graph. */
+typedef struct {int same;} C1MapLeaderOrder;
+#define ActorMapLeaderBind(...) 0
+#define ActorMapLeaderPlan(...) 0
+#define ActorMapLeaderCurrent(...) 0
+#define ActorMapLeaderCommit(...) assert(0)
 #define G_Cod1RunnerStep(...) 0
 #define TrainingJumperExitNode(...) 0
 #define ActorMotionAdoptGoal(...) assert(0)
@@ -329,7 +339,7 @@ def main():
         start = source.index(("static void " if name == "ActorGoalPublishPosition" else "static int ") + name + "(")
         return source[start:source.index("\n}", start) + 2]
     methods = "\n".join(get(name) for name in (
-        "ActorGoalReadPosition", "ActorGoalPositionBound", "ActorGoalPosition", "ActorGoalSetStationary", "ActorGoalFailure", "ActorGoalPublishPosition", "ActorMapSetPosition", "ActorGoalInvoke"))
+        "ActorGoalReadPosition", "ActorGoalPositionBound", "ActorGoalPosition", "ActorGoalSetStationary", "ActorGoalFailure", "ActorGoalPublishPosition", "ActorMapSetDestination", "ActorGoalInvoke"))
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as work:
         (Path(work) / "goal.c").write_text(FIXTURE.replace("@METHODS@", methods), encoding="utf-8")

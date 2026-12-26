@@ -4,7 +4,7 @@ typedef struct {
     cod1FollowResult_t result;
     cod1SentientRecord_t *target;
     uint64_t graph;
-    int now,heldThisTick;
+    int now,heldThisTick,replacing;
     int (*current)(void*);
     void *context;
 } C1FollowGoalPlan;
@@ -13,7 +13,7 @@ static int ActorProbeFollowPath(const cod1ActorRecord_t*,const cod1SentientRecor
 
 /* A refresh may still own both the formation point (+4c) and an
  * independent physical reservation (+40). Only the live combat owner
- * may refresh in that case. A new script assignment still needs release. */
+ * may refresh in that case. New assignments stage any release separately. */
 static int ActorFollowClaimCurrent(const cod1ActorRecord_t *a,const cod1SentientRecord_t *s,
                                    const cod1SentientRecord_t *leader){
     return a&&(s->rawGoal.node004c||s->followPending)&&s->defaults.team==2&&leader!=s&&leader->defaults.team==2&&
@@ -32,15 +32,16 @@ static int ActorChooseFollowGoal(const cod1ActorRecord_t *actor,const cod1Sentie
     unsigned i;
     if(!target->chainGraph||!target->node0044||
        (self->chainGraph&&self->chainGraph!=target->chainGraph)||
-       (self->rawGoal.node0040&&!ActorFollowClaimCurrent(actor,self,target))||
-       (self->rawGoal.node004c&&
+       (self->rawGoal.node0040&&(plan->replacing?self->claimGraph!=target->chainGraph:
+      !ActorFollowClaimCurrent(actor,self,target)))||
+       (self->rawGoal.node004c&&!plan->replacing&&
        (!ActorRefEqual(&self->rawGoal.entityGoal,&target->owner)||self->chainGraph!=target->chainGraph))||
        target->anchorTime>level.time||self->followTime>level.time){
         EntityError(error,capacity,"setgoalentity requires a current friendly chain");return 0;
     }
     q.epoch=self->owner.epoch;q.serial=self->serial;q.graph=target->chainGraph;
     q.anchor=target->node0044;q.refresh=target->anchorTime!=level.time;
-    q.now=level.time;q.previous=self->rawGoal.node004c;q.sameTick=self->followTime==q.now;
+    q.now=level.time;q.previous=plan->replacing?0:self->rawGoal.node004c;q.sameTick=self->followTime==q.now;
     /* The fresh allocation owns a zero +78c. No active script writer
      * sets that word in this profile. */
     memcpy(q.origin,g_entities[self->owner.slot].r.currentOrigin,sizeof(q.origin));
@@ -144,7 +145,7 @@ static int ActorRefreshFollowGoal(cod1ActorRecord_t *a,cod1SentientRecord_t *s,
  * 73A80 then chooses direct position, existing position, or a real follow
  * search. A tie can draw from the GAME random stream. The cached-start
  * trial can query physics, so keep the caller bound until its last read.
- * Both callers already excluded claims, active paths and repeated owners. */
+ * A mapped command pins the previous claim, route and leader before entry. */
 static int ActorEntityGoalData(const cod1ActorRecord_t *actor,const cod1SentientRecord_t *sentient,
  const GscEntityRef *ref,const uint32_t **observation,const float **position,C1FollowGoalPlan *plan,
  char *error,size_t capacity){
@@ -177,6 +178,63 @@ static int ActorEntityGoalData(const cod1ActorRecord_t *actor,const cod1Sentient
     }
     return isfinite((*position)[0])&&isfinite((*position)[1])&&isfinite((*position)[2]);
 }
+static int ActorSameSenseOwner(const cod1ActorLease_t*,const cod1ActorLease_t*);
+/* 73810 replaces the follow point before 73A80 ranks the new chain.
+ * Keep the old live reservation until every borrowed read has returned.
+ * Repeated identity bypasses the route and observation writes. */
+typedef struct {
+    C1FollowGoalPlan plan;
+    cod1ActorLease_t leader;
+    cod1SentientRecord_t roster[COD1_SENTIENT_CAPACITY];
+    float origin[3];
+    uint32_t observation[5];
+    int same;
+} C1MapLeaderOrder;
+static int ActorMapLeaderBind(C1MapLeaderOrder*o,const cod1SentientRecord_t*s,
+                              const GscEntityRef*ref,uint64_t graph){
+    unsigned index;
+    const cod1SentientRecord_t*t;
+    if(!G_Cod1EntitySameAllocation(ref)||(index=cod1SentientByEntity[ref->slot])==0||
+       index>COD1_SENTIENT_CAPACITY)return 0;
+    t=cod1Sentients+index-1;
+    if(t==s||!t->node0044||t->chainGraph!=graph||!ActorPerceptionMemberLease(t,&o->leader)||
+       o->leader.sentientIndex!=index-1||!ActorRefEqual(ref,&o->leader.entity)||!o->leader.serial)return 0;
+    o->same=ActorRefEqual(ref,&s->rawGoal.entityGoal);
+    if(o->same&&ActorFollowTarget(s)!=t)return 0;
+    memcpy(o->origin,g_entities[ref->slot].r.currentOrigin,12);
+    memcpy(o->roster,cod1Sentients,sizeof(o->roster));
+    return 1;
+}
+static int ActorMapLeaderPlan(C1MapLeaderOrder*o,const cod1ActorRecord_t*a,const cod1SentientRecord_t*s,
+                              int(*current)(void*),void*ctx,char*error,size_t size){
+    const uint32_t*row=NULL;
+    const float*point=NULL;
+    if(o->same)return 1;
+    o->plan.replacing=1;o->plan.current=current;o->plan.context=ctx;
+    if(!ActorEntityGoalData(a,s,&o->leader.entity,&row,&point,&o->plan,error,size)||
+       !row||o->plan.target!=cod1Sentients+o->leader.sentientIndex)return 0;
+    memcpy(o->observation,row,sizeof(o->observation));
+    return 1;
+}
+static int ActorMapLeaderCurrent(const C1MapLeaderOrder*o){
+    const GscEntityRef*ref=&o->leader.entity;
+    cod1ActorLease_t lease;
+    return G_Cod1EntitySameAllocation(ref)&&cod1SentientByEntity[ref->slot]==o->leader.sentientIndex+1&&
+        !memcmp(o->roster,cod1Sentients,sizeof(o->roster))&&
+        !memcmp(o->origin,g_entities[ref->slot].r.currentOrigin,12)&&
+        ActorPerceptionMemberLease(cod1Sentients+o->leader.sentientIndex,&lease)&&
+        ActorSameSenseOwner(&lease,&o->leader);
+}
+static void ActorMapLeaderCommit(const C1MapLeaderOrder*o,cod1ActorRecord_t*a,cod1SentientRecord_t*s){
+    a->defaults.pathWords[(0x6f4-0x374)/4]=0;
+    a->defaults.cell0774=0;
+    a->rawGoalCell07e4=o->observation[0];
+    memcpy(a->goalObservationTail,o->observation+1,sizeof(a->goalObservationTail));
+    s->rawGoal.entityGoal=o->leader.entity;
+    ActorCommitFollowGoal(s,&o->plan);
+    if(o->plan.result.destination)memcpy(s->rawGoal.position,o->plan.result.position,12);
+}
+
 /* Public Sentient method 0x20074520. The empty-path direct-position branch
  * uses the observer's five native words for the chosen Sentient. A repeated
  * target skips 0x20073810, including path release and position refresh. */
