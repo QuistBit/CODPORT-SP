@@ -40,7 +40,7 @@ typedef struct {unsigned version,bytes,contentsMask;int passEntity[2];float star
 typedef struct { float fraction; } trace_t;
 static struct { int previousTime,time,framenum,spawning,restarted; }level;
 static uint64_t cod1EntityEpoch,cod1TurretResourceEpoch,cod1GenericMapPeer,cod1TurretFrameBusyEpoch;
-typedef struct {uint64_t program;}cod1ActorBankOwner_t;
+typedef struct {uint64_t program,id,epoch,early;}cod1ActorBankOwner_t;
 static cod1ActorBankOwner_t cod1GenericMapOwner;
 static struct {int busy;}cod1TurretAnimationOperation;
 static int cod1EntityReady,cod1TurretBusy,selected,draws,blocked,mode,prepared;
@@ -52,7 +52,10 @@ static gentity_t g_entities[ENTITYNUM_WORLD];
 #define TEST_GUN (*cod1Turrets)
 #define ent (g_entities[2])
 static C1TI14Plan expected;
-static int TurretMapGunSelected(void){return selected;}
+static uint64_t cod1TurretAnimationReceipt;
+static int TurretMapGunSelected(void){
+ return selected&&cod1GenericMapPeer&&cod1GenericMapPeer==cod1TurretAnimationReceipt;
+}
 static C1TRecord*TurretFind(const GscEntityRef*ref){
  return TEST_GUN.used&&!memcmp(&owner,ref,sizeof(owner))&&!memcmp(&TEST_GUN.owner,ref,sizeof(owner))?&TEST_GUN:NULL;
 }
@@ -342,6 +345,14 @@ static int trap_Cod1ModelPartName(const cod1ModelResourceReference_t*in,int i,co
  return 1;
 }
 @MODEL_STORAGE@
+static struct { int ready; } cod1MapTrees;
+static struct { cod1ActorBankOwner_t bank;struct {uint64_t runtime,program;}key; } gscMapClockBinding;
+typedef struct {uint64_t receipt;int(*current)(uint64_t);} GscMapExecutionCertificate;
+static int GscCampaignProgramCurrent(uint64_t e){return e==cod1EntityEpoch;}
+static int gscTestEntityMode=43,gscTestPreparingEarly,gscVehicleFramesSelected=1,gscTestSession=1;
+static uint64_t gscTestId=81;
+static struct {int prepared,consumed,cancelled;uint64_t epoch,id,receipt;}gscTestEarlyProgram={1,1,0,41,81,75};
+@SCRIPT_SCOPE@
 #include "gsc_host/g_cod1_turret_map_think.inc"
 #include "gsc_host/g_cod1_turret_scripted.inc"
 @FACTORY_TURN@
@@ -349,7 +360,11 @@ static void init(int stop,int test,float pitch,float yaw){
  mode=test;blocked=stop;draws=prepared=0;
  memset(cod1TurretMasks,0,sizeof(cod1TurretMasks));
  cod1TurretModel=loaded;
- cod1GenericMapOwner.program=271;cod1GenericMapPeer=4;
+ cod1GenericMapOwner=(cod1ActorBankOwner_t){271,81,41,75};
+ cod1GenericMapPeer=cod1TurretAnimationReceipt=4;
+ gscMapClockBinding.bank=cod1GenericMapOwner;
+ gscMapClockBinding.key.runtime=124;gscMapClockBinding.key.program=271;
+ cod1MapTrees.ready=1;
  cod1EntityEpoch=cod1TurretResourceEpoch=41;selected=cod1EntityReady=1;
  level.time=1100;level.previousTime=1050;level.framenum=7;level.restarted=0;
  ent.inuse=1;ent.classname="misc_mg42";ent.s.eType=ET_GENERAL;
@@ -833,11 +848,13 @@ static void prePlayer(void){
 static void scriptedTicks(const c1mrResource_t*model,const unsigned char*a,const unsigned char*b,const unsigned lengths[2]){
  GscTurretFactoryRow*r=gscFactoryTurrets;
  liveModel=model;blob[0]=a;blob[1]=b;sizes[0]=lengths[0];sizes[1]=lengths[1];
- for(fault=7;fault>=0;--fault){
+ for(int peer=0;peer<2;peer++)for(fault=7;fault>=0;--fault){
   memset(cod1ScriptedModels,0,sizeof(cod1ScriptedModels));
   memset(r,0,sizeof(*r));opened=closed=validated=partsRead=0;
   init(8,0,0,15);TEST_GUN.used=0;TEST_GUN.due=1150;TEST_GUN.handler=12;
   cod1TurretResourceEpoch=0;
+  if(!peer)cod1GenericMapPeer=cod1TurretAnimationReceipt=0;
+  assert(TurretMapGunSelected()==peer&&TurretScriptedMapSelected());
   r->owner=owner;r->present=r->committed=1;r->serial=9;r->resource=&definition;
   r->modelIndex=ent.s.modelindex=5;
   r->due=1100;r->handler=13;r->tracking.yaw=15;r->tracking.lastTickMs=950;
@@ -848,6 +865,22 @@ static void scriptedTicks(const c1mrResource_t*model,const unsigned char*a,const
   level.time=1099;
   assert(G_Cod1TurretPlacedTurn(&ent)&&!validated&&!opened);
   level.time=1100;
+  if(!fault){
+    for(int k=0;k<8;k++){
+     if(k==0)gscTestEarlyProgram.cancelled=1;
+     if(k==1)cod1TurretAnimationReceipt++;
+     if(k==2)gscMapClockBinding.key.runtime=0;
+     if(k==3)gscMapClockBinding.bank.id++;
+     if(k==4)gscMapClockBinding.key.program++;
+     if(k==5)cod1MapTrees.ready=0;
+     if(k==6)gscTestEarlyProgram.receipt++;
+     if(k==7)gscTestSession=0;
+     assert(!G_Cod1TurretPlacedTurn(&ent)&&!validated&&!opened&&r->due==1100&&r->handler==13);
+     gscTestEarlyProgram.cancelled=0;gscTestEarlyProgram.receipt=75;gscTestSession=1;
+     cod1TurretAnimationReceipt=cod1GenericMapPeer;cod1MapTrees.ready=1;
+     gscMapClockBinding.key.runtime=124;gscMapClockBinding.key.program=271;gscMapClockBinding.bank.id=81;
+    }
+  }
   assert(G_Cod1TurretPlacedTurn(&ent)==!fault);
   assert(!gscFactoryTurretBusy&&!cod1TurretFrameBusyEpoch&&opened==closed);
   if(fault){
@@ -858,6 +891,7 @@ static void scriptedTicks(const c1mrResource_t*model,const unsigned char*a,const
   assert(r->record.restPitch==(model==&loaded?expected.pitch[8]:-90));
   assert(G_Cod1TurretPlacedTurn(&ent)&&validated==3);
   autoSetup(1,1);TEST_GUN.used=0;pool[35].activation=-2;
+  if(!peer)cod1GenericMapPeer=cod1TurretAnimationReceipt=0;
   c1tpStaticPose_t idle;
   assert(C1TP_BuildPose(model,(float[]){0,15,0},0,&idle));
   assert(C1TP_WorldMuzzle(&idle,ent.r.currentOrigin,ent.r.currentAngles,&TEST_GUN.flash));
@@ -876,7 +910,7 @@ static void scriptedTicks(const c1mrResource_t*model,const unsigned char*a,const
   assert(opened==2&&closed==2);
  }
  r->present=0;fault=0;memset(cod1SentientByEntity,0,sizeof(cod1SentientByEntity));
- printf("PASS %u-bone factory schedule, registered pose, live scan, state transitions and 7 refusals\n",model->skeleton.boneCount);
+ printf("PASS %u-bone factory with/without mounted bank, real pose, live scan, transitions and 15 refusals\n",model->skeleton.boneCount);
 }
 static int scriptChecks,failAt;
 static int scriptedCurrent(void*ctx){
@@ -993,6 +1027,15 @@ def main():
         shots = (OVERLAY / "gsc_host/g_cod1_turret_shot_host.inc").read_text(encoding="utf-8")
         types = shots[shots.index("typedef struct {int used,damage"):shots.index("static c1tsRandom_t")]
         code = CHECK.replace("@RECORD@", record).replace("@SHOT_TYPES@", types)
+        game = (OVERLAY / "gsc_host/g_cod1_gsc_test.c").read_text(encoding="utf-8")
+        generic = (OVERLAY / "gsc_host/g_cod1_actor_generic_host.inc").read_text(encoding="utf-8")
+        scope = []
+        for source, key in [(generic, "static int ActorGenericMapMatches("),
+                            (game, "static int GscMapReceiverScope("),
+                            (game, "int G_Cod1GscScriptedGunCurrent(")]:
+            pos = source.index(key)
+            scope.append(source[pos:source.index("\n}", pos) + 2])
+        code = code.replace("@SCRIPT_SCOPE@", "\n".join(scope))
         masks = host[host.index("typedef struct {int valid;C1TRecord owner;"):host.index("static c1mrResource_t cod1TurretModel;")]
         start = host.index("int G_Cod1TurretInitialMaskCurrent(")
         masks += host[start:host.index("\n}", start) + 2]

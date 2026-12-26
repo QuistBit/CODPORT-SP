@@ -3,6 +3,11 @@
 #include "../bg_cod1_turret_initial_pose14.h"
 #include "../bg_cod1_turret_unoccupied14.h"
 extern int G_Cod1GscPlacedGunEvent(const cod1ActorBankOwner_t*,const GscEntityRef*,int,int);
+extern int G_Cod1GscScriptedGunCurrent(const cod1ActorBankOwner_t *);
+static int TurretScriptedMapSelected(void){
+    return ActorGenericMapMatches(&cod1GenericMapOwner)&&
+        G_Cod1GscScriptedGunCurrent(&cod1GenericMapOwner);
+}
 typedef struct C1TGunTurn_s C1TGunTurn;
 static int TurretGunnerCurrent(const C1TGunTurn*);
 typedef struct {
@@ -20,7 +25,8 @@ static int TurretTurnScope(const C1TMapTurn*t){
  return t->epoch&&cod1TurretFrameBusyEpoch==t->epoch&&t->epoch==cod1EntityEpoch&&
    cod1EntityReady&&!level.spawning&&!level.restarted&&level.framenum==t->frame&&
    t->now==level.time&&t->previous==level.previousTime&&t->program==cod1GenericMapOwner.program&&
-   t->bank==cod1GenericMapPeer&&TurretMapGunSelected()&&
+   t->bank==cod1GenericMapPeer&&
+   (t->scriptCurrent?TurretScriptedMapSelected():TurretMapGunSelected())&&
    !cod1TurretBusy&&!cod1TurretAnimationOperation.busy&&
    (t->scriptCurrent ?
     t->model&&!t->gunner&&!TurretFind(&t->gun.owner)&&t->scriptCurrent(t->scriptContext)==1 :

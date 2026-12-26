@@ -2966,6 +2966,16 @@ static int GscTestPauseFrame(void){
 }
 
 #include "g_cod1_map_controller_frame.inc"
+/* Script-created guns use a registered static skeleton. A map with no
+ * mounted Actor may have no animation peer, but its program, early
+ * preparation and live actor bank must still be exactly the same. */
+int G_Cod1GscScriptedGunCurrent(const cod1ActorBankOwner_t *b){
+    GscMapExecutionCertificate map={G_Cod1EntityMapEpoch(),GscCampaignProgramCurrent};
+    return !gscTestBusy&&!gscTestCompleted&&gscTestEntityMode==43&&
+        !level.spawning&&!level.restarted&&GscMapReceiverScope(b,map)&&
+        !memcmp(b,&gscMapClockBinding.bank,sizeof(*b))&&
+        gscMapClockBinding.key.runtime&&gscMapClockBinding.key.program==b->program;
+}
 /* A type-10 event outside a VM call is queued in the completed frame's
  * current bucket. A shot made by GSC has its own in-call event owner. */
 static int GscPlacedGunScope(const cod1ActorBankOwner_t*b,const GscEntityRef*gun,int now){

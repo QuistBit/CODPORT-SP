@@ -66,7 +66,7 @@ int G_Cod1ScriptedTurretStep(cod1TurretStep_t*step,int(*current)(void*),void*ctx
  const c1mrResource_t*model;
  const C1TS14Record*d;
  cod1TurretStep_t work;
- if(!step||!current||!current(ctx)||cod1TurretFrameBusyEpoch||!TurretMapGunSelected())return 0;
+ if(!step||!current||!current(ctx)||cod1TurretFrameBusyEpoch||!TurretScriptedMapSelected())return 0;
  work=*step;
  if(work.owner.epoch!=cod1EntityEpoch||!G_Cod1EntitySameAllocation(&work.owner)||
     !work.modelIndex||g_entities[work.owner.slot].s.modelindex!=work.modelIndex||
