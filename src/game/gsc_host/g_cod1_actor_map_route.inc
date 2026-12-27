@@ -1206,7 +1206,8 @@ static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){
     (m->q&&!m->lookNodes&&m->q->method!=GSC_ACTOR_INTERRUPT_POINT&&a->alive&&
      m->bank.epoch==m->lease.entity.epoch&&
      ActorMapMovementBeforePush(&m->lease,a,dispatch,cod1FaceFrames[i].identity,m->bank.program))||
-    (m->q&&!a->alive&&ActorMapPendingCommand(a,m->q)&&!a->motion.busy&&!a->turretMount.mounted&&
+    (!a->alive&&((m->q&&ActorMapPendingCommand(a,m->q))||ActorMapPendingAim(a,m->q,m->lookNodes))&&
+     !a->motion.busy&&!a->turretMount.mounted&&
      a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED)))reason="controller";
  else if(!a->mapPath.goal||a->goal.assignment<a->mapPath.goal||
          !ActorMapRouteGoal(&m->lease,a))reason="goal";

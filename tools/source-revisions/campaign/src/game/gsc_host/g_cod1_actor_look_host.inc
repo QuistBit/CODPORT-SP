@@ -175,6 +175,16 @@ static int ActorMapOpponentPrior(C1ALCall*c,C1ActorPoseRead*read){
        ActorPoseReadBeginMode(&c->entity,c->now,read,C1_POSE_DEATH_SIGHT)))return 0;
  c->poseRead=read;return 1;
 }
+extern int MapSessionActiveAim(const GscActorLookRequest*,int,int(*)(void*),void*);
+static int ActorMapPendingAimRead(const C1ALCall*c,cod1ActorLease_t*l){
+ const GscActorLookRequest*q;
+ if(c->mapEye!=2||c->mapCommand||c->bytes!=sizeof(*q)||!(q=c->source)||!c->copy||
+    q->method!=GSC_ACTOR_LOOK_AIM_AT_POS||q->now_ms!=c->now||
+    memcmp(q,c->copy,sizeof(*q))||!ActorRefEqual(&q->entity,&c->entity)||
+    !MapSessionActiveAim(q,c->now,c->current,c->ctx)||
+    !ActorMapPendingTagLease(&c->entity,l))return 0;
+ return ActorMapPendingAim(cod1Actors+l->actorIndex,NULL,q);
+}
 static int ActorLookAllocation(C1ALCall*c,cod1ActorLease_t*l){
  if(!c->mapCommand&&((c->mapEye==5&&c->current==ActorMapLookFrameCurrent&&c->bytes==sizeof(GscEntityRef))||
     (c->mapEye==2&&c->current==ActorFireEyeCurrent)))return ActorMapOpponentLease(&c->entity,l);
@@ -184,7 +194,7 @@ static int ActorLookAllocation(C1ALCall*c,cod1ActorLease_t*l){
     !memcmp(&c->mapCommand->lease,l,sizeof(*l));
  /* A live frame needs no death tag or second XAnim projection check. */
  if(ActorGoalLease(&c->entity,l)||ActorMapPendingMuzzle(c,l)||
-    ActorMapPendingEyeRead(c,l)||ActorMapPendingLook(c,l))return 1;
+    ActorMapPendingEyeRead(c,l)||ActorMapPendingLook(c,l)||ActorMapPendingAimRead(c,l))return 1;
  if(ActorDeathTagRead(c)&&ActorMapPendingTagLease(&c->entity,l))return 1;
  return ((c->current==ActorMapLookFrameCurrent&&!c->mapCommand&&c->bytes==sizeof(GscEntityRef))||
     ActorDeathTagRead(c))&&ActorMapDeathPoseLease(&c->entity,l);

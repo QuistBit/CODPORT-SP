@@ -231,7 +231,7 @@ static int ActorMapPathFieldsAtClock(C1ActorMapCommand*m){
  if(m->q->method!=GSC_ACTOR_ANIMATION_AIM_NODES||
     cod1GenericActors[m->lease.actorIndex].tick==m->now)return ActorMapPathFields(m);
  if(!G_Cod1ActorReserveSettled()||!ActorMapTriggerAim(m)||
-    !ActorPoseReadBegin(&m->lease.entity,m->now,&prior))return 0;
+    !ActorPoseReadBeginMode(&m->lease.entity,m->now,&prior,!cod1Actors[m->lease.actorIndex].alive))return 0;
  m->triggerPose=&prior;
  ok=ActorMapPathFields(m);
  m->triggerPose=NULL;

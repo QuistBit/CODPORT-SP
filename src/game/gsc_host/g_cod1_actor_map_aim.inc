@@ -40,7 +40,7 @@ static int ActorMapAimBindPose(C1ALCall*c,C1ActorPoseRead*prior){
  if(c->eye.tick<c->now){
   if(!ActorMapTriggerAim(m)||!G_Cod1ActorReserveSettled())return 0;
   cod1ActorLookOperation.readStage=prior;cod1ActorLookOperation.readBytes=sizeof(*prior);
-  if(!ActorPoseReadBegin(&c->entity,c->now,prior))return 0;
+  if(!ActorPoseReadBeginMode(&c->entity,c->now,prior,!cod1Actors[m->lease.actorIndex].alive))return 0;
   c->poseRead=m->triggerPose=prior;
  }
  return ActorMapAimClockCurrent(c,cod1GenericActors[c->lease.actorIndex].tick);

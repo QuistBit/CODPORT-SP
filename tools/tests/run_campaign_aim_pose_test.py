@@ -105,7 +105,7 @@ typedef struct {
  int(*current)(void*);void*ctx;const C1ActorPoseRead*poseRead;C1ActorMapCommand*aimCommand;
 } C1ALCall;
 static struct {void*readStage,*stage;size_t readBytes,bytes;} cod1ActorLookOperation;
-typedef struct {int aimNodesSet,aimNodesRuntime,aimNodesCatalog;unsigned aimNodes154[6];struct {int mounted;}turretMount;} cod1ActorRecord_t;
+typedef struct {int alive,aimNodesSet,aimNodesRuntime,aimNodesCatalog;unsigned aimNodes154[6];struct {int mounted;}turretMount;} cod1ActorRecord_t;
 typedef struct {int id;} gentity_t;
 typedef struct {unsigned pending[N];} Notify;
 typedef struct {Lease lease;int tick,used,nodes,names,runtime,catalog,revision;Notify*notify;} C1GARecord;
@@ -128,7 +128,8 @@ static int ActorMapClipRead(unsigned n,uint64_t epoch,C1MapClipRead*v){v->ordina
 static const char*ActorGenericName(C1GARecord*r,unsigned p){return "";}
 static int ActorMapTriggerAim(const C1ActorMapCommand*m){return !!m->lookNodes;}
 static int G_Cod1ActorReserveSettled(void){return 1;}
-static int ActorPoseReadBegin(const GscEntityRef*e,int now,C1ActorPoseRead*read){
+static int ActorPoseReadBeginMode(const GscEntityRef*e,int now,C1ActorPoseRead*read,int pending){
+ assert(!pending);
  assert(!e->slot&&now==500);reads++;read->phase.previousTime=450;return 1;
 }
 static int ActorMapTriggerPoseCurrent(const C1ActorMapCommand*m,C1GARecord*r){
@@ -175,7 +176,7 @@ static void dispatch(int prior){
  reads=prepares=tags=applied=taken=0;live=1;
  *r=(C1GARecord){{0,31},prior?450:500,1,1,1,2,3,7,&notes};
  memcpy(cod1Actors->aimNodes154,ordinals,sizeof(ordinals));
- cod1Actors->aimNodesSet=1;cod1Actors->aimNodesRuntime=q.runtime_identity=2;cod1Actors->aimNodesCatalog=q.catalog_identity=3;
+ cod1Actors->alive=1;cod1Actors->aimNodesSet=1;cod1Actors->aimNodesRuntime=q.runtime_identity=2;cod1Actors->aimNodesCatalog=q.catalog_identity=3;
  c.lease=m.lease=r->lease;c.epoch=4;c.eye.tick=r->tick;c.mapEye=2;
  c.aimCommand=&m;c.source=m.lookNodes=&q;q.method=GSC_ACTOR_LOOK_AIM_AT_POS;
  c.now=m.now=q.now_ms=500;c.current=m.current=confirm;c.ctx=m.ctx=r;

@@ -206,6 +206,23 @@ static int ActorMapReviewPrivate(const void*p,size_t n){
  * ActorPoseReadAllowed rechecks the full phase, owner and tree revision. */
 extern int G_Cod1GscMapTriggerPhase(const cod1ActorReadPhase_t*);
 static int ActorMapFacialPose(const GscActorAnimationRequest*);
+static int ActorMapPendingCommand(const cod1ActorRecord_t*,const GscActorAnimationRequest*);
+/* A lethal hit queues SET 6 before the outgoing MAIN receives
+ * killanimscript. Aiming can resume in that same VM wave, after the
+ * stance knobs. Require the exact outgoing controller and all six
+ * existing aim/shoot declarations. This grants no new controller step. */
+static int ActorMapPendingAim(const cod1ActorRecord_t*a,const GscActorAnimationRequest*q,
+                              const GscActorLookRequest*look){
+ unsigned j;
+ if(a->alive||!!q==!!look||!a->mapPath.frame||!ActorMapPendingCommand(a,NULL))return 0;
+ if(q){
+  if(q->method!=GSC_ACTOR_ANIMATION_AIM_NODES||q->notify[0]||
+     q->scalar_bits[0]||q->scalar_bits[1]||q->scalar_bits[2])return 0;
+ }else if(look->method!=GSC_ACTOR_LOOK_AIM_AT_POS)return 0;
+ for(j=0;j<6;j++)if(!ActorAimLeaf(q?q->animation[j].ordinal:a->aimNodes154[j]))return 0;
+ return 1;
+}
+
 /* A wait in an ordinary locomotion thread can expire before its actor
  * clock advances. Admit the same body edits as ActorLocomotionStage,
  * keeping timed facial restarts on their own path. The blend transaction
@@ -270,7 +287,8 @@ static int ActorMapTriggerInterrupt(const C1ActorMapCommand*m){
 static int ActorMapTriggerAim(const C1ActorMapCommand*m){
  const GscActorAnimationRequest*q=m->q;
  const cod1ActorRecord_t*a=cod1Actors+m->lease.actorIndex;
- if(!a->alive||!a->mapPath.frame||!!q==!!m->lookNodes)return 0;
+ if(!a->mapPath.frame||!!q==!!m->lookNodes)return 0;
+ if(!a->alive)return ActorMapPendingAim(a,q,m->lookNodes);
  if(!q)return m->lookNodes->method==GSC_ACTOR_LOOK_AIM_AT_POS;
  return q->method==GSC_ACTOR_ANIMATION_AIM_NODES&&!q->notify[0]&&
         !q->scalar_bits[0]&&!q->scalar_bits[1]&&!q->scalar_bits[2];
@@ -1003,6 +1021,7 @@ static int ActorMapAnimationLease(const GscEntityRef*ref,cod1ActorLease_t*l,
  if(!ActorClockLease(ref,l))return 0;
  a=cod1Actors+l->actorIndex;
  if(a->alive)return 1;
+ if(ActorMapPendingAim(a,q,lookNodes))return 1;
  if(lookNodes)return 0;
  if(a->turretMount.currentStack[0]!=6){
   const int valid=ActorMapPendingAnimation(a,q);
@@ -1032,6 +1051,20 @@ static int ActorMapAnimationLease(const GscEntityRef*ref,cod1ActorLease_t*l,
   default:return 0;
  }
 }
+/* Report only a failed command. No tree, VM or borrow may be
+ * re-entered while handling an invalidated receiver. */
+static int ActorMapReceiverLost(const GscEntityRef*owner,const char*reason,const C1ActorMapCommand*out){
+ if(out){
+  unsigned n=owner->slot<MAX_GENTITIES?cod1ActorByEntity[owner->slot]:0;
+  const cod1ActorRecord_t*a=n&&n<=COD1_ACTOR_CAPACITY?cod1Actors+n-1:NULL;
+  G_Printf("[map receiver] actor=%u time=%d reason=%s live=%d hp=%d source=%d base=%d next=%d "
+           "commands=%d frame=%llu/%llu\n",owner->slot,level.time,reason,a?a->alive:-1,
+           a?a->nativeData.entity.health:0,a?a->mapPath.source:-1,a?a->turretMount.currentStack[0]:-1,
+           a?a->critical.stack[0]:-1,a?a->critical.command_count:-1,
+           a?(unsigned long long)a->mapPath.frame:0ULL,a?(unsigned long long)a->scriptedController.lastSelectionFrame:0ULL);
+ }
+ return 0;
+}
 static int ActorMapReceiverSelected(const GscEntityRef*input,uint64_t runtime,int now,
  int(*current)(void*),void*ctx,const GscActorAnimationRequest*q,const GscActorLookRequest*lookNodes,C1ActorMapCommand*out){
  const cod1ActorBankOwner_t bank=cod1GenericMapOwner;
@@ -1049,14 +1082,14 @@ static int ActorMapReceiverSelected(const GscEntityRef*input,uint64_t runtime,in
  if(out)memset(out,0,sizeof(*out));
  if(!cod1EntityReady||level.spawning||owner.epoch!=bank.epoch||cod1GenericOperation.cancelled||
     !ActorMapAnimationLease(&owner,&lease,q,lookNodes)||!G_Cod1ActorPlacedMapDataCurrent(&bank,C1GA_COUNT-1)||
-    !C1AGO14_Matches(&cod1GenericSourceOrder,C1GA_COUNT,bank.epoch,bank.program))return 0;
- tree=ActorMapTreeForLease(&lease);if(!tree)return 0;
+    !C1AGO14_Matches(&cod1GenericSourceOrder,C1GA_COUNT,bank.epoch,bank.program))return ActorMapReceiverLost(&owner,"lease",out);
+ tree=ActorMapTreeForLease(&lease);if(!tree)return ActorMapReceiverLost(&owner,"tree",out);
  revision=tree->revision;pose=tree->serverPoseRevision;slots=tree->slots;
  a=G_Cod1MapReceiverView(&bank,input,runtime,now,current,ctx,0,lease.serial);
- if(!a.source||a.declared!=C1GA_COUNT-1||a.instance!=runtime||!a.space||!a.definition)return 0;
+ if(!a.source||a.declared!=C1GA_COUNT-1||a.instance!=runtime||!a.space||!a.definition)return ActorMapReceiverLost(&owner,"view",out);
  /* The map tree is still keyed by declarations. Never use a compact
   * position as an ordinal or grant Entity playback above its limit. */
- if(!ActorMapReadOperands(q,lookNodes,&a,tree,bank.epoch,before,0))return 0;
+ if(!ActorMapReadOperands(q,lookNodes,&a,tree,bank.epoch,before,0))return ActorMapReceiverLost(&owner,"operands",out);
  cod1GenericOperation.busy=1;
  ok=current(ctx)==1&&!cod1GenericOperation.cancelled;
  cod1GenericOperation.busy=0;
@@ -1067,9 +1100,9 @@ static int ActorMapReceiverSelected(const GscEntityRef*input,uint64_t runtime,in
     !C1AGO14_Matches(&cod1GenericSourceOrder,C1GA_COUNT,bank.epoch,bank.program)||
     !ActorMapAnimationLease(&owner,&after,q,lookNodes)||memcmp(&lease,&after,sizeof(lease))||
     generation!=cod1MapTrees.generation||ActorMapTreeForLease(&after)!=tree||
-    tree->revision!=revision||tree->serverPoseRevision!=pose||tree->slots!=slots)return 0;
+    tree->revision!=revision||tree->serverPoseRevision!=pose||tree->slots!=slots)return ActorMapReceiverLost(&owner,"renewal",out);
  b=G_Cod1MapReceiverView(&bank,input,runtime,now,current,ctx,1,after.serial);
- if(!ActorMapSameView(&a,&b)||!ActorMapReadOperands(q,lookNodes,&b,tree,bank.epoch,before,1))return 0;
+ if(!ActorMapSameView(&a,&b)||!ActorMapReadOperands(q,lookNodes,&b,tree,bank.epoch,before,1))return ActorMapReceiverLost(&owner,"confirm",out);
  if(out){
   out->q=q;out->lookNodes=lookNodes;out->current=current;out->ctx=ctx;out->bank=bank;out->lease=lease;out->view=b;
   out->generation=generation;out->revision=revision;out->pose=pose;out->slots=(uintptr_t)slots;
