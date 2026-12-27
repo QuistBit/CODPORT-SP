@@ -65,11 +65,14 @@ def native_probe(run, args, folder, inputs, name):
                      "test_profile_api.obj", "c1perf.obj"], folder, "link-test-api")
 
 
-def check_recipe(builder, build, options, msvc):
+def check_recipe(builder, build, options, msvc, *, campaign=True):
     measured = "--actor-profile" in options
     inputs = build / "obj/inputs"
     overlay = inputs / "actor-profile"
     compile_calls, link_calls, headers = [], [], set()
+    renderer_groups = set()
+    renderer_sources = set()
+    tr_header = "src/renderer/tr_local.h"
     real_run = builder.run
     recipe = json.loads((ROOT / "tools/windows-x86.json").read_text("utf8"))
 
@@ -89,6 +92,27 @@ def check_recipe(builder, build, options, msvc):
     def observe(tool, args, directory, label):
         name = directory.name
         if tool == "cl.exe":
+            # A different group must never restore a shorter command
+            # ring, a displaced client_t, or a stale public game API.
+            for rel in ("src/client/client.h", "src/server/server.h", "src/qcommon/qcommon.h",
+                        "src/game/cod1_precache.h", "src/game/g_cod1_gsc_test.h"):
+                live = ROOT / "tools/source-revisions/campaign" / rel
+                wanted = live if campaign and live.is_file() else ROOT / rel
+                if measured and (overlay / rel).is_file():
+                    wanted = overlay / rel
+                check((inputs / rel).read_bytes() == wanted.read_bytes(), (rel, name, label))
+            if name == "renderer":
+                index = int(label.split("-")[-1])
+                renderer_groups.add(index)
+                renderer_sources.update(Path(arg).name for arg in args if arg.endswith(".c"))
+                selected = ROOT / tr_header
+                candidate = ROOT / "tools/source-revisions/campaign" / tr_header
+                if campaign and candidate.is_file():
+                    selected = candidate
+                if measured and (overlay / tr_header).is_file():
+                    selected = overlay / tr_header
+                check((inputs / tr_header).read_bytes() == selected.read_bytes(),
+                      ("renderer sort and surface ABI", campaign, label))
             shim = str(inputs / PROFILE_SOURCE) in args
             check(("/DC1PERF_MODULE=1" in args) == (shim and name != "wolf"), (name, label))
             if shim:
@@ -104,9 +128,9 @@ def check_recipe(builder, build, options, msvc):
                 if name == "wolf" and not shim:
                     group = recipe[name]["compile"][int(label.split("-")[-1])]
                     if group.get("headers") == "118C":
-                        pinned = ROOT / "tools/source-revisions/118C/game/bg_cod1_script_sound.h"
-                        check((inputs / SOUND).read_bytes() == pinned.read_bytes(), "pinned 118C")
-                        headers.add("pinned")
+                        check((inputs / SOUND).read_bytes() == (overlay / SOUND).read_bytes(),
+                              "118C must not discard the selected campaign sound header")
+                        headers.add("shared")
                 if name in ("game", "cgame") and not shim:
                     check((inputs / SOUND).read_bytes() == (overlay / SOUND).read_bytes(),
                           f"{name} must restore the instrumented sound header")
@@ -120,19 +144,23 @@ def check_recipe(builder, build, options, msvc):
     with contextlib.ExitStack() as stack:
         stack.enter_context(patch.object(builder, "run", observe))
         stack.enter_context(patch.object(builder.subprocess, "run", trace_stage))
-        stack.enter_context(patch.object(sys, "argv", ["build_windows.py", "--campaign",
+        profile_flags = ["--campaign"] if campaign else []
+        stack.enter_context(patch.object(sys, "argv", ["build_windows.py", *profile_flags,
                                                        "--output", str(build), *options]))
         if not msvc:
             stack.enter_context(patch.dict(os.environ, {"VSCMD_ARG_TGT_ARCH": "x86"}))
             stack.enter_context(patch.object(builder.shutil, "which", lambda tool: tool))
         builder.main()
+    check(renderer_groups == set(range(len(recipe["renderer"]["compile"]))), "renderer groups")
+    check({"tr_main.c", "tr_shader.c", "tr_surface.c", "tr_backend.c"} <= renderer_sources,
+          "renderer sort and surface users")
     modules = sorted(MODULES) if measured else []
     check(sorted(compile_calls) == modules == sorted(link_calls), "module coverage")
     check(overlay.exists() == measured, "overlay isolation")
     if not measured:
         check(not (inputs / "src/qcommon/c1perf.h").exists(), "unexpected profiler")
         return
-    check(headers == {"inputs", "frame", "game", "cgame", "pinned"}, "header coverage")
+    check(headers == {"inputs", "frame", "game", "cgame", "shared"}, "header coverage")
     metadata = json.loads((overlay / "profile.json").read_text("ascii"))
     check(metadata["hot"] == ("--actor-hot" in options), "hot probes")
     check(metadata["memory"] == ("--actor-no-memory" not in options), "memory probes")
@@ -147,6 +175,8 @@ def main():
     args = parser.parse_args()
     builder = load_builder(ROOT / "tools/build_windows.py")
     check_flags(builder)
+    with tempfile.TemporaryDirectory() as output:
+        check_recipe(builder, Path(output).resolve(), [], args.msvc, campaign=False)
     for options in ([], ["--actor-profile"], ["--actor-profile", "--actor-hot", "--actor-no-memory"]):
         with tempfile.TemporaryDirectory() as output:
             check_recipe(builder, Path(output).resolve(), options, args.msvc)

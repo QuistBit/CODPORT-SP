@@ -135,7 +135,10 @@ def main():
     # structures also travel across DLLs. A captured pre-campaign header
     # must never override the selected campaign ABI.
     shared = {"src/server/server.h", "src/client/client.h", "src/qcommon/qcommon.h",
-              "src/game/cod1_precache.h", "src/game/g_cod1_gsc_test.h"}
+              "src/game/cod1_precache.h", "src/game/g_cod1_gsc_test.h",
+              # Both profiles share the sort packing, late shader remap
+              # and rb_surfaceTable layout across renderer groups.
+              "src/renderer/tr_local.h"}
     if campaign is not None:
         shared.update(path.relative_to(campaign).as_posix()
                       for path in (campaign / "src").rglob("*.h"))
