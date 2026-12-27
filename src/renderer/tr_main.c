@@ -183,6 +183,12 @@ void R_FogOff( void ) {
 }
 
 void R_FogOn( void ) {
+	// Stage setup can request fog again after SetIteratorFog opted out.
+	// HUD polygons and menu models use 3D projection without a world.
+	if ( backEnd.refdef.rdflags & RDF_NOWORLDMODEL ) {
+		R_FogOff();
+		return;
+	}
 #if defined(COD1_DIRECT_FOG_WIP) && COD1_DIRECT_FOG_WIP
 	/* CoDSP 0x4F5D50 selects a separate sky record before portal/world
 	 * fog. A missing sky record must stay disabled even when a material
