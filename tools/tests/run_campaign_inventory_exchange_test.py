@@ -30,7 +30,7 @@ typedef struct {int unused;} cod1ActorLease_t;
 #include "g_cod1_contact_world.h"
 #include "bg_cod1_drop_frame.h"
 typedef struct {int giType,giTag;const char*classname;} gitem_t;
-typedef struct {unsigned hash;const char*world;} cwDef_t;
+typedef struct {unsigned hash;const char*world,*radiant;} cwDef_t;
 typedef float vec3_t[3];
 typedef struct {
  int weapon,weaponstate,weaponTime,weaponDelay,grenadeTimeLeft,weapAnimTimer,aiChar;
@@ -63,12 +63,16 @@ static gclient_t clients[2];
 static gitem_t bg_itemlist[MAX_ITEMS];
 static int bg_numItems=MAX_ITEMS,cod1ActorByEntity[32];
 static vec3_t vec3_origin;
-static cwDef_t defs[2]={{633,"m1carbine_world"},{721,"kar98k_world"}};
+static cwDef_t defs[2]={{633,"m1carbine_world","weapon_m1carbine"},{721,"kar98k_world","weapon_kar98k"}};
 static unsigned generations[32],revision;
 static int launches,links,frees,map,missing,mutation,live[32];
 static gentity_t initialLink;
 static const cwDef_t*CW_WeaponDef(int id){return id==36||id==37?defs+id-36:NULL;}
-static const char*CW_String(const cwDef_t*d,const char*k){assert(!strcmp(k,"worldModel"));return d->world;}
+static const char*CW_String(const cwDef_t*d,const char*k){
+ if(!d)return "";
+ if(!strcmp(k,"radiantName"))return d->radiant;
+ assert(!strcmp(k,"worldModel"));return d->world;
+}
 static int CW_Number(const cwDef_t*d,const char*k){assert(d && !strcmp(k,"clipOnly"));return 0;}
 static unsigned CW_RegistryRevision(void){return revision;}
 static int DropMap(void){return !!cod1Drops.key;}
@@ -111,6 +115,7 @@ static void trap_LinkEntity(gentity_t*e){
  if(mutation==6)generations[e->s.number]++;
  if(mutation==7)e->s.modelindex2++;
  if(mutation==9)g_entities[3].r.currentAngles[0]++;
+ if(mutation==10)e->classname=e->item->classname;
 }
 static void G_SetOrigin(gentity_t*e,vec3_t p){
  e->s.pos.trType=TR_STATIONARY;memcpy(e->r.currentOrigin,p,12);memcpy(e->s.pos.trBase,p,12);
@@ -158,7 +163,7 @@ static void seed(void){
  launches=links=frees=missing=mutation=0;map=1;revision=19;
  for(i=0;i<32;i++){live[i]=(i==0||i==3);generations[i]=11;}
  level.time=19500;level.num_entities=8;level.maxclients=1;level.clients=clients;
- bg_itemlist[2]=(gitem_t){IT_WEAPON,36,"weapon_m1carbine"};
+ bg_itemlist[2]=(gitem_t){IT_WEAPON,36,"legacy_slot"};
  bg_itemlist[3]=(gitem_t){IT_WEAPON,37,"weapon_kar98k"};
  g_gametype.integer=GT_SINGLE_PLAYER;g_weaponTeamRespawn.integer=30;
  player->inuse=p->inuse=1;movingCurrent=0;
@@ -239,10 +244,46 @@ int main(void){
  generations[8]++;
  assert(G_Cod1DroppedItemPickupCommit(&b,RESPAWN_SP)==1&&!frees&&live[8]);
  G_Cod1DroppedItemPickupEnd(&b);
- for(i=1;i<=9;i++){
+ for(i=1;i<=10;i++){
   seed();mutation=i;assert(!G_Cod1PickupWeapon(p,player));
   assert(ps->weapons[36]&&!ps->weapons[37]&&ps->ammoclip[36]==15&&ps->ammo[36]==300);
   if(i==6)assert(!frees&&live[8]);else assert(!live[8]);
+ }
+ {
+  /* Eight independent SP item slots have unlike engine and editor names.
+   * Keep the same network slot here to make name-only errors observable. */
+  static const char *classes[][2]={
+   {"weapon_grenadelauncher","weapon_stielhandgranate"},
+   {"NOT_weapon_garandRifle","weapon_m1garand"},
+   {"weapon_grenadepineapple","weapon_fraggrenade"},
+   {"weapon_mosin_nagant","weapon_mosinnagant"},
+   {"weapon_kar98k_sniper","weapon_kar98k_scoped"},
+   {"weapon_mosin_nagant_sniper","weapon_mosinnagantsniper"},
+   {"weapon_rgd-33russianfrag","weapon_russiangrenade"},
+   {"weapon_stalingrad_ammo","ammo"}
+  };
+  const char *previous=defs[0].radiant;
+  int wrong=0;
+  for(i=0;i<8;i++){
+   seed();bg_itemlist[2].classname=classes[i][0];defs[0].radiant=classes[i][1];
+   assert(G_Cod1PickupWeapon(p,player)==RESPAWN_SP&&links==1&&!launches);
+   if(initialLink.classname!=defs[0].radiant||d->classname!=defs[0].radiant)++wrong;
+   assert(G_Cod1EntityCapture(d,&w)&&G_Cod1ContactDropRead(&w,&again));
+   d->classname=d->item->classname;
+   if(G_Cod1MapDroppedWeapon(&w)||G_Cod1ContactDropRead(&w,&again))++wrong;
+  }
+  printf("inventory SP class mismatches=%d\n",wrong);
+  assert(!wrong);
+  seed();defs[0].radiant="";
+  assert(!G_Cod1PickupWeapon(p,player)&&!links&&!launches&&ps->weapons[36]);
+  seed();defs[0].radiant="0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+  assert(!G_Cod1PickupWeapon(p,player)&&!links&&!launches&&ps->weapons[36]);
+  defs[0].radiant=previous;
+  seed();ps->aiChar=1;
+  assert(!G_Cod1DropInventoryWeapon(player,p,36)&&!links&&!launches&&ps->weapons[36]);
+  ps->aiChar=0;
+  assert(!G_Cod1DropInventoryWeapon(player,p,WP_NONE)&&!links&&!launches);
+  assert(!G_Cod1DropInventoryWeapon(player,p,WP_NUM_WEAPONS)&&!links&&!launches);
  }
  seed();level.time=INT_MAX-499;assert(!G_Cod1PickupWeapon(p,player)&&!links);
  seed();g_gametype.integer=GT_TEAM;map=0;
