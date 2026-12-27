@@ -46,10 +46,15 @@ If you have questions concerning this license or the applicable additional terms
 vec3_t playerMins = {-18, -18, -24};
 vec3_t playerMaxs = {18, 18, 48};
 
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+static int Cod1PlacedPlayerStart(gentity_t *spot);
+#endif
+
 /* ClientSpawn is the sole writer of the player's base movement profile.
  * The current collision hull can change in Pmove without changing PS bounds.
  * Keep RTCW's origin relative to the feet and its existing snapshot fields. */
-static void G_PlayerSpawnDimensions(gentity_t *ent,gclient_t *client) {
+static void G_PlayerSpawnDimensions(gentity_t *ent,gclient_t *client,
+                                    gentity_t *spot,vec3_t origin) {
     playerState_t *ps=&client->ps;
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
     int slot=Cod1PlayerLifeSlot(ent);
@@ -69,6 +74,11 @@ static void G_PlayerSpawnDimensions(gentity_t *ent,gclient_t *client) {
          * settled eye has a target but no running transition. */
         ps->cod1EyeTarget=60;
         ps->cod1EyeStart=ps->cod1EyeDown=0;
+        /* The native placement trace has already lowered the foot of the
+         * hull to the support plane. Convert exactly once to the PS origin.
+         * The generic +9 spawn lift is only for the old marker convention. */
+        if(Cod1PlacedPlayerStart(spot))
+            origin[2]=spot->s.origin[2]-ent->r.mins[2];
     } else
 #endif
     {
@@ -119,6 +129,32 @@ void SP_info_player_deathmatch( gentity_t *ent ) {
 equivelant to info_player_deathmatch
 */
 #include "g_cod1_spawn_point.inc"
+
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+static int Cod1PlacedPlayerStart(gentity_t *spot) {
+    GscEntityRef ref;
+    return spot && spot->think==G_Cod1SpawnPointThink &&
+           g_gametype.integer==GT_SINGLE_PLAYER && G_Cod1MapEntities() &&
+           G_Cod1EntityCapture(spot,&ref) && ref.slot<MAX_GENTITIES &&
+           spot==g_entities+ref.slot && cod1SpawnPoints[ref.slot].phase==3 &&
+           G_Cod1SpawnPointCurrent(&ref);
+}
+#endif
+
+static void G_PlayerSpawnBounds(gentity_t *spot,vec3_t mins,vec3_t maxs) {
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+    /* Check exactly the volume selected for the placed CoD spawn. */
+    if(Cod1PlacedPlayerStart(spot)) {
+        const vec3_t low={-15,-15,0},high={15,15,72};
+        VectorAdd(spot->s.origin,low,mins);
+        VectorAdd(spot->s.origin,high,maxs);
+        return;
+    }
+#endif
+    VectorAdd(spot->s.origin,playerMins,mins);
+    VectorAdd(spot->s.origin,playerMaxs,maxs);
+}
+
 void SP_info_player_start( gentity_t *ent ) {
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
  if(Cod1SpawnPointStart(ent))return;
@@ -156,8 +192,7 @@ qboolean SpotWouldTelefrag( gentity_t *spot ) {
 	gentity_t   *hit;
 	vec3_t mins, maxs;
 
-	VectorAdd( spot->s.origin, playerMins, mins );
-	VectorAdd( spot->s.origin, playerMaxs, maxs );
+	G_PlayerSpawnBounds( spot, mins, maxs );
 	num = trap_EntitiesInBox( mins, maxs, touch, MAX_GENTITIES );
 
 	for ( i = 0 ; i < num ; i++ ) {
@@ -1980,7 +2015,7 @@ void ClientSpawn( gentity_t *ent ) {
 	ent->watertype = 0;
 	ent->flags = 0;
 
-	G_PlayerSpawnDimensions( ent, client );
+	G_PlayerSpawnDimensions( ent, client, spawnPoint, spawn_origin );
 
 	client->ps.runSpeedScale = 0.8;
 //	client->ps.sprintSpeedScale = 1.20;
