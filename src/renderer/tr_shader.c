@@ -4691,6 +4691,13 @@ static void ScanAndLoadShaderFiles( void ) {
             }
             Com_sprintf(filename,sizeof(filename),"%s/%s",dirs[d],files[i]);
             n=ri.FS_ReadFile(filename,(void **)&data);
+            /* FS_ReadFile returns a NUL-terminated buffer even for a
+             * successfully opened, zero-byte file. It declares no shaders. */
+            if(n==0 && data && !data[0]) {
+                ri.FS_FreeFile(data);
+                ri.Printf(PRINT_DEVELOPER,"...skipping empty shader file '%s'\n",filename);
+                continue;
+            }
             if(n<=0||!data||n>16*1024*1024||sum+n+2>64*1024*1024) {
                 if(data)ri.FS_FreeFile(data);
                 ri.Printf(PRINT_WARNING,"WARNING: invalid/oversized shader file %s\n",filename);continue;
