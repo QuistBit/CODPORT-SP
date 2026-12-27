@@ -35,6 +35,7 @@ If you have questions concerning this license or the applicable additional terms
 
 
 #include "cg_local.h"
+#include "cg_cod1_render_test.h"
 #include "../game/bg_cod1_inventory.h"
 #include "../game/bg_cod1_script_entity.h"
 #include "../game/bg_cod1_vehicle_ordnance.h"
@@ -560,6 +561,7 @@ static void CG_EntityEffects( centity_t *cent ) {
 
 }
 
+static void CG_RenderTestObserved(const centity_t *,const char *,int,int);
 #include "cg_cod1_ammo_entity.inc"
 
 /*
@@ -571,6 +573,8 @@ CG_General
 
 #include "cg_cod1_turret.inc"
 #include "cg_cod1_turret_actor.inc"
+#include "cg_cod1_render_rig.inc"
+#include "cg_cod1_render_test.inc"
 static void CG_General( centity_t *cent ) {
 	refEntity_t ent;
 	entityState_t       *s1;
@@ -626,8 +630,13 @@ static void CG_General( centity_t *cent ) {
 		!Q_strncmp( CG_ConfigString( CS_MODELS + s1->modelindex ), "xmodel/", 7 );
 	/* A retained script_model with unavailable visual assets remains a real
 	 * server entity. Do not submit renderer handle 0 as diagnostic axes. */
-    if(cod1WorldModel && (CG_TrainingRig(cent)||CG_VehicleBody(cent)))return;
+    if(cod1WorldModel && CG_RenderTestRig(cent)) return;
+    if(cod1WorldModel && (CG_TrainingRig(cent)||CG_VehicleBody(cent))) {
+        if (cg_renderTestActive) CG_RenderTestObserved(cent,"skeleton",ent.hModel,1);
+        return;
+    }
 	if ( cod1WorldModel && !ent.hModel ) {
+		if (cg_renderTestActive) CG_RenderTestObserved(cent,"no-handle",0,0);
 		return;
 	}
     if(CG_Cod1ActorSceneEntity(cent,&ent))return;
@@ -680,7 +689,9 @@ static void CG_General( centity_t *cent ) {
 	}
 
 	// add to refresh list
+	if (cg_renderTestActive) ent.entityNum=s1->number;
 	trap_R_AddRefEntityToScene( &ent );
+	if (cg_renderTestActive) CG_RenderTestObserved(cent,"model",ent.hModel,1);
 
 	memcpy( &cent->refEnt, &ent, sizeof( refEntity_t ) );
 }
@@ -1991,9 +2002,7 @@ static void CG_Mover( centity_t *cent ) {
 	} else {
 		ent.hModel = cgs.gameModels[s1->modelindex];
 	}
-
-	// add to refresh list
-	//trap_R_AddRefEntityToScene(&ent);
+	if (cg_renderTestActive) ent.entityNum=s1->number;
 
 
 	// Rafael
@@ -2032,6 +2041,7 @@ static void CG_Mover( centity_t *cent ) {
 		trap_R_AddRefEntityToScene( &ent );
 	}
 
+	if (cg_renderTestActive) CG_RenderTestObserved(cent,"brush",ent.hModel,ent.hModel!=0);
 	// add propeller and sfx to me109
 	if ( cent->currentState.density == 7 || cent->currentState.density == 8 ) {
 		refEntity_t propeller;
@@ -2525,6 +2535,8 @@ static void CG_AddCEntity( centity_t *cent ) {
 
 	// calculate the current origin
 	CG_CalcEntityLerpPositions( cent );
+	if (cg_renderTestActive)
+		CG_RenderTestObserved(cent,CG_Cod1EntityHidden(&cent->currentState)?"hidden":"unhandled",0,0);
 
 	// add automatic effects
 	CG_EntityEffects( cent );

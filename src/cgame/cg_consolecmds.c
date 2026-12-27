@@ -35,6 +35,7 @@ If you have questions concerning this license or the applicable additional terms
 
 
 #include "cg_local.h"
+#include "cg_cod1_render_test.h"
 #include "cg_r241_frame_trace.h"
 #include "../ui/ui_shared.h"
 
@@ -457,6 +458,7 @@ static consoleCommand_t commands[] = {
 	{ "nextskin", CG_TestModelNextSkin_f },
 	{ "prevskin", CG_TestModelPrevSkin_f },
 	{ "viewpos", CG_Viewpos_f },
+	{ "rt", CG_RenderTestControls },
 	{ "+scores", CG_ScoresDown_f },
 	{ "-scores", CG_ScoresUp_f },
 	{ "+inventory", CG_InventoryDown_f },

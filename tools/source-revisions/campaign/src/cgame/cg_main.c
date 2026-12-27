@@ -35,6 +35,7 @@ If you have questions concerning this license or the applicable additional terms
 
 
 #include "cg_local.h"
+#include "cg_cod1_render_test.h"
 #include "../qcommon/cod1_shared_dobj.h"
 #include "cg_cod1_load_profile51.h"
 #include "cg_r241_frame_trace.h"
@@ -2474,6 +2475,7 @@ void CG_Init( int serverMessageNum, int serverCommandSequence ) {
 
 	CG_ParseServerinfo();
 	cgs.cod1MapEntities=CG_Cod1MapHasV59Header(cgs.mapname);
+	CG_RenderTestStart();
 #if defined(COD1_DIRECT_FOG_WIP) && COD1_DIRECT_FOG_WIP
 	CG_Cod1DirectFogMapInit();
 #endif
@@ -2581,6 +2583,7 @@ Called before every level change or subsystem restart
 =================
 */
 void CG_Shutdown( void ) {
+    CG_RenderTestStop();
     CGSP_ShutdownReport();
     CG_R241TraceReset();
     CG_Cod1SubtitleReset();

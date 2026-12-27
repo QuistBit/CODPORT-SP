@@ -29,6 +29,7 @@ If you have questions concerning this license or the applicable additional terms
 // cg_view.c -- setup all the parameters (position, angle, etc)
 // for a 3D rendering
 #include "cg_local.h"
+#include "cg_cod1_render_test.h"
 static void CG_Cod1PlayerShock(void);
 #include "cg_r241_frame_trace.h"
 #include "../qcommon/cod1_client_frame_scopes.h"
@@ -1705,6 +1706,7 @@ static void CG_DrawActiveFrameUntracedR241( int serverTime, stereoFrame_t stereo
         frameTraceToken_t trace = CG_FrameTraceEnter(FRAME_PHASE_CAMERA);
         inwater = CG_CalcViewValues();
         CG_CalcShakeCamera();
+        if (cg_renderTestActive) CG_RenderTestView();
         CG_ApplyShakeCamera();
         CG_Cod1ScriptQuakeApply();
         CG_FrameTraceLeave(trace, FRAME_PHASE_CAMERA);
@@ -1749,6 +1751,7 @@ static void CG_DrawActiveFrameUntracedR241( int serverTime, stereoFrame_t stereo
 
 		DEBUGTIME
 
+		if (cg_renderTestActive) CG_RenderTestScene();
 		CG_Cod1EfxAdd();
 		CG_AddLocalEntities();
         CG_Cod1DebugTextAdd();

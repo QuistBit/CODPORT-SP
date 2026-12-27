@@ -308,6 +308,10 @@ static int gameCvarTableSize = sizeof( gameCvarTable ) / sizeof( gameCvarTable[0
 
 
 void G_InitGame( int levelTime, int randomSeed, int restart, int coldBotRestart );
+static qboolean g_renderTestActive;
+static void G_RenderTestBegin(void);
+static void G_RenderTestFrame(void);
+static void G_RenderTestEnd(void);
 int G_RunFrame( int levelTime );
 static int G_OpenFrame(int levelTime);
 static int G_RunFrameSlice(int levelTime,int budgetMs);
@@ -1658,7 +1662,12 @@ void G_InitGame( int levelTime, int randomSeed, int restart, int coldBotRestart 
 	Cod1LoadProfileMark( &loadProfile, "shared_entities_media" );
 
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
-	campaignSkipsBotLib = G_Cod1GscNativeCampaignActive() && !AICast_HasMapCharacters();
+	if (g_renderTestActive) G_RenderTestEnd();
+	trap_Cvar_VariableStringBuffer("mapname",map,sizeof(map));
+	g_renderTestActive = g_gametype.integer==GT_SINGLE_PLAYER && G_Cod1MapEntities() &&
+	                     !Q_stricmp(map,"render_test");
+	campaignSkipsBotLib = (G_Cod1GscNativeCampaignActive() || g_renderTestActive) &&
+	                      !AICast_HasMapCharacters();
 #endif
 	if ( !G_Cod1CampaignSkipsBotLib() && trap_Cvar_VariableIntegerValue( "bot_enable" ) ) {
 		int reuseBotLib = restart && !coldBotRestart;
@@ -1670,10 +1679,11 @@ void G_InitGame( int levelTime, int randomSeed, int restart, int coldBotRestart 
 
 	G_RemapTeamShaders();
 
-	G_Cod1AuthorFogInitAfterMapBootstrap( level.time );
+	if (!g_renderTestActive) G_Cod1AuthorFogInitAfterMapBootstrap( level.time );
 	G_Cod1EntityMapReady();
 	Cod1LoadProfileMark( &loadProfile, "map_ready" );
-	G_Cod1GscTestInitAfterMapBootstrap( level.time );
+	if (g_renderTestActive) G_RenderTestBegin();
+	else G_Cod1GscTestInitAfterMapBootstrap( level.time );
 	Cod1LoadProfileMark( &loadProfile, "gsc_after_map" );
 
 	if ( loadProfile.enabled ) {
@@ -1689,6 +1699,7 @@ G_ShutdownGame
 =================
 */
 void G_ShutdownGame( int restart ) {
+	if (g_renderTestActive) G_RenderTestEnd();
 	g_scriptSliceEntered = 0;
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
     g_linkReadPhysical=0;g_linkSliceRunning=0;g_linkTailClient=-1;
@@ -3007,6 +3018,7 @@ static int G_RunFrameSliceImpl(int levelTime,int budgetMs) {
     if (g_frameSliceStage == G_FRAME_PREPARE) {
         if (g_gametype.integer == GT_SINGLE_PLAYER) G_CheckPendingSaveGame();
         G_UpdateCvars();
+        if (g_renderTestActive) G_RenderTestFrame();
         g_frameSliceStage = G_FRAME_SCRIPT;
     }
     if (g_frameSliceStage == G_FRAME_SCRIPT) {
@@ -3144,3 +3156,7 @@ int G_RunFrame(int levelTime){
         G_RunFrameSlice(g_frameSliceTime,0);
     return G_OpenFrame(levelTime) ? G_RunFrameSlice(levelTime,0) : COD1_FRAME_MORE;
 }
+
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+#include "g_cod1_render_test.inc"
+#endif

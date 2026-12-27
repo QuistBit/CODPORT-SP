@@ -401,6 +401,9 @@ static int CGFA4_Entity(centity_t*cent){cgfa4Lease_t lease;cgfa4Resource_t*r;con
     if(owner){
         profilePart=CGAP32_Start();
         ok=trap_R_AddCod1TurretActorToScene(&owner->visual)==1;
+#ifdef CG_COD1_RENDER_TEST_H
+    if (cg_renderTestActive) CG_RenderTestObserved(cent,"shared-pose",owner->visual.hModel,ok);
+#endif
         if(!CGFA4_Current(&lease))goto done;
         if(profilePart)CGAP32_End(C1AP32_SUBMIT,profilePart,ok,(unsigned)s->number);
         if(ok){
@@ -437,6 +440,9 @@ static int CGFA4_Entity(centity_t*cent){cgfa4Lease_t lease;cgfa4Resource_t*r;con
  }
  if(!CGFA4_Current(&lease))goto done;
  profilePart=CGAP32_Start();ok=trap_R_AddCod1TurretActorToScene(&state)==1;
+#ifdef CG_COD1_RENDER_TEST_H
+    if (cg_renderTestActive) CG_RenderTestObserved(cent,"actor",state.hModel,ok);
+#endif
  if(!CGFA4_Current(&lease))goto done;
  if(profilePart)CGAP32_End(C1AP32_SUBMIT,profilePart,ok,(unsigned)s->number);
  if(ok&&shared){

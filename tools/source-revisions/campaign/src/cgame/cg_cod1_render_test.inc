@@ -1,0 +1,351 @@
+#include "../game/bg_cod1_render_range.h"
+#include "cg_cod1_script_fx.h"
+
+qboolean cg_renderTestActive;
+typedef struct {
+    int id,zone,page,slot,rejected;
+    char kind[20],mode[24],name[MAX_QPATH];
+    vec3_t origin;
+    int seen,submitted,handle,asset,next,noted;
+    const char *path;
+} RTC_Sample;
+static struct {
+    RTC_Sample sample[RT_MAX_ROWS];
+    int rowForEntity[MAX_GENTITIES];
+    int serial,count,zone,page,slot,cam,elapsed,trace,previousLog,ready;
+    int drawingHud;
+} rtc;
+static int RTC_Read(const char *key,int low,int high,int def) {
+    char text[48];
+    trap_Cvar_VariableStringBuffer(key,text,sizeof(text));
+    return RT_Decimal(text,low,high,def);
+}
+#include "cg_cod1_render_batch.inc"
+
+static const char *const rtcZoneNames[RT_ZONES]={
+    "Static models","Motion & visibility","Characters","Weapons & items",
+    "Vehicles","Skeleton & tags","Materials & FX","HUD & reticles","Light & LOD"
+};
+void CG_RenderTestStop(void) {
+    if (!cg_renderTestActive) return;
+    CG_RenderTestRigsReset();
+    memset(&rtc,0,sizeof(rtc));
+    cg_renderTestActive=qfalse;
+}
+void CG_RenderTestStart(void) {
+    CG_RenderTestStop();
+    if (cgs.cod1MapEntities && cgs.gametype==GT_SINGLE_PLAYER && cgs.localServer &&
+        !Q_stricmp(cgs.mapname,"maps/render_test.bsp")) {
+        cg_renderTestActive=qtrue;
+        RTC_PlanBegin();
+        CG_Printf("[render_test] stage=client map=%s controls=rt\n",cgs.mapname);
+    }
+}
+static void RTC_PrintHelp(void) {
+    CG_Printf("rt zone A..I | page -1..N | next | prev | slot -1..7 | solo 0/1 | pick <name>\n");
+    CG_Printf("rt cam 0..5 (0 walk) | distance 64..2800 | spin -360..360 | yaw -360..360 | turret 0/1\n");
+    CG_Printf("rt anim <clip|off> | pause 0/1 | time <ms|-1> | overlay 0/1 | trace 0..2 | reset\n");
+}
+void CG_RenderTestControls(void) {
+    static const char *const keys[]={"page","slot","solo","cam","distance","spin","yaw",
+        "turret","pause","time","overlay","trace","hud","fx","light","bg","height","angle"};
+    char action[32],value[RT_LABEL_MAX],key[48];
+    int i;
+    if (!cg_renderTestActive) {
+        CG_Printf("Load the diagnostic map with spmap render_test\n"); return;
+    }
+    trap_Argv(1,action,sizeof(action));
+    trap_Argv(2,value,sizeof(value));
+    if (!Q_stricmp(action,"next") || !Q_stricmp(action,"prev")) {
+        int n=RTC_Read("rt_pages",0,RT_NUM_PAGES,0);
+        int page=RTC_Read("rt_page",-1,RT_NUM_PAGES-1,-1);
+        page+=!Q_stricmp(action,"next")?1:-1;
+        if (page>=n) page=-1;
+        if (page< -1) page=n-1;
+        trap_Cvar_Set("rt_page",va("%d",page)); trap_Cvar_Set("rt_slot","-1");
+    } else if (!Q_stricmp(action,"zone") && RT_Zone(*value)>=0 && !value[1]) {
+        trap_Cvar_Set("rt_zone",value);
+        trap_Cvar_Set("rt_page","-1"); trap_Cvar_Set("rt_slot","-1");
+        trap_Cvar_Set("rt_anim",""); trap_Cvar_Set("rt_cam","1");
+    } else if (!Q_stricmp(action,"reset")) {
+        for (i=0;i<(int)(sizeof(keys)/sizeof(*keys));i++) {
+            Com_sprintf(key,sizeof(key),"rt_%s",keys[i]); trap_Cvar_Set(key,"");
+        }
+        trap_Cvar_Set("rt_zone","E"); trap_Cvar_Set("rt_anim","");
+        trap_Cvar_Set("rt_pick",""); trap_Cvar_Set("rt_reset",va("%d",cg.time%10000000));
+    } else if (!Q_stricmp(action,"pick") && RT_SafeName(value,MAX_QPATH-1)) {
+        trap_Cvar_Set("rt_pick",value); trap_Cvar_Set("rt_cam","1"); trap_Cvar_Set("rt_anim","");
+    } else if (!Q_stricmp(action,"anim") && RT_SafeName(value,MAX_QPATH*2-1)) {
+        trap_Cvar_Set("rt_anim",!Q_stricmp(value,"off")?"":value);
+    } else if (!Q_stricmp(action,"shot") && *value) {
+        for (i=0;value[i];i++) if (!((value[i]>='a'&&value[i]<='z') ||
+            (value[i]>='A'&&value[i]<='Z') || (value[i]>='0'&&value[i]<='9') ||
+            value[i]=='-' || value[i]=='_')) break;
+        if (value[i] || i>=48) { CG_Printf("rt shot <name>\n"); return; }
+        trap_SendConsoleCommand(va("rt_capture %s\n",value));
+    } else {
+        for (i=0;i<(int)(sizeof(keys)/sizeof(*keys));i++) if (!Q_stricmp(action,keys[i])) {
+            if (RT_Decimal(value,-360,86400000,-999)==-999) break;
+            Com_sprintf(key,sizeof(key),"rt_%s",keys[i]);
+            trap_Cvar_Set(key,value);
+            if (!Q_stricmp(action,"pause") && !strcmp(value,"0")) trap_Cvar_Set("rt_time","-1");
+            return;
+        }
+        RTC_PrintHelp();
+    }
+}
+static void RTC_Plan(int serial) {
+    RTC_Sample prev[RT_MAX_ROWS];
+    int i,j,n=RTC_Read("rt_count",0,RT_MAX_ROWS,0);
+    int prior=rtc.count;
+    memcpy(prev,rtc.sample,sizeof(prev));
+    memset(rtc.rowForEntity,0,sizeof(rtc.rowForEntity));
+    memset(rtc.sample,0,sizeof(rtc.sample));
+    rtc.serial=serial; rtc.count=0; rtc.ready=0;
+    for (i=0;i<n;i++) {
+        char line[256];
+        RTC_Sample *s=rtc.sample+rtc.count;
+        trap_Cvar_VariableStringBuffer(va("rt_row%d",i),line,sizeof(line));
+        if (sscanf(line,"%d %d %d %d %d %19s %23s %f %f %f %63[^\r\n]",
+                   &s->id,&s->zone,&s->page,&s->slot,&s->rejected,s->kind,s->mode,
+                   s->origin,s->origin+1,s->origin+2,s->name)!=11 ||
+            s->zone<0 || s->zone>=RT_ZONES || s->slot<0 || s->slot>=RT_SLOTS ||
+            s->id< -1 || s->id>=MAX_GENTITIES || !RT_SafeName(s->name,sizeof(s->name)-1) ||
+            !(fabs(s->origin[0])<8192 && fabs(s->origin[1])<8192 && fabs(s->origin[2])<8192)) {
+            CG_Printf("[render_test] stage=plan reason=invalid-handoff row=%d\n",i);
+            memset(s,0,sizeof(*s)); continue;
+        }
+        if (s->id>=0) rtc.rowForEntity[s->id]=rtc.count+1;
+        for (j=0;j<prior;j++) {
+            RTC_Sample *o=prev+j;
+            if (o->slot==s->slot && o->zone==s->zone && o->page==s->page &&
+                !strcmp(o->name,s->name) && !strcmp(o->kind,s->kind)) {
+                s->asset=o->asset;
+                if (s->zone!=6 || !rtcBatch.state) { s->next=o->next; s->noted=o->noted; }
+                break;
+            }
+        }
+        rtc.count++;
+    }
+}
+static void CG_RenderTestObserved(const centity_t *cent,const char *stage,int handle,int submitted) {
+    int id=cent->currentState.number;
+    RTC_Sample *s;
+    if (id<0 || id>=MAX_GENTITIES || !rtc.rowForEntity[id]) return;
+    s=rtc.sample+rtc.rowForEntity[id]-1;
+    s->seen=1;
+    s->path=stage;
+    s->handle=handle;
+    s->submitted=submitted;
+}
+void CG_RenderTestView(void) {
+    char zone[8];
+    vec3_t center,angles,forward;
+    int serial=RTC_Read("rt_serial",0,1000000000,0),i,dist,height,yaw;
+    if (!serial || !cg.snap) return;
+    if (serial!=rtc.serial) RTC_Plan(serial);
+    trap_Cvar_VariableStringBuffer("rt_zone",zone,sizeof(zone));
+    rtc.zone=RT_Zone(*zone);
+    if (rtc.zone<0) rtc.zone=4;
+    rtc.page=RTC_Read("rt_page",-1,RT_NUM_PAGES-1,-1);
+    rtc.slot=RTC_Read("rt_slot",-1,RT_SLOTS-1,-1);
+    rtc.cam=RTC_Read("rt_cam",0,5,0);
+    rtc.elapsed=RTC_Read("rt_clock",0,86400000,0);
+    rtc.trace=RTC_Read("rt_trace",0,2,0);
+    for (i=0;i<rtc.count;i++) {
+        RTC_Sample *s=rtc.sample+i;
+        s->seen=s->submitted=s->handle=0;
+        s->path=NULL;
+    }
+    if (!rtc.cam) return;
+    RT_Center(rtc.zone,center);
+    if (rtc.slot>=0) for (i=0;i<rtc.count;i++) {
+        RTC_Sample *s=rtc.sample+i;
+        if (s->zone==rtc.zone && s->slot==rtc.slot) {
+            VectorCopy(s->origin,center); break;
+        }
+    }
+    height=rtc.zone==4?(rtc.slot>=0?55:132):rtc.zone==6?90:42;
+    if (rtc.zone==5 && rtc.page<0 && rtc.slot<0) height=249;
+    center[2]+=RTC_Read("rt_height",-800,1400,height);
+    dist=rtc.zone==4?850:rtc.zone==1?710:rtc.zone==6?720:rtc.zone==8?850:470;
+    if (rtc.zone==5) dist=810;
+    if (rtc.page>=0) dist=rtc.zone==4?1000:685;
+    if (rtc.slot>=0) dist=rtc.zone==4?350:rtc.zone==3?90:155;
+    dist=RTC_Read("rt_distance",64,2800,dist);
+    yaw=rtc.cam==2?90:rtc.cam==3?180:rtc.cam==4?-45:0;
+    VectorSet(angles,rtc.cam==5?65:rtc.cam==4?22:5,RTC_Read("rt_angle",-360,360,yaw),0);
+    AngleVectors(angles,forward,NULL,NULL);
+    VectorMA(center,-(float)dist,forward,cg.refdef.vieworg);
+    VectorCopy(angles,cg.refdefViewAngles);
+    AnglesToAxis(angles,cg.refdef.viewaxis);
+}
+
+static int RTC_FxAllowed(void *user) {
+    return cg_renderTestActive && cg.snap && user && *(const int *)user==rtc.serial;
+}
+static void RTC_Info(RTC_Sample *s,const char *path,int accepted) {
+    if (!s->noted) {
+        CG_Printf("[render_test] stage=client zone=%c page=%d slot=%d kind=%s route=%s handle=%d accepted=%d name=%s\n",
+                  'A'+s->zone,s->page,s->slot,s->kind,path,s->asset,accepted,s->name);
+        s->noted=1;
+    }
+    s->path=path; s->submitted=accepted; s->handle=s->asset;
+}
+static void RTC_Effect(RTC_Sample *s) {
+    int serial=rtc.serial;
+    float up[3]={0,0,1};
+    char path[MAX_QPATH];
+    if (!s->asset) {
+        if (strlen(s->name)+8>=sizeof(path)) s->asset=-1;
+        else {
+            Com_sprintf(path,sizeof(path),"fx/%s.efx",s->name);
+            s->asset=CG_Cod1EfxScriptRegister(path,RTC_FxAllowed,&serial);
+            if (s->asset<=0) s->asset=-1;
+        }
+    }
+    if (s->asset<0) { RTC_Info(s,"efx-register",0); return; }
+    if (!s->next || cg.time>=s->next) {
+        int ok=CG_Cod1EfxScriptPlay(s->asset,s->origin,!strncmp(s->name,"impacts/",8),up,RTC_FxAllowed,&serial);
+        s->next=cg.time+RTC_Read("rt_fx",500,60000,4800);
+        RTC_Info(s,ok?"efx":"efx-play",ok);
+    }
+}
+static int RTC_Material(RTC_Sample *s,int hud) {
+    if (!s->asset) {
+        s->asset=hud?trap_R_RegisterShaderNoMip(s->name):trap_R_RegisterShader(s->name);
+        if (!s->asset) s->asset=-1;
+    }
+    if (s->asset<0) { RTC_Info(s,"shader-register",0); return 0; }
+    return 1;
+}
+static void RTC_Panel(RTC_Sample *s) {
+    polyVert_t v[4];
+    int i;
+    if (!RTC_Material(s,0)) return;
+    for (i=0;i<4;i++) {
+        int right=i==1 || i==2,top=i<2;
+        VectorCopy(s->origin,v[i].xyz);
+        v[i].xyz[1]+=right?-74:74; v[i].xyz[2]+=top?161:13;
+        v[i].st[0]=(float)right; v[i].st[1]=(float)!top;
+        memset(v[i].modulate,255,sizeof(v[i].modulate));
+    }
+    trap_R_AddPolyToScene(s->asset,4,v);
+    RTC_Info(s,"world-poly",1);
+}
+void CG_RenderTestScene(void) {
+    int i,j,seen=0,draw=0,expected=0;
+    int log=rtc.trace && (rtc.ready==4 || cg.time>=rtc.previousLog+1000);
+    if (!rtc.serial || !cg.snap) return;
+    if (log) rtc.previousLog=cg.time;
+    for (i=0;i<rtc.count;i++) {
+        RTC_Sample *s=rtc.sample+i;
+        if (s->rejected) continue;
+        if (s->id>=0) {
+            int snapshot=0;
+            expected++; seen+=s->seen; draw+=s->submitted;
+            if (!log) continue;
+            for (j=0;j<cg.snap->numEntities;j++)
+                if (cg.snap->entities[j].number==s->id) { snapshot=1; break; }
+            CG_Printf("[render_test] stage=client zone=%c page=%d slot=%d ent=%d tick=%d snapshot=%d received=%d route=%s handle=%d submitted=%d name=%s\n",
+                      'A'+s->zone,s->page,s->slot,s->id,cg.snap->serverTime,snapshot,s->seen,
+                      s->path?s->path:snapshot?"filtered":"absent",s->handle,s->submitted,s->name);
+            continue;
+        }
+        if (!strcmp(s->kind,"light")) {
+            if (RTC_Read("rt_light",0,1,1)) {
+                vec3_t p;
+                VectorCopy(s->origin,p); p[1]+=156*sinf(.002f*rtc.elapsed);
+                trap_R_AddLightToScene(p,300,1,.48f,.19f,0); RTC_Info(s,"dlight",1);
+            }
+        } else if (!strcmp(s->kind,"fx")) {
+            if (!rtcBatch.state || s->zone==rtc.zone) RTC_Effect(s);
+        }
+        else if ((!strcmp(s->kind,"shader")||!strcmp(s->kind,"image")) && strcmp(s->mode,"hud"))
+            RTC_Panel(s);
+    }
+    if (!rtc.ready || log) {
+        CG_Printf("[render_test] stage=frame serial=%d tick=%d time=%d expected=%d seen=%d submitted=%d camera=%d origin=%.1f,%.1f,%.1f angles=%.1f,%.1f,%.1f\n",
+                  rtc.serial,cg.snap->serverTime,rtc.elapsed,expected,seen,draw,rtc.cam,
+                  cg.refdef.vieworg[0],cg.refdef.vieworg[1],cg.refdef.vieworg[2],
+                  cg.refdefViewAngles[0],cg.refdefViewAngles[1],cg.refdefViewAngles[2]);
+    }
+    if (rtc.ready<100) rtc.ready++;
+}
+
+/* Screen measurements use a 480-high virtual viewport with square pixels.
+ * The two halves behind every HUD sample make lost alpha easy to spot. */
+static void RTC_Quad(float x,float y,float w,float h,const float *tint,int shader) {
+    float scale=cgs.glconfig.vidHeight/480.0f;
+    trap_R_SetColor(tint);
+    trap_R_DrawStretchPic(x*scale,y*scale,w*scale,h*scale,0,0,1,1,shader);
+    trap_R_SetColor(NULL);
+}
+static void RTC_Rect(float x,float y,float w,float h,const float *color) {
+    RTC_Quad(x,y,w,h,color,cgs.media.whiteShader);
+}
+static void RTC_Hud(float width) {
+    int i,solo=RTC_Read("rt_solo",0,1,0) && rtc.slot>=0;
+    const vec4_t light={.86f,.86f,.84f,1},dark={.06f,.065f,.07f,1};
+    const int bg=RTC_Read("rt_bg",0,2,0);
+    for (i=0;i<rtc.count;i++) {
+        RTC_Sample *s=rtc.sample+i;
+        float size=solo?254.0f:108.0f;
+        float x=solo?(width-size)*.5f:(width*.5f-246)+(s->slot%4)*128;
+        float y=solo?98.0f:82.0f+(s->slot/4)*164;
+        if (s->zone!=7 || strcmp(s->mode,"hud") || s->rejected) continue;
+        RTC_Rect(x,y,size*.5f,size,bg==2?dark:light);
+        RTC_Rect(x+size*.5f,y,size*.5f,size,bg==1?light:dark);
+        if (RTC_Material(s,1)) {
+            RTC_Quad(x+6,y+6,size-12,size-12,NULL,s->asset);
+            RTC_Info(s,"hud",1);
+        }
+        if (RTC_Read("rt_overlay",0,1,1)) {
+            const char *part=strrchr(s->name,'/');
+            char label[32];
+            Com_sprintf(label,sizeof(label),"%d  %.20s",s->slot,part?part+1:s->name);
+            RTC_Rect(x,y+size,size,20,dark);
+            CG_RenderTestLabel(x+4,y+size+14,label,.195f);
+        }
+    }
+}
+void CG_RenderTestOverlay(void) {
+    float width;
+    int zone,focus=-1,i;
+    char line[256];
+    const vec4_t dark={.025f,.043f,.053f,.88f},gold={.85f,.63f,.24f,1};
+    RTC_Step();
+    if (!rtc.serial || !cg.snap || !cgs.glconfig.vidHeight) return;
+    width=480.0f*cgs.glconfig.vidWidth/cgs.glconfig.vidHeight;
+    zone=rtc.zone;
+    if (!rtc.cam) {
+        int a=(int)floor((cg.refdef.vieworg[0]+3072)/2048);
+        int b=(int)floor((3072-cg.refdef.vieworg[1])/2048);
+        if (a>=0 && a<3 && b>=0 && b<3) zone=3*a+b;
+    }
+    if (zone==7 && RTC_Read("rt_hud",0,1,1)) RTC_Hud(width);
+    if (!RTC_Read("rt_overlay",0,1,1)) return;
+    RTC_Rect(14,26,212,41,dark);
+    RTC_Rect(14,26,3,41,gold);
+    Com_sprintf(line,sizeof(line),"%c   %s",'A'+zone,rtcZoneNames[zone]);
+    CG_RenderTestLabel(24,43,line,.29f);
+    if (rtc.page>=0 && zone==rtc.zone)
+        Com_sprintf(line,sizeof(line),"PAGE %d / %d     %d ms",rtc.page,RTC_Read("rt_pages",1,RT_NUM_PAGES,1)-1,rtc.elapsed);
+    else Com_sprintf(line,sizeof(line),"SHOWCASE     %s     %d ms",rtc.cam?"FIXED":"WALK",rtc.elapsed);
+    CG_RenderTestLabel(24,59,line,.21f);
+    for (i=0;i<9;i++) {
+        float x=width-68+(i%3)*17,y=26+(2-i/3)*17;
+        RTC_Rect(x,y,16,16,i==zone?gold:dark);
+        line[0]=(char)('A'+i); line[1]=0;
+        CG_RenderTestLabel(x+5,y+12,line,.2f);
+    }
+    if (rtc.slot>=0) for (i=0;i<rtc.count;i++) if (rtc.sample[i].zone==zone &&
+        rtc.sample[i].slot==rtc.slot) { focus=i; break; }
+    if (focus>=0) {
+        RTC_Sample *s=rtc.sample+focus;
+        Com_sprintf(line,sizeof(line),"%d  %s   %s   e%d   h%d   %s",s->slot,s->name,s->mode,
+                    s->id,s->handle,s->rejected?"REJECTED":s->path?s->path:"-");
+    } else Q_strncpyz(line,"rt zone A..I    /    rt cam 0..5    /    rt next    /    rt slot 0..7    /    rt solo 1",sizeof(line));
+    RTC_Rect(width*.5f-207,410,414,21,dark);
+    CG_RenderTestLabel(width*.5f-199,424,line,.205f);
+}
