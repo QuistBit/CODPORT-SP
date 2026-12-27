@@ -323,6 +323,18 @@ static int thread_expression_bound(const GscProgram *g,const Expr *e){
 static int results_local_read(const GscRuntime *r,int checked) {
     return checked && r->native_readonly_scan==1 && !r->r55_breakdown_scope;
 }
+/* Classify before evaluating. Selected floating-point arithmetic
+ * validates the execution context and can call a provider. Comparisons
+ * in the source arithmetic profile use only the two numeric payloads. */
+static int results_binary_data(const GscRuntime *r,const Expr *e,const Value *a,const Value *b,int nativeRead){
+    if(e->kind==E_INDEX)return 1;
+    if(a->kind!=V_NUMBER||b->kind!=V_NUMBER)return 0;
+    if(a->integer&&b->integer)return 1;
+    if(!results_local_read(r,nativeRead))return 0;
+    if(!r->scalar_switch_enabled||!e->float_arithmetic)return 1;
+    return e->float_arithmetic==2&&(e->op==T_EQ||e->op==T_NE||e->op=='<'||e->op=='>'||
+        e->op==T_LE||e->op==T_GE);
+}
 static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expression,Value *out,int line,int *budget,int entryChecked,int *exitRead) {
     ResultsTask *state=task->results;int frame=task->depth-1,k,target,argc,script;
     ResultsPending *pending=&state->pending[frame];
@@ -400,12 +412,9 @@ static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expre
                 continuationChecked=nativeRead;continue;
             }
             memset(&value,0,sizeof(value));
+            localOnly=results_binary_data(r,e,&node->a,&node->b,nativeRead);
             if(!(e->kind==E_INDEX?array_index_read(r,&node->a,&node->b,line,&value):
                 results_binary56(r,e,&node->a,&node->b,line,&value)))return 0;
-            /* Index lookup reads the VM's own values. Both int32 operands
-             * select the in-process integer lane of the scalar evaluator. */
-            localOnly=e->kind==E_INDEX || (node->a.kind==V_NUMBER && node->a.integer &&
-                node->b.kind==V_NUMBER && node->b.integer);
             done=1;break;
           case E_THREAD_CALL:
             if(!r->r243_thread_start_enabled || !thread_expression_bound(r->program,e))

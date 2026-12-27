@@ -259,8 +259,59 @@ static void retire_receiver(int native,int observe){
     assert(strstr(runtime.error,"state receiver is stale or missing"));
     stale_peer=0;runtime.error[0]=0;runtime.r55_breakdown_scope=NULL;
 }
+static void numeric_pair(int native,int observe,int profile,int op,int ai,int bi){
+    GscBreakdown55 scope={0};
+    Task*t=bind_task(native);
+    int before,entry=0,exitRead=0,budget=8000;
+    float a=ai?2.0f:1.5f,b=bi?1.0f:0.5f;
+    Value result={0};
+    assemble(EMPTY_RETURN);
+    memset(expressions,0,sizeof(expressions));
+    expressions[0].kind=E_NUMBER;expressions[0].number=a;
+    expressions[0].integer=ai;expressions[0].integer_value=(int)a;
+    expressions[1].kind=E_NUMBER;expressions[1].number=b;
+    expressions[1].integer=bi;expressions[1].integer_value=(int)b;
+    expressions[2].kind=E_BINARY;expressions[2].a=0;expressions[2].b=1;
+    expressions[2].op=op;expressions[2].float_arithmetic=profile;
+    runtime.scalar_switch_enabled=runtime.float_arithmetic_enabled=runtime.timed_arithmetic_enabled=1;
+    program.float_arithmetic_selected=1;
+    runtime.map_source_float_enabled=program.map_source_float_selected=program.r232_source_float_selected=profile==2;
+    program.float_arithmetic_profile.precision_bits=53;
+    program.float_arithmetic_profile.rounding=GSC_FLOAT_ROUND_NEAREST;
+    scope.clock=clock_read;runtime.r55_breakdown_scope=observe?&scope:NULL;
+    assert(push_frame(&runtime,t,0,NULL,0,&t->initial_self,0));
+    assert(results_guard_read(&runtime,t,0,&entry));
+    before=owners;
+    assert(results_eval_continuation(&runtime,t,t->frames,2,&result,0,&budget,entry,&exitRead)==1);
+    int after=owners;
+    float want=op=='+'?a+b:op=='-'?a-b:op=='*'?a*b:op=='/'?a/b:
+        (op==T_NE||op=='>'||op==T_GE)?1.0f:0.0f;
+    assert(result.kind==V_NUMBER&&result.number==want&&!runtime.error[0]);
+    if(native&&!observe){
+        const int checked=profile&&(!ai||!bi)&&(op=='+'||op=='-'||op=='*'||op=='/');
+        assert(exitRead);
+        if(checked)assert(after>=before+2);
+        else assert(after==before);
+    }else if(!ai||!bi)assert(after>before);
+    runtime.scalar_switch_enabled=runtime.float_arithmetic_enabled=runtime.timed_arithmetic_enabled=0;
+    runtime.map_source_float_enabled=program.map_source_float_selected=program.r232_source_float_selected=0;
+    program.float_arithmetic_selected=0;runtime.r55_breakdown_scope=NULL;
+}
+static void numeric_cases(void){
+    static const int ops[]={'+','-','*','/',T_EQ,T_NE,'<','>',T_LE,T_GE};
+    int count=0;
+    for(int profile=0;profile<3;profile++)for(unsigned i=0;i<sizeof(ops)/sizeof(ops[0]);i++){
+        if(profile==1&&i>=4)continue;
+        for(int mask=0;mask<16;mask++){
+            numeric_pair(mask&1,(mask>>1)&1,profile,ops[i],(mask>>2)&1,(mask>>3)&1);
+            ++count;
+        }
+    }
+    printf("PASS %d integer, float, mixed comparisons and provider-backed arithmetic cases\n",count);
+}
 int main(void){
     int m,one=0;
+    numeric_cases();
     for(m=0;m<=NUMBER_FIELD;m++){
         Counts a=check(m,1,0,0),b=check(m,1,1,0),c=check(m,0,0,0),d=check(m,0,1,0);
         printf("case %d steps %d native %d observer %d generic %d\n",m,a.steps,a.maps,b.maps,c.maps);
