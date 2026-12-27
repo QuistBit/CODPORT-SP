@@ -485,6 +485,13 @@ static void CG_ItemPickup( int itemNum, int event ) {
 				// 1 - "Always Switch" - always switch to new weap (Q3A default)
 				else if ( cg_autoswitch.integer == 1 ) {
 					selectIt = qtrue;
+				} else if ( ( cg_autoswitch.integer == 2 || cg_autoswitch.integer == 4 ) &&
+							cgs.gametype == GT_SINGLE_PLAYER && cgs.cod1MapEntities &&
+							( event == EV_ITEM_PICKUP || event == EV_ITEM_PICKUP_QUIET ) &&
+							!cg.snap->ps.aiChar && CW_WeaponDef( weapon ) ) {
+					/* GAME classified this acquisition before setting the ownership bit.
+					 * The snapshot holding the event may already own the new weapon. */
+					selectIt = qtrue;
 				} else {
 
 					// 2 - "If New" - switch to weap if it's not already in the player's inventory (Wolf default)
