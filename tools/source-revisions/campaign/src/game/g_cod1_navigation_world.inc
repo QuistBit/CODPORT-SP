@@ -1,5 +1,6 @@
 #include "g_cod1_navigation_world.h"
 #include <stddef.h>
+#include "../qcommon/cod1_exact_bytes_r242.h"
 #include "g_cod1_contact_world.h"
 #include "g_cod1_player_lifetime.h"
 #include "g_cod1_r200_collision.h"
@@ -83,7 +84,7 @@ static int Cod1NavigationInspect(unsigned slot,unsigned mask,C1NWRow*out,const C
  C1NWRow v;gentity_t*e=g_entities+slot;C1PathEntityRecord*r=cod1PathEntities+slot;unsigned contents;
  int scriptContents;
  if(!e->inuse){
-  if(expected)return !memcmp(expected,&empty,sizeof(empty));
+  if(expected)return R242ExactATRBytesEqual(expected,&empty,sizeof(empty));
   memset(out,0,sizeof(*out));return 1;
  }
  memset(&v,0,expected?offsetof(C1NWRow,shape):sizeof(v));v.active=1;
@@ -186,9 +187,9 @@ static int Cod1NavigationInspect(unsigned slot,unsigned mask,C1NWRow*out,const C
   const size_t end=offsetof(C1NWRow,state)+sizeof(v.state);
   const unsigned char*p=(const unsigned char*)expected,*z=(const unsigned char*)&empty;
   int same=!memcmp(expected,&v,offsetof(C1NWRow,shape))&&
-      !memcmp(&expected->shape,&e->r,sizeof(v.shape))&&
+      R242ExactATRBytesEqual(&expected->shape,&e->r,sizeof(v.shape))&&
       !memcmp(p+middle,z+middle,offsetof(C1NWRow,state)-middle)&&
-      !memcmp(&expected->state,&e->s,sizeof(v.state))&&
+      R242ExactATRBytesEqual(&expected->state,&e->s,sizeof(v.state))&&
       !memcmp(p+end,z+end,sizeof(v)-end);
   return G_Cod1EntitySameAllocation(&v.ref)&&same;
  }
@@ -200,7 +201,10 @@ static int Cod1NavigationWorldRow(unsigned slot,unsigned mask,C1NWRow*out){
 void G_Cod1NavigationWorldEnd(uint64_t receipt){
  if(!receipt||receipt!=cod1NavigationWorld.receipt)return;
  if(cod1NavigationWorld.busy){cod1NavigationWorld.cancelled=1;return;}
- cod1NavigationWorld.receipt=0;cod1NavigationWorld.epoch=0;memset(cod1NavigationWorld.rows,0,sizeof(cod1NavigationWorld.rows));
+ /* Private value rows are unreadable without the published receipt.
+  * Begin rewrites every row in the new range before issuing that receipt,
+  * including empty slots. Failure and cancellation publish nothing. */
+ cod1NavigationWorld.receipt=0;cod1NavigationWorld.epoch=0;
 }
 int G_Cod1NavigationWorldCurrent(uint64_t receipt){
  int i,ok=0;
