@@ -909,8 +909,25 @@ static int G_Cod1PickupWeapon(gentity_t *ent,gentity_t *other) {
         /* Only weapons with a reserve can keep two counters on transfer. */
         if(!owned && (g_gametype.integer!=GT_SINGLE_PLAYER ||
                       !CW_Number(CW_WeaponDef(weapon),"clipOnly"))) {
-            ps->ammoclip[clip]=ent->cod1DropClip;
-            ps->ammo[ammo]=ent->cod1DropReserve;
+            /* Check after slot replacement. A weapon just placed in the
+             * world already took its ammunition with it. An owner that
+             * stayed in inventory still owns the same physical pair. */
+            if(g_gametype.integer==GT_SINGLE_PLAYER && G_Cod1MapEntities() &&
+               CW_OwnsAmmoPair(ps,weapon,ammo,clip)) {
+                const cwDef_t *def=CW_WeaponDef(weapon);
+                int maxClip=(int)CW_Number(def,"clipSize"),maxStock=(int)CW_Number(def,"maxAmmo");
+                int64_t loaded=(int64_t)ps->ammoclip[clip]+ent->cod1DropClip;
+                int64_t stock=(int64_t)ps->ammo[ammo]+ent->cod1DropReserve;
+                /* Keep both literal counts when they fit. Spare capacity
+                 * in the other cell absorbs overflow exactly once. */
+                if(loaded>maxClip) { stock+=loaded-maxClip; loaded=maxClip; }
+                if(stock>maxStock) { loaded+=stock-maxStock; stock=maxStock; }
+                ps->ammoclip[clip]=loaded>maxClip?maxClip:(int)loaded;
+                ps->ammo[ammo]=(int)stock;
+            } else {
+                ps->ammoclip[clip]=ent->cod1DropClip;
+                ps->ammo[ammo]=ent->cod1DropReserve;
+            }
         } else G_AddPickupAmmo(other,weapon,ent->cod1DropClip+ent->cod1DropReserve,qfalse);
     } else {
         quantity=ent->count<0?0:ent->count;

@@ -148,6 +148,7 @@ void CG_Cod1BrassCorrectionEvent(centity_t *c,int old,int event,int seq){abort()
 #define G_LogPrintf(...) ((void)0)
 #define trap_SendServerCommand(...) abort()
 #define PICKUP_FORCE 2
+#define G_Cod1MapEntities() 1
 #define RESPAWN_SP -1
 #define Pickup_Ammo(a,b) 0
 #define Pickup_Armor(a,b) 0
