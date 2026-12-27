@@ -188,7 +188,8 @@ static int ceSampleRange(int id,const vec3_t origin,const vec3_t basis[3],
     for(i=0;i<def->count;i++) {
         const cePrimitive *p=&def->prim[i];
         if(p->type==CE_RUNNER || p->type==CE_EMITTER || p->modelCount ||
-           p->playCount || p->emitCount || (p->flags&~(CE_ALPHA|CE_SHADER_TIME)))return -1;
+           p->playCount || p->emitCount ||
+           ((p->flags&~(CE_ALPHA|CE_SHADER_TIME)) && !ceStandaloneImpactParticle(p)))return -1;
         sample.capacity+=(int)floorf(fmaxf(p->count.a,p->count.b)+0.5f);
     }
     if(!sample.capacity)return 0;

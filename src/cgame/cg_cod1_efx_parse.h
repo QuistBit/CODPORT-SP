@@ -262,6 +262,13 @@ static int ceParseList(ceLexer *p,char out[CEFX_MEDIA][CEFX_PATH],int *n,int eff
         if(!ceNext(p)) return 0;
     }
 }
+/* A collision response does not itself request a trace. Mode 2 and
+ * mode 4 pass this exact particle to ceMoveInView without usePhysics.
+ * Keep the authored flags intact, including in deterministic sampling.
+ * Model emitters and mixed flags have separate admission rules. */
+static int ceStandaloneImpactParticle(const cePrimitive *e) {
+    return e->type==CE_PARTICLE && e->flags==CE_IMPACT_KILLS;
+}
 static int ceParsePrimitive(ceLexer *p,cePrimitive *e) {
     char key[CEFX_TOKEN],v[CEFX_VALUES][CEFX_TOKEN];int n,components;
     ceRange *dest;
@@ -425,7 +432,7 @@ static int ceParsePrimitive(ceLexer *p,cePrimitive *e) {
         if((e->flags&CE_PHYSICS) && !(e->flags&CE_IMPACT_KILLS) &&
            !(e->type==CE_EMITTER && (e->flags&CE_MODEL)))
             return ceError(p,"script nonmodel physics requires impactKills");
-        if((e->flags&CE_IMPACT_KILLS) && !(e->flags&CE_PHYSICS))
+        if((e->flags&CE_IMPACT_KILLS) && !(e->flags&CE_PHYSICS) && !ceStandaloneImpactParticle(e))
             return ceError(p,"script impactKills requires physics");
     }
 
