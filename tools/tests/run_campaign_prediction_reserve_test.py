@@ -42,6 +42,7 @@ static struct {
 typedef struct {
  int selected,scripted,poisoned,tick,gameFrame,done,open,count,nextNote,suppressed;
  uint64_t identity,runtime,catalog,frame;cod1ActorLease_t lease;
+ unsigned char notes[2];
 } C1FaceFrame;
 static C1FaceFrame cod1FaceFrames[COD1_ACTOR_CAPACITY];
 /* This test has no mounted allocation. The state-3 lifetime has a
@@ -214,9 +215,9 @@ static void calendar_relay(void){
   assert(packet.resume==k&&packet.count==k);
   next=*f;next.open=next.count=k;next.done=!k;
   ++next.tick;
-  assert(!ActorXAnimFrameCommit(&call,&next,&tx)&&ActorReserveCurrent(r,frame));
+  assert(!ActorXAnimFrameCommit(&call,&next,&tx,0)&&ActorReserveCurrent(r,frame));
   --next.tick;
-  assert(ActorXAnimFrameCommit(&call,&next,&tx));
+  assert(ActorXAnimFrameCommit(&call,&next,&tx,0));
   C1XAnimDiscard(&tx);
   assert(ActorReserveCurrent(r,frame)&&nodes[1].phase==(k?.1925f:.375f)&&notify.flags[1].cursor==1);
   if(k){
