@@ -26,7 +26,7 @@ static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){
 enum { GSC_ACTOR_ANIMATION_SET=2,GSC_ACTOR_ANIMATION_CLEAR=1,GSC_ACTOR_INTERRUPT_POINT=15,GSC_ACTOR_ANIMATION_ORIENT_MODE=8 };
 typedef struct { unsigned method,scalar_bits[3];char notify[64];struct {unsigned ordinal;} animation[2]; } GscActorAnimationRequest;
 enum { COD1_ACTOR_CAPACITY=1,C1GA_COUNT=16,GSC_ACTOR_ANIMATION_FLAGGED_RESTART=6,GSC_ACTOR_ANIMATION_KNOB=14,GSC_ACTOR_ANIMATION_FLAGGED_ALL=12,
-       GSC_ACTOR_ANIMATION_KNOB_ALL=7,GSC_ACTOR_ANIMATION_FLAGGED_KNOB=16,GSC_ACTOR_ANIMATION_KNOB_RESTART=19 };
+       GSC_ACTOR_ANIMATION_KNOB_ALL=7,GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART=11,GSC_ACTOR_ANIMATION_FLAGGED_KNOB=16,GSC_ACTOR_ANIMATION_KNOB_RESTART=19 };
 typedef struct { int children;unsigned flags,parent; } c1agt14Definition_t;
 static c1agt14Definition_t cod1GenericDefinitions[C1GA_COUNT];
 typedef struct { struct { float goalWeight,currentWeight; } server;struct {unsigned token;} flag; } c1XAnimRow_t;
@@ -120,6 +120,56 @@ static int G_Cod1GscMapPathTouch(const void*q,const void*o,const GscEntityRef*t,
  return 1;
 }
 @ACTUAL@
+static unsigned gaitChecks;
+static void gaitBucket(cod1ActorRecord_t*a){
+ cod1ActorRecord_t saved=*a;
+ const unsigned methods[]={GSC_ACTOR_ANIMATION_KNOB_ALL,GSC_ACTOR_ANIMATION_FLAGGED_KNOB,
+  GSC_ACTOR_ANIMATION_SET,GSC_ACTOR_ANIMATION_KNOB,GSC_ACTOR_ANIMATION_FLAGGED_ALL,
+  GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART,GSC_ACTOR_ANIMATION_FLAGGED_RESTART};
+ GscActorAnimationRequest clear={0};
+ clear.method=GSC_ACTOR_ANIMATION_CLEAR;clear.animation[0].ordinal=14;
+ clear.scalar_bits[0]=0x3f19999a;
+ assert(ActorMapPendingCommand(a,&clear));
+ for(unsigned op=0;op<7;op++)for(int k=0;k<23;k++){
+  const int all=!op||op==4||op==5,named=op==1||op>=4;
+  GscActorAnimationRequest q={0};
+  cod1GenericDefinitions[5]=(c1agt14Definition_t){1,0,0};
+  cod1GenericDefinitions[7]=(c1agt14Definition_t){1,1,5};
+  cod1GenericDefinitions[9]=(c1agt14Definition_t){1,0,7};
+  cod1GenericDefinitions[14]=(c1agt14Definition_t){op==0||op==2,0,9};
+  q.method=methods[op];q.animation[0].ordinal=14;q.animation[1].ordinal=all?5:0;
+  q.scalar_bits[0]=0x3f800000u;q.scalar_bits[1]=0x3f000000u;q.scalar_bits[2]=0x3f800000u;
+  if(named)strcpy(q.notify,"move");
+  weighted=(c1XAnimRow_t){{0,.6f},{0}};
+  switch(k){
+  case 1:q.scalar_bits[0]=0x3dcccccdu;q.scalar_bits[2]=0x3fa00000u;break;
+  case 2:weighted.server.currentWeight=0;if(named)weighted.flag.token=15;break;
+  case 3:q.animation[0].ordinal=0;break;
+  case 4:q.animation[0].ordinal=C1GA_COUNT;break;
+  case 5:q.animation[1].ordinal=all?0:5;break;
+  case 6:q.animation[1].ordinal=14;break;
+  case 7:q.animation[1].ordinal=C1GA_COUNT;break;
+  case 8:cod1GenericDefinitions[14].parent=all?2:0;break;
+  case 9:cod1GenericDefinitions[9].children=0;break;
+  case 10:if(named)q.notify[0]=0;else strcpy(q.notify,"x");break;
+  case 11:memset(q.notify,'x',sizeof(q.notify));break;
+  case 12:weighted.flag.token=9;break;
+  case 13:weighted.server.currentWeight=NAN;break;
+  case 14:weighted.server.goalWeight=1.1f;break;
+  case 15:q.scalar_bits[0]=0x3f800001u;break;
+  case 16:q.scalar_bits[1]=0x7f800000u;break;
+  case 17:q.scalar_bits[2]=0xbf800000u;break;
+  case 18:a->mapPath.frame--;break;
+  case 19:a->scriptedController.selectionSerial=0;break;
+  case 20:a->scriptedController.currentSource=GSC_MAP_DEATH;break;
+  case 21:a->mapPath.goal++;break;
+  case 22:q.method=511;break;
+  }
+  assert(ActorMapPendingCommand(a,&q)==(k<=2));gaitChecks++;
+  *a=saved;
+ }
+ memset(cod1GenericDefinitions,0,sizeof(cod1GenericDefinitions));memset(&weighted,0,sizeof(weighted));
+}
 int main(void){
  C1MapPoseCall c={0};
  cod1ActorRecord_t*a=cod1Actors,saved;
@@ -148,6 +198,7 @@ int main(void){
    a->pathGraphReceipt=a->goalGraphReceipt;C1PFSetShort(p,0x380,count);C1PFSetShort(p,0x382,7);
   }
   assert(ActorMapGoalDeath(a)&&ActorMapPendingCommand(a,NULL)==(i!=4));
+  if(i!=4)gaitBucket(a);
 #define BAD_DEATH(field) do{ ++field;saved=*a;assert(!ActorMapDeathStep(&c)&&!memcmp(a,&saved,sizeof(saved)));--field; }while(0)
   BAD_DEATH(a->combat.receipt);BAD_DEATH(a->combat.enemy.epoch);BAD_DEATH(a->turretMount.requestedGun.epoch);
   BAD_DEATH(a->pathGraphReceipt);BAD_DEATH(a->mapPath.goal);BAD_DEATH(a->mapPath.frame);
@@ -214,6 +265,14 @@ int main(void){
    m->lastSelectionFrame=a->mapPath.frame=54;m->entered=1;m->selectionSerial=90;
    m->currentSource=a->mapPath.source=base==1?GSC_MAP_COVER_FIRST:GSC_MAP_COMBAT;
    m->nativeClass268=a->mapPath.kind=1;
+   if(!claim&&!i&&!j&&!k&&category==1){
+    const int previous=m->currentSource;
+    for(int gait=1;gait<=3;++gait){
+     m->currentSource=a->mapPath.source=gait;
+     gaitBucket(a);
+    }
+    m->currentSource=a->mapPath.source=previous;
+   }
    for(int change=0;change<=16;change++){
     GscActorAnimationRequest shot={0};
     shot.method=GSC_ACTOR_ANIMATION_FLAGGED_RESTART;
@@ -611,6 +670,8 @@ int main(void){
   w[7]=3200;assert(!ActorImpactRefresh(w,3200));w[7]=3201;assert(ActorImpactRefresh(w,3200));
   w[7]=0;w[6]=1200;assert(ActorImpactRefresh(w,3200));
  }
+ assert(gaitChecks==2093);
+ printf("PASS %u gait command checks between damage and SET 6, 3 gait sources and 7 methods\n",gaitChecks);
  printf("PASS %d death transitions, directional cover group and child selection, named side steps, final blends, interrupt, release, 500/800 ms deadlines, 256 masks, notice boundaries\n",cases);
  return 0;
 }
@@ -640,7 +701,7 @@ def main():
     actual = [function(spatial, "CS_ActorRelinkContents"), function(tree, "C1AGT14_Descendant"),
               function(selection, "ActorMapUnroutedDeath"), function(selection, "ActorMapGoalDeath"),
               function(selection, "ActorMapBaseDeath"),
-              function(placed, "ActorMapPendingNode"), function(placed, "ActorMapPendingCommand"),
+              function(placed, "ActorMapPendingGait"), function(placed, "ActorMapPendingNode"), function(placed, "ActorMapPendingCommand"),
               function(stance, "ActorStanceAccess"),
               function(controller, "ActorControllerActualRead"),
               function(controller, "ActorControllerActualCommit"),

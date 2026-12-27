@@ -818,6 +818,35 @@ static int ActorMapPrefixCheck(FreshPrefixCall*c,const GscActorScriptedPrefixReq
  m.tree=cod1ActorXAnim[c->lease.actorIndex].tree;
  return ActorMapPrefixReview(c,input,current,ctx,&m,admitted);
 }
+/* A gait MAIN can be between ClearAnim, the body blend selection,
+ * a named child and the directional weights when damage queues SET 6.
+ * Test the structure of each command, not the weight left by its
+ * predecessor. The path command still has to own the current selection
+ * and pass the same XAnim transaction and note checks as a live gait. */
+static int ActorMapPendingGait(unsigned index,const GscActorAnimationRequest*q){
+ const unsigned n=q->animation[0].ordinal,root=q->animation[1].ordinal;
+ const unsigned parent=cod1GenericDefinitions[n].parent;
+ const int all=q->method==GSC_ACTOR_ANIMATION_KNOB_ALL||
+    q->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL||q->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART;
+ const int named=q->method==GSC_ACTOR_ANIMATION_FLAGGED_KNOB||
+    q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART||
+    q->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL||q->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART;
+ const c1XAnimRow_t*row;
+ if(!all&&!named&&q->method!=GSC_ACTOR_ANIMATION_SET&&q->method!=GSC_ACTOR_ANIMATION_KNOB)return 0;
+ if(!parent||parent>=C1GA_COUNT||parent==n||!cod1GenericDefinitions[parent].children||
+    (named?(!q->notify[0]||!memchr(q->notify,0,sizeof(q->notify))):!!q->notify[0]))return 0;
+ if(all?(!root||root>=C1GA_COUNT||root==n||!cod1GenericDefinitions[root].children||
+    !C1AGT14_Descendant(cod1GenericDefinitions,n,root)):root!=0)return 0;
+ if(q->scalar_bits[0]>0x3f800000u||(!q->scalar_bits[0]&&q->method!=GSC_ACTOR_ANIMATION_SET)||
+    q->scalar_bits[1]>=0x7f800000u||q->scalar_bits[2]>=0x7f800000u||
+    (!q->scalar_bits[2]&&q->method!=GSC_ACTOR_ANIMATION_KNOB))return 0;
+ row=C1XAnimGet(&cod1ActorXAnim[index].tree,n);
+ /* The normal direct path assigns token ordinal+1. Re-registering the
+  * same target allocates a fresh generation even within one clock. */
+ return !row||((!row->flag.token||(named&&row->flag.token==n+1))&&
+    row->server.goalWeight>=0&&row->server.goalWeight<=1&&
+    row->server.currentWeight>=0&&row->server.currentWeight<=1);
+}
 /* A wait may resume after the damage event and before killanimscript.
  * The outgoing MAIN can prepare a paused pose or restart an already
  * weighted node. A nonloopsync group owns the single shot phase shared
@@ -828,6 +857,7 @@ static int ActorMapPendingNode(const cod1ActorRecord_t*a,const GscActorAnimation
  const unsigned n=q->animation[0].ordinal;
  const unsigned index=(unsigned)(a-cod1Actors);
  if(index>=COD1_ACTOR_CAPACITY||!n||n>=C1GA_COUNT)return 0;
+ if(a->mapPath.source>=1&&a->mapPath.source<=3)return ActorMapPendingGait(index,q);
  /* A cover MAIN can still update the weights of directional groups in
   * the damage bucket. Its children can change pose or pause the next
   * shot before killanimscript. Require an existing regular blend group
