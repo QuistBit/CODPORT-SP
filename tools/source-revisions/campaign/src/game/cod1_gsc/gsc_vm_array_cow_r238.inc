@@ -302,7 +302,7 @@ static int r238_array_cow_commit(GscRuntime*r,Task*task,Frame*f,const ArrayLvalu
  Value stored_value=*value;value=&stored_value;
  R238ArrayStage*s;Value root_value=path->base,current,live;const Expr*root=r->program->expr+path->root;
  int refs[GSC_ARRAY_CONTAINER_STORAGE],n,index,parent=-1,ok=0;uint32_t ancestors[48];
- int oldEntries,touched[48],touchedCount=0,single;
+ int oldEntries,touched[48],touchedCount=0,shortStore;
  /* Caller retains the R233 gate for ordinary type0 stores and diverts
   * literal CLEAR before this path. A type0 member owns an entry, not an
   * array reference; existing deep-copy/count/owner checks still apply. */
@@ -349,11 +349,12 @@ static int r238_array_cow_commit(GscRuntime*r,Task*task,Frame*f,const ArrayLvalu
  r->state_scratch=s;r->state_scratch_bytes=sizeof(*s);
  s->arrays=r->array_count;s->entries=r->array_entry_count;oldEntries=s->entries;s->lookup_entries=-1;
  memcpy(s->containers,r->arrays,(size_t)s->arrays*sizeof(*s->containers));
- /* A single key and non-array RHS cannot need a staged parent read or a
-  * staged reachability walk. Clone still reads the live arena and appends
-  * complete new members. Deeper stores and array RHS keep the full copy. */
- single=path->count==1&&value->kind!=V_ARRAY;
- if(!single)memcpy(s->members,r->array_entries,(size_t)s->entries*sizeof(*s->members));
+ /* A scalar store with at most two keys can read at most one old
+  * parent. Its key and physical owner cannot change. New and cloned
+  * members append in full. An array RHS may inspect the entire staged
+  * graph for cycles and keeps the complete snapshot, as do longer paths. */
+ shortStore=path->count<=2&&value->kind!=V_ARRAY;
+ if(!shortStore)memcpy(s->members,r->array_entries,(size_t)s->entries*sizeof(*s->members));
  current=root_value;
  for(n=0;n<path->count;n++){
   uint32_t owner;ArrayKey key=path->keys[n];
@@ -370,11 +371,14 @@ static int r238_array_cow_commit(GscRuntime*r,Task*task,Frame*f,const ArrayLvalu
    if(parent<0)root_value=current;else{s->members[parent].value=current;if(parent<oldEntries)touched[touchedCount++]=parent;}owner=current.array;
   }
   ancestors[n]=owner;
-  if(single){
-   /* Same first physical match as the first stage lookup, including
-    * duplicate keys. Only the matched old member can be overwritten. */
+  if(shortStore){
+   /* Preserve the first physical match, including duplicate keys. The
+    * only old slot already read (and possibly detached) is the parent.
+    * Keep its staged value even if a cyclic input visits it again. */
    index=array_entry_find_reference55(r,owner,&key);
-   if(index>=0)s->members[index]=r->array_entries[index];
+   if(index>=0){
+    if(index!=parent)s->members[index]=r->array_entries[index];
+   }
    else{
     for(index=oldEntries;index<s->entries;index++)
      if(s->members[index].owner==(int)owner&&array_key_equal(&s->members[index].key,&key))break;

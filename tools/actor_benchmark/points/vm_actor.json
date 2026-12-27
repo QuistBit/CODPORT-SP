@@ -515,8 +515,8 @@
         "before": "C1PERF_BEGIN(\"VM\",\"cow_copy_stage\",-1);"
       },
       {
-        "anchor": " if(!single)memcpy(s->members,r->array_entries,(size_t)s->entries*sizeof(*s->members));",
-        "after": "C1PERF_END();if(single)C1PERF_WORK(\"cow_single_rhs\",1);else if(path->count==1)C1PERF_WORK(\"cow_one_array\",1);else if(value->kind==V_ARRAY)C1PERF_WORK(\"cow_nested_array\",path->count);else C1PERF_WORK(\"cow_nested_value\",path->count);"
+        "anchor": " if(!shortStore)memcpy(s->members,r->array_entries,(size_t)s->entries*sizeof(*s->members));",
+        "after": "C1PERF_END();if(shortStore&&path->count==2)C1PERF_WORK(\"cow_pair_rhs\",1);else if(shortStore)C1PERF_WORK(\"cow_single_rhs\",1);else if(path->count==1)C1PERF_WORK(\"cow_one_array\",1);else if(value->kind==V_ARRAY)C1PERF_WORK(\"cow_nested_array\",path->count);else C1PERF_WORK(\"cow_nested_value\",path->count);"
       },
       {
         "anchor": " memcpy(r->arrays,s->containers,(size_t)s->arrays*sizeof(*r->arrays));",

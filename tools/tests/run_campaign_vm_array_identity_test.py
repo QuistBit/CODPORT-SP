@@ -14,6 +14,7 @@ TEST = r"""
 #include <string.h>
 static int rootPasses;
 #include "gsc_fixture.c"
+#include "eager.inc"
 void G_Printf(const char*fmt,...) {(void)fmt;}
 
 enum { N=128 };
@@ -45,7 +46,7 @@ static void reset(void){
     array_index_rebuild55(&v);
 }
 /* Reuse one dirty private stage. Compare existing, duplicate, appended and
- * cloned stores, then alternate with full-stage array and nested paths. */
+ * cloned stores, then alternate with full-stage array and two-key paths. */
 static void check_single_store(void){
     static R238ArrayStage stage;
     static Expr root;
@@ -452,7 +453,7 @@ static void check_cow_directory(void){
             memset(e,0,sizeof(*e));
             seed=1664525u*seed+1013904223u;
             e->owner=i<2?used:1+(int)(seed%used);
-            e->key.kind=V_NUMBER;e->key.number=(float)v.arrays[e->owner-1].numeric_count++;
+            e->key.kind=V_NUMBER;e->key.number=v.arrays[e->owner-1].numeric_count++;
             v.arrays[e->owner-1].count++;
             if(seed%3)reference(&e->value,1+((seed>>9)%used));
         }
@@ -473,8 +474,78 @@ static void check_cow_directory(void){
     }
     puts("PASS 256 COW directory comparisons, including both arena boundaries");
 }
+/* The second copy of the real commit uses the eager full-stage walk.
+ * Keep independent stale scratch patterns and compare the entire public
+ * arena, including failed writes and all bytes not touched by the path. */
+static void check_pair_store(void){
+    static R238ArrayStage scratch[2];
+    static ArrayEntry prior[GSC_ARRAY_ENTRY_CAPACITY];
+    static ArrayContainer containers[GSC_ARRAY_CONTAINER_STORAGE];
+    static Expr root;
+    Value before;
+    int mode,serial,valid=0,failed=0,prior_ok=0,count=0,rows=0;
+    char why[sizeof(v.error)];
+    for(serial=0;serial<384;serial++){
+        for(mode=0;mode<2;mode++){
+            ArrayLvalue path={0};Value value={0};Task*t;
+            int k,i,ok;
+            reset();program.expr=&root;root.kind=E_VAR;strcpy(root.name,"game");
+            memset(scratch+mode,mode?0x53:0xa7,sizeof(*scratch));
+            v.r329_cow_scratch=scratch+mode;v.r329_cow_scratch_bytes=sizeof(*scratch);
+            v.task_count=1;t=v.tasks;t->status=TASK_READY;t->depth=1;
+            reference(&v.game_array_root,N);path.base=v.game_array_root;path.count=2;
+            path.keys[0].kind=path.keys[1].kind=V_NUMBER;
+            path.keys[1].number=(serial/16)%4;
+            value.kind=V_NUMBER;value.number=(float)(serial+35);
+            for(i=0;i<N;i++){v.array_entries[i].value.kind=V_NUMBER;v.array_entries[i].value.number=891;}
+            k=serial%16;
+            if(k!=0)reference(&v.array_entries[N-1].value,N-1);
+            if(k==1||k==5||k==12||k==13){states[0].used=1;reference(&states[0].value,N);}
+            if(k==2||k==5||k==11){states[1].used=1;reference(&states[1].value,N-1);}
+            if(k==3)memset(&v.array_entries[N-1].value,0,sizeof(Value));
+            if(k==4||k==12)path.keys[0].number=2;
+            if(k==6)path.keys[1].kind=V_STRING,strcpy(path.keys[1].string,"second");
+            if(k==7){
+                path.keys[1].kind=V_STRING;strcpy(path.keys[1].string,"dup");
+                v.array_entries[N-2].key=v.array_entries[2*N-2].key=path.keys[1];
+                v.arrays[N-2].numeric_count=0;
+            }
+            if(k==8)reference(&v.array_entries[N-1].value,N);
+            if(k==9)reference(&v.array_entries[N-2].value,N);
+            if(k==10)reference(&value,serial&16?N:N-2);
+            if(k==11||k==13)reference(&v.array_entries[N-2].value,N-3);
+            if(k==14)path.keys[0].kind=V_STRING,strcpy(path.keys[0].string,"absent");
+            if(k==15){
+                while(v.array_entry_count<GSC_ARRAY_ENTRY_CAPACITY)v.array_entries[v.array_entry_count++].owner=1;
+            }
+            if((serial/64)%3==1){
+                ArrayEntry temp=v.array_entries[N-2];
+                v.array_entries[N-2]=v.array_entries[0];v.array_entries[0]=temp;
+            }else if((serial/64)%3==2){
+                path.keys[0].kind=V_STRING;strcpy(path.keys[0].string,"held");
+                v.array_entries[N-1].key=path.keys[0];v.arrays[N-1].numeric_count=1;
+            }
+            if(serial>=192){path.count=3;path.keys[2].kind=V_NUMBER;}
+            array_index_rebuild55(&v);
+            ok=(mode?r238_array_cow_commit:r238_eager_commit)(&v,t,t->frames,&path,&value,-1,-1,1,1);
+            assert(!v.state_scratch&&!v.state_scratch_bytes);
+            if(!mode){
+                prior_ok=ok;count=v.array_count;rows=v.array_entry_count;before=v.game_array_root;
+                memcpy(prior,v.array_entries,sizeof(prior));memcpy(containers,v.arrays,sizeof(containers));
+                memcpy(why,v.error,sizeof(why));if(ok)valid++;else failed++;
+            }else{
+                assert(ok==prior_ok&&count==v.array_count&&rows==v.array_entry_count);
+                assert(!memcmp(&before,&v.game_array_root,sizeof(before)));
+                assert(!memcmp(why,v.error,sizeof(why))&&!memcmp(prior,v.array_entries,sizeof(prior)));
+                assert(!memcmp(containers,v.arrays,sizeof(containers)));
+            }
+        }
+    }
+    assert(valid>=64&&failed>=64);
+    printf("PASS eager/pair commit differential success=%d failure=%d\n",valid,failed);
+}
 int main(void){
-    check_cow_directory();check_empty_wait();check_identity();check_tail();check_move();check_invalid();check_interleaved();check_root_log();check_pending();
+    check_pair_store();check_cow_directory();check_empty_wait();check_identity();check_tail();check_move();check_invalid();check_interleaved();check_root_log();check_pending();
     puts("PASS array roots identity tail compaction sparse remap validation pins");return 0;
 }
 """
@@ -494,6 +565,12 @@ def main():
         if code.count(site) != 1:
             raise RuntimeError("array root walker changed")
         unit.write_text(code.replace(site, site + "\n    ++rootPasses;"), encoding="utf-8")
+        cow = (path / "src/game/cod1_gsc/gsc_vm_array_cow_r238.inc").read_text(encoding="utf-8")
+        eager = cow[cow.index("static int r238_array_cow_commit("):]
+        eager = eager[:eager.index("\n}") + 2].replace("r238_array_cow_commit(", "r238_eager_commit(")
+        select = "shortStore=path->count<=2&&value->kind!=V_ARRAY;"
+        assert eager.count(select) == 1
+        (path / "eager.inc").write_text(eager.replace(select, "shortStore=0;"), encoding="utf-8")
         (path / "arrays.c").write_text(TEST, encoding="utf-8")
         flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
         subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", "/Gy", "/Gw", *flags,
