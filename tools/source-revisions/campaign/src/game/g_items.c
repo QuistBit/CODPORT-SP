@@ -1467,15 +1467,20 @@ void Touch_Item( gentity_t *ent, gentity_t *other, trace_t *trace ) {
      * owners separate and never retire a replacement allocation. */
     GscEntityRef placedItem;
     int retirePlaced = respawn == RESPAWN_SP && ent->s.eType == ET_ITEM && ent->item &&
-        !(ent->flags & FL_DROPPED_ITEM) && !ent->wait && !ent->targetname && !ent->target &&
+        !(ent->flags & FL_DROPPED_ITEM) && !ent->wait && !ent->target &&
         G_Cod1MapEntities() &&
-        ((ent->item->giType == IT_WEAPON && G_Cod1GscTestCarbineActive() &&
+        ((!ent->targetname && ent->item->giType == IT_WEAPON && G_Cod1GscTestCarbineActive() &&
           CW_WeaponDef(ent->item->giTag) && G_Cod1EntityCapture(ent, &placedItem)) ||
          (g_gametype.integer == GT_SINGLE_PLAYER && ent->item->giType == IT_WEAPON &&
           !ent->random && !ent->cod1DroppedAmmo && !other->client->ps.aiChar &&
           G_Cod1GscNativeCampaignActive() && CW_WeaponDef(ent->item->giTag) &&
+          /* A name alone does not defer a native item at 1C080. Accept
+           * named weapons only in WORLD, still requiring phase 4 and the
+           * original name pointer and bytes. Never adopt a script handoff. */
+          (!ent->targetname || (G_Cod1GscFeature47(C1CP47_F_BSP_CONSTRUCT)==1 &&
+                                G_Cod1GscFeature47(C1CP47_F_CARBINE)==0)) &&
           G_Cod1EntityCapture(ent, &placedItem) && G_Cod1PathWeaponPickupCurrent(&placedItem)) ||
-         (g_gametype.integer == GT_SINGLE_PLAYER && G_Cod1NativeHealthItem(ent->item) &&
+         (!ent->targetname && g_gametype.integer == GT_SINGLE_PLAYER && G_Cod1NativeHealthItem(ent->item) &&
           !ent->random && other->client->ps.stats[STAT_HEALTH] > healthBefore &&
           G_Cod1EntityCapture(ent, &placedItem) &&
           (G_Cod1GscNativeCampaignActive() ? G_Cod1PathHealthDataCurrent(&placedItem)

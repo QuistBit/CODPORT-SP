@@ -41,6 +41,7 @@ static void retire(gentity_t *e){
 static void unexpected(void){assert(0);}
 #define G_Cod1MapEntities() 1
 #define G_Cod1GscTestCarbineActive() selected
+#define G_Cod1GscFeature47(f) 0 /* No named world weapon in the health fixture. */
 #define G_Cod1GscNativeCampaignActive() campaign
 #define G_Cod1PathHealthDataCurrent(r) (placed&&G_Cod1EntitySameAllocation(r))
 #define G_Cod1PathWeaponPickupCurrent(r) 0 /* No BSP weapon receipt in the kit fixture. */
