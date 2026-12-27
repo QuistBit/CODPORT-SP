@@ -91,6 +91,7 @@ static int ActorMapSightPose(C1FActorTagCall*c,C1FActorTagResource*r,
  c1ab14Accumulator_t*out,unsigned*bones){
  c1ast14Node_t nodes[C1AST14_NODES];
  c1ast14Bank_t bank;
+ c1asc14Walk_t walk;
  unsigned char active[C1GA_COUNT];
  const c1XAnimTree_t*tree;
  unsigned i,count=0;
@@ -102,7 +103,13 @@ static int ActorMapSightPose(C1FActorTagCall*c,C1FActorTagResource*r,
  enclosed=ActorMapSightEnclosed(c);
  if((!enclosed&&!ActorFaceTagFence(c))||cod1NativeDObjEnabled||
     !(tree=ActorMapTreeForLease(&c->lease))||tree->count!=C1GA_COUNT)return 0;
- memset(&bank,0,sizeof(bank));memset(active,0,sizeof(active));
+ /* Only lanes below clip->bones for leaves below count are consumed.
+  * A sight leaf uses only the local ActorSightClip and ActorMapClipRead
+  * between bindings. No index may survive a call into an owner callback. */
+ walk.owner=NULL;
+ if(c->sourcePose==2)bank.count=0;
+ else memset(&bank,0,sizeof(bank));
+ memset(active,0,sizeof(active));
  bank.bones=r->full->assembly->topology.boneCount;
  if(!bank.bones||bank.bones>=128||bank.bones!=c->actorBefore.dobj.summary.boneCount)return 0;
  /* For a newly reserved, empty tree all animation weights are zero.
@@ -123,6 +130,16 @@ static int ActorMapSightPose(C1FActorTagCall*c,C1FActorTagResource*r,
   const c1atl14Node_t*n=c->genericBefore.nodes+i;
   const c1XAnimRow_t*row;
   c1ast14Node_t*pose;
+  /* Zero (including negative zero) is valid for both fields. Four
+   * such weights can never contribute. Verify all four parent edges,
+   * even in an unreachable branch, before using that shortcut. */
+  if(i&&i+3<C1GA_COUNT&&d[0].parent<i&&d[1].parent<i+1&&d[2].parent<i+2&&d[3].parent<i+3&&
+     !((C1ASP14_Bits(n[0].currentWeight)|C1ASP14_Bits(n[0].phase)|
+        C1ASP14_Bits(n[1].currentWeight)|C1ASP14_Bits(n[1].phase)|
+        C1ASP14_Bits(n[2].currentWeight)|C1ASP14_Bits(n[2].phase)|
+        C1ASP14_Bits(n[3].currentWeight)|C1ASP14_Bits(n[3].phase))&0x7fffffffu)){
+   i+=3;continue;
+  }
   if((i?d->parent>=i:d->parent||!d->children)||
      !C1ASP14_Unit(n->currentWeight)||!C1ASP14_Unit(n->phase))return 0;
   if((i&&!active[d->parent])||!C1ASP14_Positive(n->currentWeight))continue;
@@ -141,7 +158,8 @@ static int ActorMapSightPose(C1FActorTagCall*c,C1FActorTagResource*r,
     clip=(const c1ab14Clip_t*)read.body;
    }else clip=ActorSightClip(c,i);
    if(bank.count>=C1AST14_LEAVES||!clip||
-      !(binding=C1ASC14_Map(r->full,clip,bank.map[bank.count])))return 0;
+      !(binding=(c->sourcePose==2?C1ASC14_MapVisit(r->full,clip,bank.map[bank.count],&walk):
+                     C1ASC14_Map(r->full,clip,bank.map[bank.count]))))return 0;
    partial|=binding==C1ASC14_PARTIAL;
    pose->leaf=(int)bank.count;bank.clip[bank.count++]=clip;
   }

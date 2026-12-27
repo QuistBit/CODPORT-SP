@@ -35,6 +35,39 @@ static void reset(void){
  resource.assembly=&model;
  clip.magic=C1AB14_MAGIC;
 }
+static void visit(void){
+ c1asc14Walk_t walk;
+ unsigned char a[128],b[128],saved[128];
+ unsigned i;
+ memset(&walk,0xd1,sizeof(walk));walk.owner=NULL;
+ reset();part(0,40);part(1,16);
+ for(i=0;i<56;i++){
+  sprintf(model.part[i>=40].skeleton.boneName[i<40?i:i-40],"bone%u",i);
+  sprintf(clip.bone[i].name,"BONE%u",i);
+ }
+ for(i=1;i<=56;i++){
+  clip.bones=i;memset(a,0x59,128);memset(b,0x59,128);
+  assert(CDS_Map(&model.topology,&clip,a));
+  assert(C1ASC14_MapVisit(&resource,&clip,b,&walk)==C1ASC14_FULL);
+  assert(!memcmp(a,b,128)&&walk.indexed==(i>=16));
+ }
+ memcpy(saved,b,128);
+ clip.bone[3].name[0]=(char)128;
+ assert(!C1ASC14_MapVisit(&resource,&clip,b,&walk)&&!memcmp(saved,b,128));
+ clip.bone[3].name[0]='B';
+ assert(!C1ASC14_MapVisit(&resource,&clip,(unsigned char*)&walk,&walk));
+ assert(!C1ASC14_MapVisit(&resource,&clip,(unsigned char*)&clip,&walk));
+ {c1ad14Resource_t other=resource;
+  assert(!C1ASC14_MapVisit(&other,&clip,b,&walk)&&!memcmp(saved,b,128));}
+ /* An intervening call ends the walk, even with the same address. */
+ walk.owner=NULL;
+ model.part[0].skeleton.boneName[0][0]='x';
+ assert(C1ASC14_MapVisit(&resource,&clip,b,&walk)==C1ASC14_PARTIAL&&b[0]==127);
+ walk.owner=NULL;
+ model.part[0].skeleton.parent[0]=0;
+ assert(!C1ASC14_MapVisit(&resource,&clip,b,&walk));
+ memset(&model,0,sizeof(model));memset(&clip,0,sizeof(clip));
+}
 static void compare(const c1ab14Clip_t *input,int expected){
  unsigned i,n=input->bones;
  unsigned char a[128],b[128];
@@ -173,6 +206,7 @@ static void boundaries(void){
  memset(&model,0,sizeof(model));memset(&clip,0,sizeof(clip));
 }
 int main(int argc,char **argv){
+ visit();
  boundaries();
  cache();
  physical_order();

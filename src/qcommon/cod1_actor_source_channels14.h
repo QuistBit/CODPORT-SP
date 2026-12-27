@@ -48,9 +48,19 @@ static unsigned C1ASC14_Key(const char *name,unsigned n){
  unsigned a=n>=2?p[n-2]:0,b=n?p[n-1]:0;
  return ((a*31u+b)*7u+p[n>>1]+n*19u)&(C1DT_NAME_SLOTS-1);
 }
-static int C1ASC14_Map(const c1ad14Resource_t*r,const c1ab14Clip_t*c,unsigned char map[128]){
+/* Scratch for a single immutable model walk, never a resource cache.
+ * Start with owner=NULL. Do not retain this object across an import,
+ * provider or publication. Every clip and each output range is checked
+ * independently, and a fresh walk always validates the entire topology. */
+typedef struct {
+ const c1ad14Resource_t*owner;
  const c1dtTopology_t*top;
- unsigned char head[C1DT_NAME_SLOTS],next[128],owner[128];
+ int indexed;
+ unsigned char head[C1DT_NAME_SLOTS],next[128],model[128];
+} c1asc14Walk_t;
+static int C1ASC14_MapVisit(const c1ad14Resource_t*r,const c1ab14Clip_t*c,unsigned char map[128],c1asc14Walk_t*walk){
+ const c1dtTopology_t*top;
+ unsigned char *head,*next,*owner;
  unsigned char staged[128],used[128]={0};
  unsigned i,j,k,offset=0,mode=C1ASC14_FULL;
  if(!r||!r->assembly||!r->assembly->count||r->assembly->count>8||!c||!map||
@@ -59,25 +69,29 @@ static int C1ASC14_Map(const c1ad14Resource_t*r,const c1ab14Clip_t*c,unsigned ch
     C1AB14_Overlap(r->assembly,sizeof(*r->assembly),map,c->bones)||
     C1AB14_Overlap(c,sizeof(*c),map,c->bones))return 0;
  top=&r->assembly->topology;
+ if(!walk||C1AB14_Overlap(walk,sizeof(*walk),map,c->bones)||
+    (walk->owner&&(walk->owner!=r||walk->top!=top)))return 0;
+ head=walk->head;next=walk->next;owner=walk->model;
  if(top->modelCount!=r->assembly->count||!top->boneCount||top->boneCount>=128)return 0;
  for(i=0;i<top->modelCount;i++){
   const c1dtModel_t*m=top->models+i;
-  if(m->resource!=r->assembly->part+i||!C1DT_ResourceValid(m->resource)||
+  if(m->resource!=r->assembly->part+i||(!walk->owner&&!C1DT_ResourceValid(m->resource))||
      m->firstBone!=offset||m->boneCount!=m->resource->skeleton.boneCount||
      m->boneCount>top->boneCount-offset||
      (r->raw[i]&&C1AB14_Overlap(r->raw[i],sizeof(*r->raw[i]),map,c->bones)))return 0;
   offset+=m->boneCount;
  }
  if(offset!=top->boneCount)return 0;
+ if(!walk->owner){walk->owner=r;walk->top=top;walk->indexed=0;}
  /* The physical binding order differs from tag lookup. Prefer the
   * first bone in the first eligible model. The reverse channel walk
   * below retains the last matching clip channel. Keep the linear scan
   * for short clips and small models. No index survives this call. */
  const int indexed=c->bones>=16&&top->boneCount>=32;
- if(indexed){
+ if(indexed&&!walk->indexed){
   /* Prepend in reverse physical order. A nonzero link is lane + 1 and
    * always points to a later lane. Compare names exactly on collisions. */
-  memset(head,0,sizeof(head));
+  memset(head,0,sizeof(walk->head));
   for(k=top->modelCount;k;k--){
    const c1dtModel_t*m=top->models+k-1;
    for(j=m->boneCount;j;j--){
@@ -87,6 +101,7 @@ static int C1ASC14_Map(const c1ad14Resource_t*r,const c1ab14Clip_t*c,unsigned ch
     head[at]=(unsigned char)(lane+1);
    }
   }
+  walk->indexed=1;
  }
  memset(staged,127,c->bones);
  for(i=c->bones;i>0;i--){
@@ -124,6 +139,11 @@ static int C1ASC14_Map(const c1ad14Resource_t*r,const c1ab14Clip_t*c,unsigned ch
  }
  memcpy(map,staged,c->bones);
  return (int)mode;
+}
+static int C1ASC14_Map(const c1ad14Resource_t*r,const c1ab14Clip_t*c,unsigned char map[128]){
+ c1asc14Walk_t local;
+ local.owner=NULL;
+ return C1ASC14_MapVisit(r,c,map,&local);
 }
 static int C1ASC14_Sample(const c1ast14Bank_t*b,const c1ast14Node_t*n,unsigned count,
  c1ab14Accumulator_t*out,unsigned capacity,int partial){
