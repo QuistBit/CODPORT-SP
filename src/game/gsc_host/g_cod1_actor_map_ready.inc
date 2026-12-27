@@ -301,7 +301,7 @@ static int ActorMapInitialGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out)
 static int ActorMapRunningReject(const C1MCPrepared*row,const char*reason){
  const cod1ActorRecord_t*a=cod1Actors+row->lease.actorIndex;
  const cod1ActorScriptedController_t*c=&a->scriptedController;
- G_Printf("[map run] refused owner=%u tick=%d reason=%s selected=%llu path=%llu goals=%llu/%llu assigned=%d source=%u/%u kind=%d/%d action=%d alive=%d combat=%d cover=%d claim=%d stack=%d/%d:%d resumed=%d planned=%d/%d:%d category=%d queued=%d:%d/%d record=%d link=%d motion=%d/%d planning=%d graph=%llu/%llu/%llu route=%d\n",
+ G_Printf("[map run] refused owner=%u tick=%d reason=%s selected=%llu path=%llu goals=%llu/%llu assigned=%d source=%u/%u kind=%d/%d action=%d alive=%d combat=%d cover=%d claim=%d stack=%d/%d:%d resumed=%d planned=%d/%d:%d category=%d queued=%d:%d/%d record=%d link=%d motion=%d/%d planning=%d graph=%llu/%llu/%llu route=%d/%d tail=%d orient=%d wait=%d single=%d pair=%llu/%llu peer=%u contact=%llu retry=%d\n",
   row->lease.entity.slot,level.time,reason,c->lastSelectionFrame,a->mapPath.frame,
   (uint64_t)a->mapPath.goal,(uint64_t)a->goal.assignment,a->goal.assigned,
   c->currentSource,a->mapPath.source,c->nativeClass268,a->mapPath.kind,c->timer28,
@@ -311,7 +311,12 @@ static int ActorMapRunningReject(const C1MCPrepared*row,const char*reason){
   a->critical.command_count,a->critical.commands[0].operation,a->critical.commands[0].state,
   a->scriptedAux.record,a->scriptedAux.link,a->motion.active,a->motion.busy,a->pathPlanning,
   (uint64_t)a->combat.receipt,(uint64_t)a->pathGraphReceipt,(uint64_t)a->goalGraphReceipt,
-  C1PFShort((const unsigned char*)a->defaults.pathWords,0x380));
+  C1PFShort((const unsigned char*)a->defaults.pathWords,0x380),
+  C1PFShort((const unsigned char*)a->defaults.pathWords,0x382),
+  C1PFShort((const unsigned char*)a->defaults.pathWords,0x38a),
+  a->defaults.allocation.cell0120,a->mapPath.timeout,a->mapPath.singleWait,
+  a->avoidance778.serial,a->avoidance77c.serial,a->avoidance77c.owner.slot,
+  a->mapPath.contact.serial,a->defaults.cell0774);
  return -1;
 }
 static int ActorMapRunningPath(const C1MCPrepared*row,uint64_t frame){
