@@ -50,11 +50,11 @@ static int sight(void*ctx,const float*a,const float*mins,const float*maxs,const 
 }
 enum {COD1_ACTOR_LEASE_ACTOR=1,COD1_ACTOR_LEASE_PLAYER=2,
       C1THREAT_INIT=2,COD1_ACTOR_CAPACITY=2,MAX_CLIENTS=1,CON_CONNECTED=2};
-typedef struct {unsigned slot,generation;} Ref;
+typedef struct {unsigned slot,generation,epoch;} Ref;
 typedef struct {Ref entity;uint64_t serial;unsigned sentientIndex,actorIndex,kind;} cod1ActorLease_t;
 typedef struct {
  struct {int team;float cell0020;}defaults;
- int enemyKnown;
+ int enemyKnown;struct {unsigned node0040;}rawGoal;uint64_t claimGraph;
  Ref owner,enemy;
  uint64_t nearestGraphReceipt;
  unsigned observation54,observation58,observation59;
@@ -69,9 +69,10 @@ typedef struct {
  Ref owner;
  struct {int busy,model;}motion;
  struct {int top,stack[2],command_count;}critical;
- struct {unsigned frame,goal,source,kind;}mapPath;
+ struct {unsigned frame,goal,source,kind;struct {uint64_t frame,tree,selection,registration;}push;}mapPath;
+ struct {int active;uint64_t receipt;Ref enemy;}combat;
  struct {int record,link;}scriptedAux;
- struct {int mounted,currentStack[2],currentTop;}turretMount;
+ struct {int mounted,currentStack[2],currentTop,claimedNode40;}turretMount;
  struct {int source;}mapTurret;
  cod1ActorScriptedController_t scriptedController;
 } Person;
@@ -562,7 +563,8 @@ def main():
     code = CHECK.replace("@ENDPOINT@", same + reject + route[a:route.index("\n}", a) + 2])
     controller = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_scripted_controller.inc").read_text(encoding="utf-8")
     n = controller.index("static int ActorMapRecordGoal(")
-    code = code.replace("@RECORD_GOAL@", controller[n:controller.index("\n}", n) + 2])
+    stack = controller[controller.index("static int ActorMapScriptedBase("):controller.index("/* A script notification can replace")]
+    code = code.replace("@RECORD_GOAL@", stack + controller[n:controller.index("\n}", n) + 2])
     code = code.replace("@THREAT@", pose[b:pose.index("static int ActorMapThreatSelect(", b)])
     goal = (host / "g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
     a = goal.index("static int ActorMapSightGoal(")

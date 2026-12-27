@@ -91,7 +91,7 @@ static int ActorMapEndCombat(C1MapEngagement*c){
  return 1;
 }
 /* 5C700 forwards SUSPEND to EXIT. The 5C720 and 5A360
- * resumes from 7 and 11 run the underlying entry, including cover selection. */
+ * resumes from 7, 9 and 11 run the underlying entry, including cover selection. */
 static int ActorMapOverlayTransition(void*ctx,int phase,int state,int related,int*out){
  C1MapOverlay*p=ctx;
  C1MapEngagement*c=&p->combat;
@@ -128,7 +128,8 @@ static int ActorMapOverlayTransition(void*ctx,int phase,int state,int related,in
   if(state==1)return ActorMapCoverEnter(c,phase,state,related,out);
   return ActorMapCoverReplace(c,phase,state,related,out);
  }
- if(phase!=COD1_ACTOR_STATE_RESUME||(related!=7&&related!=11))return 0;
+ if(phase!=COD1_ACTOR_STATE_RESUME||
+    (related!=7&&related!=11&&!(state==2&&related==9&&c->operation->returned)))return 0;
  /* REPLACE(8,11) skips the base SUSPEND. Retire that still-owned
   * claim on re-entry before searching for cover again. */
  if(t->rawGoal.node0040&&(related!=11||!ActorMapReleaseClaim(c)))return 0;
@@ -147,6 +148,42 @@ static int ActorMapOverlayTransition(void*ctx,int phase,int state,int related,in
   }
   return 1;
  }
+}
+/* Resume the suspended combat entry after the script releases
+ * the clip. The state consumer already did EXIT9 and popped the stack.
+ * Run the remaining re-entry here with the live session and map pose,
+ * before choosing a new source. Only a redirected return (1 or 4)
+ * requires an EXIT2 and ENTER of the next base. */
+static int ActorMapResumeScriptedCombat(C1MapOverlay*p){
+ C1MapEngagement*c=&p->combat;
+ C1MapPathOperation*op=c->operation;
+ cod1ActorRecord_t*a=c->actor;
+ cod1ActorScriptedController_t*m=&a->scriptedController;
+ cod1ActorActualState_t actual;
+ cod1ActorCriticalState_t queue=ActorStateQueueKernel(a);
+ cod1ActorStateCallbacks_t callbacks={p,ActorMapOverlayTransition};
+ int next=0;
+ if(!op||!op->returned||memcmp(op->returned,&op->completion,sizeof(op->completion))||
+    !m->resumed4||m->currentSource!=4||!m->revision||
+    m->revision==UINT64_MAX||!a->combat.active||!ActorMapPathPlanning(op)||
+    !ActorLeaseValid(c->owner)||!ActorMapRouteGoal(c->owner,a))return 0;
+ ActorControllerActualRead(a,&actual);
+ if(actual.top||actual.stack[0]!=2||queue.top||queue.stack[0]!=2||queue.command_count||
+    !ActorMapOverlayTransition(p,COD1_ACTOR_STATE_RESUME,2,9,&next))return 0;
+ if(next){
+  if((next!=1&&next!=4)||!Cod1ActorCriticalAppend(&queue,1,next))return 0;
+  queue.stack[0]=next;
+  if(!Cod1ActorStateConsume(&actual,&queue,c->now,&callbacks)||actual.top||actual.stack[0]!=next||
+     queue.top||queue.stack[0]!=next||queue.command_count||!ActorMapPathOwner(op)||
+     !ActorLeaseValid(c->owner))return 0;
+  ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
+ }else if(!ActorMapOpenCombat(c))return 0;
+ if(m->revision==UINT64_MAX)return 0;
+ ++m->revision;
+ if(g_debugMove.integer>1)
+  G_Printf("[map resume] owner=%u tick=%d base=2 next=%d action=%d goal=%llu\n",
+   c->owner->entity.slot,c->now,actual.stack[0],m->timer28,a->goal.assignment);
+ return 1;
 }
 static int ActorPainConsume(C1MapOverlay*p,int pop){
  C1MapEngagement*c=&p->combat;

@@ -27,7 +27,7 @@ typedef struct { unsigned slot; uint64_t epoch; } GscEntityRef;
 typedef struct { unsigned actorIndex,sentientIndex; uint64_t serial; GscEntityRef entity; } cod1ActorLease_t;
 typedef struct {
  int timer28,timer2c,timer34,base_entered_ms,painEnteredMs,criticalEnteredMs;
- int requestedCategory260,requestedClass269,force250,currentSource;
+ int requestedCategory260,requestedClass269,force250,currentSource,resumed4;
  uint64_t selectionSerial,revision,lastSelectionFrame;
 } cod1ActorScriptedController_t;
 typedef struct {
@@ -52,7 +52,11 @@ typedef struct {int enemyKnown;GscEntityRef enemy;struct {unsigned node0040;}raw
 typedef struct {int now;uint64_t generation;} C1MCRequest;
 typedef struct {cod1ActorLease_t lease;} C1MCPrepared;
 typedef struct {struct {C1MCPrepared owner;const C1MCRequest*q;}clock;C1MCRequest request;C1MCPrepared*borrowed;} C1MapPoseCall;
-typedef struct {C1MapPoseCall frame;cod1ActorRecord_t actor;cod1SentientRecord_t sentient;uint64_t traverseSelection;int traverseSource;} C1MapPathOperation;
+typedef struct {uint64_t selection_serial,task_serial,main_receipt;} GscActorControllerPrefixRun;
+typedef struct {C1MapPoseCall frame;cod1ActorRecord_t actor;cod1SentientRecord_t sentient;
+ uint64_t traverseSelection;int traverseSource;
+ const GscActorControllerPrefixRun*returned;GscActorControllerPrefixRun completion;
+} C1MapPathOperation;
 typedef struct {int state;}GscSession;
 typedef struct {int ok;char error[80];}GscLocomotionMainResult;
 typedef struct {GscEntityRef owner;uint64_t serial;void(*current)(void);}GscEntityExecutionCertificate;
@@ -141,6 +145,8 @@ static int ActorMapTravelStop(const cod1ActorRecord_t*a,int now){(void)a;(void)n
 @OWNER@
 static int ActorMapTurretStack(const cod1ActorRecord_t*a){assert(0);return 0;}
 @STACK@
+static int ActorMapRouteGoal(const cod1ActorLease_t*,const cod1ActorRecord_t*);
+static int ActorMapPathPlanning(void*);
 @CODE@
 static int ActorMapTurretPain(C1MapOverlay*p,int phase,int state,int related,int*out){assert(0);return 0;}
 static int ActorMapTurretResume(C1MapOverlay*p){assert(0);return 0;}

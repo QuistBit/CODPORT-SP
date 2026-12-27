@@ -538,14 +538,14 @@ static int ActorMapPositionBound(const cod1ActorLease_t*l,const cod1ActorRecord_
 }
 /* A script POP owns the released leaf whether the next destination
  * was assigned by a node command or retained from post-init. */
-static int ActorMapResumedOwner(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
+static int ActorMapReleasedOwner(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
  const GscActorControllerPrefixRun*run,uint64_t frame){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  if(!run||!ActorLeaseValid(l)||!ActorMapFaceBound(l->actorIndex)||!a->alive||
     !m->entered||!m->resumed4||m->invalid||m->force250||m->currentSource!=4||
     !m->selectionSerial||m->selectionSerial!=run->selection_serial||m->actorSerial!=l->serial||
     !m->lastSelectionFrame||m->lastSelectionFrame>=frame||!ActorControllerUnrouted(a)||
-    !ActorMapOrdinaryStack(a)||a->motion.busy||a->motion.model||a->combat.active||
+    !ActorMapOrdinaryStack(a)||a->motion.busy||a->motion.model||
     cod1NormalRecords[l->actorIndex]||cod1MapTrees.projection[l->actorIndex].queued.selection||
     a->mapPath.releasedFrame!=frame||a->mapPath.releasedSelection!=m->selectionSerial||
     !a->mapPath.releasedLeaf||!a->mapPath.releasedSerial||!a->mapPath.releasedSlot||
@@ -553,6 +553,20 @@ static int ActorMapResumedOwner(const cod1ActorLease_t*l,const cod1ActorRecord_t
     a->mapPath.frame||a->mapPath.goal||a->mapPath.source||a->pathGraphReceipt||
     a->pathPlanning||cod1ActorGoalBusy)return 0;
  return 1;
+}
+static int ActorMapResumedOwner(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
+ const GscActorControllerPrefixRun*run,uint64_t frame){
+ return !a->combat.active&&ActorMapReleasedOwner(l,a,run,frame);
+}
+/* This is the same frame and task as the just-consumed POP, with
+ * both the outgoing PUSH and the released leaf on this actor tree. */
+static int ActorMapScriptedResumeOwner(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
+ const GscActorControllerPrefixRun*run,uint64_t frame){
+ return a->combat.active&&!a->turretMount.currentTop&&!a->critical.top&&!a->critical.command_count&&
+    ActorMapReleasedOwner(l,a,run,frame)&&ActorMapScriptedBase(l,a)&&
+    ActorMapScriptedPush(a,a->mapPath.releasedTree,a->mapPath.releasedSerial)&&
+    run->frontier==GSC_ACTOR_CONTROLLER_RESUMED4_THINK_HELD&&!run->record_present&&
+    run->main_receipt&&run->task_serial&&run->actor_serial==l->serial&&ActorRefEqual(&run->entity,&l->entity);
 }
 static int ActorMapBindPosition(const cod1ActorLease_t*l,cod1ActorRecord_t*a,
  const GscActorControllerPrefixRun*run,uint64_t frame){
@@ -820,7 +834,8 @@ static int ActorMapRouteFailure(const cod1ActorLease_t*l,int stage,char*error,si
   "frame or route owner","goal, contact or delay","path publication","gait or stationary scan",
   "animation MAIN","selection confirmation","first goal","bind position","running goal owner",
   "follow update","observation","combat","state queue","death entry","death completion",
-  "pain","turret","contact dispatch","critical overlay","rest at goal","frame allocation","combat exit","traversal"
+  "pain","turret","contact dispatch","critical overlay","rest at goal","frame allocation","combat exit","traversal",
+  "scripted combat resume"
  };
  if(error&&cap&&!error[0]){
   const char*phase=(unsigned)stage<sizeof(phases)/sizeof(phases[0])?phases[stage]:"unknown phase";
@@ -890,6 +905,14 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
     !ActorMapRoutePosition(l,&v))goto done;
  /* Consume the real transition before choosing the state to visit.
   * A GSC goal change can coincide with the exit from the stop blend. */
+ if(run&&a->combat.active){
+  C1MapOverlay resume={{l,a,t,q->now,c,s,id},error,cap};
+  stage=23;
+  if(!ActorMapScriptedResumeOwner(l,a,run,q->generation))goto done;
+  c->returned=run;c->completion=*run;c->actor=*a;c->sentient=*t;
+  if(!ActorMapResumeScriptedCombat(&resume)||!ActorMapRoutePosition(l,&v))goto done;
+  leftCombat=!a->combat.active;
+ }
  stage=12;
  if(!run&&ActorMapTraverseOwned(a)){
   int traverse;
@@ -931,7 +954,9 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  stage=17;
  if(!run&&!ActorMapContactDispatch(l,a,q->now))goto done;
  stage=10;
- if(!run&&!ActorMapPathObserve(c,error,cap))goto done;
+ /* A resumed combat entry requires the underlying Think's own
+  * observation, as on return from pain or traversal. */
+ if((!run||c->returned)&&!ActorMapPathObserve(c,error,cap))goto done;
  if(!run&&a->turretMount.currentTop){
   /* 593BE observes the world but keeps the active source and category.
    * Planning against the new goal resumes with the underlying state. */
@@ -949,7 +974,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
   C1MapEngagement leave={l,a,t,q->now,c,s,id};
   const int base=a->turretMount.currentStack[0];
   stage=21;
-  if(run||first||c->releasedTurret||!ActorMapPathPlanning(c)||
+  if((run&&c->returned!=run)||first||c->releasedTurret||!ActorMapPathPlanning(c)||
      (a->mapPath.timeout>q->now&&!ActorMapCombatWait(a,q->now))||
      !ActorMapEndCombat(&leave)||!ActorMapPathObserve(c,error,cap)||
      !ActorMapRoutePosition(l,&v))goto done;
@@ -969,7 +994,7 @@ goalDecision:
   C1MapEngagement goal={l,a,t,q->now,c,s,id};
   int enter=1;
   stage=11;
-  if(run){
+  if(run&&!c->returned){
    /* The returning scripted visit has already done its observation.
     * Bind that state before the normal state-4 combat decision. */
    c->returned=run;c->completion=*run;

@@ -351,20 +351,57 @@ static int ActorControllerUnrouted(const cod1ActorRecord_t*a){
  return ActorControllerMobileBase(a)&&!a->defaults.pathWords[(0x6f4-0x374)/4]&&
     (a->mapPath.push.selection?(a->mapPath.push.lower==lower&&lower<=32):!lower);
 }
+/* The state stack and the animation source are distinct. Both 4 and 2
+ * can be moving under a walk/run/stop MAIN at 36E05. SUSPEND forwards
+ * to EXIT for combat. With no claim this leaves the opponent, graph
+ * and action intact. A physical claim needs its own release operation. */
+static int ActorMapScriptedBase(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ const int base=a->turretMount.currentStack[0];
+ const cod1SentientRecord_t*t;
+ if(base!=a->critical.stack[0])return 0;
+ if(base==4)return !a->combat.active&&!a->combat.receipt&&!a->combat.enemy.epoch;
+ if(base!=2||a->combat.active!=1||!a->goalGraphReceipt||a->combat.receipt!=a->goalGraphReceipt||
+    !a->goal.assignment||(!a->goal.assigned&&a->positionAssignment!=a->goal.assignment)||
+    a->turretMount.claimedNode40||!ActorLeaseValid(l))return 0;
+ t=cod1Sentients+l->sentientIndex;
+ return !t->rawGoal.node0040&&!t->claimGraph&&t->enemyKnown&&ActorRefEqual(&a->combat.enemy,&t->enemy);
+}
+/* Only a witnessed PUSH can suspend state 2. At record construction
+ * the caller checks the exact pre-registration serial. Every live or
+ * released clip must be newer on that same tree, even at path index 0. */
+static int ActorMapScriptedPush(const cod1ActorRecord_t*a,uint64_t tree,uint64_t registration){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ return m->currentSource==4&&m->selectionSerial>1&&a->mapPath.push.selection==m->selectionSerial-1&&
+    m->lastSelectionFrame&&a->mapPath.push.frame==m->lastSelectionFrame&&
+    tree&&a->mapPath.push.tree==tree&&(!registration||a->mapPath.push.registration<registration);
+}
+static int ActorMapScriptedStack(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
+ uint64_t tree,uint64_t registration){
+ return a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==9&&
+    a->critical.top==1&&a->critical.stack[1]==9&&!a->critical.command_count&&
+    ActorMapScriptedBase(l,a)&&(!a->combat.active||ActorMapScriptedPush(a,tree,registration));
+}
 /* A script notification can replace its destination after PUSH 9.
  * 52A30 cleared both counts, but the path cursor is still the one
  * saved by ActorMapRouteEnter. A fresh INIT has no such predecessor.
  * The record registration follows that PUSH on the very same tree. */
 static int ActorMapScriptedGoalPath(const cod1ActorRecord_t*a,uint64_t tree,uint64_t registration){
- const cod1ActorScriptedController_t*m=&a->scriptedController;
  const unsigned lower=a->defaults.pathWords[(0x6f8-0x374)/4]>>16;
  if(!ActorControllerUnrouted(a))return 0;
  if(!lower)return 1;
  return lower<32&&!a->pathPlanning&&!a->pathGraphReceipt&&
     !a->mapPath.frame&&!a->mapPath.goal&&!a->mapPath.source&&
-    m->currentSource==4&&m->selectionSerial>1&&a->mapPath.push.selection==m->selectionSerial-1&&
-    m->lastSelectionFrame&&a->mapPath.push.frame==m->lastSelectionFrame&&
-    tree&&a->mapPath.push.tree==tree&&a->mapPath.push.registration<registration;
+    registration&&ActorMapScriptedPush(a,tree,registration);
+}
+/* On later frames the queued prefix has already been consumed.
+ * The old movement source no longer identifies this actor. Check
+ * the clip pinned to this clock before dispatching its next SELECT. */
+static int ActorMapScriptedClockOwner(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,const C1NormalRecord*p){
+ return a->turretMount.currentStack[0]==2&&cod1GenericMapOwner.program&&
+    cod1GenericMapOwner.epoch==l->entity.epoch&&a->scriptedAux.record==FRESH_AUX_OWNED&&
+    a->scriptedAux.prefix==FRESH_PREFIX_UNUSED&&p&&p->present&&p->revision&&p->mapSlot&&p->mapRegistration&&
+    p->mapSelection==a->scriptedController.selectionSerial&&p->mapIdentity==cod1FaceFrames[l->actorIndex].identity&&
+    !memcmp(&p->lease,l,sizeof(*l))&&ActorMapScriptedStack(l,a,p->mapIdentity,p->mapRegistration);
 }
 /* A waittill can issue consecutive node commands inside the current
  * animation notification. No new controller selection has happened yet.
@@ -392,12 +429,11 @@ static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*out){
     a->motion.busy||a->motion.model||a->stationaryGoal||
     !m->entered||!m->initTask||m->invalid||m->actorSerial!=l->serial||m->currentSource!=4||
     m->force250||m->resumed4||!m->selectionSerial||!m->lastSelectionFrame||
-    a->turretMount.currentTop!=1||a->turretMount.currentStack[0]!=4||a->turretMount.currentStack[1]!=9||
-    a->critical.top!=1||a->critical.stack[0]!=4||a->critical.stack[1]!=9||a->critical.command_count||
     a->scriptedAux.actorSerial!=l->serial||a->scriptedAux.record!=FRESH_AUX_OWNED||
     a->scriptedAux.prefix!=FRESH_PREFIX_UNUSED||a->scriptedAux.link!=FRESH_LINK_UNATTACHED||
     !r->used||!r->notify||!p||!p->present||!p->revision||!p->mapSlot||!p->mapRegistration||
     p->mapSelection!=m->selectionSerial||!p->mapIdentity||p->mapIdentity!=r->notify->ownerIdentity||
+    !ActorMapScriptedStack(l,a,p->mapIdentity,p->mapRegistration)||
     !ActorMapScriptedGoalPath(a,p->mapIdentity,p->mapRegistration)||
     !ActorMapRecordTracks(r,p->value.clip?p->value.clip:p->endOrdinal,p->mapRegistration,p->value.clip!=0)||
     memcmp(&p->lease,l,sizeof(*l))||
@@ -431,7 +467,7 @@ static int ActorMapScriptedGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t
      a->mapPath.push.frame==a->scriptedController.lastSelectionFrame))&&
     a->serial==l->serial&&l->serial&&ActorRefEqual(&a->owner,&l->entity)&&
     !cod1ActorGoalBusy&&!a->stationaryGoal&&!a->pathPlanning&&!a->pathGraphReceipt&&
-    !a->motion.busy&&!a->motion.model&&!a->combat.active&&!a->combat.receipt&&
+    !a->motion.busy&&!a->motion.model&&ActorMapScriptedBase(l,a)&&
     !a->mapPath.frame&&!a->mapPath.goal&&!a->mapPath.source&&!a->mapPath.contact.serial&&
     ActorControllerUnrouted(a)&&ActorMapStoredGoal(l,a);
 }
@@ -483,9 +519,8 @@ static int ActorMapRecordGoal(const C1ControllerOperation*o,const cod1ActorRecor
     (m->lastSelectionFrame==o->q.step.frame_generation&&
       (o->kind!=C1CTRL_UPDATE||!o->recordPointerBefore||p->created!=o->now||!p->value.clip||
        (p->value.firstUpdate?p->updated!=o->now:p->updated!=-1)))||
-    a->turretMount.currentTop!=1||a->turretMount.currentStack[0]!=4||a->turretMount.currentStack[1]!=9||
-    a->critical.top!=1||a->critical.stack[0]!=4||a->critical.stack[1]!=9||a->critical.command_count||
     !p->present||!p->revision||!p->mapSlot||!p->mapRegistration||
+    !ActorMapScriptedStack(l,a,p->mapIdentity,p->mapRegistration)||
     p->mapSelection!=m->selectionSerial||p->mapIdentity!=o->treeOwnerIdentity||
     memcmp(&p->lease,l,sizeof(*l))||p->resources!=o->resourceRevision||
     p->runtime!=m->runtime||p->catalog!=m->catalog)return 0;
@@ -514,9 +549,11 @@ static int ActorMapRecordGoal(const C1ControllerOperation*o,const cod1ActorRecor
  }
 }
 static int ActorMapSelectedPath(const cod1ActorRecord_t*);
+static int ActorMapCombatMoving(const cod1ActorRecord_t*);
+static int ActorMapCombatStopped(const cod1ActorRecord_t*);
 static int ActorMapClearPath(cod1ActorRecord_t*,const float*);
 static int ActorMapDirectInitOwner(const cod1ActorRecord_t*,const cod1ActorLease_t*,uint64_t);
-/* 36E05 can queue a PUSH over an ordinary state-4 visit. A completed
+/* 36E05 can queue a PUSH over a movement visit. A completed
  * scripted POP is not required. Validate the outgoing MAIN and the
  * intermediate post-ENTER actor separately, on each VM service fence. */
 static int ActorMapRouteScript(const C1ControllerOperation*o,const cod1ActorRecord_t*a){
@@ -532,7 +569,7 @@ static int ActorMapRouteScript(const C1ControllerOperation*o,const cod1ActorReco
     !m->entered||!m->initialized||!m->initTask||m->invalid||m->force250||m->resumed4||
     m->actorSerial!=l->serial||!m->selectionSerial||m->selectionSerial==UINT64_MAX||
     !m->lastSelectionFrame||m->lastSelectionFrame>=frame||m->currentSource<1||m->currentSource>3||
-    !ActorControllerMobileBase(a)||a->combat.active||a->combat.receipt||a->combat.enemy.epoch||
+    !ActorControllerMobileBase(a)||!ActorMapScriptedBase(l,a)||
     a->stationaryGoal||a->pathPlanning||a->motion.busy||a->motion.model||
     a->mapPath.contact.serial||cod1ActorGoalBusy||!a->goal.assignment||!a->goalGraphReceipt||
     a->goalGraphReceipt!=o->before->goalGraphReceipt||
@@ -540,8 +577,7 @@ static int ActorMapRouteScript(const C1ControllerOperation*o,const cod1ActorReco
     memcmp(&a->goal,&o->before->goal,sizeof(a->goal))||!ActorMapStoredGoal(l,a)||
     a->scriptedAux.actorSerial!=l->serial||a->scriptedAux.admitted!=1||
     a->scriptedAux.prefix!=FRESH_PREFIX_QUEUE_COMMITTED||a->scriptedAux.record!=FRESH_AUX_EMPTY||
-    !EntityLinkScripted(a)||a->turretMount.currentStack[0]!=4||
-    a->critical.top!=1||a->critical.stack[0]!=4||a->critical.stack[1]!=9)return 0;
+    !EntityLinkScripted(a)||a->critical.top!=1||a->critical.stack[1]!=9)return 0;
  r=cod1GenericActors+l->actorIndex;
  if(!r->notify||r->notify->ownerIdentity!=o->treeOwnerIdentity||r->notify->serial==UINT64_MAX||
     r->runtime!=m->runtime||r->catalog!=m->catalog||memcmp(&r->lease,l,sizeof(*l)))return 0;
@@ -553,7 +589,10 @@ static int ActorMapRouteScript(const C1ControllerOperation*o,const cod1ActorReco
  if(a->turretMount.currentTop||a->critical.command_count!=1||a->critical.commands[0].operation!=2||
     a->critical.commands[0].state!=9||a->mapPath.frame!=m->lastSelectionFrame||
     a->mapPath.source!=m->currentSource||a->mapPath.kind!=m->nativeClass268||
-    !a->mapPath.goal||a->mapPath.goal!=a->goal.assignment||!ActorMapSelectedPath(a)||
+    !a->mapPath.goal||a->mapPath.goal!=a->goal.assignment||
+    /* OrdinaryStack would reject the prospective 9. Check the real
+     * outgoing travel action against its own path and orientation. */
+    !(a->combat.active?(ActorMapCombatMoving(a)||ActorMapCombatStopped(a)):ActorMapSelectedPath(a))||
     (a->pathGraphReceipt&&!C1PFData((const unsigned char*)a->defaults.pathWords,
       g_entities[l->entity.slot].r.currentOrigin)))return 0;
  if(a->mapPath.directInit||a->mapPath.directTree)
@@ -587,6 +626,7 @@ static int ActorMapRouteEnter(const C1ControllerOperation*o,cod1ActorRecord_t*a)
 static int ActorControllerRecordDomain(const C1ControllerOperation*o,const cod1ActorRecord_t*a){
  if(o->map.bank.program&&a->scriptedController.currentSource>=1&&a->scriptedController.currentSource<=3)
   return ActorMapRouteScript(o,a);
+ if(a->turretMount.currentStack[0]==2)return ActorMapRecordGoal(o,a,0);
  return ActorControllerFreshDomain(a)||ActorMapFirstRecordGoal(o,a)||ActorMapRecordGoal(o,a,0);
 }
 /* After a grounded first goal, the empty native path and real script record still own row4/9 transitions. */
@@ -904,8 +944,14 @@ static int ActorControllerStateCallback(void*context,int phase,int state,int rel
   o->replacing9=0;
  }else if(o->map.bank.program&&a->scriptedController.currentSource>=1&&a->scriptedController.currentSource<=3){
   if(!ActorMapRouteScript(o,a)||a->mapPath.push.selection)return 0;
-  if(phase==COD1_ACTOR_STATE_SUSPEND&&state==4&&related==9){*out=0;return 1;}
+  if(phase==COD1_ACTOR_STATE_SUSPEND&&state==a->turretMount.currentStack[0]&&related==9){*out=0;return 1;}
   if(phase!=COD1_ACTOR_STATE_ENTER||state!=9||related!=a->turretMount.currentStack[1]||!ActorMapRouteEnter(o,a))return 0;
+ }else if(a->turretMount.currentStack[0]==2){
+  if(o->kind!=C1CTRL_UPDATE||!ActorMapRecordGoal(o,a,0)||cod1NormalRecords[o->lease.actorIndex])return 0;
+  /* Visibility and path queries need the closed map pose. RESUME2
+   * continues in the same visit once the VM releases this record. */
+  if(phase==COD1_ACTOR_STATE_RESUME&&state==2&&related==9){*out=0;return 1;}
+  if(phase!=COD1_ACTOR_STATE_EXIT||state!=9||related!=2)return 0;
  }else if(!ActorControllerFreshDomain(a)&&!TrainingJumperLanding(o,a)){
   if(!(((phase==COD1_ACTOR_STATE_SUSPEND&&state==4)||(phase==COD1_ACTOR_STATE_ENTER&&state==9))&&
        (FoleyArrivedSelect(o,a)||ActorMapFirstRecordGoal(o,a))) &&
@@ -934,7 +980,7 @@ int G_Cod1ActorSelectWithCleanup(void*u,const GscActorControllerRequest*input,
  GscActorControllerSelection*out,char*error,size_t cap,int(*current)(void*),void*ctx,const GscMainReplacementService*service){
  C1ControllerOperation*o=&cod1ControllerOperation;cod1ActorRecord_t*a;cod1ActorScriptedController_t*m;
  cod1ActorActualState_t actual;cod1ActorCriticalState_t queue;cod1ActorStateCallbacks_t cb;
- GscActorControllerSelection result;GscEntityRef ref;int changed,replaced=0,ok=0;(void)u;
+ GscActorControllerSelection result;GscEntityRef ref;int base,changed,replaced=0,ok=0;(void)u;
  if(input&&input->locomotion_source)return ActorLocomotionSelect(input,out,error,cap,current,ctx,service);
  if(!input||!out||!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||
     ActorOverlap(input,sizeof(*input),out,sizeof(*out)))return 0;ref=input->entity;
@@ -947,12 +993,14 @@ int G_Cod1ActorSelectWithCleanup(void*u,const GscActorControllerRequest*input,
  if(m->resumed4 && (!m->selectionSerial||m->selectionSerial==UINT64_MAX||m->actorSerial!=o->lease.serial||
     m->currentSource!=4||m->force250||a->defaults.allocation.cell025c!=4||m->lastSelectionFrame>=input->frame_generation||
     actual.top!=0||actual.stack[0]!=4||o->recordPointerBefore||!EntityLinkScripted(a)))goto done;
- if(actual.top==0&&actual.stack[0]==4){
+ base=actual.stack[0];
+ if(base!=4&&(base!=2||!o->map.bank.program||!ActorMapScriptedBase(&o->lease,a)))goto done;
+ if(actual.top==0){
   if(queue.command_count!=1||queue.commands[0].operation!=2||queue.commands[0].state!=9||
-     queue.top!=1||queue.stack[0]!=4||queue.stack[1]!=9||
+     queue.top!=1||queue.stack[0]!=base||queue.stack[1]!=9||
      a->scriptedAux.prefix!=FRESH_PREFIX_QUEUE_COMMITTED||a->scriptedAux.record!=FRESH_AUX_EMPTY)goto done;
   cb.context=o;cb.invoke=ActorControllerStateCallback;
-  if(!Cod1ActorStateConsume(&actual,&queue,o->now,&cb)||actual.top!=1||actual.stack[0]!=4||actual.stack[1]!=9)goto done;
+  if(!Cod1ActorStateConsume(&actual,&queue,o->now,&cb)||actual.top!=1||actual.stack[0]!=base||actual.stack[1]!=9)goto done;
   ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
  }else if(o->map.bank.program?ActorMapReplaceRow(o,a):InstructorReplaceRow(o,a)){
   /* 57610..57634 frees only the old 0x68-byte record and clears its
@@ -967,8 +1015,8 @@ int G_Cod1ActorSelectWithCleanup(void*u,const GscActorControllerRequest*input,
   ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
 
   *o->before=cod1Actors[o->lease.actorIndex]=*a;replaced=1;
- }else if(actual.top!=1||actual.stack[0]!=4||actual.stack[1]!=9||queue.command_count||
-          queue.top!=actual.top||queue.stack[0]!=4||queue.stack[1]!=9)goto done;
+ }else if(actual.top!=1||actual.stack[1]!=9||queue.command_count||
+          queue.top!=actual.top||queue.stack[0]!=base||queue.stack[1]!=9)goto done;
  ActorSelectCategory(a,4,0,0);
  changed=m->force250||m->currentSource!=4;
  /* On restart, native 57080 retires the retained MAIN before clearing tracking. */
@@ -1071,7 +1119,7 @@ static int ActorControllerNormalUpdate(void*u,const GscActorControllerRequest*in
  char*error,size_t cap,int(*current)(void*),void*ctx){
  C1ControllerOperation*o=&cod1ControllerOperation;cod1ActorRecord_t*a;cod1ActorScriptedController_t*m;
  cod1ActorActualState_t actual;cod1ActorCriticalState_t queue;cod1ActorStateCallbacks_t cb;
- GscEntityRef ref;int present,ok=0;(void)u;
+ GscEntityRef ref;int base,present,ok=0;(void)u;
  vec3_t oldOrigin,oldAngles;
  if(!input||!outFrontier||!ActorGoalBuffers(input,sizeof(*input),outFrontier,sizeof(*outFrontier),error,cap)||
     ActorOverlap(input,sizeof(*input),outFrontier,sizeof(*outFrontier)))return 0;ref=input->entity;
@@ -1081,7 +1129,9 @@ static int ActorControllerNormalUpdate(void*u,const GscActorControllerRequest*in
     m->catalog!=input->catalog_identity||m->currentSource!=4||m->force250||!m->selectionSerial||
     m->resumed4||(!ActorControllerRecordDomain(o,a)&&!TrainingJumperLanding(o,a)&&!FoleyArrivedBody(o,a))||!ActorControllerClosedFrame(o))goto done;
  ActorControllerActualRead(a,&actual);
- if(actual.top!=1||actual.stack[0]!=4||actual.stack[1]!=9||a->critical.command_count)goto done;
+ base=actual.stack[0];
+ if(actual.top!=1||actual.stack[1]!=9||a->critical.command_count||
+    (base!=4&&(base!=2||!o->map.bank.program||!ActorMapScriptedBase(&o->lease,a))))goto done;
  VectorCopy(o->entity->r.currentOrigin,oldOrigin);VectorCopy(o->entity->r.currentAngles,oldAngles);
  present=cod1NormalRecords[o->lease.actorIndex]!=NULL;
  if(present){
@@ -1099,10 +1149,10 @@ static int ActorControllerNormalUpdate(void*u,const GscActorControllerRequest*in
   ok=1;goto done;
  }
  queue=ActorStateQueueKernel(a);
- if(queue.top!=1||queue.stack[0]!=4||queue.stack[1]!=9||queue.command_count||
+ if(queue.top!=1||queue.stack[0]!=base||queue.stack[1]!=9||queue.command_count||
     Cod1ActorScriptedQueuePop(&queue)!=1)goto done;
  cb.context=o;cb.invoke=ActorControllerStateCallback;
- if(!Cod1ActorStateConsume(&actual,&queue,o->now,&cb)||actual.top||actual.stack[0]!=4)goto done;
+ if(!Cod1ActorStateConsume(&actual,&queue,o->now,&cb)||actual.top||actual.stack[0]!=base||queue.stack[0]!=base)goto done;
  ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
  /* Release belongs to the completed scripted record, independent of
   * whether a script replaced the sentient position with a node. */
@@ -1116,6 +1166,8 @@ static int ActorControllerNormalUpdate(void*u,const GscActorControllerRequest*in
   a->mapPath.releasedSerial=p->endRegistration;a->mapPath.releasedSelection=p->endSelection;
   a->mapPath.releasedLeaf=p->endOrdinal;
  }
+ /* The VM frontier marks the held return from source 4. The actual
+  * base beneath state 9 remains available in the two state stacks. */
  m->resumed4=1;++m->revision;
  if(!ActorControllerCurrent(o))goto done;
  cod1Actors[o->lease.actorIndex]=*a;*outFrontier=GSC_ACTOR_CONTROLLER_RESUMED4_THINK_HELD;ok=1;

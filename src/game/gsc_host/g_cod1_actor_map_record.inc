@@ -71,8 +71,7 @@ static int ActorMapRecordOwner(C1NormalOperation*o,C1MapStartSeal*s,int finish){
  if(!m->initialized||!m->entered||!m->initTask||m->invalid||m->actorSerial!=l->serial||
     m->runtime!=q->runtime_identity||m->catalog!=q->catalog_identity||m->currentSource!=4||
     !m->selectionSerial||m->lastSelectionFrame!=f->frame||!ActorMapScriptedStartDomain(l,a)||
-    a->turretMount.currentTop!=1||a->turretMount.currentStack[0]!=4||a->turretMount.currentStack[1]!=9||
-    a->critical.top!=1||a->critical.stack[0]!=4||a->critical.stack[1]!=9||a->critical.command_count||
+    !ActorMapScriptedStack(l,a,s->identity,0)||
     (a->nativeData.entity.nativeEntityFlags&0x30000u)!=0x20000u||a->nativeData.entity.nativeKind!=0x0bu||
     ent->health<=0||a->modelBusy||a->modelMethodBusy||a->dobj.busy||a->spatial.busy||!ActorMapLookModel(l,a)||
     aux->actorSerial!=l->serial||!aux->revision||aux->revision==UINT64_MAX||aux->revision!=o->auxRevision||

@@ -839,7 +839,9 @@ int FoleyPrivateQueuedController(const GscEntityRef *ref,int now,uint64_t frame,
    return ActorLocomotionControllerCurrent(a,lease.serial)?0:-1;
   if(!a->scriptedController.entered||a->scriptedController.invalid||a->scriptedController.resumed4||
      a->scriptedController.actorSerial!=lease.serial||a->scriptedController.currentSource!=4||
-     a->turretMount.currentTop!=1||a->turretMount.currentStack[0]!=4||a->turretMount.currentStack[1]!=9)return -1;
+     a->turretMount.currentTop!=1||a->turretMount.currentStack[1]!=9||
+     (a->turretMount.currentStack[0]!=4&&
+      !ActorMapScriptedClockOwner(&lease,a,cod1NormalRecords[lease.actorIndex])))return -1;
  }
  clock=cod1FaceFrames+lease.actorIndex;
  if(clock->frame!=frame || clock->tick!=now || !clock->done || clock->open || clock->count || clock->poisoned ||

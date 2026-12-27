@@ -10,8 +10,8 @@ static int ActorMapTouchSend(void*ctx,const GscEntityRef*brush,int(*world)(void*
     o->kind!=C1CTRL_UPDATE||!o->recordPointerBefore||o->recordBefore.updated!=o->now||
     !brush||!world||!contact||!ActorControllerScope(o))return 0;
  a=o->stage;
- if(!a||a->nativeData.entity.cell01b4!=1||a->turretMount.currentTop!=1||
-    a->turretMount.currentStack[0]!=4||a->turretMount.currentStack[1]!=9||
+ if(!a||a->nativeData.entity.cell01b4!=1||
+    !ActorMapScriptedStack(&o->lease,a,o->recordBefore.mapIdentity,o->recordBefore.mapRegistration)||
     o->entity->client||a->towerTouch.frame||!a->scriptedController.selectionSerial)return 0;
  return MapSessionControllerTouch(o->input,o->current,o->context,a->scriptedController.selectionSerial,
      brush,world,contact)&&ActorControllerScope(o);

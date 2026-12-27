@@ -181,9 +181,11 @@ static int ActorMapCombatOrder(const cod1ActorRecord_t*a,const cod1SentientRecor
  return a==cod1Actors&&s==cod1Sentients&&s->enemyKnown&&s->enemy.epoch;
 }
 static int ActorMapCombatTarget(C1MapEngagement*c,int latency,cod1ActorLease_t*enemy,float*value){
- assert(ActorMapPreviousTurret(c->operation,c->actor)&&ActorMapPathPlanning(c->operation));
+ assert(ActorMapPathPlanning(c->operation));
+ if(c->operation->returned)assert(c->operation->returned==&resume&&c->actor->scriptedController.resumed4);
+ else assert(ActorMapPreviousTurret(c->operation,c->actor));
  assert(ActorRefEqual(&c->member->enemy,&actors[1].entity));
- *enemy=actors[1];*value=exitKind==2?0:1;return 1;
+ *enemy=actors[1];*value=exitKind==2?0.0f:1.0f;return 1;
 }
 static int ActorMapCoverAttempt(C1MapEngagement*c,cod1ActorLease_t*enemy,int search){
  assert(ActorLeaseValid(enemy)&&enemy->actorIndex==1&&search);
@@ -195,7 +197,9 @@ static int ActorMapTakeCover(C1MapEngagement*c,int replace){
 }
 static int ActorMapCoverEnter(void*ctx,int phase,int state,int related,int*out){
  C1MapEngagement*c=ctx;
- assert(phase==COD1_ACTOR_STATE_ENTER&&state==1&&related==2&&exitKind==3);
+ if(phase==COD1_ACTOR_STATE_EXIT){
+  assert(state==2&&related==1&&exitKind==3&&c->operation->returned==&resume);
+ }else assert(phase==COD1_ACTOR_STATE_ENTER&&state==1&&related==2&&exitKind==3);
  assert(c->member->rawGoal.node0040==165&&c->actor->turretMount.claimedNode40);
  *out=0;return 1;
 }
@@ -203,6 +207,12 @@ static int ActorMapCoverEnter(void*ctx,int phase,int state,int related,int*out){
 static int ActorMapPathObserve(C1MapPathOperation*p,char*err,size_t cap){
  const cod1ActorLease_t*l=&p->frame.clock.owner.lease;
  cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
+ if(p->returned&&!p->mount.key&&a->turretMount.currentStack[0]==2){
+  assert(err&&cap&&ActorMapPathPlanning(p)&&p->returned==&resume);
+  assert(a->scriptedController.resumed4&&!cod1Sentients->enemy.epoch);
+  if(exitKind==4)cod1Sentients->enemy=actors[1].entity;
+  p->sentient=*cod1Sentients;++sights;return fail!=6;
+ }
  assert(err&&cap&&ActorMapPathOwner(p)&&ActorMapTurretSightSame(p,l,a,0));
  assert(ActorMapTurretSightSame(p,l,a,17)&&!ActorMapTurretSightSame(p,l,a,18));
  assert(ActorMapMountedPhysical(l)&&ActorMapTurretStack(a)&&!a->pathGraphReceipt);
@@ -445,8 +455,45 @@ static void refused(void){
  assert(visit(0,NULL)==-1&&!signals&&!claim&&!sights&&!resets);
  assert(!memcmp(&a,cod1Actors,sizeof(a))&&!memcmp(&s,cod1Sentients,sizeof(s))&&!memcmp(&gun,&r,sizeof(r)));
 }
+static void scripted_resume(int kind){
+ char error[128]={0};
+ cod1ActorRecord_t*a=cod1Actors;
+ cod1ActorScriptedController_t*m=&a->scriptedController;
+ C1MapOverlay p={{actors,a,cod1Sentients,1100,&operation,&scene,901},error,sizeof(error)};
+ start(2,0,0,2);
+ exitKind=kind;
+ operation.frame.clock.owner.lease=actors[0];
+ operation.returned=&resume;operation.completion=resume;
+ memset(&a->turretMount.requestedGun,0,sizeof(a->turretMount.requestedGun));
+ assert(ActorMapClearPath(a,g_entities[1].r.currentOrigin));
+ m->timer28=215;m->base_entered_ms=600;
+ a->combat.receipt=a->goalGraphReceipt;cod1Sentients->enemyKnown=1;
+ if(kind&&kind!=4)cod1Sentients->enemy=actors[1].entity;
+ a->combat.enemy=cod1Sentients->enemy;
+ operation.actor=*a;operation.sentient=*cod1Sentients;
+ operation.returned=NULL;assert(!ActorMapResumeScriptedCombat(&p));operation.returned=&resume;
+ ++resume.task_serial;assert(!ActorMapResumeScriptedCombat(&p));--resume.task_serial;
+ ++operation.actor.goal.assignment;assert(!ActorMapResumeScriptedCombat(&p));--operation.actor.goal.assignment;
+ ++operation.sentient.enemy.generation;assert(!ActorMapResumeScriptedCombat(&p));--operation.sentient.enemy.generation;
+ ++a->critical.command_count;++operation.actor.critical.command_count;
+ assert(!ActorMapResumeScriptedCombat(&p));--a->critical.command_count;--operation.actor.critical.command_count;
+ assert(!sights&&!signals&&m->revision==2);
+ assert(ActorMapResumeScriptedCombat(&p));
+ int next=!kind?4:kind==3?1:2;
+ assert(a->turretMount.currentStack[0]==next&&a->critical.stack[0]==next);
+ assert(!a->turretMount.currentTop&&!a->critical.top&&!a->critical.command_count);
+ assert(m->base_entered_ms==(next==2?600:1100)&&m->revision==3&&m->resumed4);
+ assert(a->goal.assignment==58&&a->goalGraphReceipt==17&&m->selectionSerial==20);
+ assert(sights==(!kind||kind==4)&&!signals&&!resets);
+ assert(ActorRefEqual(&a->combat.enemy,&cod1Sentients->enemy));
+ if(next==4)assert(!a->combat.active&&!a->combat.receipt&&m->timer28==500);
+ else if(next==1)assert(a->combat.active&&a->turretMount.claimedNode40&&cod1Sentients->rawGoal.node0040==165);
+ else assert(a->combat.active&&a->combat.receipt==17&&m->timer28==(kind==2?202:200));
+}
 int main(void){
  int count=0;
+ for(int k=0;k<5;k++)scripted_resume(k);
+ puts("PASS scripted combat resumes for lost, visible, hidden, covered and reacquired targets");
  for(source=GSC_MAP_TURRET_FIRST;source<GSC_MAP_TURRET_LIMIT;source++)
   for(int weapon=0;weapon<3;weapon++)for(int tracking=0;tracking<3;tracking++){
    check(1,weapon,tracking,0);check(2,weapon,tracking,0);
@@ -516,6 +563,7 @@ def production():
             function(read("turret_host"), "TurretActorStop"), gun,
             pain[pain.index("typedef struct {"):pain.index("static int ActorMapReleaseClaim")],
             function(pain, "ActorMapOverlayTransition"), function(pain, "ActorPainConsume"),
+            function(pain, "ActorMapResumeScriptedCombat"),
             visit[visit.index("static int ActorMapTurretEnter("):]]
     return CHECK.replace("@MOUNT@", member).replace("@ENGAGEMENT@", engagement).replace("@CODE@", "\n".join(code))
 
