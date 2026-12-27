@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0731](../optimization/native-game-runtime/evidence/iteration-0729/README.md)** Pathfinder, третья задача. В 241 600 мс первый луч бойца 612 вернул COD1_SPATIAL_UNAVAILABLE на строке 191 в ShootVolley. Завершение прыжка на карте и работа на FEX требуют проверки.
+
 **[E0730](../optimization/native-game-runtime/evidence/iteration-0728/README.md)** Pathfinder после активации маяка · отказ наблюдения при снятии контакта бойца 561, управление на FEX ещё не подтверждено
 
 **[E0729](../optimization/native-game-runtime/evidence/iteration-0727/README.md)** В Pathfinder после второго взаимодействия и удаления группы точек 1 остановился GetClosestEnemySqDist на строке 80 animscripts/combat. Нет подтверждения открытия двери и перехода к следующему уровню.
