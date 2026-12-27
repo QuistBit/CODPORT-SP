@@ -243,7 +243,7 @@ static void campaign_errors(void){
  assert(SV_Cod1CampaignError(unrelated,detail,sizeof(detail))==unrelated&&!opens);
  refusal("SV startup ABI",1);
  report=SV_Cod1CampaignError(failure,detail,sizeof(detail));
- assert(report==detail&&strstr(report,failure)==report&&strstr(report,"[E0735 SV startup ABI (abi=1 phase=1)]"));
+ assert(report==detail&&strstr(report,failure)==report&&strstr(report,"[E0736 SV startup ABI (abi=1 phase=1)]"));
  assert(opens==1&&writes==1&&closes==1&&strstr(saved,report)&&strstr(saved,"server=-1966357119 restart=-1966357119"));
  assert(!strstr(saved,"+activate")&&!sv_bindingFailure.reason[0]);
  sv.restartedServerId++;
@@ -257,7 +257,7 @@ static void campaign_errors(void){
  reload.integer=0;refusal("SV ordinary ABI",2);reload.integer=1;
  cl.serverId++;refusal("CL startup scope",2);cl.serverId--;
  cls.state=CA_LOADING;refusal("CL connection state",2);cls.state=CA_PRIMED;
- assert(SV_Cod1CampaignError(failure,detail,sizeof(detail))==detail&&strstr(saved,"E0735 CL connection state"));
+ assert(SV_Cod1CampaignError(failure,detail,sizeof(detail))==detail&&strstr(saved,"E0736 CL connection state"));
  assert(BEACON()&&!sv_bindingFailure.reason[0]);
  refusal("SV startup ABI",1);assert(BEACON()&&!sv_bindingFailure.reason[0]);
  assert(SV_Cod1CampaignError(failure,detail,sizeof(detail))==failure&&!strstr(saved,"startup ABI"));
