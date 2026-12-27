@@ -63,6 +63,52 @@ static const char *DSoundError( int error ) {
 	return "unknown";
 }
 
+/* Never turn a failed query into a driver state or a sample cursor.
+ * Report the first failure, powers of two and actual recovery per call. */
+enum { C1DS_STATUS, C1DS_POSITION, C1DS_RESTORE, C1DS_PLAY, C1DS_LOCK, C1DS_UNLOCK, C1DS_TOTAL };
+static struct { HRESULT reason; unsigned errors; } c1dsResult[C1DS_TOTAL];
+
+static qboolean DS_Accept( unsigned op, HRESULT result ) {
+    static const char *const names[C1DS_TOTAL] = {
+        "GetStatus", "GetCurrentPosition", "Restore", "Play", "Lock", "Unlock"
+    };
+    unsigned n = c1dsResult[op].errors;
+    if ( result == DS_OK ) {
+        if ( n ) Com_Printf( "[DirectSound] %s recovered after %u failures\n", names[op], n );
+        c1dsResult[op].errors = 0;
+        return qtrue;
+    }
+    if ( result != c1dsResult[op].reason ) n = 0;
+    c1dsResult[op].reason = result;
+    c1dsResult[op].errors = ++n;
+    if ( !( n & ( n - 1 ) ) ) {
+        Com_Printf( "[DirectSound] %s failed hr=0x%08lx (%s) count=%u\n",
+                    names[op], (unsigned long)result, DSoundError( result ), n );
+    }
+    return qfalse;
+}
+
+/* A stopped or lost buffer cannot supply a playback clock. Restore the
+ * actual buffer, then use a fresh status to decide whether to restart. */
+static qboolean DS_PlayReady( void ) {
+    DWORD status;
+    HRESULT result;
+    if ( !pDSBuf ) return qfalse;
+    result = pDSBuf->lpVtbl->GetStatus( pDSBuf, &status );
+    if ( !DS_Accept( C1DS_STATUS, result ) ) {
+        if ( result != DSERR_BUFFERLOST ) return qfalse;
+    }
+    if ( result == DSERR_BUFFERLOST || ( status & DSBSTATUS_BUFFERLOST ) ) {
+        if ( !DS_Accept( C1DS_RESTORE, pDSBuf->lpVtbl->Restore( pDSBuf ) ) ) return qfalse;
+        result = pDSBuf->lpVtbl->GetStatus( pDSBuf, &status );
+        if ( !DS_Accept( C1DS_STATUS, result ) || ( status & DSBSTATUS_BUFFERLOST ) )
+            return qfalse;
+    }
+    if ( !( status & DSBSTATUS_PLAYING ) )
+        return DS_Accept( C1DS_PLAY, pDSBuf->lpVtbl->Play( pDSBuf, 0, 0, DSBPLAY_LOOPING ) );
+    return qtrue;
+}
+
 /*
 ==================
 SNDDMA_Shutdown
@@ -126,8 +172,13 @@ qboolean SNDDMA_Init( void ) {
 
 	memset( (void *)&dma, 0, sizeof( dma ) );
 	dsound_init = 0;
+	memset( c1dsResult, 0, sizeof( c1dsResult ) );
 
-	CoInitialize( NULL );
+	{
+		HRESULT hr = CoInitialize( NULL );
+		if ( FAILED( hr ) )
+			Com_Printf( "DirectSound init: CoInitialize=0x%08lx\n", (unsigned long)hr );
+	}
 
 	if ( !SNDDMA_InitDS() ) {
 		return qfalse;
@@ -157,7 +208,7 @@ DEFINE_GUID( IID_IDirectSound, 0x279AFA83, 0x4981, 0x11CE, 0xA5, 0x21, 0x00, 0x2
 
 
 int SNDDMA_InitDS() {
-	HRESULT hresult;
+	HRESULT hresult, first;
 	DSBUFFERDESC dsbuf;
 	DSBCAPS dsbcaps;
 	WAVEFORMATEX format;
@@ -168,22 +219,29 @@ int SNDDMA_InitDS() {
 	use8 = 1;
 	// Create IDirectSound using the primary sound device
 	if ( FAILED( hresult = CoCreateInstance( &CLSID_DirectSound8, NULL, CLSCTX_INPROC_SERVER, &IID_IDirectSound8, (void **)&pDS ) ) ) {
+		first = hresult;
 		use8 = 0;
 		if ( FAILED( hresult = CoCreateInstance( &CLSID_DirectSound, NULL, CLSCTX_INPROC_SERVER, &IID_IDirectSound, (void **)&pDS ) ) ) {
-			Com_Printf( "failed\n" );
+			Com_Printf( "DirectSound init: CoCreateInstance8=0x%08lx CoCreateInstance=0x%08lx\n",
+						(unsigned long)first, (unsigned long)hresult );
 			SNDDMA_Shutdown();
 			return qfalse;
 		}
 	}
 
 	hresult = pDS->lpVtbl->Initialize( pDS, NULL );
-
-	Com_DPrintf( "ok\n" );
+	if ( FAILED( hresult ) ) {
+		/* Preserve the existing cooperative-level attempt. */
+		Com_Printf( "DirectSound init: Initialize=0x%08lx\n", (unsigned long)hresult );
+	} else {
+		Com_DPrintf( "ok\n" );
+	}
 
 	Com_DPrintf( "...setting DSSCL_PRIORITY coop level: " );
 
-	if ( DS_OK != pDS->lpVtbl->SetCooperativeLevel( pDS, g_wv.hWnd, DSSCL_PRIORITY ) ) {
-		Com_Printf( "failed\n" );
+	hresult = pDS->lpVtbl->SetCooperativeLevel( pDS, g_wv.hWnd, DSSCL_PRIORITY );
+	if ( DS_OK != hresult ) {
+		Com_Printf( "DirectSound init: SetCooperativeLevel=0x%08lx\n", (unsigned long)hresult );
 		SNDDMA_Shutdown();
 		return qfalse;
 	}
@@ -226,7 +284,8 @@ int SNDDMA_InitDS() {
 	dsbcaps.dwSize = sizeof( dsbcaps );
 
 	Com_DPrintf( "...creating secondary buffer: " );
-	if ( DS_OK == pDS->lpVtbl->CreateSoundBuffer( pDS, &dsbuf, &pDSBuf, NULL ) ) {
+	first = pDS->lpVtbl->CreateSoundBuffer( pDS, &dsbuf, &pDSBuf, NULL );
+	if ( DS_OK == first ) {
 		Com_Printf( "locked hardware.  ok\n" );
 	} else {
 		// Couldn't get hardware, fallback to software.
@@ -234,8 +293,10 @@ int SNDDMA_InitDS() {
 		if ( use8 ) {
 			dsbuf.dwFlags |= DSBCAPS_GETCURRENTPOSITION2;
 		}
-		if ( DS_OK != pDS->lpVtbl->CreateSoundBuffer( pDS, &dsbuf, &pDSBuf, NULL ) ) {
-			Com_Printf( "failed\n" );
+		hresult = pDS->lpVtbl->CreateSoundBuffer( pDS, &dsbuf, &pDSBuf, NULL );
+		if ( DS_OK != hresult ) {
+			Com_Printf( "DirectSound init: CreateSoundBuffer(hardware)=0x%08lx CreateSoundBuffer(software)=0x%08lx\n",
+						(unsigned long)first, (unsigned long)hresult );
 			SNDDMA_Shutdown();
 			return qfalse;
 		}
@@ -243,15 +304,17 @@ int SNDDMA_InitDS() {
 	}
 
 	// Make sure mixer is active
-	if ( DS_OK != pDSBuf->lpVtbl->Play( pDSBuf, 0, 0, DSBPLAY_LOOPING ) ) {
-		Com_Printf( "*** Looped sound play failed ***\n" );
+	hresult = pDSBuf->lpVtbl->Play( pDSBuf, 0, 0, DSBPLAY_LOOPING );
+	if ( DS_OK != hresult ) {
+		Com_Printf( "DirectSound init: Play=0x%08lx\n", (unsigned long)hresult );
 		SNDDMA_Shutdown();
 		return qfalse;
 	}
 
 	// get the returned buffer size
-	if ( DS_OK != pDSBuf->lpVtbl->GetCaps( pDSBuf, &dsbcaps ) ) {
-		Com_Printf( "*** GetCaps failed ***\n" );
+	hresult = pDSBuf->lpVtbl->GetCaps( pDSBuf, &dsbcaps );
+	if ( DS_OK != hresult ) {
+		Com_Printf( "DirectSound init: GetCaps=0x%08lx\n", (unsigned long)hresult );
 		SNDDMA_Shutdown();
 		return qfalse;
 	}
@@ -284,25 +347,13 @@ how many sample are required to fill it up.
 ===============
 */
 int SNDDMA_GetDMAPos( void ) {
-	if (e0331Sink) return E0331PcmCursor();
-	MMTIME mmtime;
-	int s;
-	DWORD dwWrite;
-
-	if ( !dsound_init ) {
-		return 0;
-	}
-
-	mmtime.wType = TIME_SAMPLES;
-	pDSBuf->lpVtbl->GetCurrentPosition( pDSBuf, &mmtime.u.sample, &dwWrite );
-
-	s = mmtime.u.sample;
-
-	s >>= sample16;
-
-	s &= ( dma.samples - 1 );
-
-	return s;
+    DWORD play, write;
+    HRESULT result;
+    if ( e0331Sink ) return E0331PcmCursor();
+    if ( !dsound_init || !DS_PlayReady() ) return -1;
+    result = pDSBuf->lpVtbl->GetCurrentPosition( pDSBuf, &play, &write );
+    if ( !DS_Accept( C1DS_POSITION, result ) ) return -1;
+    return (int)( ( play >> sample16 ) & ( dma.samples - 1 ) );
 }
 
 /*
@@ -313,52 +364,25 @@ Makes sure dma.buffer is valid
 ===============
 */
 void SNDDMA_BeginPainting( void ) {
-	if (e0331Sink) { E0331PcmBegin(); return; }
-	int reps;
-	DWORD dwSize2;
-	DWORD   *pbuf, *pbuf2;
-	HRESULT hresult;
-	DWORD dwStatus;
-
-	if ( !pDSBuf ) {
-		return;
-	}
-
-	// if the buffer was lost or stopped, restore it and/or restart it
-	if ( pDSBuf->lpVtbl->GetStatus( pDSBuf, &dwStatus ) != DS_OK ) {
-		Com_Printf( "Couldn't get sound buffer status\n" );
-	}
-
-	if ( dwStatus & DSBSTATUS_BUFFERLOST ) {
-		pDSBuf->lpVtbl->Restore( pDSBuf );
-	}
-
-	if ( !( dwStatus & DSBSTATUS_PLAYING ) ) {
-		pDSBuf->lpVtbl->Play( pDSBuf, 0, 0, DSBPLAY_LOOPING );
-	}
-
-	// lock the dsound buffer
-
-	reps = 0;
-	dma.buffer = NULL;
-
-	while ( ( hresult = pDSBuf->lpVtbl->Lock( pDSBuf, 0, gSndBufSize, &pbuf, &locksize,
-											  &pbuf2, &dwSize2, 0 ) ) != DS_OK )
-	{
-		if ( hresult != DSERR_BUFFERLOST ) {
-			Com_Printf( "SNDDMA_BeginPainting: Lock failed with error '%s'\n", DSoundError( hresult ) );
-			S_Shutdown();
-			return;
-		} else
-		{
-			pDSBuf->lpVtbl->Restore( pDSBuf );
-		}
-
-		if ( ++reps > 2 ) {
-			return;
-		}
-	}
-	dma.buffer = (unsigned char *)pbuf;
+    int reps = 0;
+    DWORD dwSize2;
+    LPVOID pbuf, pbuf2;
+    HRESULT hresult;
+    if ( e0331Sink ) { E0331PcmBegin(); return; }
+    dma.buffer = NULL;
+    if ( !DS_PlayReady() ) return;
+    for ( ;; ) {
+        hresult = pDSBuf->lpVtbl->Lock( pDSBuf, 0, gSndBufSize, &pbuf, &locksize,
+                                       &pbuf2, &dwSize2, 0 );
+        if ( DS_Accept( C1DS_LOCK, hresult ) ) break;
+        if ( hresult != DSERR_BUFFERLOST ) {
+            S_Shutdown();
+            return;
+        }
+        if ( !DS_Accept( C1DS_RESTORE, pDSBuf->lpVtbl->Restore( pDSBuf ) ) ||
+             ++reps > 2 || !DS_PlayReady() ) return;
+    }
+    dma.buffer = (unsigned char *)pbuf;
 }
 
 /*
@@ -370,11 +394,12 @@ Also unlocks the dsound buffer
 ===============
 */
 void SNDDMA_Submit( void ) {
-	if (e0331Sink) { E0331PcmSubmit(); return; }
-	// unlock the dsound buffer
-	if ( pDSBuf ) {
-		pDSBuf->lpVtbl->Unlock( pDSBuf, dma.buffer, locksize, NULL, 0 );
-	}
+    if ( e0331Sink ) { E0331PcmSubmit(); return; }
+    if ( pDSBuf && dma.buffer ) {
+        HRESULT hr = pDSBuf->lpVtbl->Unlock( pDSBuf, dma.buffer, locksize, NULL, 0 );
+        dma.buffer = NULL;
+        DS_Accept( C1DS_UNLOCK, hr );
+    }
 }
 
 

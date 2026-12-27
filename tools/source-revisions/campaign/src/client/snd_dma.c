@@ -1626,17 +1626,17 @@ void S_UpdateThread( void ) {
 S_GetSoundtime
 ============
 */
-void S_GetSoundtime( void ) {
+static qboolean S_GetSoundtime( void ) {
 	int samplepos;
 	static int buffers;
 	static int oldsamplepos;
 	int fullsamples;
 
-	fullsamples = dma.samples / dma.channels;
-
 	// it is possible to miscount buffers if it has wrapped twice between
 	// calls to S_Update.  Oh well.
 	samplepos = SNDDMA_GetDMAPos();
+    if ( samplepos < 0 || dma.channels <= 0 ) return qfalse;
+    fullsamples = dma.samples / dma.channels;
 	if ( samplepos < oldsamplepos ) {
 		buffers++;                  // buffer wrapped
 
@@ -1665,13 +1665,14 @@ void S_GetSoundtime( void ) {
             if(ALab_Active())ALab_Skip(s_soundtime-s_paintedtime);
             s_paintedtime=s_soundtime;
         }
-        return;
+        return qtrue;
     }
 	if ( dma.submission_chunk < 256 ) {
 		s_paintedtime = s_soundtime + s_mixPreStep->value * dma.speed;
 	} else {
 		s_paintedtime = s_soundtime + dma.submission_chunk;
 	}
+	return qtrue;
 }
 
 /*
@@ -1710,7 +1711,7 @@ void S_Update_Mix( void ) {
     S_Cod1ReverbFrame((unsigned)thisTime);
 
 	// Sample the playback cursor before filling owned speech for this mix.
-	S_GetSoundtime();
+	if ( !S_GetSoundtime() ) return;
 	for ( int i = 1; i < MAX_STREAMING_SOUNDS; ++i ) {
 		if ( SCV_Reserved(i) ) SCV_Tick(i);
 	}
@@ -1765,7 +1766,8 @@ void S_Update_Mix( void ) {
 
 
 	SNDDMA_BeginPainting();
-	S_PaintChannels( endtime );
+    if ( !dma.buffer ) return;
+    S_PaintChannels( endtime );
 	SNDDMA_Submit();
 
 	lastTime = thisTime;
