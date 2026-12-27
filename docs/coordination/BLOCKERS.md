@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0732](../optimization/native-game-runtime/evidence/iteration-0730/README.md)** После выхода 585 из команды на 185 150 мс обход бойца 575 остановился на этапе path в 185 200 мс. Проверка на DroidDeck с FEX остаётся открытой.
+
 **[E0731](../optimization/native-game-runtime/evidence/iteration-0729/README.md)** Pathfinder, третья задача. В 241 600 мс первый луч бойца 612 вернул COD1_SPATIAL_UNAVAILABLE на строке 191 в ShootVolley. Завершение прыжка на карте и работа на FEX требуют проверки.
 
 **[E0730](../optimization/native-game-runtime/evidence/iteration-0728/README.md)** Pathfinder после активации маяка · отказ наблюдения при снятии контакта бойца 561, управление на FEX ещё не подтверждено

@@ -4,6 +4,16 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0730 · [E0732](native-game-runtime/evidence/iteration-0730/README.md)
+
+E0732. Pathfinder запускается и проходит высадку на Windows x86 без читов. С `god` включены оба маяка и получена третья задача. Исправлены выстрелы при пересечении, обновление взгляда, смена цели и ожидание в бою. Оценки сохранены.
+
+Затронуты в технической работе — [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [GSC · notify, waittill, endon и полезная нагрузка](ENGINE_SYSTEMS_READINESS.md#s-events), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [Sentient · состояние, команды и память](ENGINE_SYSTEMS_READINESS.md#s-sentient), [NPC AI · Think и порядок обработки](ENGINE_SYSTEMS_READINESS.md#s-think), [NPC AI · стек состояний и контроллеры](ENGINE_SYSTEMS_READINESS.md#s-state), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [Передвижение и физика NPC](ENGINE_SYSTEMS_READINESS.md#s-motion), [Жизненный цикл gentity_t · delete, G_FreeEntity и освобождение данных VM](ENGINE_SYSTEMS_READINESS.md#s-entity-lifetime), [GSC · встроенные методы и поля объектов](ENGINE_SYSTEMS_READINESS.md#s-natives), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [NPC · атака, стрельба и укрытия](ENGINE_SYSTEMS_READINESS.md#s-npc-combat), [Оружие · определения, режимы и выбор](ENGINE_SYSTEMS_READINESS.md#s-weapon).
+
+**Сверка зависимостей.** Проверены 82 системы, 201 зависимость без циклов и 167 уникальных путей исходников. Сверены вызов привязки через GAME, сервер, клиент и CGAME, движение после смены цели, завершение анимации, контакты и передача попадания от сервера в GAME. В обоих запусках выпуска совпали четыре бинарных файла и интерфейсы 86/61. Остаётся проверить обход после выхода бойца из команды. Завершение кампании и сохранение действующей VM не подтверждены.
+
+Критерии и оценки не изменились.
+
 ## 0729 · [E0731](native-game-runtime/evidence/iteration-0729/README.md)
 
 Восстановлены выбор парных узлов, переход к сценарию движения и возврат, удержание маршрута при встречном движении и арифметика ранений. В Pathfinder завершены две задачи, закрыты четыре точки появления врагов. Оценки сохранены.
