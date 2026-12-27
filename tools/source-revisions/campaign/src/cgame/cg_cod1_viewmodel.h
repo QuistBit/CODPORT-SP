@@ -38,6 +38,7 @@ typedef struct {
     cwViewProfile profile;
     sfxHandle_t fireSound[4],lastSound[4],reloadSound;
     cgCod1AliasSet fireAlias,lastAlias;
+    unsigned actorFireRevision;
     sfxHandle_t emptyReloadSound,switchSound,extraSound[CW_VIEW_EXTRA];
     cgCod1ADSAssets ads;
 } cgCod1ViewAssets;
@@ -396,10 +397,54 @@ static qboolean CG_Cod1RegisterViewWeapon(weaponInfo_t *weapon,const cwDef_t *de
     if(CW_PSDef(&cg.predictedPlayerState)==def)CG_Cod1BindView(root);
     return qtrue;
 }
+/* ActorShoot sends a temporary, positioned EV_FIRE_WEAPON followed by
+ * its separate impact. Only the fire cue is consumed here. The owner is
+ * a full entity number, while clientNum is narrowed to eight bits on
+ * the wire. Retain the same WP family and sound channel as a warm view. */
+static qboolean CG_Cod1ActorFireCue(const entityState_t *ent,int root,const cwDef_t *def){
+    cgCod1ViewAssets *v;
+    unsigned revision,level;
+    int count;
+    if(!cgs.cod1MapEntities || cgs.gametype!=GT_SINGLE_PLAYER || ent->aiChar ||
+       ent->eType!=ET_EVENTS+EV_FIRE_WEAPON || ent->event!=EV_FIRE_WEAPON ||
+       ent->number<MAX_CLIENTS || ent->number>=ENTITYNUM_WORLD ||
+       ent->otherEntityNum<MAX_CLIENTS || ent->otherEntityNum>=ENTITYNUM_WORLD ||
+       ent->number==ent->otherEntityNum ||
+       (ent->clientNum!=ent->otherEntityNum && ent->clientNum!=(ent->otherEntityNum&255)) ||
+       ent->eventParm<1 || ent->eventParm>CW_Count() ||
+       CW_FamilyRoot(ent->eventParm-1)!=root ||
+       strcmp(CW_String(CW_Get(ent->eventParm-1),"weaponType"),"bullet") ||
+       strcmp(CW_String(def,"weaponType"),"bullet") ||
+       cg_weapons[ent->weapon].registered)return qfalse;
+    revision=CW_RegistryRevision();
+    if(!revision)return qfalse;
+    v=&cg_cod1Views[root];
+    if(v->actorFireRevision!=revision){
+        cgCod1AliasSet alias;
+        sfxHandle_t simple[4];
+        level=cg_cod1ViewLevel;
+        CG_Cod1AliasSounds(CW_String(def,"fireSound"),simple,4);
+        if(level!=cg_cod1ViewLevel || revision!=CW_RegistryRevision())return qtrue;
+        CG_Cod1AliasSetLoad(CW_String(def,"fireSound"),&alias);
+        if(level!=cg_cod1ViewLevel || revision!=CW_RegistryRevision())return qtrue;
+        /* The normal view transaction clears these fields when it starts.
+         * Never publish a partial model or mark a player weapon registered. */
+        if(v->model || cg_weapons[ent->weapon].registered)return qfalse;
+        memcpy(v->fireSound,simple,sizeof(simple));
+        v->fireAlias=alias;
+        v->actorFireRevision=revision;
+    }
+    if(!CG_Cod1AliasSetPlay(&v->fireAlias,NULL,ent->number,CHAN_WEAPON)){
+        for(count=0;count<4 && v->fireSound[count];count++);
+        if(count)trap_S_StartSound(NULL,ent->number,CHAN_WEAPON,v->fireSound[rand()%count]);
+    }
+    return qtrue;
+}
 static qboolean CG_Cod1PlayFireAlias(const entityState_t *ent,qboolean lastShot) {
     const cwDef_t *def;int root;const cgCod1AliasSet *set;
     if(!ent||(def=CW_WeaponDef(ent->weapon))==NULL)return qfalse;
     root=CW_Find(def->name);if(root<0)return qfalse;
+    if(!lastShot && !cg_cod1Views[root].model && CG_Cod1ActorFireCue(ent,root,def))return qtrue;
     if(!cg_cod1Views[root].model)CG_RegisterWeapon(ent->weapon);
     if(!cg_cod1Views[root].model)return qfalse;
     set=lastShot&&cg_cod1Views[root].lastAlias.count?&cg_cod1Views[root].lastAlias:&cg_cod1Views[root].fireAlias;
