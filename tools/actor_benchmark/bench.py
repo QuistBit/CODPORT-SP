@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Exercise the SP Actor matrix one isolated engine process at a time."""
+"""Exercise the SP Actor matrix one isolated engine process at a time.
+
+The runner sets ab_batch=1 and ab_exit=1. In a fresh local actor_benchmark
+session the UI focuses the visible Start action and sends Enter within that
+menu. No operating-system input is generated. Interactive spmap sessions
+without those flags keep the normal diary.
+"""
 import argparse
 import hashlib
 import json
@@ -17,7 +23,7 @@ from report import Profile, require, stats
 from run import MODULES, assets, resolution, store
 
 ERROR = re.compile(rb"^(?:ERROR:|\[GSC R77\].*failed|Campaign GSC.*failed|Com_Error|"
-                   rb"Campaign Actor.*failed|Actor controller failed|drop:|\*+ ERROR:)", re.M)
+                   rb"\[ActorBench\] pregame Start unavailable|Campaign Actor.*failed|Actor controller failed|drop:|\*+ ERROR:)", re.M)
 FIELDS = "ms steps actors live wire moving enemies peak born moved hurt died acquired poses state".split()
 WITNESSES = "contact animation playing done hit lastspawn".split()
 BEGIN = 1050
@@ -129,7 +135,7 @@ def command(args, folder, case, count):
                com_introplayed=1, com_recommendedSet=1, r_fullscreen=0, r_mode=-1,
                r_customwidth=width, r_customheight=height, r_ignorehwgamma=1,
                r_picmip=1, r_cod1NativeXModel=3, sv_fps=20, com_maxfps=args.cap,
-               sv_gscTickProfile=1, g_skill=1, ui_e0337ClickPregame=1,
+               sv_gscTickProfile=1, g_skill=1, ab_batch=1,
                ab_case=case, ab_count=count, ab_seed=args.seed, ab_exit=1,
                ab_duration=args.warmup + args.duration)
     if args.software:
@@ -209,6 +215,8 @@ def trial(args, folder, case, count, repeat):
         require(not p.exists() or digest(p) == h, "installed benchmark differs from generator")
     store(folder/"launch.json", dict(command=cmd, maps=pair))
     text = execute(args, folder, cmd)
+    require([line for line in text.splitlines() if line.startswith("[ActorBench] pregame ")] ==
+            ["[ActorBench] pregame start=1 pause=0 catcher=0"], "missing or failed benchmark Start")
     rec = inspect(text, case, count, args.seed, args.duration + args.warmup, args.warmup)
     rec.update(case=case, count=count, repeat=repeat, maps=pair)
     if not args.profile:

@@ -691,6 +691,118 @@ void UI_DrawCenteredPic( qhandle_t image, int w, int h ) {
 int frameCount = 0;
 int startTime;
 
+/* Only tools/actor_benchmark/bench.py requests both flags. Enter still
+ * runs Menu_HandleKey, Item_Action and the menu's own playerstart script.
+ * Never set g_playerstart, cl_paused, cg_norender or the input catcher here. */
+static qboolean ui_actorBenchPending;
+extern qboolean Item_EnableShowViaCvar(itemDef_t *item, int flag);
+extern qboolean g_waitingForKey, g_editingField;
+
+static qboolean UI_ActorBenchBatch(void) {
+    char value[MAX_QPATH];
+    trap_Cvar_VariableStringBuffer("ab_batch", value, sizeof(value));
+    if (strcmp(value, "1")) return qfalse;
+    trap_Cvar_VariableStringBuffer("ab_exit", value, sizeof(value));
+    if (strcmp(value, "1")) return qfalse;
+    trap_Cvar_VariableStringBuffer("mapname", value, sizeof(value));
+    return !strcmp(value, "actor_benchmark") &&
+           trap_Cvar_VariableValue("sv_running") == 1 &&
+           trap_Cvar_VariableValue("g_gametype") == GT_SINGLE_PLAYER &&
+           !trap_Cvar_VariableValue("savegame_loading");
+}
+
+/* PC_Script_Parse quotes multi-character tokens. Match the complete
+ * uiScript command, regardless of caption, language or menu geometry. */
+static qboolean UI_ActorBenchStartAction(const char *action) {
+    char copy[1026] = {0}, *p = copy;
+    const char *token;
+    int first = 1, start = 0;
+    if (!action || !*action || strlen(action) >= 1024) return qfalse;
+    Q_strncpyz(copy, action, sizeof(copy));
+    while (*(token = COM_ParseExt(&p, qtrue))) {
+        if (!strcmp(token, ";")) {
+            first = 1;
+            continue;
+        }
+        if (first && !Q_stricmp(token, "uiScript")) {
+            token = COM_ParseExt(&p, qtrue);
+            if (!Q_stricmp(token, "playerstart")) {
+                if (start++) return qfalse;
+                token = COM_ParseExt(&p, qtrue);
+                if (!*token) break;
+                if (strcmp(token, ";")) return qfalse;
+                first = 1;
+                continue;
+            }
+        }
+        first = 0;
+    }
+    return start == 1;
+}
+
+static void UI_ActorBenchStart(void) {
+    uiClientState_t client;
+    menuDef_t *menu;
+    itemDef_t *start = NULL;
+    int i;
+    rectDef_t bounds;
+    if (_UI_GetActiveMenu() != UIMENU_PREGAME || !UI_ActorBenchBatch()) {
+        ui_actorBenchPending = qfalse;
+        return;
+    }
+    trap_GetClientState(&client);
+    if (client.connState != CA_ACTIVE || client.clientNum != 0 ||
+        trap_Key_GetCatcher() != KEYCATCH_UI || !trap_Cvar_VariableValue("cl_paused") ||
+        trap_Cvar_VariableValue("g_playerstart")) return;
+    menu = Menu_GetFocused();
+    if (!menu || !menu->window.name || Q_stricmp(menu->window.name, "pregame")) return;
+    ui_actorBenchPending = qfalse;
+    if (menu->onKey[K_ENTER] || g_waitingForKey || g_editingField ||
+        menu->itemCount <= 0 || menu->itemCount > (int)(sizeof(menu->items)/sizeof(menu->items[0])))
+        goto unavailable;
+    for (i = 0; i < menu->itemCount; ++i) {
+        itemDef_t *item = menu->items[i];
+        if (!item) goto unavailable;
+        if (!(item->window.flags & WINDOW_VISIBLE) ||
+            (item->type != ITEM_TYPE_BUTTON && item->type != ITEM_TYPE_TEXT) ||
+            (item->window.flags & (WINDOW_DECORATION | WINDOW_FADINGOUT)) ||
+            !UI_ActorBenchStartAction(item->action)) continue;
+        if ((item->cvarFlags & (CVAR_ENABLE | CVAR_DISABLE)) &&
+            !Item_EnableShowViaCvar(item, CVAR_ENABLE)) continue;
+        if ((item->cvarFlags & (CVAR_SHOW | CVAR_HIDE)) &&
+            !Item_EnableShowViaCvar(item, CVAR_SHOW)) continue;
+        if (start) goto unavailable;
+        start = item;
+    }
+    if (!start) goto unavailable;
+    bounds = start->window.rect;
+    if (start->type == ITEM_TYPE_TEXT) {
+        bounds = start->textRect;
+        bounds.y -= bounds.h;
+    }
+    if (!(bounds.w > 0 && bounds.h > 0)) goto unavailable;
+
+    /* Use the normal focus and cvar checks. Do not select any other item
+     * when another control covers this button or takes focus on hover. */
+    Menu_HandleMouseMove(menu, bounds.x + bounds.w * .5f, bounds.y + bounds.h * .5f);
+    if (Menu_GetFocused() != menu || !(start->window.flags & WINDOW_HASFOCUS) ||
+        menu->itemCount <= 0 || menu->itemCount > (int)(sizeof(menu->items)/sizeof(menu->items[0])) ||
+        menu->onKey[K_ENTER] || g_waitingForKey || g_editingField ||
+        trap_Key_GetCatcher() != KEYCATCH_UI || !UI_ActorBenchBatch() ||
+        !UI_ActorBenchStartAction(start->action)) goto unavailable;
+    for (i = 0; i < menu->itemCount; ++i)
+        if (!menu->items[i] || (menu->items[i] != start && (menu->items[i]->window.flags & WINDOW_HASFOCUS)))
+            goto unavailable;
+    _UI_KeyEvent(K_ENTER, qtrue);
+    _UI_KeyEvent(K_ENTER, qfalse);
+    trap_Print(va("[ActorBench] pregame start=%d pause=%d catcher=%d\n",
+                  (int)trap_Cvar_VariableValue("g_playerstart"),
+                  (int)trap_Cvar_VariableValue("cl_paused"), trap_Key_GetCatcher()));
+    return;
+unavailable:
+    trap_Print("[ActorBench] pregame Start unavailable or ambiguous\n");
+}
+
 #define UI_FPS_FRAMES   4
 void _UI_Refresh( int realtime ) {
 	static int index;
@@ -731,6 +843,7 @@ void _UI_Refresh( int realtime ) {
         }
 		// paint all the menus
 		Menu_PaintAll();
+		if ( ui_actorBenchPending ) UI_ActorBenchStart();
 		// refresh server browser list
 		UI_DoServerRefresh();
 		// refresh server status
@@ -6867,6 +6980,7 @@ void _UI_SetActiveMenu( uiMenuCommand_t menu ) {
 			return;
 		}
 
+		ui_actorBenchPending = (menu == UIMENU_PREGAME && UI_ActorBenchBatch());
 		menutype = menu;    //----(SA)	added
 
 		switch ( menu ) {
