@@ -13,6 +13,16 @@
 #define RT_PAGE_BYTES 2048
 #define RT_HEADER "#render_test_v1\n"
 
+static int RT_BaseName(const char *text) {
+    int i;
+    for (i=0;text[i];i++) {
+        char c=text[i];
+        if (!((c>='a'&&c<='z')||(c>='A'&&c<='Z')||
+              (c>='0'&&c<='9')||c=='-'||c=='_')) return 0;
+    }
+    return i>0 && i<48;
+}
+
 static int RT_SafeName(const char *s, unsigned limit) {
     unsigned i;
     if (!s || !*s || *s=='/' || strstr(s,"..")) return 0;

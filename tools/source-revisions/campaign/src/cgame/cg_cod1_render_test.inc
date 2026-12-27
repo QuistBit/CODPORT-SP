@@ -63,7 +63,7 @@ void CG_RenderTestControls(void) {
         !Q_stricmp(action,"anim") || !Q_stricmp(action,"pick") ||
         !Q_stricmp(action,"next") || !Q_stricmp(action,"prev") || !Q_stricmp(action,"page"))
         trap_Cvar_Set("rt_view","");
-    if (!Q_stricmp(action,"view") && RTC_BaseName(value)) {
+    if (!Q_stricmp(action,"view") && RT_BaseName(value)) {
         if (Q_stricmp(value,"off")) {
             trap_Cvar_Set("rt_anim","");
             if (RTC_Read("rt_slot",-1,7,-1)<0) trap_Cvar_Set("rt_slot","0");
@@ -162,7 +162,7 @@ static void RTC_SelectView(void) {
     char name[RT_LABEL_MAX]="";
     if (rtc.zone==5 && rtc.page==-1 && rtc.slot>=0)
         trap_Cvar_VariableStringBuffer("rt_view",name,sizeof(name));
-    if (!RTC_BaseName(name)) name[0]=0;
+    if (!RT_BaseName(name)) name[0]=0;
     if (rtc.view.slot==rtc.slot && !strcmp(rtc.view.name,name)) return;
     memset(&rtc.view,0,sizeof(rtc.view));
     rtc.view.slot=rtc.slot;

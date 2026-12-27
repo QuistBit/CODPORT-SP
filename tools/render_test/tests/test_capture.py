@@ -24,6 +24,23 @@ def lines(*items):
     return "".join("[render_test] stage="+i+"\n" for i in items).encode()
 
 
+class ViewTests(unittest.TestCase):
+    def test_isolated_view_muzzle(self):
+        shot = plans.Shot("test", "F", slot=1, ms=50, anim="view/mp40")
+        for active, tag, expect in [("3", "0", []), ("0", "0", []),
+                                    ("-1", "0", ["view-muzzle-unavailable"]),
+                                    ("1", "1", ["view-muzzle-tag-mismatch"])]:
+            stream = lines("view-muzzle slot=1 tag=0 age=25 active=1",
+                           "view-muzzle slot=2 tag=0 age=50 active=1",
+                           f"view-muzzle slot=1 tag={tag} age=50 active={active}",
+                           "client zone=F page=-1 slot=1 kind=viewweapon route=view-native2 handle=29 accepted=1 name=mp40",
+                           "view-pose slot=1 age=50 flash=0 clip=viewmodel_mp40_fire")
+            case = evidence.case_evidence(shot, 1, None, list(evidence.events(stream.decode())))
+            self.assertEqual(case["flags"], expect)
+            self.assertEqual(case["view_muzzle"]["active"], active)
+            self.assertEqual(case["status"], "NOT_TESTED")
+
+
 class CaptureTests(unittest.TestCase):
     def setUp(self):
         work = tempfile.TemporaryDirectory()

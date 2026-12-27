@@ -150,6 +150,14 @@ def case_evidence(shot, slot, entry, section):
                  e.get("slot") == str(slot) and e.get("age") == str(shot.ms)]
         if poses:
             rec["view_pose"] = poses[-1]
+            flashes = [e for e in section if e["stage"] == "view-muzzle" and
+                       e.get("slot") == str(slot) and e.get("age") == str(shot.ms)]
+            if flashes:
+                flash = rec["view_muzzle"] = flashes[-1]
+                if not flash.get("active", "").isdigit():
+                    rec["flags"].append("view-muzzle-unavailable")
+                if flash.get("tag") != poses[-1].get("flash"):
+                    rec["flags"].append("view-muzzle-tag-mismatch")
         else:
             rec["flags"].append("view-pose-unobserved")
     if game:

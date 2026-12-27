@@ -11,15 +11,6 @@ static struct {
     int total,index,state,frame,stamp,serial,tga,exit,start;
 } rtcBatch;
 
-static int RTC_BaseName(const char *text) {
-    int i;
-    for (i=0;text[i];i++) {
-        char c=text[i];
-        if (!((c>='a'&&c<='z')||(c>='A'&&c<='Z')||
-              (c>='0'&&c<='9')||c=='-'||c=='_')) return 0;
-    }
-    return i>0 && i<48;
-}
 static int RTC_LoadPlan(void) {
     char *data,*line,*end;
     fileHandle_t file;
@@ -41,7 +32,7 @@ static int RTC_LoadPlan(void) {
         if (sscanf(line,"%47s %1s %15s %15s %15s %15s %15s %15s %15s %15s %15s %15s %127s %1s",
            q->label,q->zone,number[0],number[1],number[2],number[3],number[4],number[5],
            number[6],number[7],number[8],number[9],q->anim,extra)!=13) goto done;
-        if (!RTC_BaseName(q->label) || RT_Zone(*q->zone)<0 ||
+        if (!RT_BaseName(q->label) || RT_Zone(*q->zone)<0 ||
             !RT_SafeName(q->anim,sizeof(q->anim)-1)) goto done;
         for (i=0;i<rtcBatch.total;i++) if (!Q_stricmp(q->label,rtcBatch.shot[i].label)) goto done;
 #define RTC_PARSE(field,k,lo,hi) if ((q->field=RT_Decimal(number[k],lo,hi,-9999))==-9999) goto done
@@ -57,7 +48,7 @@ static int RTC_LoadPlan(void) {
         RTC_PARSE(height,9,-801,1400);
 #undef RTC_PARSE
         if (!Q_stricmpn(q->anim,"view/",5) &&
-            (RT_Zone(*q->zone)!=5 || q->page!=-1 || q->slot<0 || !RTC_BaseName(q->anim+5))) goto done;
+            (RT_Zone(*q->zone)!=5 || q->page!=-1 || q->slot<0 || !RT_BaseName(q->anim+5))) goto done;
         if (q->distance>0 && q->distance<64) goto done;
         ++rtcBatch.total;
         line=end+1;

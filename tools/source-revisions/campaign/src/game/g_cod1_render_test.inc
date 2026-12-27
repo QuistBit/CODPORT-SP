@@ -90,7 +90,7 @@ typedef struct {
 } RT_Object;
 typedef struct {
     int zone,page,slot,solo,drop,reset;
-    char anim[MAX_QPATH*2],pick[MAX_QPATH];
+    char anim[MAX_QPATH*2],pick[MAX_QPATH],view[RT_LABEL_MAX];
 } RT_Choice;
 typedef struct {
     RT_Catalog *db;
@@ -121,6 +121,12 @@ static void RT_ReadControl(RT_Choice *c) {
     trap_Cvar_VariableStringBuffer("rt_pick",c->pick,sizeof(c->pick));
     if (!RT_SafeName(c->anim,sizeof(c->anim)-1)) *c->anim=0;
     if (!RT_SafeName(c->pick,sizeof(c->pick)-1)) *c->pick=0;
+    /* In solo mode the first-person selection owns the F slot. A mannequin
+     * behind the gun would make the two poses hard to distinguish. */
+    if (c->solo && c->zone=='F'-'A' && c->page==-1 && c->slot>=0 && !*c->pick) {
+        trap_Cvar_VariableStringBuffer("rt_view",c->view,sizeof(c->view));
+        if (!RT_BaseName(c->view)) *c->view=0;
+    }
 }
 
 /* Deliberately use the real ET_ITEM, queue, model resource, world collision,
@@ -313,7 +319,7 @@ static void RT_Plan(const RT_Choice *choice) {
     for (i=0;i<(int)(sizeof(rtShow)/sizeof(rtShow[0]));i++) {
         const RT_Case *a=rtShow+i;
         int pad=RT_Zone(a->zone);
-        if (rt.staticPage || (pad==zone && page>=0)) continue;
+        if (rt.staticPage || *choice->view || (pad==zone && page>=0)) continue;
         RT_Define(pad,slot[pad]++,-1,a->kind,a->mode,a->name,a->anim,a->x,a->y,a->z,a->yaw);
     }
     if (page>=0) {
