@@ -134,7 +134,8 @@ def main():
     # and on the offset of client_t.reliableCommands. Snapshot and VM
     # structures also travel across DLLs. A captured pre-campaign header
     # must never override the selected campaign ABI.
-    shared = {"src/server/server.h", "src/client/client.h", "src/qcommon/qcommon.h"}
+    shared = {"src/server/server.h", "src/client/client.h", "src/qcommon/qcommon.h",
+              "src/game/cod1_precache.h", "src/game/g_cod1_gsc_test.h"}
     if campaign is not None:
         shared.update(path.relative_to(campaign).as_posix()
                       for path in (campaign / "src").rglob("*.h"))
