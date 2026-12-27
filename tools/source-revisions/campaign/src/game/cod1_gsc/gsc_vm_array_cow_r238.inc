@@ -132,13 +132,23 @@ static int r238_cow_references(GscRuntime*r,const ArrayLvalue*path,int*refs,int 
   * All owner checks still precede root traversal, even for unreachable data.
   * From here through the reference count there are no callbacks or mutation;
   * visiting the matching entries once replaces repeated whole-arena scans. */
- memset(first,0xff,sizeof(first));memset(last,0xff,sizeof(last));
+ /* Each owner is checked before use. A known head implies its tail has
+  * already been written by this walk. No absent owner reads a tail. */
+ memset(first,0xff,(size_t)r->array_count*sizeof(*first));
  for(n=0;n<r->array_entry_count;n++){
   int owner=r->array_entries[n].owner;
   if(owner<1||owner>r->array_count)return rfail(r,line,"R238 array COW entry owner invalid");
-  owner--;next[n]=-1;if(last[owner]>=0)next[last[owner]]=n;else first[owner]=n;last[owner]=n;
+  owner--;next[n]=-1;
+  if(first[owner]<0)first[owner]=n;
+  else next[last[owner]]=n;
+  last[owner]=n;
  }
- memset(&c,0,sizeof(c));memset(refs,0,GSC_ARRAY_CONTAINER_STORAGE*sizeof(*refs));
+ /* This pass marks only. Every handle is checked against array_count,
+  * queue entries are written before count grows and no remap table or
+  * root log is read. The caller still receives the full zero-padded
+  * reference vector, including slots outside the active arena. */
+ c.record=NULL;c.count=c.failed=c.remap=0;
+ memset(c.marked,0,(size_t)r->array_count);memset(refs,0,GSC_ARRAY_CONTAINER_STORAGE*sizeof(*refs));
  /* For the selected COW lane each root can mark reachability and count
   * its value reference during the same visit. Captured lvalues stay roots
   * even when their references are intentionally excluded. No host callbacks

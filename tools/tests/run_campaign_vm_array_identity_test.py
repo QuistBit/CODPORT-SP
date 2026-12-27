@@ -418,8 +418,63 @@ static void check_empty_wait(void){
     }
     puts("PASS sleeping and event roots, ordered logs, COW, resume, payload and foreign frame stores");
 }
+/* Repeatedly shrink and grow the extended arena. Exercise sparse owners,
+ * duplicate references, cycles, empty graphs and garbage unreachable from
+ * a root. The full walk must give the same result including inactive slots. */
+static void check_cow_directory(void){
+    static const int sizes[]={0,1,2,N,1,255,256,257,4096,4352,0};
+    static int a[GSC_ARRAY_CONTAINER_STORAGE],b[GSC_ARRAY_CONTAINER_STORAGE];
+    unsigned seed=2003,trial;
+    int i,limit;
+    reset();
+    v.expand_map_tasks=v.lifetime_enabled=v.r237_frame_buckets_enabled=v.r243_thread_start_enabled=1;
+    limit=array_container_limit(&v);
+    assert(limit==GSC_ARRAY_CONTAINER_STORAGE);
+    for(trial=0;trial<256;trial++){
+        int used,rows;
+        seed=1664525u*seed+1013904223u;
+        used=trial<sizeof(sizes)/sizeof(sizes[0])?sizes[trial]:(int)(seed%(limit+1));
+        assert(used<=limit);
+        rows=!used?0:trial%4==0?GSC_ARRAY_ENTRY_CAPACITY:(int)((seed>>16)%(GSC_ARRAY_ENTRY_CAPACITY+1));
+        memset(&v.game_array_root,0,sizeof(v.game_array_root));
+        memset(states,0,sizeof(states));memset(v.arrays,0,sizeof(v.arrays));
+        v.array_count=used;v.array_entry_count=rows;
+        if(used){
+            reference(&v.game_array_root,used);
+            for(i=0;i<N;i++){
+                states[i].used=1;
+                seed=1664525u*seed+1013904223u;
+                reference(&states[i].value,1+seed%used);
+            }
+        }
+        for(i=0;i<rows;i++){
+            ArrayEntry *e=v.array_entries+i;
+            memset(e,0,sizeof(*e));
+            seed=1664525u*seed+1013904223u;
+            e->owner=i<2?used:1+(int)(seed%used);
+            e->key.kind=V_NUMBER;e->key.number=(float)v.arrays[e->owner-1].numeric_count++;
+            v.arrays[e->owner-1].count++;
+            if(seed%3)reference(&e->value,1+((seed>>9)%used));
+        }
+        array_index_rebuild55(&v);
+        memset(a,0x55,sizeof(a));memset(b,0x66,sizeof(b));
+        assert(r238_cow_references(&v,NULL,a,1));
+        assert(r238_cow_references_reference(&v,NULL,b,1));
+        assert(!memcmp(a,b,sizeof(a)));
+        if(rows){
+            v.array_entries[rows-1].owner=(trial&1)?used+1:0;
+            assert(!r238_cow_references(&v,NULL,a,1)&&strstr(v.error,"entry owner invalid"));
+            v.error[0]=0;
+            v.array_entries[rows-1].owner=used;
+            reference(&v.array_entries[0].value,used+1);
+            assert(!r238_cow_references(&v,NULL,a,1)&&strstr(v.error,"live graph invalid"));
+            v.error[0]=0;
+        }
+    }
+    puts("PASS 256 COW directory comparisons, including both arena boundaries");
+}
 int main(void){
-    check_empty_wait();check_identity();check_tail();check_move();check_invalid();check_interleaved();check_root_log();check_pending();
+    check_cow_directory();check_empty_wait();check_identity();check_tail();check_move();check_invalid();check_interleaved();check_root_log();check_pending();
     puts("PASS array roots identity tail compaction sparse remap validation pins");return 0;
 }
 """

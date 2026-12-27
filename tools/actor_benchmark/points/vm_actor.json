@@ -481,12 +481,12 @@
         "before": "C1PERF_WORK(\"cow_full_fallback\",1);"
       },
       {
-        "anchor": " memset(&c,0,sizeof(c));memset(refs,0,GSC_ARRAY_CONTAINER_STORAGE*sizeof(*refs));",
+        "anchor": " memset(c.marked,0,(size_t)r->array_count);memset(refs,0,GSC_ARRAY_CONTAINER_STORAGE*sizeof(*refs));",
         "before": "C1PERF_WORK(\"cow_entries\",n); C1PERF_BEGIN(\"VM\",\"cow_clear_marks\",-1);",
         "after": "C1PERF_END();"
       },
       {
-        "anchor": " memset(first,0xff,sizeof(first));memset(last,0xff,sizeof(last));",
+        "anchor": " memset(first,0xff,(size_t)r->array_count*sizeof(*first));",
         "before": "C1PERF_BEGIN(\"VM\",\"cow_clear_directory\",-1);",
         "after": "C1PERF_END();"
       },
@@ -516,7 +516,7 @@
       },
       {
         "anchor": " if(!single)memcpy(s->members,r->array_entries,(size_t)s->entries*sizeof(*s->members));",
-        "after": "C1PERF_END();if(single)C1PERF_WORK(\"cow_single_rhs\",1);"
+        "after": "C1PERF_END();if(single)C1PERF_WORK(\"cow_single_rhs\",1);else if(path->count==1)C1PERF_WORK(\"cow_one_array\",1);else if(value->kind==V_ARRAY)C1PERF_WORK(\"cow_nested_array\",path->count);else C1PERF_WORK(\"cow_nested_value\",path->count);"
       },
       {
         "anchor": " memcpy(r->arrays,s->containers,(size_t)s->arrays*sizeof(*r->arrays));",
