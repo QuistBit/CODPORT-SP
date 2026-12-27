@@ -213,7 +213,7 @@
     "metrics": [
       {
         "anchor": " ok=o->current(o->context)==1;",
-        "before": "C1PERF_WORK(\"controller_call_copy\",sizeof(saved));"
+        "before": "C1PERF_WORK(\"controller_call_copy\",sizeof(saved)+(saved.frameBefore.nonzero?sizeof(notes):0)); if(saved.frameBefore.nonzero) { C1PERF_WORK(\"controller_full_notes\",1); }"
       },
       {
         "anchor": " o->checking=0;return ok;",

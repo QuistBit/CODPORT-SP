@@ -5,6 +5,7 @@ struct C1MapPerception {
  C1ControllerOperation *owner;
  C1MapPathOperation *path;
  C1ControllerOperation seal;
+ C1ControllerNotes notes;
 };
 /* A held claim survives cantAttackFromCover until EXIT1. Validate the
  * physical ledger even when the last firing arc has already expired. */
@@ -119,7 +120,7 @@ static int ActorMapPerceptionSnapshot(const C1MapPerception*p){
   !cod1SpawnControllerScope.active&&!cod1PlacedControllerScope.active&&!cod1PlacedInitBusy&&
   !cod1FaceFrameOperation&&!cod1GenericOperation.busy&&!cod1NormalUpdate.busy&&
   !cod1ControllerProviderGate.parent&&!cod1ControllerProviderGate.pending&&
-  o->before&&o->stage&&R242ExactATRBytesEqual(o,&p->seal,sizeof(*o))&&
+  o->before&&o->stage&&ActorControllerHoldSame(o,&p->seal,&p->notes)&&
   R242ExactATRBytesEqual(o->before,o->stage,sizeof(*o->before));
 }
 static int ActorMapPerceptionSame(const C1MapPerception*p){
@@ -276,7 +277,7 @@ static int ActorMapThreatSelect(const C1MapPerception*p,const cod1ActorLease_t*l
 static int ActorMapPerceptionRun(C1ControllerOperation*o,char*error,size_t cap){
  C1MapPerception p;
  if(o!=&cod1ControllerOperation||cod1Sight||!o->map.bank.program||o->kind!=C1CTRL_UPDATE)return 0;
- p.path=NULL;p.owner=o;memcpy(&p.seal,o,sizeof(p.seal));
+ p.path=NULL;p.owner=o;ActorControllerHold(o,&p.seal,&p.notes);
  return ActorMapPerceptionSame(&p)&&
   ActorVisibilityProcess(&o->lease,error,cap,&p)&&ActorMapPerceptionCurrent(&p)&&
   ActorThreatProcess(&o->lease,error,cap,&p)&&ActorMapPerceptionCurrent(&p);

@@ -16,10 +16,59 @@ typedef struct {
  uint64_t generation,peer,look,loco;c1XAnimTree_t tree;
  C1MapQueued queued;int exited9;
 } C1ControllerMap;
+/* The controller owns exactly one live operation. Its frame snapshot
+ * includes the header, every note and trailing padding. A cleared tail
+ * is represented by zero only after inspecting its complete byte range.
+ * The singleton's nonzero tail remains private, even between callbacks.
+ * No pointer to it is exposed or stored in a copied operation. */
+typedef struct {
+ unsigned char head[offsetof(C1FaceFrame,notes)];
+ size_t nonzero;
+} C1ControllerFrame;
+typedef struct {unsigned char bytes[sizeof(C1FaceFrame)-offsetof(C1FaceFrame,notes)];} C1ControllerNotes;
+static C1ControllerNotes cod1ControllerNotes;
+static int ActorSightZeroBytes(const void*,size_t);
+static void ActorControllerFrameStore(C1ControllerFrame*out,const C1FaceFrame*f){
+ const unsigned char*p=(const unsigned char*)f+sizeof(out->head);
+ const size_t n=sizeof(cod1ControllerNotes.bytes);
+ size_t i=0,end=n;
+ memcpy(out->head,f,sizeof(out->head));
+ out->nonzero=0;
+ if(ActorSightZeroBytes(p,n))return;
+ memcpy(cod1ControllerNotes.bytes,p,n);
+ /* Retain a one-based nonzero byte position. Verify it and the entire
+  * retained tail on each read, including a sparse or late delivery. */
+ while(end-i>128){
+  const size_t mid=i+(end-i)/2;
+  if(ActorSightZeroBytes(p+i,mid-i))i=mid;else end=mid;
+ }
+ while(i<end&&!p[i])++i;
+ out->nonzero=i+1;
+}
+static int ActorControllerFrameSame(const C1ControllerFrame*saved,const C1FaceFrame*f){
+ const unsigned char*p=(const unsigned char*)f+sizeof(saved->head);
+ const size_t n=sizeof(cod1ControllerNotes.bytes);
+ if(!R242ExactATRBytesEqual(f,saved->head,sizeof(saved->head)))return 0;
+ if(!saved->nonzero)return ActorSightZeroBytes(p,n);
+ return saved->nonzero<=n&&cod1ControllerNotes.bytes[saved->nonzero-1]&&
+   R242ExactATRBytesEqual(p,cod1ControllerNotes.bytes,n);
+}
+/* Called only after ActorControllerScope has validated the full frame. */
+static void ActorControllerFrameRestore(C1FaceFrame*out,const C1ControllerFrame*saved){
+ unsigned char*p=(unsigned char*)out+sizeof(saved->head);
+ memcpy(out,saved->head,sizeof(saved->head));
+ if(saved->nonzero)memcpy(p,cod1ControllerNotes.bytes,sizeof(cod1ControllerNotes.bytes));
+ else memset(p,0,sizeof(cod1ControllerNotes.bytes));
+}
+static int ActorControllerFrameSelected(const C1ControllerFrame*saved){
+ int selected;
+ memcpy(&selected,saved->head+offsetof(C1FaceFrame,selected),sizeof(selected));
+ return selected;
+}
 typedef struct {
  int busy,cancelled,checking,kind,now,replacing9;uint64_t epoch,resourceRevision,faceResourceRevision;
  C1ControllerMap map;
- C1GARecord genericHeaderBefore;uint64_t treeOwnerIdentity;C1FaceFrame frameBefore;
+ C1GARecord genericHeaderBefore;uint64_t treeOwnerIdentity;C1ControllerFrame frameBefore;
  C1NormalRecord *recordPointerBefore;C1NormalRecord recordBefore;
  cod1EntityNativeStaticRecord_t nativeStaticBefore;int nativeStaticPresent;
  struct C1ControllerExpected *expected;
@@ -28,6 +77,16 @@ typedef struct {
  int(*current)(void*);void*context;
 } C1ControllerOperation;
 static C1ControllerOperation cod1ControllerOperation;
+/* Preserve both independent snapshots across a host call. A callback
+ * that changes live and private bytes identically must still fail. */
+static void ActorControllerHold(const C1ControllerOperation*o,C1ControllerOperation*saved,C1ControllerNotes*notes){
+ memcpy(saved,o,sizeof(*saved));
+ if(saved->frameBefore.nonzero)memcpy(notes,&cod1ControllerNotes,sizeof(*notes));
+}
+static int ActorControllerHoldSame(const C1ControllerOperation*o,const C1ControllerOperation*saved,const C1ControllerNotes*notes){
+ return R242ExactATRBytesEqual(o,saved,sizeof(*saved))&&
+   (!saved->frameBefore.nonzero||R242ExactATRBytesEqual(&cod1ControllerNotes,notes,sizeof(*notes)));
+}
 /* Fully private expected output, computed before the real provider. No
  * actual output bytes are accepted by a whitelist after current callbacks. */
 typedef struct C1ControllerExpected {
@@ -203,6 +262,7 @@ static int ActorControllerPrivate(const void*p,size_t n){C1ControllerOperation*o
   ActorOverlap(p,n,&cod1PlacedInitBusy,sizeof(cod1PlacedInitBusy))||ActorOverlap(p,n,&cod1PlacedInitCancelled,sizeof(cod1PlacedInitCancelled))||
   ActorControllerAnimationPrivate(p,n)||ActorOverlap(p,n,&cod1ControllerHost,sizeof(cod1ControllerHost))||
   ActorOverlap(p,n,&cod1ControllerProviderGate,sizeof(cod1ControllerProviderGate))||
+  ActorOverlap(p,n,&cod1ControllerNotes,sizeof(cod1ControllerNotes))||
   ActorOverlap(p,n,o,sizeof(*o))||ActorOverlap(p,n,o->before,o->before?sizeof(*o->before):0)||
   ActorOverlap(p,n,o->stage,o->stage?sizeof(*o->stage):0)||
   ActorOverlap(p,n,o->entity,o->entity?sizeof(*o->entity):0)||
@@ -273,7 +333,7 @@ static int ActorControllerSnapshotStable(const C1ControllerOperation*o){
   * retirement drops the owner, and public buffers exclude its private storage. */
  if(memcmp(g,&o->genericHeaderBefore,sizeof(*g))||!g->nodes||!g->notify||
     g->notify->ownerIdentity!=o->treeOwnerIdentity||
-    !R242ExactATRBytesEqual(cod1FaceFrames+o->lease.actorIndex,&o->frameBefore,sizeof(o->frameBefore))||
+    !ActorControllerFrameSame(&o->frameBefore,cod1FaceFrames+o->lease.actorIndex)||
     r!=o->recordPointerBefore||(r&&!R242ExactATRBytesEqual(r,&o->recordBefore,sizeof(*r)))||
     ((s!=NULL)!=o->nativeStaticPresent)||(s&&!R242ExactATRBytesEqual(s,&o->nativeStaticBefore,sizeof(*s))))return 0;
  return 1;
@@ -288,16 +348,17 @@ static int ActorControllerScope(const C1ControllerOperation*o){
  return ActorControllerScopeGraph(o,0);
 }
 static int ActorControllerCurrent(void*context){
- C1ControllerOperation*o=context;C1ControllerOperation saved;int ok;
+ C1ControllerOperation*o=context;C1ControllerOperation saved;C1ControllerNotes notes;int ok;
  if(!ActorControllerScope(o))return 0;
- if(o->checking){o->cancelled=1;return 0;}o->checking=1;saved=*o;
+ if(o->checking){o->cancelled=1;return 0;}o->checking=1;ActorControllerHold(o,&saved,&notes);
  ok=o->current(o->context)==1;
- if(!R242ExactATRBytesEqual(o,&saved,sizeof(saved)))ok=0;
+ if(!ActorControllerHoldSame(o,&saved,&notes))ok=0;
  if(!ActorControllerScope(o))ok=0;
  o->checking=0;return ok;
 }
 static void ActorControllerEnd(void){C1ControllerOperation*o=&cod1ControllerOperation;
  ActorControllerProviderReset();ActorControllerExpectedFree(o);
+ memset(&cod1ControllerNotes,0,sizeof(cod1ControllerNotes));
  free(o->before);free(o->stage);free(o->entity);memset(o,0,sizeof(*o));
 }
 static int C1ObserveInit(const char *predicate,int accepted){if(!accepted)G_Printf("[Foley private] init rejected %s\n",predicate);return accepted;}
@@ -318,7 +379,7 @@ static int ActorControllerBegin(const void*input,size_t bytes,int kind,const Gsc
  if(!o->genericHeaderBefore.nodes||!o->genericHeaderBefore.notify||!o->genericHeaderBefore.names||
     o->genericHeaderBefore.notify->nameCount>C1GA_COUNT)goto fail;
  o->treeOwnerIdentity=o->genericHeaderBefore.notify->ownerIdentity;
- o->frameBefore=cod1FaceFrames[o->lease.actorIndex];
+ ActorControllerFrameStore(&o->frameBefore,cod1FaceFrames+o->lease.actorIndex);
  o->recordPointerBefore=cod1NormalRecords[o->lease.actorIndex];
  if(o->recordPointerBefore)o->recordBefore=*o->recordPointerBefore;
  {const cod1EntityNativeStaticRecord_t*s=NativeStaticFind(&o->lease.entity);
@@ -754,7 +815,7 @@ static int ActorControllerClosedFrame(const C1ControllerOperation*o){
 static int ActorControllerExpectedBase(C1ControllerOperation*o){
  C1ControllerExpected*e;if(o->expected||!ActorControllerScope(o))return 0;
  e=calloc(1,sizeof(*e));if(!e)return 0;o->expected=e;
- e->actor=*o->before;e->entity=*o->entity;e->frame=o->frameBefore;
+ e->actor=*o->before;e->entity=*o->entity;ActorControllerFrameRestore(&e->frame,&o->frameBefore);
  e->recordPointer=o->recordPointerBefore;e->record=o->recordBefore;
  e->nativeStaticPresent=o->nativeStaticPresent;e->nativeStatic=o->nativeStaticBefore;
  const C1GARecord *g=cod1GenericActors+o->lease.actorIndex;
@@ -802,7 +863,7 @@ static int ActorControllerExpectedMatches(C1ControllerOperation*o){
 static void ActorControllerExpectedRebase(C1ControllerOperation*o,int actorStage){
  C1ControllerExpected*e=o->expected;
  o->treeOwnerIdentity=e->generic.notify->ownerIdentity;
- o->genericHeaderBefore=cod1GenericActors[o->lease.actorIndex];o->frameBefore=e->frame;
+ o->genericHeaderBefore=cod1GenericActors[o->lease.actorIndex];ActorControllerFrameStore(&o->frameBefore,&e->frame);
  o->recordPointerBefore=e->recordPointer;o->recordBefore=e->record;
  o->nativeStaticPresent=e->nativeStaticPresent;o->nativeStaticBefore=e->nativeStatic;
  *o->before=e->actor;*o->entity=e->entity;if(actorStage)*o->stage=e->actor;
@@ -837,7 +898,7 @@ static int ActorControllerInitReturnSelected(void*u,const GscActorInitReturnRequ
  G_Printf("[Foley private] init source slot=%u used=%d nodes=%d notify=%d tick=%d now=%d controller=%d\n",ref.slot,g->used,g->nodes!=NULL,g->notify!=NULL,g->tick,input->now_ms,cod1Actors[idx].scriptedController.initialized);}}
  if(!input->task_serial||!input->runtime_identity||!input->catalog_identity||input->now_ms<0||
     input->now_ms>INT_MAX-2000||!ActorControllerBegin(input,sizeof(*input),C1CTRL_INIT,&ref,input->now_ms,current,ctx))return 0;
- a=o->stage;m=&a->scriptedController; if(g_debugMove.integer)G_Printf("[Foley private] stage top=%d row=%d criticalTop=%d criticalRow=%d commands=%d genericTick=%d selected=%d\n",a->turretMount.currentTop,a->turretMount.currentStack[0],a->critical.top,a->critical.stack[0],a->critical.command_count,o->genericHeaderBefore.tick,o->frameBefore.selected);
+ a=o->stage;m=&a->scriptedController; if(g_debugMove.integer)G_Printf("[Foley private] stage top=%d row=%d criticalTop=%d criticalRow=%d commands=%d genericTick=%d selected=%d\n",a->turretMount.currentTop,a->turretMount.currentStack[0],a->critical.top,a->critical.stack[0],a->critical.command_count,o->genericHeaderBefore.tick,ActorControllerFrameSelected(&o->frameBefore));
  if(m->entered||m->initTask||m->currentSource||!(dynamic==2?ActorPlacedControllerAdmission(input,&o->lease,current,ctx):dynamic==1?ActorSpawnControllerAdmission(input,&o->lease,current,ctx):dynamic==0?C1ObserveInit("FreshBootstrapTarget(&o->lease)",FreshBootstrapTarget(&o->lease)):0)||
     !C1ObserveInit("ActorControllerFreshDomain(a)",ActorControllerFreshDomain(a))||a->turretMount.currentTop||a->turretMount.currentStack[0]!=4||
     a->critical.command_count||a->critical.top||a->critical.stack[0]!=4)goto done;
