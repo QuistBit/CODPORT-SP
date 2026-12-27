@@ -150,7 +150,10 @@ static int RT_WeaponDrop(RT_Object *o,int log) {
             g_entities[0].client->pers.connected!=CON_CONNECTED) return 0;
         q.cwIndex=CW_Find(o->spec.name);
         def=q.cwIndex>=0?CW_Get(q.cwIndex):NULL;
-        if (!def) { o->reason=9; return 1; }
+        if (!def) {
+            o->reason=!Q_stricmpn(o->spec.name,"mp/",3)?12:9;
+            return 1;
+        }
         if (!rt.dropEpoch) {
             rt.dropEpoch=G_Cod1EntityMapEpoch();
             if (!rt.dropEpoch || !G_Cod1DroppedItemsSelectWorld(rt.dropEpoch,RT_DropCurrent,&rt)) {
@@ -166,9 +169,12 @@ static int RT_WeaponDrop(RT_Object *o,int log) {
         VectorSet(q.angularDelta,35,85,120);
         q.angular=1;
         if (!G_Cod1DroppedItemSpawn(&q,&o->owner,error,sizeof(error))) {
-            G_Printf("[render_test] stage=drop name=%s reason=spawn detail=%s\n",
-                     o->spec.name,*error?error:"world-item");
-            o->reason=11;
+            int i,match=0,root=CW_FamilyRoot(q.cwIndex);
+            for (i=1;root>=0 && i<WP_NUM_WEAPONS;i++)
+                if (CW_WeaponRoot(i)==root) ++match;
+            o->reason=match==1?11:13;
+            G_Printf("[render_test] stage=drop name=%s reason=%s slots=%d detail=%s\n",
+                     o->spec.name,match==1?"spawn":"inventory-slot",match,*error?error:"world-item");
             return 1;
         }
         o->active=1;
@@ -182,7 +188,8 @@ static int RT_WeaponDrop(RT_Object *o,int log) {
     e=g_entities+o->owner.slot;
     if (fresh || log || e->s.pos.trType!=o->variant || (rt.trace==2 && e->s.pos.trType!=TR_STATIONARY)) {
         G_Printf("[render_test] stage=game zone=%c page=%d slot=%d ent=%d type=%d class=%s model=%d item=%d xyz=%.1f,%.1f,%.1f angles=%.1f,%.1f,%.1f parent=-1 tag=- anim=- time=%d visible=%d linked=%d name=%s trajectory=%d ground=%d clip=%d reserve=%d\n",
-            'A'+o->spec.zone,o->spec.page,o->spec.slot,e->s.number,e->s.eType,e->classname,
+            'A'+o->spec.zone,o->spec.page,o->spec.slot,e->s.number,e->s.eType,
+            e->classname && e->classname[0]?e->classname:"-",
             e->s.modelindex2,e->s.modelindex,e->r.currentOrigin[0],e->r.currentOrigin[1],e->r.currentOrigin[2],
             e->r.currentAngles[0],e->r.currentAngles[1],e->r.currentAngles[2],level.time,
             !(e->s.eFlags&EF_NODRAW),e->r.linked,o->spec.name,e->s.pos.trType,
@@ -414,7 +421,7 @@ static int RT_Mount(RT_Object *o,vec3_t xyz,vec3_t angles,int *parent,const char
 static const char *RT_Reason(int n) {
     static const char *const text[]={"ok","invalid-name","requires-adapter","allocation",
         "owner-changed","model-registration","actor-pose","rig-pose","parent-tag",
-        "weapon-definition","drop-owner","drop-spawn"};
+        "weapon-definition","drop-owner","drop-spawn","multiplayer-definition","inventory-slot"};
     return n>=0 && n<(int)(sizeof(text)/sizeof(text[0]))?text[n]:"unknown";
 }
 static int RT_Update(RT_Object *o,int log) {

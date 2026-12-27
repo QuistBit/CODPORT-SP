@@ -569,7 +569,8 @@ void Con_DrawNotify( void ) {
 			continue;
 		}
 		time = cls.realtime - time;
-		if ( time > con_notifytime->value * 1000 ) {
+		/* Zero disables notifications even during the frame which logged them. */
+		if ( con_notifytime->value <= 0 || time > con_notifytime->value * 1000 ) {
 			continue;
 		}
 		text = con.text + ( i % con.totallines ) * con.linewidth;
