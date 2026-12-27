@@ -308,6 +308,9 @@ static int gameCvarTableSize = sizeof( gameCvarTable ) / sizeof( gameCvarTable[0
 
 
 void G_InitGame( int levelTime, int randomSeed, int restart, int coldBotRestart );
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+#include "g_cod1_render_bsp.h"
+#endif
 static qboolean g_renderTestActive;
 static void G_RenderTestBegin(void);
 static void G_RenderTestFrame(void);
@@ -1633,7 +1636,11 @@ void G_InitGame( int levelTime, int randomSeed, int restart, int coldBotRestart 
 	Cod1LoadProfileMark( &loadProfile, "game_setup" );
 
 	// parse the key/value pairs and spawn gentities
-	G_Cod1GscCampaignBegin47(restart);
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+	if (!G_RenderBspStart(restart)) { G_Error("render_test: invalid BSP admission"); return; }
+	if (!rtBsp.active)
+#endif
+		G_Cod1GscCampaignBegin47(restart);
 	G_SpawnEntitiesFromString();
 	Cod1LoadProfileMark( &loadProfile, "map_entities" );
 
@@ -1665,7 +1672,7 @@ void G_InitGame( int levelTime, int randomSeed, int restart, int coldBotRestart 
 	if (g_renderTestActive) G_RenderTestEnd();
 	trap_Cvar_VariableStringBuffer("mapname",map,sizeof(map));
 	g_renderTestActive = g_gametype.integer==GT_SINGLE_PLAYER && G_Cod1MapEntities() &&
-	                     !Q_stricmp(map,"render_test");
+	                     (rtBsp.active || !Q_stricmp(map,"render_test"));
 	campaignSkipsBotLib = (G_Cod1GscNativeCampaignActive() || g_renderTestActive) &&
 	                      !AICast_HasMapCharacters();
 #endif

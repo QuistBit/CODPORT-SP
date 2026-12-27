@@ -262,6 +262,8 @@ SV_Map_f
 Restart the server on a different map
 ==================
 */
+#include "sv_cod1_render_bsp.inc"
+
 static void SV_Map_f( void ) {
 	char command[MAX_QPATH], mapname[MAX_QPATH], savemap[MAX_QPATH];
 	const char *cmd;
@@ -269,6 +271,7 @@ static void SV_Map_f( void ) {
 	byte *buffer = NULL;
 	int size = 0, savegameTime = -1;
 	qboolean killBots, cheat, buildScript, singlePlayer;
+	char rtCrc[9] = "";
 
 	if ( !arg || !*arg || strlen( arg ) >= sizeof( mapname ) ) {
 		return;
@@ -278,6 +281,13 @@ static void SV_Map_f( void ) {
 	buildScript = Cvar_VariableIntegerValue( "com_buildScript" );
 	if ( !buildScript && sv_reloading->integer && sv_reloading->integer != RELOAD_NEXTMAP ) {
 		return;
+	}
+	if ( !Q_stricmp(command,"sprtmap") ) {
+		if ( !SV_RenderBspAdmit(mapname,Cmd_Argv(2)) ) {
+			Com_Printf("[render_test] stage=batch reason=private-bsp-admission\n");
+			return;
+		}
+		Q_strncpyz(rtCrc,Cmd_Argv(2),sizeof(rtCrc));
 	}
 	cmd = command;
 	singlePlayer = ( Q_stricmpn( cmd, "sp", 2 ) == 0 );
@@ -364,6 +374,10 @@ static void SV_Map_f( void ) {
 		}
 	}
 
+
+	// The entire next server, including a subsequent normal spmap, owns a fresh binding.
+	if ( *rtCrc || (sv_rtMap && *sv_rtMap->string) )
+		SV_RenderBspBind(*rtCrc ? mapname : "",rtCrc);
 
 	// start up the map
 	SV_SpawnServer( mapname, killBots );
@@ -481,6 +495,7 @@ static void SV_MapRestart_f( void ) {
 	int delay, savegameTime = -1;
 	char activeMap[MAX_QPATH], savedMap[MAX_QPATH];
 
+	if ( SV_RenderBspActive() ) return;
 	// make sure we aren't restarting twice in the same frame
 	if ( com_frameTime == sv.serverId ) {
 		return;
@@ -1008,6 +1023,11 @@ void SV_AddOperatorCommands( void ) {
 	Cmd_AddCommand( "dumpuser", SV_DumpUser_f );
 	Cmd_AddCommand( "map_restart", SV_MapRestart_f );
 	Cmd_AddCommand( "sectorlist", SV_SectorList_f );
+	sv_rtMap=Cvar_Get("sv_rtMap","",CVAR_ROM|CVAR_TEMP);
+	Cvar_Get("sv_rtCrc","",CVAR_ROM|CVAR_TEMP);
+	Cvar_Get("sv_rtCount","0",CVAR_ROM|CVAR_TEMP);
+	SV_RenderBspBind("","");
+	Cmd_AddCommand( "sprtmap", SV_Map_f );
 	Cmd_AddCommand( "spmap", SV_Map_f );
 #ifndef WOLF_SP_DEMO
 	Cmd_AddCommand( "map", SV_Map_f );

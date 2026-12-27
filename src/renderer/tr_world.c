@@ -701,6 +701,24 @@ static void R_MarkLeaves( void ) {
 R_AddWorldSurfaces
 =============
 */
+static void R_RenderTestBspView(int first) {
+    static int lastSerial;
+    int serial;
+    cvar_t *owner=ri.Cvar_Get("sv_rtMap","",CVAR_ROM|CVAR_TEMP);
+    mnode_t *leaf;
+    vec3_t eye;
+    if (!*owner->string || Q_stricmp(owner->string,tr.world->baseName)) return;
+    if (sscanf(ri.Cvar_Get("rt_bspView","",CVAR_TEMP)->string,"%d %f %f %f",&serial,
+               &eye[0],&eye[1],&eye[2])!=4 || serial<=0 || serial==lastSerial ||
+        serial!=ri.Cvar_Get("rt_serial","0",CVAR_TEMP)->integer ||
+        DistanceSquared(eye,tr.viewParms.pvsOrigin)>.01f) return;
+    lastSerial=serial;
+    leaf=R_PointInLeaf(tr.viewParms.pvsOrigin);
+    ri.Printf(PRINT_ALL,"[render_test] stage=bsp_draw serial=%d map=%s surfaces=%d cluster=%d cell=%d "
+              "eye=%.2f,%.2f,%.2f\n",serial,tr.world->name,tr.refdef.numDrawSurfs-first,
+              leaf->cluster,R_Cod1ViewCell(leaf),eye[0],eye[1],eye[2]);
+}
+
 void R_AddWorldSurfaces( void ) {
 	cplane_t farPlane;
 	int firstDrawSurfs;
@@ -730,8 +748,10 @@ void R_AddWorldSurfaces( void ) {
 		tr.refdef.num_dlights == 32 ? ~0u : ( 1u << tr.refdef.num_dlights ) - 1u,
 		R_Cod1FarPlane( &farPlane ) ? &farPlane : NULL );
 
-	if ( r_renderTestTrace && r_renderTestTrace->integer && tr.world->isCod1 && !tr.viewParms.isPortal )
+	if ( r_renderTestTrace && r_renderTestTrace->integer && tr.world->isCod1 && !tr.viewParms.isPortal ) {
 		R_RenderTestStaticWorld( firstDrawSurfs );
+		R_RenderTestBspView( firstDrawSurfs );
+	}
 
 	/* One compact line per second while enabled. Count draw references after
 	 * RTCW frustum/PVS culling, then report the native BSP59 camera cell. */

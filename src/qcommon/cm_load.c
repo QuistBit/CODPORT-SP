@@ -759,6 +759,9 @@ CM_LoadMap
 Loads in the map and all submodels
 ==================
 */
+#ifndef BSPC
+#include "cm_cod1_render_bsp.inc"
+#endif
 void CM_LoadMap( const char *name, qboolean clientload, int *checksum ) {
 	int             *buf;
 	int i;
@@ -827,7 +830,21 @@ void CM_LoadMap( const char *name, qboolean clientload, int *checksum ) {
                 Com_Error(ERR_DROP, "CM_LoadMap: %s: %s", name, error);
                 return;
             }
+#ifndef BSPC
+            if (!clientload && !CM_RenderBspMatch(name,(const byte *)buf,length)) {
+                FS_FreeFile(buf);
+                Com_Error(ERR_DROP,"render_test: installed BSP differs from the selected archive");
+                return;
+            }
+#endif
 			CM_LoadCod1Map( name, &cod1, &spatial, length, clientload, checksum );
+#ifndef BSPC
+            if (!clientload && *Cvar_VariableString("sv_rtMap")) {
+                Cvar_Set("sv_rtCount",va("%d",cm.numSubModels));
+                Com_Printf("[render_test] stage=bsp_open map=%s crc=%s bytes=%d models=%d\n",
+                           name,Cvar_VariableString("sv_rtCrc"),length,cm.numSubModels);
+            }
+#endif
 			FS_FreeFile( buf );
 			return;
 		}

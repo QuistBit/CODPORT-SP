@@ -10,6 +10,7 @@ import sys
 from catalog import CATALOG, STATES, lines, read_catalog
 from evidence import digest, measure
 import static_pages
+import bsp_pages
 
 
 def load(path):
@@ -44,6 +45,10 @@ def observations(root):
         if (spec["chunks"][int(chunk)] != digest(plan) or
                 spec["resolutions"].count(list(map(int, size.split("x")))) != 1):
             raise ValueError(f"capture plan or display mode changed at {key}")
+        sources = spec.get("settings", {}).get("bsp_maps")
+        source = sources[int(chunk)] if sources is not None else None
+        if not bsp_pages.current(folder/"main", source, meta):
+            raise ValueError(f"installed map binding changed at {key}")
         maps = spec.get("settings", {}).get("static_maps")
         expected = maps[int(chunk)] if maps is not None else None
         if (meta.get("static_map") != expected or

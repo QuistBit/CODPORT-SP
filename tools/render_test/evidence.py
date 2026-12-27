@@ -7,6 +7,7 @@ import struct
 
 from plans import decode
 import static_pages
+import bsp_pages
 
 
 def digest(data):
@@ -228,7 +229,7 @@ def case_evidence(shot, slot, entry, section):
     return rec
 
 
-def evidence(home, pages, baseline=None, requested_size=None, *, static=False):
+def evidence(home, pages, baseline=None, requested_size=None, *, static=False, bsp=None):
     """Analyze the private profile/main directory of a single run."""
     home = Path(home)
     plan = decode((home/"render_test.plan").read_bytes(), pages)
@@ -245,6 +246,8 @@ def evidence(home, pages, baseline=None, requested_size=None, *, static=False):
     record = dict(schema="render_test_evidence_v1", console_sha256=digest(log),
                   complete=False, errors=errors, warnings=list(dict.fromkeys(warnings)),
                   shots=[], attempted=len(plan))
+    if bsp:
+        bsp_pages.admission(parsed, bsp, errors)
     for k, s in enumerate(plan):
         if k >= len(selected):
             errors.append(dict(shot=s.label, reason="not-selected"))
@@ -299,7 +302,9 @@ def evidence(home, pages, baseline=None, requested_size=None, *, static=False):
                             and e.get("slot", "").isdigit() and 0 <= int(e["slot"]) <= 7})
         if not slots:
             errors.append(dict(shot=s.label, reason="no-subjects"))
-        if static:
+        if bsp:
+            rows = [bsp_pages.observation(s, pages, bsp, section, save.get("serial"), errors, case_evidence)]
+        elif static:
             rows = static_pages.observations(s, pages, loads, section, save.get("serial"), errors)
         else:
             rows = [case_evidence(s, slot, pages[(s.zone, s.page)][slot] if s.page >= 0 else None,

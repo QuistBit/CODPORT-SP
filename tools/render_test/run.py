@@ -15,6 +15,7 @@ from catalog import CATALOG, read_catalog
 from evidence import digest, evidence
 from plans import by_page, encode, segments, selection
 import static_pages
+import bsp_pages
 
 MODULES = ("WolfSP.exe", "cgamex86.dll", "qagamex86.dll", "uix86.dll")
 MATRIX = [(800, 600), (960, 540), (960, 600), (1008, 432)]
@@ -72,7 +73,7 @@ def identify(port):
     return dict(files=hashes, source=source)
 
 
-def command(args, folder, size):
+def command(args, folder, size, bsp=None):
     port, game = args.port, args.game
     opts = dict(dedicated=0, fs_basepath=port, fs_homepath=folder, fs_cdpath=game,
                 fs_game="main", vm_game=0, vm_cgame=0, vm_ui=0,
@@ -100,7 +101,9 @@ def command(args, folder, size):
         if re.search(r'[";\r\n+]', str(v)):
             raise ValueError("the engine command line cannot represent this path")
         cmd.extend(["+set", k, str(v)])
-    cmd.extend(["+spmap", "render_test"])
+    if bsp_pages.requested(args) != (bsp is not None):
+        raise ValueError("the BSP mode and installed map binding must agree")
+    cmd.extend(bsp_pages.arguments(bsp) if bsp else ["+spmap", "render_test"])
     encoding = "mbcs" if os.name == "nt" else "utf-8"
     encoded = subprocess.list2cmdline(cmd[1:]).encode(encoding)
     if len(opts) >= 30 or len(encoded) >= 1024:
@@ -108,13 +111,17 @@ def command(args, folder, size):
     return cmd
 
 
-def run_batch(args, folder, size, plan, pages, key, reference, packet=None, static_sha=None):
+def run_batch(args, folder, size, plan, pages, key, reference, packet=None, static_sha=None, bsp=None):
     home = folder/"main"
     home.mkdir(parents=True)
     (home/"wolfconfig.cfg").write_bytes(b"// private render_test profile\r\n")
     (home/"render_test.plan").write_bytes(encode(plan, pages))
-    cmd = command(args, folder, size)
+    cmd = command(args, folder, size, bsp)
     launch = dict(key=key, command=cmd, resolution=size)
+    if bsp:
+        with (home/bsp_pages.MARKER).open("xb") as target:
+            target.write(bsp_pages.marker(bsp))
+        launch["bsp"] = bsp
     if args.static:
         launch["static_archive"] = static_pages.install(home, packet, static_sha)
         launch["static_map"] = static_sha
@@ -150,13 +157,18 @@ def run_batch(args, folder, size, plan, pages, key, reference, packet=None, stat
                 seconds=round(time.monotonic()-start, 3))
     store(folder/"process.json", meta)
     try:
-        record = evidence(home, pages, reference, size, static=args.static)
+        record = evidence(home, pages, reference, size, static=args.static, bsp=bsp)
     except (OSError, UnicodeError, KeyError, ValueError) as exc:
         record = dict(schema="render_test_evidence_v1", complete=False, shots=[],
                       errors=[dict(reason="capture-error", detail=str(exc))])
     if meta["exit_code"] or timed_out:
         record["complete"] = False
         record["errors"].append(dict(reason="process-failed", **meta))
+    if bsp:
+        record["bsp"] = bsp
+        if not bsp_pages.current(home, bsp, record):
+            record["complete"] = False
+            record["errors"].append(dict(reason="private-map-binding-changed"))
     if args.static:
         record["static_archive"] = launch["static_archive"]
         record["static_map"] = static_sha
@@ -168,11 +180,12 @@ def run_batch(args, folder, size, plan, pages, key, reference, packet=None, stat
     return record
 
 
-def is_current(folder, key, data, static_sha=None):
+def is_current(folder, key, data, static_sha=None, bsp=None):
     try:
         record = load(folder/"evidence.json")
         home = folder/"main"
         return (record["key"] == key and record["complete"] and
+                bsp_pages.current(home, bsp, record) and
                 record.get("static_map") == static_sha and
                 static_pages.current(home, static_sha, record.get("static_archive")) and
                 record["console_sha256"] == digest((home/"console.log").read_bytes()) and
@@ -193,11 +206,16 @@ def execute(args):
         raise ValueError("--software needs the tester's local opengl32.dll in --port")
     cases = read_catalog(port/"main")
     pages = by_page(cases)
-    shots = static_pages.static_selection(pages, args) if args.static else selection(pages, args)
+    inspect_bsp = bsp_pages.requested(args)
+    if inspect_bsp:
+        shots = bsp_pages.select(pages, args)
+    else:
+        shots = static_pages.static_selection(pages, args) if args.static else selection(pages, args)
     args.native_view = any(s.anim.lower().startswith("view/") for s in shots)
     sizes = MATRIX if args.aspects else args.resolution
     split = static_pages.static_segments if args.static else segments
-    chunks = list(split(shots, args.batch, args.pages_per_batch))
+    chunks = list(bsp_pages.split(shots, pages, args.batch, args.pages_per_batch) if inspect_bsp
+                  else split(shots, args.batch, args.pages_per_batch))
     if args.settle is not None and not 350 <= args.settle <= 6000:
         raise ValueError("--settle 350..6000 ms")
     if args.timeout is not None and args.timeout <= 0:
@@ -207,6 +225,8 @@ def execute(args):
     inputs = identify(port)
     original = assets(game, args.hash_pk3)
     settings = dict(hud=args.hud, drop=args.drop, settle=args.settle, software=args.software, tga=args.tga)
+    if inspect_bsp:
+        settings["bsp_maps"] = bsp_pages.sources(game, chunks, pages)
     if args.static:
         settings["static_maps"] = [digest(static_pages.page_bsp(rows, pages)) for rows in chunks]
     if args.native_view:
@@ -231,7 +251,11 @@ def execute(args):
     if args.dry_run:
         for i, batch in enumerate(chunks[:6]):
             print(i, len(batch), batch[0].label, "..", batch[-1].label)
-        command(args, out/"1008x432"/"0000-1", sizes[0])
+        if inspect_bsp:
+            for bsp in settings["bsp_maps"]:
+                command(args, out/"1008x432"/"0000-1", sizes[0], bsp)
+        else:
+            command(args, out/"1008x432"/"0000-1", sizes[0])
         return 0
     if os.name != "nt":
         raise RuntimeError("launch this Windows x86 build from Windows Python")
@@ -254,9 +278,10 @@ def execute(args):
             directory = out/fmt
             directory.mkdir(exist_ok=True)
             data = encode(plan)
+            bsp = settings["bsp_maps"][i] if inspect_bsp else None
             static_sha = settings["static_maps"][i] if args.static else None
             previous = sorted(directory.glob(f"{i:04d}-*"))
-            valid = next((p for p in reversed(previous) if is_current(p, key, data, static_sha)), None)
+            valid = next((p for p in reversed(previous) if is_current(p, key, data, static_sha, bsp)), None)
             if args.resume and valid:
                 folder = valid
                 print(key, "retaining verified captures")
@@ -282,10 +307,10 @@ def execute(args):
                     if not prior:
                         raise ValueError(f"baseline lacks {key}")
                     old = load(ref.parent/"evidence.json")
-                    if not old["complete"] or not is_current(ref.parent, key, data, static_sha):
+                    if not old["complete"] or not is_current(ref.parent, key, data, static_sha, bsp):
                         raise ValueError(f"baseline incomplete or modified at {key}")
                 print(key, len(plan), "shots", flush=True)
-                record = run_batch(args, folder, size, plan, pages, key, ref, packet, static_sha)
+                record = run_batch(args, folder, size, plan, pages, key, ref, packet, static_sha, bsp)
                 if not record["complete"]:
                     print("INCOMPLETE", key, record["errors"][:2], flush=True)
                     failures += 1
@@ -307,7 +332,9 @@ def parser():
     for key in ("port", "game", "out"):
         p.add_argument("--"+key, type=Path, required=True)
     p.add_argument("--plan", type=Path, help="custom render_test.plan, 1..256 unique rows")
-    p.add_argument("--static", action="store_true",
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--world", action="store_true", help="inspect zone I installed SP BSPs without a mission")
+    mode.add_argument("--static", action="store_true",
                    help="capture A or I XModels as world misc_model, one layout per process (LOD0 only)")
     p.add_argument("--zone", type=str.upper, help="one or more zone letters, e.g. DE")
     which = p.add_mutually_exclusive_group()

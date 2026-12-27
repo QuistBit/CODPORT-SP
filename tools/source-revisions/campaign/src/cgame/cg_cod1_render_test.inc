@@ -13,7 +13,7 @@ static struct {
     RTC_Sample sample[RT_MAX_ROWS];
     int rowForEntity[MAX_GENTITIES];
     int serial,count,zone,page,slot,cam,elapsed,trace,previousLog,ready;
-    int drawingHud,hudSample;
+    int drawingHud,hudSample,installedBsp;
     cgRenderTestView_t view;
 } rtc;
 static int RTC_Read(const char *key,int low,int high,int def) {
@@ -34,9 +34,13 @@ void CG_RenderTestStop(void) {
     cg_renderTestActive=qfalse;
 }
 void CG_RenderTestStart(void) {
+    char owner[MAX_QPATH],path[MAX_QPATH];
     CG_RenderTestStop();
+    trap_Cvar_VariableStringBuffer("sv_rtMap",owner,sizeof(owner));
+    Com_sprintf(path,sizeof(path),"maps/%s.bsp",owner);
+    rtc.installedBsp=*owner && !strcmp(path,cgs.mapname);
     if (cgs.cod1MapEntities && cgs.gametype==GT_SINGLE_PLAYER && cgs.localServer &&
-        !Q_stricmp(cgs.mapname,"maps/render_test.bsp")) {
+        (rtc.installedBsp || !Q_stricmp(cgs.mapname,"maps/render_test.bsp"))) {
         cg_renderTestActive=qtrue;
         RTC_PlanBegin();
         CG_Printf("[render_test] stage=client map=%s controls=rt\n",cgs.mapname);
@@ -211,6 +215,18 @@ void CG_RenderTestCamera(void) {
     vec3_t center,angles,forward;
     int i,dist,height,yaw,hands=0;
     if (!rtc.cam) return;
+    if (rtc.installedBsp) {
+        char data[160]; int owner;
+        trap_Cvar_VariableStringBuffer("rt_bspView",data,sizeof(data));
+        if (rtc.count==1 && sscanf(data,"%d %f %f %f %f %f %f",&owner,
+                &center[0],&center[1],&center[2],&angles[0],&angles[1],&angles[2])==7 &&
+                owner==rtc.serial) {
+            VectorCopy(center,cg.refdef.vieworg);
+            VectorCopy(angles,cg.refdefViewAngles);
+            AnglesToAxis(angles,cg.refdef.viewaxis);
+        }
+        return;
+    }
     RT_Center(rtc.zone,center);
     if (!rtc.view.name[0] && rtc.slot>=0) for (i=0;i<rtc.count;i++) {
         RTC_Sample *s=rtc.sample+i;

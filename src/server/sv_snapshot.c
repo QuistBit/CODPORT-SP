@@ -659,6 +659,19 @@ static void SV_BuildClientSnapshot( client_t *client ) {
 	}
 //----(SA)	end
 
+    /* Follow the same generation of the local diagnostic eye used by CGAME.
+     * Keep area bits, cluster PVS and the regular snapshot filters intact. */
+    if (client->netchan.remoteAddress.type==NA_LOOPBACK) {
+        extern int SV_RenderBspActive(void);
+        if (SV_RenderBspActive()) {
+            int serial;
+            vec3_t eye;
+            if (sscanf(Cvar_VariableString("rt_bspView"),"%d %f %f %f",&serial,
+                       &eye[0],&eye[1],&eye[2])==4 && serial>0 &&
+                serial==Cvar_VariableIntegerValue("rt_serial")) VectorCopy(eye,org);
+        }
+    }
+
 	// add all the entities directly visible to the eye, which
 	// may include portal entities that merge other viewpoints
 	SV_AddEntitiesVisibleFromPoint( org, frame, &entityNumbers, qfalse, client->netchan.remoteAddress.type == NA_LOOPBACK );
@@ -871,7 +884,9 @@ static qboolean SV_TrySendClientSnapshot( client_t *client ) {
 	if (!rangeTrace) rangeTrace=Cvar_Get("rt_trace","0",CVAR_TEMP);
 	rangeSequence=client->netchan.outgoingSequence;
 	if ( SV_SendMessageToClient( &msg, client ) ) {
-		if (rangeTrace && rangeTrace->integer && sv_mapname && !Q_stricmp(sv_mapname->string,"render_test"))
+		if (rangeTrace && rangeTrace->integer && sv_mapname &&
+        (!Q_stricmp(sv_mapname->string,"render_test") ||
+         !Q_stricmp(sv_mapname->string,Cvar_VariableString("sv_rtMap"))))
 			SV_RenderTestSnapshot(&client->frames[rangeSequence&PACKET_MASK],rangeSequence);
 		/* File reads and window initialization may persist independently.
 		 * Serialized block/error transmission commits only after admission. */

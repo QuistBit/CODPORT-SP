@@ -521,11 +521,14 @@ static void RT_Publish(void) {
     trap_Cvar_Set("rt_count",va("%d",rt.total));
     trap_Cvar_Set("rt_serial",va("%d",++rt.serial));
 }
+#include "g_cod1_render_bsp.inc"
+
 static void G_RenderTestFrame(void) {
     RT_Choice desired;
     int changed,i,log,seek,delta=level.time-rt.prev;
     rt.prev=level.time;
     RT_ReadControl(&desired);
+    if (rtBsp.active) { RT_BspFrame(&desired); return; }
     changed=!rt.serial || memcmp(&rt.choice,&desired,sizeof(desired))!=0;
     if (changed) RT_Plan(&desired);
     rt.spin=RT_Get("rt_spin",-360,360,0);

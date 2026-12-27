@@ -1194,6 +1194,12 @@ G_SpawnEntitiesFromString
 Parses textual entity definitions out of an entstring and spawns gentities.
 ==============
 */
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+#include "g_cod1_render_bsp_spawn.inc"
+#define RT_BSP_VIEWER (rtBsp.active)
+#else
+#define RT_BSP_VIEWER 0
+#endif
 void G_SpawnEntitiesFromString( void ) {
     char probedMap47[MAX_QPATH];
     cod1LoadProfile_t loadProfile;
@@ -1202,8 +1208,9 @@ void G_SpawnEntitiesFromString( void ) {
 
 	cod1SpawnMaxInlineModel = -1;
     Cod1LoadProfileBegin( &loadProfile );
-    G_Cod1GscCampaignMapProfile();
+    if (!RT_BSP_VIEWER) G_Cod1GscCampaignMapProfile();
 	G_Cod1MapSpawnBegin(probedMap47);
+    if (RT_BSP_VIEWER && !g_cod1MapEntities) { G_Error("render_test: BSP59 required"); return; }
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
     if(g_cod1MapEntities&&g_gametype.integer==GT_SINGLE_PLAYER){
         int status=G_Cod1DamageTableBegin();
@@ -1215,7 +1222,7 @@ void G_SpawnEntitiesFromString( void ) {
 #endif
 	Cod1GrenadeHintsBegin();
 	bspModelMax = g_cod1MapEntities ? &modelMax : NULL;
-    G_Cod1GscCampaignObserve47(probedMap47);
+    if (!RT_BSP_VIEWER) G_Cod1GscCampaignObserve47(probedMap47);
     AICast_BeginLevel();
     Cod1LoadProfileMark( &loadProfile, "map_profile_and_probe" );
     /* RTCW script formats are not a second authority on native CoD SP maps.
@@ -1249,7 +1256,7 @@ void G_SpawnEntitiesFromString( void ) {
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
 	Cod1ActorPrefixPrepass();
 	Cod1LoadProfileMark( &loadProfile, "actor_prepass" );
-	if(!G_Cod1GscTestPrepareBeforeBsp(level.time)){G_Error("CoD1 early program preparation refused");return;}
+	if(!RT_BSP_VIEWER && !G_Cod1GscTestPrepareBeforeBsp(level.time)){G_Error("CoD1 early program preparation refused");return;}
 	Cod1LoadProfileMark( &loadProfile, "gsc_prepare_before_bsp" );
 #endif
 
@@ -1269,6 +1276,11 @@ void G_SpawnEntitiesFromString( void ) {
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
         if(!Cod1ActorPrepassRecordAdmit()){G_Error("CoD1 Actor record replay refused: %s",cod1ActorPrefix.error);return;}
         Cod1ContactRecord(cod1ActorPrepassRecords.seen);
+        if (RT_BSP_VIEWER) {
+            int take=RT_BspRecord();
+            if (take<0) { G_Error("render_test: invalid player start"); return; }
+            if (!take) continue;
+        }
 #endif
 		G_SpawnGEntityFromSpawnVars();
 	}
@@ -1276,7 +1288,8 @@ void G_SpawnEntitiesFromString( void ) {
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
     if(!Cod1ActorPrepassRecordFinish()){G_Error("CoD1 Actor record replay incomplete: %s",cod1ActorPrefix.error);return;}
     Cod1ContactSealMap(cod1ActorPrepassRecords.records,cod1ActorPrepassRecords.complete);
-    if(!G_Cod1GscTestPreparePlacedResources()){G_Error("CoD1 placed currentstate resource owner refused");return;}
+    if (RT_BSP_VIEWER && !rtBsp.start.source) { G_Error("render_test: missing player start"); return; }
+    if(!RT_BSP_VIEWER && !G_Cod1GscTestPreparePlacedResources()){G_Error("CoD1 placed currentstate resource owner refused");return;}
     Cod1LoadProfileMark( &loadProfile, "placed_resources" );
 #endif
 
