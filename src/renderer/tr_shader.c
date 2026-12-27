@@ -58,6 +58,9 @@ If you have questions concerning this license or the applicable additional terms
 // tr_shader.c -- this file deals with the parsing and definition of shaders
 
 static char *s_shaderText;
+#if defined(COD1_NATIVE_STAGE_FOG_COLOR_WIP) && COD1_NATIVE_STAGE_FOG_COLOR_WIP
+static unsigned s_fxShaderTextOffset = ~0u;
+#endif
 
 // the shader is parsed into these global variables, then copied into
 // dynamically allocated memory if it is valid.
@@ -3201,10 +3204,16 @@ static shader_t *FinishShader( void ) {
 
 #if defined(COD1_NATIVE_STAGE_FOG_COLOR_WIP) && COD1_NATIVE_STAGE_FOG_COLOR_WIP && \
     defined(COD1_BSP59_EXACT_VERTEX_ALPHA) && COD1_BSP59_EXACT_VERTEX_ALPHA
-	/* Stage policy follows the v59 material-table request, including the
-	 * legacy parser and diffuse fallback. It never follows an image name. */
-	if ( shader.cod1Bsp59WorldMaterialSource ) {
-		for ( i = 0; i < stage; i++ ) {
+	/* A world request carries its own provenance. CGAME requests FX via
+	 * RegisterShader, so only a successfully parsed definition from the
+	 * fxshaders part of this scan may opt an additive stage into the same
+	 * fog policy. Its black pixels must contribute zero even in scene fog. */
+	for ( i = 0; i < stage; i++ ) {
+		if ( shader.cod1Bsp59WorldMaterialSource ||
+		     ( shader.lightmapIndex == LIGHTMAP_2D && !shader.cod1StaticModelSource &&
+		       shader.cod1HasScriptSource && shader.cod1ScriptOffset >= s_fxShaderTextOffset &&
+		       shader.cod1MaterialRoute == COD1_MATERIAL_SCRIPT_LEGACY &&
+		       ( stages[i].stateBits & GLS_DSTBLEND_BITS ) == GLS_DSTBLEND_ONE ) ) {
 			stages[i].cod1NativeFogColor=qtrue;
 		}
 	}
@@ -4667,6 +4676,9 @@ static void ScanAndLoadShaderFiles( void ) {
      * Reverse concatenation below leaves scripts overrides ahead of fxshaders,
      * and preserves the former ordering within the scripts directory. */
     s_shaderText=NULL;
+#if defined(COD1_NATIVE_STAGE_FOG_COLOR_WIP) && COD1_NATIVE_STAGE_FOG_COLOR_WIP
+    s_fxShaderTextOffset=~0u;
+#endif
     memset(shaderChecksumLookup,0,sizeof(shaderChecksumLookup));
 #if defined(COD1_MATERIAL_PROBE_DIAGNOSTICS) && COD1_MATERIAL_PROBE_DIAGNOSTICS
     memset(cod1MpSeen,0,sizeof(cod1MpSeen));
@@ -4712,6 +4724,10 @@ static void ScanAndLoadShaderFiles( void ) {
     s_shaderText=ri.Hunk_Alloc(sum+1,h_low);cursor=s_shaderText;
     for(i=count-1;i>=0;--i) {
         size_t len=strlen(buffers[i]);
+#if defined(COD1_NATIVE_STAGE_FOG_COLOR_WIP) && COD1_NATIVE_STAGE_FOG_COLOR_WIP
+        /* Reverse packing puts the original fxshaders after all scripts overrides. */
+        if (i+1==fxCount) s_fxShaderTextOffset=(unsigned)(cursor-s_shaderText);
+#endif
         *cursor++='\n';memcpy(cursor,buffers[i],len);cursor+=len;
         ri.FS_FreeFile(buffers[i]);
     }
