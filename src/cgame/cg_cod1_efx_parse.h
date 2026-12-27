@@ -305,6 +305,13 @@ static int ceParsePrimitive(ceLexer *p,cePrimitive *e) {
         if(ceEqual(key,"emitfx")) { if(!ceParseList(p,e->emit,&e->emitCount,1)) return 0;continue; }
         if((p->muzzle==3||p->muzzle==4||p->muzzle==6) && ceEqual(key,"models")) { if(!ceParseList(p,e->models,&e->modelCount,2)) return 0;continue; }
         if(p->muzzle==3 && ceEqual(key,"sounds")) { if(!ceParseList(p,e->sounds,&e->soundCount,3)) return 0;continue; }
+        if(p->muzzle==6 && (ceEqual(key,"impactfx") || ceEqual(key,"deathfx"))) {
+            int impact=ceEqual(key,"impactfx"),*count=impact?&e->impactCount:&e->deathCount;
+            if(*count)return ceError(p,"duplicate script event resource");
+            if(!ceParseList(p,impact?e->impact:e->death,count,1))return 0;
+            if(*count!=1)return ceError(p,"script event requires one child");
+            continue;
+        }
         if((p->muzzle==3||p->muzzle==4) && ceEqual(key,"impactfx")) { if(!ceParseList(p,e->impact,&e->impactCount,1)) return 0;continue; }
         if(p->muzzle==4 && ceEqual(key,"deathfx")) { if(!ceParseList(p,e->death,&e->deathCount,1)) return 0;continue; }
         if(!ceValues(p,v,&n)) return 0;
@@ -402,11 +409,23 @@ static int ceParsePrimitive(ceLexer *p,cePrimitive *e) {
     }
     if(p->muzzle==6) {
         /* Script world effects share only actually executed primitives.
-         * Relative/depth-hack, sound and impact/death children stay unsupported.
+         * Relative/depth-hack and sound stay unsupported.
          * R200 additionally admits only unparameterized Particle.size nonlinear
          * curves using the documented port smoothstep; weapon modes stay strict. */
-        int allowed=CE_ALPHA|CE_PHYSICS|CE_IMPACT_KILLS|CE_EMIT|CE_MODEL|CE_SHADER_TIME;
-        if(e->flags&~allowed || e->impactCount || e->deathCount || e->soundCount)
+        int allowed=CE_ALPHA|CE_PHYSICS|CE_IMPACT_KILLS|CE_EMIT|CE_MODEL|CE_SHADER_TIME|
+                    CE_IMPACTFX|CE_DEATHFX;
+        /* Same events as mode 4. A physical model has a trace normal,
+         * a nonphysical particle has an exact terminal position. Do not
+         * conflate expiry with impact or infer a child selection policy. */
+        if(!!(e->flags&CE_IMPACTFX)!=!!e->impactCount ||
+           !!(e->flags&CE_DEATHFX)!=!!e->deathCount)
+            return ceError(p,"script event flag/resource mismatch");
+        if(e->impactCount && (e->type!=CE_EMITTER || !(e->flags&CE_MODEL) ||
+           !(e->flags&CE_PHYSICS) || !e->modelCount))
+            return ceError(p,"script impactFx requires a physical model emitter");
+        if(e->deathCount && (e->type!=CE_PARTICLE || e->flags&~(CE_DEATHFX|CE_ALPHA)))
+            return ceError(p,"script deathFx requires a nonphysical particle");
+        if(e->flags&~allowed || e->soundCount)
             return ceError(p,"unsupported script effect flags/resources");
         if((e->spawn&CE_RAND_FWD) && e->type!=CE_RUNNER)
             return ceError(p,"script randrotaroundfwd requires FxRunner");

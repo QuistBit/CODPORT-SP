@@ -54,6 +54,8 @@ int main(void) {
             for(j=0;j<p->modelCount;j++) printf("\tm:%s",p->models[j]);
             for(j=0;j<p->playCount;j++) printf("\tc:%s",p->play[j]);
             for(j=0;j<p->emitCount;j++) printf("\tc:%s",p->emit[j]);
+            for(j=0;j<p->impactCount;j++) printf("\tc:%s",p->impact[j]);
+            for(j=0;j<p->deathCount;j++) printf("\tc:%s",p->death[j]);
         }
         putchar('\n');
     }

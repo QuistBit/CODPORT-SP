@@ -351,7 +351,7 @@ static void ceMakeInto(int id,int primId,const vec3_t origin,const vec3_t basis[
         if(p->impactCount)l->impactFx=c->impactFx[primId][ceRandom()%(unsigned)p->impactCount];
         ceSampleVector(p->angle,l->angles);ceSampleVector(p->angleDelta,l->spin);l->bounce=ceSample(p->bounce);
     }
-    if(l->rocket && p->deathCount)
+    if((l->rocket || c->mode==6) && p->deathCount)
         l->deathFx=c->deathFx[primId][ceRandom()%(unsigned)p->deathCount];
     if(p->type==CE_EMITTER && !l->model) l->emitDistance=ceEmitterStep(p);
     if(p->type==CE_LINE) {
@@ -487,7 +487,7 @@ static void ceExpire(ceLive *l) {
     if((l->flags&CE_DEATHFX) && l->deathFx) {
         int child=l->deathFx,depth=l->depth+1,previous=ceImpactNoMarks;
         vec3_t pos,basis[3];double when=l->end;
-        /* The supported snow particle is nonphysical. Evaluate its natural
+        /* The supported particle is nonphysical. Evaluate its natural
          * end position at the exact death timestamp, then launch deathFx. */
         if(l->last<when && !ceMove(l,when)) { l->used=0;return; }
         VectorCopy(l->pos,pos);memcpy(basis,l->axis,sizeof(basis));
