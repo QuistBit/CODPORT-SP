@@ -57,6 +57,7 @@ static int CG_Cod1TurretEntity(centity_t *c){return c->currentState.cod1TurretVe
 static int CG_Cod1ActorSceneEntity(centity_t *c,refEntity_t *e){return 0;}
 static int CG_TrainingRig(centity_t *c){return 0;}
 static int CG_RenderTestRig(centity_t *c){return 0;}
+static int CG_Cod1ScriptPose(const centity_t *c){return 0;}
 #include "cg_cod1_entity_visibility.h"
 #include "cg_cod1_ammo_entity.inc"
 static void CG_Printf(const char *fmt,...){warnings++;}

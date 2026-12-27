@@ -539,16 +539,21 @@ static int CDS_ActiveNodes(cdScriptPose_t *pose,const cdTree_t *tree,
         if (!a->def[i].children) {
             const c1ab14Clip_t *body=a->body[i];
             if (!body) return 0;
-            if (!pose->byNode[i]) {
-                unsigned next=pose->bank.count;
-                if (next>=C1AST14_LEAVES ||
-                    !CDS_Map(pose->views[0].top,body,pose->bank.map[next])) return 0;
-                pose->bank.clip[next]=body;
-                pose->bank.count=next+1;
-                pose->byNode[i]=(unsigned char)(next+1);
+            /* Snapshot projection needs only the closure and compiled
+             * leaf ordinal. It must not allocate or update the tag bank. */
+            if (!pose) leaf = (int)i;
+            else {
+                if (!pose->byNode[i]) {
+                    unsigned next=pose->bank.count;
+                    if (next>=C1AST14_LEAVES ||
+                        !CDS_Map(pose->views[0].top,body,pose->bank.map[next])) return 0;
+                    pose->bank.clip[next]=body;
+                    pose->bank.count=next+1;
+                    pose->byNode[i]=(unsigned char)(next+1);
+                }
+                leaf=(int)pose->byNode[i]-1;
+                if (pose->bank.clip[leaf]!=body) return 0;
             }
-            leaf=(int)pose->byNode[i]-1;
-            if (pose->bank.clip[leaf]!=body) return 0;
         }
         ordinal[i]=(unsigned char)(n+1);
         nodes[n].ordinal=i;

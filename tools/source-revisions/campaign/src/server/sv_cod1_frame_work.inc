@@ -51,6 +51,12 @@ static int SV_CommandPoseCurrent(void) {
         sv_gametype->integer == GT_SINGLE_PLAYER && CM_HasV59();
 }
 
+/* The snapshot path reads only the previously committed local frame. */
+int SV_Cod1CommittedScriptTick(void) {
+    return !svDObjInput.inCommand && SV_CommandPoseCurrent() ?
+        svDObjInput.committed.gameTime : -1;
+}
+
 svCod1DObjFrameWork_t SV_Cod1DObjPoseWorkCurrent(void) {
     svCod1DObjFrameWork_t work = {0};
     if (!svDObjInput.inCommand)

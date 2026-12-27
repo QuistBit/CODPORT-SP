@@ -717,4 +717,5 @@ int SV_Cod1DObjSceneReset(const cod1DObjSceneReset_t *request) {
 
 #include "sv_cod1_dobj_query.inc"
 #include "sv_cod1_play_api.inc"
+#include "sv_cod1_script_snapshot.inc"
 #include "sv_cod1_shared_dobj.inc"

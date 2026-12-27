@@ -100,13 +100,30 @@ static int CGR_Elapsed(const centity_t *cent, const entityState_t *s) {
     return s->time;
 }
 
+static int CGR_Matrices(const centity_t *cent, const c1aw14Pose_t *pose,
+                        cod1TurretActorRenderState_t *state) {
+    unsigned i, k;
+    if (!pose->bones || pose->bones > COD1_TURRET_ACTOR_BONES) return 0;
+    state->boneCount = pose->bones;
+    VectorCopy(cent->lerpOrigin, state->origin);
+    VectorCopy(cent->lerpAngles, state->baseAngles);
+    for (i = 0; i < pose->bones; ++i) {
+        double norm = 0;
+        for (k = 0; k < 4; ++k) norm += (double)pose->q[i][k] * pose->q[i][k];
+        if (!(norm > 1e-12 && norm < 1e15)) return 0;
+        norm = sqrt(norm);
+        for (k = 0; k < 4; ++k) state->q[i][k] = (float)(pose->q[i][k] / norm);
+        memcpy(state->p[i], pose->matrix[i] + 12, 12);
+    }
+    return 1;
+}
+
 static int CG_RenderTestRig(centity_t *cent) {
     const char *stage = "rig_wire";
     entityState_t s;
     cgrRig_t *r;
     c1aw14Pose_t pose;
     cod1TurretActorRenderState_t state = {0};
-    unsigned i, k;
     int accepted = 0;
     if (!cent || cent->currentState.density != COD1_SCRIPT_MODEL_NET_MARKER ||
         cent->currentState.effect1Time != C1RIG14_MARKER) return 0;
@@ -125,17 +142,7 @@ static int CG_RenderTestRig(centity_t *cent) {
     state.epochHi = s.cod1TurretEpochHi;
     state.epochLo = s.effect3Time;
     state.sampleTick = cg.snap->serverTime;
-    state.boneCount = pose.bones;
-    VectorCopy(cent->lerpOrigin, state.origin);
-    VectorCopy(cent->lerpAngles, state.baseAngles);
-    for (i = 0; i < pose.bones; ++i) {
-        double norm = 0;
-        for (k = 0; k < 4; ++k) norm += (double)pose.q[i][k] * pose.q[i][k];
-        if (!(norm > 1e-12 && norm < 1e15)) goto done;
-        norm = sqrt(norm);
-        for (k = 0; k < 4; ++k) state.q[i][k] = (float)(pose.q[i][k] / norm);
-        memcpy(state.p[i], pose.matrix[i] + 12, 12);
-    }
+    if (!CGR_Matrices(cent, &pose, &state)) goto done;
     stage = r->source.unmapped ? "rig_partial" : "rig";
     accepted = trap_R_AddCod1TurretActorToScene(&state) == 1;
 done:

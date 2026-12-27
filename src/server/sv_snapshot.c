@@ -35,6 +35,8 @@ void SV_FinishFrameSlice(void);
 #include "sv_cod1_shared_api.h"
 #include "../game/bg_cod1_lean.h"
 #include "../game/bg_cod1_vehicle_compass14.h"
+#include "../game/bg_cod1_script_entity.h"
+int SV_Cod1CopyScriptPose(const sharedEntity_t *, entityState_t *, int);
 
 
 qboolean SV_Cod1UnmountedSnapshotCurrent(const sharedEntity_t *ent);
@@ -685,6 +687,15 @@ static void SV_BuildClientSnapshot( client_t *client ) {
 		ent = SV_GentityNum( entityNumbers.snapshotEntities[i] );
 		state = &svs.snapshotEntities[svs.nextSnapshotEntities % svs.numSnapshotEntities];
 		*state = ent->s;
+        if (client->netchan.remoteAddress.type == NA_LOOPBACK &&
+            state->eType == ET_GENERAL && state->density == COD1_SCRIPT_MODEL_NET_MARKER &&
+            SV_Cod1CopyScriptPose(ent, state, svs.time) < 0) {
+            static int lastWarning;
+            if (!lastWarning || svs.time < lastWarning || svs.time - lastWarning >= 1000) {
+                lastWarning = svs.time;
+                Com_DPrintf("[script_pose] unavailable snapshot bank for entity %d\n", state->number);
+            }
+        }
 		svs.nextSnapshotEntities++;
 		// this should never hit, map should always be restarted first in SV_Frame
 		if ( svs.nextSnapshotEntities >= 0x7FFFFFFE ) {

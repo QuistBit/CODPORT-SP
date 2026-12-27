@@ -574,6 +574,7 @@ CG_General
 #include "cg_cod1_turret.inc"
 #include "cg_cod1_turret_actor.inc"
 #include "cg_cod1_render_rig.inc"
+#include "cg_cod1_script_pose.inc"
 #include "cg_cod1_render_test.inc"
 static void CG_General( centity_t *cent ) {
 	refEntity_t ent;
@@ -630,7 +631,8 @@ static void CG_General( centity_t *cent ) {
 		!Q_strncmp( CG_ConfigString( CS_MODELS + s1->modelindex ), "xmodel/", 7 );
 	/* A retained script_model with unavailable visual assets remains a real
 	 * server entity. Do not submit renderer handle 0 as diagnostic axes. */
-    if(cod1WorldModel && CG_RenderTestRig(cent)) return;
+    if(cod1WorldModel && CG_Cod1ScriptPose(cent)) return;
+	if(cod1WorldModel && CG_RenderTestRig(cent)) return;
     if(cod1WorldModel && (CG_TrainingRig(cent)||CG_VehicleBody(cent))) {
         if (cg_renderTestActive) CG_RenderTestObserved(cent,"skeleton",ent.hModel,1);
         return;
