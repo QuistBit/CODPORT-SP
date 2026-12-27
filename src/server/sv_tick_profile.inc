@@ -78,6 +78,18 @@ static double SV_TickUsec(uint64_t ticks) {
     return (double)ticks*1000000.0/(double)svTickProbe.frequency;
 }
 
+/* A display-loop sample includes cap/event waits, all due ticks,
+ * presentation and log publication. Never add it to GSC_TICK. */
+uint64_t SV_ProfileFrameStart(void) {
+    return svGscTickProfile && svGscTickProfile->integer && !svTickProbe.badClock ? SV_TickClock() : 0;
+}
+void SV_ProfileFrameEnd(uint64_t start,int number) {
+    uint64_t end=SV_ProfileFrameStart();
+    if(!start || !end || end<start || !sv_mapname || !svs.clients || svs.clients[0].state!=CS_ACTIVE)return;
+    Com_Printf("[GSC_FRAME] map=%s time=%d frame=%d wall_us=%.3f\n",
+        sv_mapname->string,svs.time,number,SV_TickUsec(end-start));
+}
+
 static void SV_TickReport(uint64_t end,uint64_t publish) {
     uint64_t total, span;
     if(!svTickProbe.start || end<svTickProbe.start) {

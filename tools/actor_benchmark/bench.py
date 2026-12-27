@@ -64,6 +64,19 @@ def environment(text):
                 audio=match(r"^Initializing DirectSound\r?\n([^\r\n]+)") if "Sound Info" not in text else "device")
 
 
+def frame_times(text, start, stop):
+    series = []
+    previous = None
+    pattern = r"^\[GSC_FRAME\] map=actor_benchmark time=(\d+) frame=(\d+) wall_us=([0-9.]+)"
+    for clock, frame, wall in re.findall(pattern, text, re.M):
+        if start <= int(clock) < stop:
+            require(previous is None or int(frame) == previous + 1, "frame sequence interrupted")
+            previous = int(frame)
+            require(float(wall) > 0, "invalid wall clock")
+            series.append(float(wall))
+    return stats(series, .001)
+
+
 def inspect(text, case, count, seed, length, warmup):
     start = re.findall(r"^\[ActorBench\] begin time=(\d+) seed=(\d+)", text, re.M)
     end = re.findall(r"^\[ActorBench\] end time=(\d+)", text, re.M)
@@ -124,7 +137,7 @@ def command(args, folder, case, count):
     if args.profile:
         cfg.update(ab_profile=args.profile, ab_from=BEGIN + args.warmup)
     else:
-        cfg.update(com_speeds=1)
+        cfg.update(com_speeds=4)
     cmd = [str(args.port/MODULES[0])]
     for k, v in cfg.items():
         require(not re.search(r'[;"\r\n+]', str(v)), "reserved character in path")
@@ -198,6 +211,10 @@ def trial(args, folder, case, count, repeat):
     text = execute(args, folder, cmd)
     rec = inspect(text, case, count, args.seed, args.duration + args.warmup, args.warmup)
     rec.update(case=case, count=count, repeat=repeat, maps=pair)
+    if not args.profile:
+        frames = frame_times(text, *rec["window"])
+        require(frames, "missing measured frames, check com_speeds 4 support")
+        rec["frame_ms"] = frames
     if args.profile:
         p = Profile(folder/"main/actor_profile.bin")
         require(p.mode == args.profile, "unexpected profile mode")

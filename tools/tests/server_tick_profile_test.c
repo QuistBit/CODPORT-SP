@@ -50,7 +50,8 @@ static void Com_Printf(const char *format, ...) {
     va_start(args, format);
     vsnprintf(text, sizeof(text), format, args);
     va_end(args);
-    assert(emitted < 4 && !strcmp(text, rows[emitted]));
+    if(emitted==4)assert(!strcmp(text,"[GSC_FRAME] map=training time=250 frame=17 wall_us=25000.000\n"));
+    else assert(emitted < 4 && !strcmp(text, rows[emitted]));
     ++emitted;
     fputs(text, stdout);
 }
@@ -104,5 +105,14 @@ int main(void) {
     SV_TickOpen(SV_TickEntry(),50);
     clockUS+=800; publish(100);
     SV_TickReset();
-    return emitted != 4;
+    assert(emitted==4);
+    enabled.integer=0;assert(!SV_ProfileFrameStart());
+    enabled.integer=1;
+    {
+        uint64_t entry=SV_ProfileFrameStart();
+        clockUS+=25000;
+        client.state=0;SV_ProfileFrameEnd(entry,16);assert(emitted==4);
+        client.state=CS_ACTIVE;SV_ProfileFrameEnd(entry,17);
+    }
+    return emitted != 5;
 }

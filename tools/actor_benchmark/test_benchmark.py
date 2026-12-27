@@ -93,6 +93,15 @@ class ActorTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 bench.inspect(text, "move", count, 2003, 500, 0)
 
+    def test_frames(self):
+        record = "[GSC_FRAME] map=actor_benchmark time={} frame={} wall_us=17889.500\n"
+        rows = record.format(950, 1) + record.format(1050, 2) + record.format(1050, 3)
+        frame = bench.frame_times(rows, 1050, 1100)
+        self.assertEqual(frame["n"], 2)
+        self.assertAlmostEqual(frame["mean"], 17.8895)
+        with self.assertRaises(ValueError):
+            bench.frame_times(rows+record.format(1100, 5), 1050, 1150)
+
     def test_gate(self):
         a = matrix()
         self.assertEqual(compare.compare(a, a)["verdict"], "INSUFFICIENT")

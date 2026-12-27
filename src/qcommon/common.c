@@ -2474,7 +2474,12 @@ void Com_PaceLocalDraw(void) {
 Com_Frame
 =================
 */
+/* Shared with the existing SV tick clock so both units use the same
+ * monotonic scale. Only the explicit combined report reads it here. */
+extern uint64_t SV_ProfileFrameStart(void);
+extern void SV_ProfileFrameEnd(uint64_t, int);
 void Com_Frame( void ) {
+    uint64_t wallStart;
 
 	int msec, minMsec;
 	static int lastTime;
@@ -2504,6 +2509,7 @@ void Com_Frame( void ) {
         CL_R241TraceAbort();
 		return;         // an ERR_DROP was thrown
 	}
+    wallStart = com_speeds->integer == 4 ? SV_ProfileFrameStart() : 0;
     C1J_Configure(com_multithreading->integer,com_workerThreads->integer);
     if(logfile && FS_Initialized())FS_EnableAsyncLog(logfile,com_asyncLog->integer);
     CL_R241TraceFrameBegin(com_frameNumber);
@@ -2729,6 +2735,7 @@ void Com_Frame( void ) {
     Hunk_ProfileFrame36();
     Com_PublishLog();
     CL_R241TraceFrameEnd();
+    if (wallStart) SV_ProfileFrameEnd(wallStart, com_frameNumber);
 	com_frameNumber++;
 }
 
