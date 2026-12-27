@@ -16,7 +16,7 @@ typedef struct {
  unsigned char path[C1PF_BYTES];
  C1PathHeading history;
  float delta[3],heading,step;
- int retainFacing;
+ int retainFacing,traverse;
 } C1PathStep;
 
 /* 552C0 reads the ten aged samples in physical order. The cursor
@@ -129,6 +129,22 @@ typedef struct {
  C1PRContact contact;
  void*ctx;
 } C1PathStepTrace;
+/* 52BE2. 0x40 selects the final approach. The test uses the XY
+ * displacement to the indexed path point, independent of stride,
+ * elevation, turn direction and the cached distance. Keep the sum at
+ * 53 bits when comparing with the single-precision squared threshold.
+ * Return the positive index for the GAME script/state transaction. */
+static int C1PathTraverseArrival(const unsigned char*p,const float*position,float*delta){
+ const int lower=C1PFShort(p,0x386);
+ float x,y,z;
+ if(lower<=0||lower>=32||lower>=C1PFShort(p,0x380)||!(p[0x3b8]&0x40))return 0;
+ x=(float)((double)C1PFFloat(p,28*lower)-position[0]);
+ y=(float)((double)C1PFFloat(p,28*lower+4)-position[1]);
+ if((double)x*x+(double)y*y>=.000001f)return 0;
+ z=(float)((double)C1PFFloat(p,28*lower+8)-position[2]);
+ delta[0]=x;delta[1]=y;delta[2]=z;
+ return lower;
+}
 static int C1PathStepInner(C1PathStep*out,const unsigned char*p,const C1PathHeading*h,
  const float*position,const float*root,C1PathStepTrace trace){
  C1PathStep v;
@@ -141,6 +157,8 @@ static int C1PathStepInner(C1PathStep*out,const unsigned char*p,const C1PathHead
    trace.query,trace.contact,trace.ctx)!=1)return 0;
  C1PNDeltaRaw(v.delta,v.path,v.step);
  if(!C1MMP14_Vec(v.delta)||!C1PathHeadingYaw(&v.history,v.path,v.step,&v.heading,&v.retainFacing))return 0;
+ v.traverse=C1PathTraverseArrival(v.path,position,v.delta);
+ if(v.traverse&&!C1MMP14_Vec(v.delta))return 0;
  *out=v;return 1;
 }
 static int C1PathStepPrepare(C1PathStep*out,const unsigned char*p,const C1PathHeading*h,

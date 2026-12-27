@@ -1,5 +1,6 @@
 """Deterministic x86 path displacements with independent XAnim samples."""
 import argparse
+import hashlib
 from pathlib import Path
 import subprocess
 import tempfile
@@ -11,6 +12,7 @@ FIXTURE = r"""
 #include <math.h>
 #include <string.h>
 #include "bg_cod1_actor_path_step14.h"
+#include "g_cod1_actor_traverse_core.h"
 
 static void straight(unsigned char*p,int d,float length,float dz){
  memset(p,0,C1PF_BYTES);
@@ -207,7 +209,56 @@ static void faceMotion(void){
  motionStream(1,0x722a0a80u,4096);motionStream(7,0x9943e400u,3497);
  puts("PASS face motion: 8192 headings, ring order, distance 60, dot .9, retained triples and no second visit");
 }
+/* GAME approach from a seven-point path. The physical node supplies
+ * label 3 in these vectors. A non-arrival leaves the normal delta. */
+static void traverseArrival(void){
+ static const int flags[]={1,16,64,81},lower[]={1,5,6};
+ static const float points[][2]={{0,0},{.001f,0},{.0009999999f,0},{.0007f,.0007f},
+  {.0008f,.0008f},{.0006f,.0008f},{.0006001f,.0008f},{-.0005f,-.00075f},
+  {.0006f,.0007999999f},{0,-.00099999993f}};
+ const float pos[]={0,0,7.239200592041016f};
+ FILE*f=fopen("arrivals.bin","wb");
+ int total=0,push=0;
+ assert(f);
+ for(int i=0;i<3;i++)for(int j=0;j<4;j++)for(int z=0;z<2;z++)for(int k=0;k<10;k++){
+  unsigned char p[C1PF_BYTES]={0},saved[C1PF_BYTES];
+  cod1ActorCriticalState_t state={0};
+  float delta[3]={0};
+  const int l=lower[i];
+  state.stack[0]=4;state.native_cell02a4=1;
+  C1PFSetShort(p,0x380,7);C1PFSetShort(p,0x382,7);C1PFSetShort(p,0x386,l);
+  C1PFSetWord(p,0x3b8,flags[j]);C1PFSetFloat(p,0x3ac,80);
+  C1PFSetFloat(p,28*l,points[k][0]);C1PFSetFloat(p,28*l+4,points[k][1]);
+  C1PFSetFloat(p,28*l+8,z?-33.f:pos[2]+4);memcpy(saved,p,sizeof(saved));
+  int at=C1PathTraverseArrival(p,pos,delta);
+  assert(!memcmp(saved,p,sizeof(p)));
+  if(at){
+   assert(at==l&&C1TraversePush(&state)==1&&state.top==1&&state.stack[1]==11);
+   ++push;
+  }
+  int event[]={at?3:0,state.commands[0].operation,state.commands[0].state,state.command_count};
+  assert(fwrite(delta,1,sizeof(delta),f)==sizeof(delta)&&fwrite(event,1,sizeof(event),f)==sizeof(event));
+  ++total;
+ }
+ assert(!fclose(f)&&total==240&&push==72);
+ {
+  C1PathStep next;
+  C1PathHeading h={0};
+  unsigned char p[C1PF_BYTES]={0};
+  const C1PathStepTrace clear={1,-1};
+  const float zero[3]={0},begin[]={.0006f,.00079999998f,29};
+  C1PFSetShort(p,0x380,2);C1PFSetShort(p,0x382,2);C1PFSetShort(p,0x386,1);
+  C1PFSetFloat(p,0x3b0,64);memcpy(p+28,begin,12);memcpy(p+0x3c8,begin,12);
+  assert(C1PathStepPrepare(&next,p,&h,pos,zero,clear)&&!next.traverse);
+  C1PFSetFloat(p,28,.00059999997f);
+  assert(C1PathStepPrepare(&next,p,&h,pos,zero,clear)&&next.traverse==1);
+  assert(next.delta[0]==C1PFFloat(p,28)&&next.delta[1]==begin[1]&&next.delta[2]==29.f-pos[2]);
+  C1PFSetShort(p,0x386,0);memset(p,0,28);
+  assert(!C1PathTraverseArrival(p,pos,next.delta));
+ }
+}
 int main(void){
+ traverseArrival();
  faceMotion();
  previousPlane();
  arriving();
@@ -286,6 +337,10 @@ def main():
                         "/I" + str(ROOT / "src/game"), *flags, "step.c",
                         "/link", "/incremental:no"], cwd=path, check=True)
         subprocess.run([path / "step.exe"], cwd=path, check=True)
+        data = (path / "arrivals.bin").read_bytes()
+        assert len(data) == 240 * 28
+        assert hashlib.sha256(data).hexdigest() == "c22b6cf2c053256409132f8e7faa1b0838e37b197247959c1e346237cfa9ca55"
+        print("PASS 240 GAME approaches, 72 queued traversals and exact three-axis offsets")
 
 
 if __name__ == "__main__":
