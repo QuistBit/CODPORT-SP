@@ -6,10 +6,11 @@
 #include "g_cod1_actor_critical_core.h"
 #include <math.h>
 #include <stdint.h>
+#include <string.h>
 enum { SD_ACTOR=1,SD_PLAYER,SD_ENTITY };
 typedef struct {
     int32_t amount,take,after;
-    int prevented,hasDirection;
+    int prevented,hasDirection,hasActorVector;
     float request[3],direction[3];
 } C1ScriptDamage;
 static int SDQueueValid(const cod1ActorCriticalState_t *q){
@@ -115,6 +116,36 @@ static int SDPlan(int kind,float amount,const float origin[3],const float point[
         if(SDNormalize(p.direction)!=1)return 0;
     }
     return SDTake(kind,health,allowDeath,coefficient,q,p,out);
+}
+/* GAME_RUN_FRAME -> resumed VM -> native origin -> DoDamage. For the
+ * x86 guest call layout with entry ESP = 4 mod 16, the Actor input at
+ * entry-380 overlaps the saves of the typed VM vector allocation. Its
+ * first words are the block order and byte count. The signed conversion
+ * at 84140 spills its nearest-even residual over the third word, except
+ * for a rounded zero (the VM slot remains unknown in that case).
+ *
+ * Model this layout with values, never host stack bytes. This is data for
+ * Actor+224 only. The entity at +168/+228 still received a NULL vector. */
+static void SDInlineOrigin(C1ScriptDamage *p,int direct,float amount,
+                           const float origin[3],const float point[3]){
+    enum { unitBytes=8,vectorBytes=sizeof(uint16_t)+3*sizeof(float) };
+    uint32_t words[3]={0,vectorBytes,0};
+    int64_t nearest;
+    double delta;
+    float residual;
+    if(!p||direct!=1||!origin||!point||p->take<=0||p->hasDirection||p->hasActorVector||
+       memcmp(origin,point,3*sizeof(float))||!isfinite(amount)||
+       amount< -2147483648.0||amount>=2147483648.0||(int32_t)amount!=p->amount)return;
+    nearest=p->amount;
+    delta=(double)amount-nearest;
+    if(delta>0.5||(delta==0.5&&(nearest&1)))++nearest;
+    if(delta< -0.5||(delta== -0.5&&(nearest&1)))--nearest;
+    if(!nearest)return;
+    residual=(float)((double)amount-nearest);
+    while((unitBytes<<words[0])<vectorBytes)++words[0];
+    memcpy(words+2,&residual,sizeof(residual));
+    memcpy(p->direction,words,sizeof(words));
+    p->hasActorVector=1;
 }
 /* After the damage notification the receiver and health MUST be read
  * again. The lethal floor is applied only then, before death notification. */

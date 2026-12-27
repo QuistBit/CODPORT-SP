@@ -46,6 +46,7 @@ static int GscTestDamageDispatch(void *user,const GscDamageRequest *q,GscDamageG
     if(result==C1_DAMAGE_IGNORED)return gate(token,q,DD_IGNORED,0,C1DamageFinal,&c);
     if(result!=C1_DAMAGE_APPLIED)return 0;
     if(!plan.take)return plan.prevented&&gate(token,q,DD_PREVENTED,0,C1DamageFinal,&c);
+    SDInlineOrigin(&plan,c.request.inline_owner_origin,c.request.amount,c.entity->r.currentOrigin,c.request.point);
     /* Never roll back health onto a replacement owner. */
     if(!gate(token,q,DD_DAMAGE,plan.take,C1DamageFinal,&c)||
        !gate(token,q,DD_CHECK,0,C1DamageFinal,&c))return 0;

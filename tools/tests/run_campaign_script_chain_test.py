@@ -298,7 +298,7 @@ static int G_Cod1GscMapPoseCurrent(const C1MCRequest*q,const C1MCPrepared*row){
 }
 /* Brush contacts have their own integration probe. A refused drain
  * must prevent the later D0 hit even if this actor is still current. */
-static int holdContacts;
+static int holdContacts,expectVector;
 static int G_Cod1GscHurtDrain(const C1MCRequest*q,const C1MCPrepared*row){
     assert(q==&request&&row==&prepared);return !holdContacts;
 }
@@ -316,6 +316,11 @@ static int G_Cod1ActorDamageComplete(GscEntityRef ref,uint64_t serial,uint64_t r
     assert(a&&runtime==runtimeId&&a->alive&&p->take>0);
     assert(a->nativeData.entity.health==g_entities[ref.slot].health&&
            killed==(a->nativeData.entity.health<=0));
+    assert(p->hasActorVector==expectVector);
+    if(p->hasActorVector){
+        const uint32_t bits[3]={1,14,0};
+        assert(!p->hasDirection&&!memcmp(p->direction,bits,sizeof(bits)));
+    }
     if(p->hasDirection){
         assert(point[0]==12&&point[1]==8&&point[2]==2);
         hits++;
@@ -405,6 +410,7 @@ static int command(void*user,const GscDamageRequest*q,GscDamageGate gate,uintptr
     Trial*t=user;
     assert(t->vm==session.runtime&&session.busy&&q->now_ms==100&&q->session==0&&q->runtime==runtimeId);
     check(t,q->inline_owner_origin==t->inline_origin,"inline origin proof");
+    expectVector=t->inline_origin;
     commands++;
     return damage_session_dispatch(&session,q,gate,token);
 }
@@ -419,7 +425,7 @@ static C1MapPoseCall setup_actor(Trial*t){
     session.root_map_enabled=session.event_payloads_enabled=session.structs_enabled=1;
     session.root_map=(GscMapExecutionCertificate){actor.epoch,map_current};
     valid=1;changed=done=finalChecks=deny=g_reloading.integer=0;
-    hits=commands=0;
+    hits=commands=expectVector=0;
     level.time=1000;level.framenum=20;
     session.view.origin_host_ms=900;session.view.last_host_ms=1000;session.view.logical_ms=100;
     session.damage=(GscDamageHost){&session,GscTestDamageDispatch};
