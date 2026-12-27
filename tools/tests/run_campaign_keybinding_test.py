@@ -11,6 +11,7 @@ SRC = ROOT / "src"
 FIXTURE = r"""
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <assert.h>
 #include <locale.h>
@@ -118,12 +119,14 @@ static int VM_Call(vm_t *vm,int op,int low,int high){
  if(mode==10)CL_Cod1KeyBindingStop();
  return ok;
 }
-static void setup(int state,int scoped,int paused){
+static void setup_id(int state,int scoped,int paused,int id){
  int i;
  mode=calls=reads=scans=loading=ads=0;level.time=950;
  completion=paused?100:0;reload.integer=paused;
  memset(keys,0,sizeof(keys));keys['f'].binding="+activate";
- sv.state=SS_GAME;sv.restarting=0;cl.serverId=sv.serverId=sv.restartedServerId=++serial;
+ sv.state=SS_GAME;sv.restarting=0;sv.serverId=sv.restartedServerId=id;
+ /* SV publishes sv_serverid with %i. CL_ParseGamestate consumes that text with atoi. */
+ {char text[32];sprintf(text,"%i",id);cl.serverId=atoi(text);assert(cl.serverId==id);}
  cls.state=state;cls.cgameStarted=1;clc.demoplaying=0;
  cgs.gametype=GT_SINGLE_PLAYER;cg.time=cg.mapRestart=0;
  CL_Cod1KeyBindingStart();CG_Cod1KeyBindingReset(qtrue);
@@ -141,6 +144,7 @@ static void setup(int state,int scoped,int paused){
  c1LocalizedMap.startup.client=&client;c1LocalizedMap.startup.address=client.netchan.remoteAddress;
  c1LocalizedMap.startup.entity=&entity;c1LocalizedMap.startup.player=&player;
 }
+static void setup(int state,int scoped,int paused){setup_id(state,scoped,paused,++serial);}
 static unsigned operations;
 static int request(const char *cmd,int count,const char *a,const char *b){
  char error[256]={0};GscKeyBindingRequest q={0},before;int ok;
@@ -181,8 +185,32 @@ static void compare_rows(void){
   currentVM=gvm;
  }
 }
+static void signed_server_ids(void){
+ /* Signed com_frameTime values are identities, including the phone's
+  * first query before CA_ACTIVE. Neither the sign nor the magnitude
+  * establishes that the same server still owns the query. */
+ static const int ids[]={-1966583677,INT32_MIN,-1,INT32_MAX,1};
+ int i,scope;
+ for(scope=0;scope<3;scope++)for(i=0;i<5;i++){
+  int id=ids[i];
+  setup_id(scope==2?CA_ACTIVE:CA_PRIMED,scope==1,scope==0,id);
+  assert(BEACON()&&calls==2&&scans==256&&reads==229);
+  assert(cl_cod1KeyBindingServerId==id&&cl_cod1KeyBindingLastServerId==id);
+  CL_Cod1KeyBindingStart();assert(!BEACON());
+ }
+ for(scope=0;scope<2;scope++){
+  setup_id(CA_PRIMED,!scope,scope,0);assert(!BEACON());
+  setup_id(CA_PRIMED,!scope,scope,-1966583677);sv.restartedServerId=1966583677;assert(!BEACON());
+  setup_id(CA_PRIMED,!scope,scope,-2147483647);cl.serverId=1;assert(!BEACON());
+  setup_id(CA_PRIMED,!scope,scope,-1966583677);loading=1;assert(!BEACON());
+  setup_id(CA_PRIMED,!scope,scope,1);assert(BEACON());
+  setup_id(CA_PRIMED,!scope,scope,-1966583677);mode=2;assert(!BEACON());
+  setup_id(CA_PRIMED,!scope,scope,-1);mode=3;assert(!BEACON());
+ }
+}
 int main(void){
  int i,j,h,cached;
+ signed_server_ids();
  for(i=0;i<2;++i)for(j=0;j<2;++j)for(h=0;h<3;++h){
   setup(i?CA_PRIMED:CA_ACTIVE,1,j);
   cl_language->integer=h==1;
@@ -236,7 +264,7 @@ int main(void){
  setup(CA_PRIMED,1,1);keys['f'].binding="+ACTIVATE";assert(BEACON()&&scans==256);
  compare_rows();
  assert(setlocale(LC_CTYPE,"C"));
- printf("PASS %u GAME/SV/CL/CGAME queries, 10752 to 256 scans, 1008 matching rows, locales and lost owners\n",operations);
+ printf("PASS %u GAME/SV/CL/CGAME queries, 10752 to 256 scans, 1008 matching rows, signed server IDs, locales and lost owners\n",operations);
  return 0;
 }
 """

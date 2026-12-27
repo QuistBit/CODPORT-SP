@@ -47,14 +47,17 @@ static qboolean SV_Cod1BindingOwner(vm_t *owner,int serverId) {
         sv.state==SS_GAME && !sv.restarting && sv_gametype && sv_gametype->integer==GT_SINGLE_PLAYER &&
         sv.serverId==serverId;
 }
+/* sv_serverid carries the signed frame clock verbatim. Only zero is
+ * unbound. Match the entire ID, including its high bit, on both sides
+ * of the synchronous client call. */
 static qboolean SV_Cod1BindingPause(vm_t *owner,int serverId) {
-    return SV_Cod1BindingOwner(owner,serverId) && serverId>0 &&
+    return SV_Cod1BindingOwner(owner,serverId) && serverId!=0 &&
         serverId==sv.restartedServerId && sv_reloading &&
         sv_reloading->integer==RELOAD_SAVEGAME && !Cvar_VariableIntegerValue("savegame_loading");
 }
 extern int SV_Cod1BindingStartupCurrent(void);
 static qboolean SV_Cod1BindingStartup(vm_t *owner,int serverId) {
-    return SV_Cod1BindingOwner(owner,serverId) && serverId>0 &&
+    return SV_Cod1BindingOwner(owner,serverId) && serverId!=0 &&
            serverId==sv.restartedServerId && (!sv_reloading || !sv_reloading->integer) &&
            !Cvar_VariableIntegerValue("savegame_loading") && SV_Cod1BindingStartupCurrent();
 }

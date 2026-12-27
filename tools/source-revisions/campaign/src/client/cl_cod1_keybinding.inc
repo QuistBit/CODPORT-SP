@@ -248,8 +248,10 @@ static void CL_Cod1KeyBindingStart(void) {
     CL_Cod1KeyBindingStop();
     if(cl_cod1KeyBindingGenerationCounter==UINT64_MAX)return;
     cl_cod1KeyBindingGeneration=++cl_cod1KeyBindingGenerationCounter;
-    if(cl.serverId>0)cl_cod1KeyBindingLastServerId=cl.serverId;
-    if(!cgvm||!cgvm->dllHandle||!cgvm->entryPoint||cl.serverId<=0||cl.serverId==previous)return;
+    /* SV publishes signed com_frameTime with %i. A negative value is a
+     * live identity and must also participate in duplicate detection. */
+    if(cl.serverId!=0)cl_cod1KeyBindingLastServerId=cl.serverId;
+    if(!cgvm||!cgvm->dllHandle||!cgvm->entryPoint||cl.serverId==0||cl.serverId==previous)return;
     cl_cod1KeyBindingOwner=cgvm;cl_cod1KeyBindingServerId=cl.serverId;
     cl_cod1KeyBindingReady=1;
 }
@@ -275,7 +277,7 @@ static const char *CL_Cod1KeyBindingProblem(void) {
     if(!cgvm||cgvm!=cl_cod1KeyBindingOwner||!cgvm->dllHandle||!cgvm->entryPoint)return "CGAME owner";
     if(!CL_Cod1BindingState())return "connection state";
     if(!cls.cgameStarted||clc.demoplaying)return "inactive CGAME or demo";
-    if(cl.serverId!=cl_cod1KeyBindingServerId||cl.serverId<=0)return "server id";
+    if(cl.serverId!=cl_cod1KeyBindingServerId||cl.serverId==0)return "server id";
     return NULL;
 }
 static qboolean CL_Cod1KeyBindingRefused(const char *why) {
@@ -361,7 +363,7 @@ qboolean CL_Cod1KeyBindingQuery(cod1KeyBindingQuery_t *query) {
 }
 qboolean CL_Cod1KeyBindingStartupQuery(cod1KeyBindingQuery_t *query,int serverId) {
     qboolean accepted;
-    if(!query || !query->operation_id || cl_bindingPause.serverId || serverId<=0 ||
+    if(!query || !query->operation_id || cl_bindingPause.serverId || serverId==0 ||
        serverId!=cl.serverId || !cl_cod1KeyBindingGeneration || !cgvm)return CL_Cod1KeyBindingRefused("startup scope");
     cl_bindingPause.serverId=serverId;
     cl_bindingPause.state=(int)cls.state;
