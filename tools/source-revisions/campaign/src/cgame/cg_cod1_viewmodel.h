@@ -431,15 +431,17 @@ qboolean CG_Cod1MeleeHitEvent(const entityState_t *event) {
 static qboolean CG_Cod1SelectViewWeapon(const playerState_t *ps) {
     const cwDef_t *def=CW_PSDef(ps);
     int root=def?CW_Find(def->name):-1;
-    if(root<0 || ps->aiChar) {
-        cg_cod1ActiveRoot=-1;cg_cod1ViewModel=0;CG_Cod1ResetSway();
-        cg_cod1GunTime=-1;cg_cod1ShotTime=-10000;
-        return qfalse;
-    }
+    if(root<0 || ps->aiChar)goto unavailable;
     CG_RegisterWeapon(ps->weapon);
-    if(!CG_Cod1ViewReady(&cg_cod1Views[root],ps->cod1ViewHands) && !CG_Cod1RegisterViewWeapon(&cg_weapons[ps->weapon],def))return qfalse;
+    if(!CG_Cod1ViewReady(&cg_cod1Views[root],ps->cod1ViewHands) &&
+       !CG_Cod1RegisterViewWeapon(&cg_weapons[ps->weapon],def))goto unavailable;
     if(cg_cod1ActiveRoot!=root)CG_Cod1BindView(root);
     return qtrue;
+unavailable:
+    /* A rejected switch cannot leave the previous family's muzzle active. */
+    cg_cod1ActiveRoot=-1;cg_cod1ViewModel=0;CG_Cod1ResetSway();
+    cg_cod1GunTime=-1;cg_cod1ShotTime=-10000;cg_cod1LastShot=0;
+    return qfalse;
 }
 #include "cg_cod1_native_anim.h"
 qhandle_t CG_Cod1ScopeShader(void) {
@@ -566,10 +568,14 @@ qboolean CG_Cod1ReloadEvent(centity_t *cent,int variant) {
     sfxHandle_t sound;
     int weapon=cent->currentState.weapon,root=CW_WeaponRoot(weapon);
     const cgCod1ViewAssets *v;
-    if(root<0 || variant<1 || variant>8)return qfalse;
+    if(root<0)
+        return cgs.cod1MapEntities && cgs.gametype==GT_SINGLE_PLAYER &&
+               !cent->currentState.aiChar && cent->currentState.number==cg.predictedPlayerState.clientNum;
+    if(variant<1 || variant>8)return qfalse;
     CG_RegisterWeapon(weapon);
     if(cent->currentState.number==cg.predictedPlayerState.clientNum && weapon==cg.predictedPlayerState.weapon) {
-        CG_Cod1SelectViewWeapon(&cg.predictedPlayerState);root=cg_cod1ActiveRoot;
+        if(!CG_Cod1SelectViewWeapon(&cg.predictedPlayerState))return qtrue;
+        root=cg_cod1ActiveRoot;
     }
     v=&cg_cod1Views[root];
     sound=variant==3?v->switchSound:variant==2?v->emptyReloadSound:

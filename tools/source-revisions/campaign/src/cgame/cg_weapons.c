@@ -2732,6 +2732,9 @@ void CG_AddViewWeapon( playerState_t *ps ) {
 		CG_RegisterWeapon(ps->weapon);
 		if (CG_Cod1DrawViewWeapon()) return;
 	}
+    /* CG_RegisterWeapon skips unsupported donor slots on CoD SP maps.
+     * A missing definition or rejected pose is not an RTCW view weapon. */
+    if (cgs.cod1MapEntities && cgs.gametype==GT_SINGLE_PLAYER && !ps->aiChar) return;
 
 	// drop gun lower at higher fov
 	if ( cg_fov.integer > 90 ) {
@@ -4605,6 +4608,10 @@ void CG_FireWeapon( centity_t *cent ) {
 		CG_Error( "CG_FireWeapon: ent->weapon >= WP_NUM_WEAPONS" );
 		return;
 	}
+    /* Preserve world, mounted and projectile dispatch above. An unbound
+     * local SP slot must not enter the RTCW flash, recoil and brass path. */
+    if (cgs.cod1MapEntities && cgs.gametype==GT_SINGLE_PLAYER && !ent->aiChar &&
+        ent->number==cg.snap->ps.clientNum && !CW_WeaponDef(ent->weapon)) return;
 	weap = &cg_weapons[ ent->weapon ];
 
 	cg.lastFiredWeapon = ent->weapon;   //----(SA)	added
@@ -4612,8 +4619,9 @@ void CG_FireWeapon( centity_t *cent ) {
 	// mark the entity as muzzle flashing, so when it is added it will
 	// append the flash to the weapon model
 	cent->muzzleFlashTime = cg.time;
-	if (CW_WeaponDef(ent->weapon) && ent->number == cg.snap->ps.clientNum && ent->weapon==cg.predictedPlayerState.weapon) {
-        CG_Cod1SelectViewWeapon(&cg.predictedPlayerState);cg_cod1ShotTime=cg.time;
+	if (CW_WeaponDef(ent->weapon) && ent->number==cg.snap->ps.clientNum &&
+        ent->weapon==cg.predictedPlayerState.weapon && CG_Cod1SelectViewWeapon(&cg.predictedPlayerState)) {
+        cg_cod1ShotTime=cg.time;
         cg_cod1LastShot=(ent->event&~EV_EVENT_BITS)==EV_FIRE_WEAPON_LASTSHOT;
         if(cg_cod1ActiveRoot>=0)CG_Cod1EfxMuzzleShot(cg_cod1Views[cg_cod1ActiveRoot].muzzleFx,
             CW_FamilyRoot(cg_cod1ActiveRoot)+1);
