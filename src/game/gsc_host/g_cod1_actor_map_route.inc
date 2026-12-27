@@ -918,6 +918,17 @@ done:
  if(!ok)G_Printf("[map route] rejected owner=%u tick=%d stage=%d enemyKnown=%d enemy=%d/%u hit=%u contact=%llu path=%d\n",
   l->entity.slot,q->now,stage,t->enemyKnown,!!t->enemy.epoch,t->enemy.slot,a->defaults.lifeWords[(0x35c-0x26c)/4],
   a->mapPath.contact.serial,C1PFShort((const unsigned char*)a->defaults.pathWords,0x380));
+ if(!ok&&(stage==10||stage==18))
+  G_Printf("[map observation] owner=%u tick=%d action=%d current=%d/%d/%d planned=%d/%d/%d "
+   "source=%d/%d category=%d/%d requested=%d class=%d/%d frame=%llu/%llu/%llu goal=%llu/%llu "
+   "wait=%d single=%d pair=%llu/%llu retry=%d tail=%d\n",
+   l->entity.slot,q->now,m->timer28,a->turretMount.currentStack[0],a->turretMount.currentTop,
+   a->turretMount.currentStack[1],a->critical.stack[0],a->critical.top,a->critical.stack[1],
+   m->currentSource,a->mapPath.source,a->defaults.allocation.cell025c,a->mapPath.category,
+   m->requestedCategory260,m->nativeClass268,a->mapPath.kind,m->lastSelectionFrame,a->mapPath.frame,
+   q->generation,a->mapPath.goal,a->goal.assignment,a->mapPath.timeout,a->mapPath.singleWait,
+   a->avoidance778.serial,a->avoidance77c.serial,a->defaults.cell0774,
+   C1PFShort((const unsigned char*)a->defaults.pathWords,0x38a));
  free(c);return ok;
 }
 /* Observe the unique PM contact before touch callbacks can retire either

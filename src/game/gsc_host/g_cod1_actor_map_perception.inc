@@ -274,7 +274,8 @@ static int ActorTeleportPublish(const GscEntityRef*);
 static int ActorMapPathObserve(C1MapPathOperation*c,char*error,size_t cap){
  C1MapPerception p={0};
  const cod1ActorLease_t*l=&c->frame.clock.owner.lease;
- if(cod1Sight||!ActorLeaseValid(l))return 0;
+ const char*phase="lease";
+ if(cod1Sight||!ActorLeaseValid(l))goto rejected;
  p.path=c;
  c->actor=cod1Actors[l->actorIndex];c->sentient=cod1Sentients[l->sentientIndex];
  /* A running MAIN can teleport between cover poses after the previous
@@ -282,11 +283,29 @@ static int ActorMapPathObserve(C1MapPathOperation*c,char*error,size_t cap){
   * Only consume the pending count in the saved copy. Other changes
   * must still fail the owner comparison below. */
  if(!c->returned&&c->actor.teleportLinkCount){
-  if(!ActorMapPathSightSame(c)||!ActorTeleportPublish(&l->entity)||cod1Sight)return 0;
+  phase="before teleport";
+  if(!ActorMapPathSightSame(c))goto rejected;
+  phase="teleport link";
+  if(!ActorTeleportPublish(&l->entity)||cod1Sight)goto rejected;
   c->actor.teleportLinkCount=0;
  }
- return ActorMapPathSightSame(c)&&ActorVisibilityProcess(l,error,cap,&p)&&
-  ActorMapPathSightSame(c)&&ActorThreatProcess(l,error,cap,&p)&&ActorMapPathSightSame(c);
+ phase="before visibility";
+ if(!ActorMapPathSightSame(c))goto rejected;
+ phase="visibility";
+ if(!ActorVisibilityProcess(l,error,cap,&p))goto rejected;
+ phase="after visibility";
+ if(!ActorMapPathSightSame(c))goto rejected;
+ phase="threat";
+ if(!ActorThreatProcess(l,error,cap,&p))goto rejected;
+ phase="after threat";
+ if(!ActorMapPathSightSame(c))goto rejected;
+ return 1;
+rejected:
+ /* A callback may already have invalidated the owner. Never rerun it
+  * for diagnosis or replace a more precise error from either scan. */
+ if(error&&cap&&!error[0])snprintf(error,cap,"actor %u/%u observation: %s",
+  l->entity.slot,l->entity.generation,phase);
+ return 0;
 }
 
 /* 6A680 can request 6A2B0 after 6AA70 spent its trace on another

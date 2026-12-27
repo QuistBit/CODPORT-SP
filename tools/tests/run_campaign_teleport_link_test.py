@@ -77,10 +77,10 @@ static int ActorMapPathSightSame(C1MapPathOperation*c){
 static int ActorVisibilityProcess(const cod1ActorLease_t*l,char*msg,size_t cap,C1MapPerception*p){
     assert(l==&p->path->frame.clock.owner.lease&&!p->path->actor.teleportLinkCount);
     assert(g_entities[l->entity.slot].r.linkcount==23);
-    ++sights;return 1;
+    ++sights;return effect!=9;
 }
 static int ActorThreatProcess(const cod1ActorLease_t*l,char*msg,size_t cap,C1MapPerception*p){
-    assert(sights==threats+1);++threats;return 1;
+    assert(sights==threats+1);++threats;return effect!=10;
 }
 @OBSERVE@
 int main(void){
@@ -134,6 +134,25 @@ int main(void){
     checks=0;deny=2;
     assert(!ActorMapPathObserve(&c,NULL,0)&&calls==1&&!sights);
     puts("PASS ordinary perception after teleport, rejects unrelated actor and sentient edits");
+    const char*phases[]={"lease","before teleport","teleport link","before visibility",
+                         "visibility","after visibility","threat","after threat"};
+    for(int k=0;k<8;k++)for(int prior=0;prior<=1;prior++){
+        char error[96]={0},wanted[96];
+        calls=sights=threats=checks=0;
+        cod1Sight=k==0;
+        deny=k==1||k==3?1:k==5?2:k==7?3:0;
+        effect=k==2?1:k==4?9:k==6?10:0;
+        a->teleportLinkCount=(k==1||k==2)?22:0;
+        e->r.linkcount=a->teleportLinkCount?22:23;
+        if(prior)memcpy(error,"provider refusal",sizeof("provider refusal"));
+        assert(!ActorMapPathObserve(&c,error,sizeof(error)));
+        snprintf(wanted,sizeof(wanted),"actor 2/5 observation: %s",phases[k]);
+        assert(!strcmp(error,prior?"provider refusal":wanted));
+        assert(calls==(k==2)&&sights==(k>=4)&&threats==(k>=6));
+        assert(checks==(k==0?0:k<=4?1:k<=6?2:3));
+    }
+    effect=deny=cod1Sight=checks=calls=0;
+    puts("PASS eight observation failure sites, preserve first error without repeating a provider");
     C1ALCall look={q.actor,r,level.time};
     for(effect=0;effect<=8;effect++){
         calls=checks=deny=cod1Sentients[0]=cod1Sight=0;
