@@ -35,7 +35,20 @@ static uint64_t clock_read(void){return ++ticks;}
 static int active(void){return 1;}
 static int developer(uint64_t receipt){return receipt==7;}
 static int animation(uint64_t receipt){return receipt==51;}
-static int owner(uint64_t receipt){++owners;return receipt==51;}
+static int number_effect;
+static int owner(uint64_t receipt){
+    int effect=number_effect;
+    ++owners;number_effect=0;
+    if(effect==1)live=0;
+    if(effect==2||effect==3||effect==4)stale_peer=1;
+    if(effect==5){
+        Value v={0};scalar_integer(&v,17);
+        assert(assignment(&runtime,runtime.executing_task->frames,"x",v,0));
+    }
+    if(effect==6)runtime.native_readonly_scan=0;
+    if(effect==7)return 0;
+    return receipt==51;
+}
 static int actor(const GscEntityRef*ref,uint64_t serial){
     ++actors;
     return live&&ref->generation==1&&serial==13;
@@ -400,12 +413,69 @@ static void numeric_pair(int native,int observe,int profile,int op,int ai,int bi
     if(native&&!observe){
         const int checked=profile&&(!ai||!bi)&&(op=='+'||op=='-'||op=='*'||op=='/');
         assert(exitRead);
-        if(checked)assert(after>=before+2);
+        if(checked&&profile==2)assert(after==before+1);
+        else if(checked)assert(after>=before+2);
         else assert(after==before);
     }else if(!ai||!bi)assert(after>before);
     runtime.scalar_switch_enabled=runtime.float_arithmetic_enabled=runtime.timed_arithmetic_enabled=0;
     runtime.map_source_float_enabled=program.map_source_float_selected=program.r232_source_float_selected=0;
     program.float_arithmetic_selected=0;runtime.r55_breakdown_scope=NULL;
+}
+
+/* Exercise the refresh inside R232 arithmetic itself, after the
+ * expression has received its first, valid task certificate. */
+static void numeric_refresh(int op,int effect){
+    static const int ops[]={'+','-','*','/',GSC_CAST_FLOAT,GSC_CAST_INT};
+    static const float expected[]={2,1,.75f,3,1.5f,1};
+    Task*t=bind_task(1);
+    Value peer=t->initial_self,result={0};
+    int before,entry=0,exitRead=0,budget=8000,ok;
+    peer.entity.slot=6;
+    assemble(EMPTY_RETURN);
+    memset(expressions,0,sizeof(expressions));
+    expressions[0].kind=E_NUMBER;expressions[0].number=1.5f;
+    expressions[1].kind=E_NUMBER;expressions[1].number=.5f;
+    expressions[2].kind=op<4?E_BINARY:E_CAST;
+    expressions[2].a=0;expressions[2].b=1;
+    expressions[2].op=ops[op];expressions[2].float_arithmetic=2;
+    expressions[3].kind=E_VAR;strcpy(expressions[3].name,"x");
+    runtime.scalar_switch_enabled=runtime.float_arithmetic_enabled=program.float_arithmetic_selected=1;
+    runtime.map_source_float_enabled=program.map_source_float_selected=program.r232_source_float_selected=1;
+    program.module_count=1;
+    program.float_arithmetic_profile.precision_bits=effect==8?24:53;
+    program.float_arithmetic_profile.rounding=GSC_FLOAT_ROUND_NEAREST;
+    assert(push_frame(&runtime,t,0,NULL,0,&t->initial_self,0));
+    ResultsPending*p=&continuation.pending[0];
+    if(effect==2)t->frames[0].self=peer;
+    if(effect==3){p->owner=peer;p->owner_guard=1;}
+    if(effect==4){p->receiver=peer;p->receiver_guard=1;}
+    if(effect==5){p->path_ready=1;p->path.root=3;}
+    assert(results_guard_read(&runtime,t,0,&entry)&&entry);
+    before=owners;
+    number_effect=effect;
+    ok=results_eval_continuation(&runtime,t,t->frames,2,&result,0,&budget,entry,&exitRead);
+    if(effect==8){
+        assert(!ok&&number_effect==8&&owners==before&&strstr(runtime.error,"PC53/nearest"));
+    }else{
+        assert(owners>before&&!number_effect);
+        if(!effect||effect==6){
+            assert(ok==1&&result.kind==V_NUMBER&&result.number==expected[op]&&!runtime.error[0]);
+            if(!effect)assert(exitRead&&owners-before==1);
+            else assert(!exitRead&&owners-before>1);
+        }else if(effect==1||effect==2||effect==7){
+            assert(!ok&&!runtime.error[0]&&t->context_retired);
+        }else{
+            assert(!ok&&live);
+            assert(strstr(runtime.error,effect==5?"captured array root changed":"state receiver is stale or missing"));
+        }
+    }
+    if(t->depth)frame_release(t->frames);
+    t->depth=0;runtime.error[0]=0;stale_peer=number_effect=0;
+    program.module_count=0;program.float_arithmetic_profile.precision_bits=53;
+}
+static void numeric_refreshes(void){
+    for(int op=0;op<6;op++)for(int e=0;e<=8;e++)numeric_refresh(op,e);
+    puts("PASS 54 numeric refresh, cancellation, capture loss and profile refusal cases");
 }
 static void numeric_cases(void){
     static const int ops[]={'+','-','*','/',T_EQ,T_NE,'<','>',T_LE,T_GE};
@@ -568,6 +638,7 @@ int main(void){
     int m,one=0;
     actor_bound_cases();
     numeric_cases();
+    numeric_refreshes();
     receiver_cases();
     ordered_stores();
     checked_fields();

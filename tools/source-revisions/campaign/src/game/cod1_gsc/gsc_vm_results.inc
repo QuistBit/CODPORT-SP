@@ -391,6 +391,19 @@ static int results_binary_data(const GscRuntime *r,const Expr *e,const Value *a,
     return e->float_arithmetic==2&&(e->op==T_EQ||e->op==T_NE||e->op=='<'||e->op=='>'||
         e->op==T_LE||e->op==T_GE);
 }
+/* On success these exact R232 map operations finish with
+ * r232_source_context -> console_context -> refresh_state_context.
+ * Both the scalar operands and the selected operation must be known
+ * before dispatch. Comparisons, other profiles and providers keep their
+ * own evaluation rules. This selection is not an owner check. */
+static int results_source_refresh(const GscRuntime *r,const Expr *e,const ResultsNode *node) {
+    if(e->float_arithmetic!=2||!r->map_source_float_enabled||!r->program->map_source_float_selected||
+       node->a.kind!=V_NUMBER)return 0;
+    if(e->kind==E_CAST)return e->op==GSC_CAST_FLOAT||e->op==GSC_CAST_INT;
+    return e->kind==E_BINARY&&r->scalar_switch_enabled&&node->b.kind==V_NUMBER&&
+        (!node->a.integer||!node->b.integer)&&
+        (e->op=='+'||e->op=='-'||e->op=='*'||e->op=='/');
+}
 static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expression,Value *out,int line,int *budget,int entryChecked,int *exitRead) {
     ResultsTask *state=task->results;int frame=task->depth-1,k,target,argc,script;
     ResultsPending *pending=&state->pending[frame];
@@ -405,7 +418,7 @@ static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expre
     while(state->node_count) {
         ResultsNode *node=&state->nodes[state->node_count-1];
         const Expr *e=&r->program->expr[node->expression];Value value;
-        int done=0,nativeRead=0,localOnly=0,fieldRead=0;
+        int done=0,nativeRead=0,localOnly=0,fieldRead=0,sourceRefresh=0;
         if(node->frame!=frame)return rfail(r,line,"invalid expression continuation frame");
         if(!flow_budget(r,budget,line))return 0;
         if(continuationChecked){
@@ -424,6 +437,7 @@ static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expre
             }
             memset(&value,0,sizeof(value));
             if(e->kind==E_CAST) {
+                sourceRefresh=results_source_refresh(r,e,node)&&results_native_entry(r,task,nativeRead);
                 if(e->float_arithmetic==2){if(!r232_source_float_cast(r,e->op,&node->a,line,&value))return 0;}
                 else if(e->float_arithmetic==1){if(!r->timed_arithmetic_enabled)return rfail(r,line,"selected module numeric casts are unsupported");if(!float_arithmetic_cast(r,e->op,&node->a,line,&value))return 0;}
                 else
@@ -477,6 +491,7 @@ static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expre
             }
             memset(&value,0,sizeof(value));
             localOnly=results_binary_data(r,e,&node->a,&node->b,nativeRead);
+            sourceRefresh=!localOnly&&results_source_refresh(r,e,node)&&results_native_entry(r,task,nativeRead);
             if(!(e->kind==E_INDEX?array_index_read(r,&node->a,&node->b,line,&value):
                 results_binary56(r,e,&node->a,&node->b,line,&value)))return 0;
             done=1;break;
@@ -847,13 +862,17 @@ script_call:
             int destination=node->destination;
             int parentChecked=nativeRead && localOnly;
             state->node_count--;
-            /* A field may have just validated the task, self chain and
-             * receiver after the last callback. Still check every captured
-             * receiver, owner, function, root and ancestor at the original
-             * boundary. Any unsupported scan takes the ordered guard. */
-            if(fieldRead&&results_native_entry(r,task,fieldRead)&&task->results==state){
+            /* A field has already checked the task and self chain after
+             * its last callback. A source number refreshes the task before
+             * publishing the scalar. Reconfirm the binding and all frame
+             * receivers for that refresh. Neither path validates captured
+             * values, so scan every capture at the original boundary.
+             * Any unsupported result takes the ordered guard below. */
+            if((fieldRead||sourceRefresh)&&results_native_entry(r,task,1)&&task->results==state){
                 int read=0;
-                parentChecked=results_readonly_guards(r,task,&read)==1;
+                if(fieldRead||(readonly_context_selected(r,task)&&
+                              readonly_receivers_live(r,task,&read)&&!r->error[0]))
+                    parentChecked=results_readonly_guards(r,task,&read)==1;
             }
             if(!parentChecked && !R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,line,&parentChecked)))return 0;
             if(!state->node_count||state->nodes[state->node_count-1].frame!=frame) {
