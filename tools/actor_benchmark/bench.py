@@ -331,7 +331,8 @@ def options(argv=None):
     p.add_argument("--count", type=int, nargs="+", default=COUNTS)
     p.add_argument("--repeat", type=int, default=1)
     p.add_argument("--seed", type=int, default=2003)
-    p.add_argument("--duration", type=int, default=6000, help="measurement time in simulation ms")
+    p.add_argument("--duration", type=int,
+                   help="measurement ms (default 11000 with cover, otherwise 6000)")
     p.add_argument("--warmup", type=int, default=1000, help="discard this many simulation ms")
     p.add_argument("--resolution", type=resolution, default=(960, 540))
     p.add_argument("--cap", type=int, default=60)
@@ -340,6 +341,10 @@ def options(argv=None):
     for k in ("software", "visible", "hash-pk3", "fail-fast"):
         p.add_argument("--"+k, action="store_true")
     args = p.parse_args(argv)
+    # One common interval for every entry, including zero-NPC controls.
+    # The second hold follows movement and the first crouch at ~10 s.
+    if args.duration is None:
+        args.duration = 11000 if "cover" in args.case else 6000
     if not (0 < args.repeat <= 100 and 0 < args.seed < 2**31 and 1 <= args.cap <= 1000 and args.timeout > 0):
         p.error("invalid repeat count, seed, cap or timeout")
     if min(args.count) < 0 or max(args.count) > MAX_ACTORS:

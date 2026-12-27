@@ -163,6 +163,15 @@ class ActorTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 bench.inspect(text, "move", count, 2003, 500, 0)
 
+    def test_cover_interval(self):
+        def duration(*flags):
+            return bench.options(["--port", ".", "--game", ".", "--out", ".",
+                                  "--source", "test", *flags]).duration
+        self.assertEqual(duration(), 11000)
+        self.assertEqual(duration("--case", "cover", "empty"), 11000)
+        self.assertEqual(duration("--case", "move", "standing"), 6000)
+        self.assertEqual(duration("--case", "cover", "--duration", "3000"), 3000)
+
     def test_real_actions(self):
         def check(case, count=2, **updates):
             w = dict.fromkeys(bench.WITNESSES, 0)
