@@ -266,6 +266,9 @@ def main():
     items = (HOST.parent / "g_items.c").read_text(encoding="utf-8")
     begin = items.rindex("//====", 0, items.index("/* A dropped CoD weapon"))
     inventory = items[begin:items.index("#if defined(COD1_GSC_TEST_WIP)",items.index("static int G_Cod1PickupWeapon("))]
+    shared = (ROOT / "src/game/bg_cod1_inventory.h").read_text(encoding="utf-8")
+    start = shared.index("static int CW_OwnsAmmoPair(")
+    inventory = shared[start:shared.index("\n}",start)+2] + "\n" + inventory
     factory = (HOST / "g_cod1_actor_drop_factory.inc").read_text(encoding="utf-8")
     coverage = factory[factory.index("static int DropActorQueueCovered("):factory.index("static int DropActorLease(")]
     code = FIXTURE.replace("@ACTUAL@", "\n".join([fields, read, frame, nav[:nav.index("\n}") + 2], pickup, inventory, coverage]))

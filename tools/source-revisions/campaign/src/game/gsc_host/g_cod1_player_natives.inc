@@ -308,8 +308,12 @@ static int PlayerLegacyInvoke(const GscPlayerNativeRequest *input,
             limit=CW_MaxAmmo(&before,weapon);i=(int)CW_Number(def,"startAmmo");
             if(limit<0||CW_MaxClip(&before,weapon)<0||i<0)goto refuse;
             COM_BitSet(after.weapons,weapon);
-            after.ammoclip[clip]=CW_MaxClip(&before,weapon);
-            after.ammo[ammo]=CW_Number(def,"clipOnly")?0:(i>limit?limit:i);
+            /* A second owner is a new weapon, but its shared magazine
+             * and reserve have already been initialized. */
+            if(!CW_OwnsAmmoPair(&before,weapon,ammo,clip)) {
+                after.ammoclip[clip]=CW_MaxClip(&before,weapon);
+                after.ammo[ammo]=CW_Number(def,"clipOnly")?0:(i>limit?limit:i);
+            }
         }
         CW_SetMode(&after,weapon,definition);CW_SyncSlots(&after);break;
     case GSC_PLAYER_TAKE_WEAPON:

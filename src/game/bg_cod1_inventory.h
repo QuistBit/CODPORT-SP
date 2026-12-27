@@ -72,5 +72,16 @@ static int CW_MaxAmmo(const playerState_t *ps,int weapon) {
     const cwDef_t *d=ps->aiChar?NULL:CW_WeaponDef(weapon);
     return d?(int)CW_Number(d,"maxAmmo"):ammoTable[BG_FindAmmoForWeapon(weapon)].maxammo;
 }
+/* An independent weapon may reuse both physical cells of another
+ * WeaponDef. Only live ownership counts. Slot membership, a shared
+ * capacity group and leftover cells of a removed weapon do not. */
+static int CW_OwnsAmmoPair(const playerState_t *ps,int weapon,int ammo,int clip) {
+    int w;
+    if(ps->aiChar || ammo<=0 || clip<=0 || !CW_WeaponDef(weapon))return 0;
+    for(w=1;w<WP_NUM_WEAPONS;w++)
+        if(w!=weapon && COM_BitCheck(ps->weapons,w) && CW_WeaponDef(w) &&
+           BG_PlayerAmmoIndex(ps,w)==ammo && BG_FindClipForWeapon(w)==clip)return 1;
+    return 0;
+}
 #include "bg_cod1_slots.h"
 #endif
