@@ -12,6 +12,7 @@ FIXTURE = r"""
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "bg_cod1_active_prone14.h"
 #include "cod1_spatial.h"
@@ -29,7 +30,13 @@ enum { COD1_ACTOR_CAPACITY=1,C1GA_COUNT=16,GSC_ACTOR_ANIMATION_FLAGGED_RESTART=6
        GSC_ACTOR_ANIMATION_KNOB_ALL=7,GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART=11,GSC_ACTOR_ANIMATION_FLAGGED_KNOB=16,GSC_ACTOR_ANIMATION_KNOB_RESTART=19 };
 typedef struct { int children;unsigned flags,parent; } c1agt14Definition_t;
 static c1agt14Definition_t cod1GenericDefinitions[C1GA_COUNT];
-typedef struct { struct { float goalWeight,currentWeight; } server;struct {unsigned token;} flag; } c1XAnimRow_t;
+typedef struct { struct { float goalWeight,currentWeight; } server;struct {unsigned token;} flag;
+ uint64_t registrationGeneration; } c1XAnimRow_t;
+typedef struct { unsigned ordinal;char text[64]; } C1GANameEntry;
+typedef struct { unsigned nameCount;uint64_t serial,generation[C1GA_COUNT],pending[C1GA_COUNT];
+ int pendingTick[C1GA_COUNT];struct { unsigned token; } flags[C1GA_COUNT]; } Registration;
+typedef struct { Registration*notify;C1GANameEntry*names; } C1GARecord;
+static C1GARecord cod1GenericActors[1];
 static struct { int tree; } cod1ActorXAnim[1];
 static c1XAnimRow_t weighted;
 static c1XAnimRow_t* C1XAnimGet(int*tree,unsigned n){assert(tree==&cod1ActorXAnim->tree);return n==14?&weighted:NULL;}
@@ -120,6 +127,60 @@ static int G_Cod1GscMapPathTouch(const void*q,const void*o,const GscEntityRef*t,
  return 1;
 }
 @ACTUAL@
+static unsigned restartChecks;
+static void repeatRegistration(cod1ActorRecord_t*a){
+ Registration note;
+ C1GANameEntry names[C1GA_COUNT];
+ C1GARecord*r=cod1GenericActors;
+ const cod1ActorRecord_t saved=*a;
+ for(int k=0;k<28;k++){
+  GscActorAnimationRequest q={0};
+  memset(&note,0,sizeof(note));memset(names,0,sizeof(names));
+  *a=saved;r->notify=&note;r->names=names;
+  q.method=GSC_ACTOR_ANIMATION_FLAGGED_RESTART;q.animation[0].ordinal=14;
+  q.scalar_bits[0]=q.scalar_bits[2]=0x3f800000u;
+  strcpy(q.notify,"cycle");assert(ActorGenericNameSet(r,14,q.notify,5));
+  weighted=(c1XAnimRow_t){{1,.75f},{15},8};
+  cod1GenericDefinitions[14]=(c1agt14Definition_t){6,2,13};
+  note.flags[14].token=15;note.serial=9;note.generation[14]=8;
+  switch(k){
+   case 1:note.serial=8;break;
+   case 2:weighted.flag.token=33;break;
+   case 3:weighted.server.currentWeight=0;break;
+   case 4:weighted.server.goalWeight=0;break;
+   case 5:weighted.server.currentWeight=NAN;break;
+   case 6:weighted.server.goalWeight=1.1f;break;
+   case 7:q.animation[1].ordinal=13;break;
+   case 8:q.scalar_bits[0]=0;break;
+   case 9:q.scalar_bits[1]=0x3d4ccccdu;break;
+   case 10:q.scalar_bits[2]=0;break;
+   case 11:q.notify[0]=0;break;
+   case 12:strcpy(q.notify,"changed");break;
+   case 13:memset(names[0].text,'q',sizeof(names[0].text));break;
+   case 14:cod1GenericDefinitions[14].children=0;break;
+   case 15:cod1GenericDefinitions[14].flags=1;break;
+   case 16:note.pending[14]=1;break;
+   case 17:note.pendingTick[14]=1;break;
+   case 18:note.generation[14]=7;break;
+   case 19:note.serial=UINT64_MAX;break;
+   case 20:note.serial=7;break;
+   case 21:note.flags[14].token=0;break;
+   case 22:r->notify=NULL;break;
+   case 23:r->names=NULL;break;
+   case 24:weighted.registrationGeneration=note.generation[14]=0;break;
+   case 25:a->mapPath.source=a->scriptedController.currentSource=GSC_MAP_REACQUIRE;break;
+   case 26:a->mapPath.frame++;break;
+   case 27:note.nameCount=C1GA_COUNT+1;break;
+  }
+  if(ActorMapPendingCommand(a,&q)!=(k<2)){
+   fprintf(stderr,"unexpected restart eligibility base=%d case=%d\n",a->turretMount.currentStack[0],k);
+   exit(1);
+  }
+  assert(weighted.registrationGeneration==(k==24?0:8));
+  restartChecks++;
+ }
+ *a=saved;memset(r,0,sizeof(*r));
+}
 static unsigned gaitChecks;
 static void gaitBucket(cod1ActorRecord_t*a){
  cod1ActorRecord_t saved=*a;
@@ -273,6 +334,7 @@ int main(void){
     }
     m->currentSource=a->mapPath.source=previous;
    }
+   if(!claim&&!i&&!j&&!k&&category==1)repeatRegistration(a);
    for(int change=0;change<=16;change++){
     GscActorAnimationRequest shot={0};
     shot.method=GSC_ACTOR_ANIMATION_FLAGGED_RESTART;
@@ -670,6 +732,8 @@ int main(void){
   w[7]=3200;assert(!ActorImpactRefresh(w,3200));w[7]=3201;assert(ActorImpactRefresh(w,3200));
   w[7]=0;w[6]=1200;assert(ActorImpactRefresh(w,3200));
  }
+ assert(restartChecks==56);
+ printf("PASS %u repeated named sync-group restart controls in combat and cover\n",restartChecks);
  assert(gaitChecks==2093);
  printf("PASS %u gait command checks between damage and SET 6, 3 gait sources and 7 methods\n",gaitChecks);
  printf("PASS %d death transitions, directional cover group and child selection, named side steps, final blends, interrupt, release, 500/800 ms deadlines, 256 masks, notice boundaries\n",cases);
@@ -698,7 +762,9 @@ def main():
     stance = (overlay / "g_cod1_r243_stance.inc").read_text(encoding="utf-8")
     spatial = (overlay.parents[1] / "server/sv_cod1_spatial.inc").read_text(encoding="utf-8")
     tree = (ROOT / "src/qcommon/cod1_actor_generic_tree14.h").read_text(encoding="utf-8")
-    actual = [function(spatial, "CS_ActorRelinkContents"), function(tree, "C1AGT14_Descendant"),
+    names = (HOST / "g_cod1_actor_notify_names.inc").read_text(encoding="utf-8")
+    actual = [names[names.index("static const char actorGenericEmptyName"):names.index("static int ActorGenericNamesEqual")],
+              function(spatial, "CS_ActorRelinkContents"), function(tree, "C1AGT14_Descendant"),
               function(selection, "ActorMapUnroutedDeath"), function(selection, "ActorMapGoalDeath"),
               function(selection, "ActorMapBaseDeath"),
               function(placed, "ActorMapPendingGait"), function(placed, "ActorMapPendingNode"), function(placed, "ActorMapPendingCommand"),

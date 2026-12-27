@@ -246,8 +246,11 @@ static int ActorImmediateInvoke(void*unused,const GscActorAnimationRequest*input
  if(MapSessionValidationCaller(current)){
   if(cod1GenericOperation.busy||!cod1GenericMapOwner.program||input->now_ms!=level.time||
      ActorGenericPrivate(input,sizeof(*input))||ActorGenericPrivate(error,cap)||
-     !MapSessionBeginCommand(input,current,ctx)||
-     !ActorMapReceiverValidate(&input->entity,input->runtime_identity,input->now_ms,current,ctx,input,&scope))return 0;
+     !MapSessionBeginCommand(input,current,ctx))return 0;
+  if(!ActorMapReceiverValidate(&input->entity,input->runtime_identity,input->now_ms,current,ctx,input,&scope)){
+   if(error&&cap&&!error[0])snprintf(error,cap,"animation command receiver tick=%d",level.time);
+   return 0;
+  }
   mapCommand=&scope;
   if(input->method==GSC_ACTOR_ANIMATION_SET_TURRET)return ActorMapSelectTurret(mapCommand);
   if(input->method==GSC_ACTOR_INTERRUPT_POINT&&cod1Actors[scope.lease.actorIndex].combat.active)

@@ -932,7 +932,27 @@ static int ActorMapPendingNode(const cod1ActorRecord_t*a,const GscActorAnimation
   return !q->notify[0]&&q->scalar_bits[0]==0x3f800000u&&
      q->scalar_bits[1]<0x7f800000u&&(!row||!row->flag.token);
  if(!q->notify[0]||!memchr(q->notify,0,sizeof(q->notify))||q->scalar_bits[1])return 0;
- return row&&row->server.goalWeight>0&&row->server.currentWeight>0&&!row->flag.token;
+ if(!row||!(row->server.goalWeight>0&&row->server.currentWeight>0))return 0;
+ if(!row->flag.token)return 1;
+ /* A volley can resume after damage, before the state transition.
+  * Only renew the same registration on a weighted nonloopsync group.
+  * The normal path reviews the tree twice, then publishes a fresh
+  * generation. Never discard an undelivered note to make this work. */
+ {
+  const C1GARecord*r=cod1GenericActors+index;
+  const int base=a->turretMount.currentStack[0],source=a->mapPath.source;
+  if(!((base==1&&source>=GSC_MAP_COVER_FIRST&&source<=GSC_MAP_COVER_LAST)||
+       (base==2&&source==GSC_MAP_COMBAT))||
+     q->method!=GSC_ACTOR_ANIMATION_FLAGGED_RESTART||q->animation[1].ordinal||
+     q->scalar_bits[0]!=0x3f800000u||q->scalar_bits[2]!=0x3f800000u||
+     !cod1GenericDefinitions[n].children||(cod1GenericDefinitions[n].flags&3u)!=2u||
+     row->server.goalWeight>1||row->server.currentWeight>1||row->flag.token!=n+1)return 0;
+  return r->notify&&r->notify->flags[n].token==row->flag.token&&
+         row->registrationGeneration&&r->notify->generation[n]==row->registrationGeneration&&
+         row->registrationGeneration<=r->notify->serial&&r->notify->serial!=UINT64_MAX&&
+         !r->notify->pending[n]&&!r->notify->pendingTick[n]&&
+         !strncmp(ActorGenericName(r,n),q->notify,sizeof(q->notify));
+ }
 }
 /* Damage can queue SET 6 between the last controller frame and MAIN.
  * Waiters still own their blend-out and interrupt until killanimscript.
@@ -965,7 +985,17 @@ static int ActorMapAnimationLease(const GscEntityRef*ref,cod1ActorLease_t*l,
  a=cod1Actors+l->actorIndex;
  if(a->alive)return 1;
  if(lookNodes)return 0;
- if(a->turretMount.currentStack[0]!=6)return ActorMapPendingAnimation(a,q);
+ if(a->turretMount.currentStack[0]!=6){
+  const int valid=ActorMapPendingAnimation(a,q);
+  if(!valid&&q&&q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART){
+   const unsigned n=q->animation[0].ordinal;
+   const c1XAnimRow_t*row=n&&n<C1GA_COUNT?C1XAnimGet(&cod1ActorXAnim[l->actorIndex].tree,n):NULL;
+   G_Printf("[map pending restart] owner=%u tick=%d base=%d source=%d node=%u row=%d token=%u active=%d goal=%d\n",
+    ref->slot,level.time,a->turretMount.currentStack[0],a->mapPath.source,n,row!=NULL,
+    row?(unsigned)row->flag.token:0,row&&row->server.currentWeight>0,row&&row->server.goalWeight>0);
+  }
+  return valid;
+ }
  if(!ActorMapDeathSource(a)||a->scriptedController.currentSource!=GSC_MAP_DEATH)return 0;
  if(!q)return 1; /* identity validation only */
  switch(q->method){
