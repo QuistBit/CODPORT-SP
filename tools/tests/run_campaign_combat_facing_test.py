@@ -1,5 +1,6 @@
 """Check visible target angles and strict teammate firing-line crossings."""
 import argparse
+import hashlib
 from pathlib import Path
 import subprocess
 import tempfile
@@ -214,7 +215,38 @@ static void combat_path(void){
  assert(ActorMapCombatGait(path,&in,&out,211)&&out.category==7&&out.action==C1AG14_STOP);
  printf("PASS combat deadline decisions %d\n",n);
 }
+/* Heading, VM mode and root displacements on approach, first Think
+ * and the following Think. The body can still be turning toward the
+ * selected direction. Input comes from a 50 ms isolated GAME visit. */
+static void traverse_turns(void){
+ static const float angle[]={0,1,16,47.915f,90,117.75f,180,270,315,359,360};
+ FILE*f=fopen("turns.bin","wb");assert(f);
+ for(int i=0;i<11;i++)for(int mode=1;mode<=3;mode++)for(int alt=0;alt<=2;alt+=2){
+  C1PredictionFacing face={0};
+  c1ari14Result_t root={{0,1},{2,1,3}};
+  assert(ActorQuantizeAngle(angle[i],&face.base[2])&&ActorQuantizeAngle(16,&face.body));
+  face.base[1]=face.base[2];face.look[1]=16;
+  for(int tick=0;tick<3;tick++){
+   C1PredictionMotion m={0};
+   face.now=24800+50*tick;
+   if(!tick){
+    m.category=1;memcpy(m.base,face.base,12);m.desired=alt?32:face.base[2];
+    assert(C1ABT14_Apply(face.body,m.desired,0,0,0,face.now,&m.body));
+   }else{
+    int cat=ActorMapTraverseCategory(tick==1?2:mode);
+    assert(ActorPredictionCompute(&face,cat,&root,&m));
+    assert(m.physics==(cat==5?3:cat==6?4:2));
+   }
+   unsigned item[]={1,tick?0:alt,m.category,tick!=0};
+   float vector[]={m.base[2],m.desired,m.body.yaw,m.world[0],m.world[1],m.world[2]};
+   assert(fwrite(item,4,4,f)==4&&fwrite(vector,4,6,f)==6);
+   face.body=m.body.yaw;
+  }
+ }
+ assert(!fclose(f));
+}
 int main(void){
+ traverse_turns();
  combat_path();approach();interest();
  float a[]={-2,0,350},b[]={2,0,0},p[]={0,3,-90},q[]={0,-3,850};
  float keep[]={30,42,42},from[]={0,0,0},to[]={0,1,1};
@@ -262,6 +294,7 @@ def main():
     gait = route[start:route.index("\n}", start) + 2]
     code = CHECK.replace("/* pure functions */", "\n".join((
         function("g_cod1_actor_registry.inc", "int ActorQuantizeAngle"),
+        function("g_cod1_actor_locomotion_select.inc", "int ActorMapTraverseCategory"),
         movement[a:b],
         function_for_path, gait, cost,
         function("g_cod1_actor_may_move.inc", "double ActorMoveSide"),
@@ -274,6 +307,11 @@ def main():
                         "/I" + str(GAME), "/I" + str(ROOT / "src/game"), "/I" + str(ROOT / "src/qcommon"),
                         "target.c", "/link", "/incremental:no"], check=True, cwd=path)
         subprocess.run([path / "target.exe"], check=True, cwd=path)
+        turns = (path / "turns.bin").read_bytes()
+        assert len(turns) == 198 * 40
+        digest = hashlib.sha256(turns).hexdigest()
+        assert digest == "a13d0032298eab9eac5f343ac2d6e9ef40c889fd44bcc9da169796ba38fde24e", digest
+        print("PASS 198 GAME traversal frames, root offsets, gravity modes and independent body turns")
 
 
 if __name__ == "__main__":

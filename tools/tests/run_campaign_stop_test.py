@@ -361,12 +361,12 @@ static void rootArrival(const cod1ActorRecord_t*owner){
  ++a->goal.assignment;assert(!ActorMapGoalFrame(&c));--a->goal.assignment;
  changed=1;assert(!ActorMapGoalFrame(&c));changed=0;
  assert(notified==2&&!a->rawGoalCell078f);
- for(int reaction=0;reaction<2;reaction++){
-  a->alive=reaction;
-  a->turretMount.currentTop=reaction;
-  a->turretMount.currentStack[1]=7;
+ for(int reaction=0;reaction<3;reaction++){
+  a->alive=reaction!=0;
+  a->turretMount.currentTop=reaction!=0;
+  a->turretMount.currentStack[1]=reaction==2?11:7;
   a->mapPath.timeout=q.now+500;
-  a->mapPath.source=a->scriptedController.currentSource=reaction?GSC_MAP_PAIN:GSC_MAP_DEATH;
+  a->mapPath.source=a->scriptedController.currentSource=reaction==2?GSC_MAP_TRAVERSE_FIRST:reaction?GSC_MAP_PAIN:GSC_MAP_DEATH;
   assert(ActorMapGoalFrame(&c)&&notified==3+reaction&&a->rawGoalCell078f);
   ++a->mapPath.timeout;assert(!ActorMapGoalFrame(&c));--a->mapPath.timeout;
   ++a->mapPath.contact.serial;assert(!ActorMapGoalFrame(&c));--a->mapPath.contact.serial;
@@ -1214,6 +1214,8 @@ def stop_guard():
     travel = step[step.index("static int ActorMapTravelStop("):step.index("static int ActorMapMovementState(", step.index("static int ActorMapTravelStop("))]
     stop_owner = "static int ActorMapCriticalStopOwner(const cod1ActorRecord_t*);\n"
     arrival = step[step.index("static int ActorMapPathBeyond("):step.index("/* 63490.")]
+    start = select.index("static int ActorMapTraverseActive(")
+    arrival += select[start:select.index("\n}", start) + 2] + "\n"
     start = step.index("static int ActorMapStepObstacles(")
     arrival += step[start:step.index("\n}", start) + 2] + "\n"
     start = step.index("static int ActorMapGoalFrame(")

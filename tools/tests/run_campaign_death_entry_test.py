@@ -111,8 +111,8 @@ static int ActorClaimChange(const cod1ActorLease_t*l,int n,const C1AC14Node*node
 static void ActorStateQueueCommit(cod1ActorRecord_t*a,const cod1ActorCriticalState_t*q){a->critical=*q;}
 static void ActorProneWrite(cod1ActorRecord_t*a,const c1apr14State_t*s,uint64_t r,uint64_t cat,int now){a->pose=*s;}
 static int touches;
-static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){return a->turretMount.currentStack[0]==2;}
-static int ActorMapSelectedPath(const cod1ActorRecord_t*a){assert(0);return 0;}
+static int ActorMapControllerStack(const cod1ActorRecord_t*a){return a->turretMount.currentStack[0]==2;}
+static int ActorMapControllerPath(const cod1ActorRecord_t*a){assert(0);return 0;}
 static int touchWorld(void*v){return v==&touches;}
 static int G_Cod1GscMapPathTouch(const void*q,const void*o,const GscEntityRef*t,int(*check)(void*),void*w){
  if(q!=o||!t||!check(w))return 0;
