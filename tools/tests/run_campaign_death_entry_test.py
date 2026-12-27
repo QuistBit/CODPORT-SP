@@ -26,7 +26,7 @@ static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){
 enum { GSC_ACTOR_ANIMATION_SET=2,GSC_ACTOR_ANIMATION_CLEAR=1,GSC_ACTOR_INTERRUPT_POINT=15,GSC_ACTOR_ANIMATION_ORIENT_MODE=8 };
 typedef struct { unsigned method,scalar_bits[3];char notify[64];struct {unsigned ordinal;} animation[2]; } GscActorAnimationRequest;
 enum { COD1_ACTOR_CAPACITY=1,C1GA_COUNT=16,GSC_ACTOR_ANIMATION_FLAGGED_RESTART=6,GSC_ACTOR_ANIMATION_KNOB=14,GSC_ACTOR_ANIMATION_FLAGGED_ALL=12,
-       GSC_ACTOR_ANIMATION_KNOB_ALL=7,GSC_ACTOR_ANIMATION_FLAGGED_KNOB=16 };
+       GSC_ACTOR_ANIMATION_KNOB_ALL=7,GSC_ACTOR_ANIMATION_FLAGGED_KNOB=16,GSC_ACTOR_ANIMATION_KNOB_RESTART=19 };
 typedef struct { int children;unsigned flags,parent; } c1agt14Definition_t;
 static c1agt14Definition_t cod1GenericDefinitions[C1GA_COUNT];
 typedef struct { struct { float goalWeight,currentWeight; } server;struct {unsigned token;} flag; } c1XAnimRow_t;
@@ -304,6 +304,7 @@ int main(void){
     blend.scalar_bits[0]=0x3e800000u;blend.scalar_bits[1]=0x3e4ccccdu;
     blend.scalar_bits[2]=0x3f800000u;
     cod1GenericDefinitions[13].children=cod1GenericDefinitions[14].children=0;
+    cod1GenericDefinitions[14].parent=0;
     weighted=(c1XAnimRow_t){{1,.75f},{0}};
     switch(change){
     case 1:blend.animation[0].ordinal=13;break;
@@ -327,6 +328,47 @@ int main(void){
     assert(ActorMapPendingCommand(a,&blend)==(change<=3));
     if(change==16)++m->lastSelectionFrame;
     if(change==17)a->alive=0;
+   }
+   /* Directional aim updates target the parents, not the shot clips.
+    * The old cover owner may also select a clip within each live group. */
+   for(int op=0;op<4;op++)for(int change=0;change<=20;change++){
+    GscActorAnimationRequest direction={0};
+    direction.method=op==0?GSC_ACTOR_ANIMATION_SET:op==1?GSC_ACTOR_ANIMATION_KNOB:
+                     op==2?GSC_ACTOR_ANIMATION_FLAGGED_KNOB:GSC_ACTOR_ANIMATION_KNOB_RESTART;
+    direction.animation[0].ordinal=op?13:14;
+    direction.scalar_bits[0]=op?0x3f800000u:0x3c23d70au;
+    direction.scalar_bits[1]=0x3dcccccdu;direction.scalar_bits[2]=op==3?0:0x3f800000u;
+    if(op==2)strcpy(direction.notify,"finished");
+    cod1GenericDefinitions[5]=(c1agt14Definition_t){7,0,0};
+    cod1GenericDefinitions[14]=(c1agt14Definition_t){5,0,5};
+    cod1GenericDefinitions[13]=(c1agt14Definition_t){0,0,14};
+    weighted=(c1XAnimRow_t){{.01f,.75f},{0}};
+    switch(change){
+    case 1:weighted.server.currentWeight=0;break;
+    case 2:direction.scalar_bits[1]=0;break;
+    case 3:direction.scalar_bits[0]=0x3f800000u;break;
+    case 4:weighted.server.goalWeight=0;break;
+    case 5:weighted.server.goalWeight=NAN;break;
+    case 6:weighted.server.currentWeight=INFINITY;break;
+    case 7:weighted.flag.token=1;break;
+    case 8:cod1GenericDefinitions[14].flags=1;break;
+    case 9:cod1GenericDefinitions[14].flags=2;break;
+    case 10:cod1GenericDefinitions[op?13:14].parent=0;break;
+    case 11:cod1GenericDefinitions[op?13:14].parent=C1GA_COUNT;break;
+    case 12:cod1GenericDefinitions[op?13:14].parent=op?13:14;break;
+    case 13:direction.scalar_bits[1]=0x7f800000u;break;
+    case 14:direction.scalar_bits[0]=0x3f800001u;break;
+    case 15:direction.scalar_bits[2]=0xbf800000u;break;
+    case 16:direction.animation[1].ordinal=5;break;
+    case 17:direction.notify[0]=op==2?0:'x';break;
+    case 18:--m->lastSelectionFrame;break;
+    case 19:++a->mapPath.goal;break;
+    case 20:a->alive=1;break;
+    }
+    assert(ActorMapPendingCommand(a,&direction)==((base==1||op==2)&&change<=3));
+    if(change==18)++m->lastSelectionFrame;
+    if(change==19)--a->mapPath.goal;
+    if(change==20)a->alive=0;
    }
    /* The second command can run before the group's first blend tick.
     * The old selection must own both requests independently. */
@@ -363,7 +405,7 @@ int main(void){
     case 19:if(leaf)cod1GenericDefinitions[13].parent=5;else cod1GenericDefinitions[14].parent=2;break;
     case 20:a->alive=1;break;
     }
-    assert(ActorMapPendingCommand(a,&pick)==(base==2&&change<=2));
+    assert(ActorMapPendingCommand(a,&pick)==((base==2||leaf)&&change<=2));
     if(change==16)++m->lastSelectionFrame;
     if(change==20)a->alive=0;
    }
@@ -569,7 +611,7 @@ int main(void){
   w[7]=3200;assert(!ActorImpactRefresh(w,3200));w[7]=3201;assert(ActorImpactRefresh(w,3200));
   w[7]=0;w[6]=1200;assert(ActorImpactRefresh(w,3200));
  }
- printf("PASS %d death transitions, group and child selection, named side steps, final blends, interrupt, release, 500/800 ms deadlines, 256 masks, notice boundaries\n",cases);
+ printf("PASS %d death transitions, directional cover group and child selection, named side steps, final blends, interrupt, release, 500/800 ms deadlines, 256 masks, notice boundaries\n",cases);
  return 0;
 }
 """

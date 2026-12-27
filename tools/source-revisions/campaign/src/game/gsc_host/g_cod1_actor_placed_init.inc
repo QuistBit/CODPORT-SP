@@ -827,10 +827,36 @@ static int ActorMapPendingNode(const cod1ActorRecord_t*a,const GscActorAnimation
  const c1XAnimRow_t*row;
  const unsigned n=q->animation[0].ordinal;
  const unsigned index=(unsigned)(a-cod1Actors);
- if(index>=COD1_ACTOR_CAPACITY||!n||n>=C1GA_COUNT||
-    (q->method!=GSC_ACTOR_ANIMATION_FLAGGED_RESTART&&q->method!=GSC_ACTOR_ANIMATION_KNOB&&
+ if(index>=COD1_ACTOR_CAPACITY||!n||n>=C1GA_COUNT)return 0;
+ /* A cover MAIN can still update the weights of directional groups in
+  * the damage bucket. Its children can change pose or pause the next
+  * shot before killanimscript. Require an existing regular blend group
+  * in this tree. Do not select a new branch or replace a named node. */
+ if(a->turretMount.currentStack[0]==1&&a->mapPath.source>=GSC_MAP_COVER_FIRST&&
+    a->mapPath.source<=GSC_MAP_COVER_LAST&&!q->animation[1].ordinal){
+  const int branch=cod1GenericDefinitions[n].children!=0;
+  const unsigned parent=cod1GenericDefinitions[n].parent;
+  const int blend=branch&&q->method==GSC_ACTOR_ANIMATION_SET;
+  const int named=q->method==GSC_ACTOR_ANIMATION_FLAGGED_KNOB;
+  const int restart=q->method==GSC_ACTOR_ANIMATION_KNOB_RESTART;
+  if(blend||(!branch&&(named||restart||(q->method==GSC_ACTOR_ANIMATION_KNOB&&q->scalar_bits[2])))){
+   const unsigned p=blend?n:parent;
+   const c1XAnimRow_t*group;
+   if(!parent||parent>=C1GA_COUNT||parent==n||!cod1GenericDefinitions[parent].children||
+      (cod1GenericDefinitions[p].flags&3u)||q->scalar_bits[1]>=0x7f800000u||
+      (named?(!q->notify[0]||!memchr(q->notify,0,sizeof(q->notify))):!!q->notify[0]))return 0;
+   group=C1XAnimGet(&cod1ActorXAnim[index].tree,p);
+   if(!group||group->flag.token||!(group->server.goalWeight>0&&group->server.goalWeight<=1)||
+      !(group->server.currentWeight>=0&&group->server.currentWeight<=1))return 0;
+   if(blend)return q->scalar_bits[0]&&q->scalar_bits[0]<=0x3f800000u&&q->scalar_bits[2]==0x3f800000u;
+   row=C1XAnimGet(&cod1ActorXAnim[index].tree,n);
+   return (!row||!row->flag.token)&&q->scalar_bits[0]==0x3f800000u&&
+          (restart?!q->scalar_bits[2]:(q->scalar_bits[2]&&q->scalar_bits[2]<0x7f800000u));
+  }
+ }
+ if(q->method!=GSC_ACTOR_ANIMATION_FLAGGED_RESTART&&q->method!=GSC_ACTOR_ANIMATION_KNOB&&
      q->method!=GSC_ACTOR_ANIMATION_SET&&q->method!=GSC_ACTOR_ANIMATION_FLAGGED_ALL&&
-      q->method!=GSC_ACTOR_ANIMATION_KNOB_ALL&&q->method!=GSC_ACTOR_ANIMATION_FLAGGED_KNOB))return 0;
+      q->method!=GSC_ACTOR_ANIMATION_KNOB_ALL&&q->method!=GSC_ACTOR_ANIMATION_FLAGGED_KNOB)return 0;
  row=C1XAnimGet(&cod1ActorXAnim[index].tree,n);
  /* A resumed combat thread can select a blend group, then name one
   * of its leaves before SET 6 is consumed. The parent can still have
@@ -852,7 +878,8 @@ static int ActorMapPendingNode(const cod1ActorRecord_t*a,const GscActorAnimation
    if(root||!p||p>=C1GA_COUNT||p==n||!cod1GenericDefinitions[p].children||
       (cod1GenericDefinitions[p].flags&3u))return 0;
    group=C1XAnimGet(&cod1ActorXAnim[index].tree,p);
-   return group&&!group->flag.token&&group->server.goalWeight>0&&group->server.goalWeight<=1;
+   return group&&!group->flag.token&&group->server.goalWeight>0&&group->server.goalWeight<=1&&
+          group->server.currentWeight>=0&&group->server.currentWeight<=1;
   }
   return root&&root<C1GA_COUNT&&root!=n&&cod1GenericDefinitions[root].children&&
     C1AGT14_Descendant(cod1GenericDefinitions,n,root);
