@@ -8,6 +8,7 @@
 #ifndef BG_COD1_AMMO_REGISTRY_H
 #define BG_COD1_AMMO_REGISTRY_H
 #include "bg_cod1_item_precache.h"
+#include "bg_cod1_weapon_image.h"
 #include "bg_cod1_ammo_pickup.h"
 #include <stdint.h>
 #include <string.h>
@@ -41,7 +42,7 @@ typedef struct {
     uint32_t revision;
     const cwDef_t *owners[CW_MAX_DEFS];
     int roots[CW_MAX_DEFS];
-    cwDef_t definitions[CW_MAX_DEFS];
+    c1CWImage_t definitions[CW_MAX_DEFS];
     cod1AmmoRegistryReceipt_t receipt;
 } cod1AmmoRegistryCache_t;
 static cod1AmmoRegistryCache_t carCurrentCache;
@@ -215,7 +216,7 @@ static int CAR_CacheMatches(void) {
         d=CW_Get(i);
         if(!d || d!=carCurrentCache.owners[i] ||
            CW_FamilyRoot(i)!=carCurrentCache.roots[i] ||
-           !CAR_BytesEqual(d,&carCurrentCache.definitions[i],sizeof(*d)))return 0;
+           !C1CWI_Equal(&carCurrentCache.definitions[i],d))return 0;
     }
     return CW_RegistryRevision()==carCurrentCache.revision && CW_Count()==carCurrentCache.count;
 }
@@ -243,7 +244,7 @@ static int CAR_Current(const cod1AmmoRegistryReceipt_t *receipt) {
     for(i=0;i<count;++i) {
         d=CW_Get(i);if(!d)return 0;
         carCurrentCache.owners[i]=d;carCurrentCache.roots[i]=CW_FamilyRoot(i);
-        memcpy(&carCurrentCache.definitions[i],d,sizeof(*d));
+        C1CWI_Capture(&carCurrentCache.definitions[i],d);
     }
     if(!CAR_Build(&current) || !CAR_CacheMatches())return 0;
     carCurrentCache.receipt=current;carCurrentCache.valid=1;

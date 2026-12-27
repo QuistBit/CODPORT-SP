@@ -3,8 +3,8 @@
  * lookup selects1C5A0. Native item row = CW definition index+1, NOT WPslot.
  * This receipt grants no weapon, registration completion or item geometry. */
 #include "bg_cod1_inventory.h"
-#include "../qcommon/cod1_exact_bytes_r242.h"
-typedef struct {unsigned revision;int count;const cwDef_t*owner;cwDef_t bytes;} C1WeaponDefinition;
+#include "bg_cod1_weapon_image.h"
+typedef struct {unsigned revision;int count;const cwDef_t*owner;c1CWImage_t bytes;} C1WeaponDefinition;
 typedef struct {unsigned revision;int cwIndex,nativeItemIndex;} C1WeaponMaskBinding;
 static C1WeaponDefinition cod1WeaponMaskDefinitions[CW_MAX_DEFS];
 static C1WeaponMaskBinding cod1WeaponMaskBindings[MAX_GENTITIES];
@@ -17,10 +17,10 @@ static int Cod1WeaponRegistrySnapshot(unsigned revision,int count){
    p=(uintptr_t)d->value[j];if(p<begin||p>=end||!memchr(d->value[j],0,(size_t)(end-p)))return 0;
   }
   c=cod1WeaponMaskDefinitions+i;
-  if(c->revision==revision&&(c->owner!=d||c->count!=count||memcmp(&c->bytes,d,sizeof(*d))))return 0;
+  if(c->revision==revision&&(c->owner!=d||c->count!=count||!C1CWI_Equal(&c->bytes,d)))return 0;
  }
  if(CW_RegistryRevision()!=revision||CW_Count()!=count)return 0;
- for(i=0;i<count;i++){c=cod1WeaponMaskDefinitions+i;d=CW_Get(i);c->owner=d;c->bytes=*d;c->count=count;c->revision=revision;}
+ for(i=0;i<count;i++){c=cod1WeaponMaskDefinitions+i;d=CW_Get(i);c->owner=d;C1CWI_Capture(&c->bytes,d);c->count=count;c->revision=revision;}
  return 1;
 }
 static int Cod1WeaponMaskCurrent(unsigned slot){
@@ -29,7 +29,7 @@ static int Cod1WeaponMaskCurrent(unsigned slot){
  if(count<1||count>CW_MAX_DEFS||b->cwIndex>=count)return 0;
  /* Earlier dynamic radiantName rows affect original first-match dispatch. */
  for(i=0;i<count;i++){c=cod1WeaponMaskDefinitions+i;d=CW_Get(i);
-  if(c->revision!=b->revision||c->count!=count||!d||d!=c->owner||!R242ExactATRBytesEqual(d,&c->bytes,sizeof(*d)))return 0;
+  if(c->revision!=b->revision||c->count!=count||!d||d!=c->owner||!C1CWI_Equal(&c->bytes,d))return 0;
  }
  return CW_RegistryRevision()==b->revision;
 }

@@ -138,6 +138,12 @@ void trap_GetConfigstring(int id,char *out,int size) {
 #define G_Cod1LoopFxNavigation(...) 0
 #define Cod1NavigationEvent(...) 0
 #define Cod1NavigationGrenade(...) 0
+/* The shared navigation dispatcher can see rockets, but this fixture
+ * owns only BSP weapon items and their released slots. */
+static int G_Cod1RocketNavigation(const GscEntityRef*ref){
+    fprintf(stderr,"unexpected rocket navigation for pickup slot %u\n",ref->slot);
+    exit(2);
+}
 #define G_Cod1MapDroppedWeapon(...) 0
 #define G_Cod1ContactItemRead(...) 0
 #define G_Cod1ContactDropRead(...) 0
