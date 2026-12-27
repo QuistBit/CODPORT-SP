@@ -1409,9 +1409,18 @@ static void CG_Missile( centity_t *cent ) {
 		ent.hModel = 0;
 	} else if ( cent->currentState.eType == ET_RAMJET ) {
 		ent.hModel = 0;
-	}
-	// ent.hModel = cgs.gameModels[cent->currentState.modelindex];
-	else {
+	} else if ( cod1Grenade && cgs.cod1MapEntities && cgs.gametype == GT_SINGLE_PLAYER && s1->modelindex ) {
+		/* NativeGrenadeModel publishes the projectile in CS_MODELS.
+		 * An actor can throw it before the local weapon is registered. */
+		int slot = s1->modelindex;
+		const char *name;
+		if ( slot < 1 || slot >= MAX_MODELS ) return;
+		name = CG_ConfigString( CS_MODELS + slot );
+		if ( !name || Q_stricmpn( name, "xmodel/", 7 ) || !name[7] ||
+		     Q_stricmp( name, CW_String( cod1Def, "projectileModel" ) ) ||
+		     cgs.gameModels[slot] <= 0 ) return;
+		ent.hModel = cgs.gameModels[slot];
+	} else {
 		ent.hModel = weapon->missileModel;
 	}
 	ent.renderfx = weapon->missileRenderfx | RF_NOSHADOW;
