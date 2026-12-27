@@ -29,7 +29,7 @@ static int C1DF_Run(c1dfState*s,int now,int prev,const c1dfServices*h){
  if(s->kind==0||s->kind==8)return h->think&&h->think(h->user,s)&&C1DF_Current(h);
  if(s->kind!=2&&s->kind!=5)return 0;
  if(!C1DM_Evaluate(s->kind==5,s->time,now,s->base,s->delta,target,velocity))return 0;
- if(!h->trace||!h->trace(h->user,(s->flags&16)!=0,s->origin,s->mins,s->maxs,target,s->owner,s->mask?s->mask:0x491,&tr)||!C1DF_Current(h)||!C1DF_TraceValid(&tr))return 0;
+ if(!h->trace||!h->trace(h->user,(s->flags&16)!=0,s->origin,s->mins,s->maxs,target,s->owner,s->mask?s->mask:C1DM_TRACE_MASK,&tr)||!C1DF_Current(h)||!C1DF_TraceValid(&tr))return 0;
  for(i=0;i<3;i++)s->origin[i]=tr.end[i];if(tr.startsolid)tr.fraction=0;
  if(!C1DF_Link(s,h)||!h->think||!h->think(h->user,s)||!C1DF_Current(h))return 0;
  if(!s->alive||tr.fraction==1)return 1;

@@ -40,6 +40,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "../game/bg_cod1_script_entity.h"
 #include "../game/bg_cod1_vehicle_ordnance.h"
 #include "cg_cod1_entity_visibility.h"
+#include "cg_cod1_weapon_flight.h"
 #include <float.h>
 
 ///////////////////////
@@ -2458,6 +2459,9 @@ CG_CalcEntityLerpPositions
 ===============
 */
 static void CG_CalcEntityLerpPositions( centity_t *cent ) {
+	if ( cent->currentState.eType == ET_ITEM && CG_Cod1WeaponFlight( cent ) ) {
+		return;
+	}
 	if ( cent->interpolate && cent->currentState.pos.trType == TR_INTERPOLATE ) {
 		CG_InterpolateEntityPosition( cent );
 		return;

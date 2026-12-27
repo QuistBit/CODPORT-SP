@@ -4,6 +4,9 @@
  * native input lanes and MUST NOT be confused with port trajectory enums. */
 #include <math.h>
 #include <stdint.h>
+/* Native weapon RunItem, shared by GAME and CGAME flight projection. */
+#define C1DM_TRACE_MASK 0x491u
+#define C1DM_RADIUS 1.0f
 static int C1DM_Evaluate(int gravity,int32_t start,int32_t now,const float base[3],const float delta[3],float position[3],float velocity[3]){
  double t;float p[3],v[3];int64_t elapsed=(int64_t)now-start;unsigned i;
  if((gravity!=0&&gravity!=1)||elapsed<INT32_MIN||elapsed>INT32_MAX||!base||!delta||!position||!velocity)return 0;
