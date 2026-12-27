@@ -121,8 +121,8 @@
     "actor": "-1",
     "metrics": [
       {
-        "anchor": "for ( i = 0; i < pak->numfiles; i++ ) {",
-        "before": "C1PERF_WORK(\"vfs_names\",pak->numfiles);C1PERF_BEGIN(\"ENGINE\",\"VfsPakList\",-1);"
+        "anchor": "for ( i = first; i < limit; i++ ) {",
+        "before": "C1PERF_WORK(\"vfs_names\",limit-first);C1PERF_BEGIN(\"ENGINE\",\"VfsPakList\",-1);"
       },
       {
         "anchor": "} else if ( search->dir ) { // scan for files in the filesystem",
@@ -179,7 +179,7 @@
   },
   {
     "path": "qcommon/unzip.c",
-    "name": "unzReadCurrentFile",
+    "name": "unzReadMember",
     "group": "ENGINE",
     "actor": "-1",
     "metrics": [
@@ -195,6 +195,11 @@
       {
         "anchor": "uOutThis = uTotalOutAfter-uTotalOutBefore;",
         "after": "C1PERF_WORK(\"vfs_deflated_size\",uOutThis);"
+      },
+      {
+        "anchor": "return (int)len;",
+        "before": "{C1PERF_WORK(\"vfs_zip_replay\",1);",
+        "after": "}"
       }
     ]
   },

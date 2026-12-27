@@ -244,6 +244,8 @@ typedef struct {
 	int hashSize;                               // hash table size (power of 2)
 	fileInPack_t*   *hashTable;                 // hash table
 	fileInPack_t*   buildBuffer;                // buffer with the filenames etc.
+    /* Immutable directory bounds. Rebuilt with this mounted pack. */
+    int aliasFirst, aliasLimit;
 } pack_t;
 
 typedef struct {
@@ -1424,6 +1426,16 @@ FS_Read
 Properly handles partial reads
 =================
 */
+static int FS_IsSoundAliasTable( const char *path ) {
+    const char *name;
+    size_t n;
+    if ( strncmp( path, "soundaliases/", 13 ) ) return 0;
+    name = path + 13;
+    n = strlen( name );
+    return n > 4 && !strchr( name, '/' ) && !strchr( name, '\\' ) &&
+           !Q_stricmp( name + n - 4, ".csv" );
+}
+
 int FS_Read( void *buffer, int len, fileHandle_t f ) {
 	int block, remaining;
 	int read;
@@ -1467,7 +1479,11 @@ int FS_Read( void *buffer, int len, fileHandle_t f ) {
 		}
 		return len;
 	} else {
-		return unzReadCurrentFile( fsh[f].handleFiles.file.z, buffer, len );
+		if ( fsh[f].handleFiles.unique && len > 0 && len == fsh[f].fileSize &&
+             FS_IsSoundAliasTable( fsh[f].name ) ) {
+            return unzReadSoundAliasTable( fsh[f].handleFiles.file.z, buffer, len );
+        }
+        return unzReadCurrentFile( fsh[f].handleFiles.file.z, buffer, len );
 	}
 }
 
@@ -1928,6 +1944,7 @@ static pack_t *FS_LoadZipFile( char *zipfile, const char *basename ) {
 
 	pack->handle = uf;
 	pack->numfiles = gi.number_entry;
+    pack->aliasFirst = pack->aliasLimit = pack->numfiles;
 	unzGoToFirstFile( uf );
 
 	for ( i = 0; i < gi.number_entry; i++ )
@@ -1943,6 +1960,10 @@ static pack_t *FS_LoadZipFile( char *zipfile, const char *basename ) {
 		hash = FS_HashFileName( filename_inzip, pack->hashSize );
 		buildBuffer[i].name = namePtr;
 		strcpy( buildBuffer[i].name, filename_inzip );
+        if ( !Q_stricmpn( filename_inzip, "soundaliases/", 13 ) ) {
+            if ( pack->aliasFirst == pack->numfiles ) pack->aliasFirst = i;
+            pack->aliasLimit = i + 1;
+        }
 		namePtr += strlen( filename_inzip ) + 1;
 		// store the file position in the zip
 		unzGetCurrentFileInfoPosition( uf, &buildBuffer[i].pos );
@@ -2084,7 +2105,14 @@ char **FS_ListFilteredFiles( const char *path, const char *extension, char *filt
 			// look through all the pak file elements
 			pak = search->pack;
 			buildBuffer = pak->buildBuffer;
-			for ( i = 0; i < pak->numfiles; i++ ) {
+            /* Keep search order and the actual match/deduplication loop.
+             * Loose directories and wildcard filters are always live. */
+            int first = 0, limit = pak->numfiles;
+            if ( !filter && !strcmp( path, "soundaliases" ) && !strcmp( extension, ".csv" ) ) {
+                first = pak->aliasFirst;
+                limit = pak->aliasLimit;
+            }
+            for ( i = first; i < limit; i++ ) {
 				char    *name;
 
 				// check for directory match
@@ -2879,7 +2907,8 @@ void FS_Shutdown( qboolean closemfp ) {
 	}
 
 	// free everything
-	for ( p = fs_searchpaths ; p ; p = next ) {
+    unzResetSoundAliasTables();
+    for ( p = fs_searchpaths ; p ; p = next ) {
 		next = p->next;
 
 		if ( p->pack ) {

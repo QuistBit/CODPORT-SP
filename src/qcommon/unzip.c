@@ -36,6 +36,7 @@ If you have questions concerning this license or the applicable additional terms
 
 #include "../client/client.h"
 #include "unzip.h"
+#include <errno.h>
 
 /* unzip.h -- IO for uncompress .zip files using zlib 
    Version 0.15 beta, Mar 19th, 1998,
@@ -1987,7 +1988,68 @@ extern int unzOpenCurrentFile (unzFile file)
   return <0 with error code if there is an error
     (UNZ_ERRNO for IO error, or zLib error for uncompress error)
 */
-extern int unzReadCurrentFile  (unzFile file, void *buf, unsigned len)
+/* The directory search, archive reopen, header checks, seek and actual
+ * payload read stay on the ordinary path. Match freshly read compressed
+ * bytes, including their length. Names, timestamps and CRCs never prove
+ * equality. Only one-block, raw-deflate, full-length reads are eligible. */
+#define UNZ_ALIAS_SLOTS 16
+#define UNZ_ALIAS_BUDGET (2u * 1024u * 1024u)
+typedef struct {
+    unsigned packed, decoded;
+    unsigned char *data;
+} unzAliasEntry;
+static unzAliasEntry unzAliases[UNZ_ALIAS_SLOTS];
+static unsigned unzAliasCount, unzAliasBytes;
+
+void unzResetSoundAliasTables( void ) {
+    unsigned i;
+    for ( i = 0; i < unzAliasCount; ++i ) free( unzAliases[i].data );
+    memset( unzAliases, 0, sizeof( unzAliases ) );
+    unzAliasCount = unzAliasBytes = 0;
+}
+
+static int unzAliasReplay( file_in_zip_read_info_s *p, void *out, unsigned len ) {
+    unsigned i, packed = p->stream.avail_in;
+    for ( i = 0; i < unzAliasCount; ++i ) {
+        const unzAliasEntry *entry = unzAliases + i;
+        if ( entry->packed != packed || entry->decoded != len ||
+             memcmp( entry->data, p->read_buffer, packed ) ) continue;
+        memcpy( out, entry->data + packed, len );
+        /* The complete member is consumed. unztell, unzeof and subsequent
+         * reads see EOF. Rewinding reopens a fresh inflater as usual. */
+        p->stream.total_in = packed;
+        p->stream.next_in += packed;
+        p->stream.avail_in = 0;
+        p->stream.total_out = len;
+        p->stream.next_out += len;
+        p->stream.avail_out = 0;
+        p->rest_read_uncompressed = 0;
+        return 1;
+    }
+    return 0;
+}
+
+static void unzAliasSave( const file_in_zip_read_info_s *p, const void *out, unsigned len ) {
+    unsigned packed = p->stream.total_in;
+    unzAliasEntry *entry;
+    unsigned char *data;
+    int saved;
+    if ( unzAliasCount >= UNZ_ALIAS_SLOTS || len > UNZ_ALIAS_BUDGET - unzAliasBytes ||
+         packed > UNZ_ALIAS_BUDGET - unzAliasBytes - len ) return;
+    saved = errno;
+    data = (unsigned char *)malloc( packed + len );
+    errno = saved;
+    if ( !data ) return;
+    memcpy( data, p->read_buffer, packed );
+    memcpy( data + packed, out, len );
+    entry = unzAliases + unzAliasCount++;
+    entry->packed = packed;
+    entry->decoded = len;
+    entry->data = data;
+    unzAliasBytes += packed + len;
+}
+
+static int unzReadMember (unzFile file, void *buf, unsigned len, int alias)
 {
 	int err=UNZ_OK;
 	uInt iRead = 0;
@@ -2007,7 +2069,16 @@ extern int unzReadCurrentFile  (unzFile file, void *buf, unsigned len)
 	if (len==0)
 		return 0;
 
-	pfile_in_zip_read_info->stream.next_out = (Byte*)buf;
+	if ( alias ) {
+        const file_in_zip_read_info_s *p = pfile_in_zip_read_info;
+        alias = buf && p->compression_method == Z_DEFLATED && p->stream_initialised &&
+            p->rest_read_compressed && p->rest_read_compressed <= UNZ_BUFSIZE &&
+            p->rest_read_compressed == s->cur_file_info.compressed_size &&
+            len <= UNZ_ALIAS_BUDGET && len == p->rest_read_uncompressed &&
+            len == s->cur_file_info.uncompressed_size &&
+            !p->stream.avail_in && !p->stream.total_in && !p->stream.total_out;
+    }
+    pfile_in_zip_read_info->stream.next_out = (Byte*)buf;
 
 	pfile_in_zip_read_info->stream.avail_out = (uInt)len;
 	
@@ -2040,6 +2111,8 @@ extern int unzReadCurrentFile  (unzFile file, void *buf, unsigned len)
 			pfile_in_zip_read_info->stream.next_in = 
                 (Byte*)pfile_in_zip_read_info->read_buffer;
 			pfile_in_zip_read_info->stream.avail_in = (uInt)uReadThis;
+            if ( alias && unzAliasReplay( pfile_in_zip_read_info, buf, len ) )
+                return (int)len;
 		}
 
 		if (pfile_in_zip_read_info->compression_method==0)
@@ -2096,8 +2169,14 @@ extern int unzReadCurrentFile  (unzFile file, void *buf, unsigned len)
 
 			iRead += (uInt)(uTotalOutAfter - uTotalOutBefore);
             
-			if (err==Z_STREAM_END)
-				return (iRead==0) ? UNZ_EOF : iRead;
+			if (err==Z_STREAM_END) {
+                if ( alias && iRead == len && !pfile_in_zip_read_info->stream.avail_in &&
+                     !pfile_in_zip_read_info->rest_read_compressed &&
+                     !pfile_in_zip_read_info->rest_read_uncompressed &&
+                     pfile_in_zip_read_info->stream.total_in == s->cur_file_info.compressed_size )
+                    unzAliasSave( pfile_in_zip_read_info, buf, len );
+                return (iRead==0) ? UNZ_EOF : iRead;
+            }
 			if (err!=Z_OK) 
 				break;
 		}
@@ -2106,6 +2185,16 @@ extern int unzReadCurrentFile  (unzFile file, void *buf, unsigned len)
 	if (err==Z_OK)
 		return iRead;
 	return err;
+}
+
+extern int unzReadCurrentFile  (unzFile file, void *buf, unsigned len)
+{
+    return unzReadMember( file, buf, len, 0 );
+}
+
+int unzReadSoundAliasTable( unzFile file, void *buf, unsigned len )
+{
+    return unzReadMember( file, buf, len, 1 );
 }
 
 

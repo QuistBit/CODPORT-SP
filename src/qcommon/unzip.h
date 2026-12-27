@@ -301,6 +301,9 @@ extern int unzCloseCurrentFile( unzFile file );
 
 
 extern int unzReadCurrentFile( unzFile file, void* buf, unsigned len );
+/* Engine-internal, for complete reads of uniquely opened packed sound tables. */
+int unzReadSoundAliasTable( unzFile file, void* buf, unsigned len );
+void unzResetSoundAliasTables( void );
 
 /*
   Read unsigned chars from the current file (opened by unzOpenCurrentFile)
