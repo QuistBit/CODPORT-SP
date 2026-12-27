@@ -14,6 +14,7 @@ static struct {
     int rowForEntity[MAX_GENTITIES];
     int serial,count,zone,page,slot,cam,elapsed,trace,previousLog,ready;
     int drawingHud,hudSample;
+    cgRenderTestView_t view;
 } rtc;
 static int RTC_Read(const char *key,int low,int high,int def) {
     char text[48];
@@ -46,6 +47,7 @@ static void RTC_PrintHelp(void) {
     CG_Printf("rt cam 0..5 (0 walk) | distance 64..2800 | spin -360..360 | yaw -360..360 | turret 0/1 | drop 0/1\n");
     CG_Printf("rt anim <clip|off> | pause 0/1 | time <ms|-1> | overlay 0/1 | trace 0..2 | reset\n");
     CG_Printf("rt hud 0/1/2   H showcase slot 0 compass, 1..3 BAR, 4 frag, 5 arc, 6 FG42, 7 Springfield\n");
+    CG_Printf("rt view <weapon|off>   F showcase slots 0 idle, 1 fire, 2 reload, 3 ADS fire, 4 bolt, 5 empty, 6 raise, 7 drop\n");
 }
 void CG_RenderTestControls(void) {
     static const char *const keys[]={"page","slot","solo","cam","distance","spin","yaw",
@@ -57,6 +59,18 @@ void CG_RenderTestControls(void) {
     }
     trap_Argv(1,action,sizeof(action));
     trap_Argv(2,value,sizeof(value));
+    if (!Q_stricmp(action,"zone") || !Q_stricmp(action,"reset") ||
+        !Q_stricmp(action,"anim") || !Q_stricmp(action,"pick") ||
+        !Q_stricmp(action,"next") || !Q_stricmp(action,"prev") || !Q_stricmp(action,"page"))
+        trap_Cvar_Set("rt_view","");
+    if (!Q_stricmp(action,"view") && RTC_BaseName(value)) {
+        if (Q_stricmp(value,"off")) {
+            trap_Cvar_Set("rt_anim","");
+            if (RTC_Read("rt_slot",-1,7,-1)<0) trap_Cvar_Set("rt_slot","0");
+            trap_Cvar_Set("rt_view",value);
+        } else trap_Cvar_Set("rt_view","");
+        return;
+    }
     if (!Q_stricmp(action,"next") || !Q_stricmp(action,"prev")) {
         int n=RTC_Read("rt_pages",0,RT_NUM_PAGES,0);
         int page=RTC_Read("rt_page",-1,RT_NUM_PAGES-1,-1);
@@ -103,6 +117,7 @@ static void RTC_Plan(int serial) {
     memset(rtc.rowForEntity,0,sizeof(rtc.rowForEntity));
     memset(rtc.sample,0,sizeof(rtc.sample));
     rtc.serial=serial; rtc.count=0; rtc.ready=0; rtc.hudSample=0;
+    memset(&rtc.view,0,sizeof(rtc.view));
     for (i=0;i<n;i++) {
         char line[256];
         RTC_Sample *s=rtc.sample+rtc.count;
@@ -141,6 +156,26 @@ static void CG_RenderTestObserved(const centity_t *cent,const char *stage,int ha
     s->handle=handle;
     s->submitted=submitted;
 }
+/* Read a bounded definition name only on the F showcase. A manual slot
+ * change does not necessarily advance the GAME handoff serial. */
+static void RTC_SelectView(void) {
+    char name[RT_LABEL_MAX]="";
+    if (rtc.zone==5 && rtc.page==-1 && rtc.slot>=0)
+        trap_Cvar_VariableStringBuffer("rt_view",name,sizeof(name));
+    if (!RTC_BaseName(name)) name[0]=0;
+    if (rtc.view.slot==rtc.slot && !strcmp(rtc.view.name,name)) return;
+    memset(&rtc.view,0,sizeof(rtc.view));
+    rtc.view.slot=rtc.slot;
+    Q_strncpyz(rtc.view.name,name,sizeof(rtc.view.name));
+}
+qboolean CG_RenderTestFirstPerson(void) {
+    if (!cg_renderTestActive || !cg.snap || !rtc.serial || !rtc.view.name[0]) return qfalse;
+    /* Never bind the next shot to the previous snapshot, even for
+     * contiguous captures of one model. Keep the live gun out of failures. */
+    if (rtcBatch.state<2 || rtc.serial!=rtcBatch.serial)
+        CG_RenderTestViewPose(&rtc.view,rtc.elapsed);
+    return qtrue;
+}
 void CG_RenderTestView(void) {
     char zone[8];
     vec3_t center,angles,forward;
@@ -156,6 +191,7 @@ void CG_RenderTestView(void) {
     rtc.cam=RTC_Read("rt_cam",0,5,0);
     rtc.elapsed=RTC_Read("rt_clock",0,86400000,0);
     rtc.trace=RTC_Read("rt_trace",0,2,0);
+    RTC_SelectView();
     for (i=0;i<rtc.count;i++) {
         RTC_Sample *s=rtc.sample+i;
         s->seen=s->submitted=s->handle=0;
@@ -163,7 +199,7 @@ void CG_RenderTestView(void) {
     }
     if (!rtc.cam) return;
     RT_Center(rtc.zone,center);
-    if (rtc.slot>=0) for (i=0;i<rtc.count;i++) {
+    if (!rtc.view.name[0] && rtc.slot>=0) for (i=0;i<rtc.count;i++) {
         RTC_Sample *s=rtc.sample+i;
         if (s->zone==rtc.zone && s->slot==rtc.slot) {
             VectorCopy(s->origin,center);
@@ -172,13 +208,13 @@ void CG_RenderTestView(void) {
         }
     }
     height=rtc.zone==4?(rtc.slot>=0?55:132):rtc.zone==6?90:42;
-    if (rtc.zone==5 && rtc.page<0 && rtc.slot<0) height=249;
+    if (rtc.zone==5 && rtc.page<0 && (rtc.slot<0 || rtc.view.name[0])) height=249;
     if (hands) height=0;
     center[2]+=RTC_Read("rt_height",-800,1400,height);
     dist=rtc.zone==4?850:rtc.zone==1?710:rtc.zone==6?720:rtc.zone==8?850:470;
     if (rtc.zone==5) dist=810;
     if (rtc.page>=0) dist=rtc.zone==4?1000:685;
-    if (rtc.slot>=0) dist=rtc.zone==4?350:rtc.zone==3?90:155;
+    if (!rtc.view.name[0] && rtc.slot>=0) dist=rtc.zone==4?350:rtc.zone==3?90:155;
     if (hands) dist=74;
     dist=RTC_Read("rt_distance",64,2800,dist);
     yaw=rtc.cam==2?90:rtc.cam==3?180:rtc.cam==4?-45:0;
@@ -263,6 +299,7 @@ void CG_RenderTestScene(void) {
     for (i=0;i<rtc.count;i++) {
         RTC_Sample *s=rtc.sample+i;
         if (s->rejected) continue;
+        if (rtc.view.name[0] && s->zone==5 && s->page<0) continue;
         if (s->id>=0) {
             int snapshot=0;
             expected++; seen+=s->seen; draw+=s->submitted;
@@ -377,6 +414,9 @@ void CG_RenderTestOverlay(void) {
         rtc.sample[i].slot==rtc.slot) { focus=i; break; }
     if (hudLabel) {
         Com_sprintf(line,sizeof(line),"%d  %s",rtc.hudSample-1,hudLabel);
+    } else if (zone==5 && rtc.view.name[0]) {
+        Com_sprintf(line,sizeof(line),"%d  %s   first person   h%d   %s",rtc.view.slot,rtc.view.name,
+                    rtc.view.handle,rtc.view.accepted?"OK":"UNAVAILABLE");
     } else if (focus>=0) {
         RTC_Sample *s=rtc.sample+focus;
         Com_sprintf(line,sizeof(line),"%d  %s   %s   e%d   h%d   %s",s->slot,s->name,s->mode,

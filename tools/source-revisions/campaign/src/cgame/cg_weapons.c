@@ -38,6 +38,8 @@ If you have questions concerning this license or the applicable additional terms
 #include "../game/bg_cod1_vehicle_flash.h"
 #include "cg_cod1_script_fx.h"
 #include "cg_cod1_viewmodel.h"
+#include "cg_cod1_render_test.h"
+#include "cg_cod1_render_view.inc"
 #include "cg_cod1_grenade_feedback.h"
 
 /* R121 selected type-1 resource lane. The existing renderer adapter reads a
@@ -2680,6 +2682,8 @@ void CG_AddViewWeapon( playerState_t *ps ) {
 	vec3_t angles;
 	vec3_t gunoff;
 	weaponInfo_t    *weapon;
+
+    if (cg_renderTestActive && CG_RenderTestFirstPerson()) return;
 
     /* Clear the turn history across hidden/other-weapon views, including
      * early returns below. The actual update uses the final camera in ADS. */

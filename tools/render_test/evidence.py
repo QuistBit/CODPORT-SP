@@ -139,6 +139,18 @@ def case_evidence(shot, slot, entry, section):
                 rec["flags"].append("unconfirmed-animation-binding")
     game = [e for e in lane if e["stage"] in ("game", "retired")]
     client = [e for e in lane if e["stage"] == "client"]
+    if shot.anim.lower().startswith("view/"):
+        # A first-person sample is submitted at the camera. The world
+        # model occupying that display slot is an independent subject.
+        game = []
+        client = [e for e in client if e.get("kind") == "viewweapon"
+                  and e.get("name", "").casefold() == shot.anim[5:].casefold()]
+        poses = [e for e in section if e["stage"] == "view-pose" and
+                 e.get("slot") == str(slot) and e.get("age") == str(shot.ms)]
+        if poses:
+            rec["view_pose"] = poses[-1]
+        else:
+            rec["flags"].append("view-pose-unobserved")
     if game:
         g = game[-1]
         rec["game"] = g

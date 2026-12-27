@@ -56,6 +56,8 @@ static int RTC_LoadPlan(void) {
         RTC_PARSE(background,8,0,2);
         RTC_PARSE(height,9,-801,1400);
 #undef RTC_PARSE
+        if (!Q_stricmpn(q->anim,"view/",5) &&
+            (RT_Zone(*q->zone)!=5 || q->page!=-1 || q->slot<0 || !RTC_BaseName(q->anim+5))) goto done;
         if (q->distance>0 && q->distance<64) goto done;
         ++rtcBatch.total;
         line=end+1;
@@ -81,13 +83,16 @@ static void RTC_Set(const char *name,int val) {
     trap_Cvar_Set(name,va("%d",val));
 }
 static void RTC_PlanApply(const RTC_Shot *q) {
+    int view=!Q_stricmpn(q->anim,"view/",5);
     trap_Cvar_Set("rt_zone",q->zone);
     RTC_Set("rt_page",q->page); RTC_Set("rt_slot",q->slot);
     RTC_Set("rt_cam",q->cam); RTC_Set("rt_time",q->elapsed);
     RTC_Set("rt_solo",q->solo); RTC_Set("rt_distance",q->distance);
     RTC_Set("rt_angle",q->angle); RTC_Set("rt_overlay",q->overlay);
     RTC_Set("rt_bg",q->background); RTC_Set("rt_height",q->height);
-    trap_Cvar_Set("rt_anim",!strcmp(q->anim,"-")?"":q->anim);
+    /* Keep a diagnostic weapon selector out of the GAME rig's XAnim field. */
+    trap_Cvar_Set("rt_view",view?q->anim+5:"");
+    trap_Cvar_Set("rt_anim",view || !strcmp(q->anim,"-")?"":q->anim);
     trap_Cvar_Set("rt_pick","");
     RTC_Set("rt_reset",RTC_Read("rt_reset",0,99000000,0)+1);
     rtcBatch.serial=rtc.serial;

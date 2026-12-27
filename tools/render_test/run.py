@@ -82,6 +82,8 @@ def command(args, folder, size):
     if args.software:
         # Only use a driver supplied by the tester in their own port directory.
         opts.update(r_allowSoftwareGL=1, r_glDriver=port/"opengl32.dll")
+    if args.native_view:
+        opts["r_cod1NativeXModel"] = 3
     if args.drop:
         opts["rt_drop"] = 1
     if args.tga:
@@ -177,6 +179,7 @@ def execute(args):
     cases = read_catalog(port/"main")
     pages = by_page(cases)
     shots = selection(pages, args)
+    args.native_view = any(s.anim.lower().startswith("view/") for s in shots)
     sizes = MATRIX if args.aspects else args.resolution
     chunks = list(segments(shots, args.batch, args.pages_per_batch))
     if args.settle is not None and not 350 <= args.settle <= 6000:
@@ -188,6 +191,8 @@ def execute(args):
     inputs = identify(port)
     original = assets(game, args.hash_pk3)
     settings = dict(hud=args.hud, drop=args.drop, settle=args.settle, software=args.software, tga=args.tga)
+    if args.native_view:
+        settings["r_cod1NativeXModel"] = 3
     if args.software:
         settings["driver"] = digest((port/"opengl32.dll").read_bytes())
     spec = dict(schema="render_test_run_v1", port=inputs, archives=original,

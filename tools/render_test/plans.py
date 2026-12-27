@@ -38,6 +38,10 @@ class Shot:
                        for n, (a, b) in zip(numbers, bounds))
                 or 0 < self.distance < 64 or not safe(self.anim, 127) or " " in self.anim):
             raise ValueError(f"invalid capture parameters {self}")
+        if self.anim.lower().startswith("view/") and (
+                self.zone != "F" or self.page != -1 or self.slot < 0
+                or not re.fullmatch(r"[a-zA-Z0-9_-]{1,47}", self.anim[5:])):
+            raise ValueError("use view/<weapon> on F demo slots 0..7")
         if pages is not None and self.page != -1:
             entries = pages.get((self.zone, self.page))
             if not entries or self.slot >= len(entries):
