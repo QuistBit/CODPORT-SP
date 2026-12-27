@@ -1323,6 +1323,15 @@ static int GscCampaignScanActive(void){
     gsc_session_is_running(gscTestSession,gscTestId);
 }
 
+/* Called only immediately after this namespace's program certificate.
+ * Recheck GAME's live token, owner and frame before doing the remaining
+ * developer reads. All other cases retain the exact original path. */
+static int GscMapDeveloperAfterProgram(uint64_t token,uint64_t epoch,uint64_t id){
+ if(!token||token!=gscMapDeveloper.token||!epoch||epoch!=gscMapDeveloper.epoch||
+    !id||id!=gscTestId||!GscCampaignScanActive())
+  return GscMapDeveloperCurrent(token);
+ return GscTestModuleReadCurrent()&&trap_Cvar_VariableIntegerValue("developer_script")==gscMapDeveloper.enabled;
+}
 #undef COD1_CAMPAIGN_PROGRAM_READER
 #include "g_cod1_declaration_length.inc"
 #include "g_cod1_declaration_start_pose.inc"
@@ -2560,6 +2569,7 @@ admit_program:
          * a synchronous pure read. Older hosts retain all string callbacks. */
         if(G_Cod1ProgramControlsActive()&&GscNativeProgramControlsSelected()){
             readonlyContext.developer_program=readonlyContext.animation;
+            readonlyContext.developer_after_program=GscMapDeveloperAfterProgram;
         }
         readonlyContext.frame_active=GscCampaignScanActive;
         readonlyContext.vehicle_current=G_Cod1VehicleThreadCurrent;

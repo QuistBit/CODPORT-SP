@@ -362,6 +362,28 @@ static int readonly_developer_selected(const GscRuntime*r,const GscReadOnlyConte
         g->developer_selected&&g->map_developer_selected&&!r->developer_admitted&&
         readonly_certificate_matches(&g->developer.certificate,&c->developer);
 }
+/* Private Session bridge. Check the actual live binding on every read.
+ * No frame callbacks, allocations or borrowed Runtime addresses escape. */
+GscDeveloperAfterProgram gsc_runtime_namespace_developer(const GscRuntime *r,
+    const GscProgram *program,const void *session,int (*validate)(void *,const GscEntityRef *),
+    const GscMapExecutionCertificate *map,const GscMapExecutionCertificate *animation,
+    const GscMapExecutionCertificate *developer) {
+    const GscReadOnlyContext *c;
+    if(!r||!program||!session||!validate||!map||!animation||!developer||
+       r->program!=program||r->native_readonly_scan!=1||r->error[0]||
+       !r->entities_enabled||r->entities.user!=session||r->readonly_entity_user!=session||
+       r->entities.validate!=validate||r->readonly_entity_validate!=validate||
+       !r->anim_data_enabled||!r->animation_namespace_enabled||r->animation_refs_enabled||
+       program->developer_value_only)return NULL;
+    c=&r->readonly_context;
+    if(!c->developer_after_program||!c->actor_current||!c->map.current||
+       !readonly_developer_selected(r,c)||!readonly_certificate_matches(&c->map,map)||
+       !readonly_certificate_matches(&c->animation,animation)||
+       !readonly_certificate_matches(&c->developer_program,animation)||
+       !readonly_certificate_matches(&r->anim_data,animation)||
+       !readonly_certificate_matches(&c->developer,developer))return NULL;
+    return c->developer_after_program;
+}
 static int readonly_context_selected(const GscRuntime *r, const Task *task) {
     const GscReadOnlyContext *c = &r->readonly_context;
     int owner=task->certificate.serial!=0;

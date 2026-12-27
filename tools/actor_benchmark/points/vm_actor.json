@@ -876,5 +876,33 @@
         "after": "if((int64_t)key-(int64_t)v.bucket==200)\n{\nconst GscProgram *abG=r->program;\nconst Task *abT=t;\nint abI=abT&&abT->depth>0&&abT->depth<=MAX_FRAMES?abT->frames[abT->depth-1].fn:-1;\nconst Func *abF=abG&&abG->funcs&&abI>=0&&abI<abG->func_count?abG->funcs+abI:NULL;\nconst char *abM=abF&&abG->modules&&abF->module>=0&&abF->module<abG->module_count?abG->modules[abF->module]:\"\";\nif(!strcmp(abM,\"animscripts/run\")&&(!strcmp(abF->name,\"main\"))){C1PERF_WORK(\"gs_q200_main\",1);}else\nif(!strcmp(abM,\"animscripts/run\")&&(!strcmp(abF->name,\"updaterunweights\")||!strcmp(abF->name,\"UpdateRunWeights\"))){C1PERF_WORK(\"gs_q200_weights\",1);}else\n{C1PERF_WORK(\"gs_q200_other\",1);}\n}\n"
       }
     ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_session_animation_namespace.inc",
+    "name": "session_animation_resources_current",
+    "group": "VM",
+    "actor": "-1",
+    "wrap": false,
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "    return session_animation_namespace_call(s,&s->developer.certificate,after);",
+        "before": "C1PERF_WORK(\"session_dev_try\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_gsc_test.c",
+    "name": "GscMapDeveloperAfterProgram",
+    "group": "VM",
+    "actor": "-1",
+    "wrap": false,
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": " return GscTestModuleReadCurrent()&&trap_Cvar_VariableIntegerValue(\"developer_script\")==gscMapDeveloper.enabled;",
+        "before": "C1PERF_WORK(\"session_dev_hit\",1);"
+      }
+    ]
   }
 ]

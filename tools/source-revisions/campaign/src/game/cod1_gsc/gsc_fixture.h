@@ -1593,6 +1593,7 @@ int gsc_execute_entity_entry(GscRuntime *,const GscEntityScriptEntry *,GscEntity
  * No spawner hook, native code handle or complete postinit is supplied. */
 #define GSC_RESOURCE_BOOTSTRAP_MAX 32
 typedef struct { uint64_t receipt;int (*current)(uint64_t); } GscMapExecutionCertificate;
+typedef int (*GscDeveloperAfterProgram)(uint64_t token,uint64_t epoch,uint64_t id);
 /* A native read validates the execution owner before any allocation
  * lookup. Generic providers and failed reads retain the exit check. */
 typedef struct {
@@ -1608,6 +1609,9 @@ typedef struct {
     /* Native campaign only. A successful developer check invokes this
      * exact program validator. A zero receipt declares no such guarantee. */
     GscMapExecutionCertificate developer_program;
+    /* Optional GAME continuation after this same program check succeeds.
+     * Only the private native binder can select it. */
+    GscDeveloperAfterProgram developer_after_program;
 } GscReadOnlyContext;
 void gsc_runtime_bind_readonly_context(GscRuntime *, const GscReadOnlyContext *,
     void *, int (*validate)(void *, const GscEntityRef *));

@@ -11,6 +11,7 @@ PRELUDE = r"""
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>
+typedef int (*GscDeveloperAfterProgram)(uint64_t,uint64_t,uint64_t);
 typedef struct {uint64_t receipt;int(*current)(uint64_t);} GscMapExecutionCertificate;
 typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct {
@@ -21,6 +22,8 @@ typedef struct {
  int(*damage_trigger_current)(const GscEntityRef*,uint64_t);
  int(*script_model_current)(const GscEntityRef*,uint64_t);
  int(*spawner_current)(const GscEntityRef*,uint64_t);
+ GscMapExecutionCertificate developer_program;
+ GscDeveloperAfterProgram developer_after_program;
 } GscReadOnlyContext;
 typedef struct {GscMapExecutionCertificate certificate;} Setting;
 typedef struct {int developer_selected,map_developer_selected,developer_value_only;Setting developer;} GscProgram;
