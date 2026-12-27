@@ -194,6 +194,7 @@ static void lost(int base,int fault){
  a->defaults.cell0774=112;
  a->mapPath.timeout=now+50;a->mapPath.singleWait=1;
  a->goal.changed=a->goal.assigned=1;
+ a->defaults.allocation.cell0134=3; /* The previous MAIN requested face enemy. */
  a->combat.enemy=t->enemy=(GscEntityRef){0};
  switch(fault){
  case 1:t->enemy.epoch=5;break;
@@ -225,6 +226,7 @@ static void lost(int base,int fault){
  assert(m->timer28==500&&m->timer2c==now+50&&m->timer34==now+2000&&m->revision==85);
  assert(!memcmp(&before.goal,&a->goal,sizeof(a->goal))&&!memcmp(&before.mapPath,&a->mapPath,sizeof(a->mapPath)));
  assert(a->goalGraphReceipt==50&&m->selectionSerial==41&&m->base_entered_ms==now);
+ assert(a->defaults.allocation.cell0134==3&&m->currentSource==before.scriptedController.currentSource);
  assert(!ActorMapEndCombat(&c)&&claim==(base==1)&&m->revision==85);
 }
 static int step(int now){

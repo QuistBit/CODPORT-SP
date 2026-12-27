@@ -43,7 +43,10 @@ static int C1AC14ReacquireNode(const C1AC14Node*n){return n->kind==13;}
 static cod1ActorRecord_t cod1Actors[32];
 static Sentient cod1Sentients[36];
 static unsigned cod1SentientByEntity[2048];
-static int cod1GenericActors[32],cod1ActorImmediate[32];
+typedef struct {cod1ActorLease_t lease;uint64_t runtime,catalog;} C1GARecord;
+typedef struct {cod1ActorLease_t lease;uint64_t runtime,catalog;int knownAngle,known144,cell0144,tick;} C1AIRecord;
+static C1GARecord cod1GenericActors[32];
+static C1AIRecord cod1ActorImmediate[32];
 typedef struct {
  struct {float currentOrigin[3];int linked;}r;
  struct {int number;}s;
@@ -55,7 +58,7 @@ static struct {int program;unsigned epoch;}cod1GenericMapOwner={1,1};
 static int cod1ActorByEntity[2048],client,connected;
 static struct {int integer;}g_debugMove;
 static C1AC14Node claim;
-static int claimKnown,overKnown;
+static int claimKnown;
 #define G_Printf(...) ((void)0)
 
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
@@ -78,10 +81,6 @@ static int G_Cod1EntityCapture(gentity_t*e,GscEntityRef*out){
 }
 static int ActorMapCoverTravel(const cod1ActorRecord_t*a){return a->combat.active&&a->travel&&a->turretMount.currentStack[0]==1;}
 static int ActorMapCombatTravel(const cod1ActorRecord_t*a){return a->combat.active&&a->travel;}
-static int ActorMapOverrideCurrent(const cod1ActorLease_t*l,int*a,int*i,unsigned mode,int now,int pain){
- return ActorLeaseValid(l)&&a==cod1GenericActors+l->actorIndex&&i==cod1ActorImmediate+l->actorIndex&&
-    mode==1&&now==100&&!pain&&overKnown;
-}
 static int ActorClaimRead(const cod1ActorLease_t*l,int now,C1AC14Node*out){
  if(!ActorLeaseValid(l)||now!=100||!claimKnown)return 0;
  *out=claim;return 1;
@@ -276,14 +275,70 @@ int main(void){
   assert(!memcmp(before,p,sizeof(before))&&a->mapPath.timeout==150);
   *a=saved;x[0]=0;
   puts("PASS ordinary stationary contact, 12 invalid owners, reciprocal separation with retained route");
+  C1GARecord*r=cod1GenericActors+self.actorIndex;
+  C1AIRecord*immediate=cod1ActorImmediate+self.actorIndex;
+  *r=(C1GARecord){self,61,23};
+  *immediate=(C1AIRecord){self,61,23,0,1,0,50};
   a->defaults.allocation.cell0134=1;
   assert(scan(&self)<0);
-  overKnown=1;
+  immediate->knownAngle=1;
   a->combat.active=0;
   assert(scan(&self)==32&&ActorMapStopScan(&self,100,NULL));
   a->defaults.allocation.cell0134=3;assert(scan(&self)<0);
+  {
+   /* ENTER4 has retired the combat path and claim. The earlier MAIN
+    * and its face enemy command are still current until SELECT. */
+   cod1ActorRecord_t previous=*a,other=*c;
+   cod1ActorLease_t peer={0};
+   int source=-1;
+   a->turretMount.currentStack[0]=4;a->alive=a->positionPostinit=1;
+   a->goalGraphReceipt=12;a->goal.assignment=8;
+   a->mapPath.source=a->scriptedController.currentSource=GscMapCoverSource(9);
+   a->scriptedController.timer28=500;
+   assert(ActorMapContactState(a)&&ActorMapOverrideCurrent(&self,r,immediate,3,100,0));
+   cod1ActorRecord_t bound=*a;
+   if(!ActorMapRestSource(&self,100,&peer,&source)){
+    fputs("FAIL 572C0 after cover exit: current face enemy command rejected before SELECT\n",stderr);
+    return 2;
+   }
+   assert(!peer.serial&&source==1&&!memcmp(a,&bound,sizeof(*a)));
+   /* The earlier physical row without a Sentient hit is still filtered. */
+   touch(c,self.entity.slot);
+   for(int speed=0;speed<2;speed++){
+    const float vx=(float)speed;
+    memcpy(a->defaults.lifeWords+(0x278-0x26c)/4,&vx,sizeof(vx));
+    bound=*a;
+    assert(ActorMapRestSource(&self,100,&peer,&source));
+    assert(peer.serial==next.serial&&source==(speed?3:1)&&!memcmp(a,&bound,sizeof(*a)));
+   }
+   for(int fault=0;fault<14;fault++){
+    const C1GARecord generic=*r;
+    const C1AIRecord command=*immediate;
+    switch(fault){
+    case 0:++r->lease.serial;break;
+    case 1:++immediate->lease.entity.generation;break;
+    case 2:++immediate->catalog;break;
+    case 3:++r->runtime;break;
+    case 4:immediate->tick=101;break;
+    case 5:immediate->known144=0;break;
+    case 6:immediate->cell0144=1;break;
+    case 7:immediate->knownAngle=0;break;
+    case 8:a->defaults.allocation.cell0134=4;break;
+    case 9:a->combat.receipt=12;break;
+    case 10:a->goalGraphReceipt=0;break;
+    case 11:a->turretMount.currentStack[0]=2;break;
+    case 12:a->alive=0;break;
+    case 13:++cod1Sentients[self.sentientIndex].lease.serial;break;
+    }
+    source=-1;peer=player;
+    assert(!ActorMapRestSource(&self,100,&peer,&source)&&source==-1&&!memcmp(&peer,&player,sizeof(peer)));
+    *a=bound;*r=generic;*immediate=command;cod1Sentients[self.sentientIndex].lease=self;
+   }
+   *a=previous;*c=other;
+   puts("PASS face enemy after combat exit, restricted scan, stop and walk, 14 invalid owners");
+  }
   a->defaults.allocation.cell0134=1;
-  overKnown=0;assert(scan(&self)<0);overKnown=1;
+  immediate->knownAngle=0;assert(scan(&self)<0);immediate->knownAngle=1;
   touch(c,0);
   assert(scan(&self)<0&&!ActorMapStopScan(&self,100,NULL)); /* no path to retain */
   a->turretMount.currentStack[0]=4;
@@ -467,7 +522,7 @@ def main():
     motion = (host / "g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
     route = (host / "g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
     parts = []
-    for source, names in [(motion, ["ActorMapContactPeer", "ActorMapContactState", "ActorMapPlayerObstacle",
+    for source, names in [(motion, ["ActorMapOverrideCurrent", "ActorMapContactPeer", "ActorMapContactState", "ActorMapPlayerObstacle",
                                     "ActorMapSeparationPeer", "ActorMapContactHeld", "ActorMapStepObstacles",
                                     "ActorMapRootPeerCurrent"]),
                           (route, ["ActorMapRouteFailure", "ActorMapStopScan", "ActorMapRestSource", "ActorMapContactDispatch"])]:

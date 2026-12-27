@@ -48,18 +48,25 @@ static int ActorMapPathPlanning(void*ctx){
 /* Physical Actor order is independent of the preceding Sentient scan.
  * A close peer must retain its allocation for contact handling. */
 static int ActorMapStopScan(const cod1ActorLease_t*l,int now,cod1ActorLease_t*contact){
- const cod1ActorRecord_t*owner=cod1Actors+l->actorIndex;
+ const cod1ActorRecord_t*owner;
  C1AS14Pool pool={0};
- int peer,restricted=owner->defaults.allocation.cell0134!=0;
- unsigned i;
+ int peer,restricted;
+ unsigned i,mode;
+ if(!ActorLeaseValid(l)||l->kind!=COD1_ACTOR_LEASE_ACTOR||l->actorIndex>=COD1_ACTOR_CAPACITY)return 0;
+ owner=cod1Actors+l->actorIndex;
+ mode=owner->defaults.allocation.cell0134;restricted=mode!=0;
  if(owner->mapPath.contact.serial){
   if(!contact||!ActorMapContactHeld(l,owner))return 0;
   *contact=owner->mapPath.contact;return 1;
  }
+ /* 532A0 sees any nonzero +134. ENTER4 retires the combat path,
+  * but SELECT has not replaced the old MAIN or cleared face enemy.
+  * Check the live command and the resumed route here. Only the later
+  * movement step can use an enemy for heading. */
  if((unsigned)COD1_ACTOR_CAPACITY!=C1AS14_ROWS||
-    (owner->defaults.allocation.cell0134&&((!owner->combat.active&&owner->defaults.allocation.cell0134>2)||
-     !ActorMapOverrideCurrent(l,cod1GenericActors+l->actorIndex,cod1ActorImmediate+l->actorIndex,
-                              owner->defaults.allocation.cell0134,now,0))))return 0;
+    (mode&&(!ActorMapOverrideCurrent(l,cod1GenericActors+l->actorIndex,
+                                     cod1ActorImmediate+l->actorIndex,mode,now,0)||
+            (mode==3&&!owner->combat.active&&!ActorMapContactState(owner)))))return 0;
  /* 532A0 tests the actual claim, not the scripted destination.
   * The admitted walk/run/stop sources are distinct from grenade_cower. */
  if(cod1Sentients[l->sentientIndex].rawGoal.node0040){
@@ -858,6 +865,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  GscEntityExecutionCertificate cert={0};
  GscLocomotionMainResult main;
  int ok=0,stage=0,oldSource,forced,leftCombat=0;
+ const char*restGate=NULL;
  uint64_t selection,first=0;
  if(!s||!q||!id||id!=q->binding.bank.id||!row||
     (run&&(run->record_present||run->frontier!=GSC_ACTOR_CONTROLLER_RESUMED4_THINK_HELD||
@@ -1025,9 +1033,12 @@ goalDecision:
    * or setting a different goal inside the actual radius. */
   cod1ActorLease_t peer;
   int source;
-  stage=19;
-  if(v.node40||((v.node8||v.node4c)&&!ActorFollowTarget(t))||
-     !ActorMapRestSource(l,q->now,&peer,&source))goto done;
+  stage=19;restGate="goal references";
+  if(v.node40||((v.node8||v.node4c)&&!ActorFollowTarget(t)))goto done;
+  restGate="stationary scan";
+  if(!ActorMapRestSource(l,q->now,&peer,&source))goto done;
+  restGate=leftCombat?"combat return":first?"first visit":c->releasedTurret?"turret release":
+    c->traverseSelection?"traversal return":"prior selection";
   if(leftCombat){
    if(a->combat.active||a->turretMount.currentStack[0]!=4||!ActorMapOrdinaryStack(a)||
       !ActorMapPathPlanning(c)||!ActorMapRouteGoal(l,a))goto done;
@@ -1039,6 +1050,7 @@ goalDecision:
    if(run||!ActorMapTraversalSight(c,a)||a->combat.active||a->turretMount.currentStack[0]!=4||
       !ActorMapControllerStack(a)||!ActorMapRouteGoal(l,a))goto done;
   }else if(!ActorMapRestOwner(l,a,run,q->generation))goto done;
+  restGate="separation peer";
   if(peer.serial&&!ActorMapSeparationPeer(l,&peer))goto done;
   a->mapPath.contact=peer;
   a->mapPath.goal=a->goal.assignment;a->mapPath.source=source;
@@ -1096,6 +1108,10 @@ done:
  if(!ok)G_Printf("[map route] rejected owner=%u tick=%d stage=%d enemyKnown=%d enemy=%d/%u hit=%u contact=%llu path=%d\n",
   l->entity.slot,q->now,stage,t->enemyKnown,!!t->enemy.epoch,t->enemy.slot,a->defaults.lifeWords[(0x35c-0x26c)/4],
   a->mapPath.contact.serial,C1PFShort((const unsigned char*)a->defaults.pathWords,0x380));
+ if(!ok&&stage==19)
+  G_Printf("[map rest] owner=%u tick=%d gate=%s exit=%d base=%d source=%d mode=%u claim=%u wait=%d\n",
+    l->entity.slot,q->now,restGate,leftCombat,a->turretMount.currentStack[0],m->currentSource,
+    a->defaults.allocation.cell0134,t->rawGoal.node0040,a->mapPath.timeout);
  if(!ok&&(stage==10||stage==18))
   G_Printf("[map observation] owner=%u tick=%d action=%d current=%d/%d/%d planned=%d/%d/%d "
    "source=%d/%d category=%d/%d requested=%d class=%d/%d frame=%llu/%llu/%llu goal=%llu/%llu "
