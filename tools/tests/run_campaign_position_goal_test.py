@@ -165,7 +165,7 @@ typedef struct {
 static cod1ActorRecord_t cod1Actors[1];
 static C1GARecord cod1GenericActors[1];
 static struct {struct {uint64_t revision;}tree;} cod1ActorXAnim[1];
-static struct {uint64_t revision;} cod1LocoResources={39};
+static struct {uint64_t revision,epoch;int busy;} cod1LocoResources={39};
 static int cod1ActorGoalCancelled;
 static uint64_t cod1GenericMapPeer=4;
 static struct {int time;}level={1200};
@@ -200,6 +200,67 @@ typedef struct {uint64_t identity;C1MapQueued queued;} C1MapStartSeal;
 static int ActorMapQueuedTree(const C1MapQueued*q,const cod1ActorLease_t*l,
  const C1GARecord*r,uint64_t id,uint64_t frame){return 0;}
 @SCRIPTED@
+/* VM instruction and face-clock leases are tested separately. With an
+ * ordinary stack already rejected, only the queued predecessor may pass
+ * the real path guard and reach the session's two-sided consumption. */
+typedef struct {int method;} TestCommand;
+typedef struct {cod1ActorLease_t lease;struct {uint64_t epoch,program;} bank;
+ const TestCommand*q;int lookNodes;uint64_t frame;} C1ActorMapCommand;
+static uint64_t cod1EntityEpoch;
+static int sessionReads,sessionAccept;
+enum {GSC_ACTOR_INTERRUPT_POINT=99};
+#define ActorMapPathDispatch(m) ((m)->frame)
+#define ActorLocomotionControllerCurrent(...) 0
+#define ActorMapPendingCommand(...) 0
+#define GscMapControllerSource(n) ((unsigned)((n)-1)<3)
+#define MapSessionPathAim(...) 0
+static int test_path_session(const TestCommand*q,uint64_t serial,uint64_t selection,
+ uint64_t frame,int source,int take,uint64_t selected){
+ const cod1ActorScriptedController_t*c=&cod1Actors->scriptedController;
+ assert(q&&serial==c->actorSerial&&selection==c->selectionSerial&&source==c->currentSource&&
+        frame==71&&selected==70&&(take==0||take==1));
+ sessionReads+=1+take;return sessionAccept;
+}
+#define MapSessionPathCommand(q,fn,ctx,...) test_path_session(q,__VA_ARGS__)
+@COMMAND@
+static void moving_commands(const C1ControllerOperation*o,const cod1ActorRecord_t*owner){
+ cod1ActorRecord_t saved=*cod1Actors,*a=cod1Actors;
+ C1FaceFrame f=cod1FaceFrames[0];
+ C1ActorMapCommand cmd={0};
+ TestCommand q={1};
+ *a=*owner;cmd.lease=o->lease;cmd.bank.epoch=cod1EntityEpoch=cod1LocoResources.epoch=o->epoch;
+ cmd.frame=o->q.step.frame_generation;cmd.q=&q;cmd.bank.program=o->map.bank.program;
+ cod1FaceFrames->identity=o->treeOwnerIdentity;
+ sessionReads=0;sessionAccept=1;
+ for(q.method=1;q.method<8;q.method++){
+  assert(ActorMapPathCommandCurrent(&cmd,0));
+  assert(ActorMapPathCommandCurrent(&cmd,1));
+ }
+ assert(sessionReads==21);
+ q.method=GSC_ACTOR_INTERRUPT_POINT;assert(!ActorMapPathCommandCurrent(&cmd,0));q.method=1;
+ cmd.frame=70;assert(!ActorMapPathCommandCurrent(&cmd,0));cmd.frame=71;
+ cmd.bank.program=0;assert(!ActorMapPathCommandCurrent(&cmd,0));cmd.bank.program=o->map.bank.program;
+ cmd.q=NULL;assert(!ActorMapPathCommandCurrent(&cmd,0));cmd.q=&q;
+#define BAD_PREDECESSOR(x) do { ++(x);assert(!ActorMapPathCommandCurrent(&cmd,1));--(x); }while(0)
+ BAD_PREDECESSOR(cmd.bank.epoch);BAD_PREDECESSOR(cmd.frame);BAD_PREDECESSOR(cmd.lookNodes);
+ BAD_PREDECESSOR(cmd.lease.serial);BAD_PREDECESSOR(cmd.lease.entity.generation);
+ BAD_PREDECESSOR(cod1FaceFrames->identity);BAD_PREDECESSOR(cod1NormalRecords[0]);
+ BAD_PREDECESSOR(cod1LocoResources.busy);BAD_PREDECESSOR(cod1LocoResources.epoch);
+ BAD_PREDECESSOR(a->scriptedAux.link);BAD_PREDECESSOR(a->scriptedAux.admitted);
+ BAD_PREDECESSOR(a->scriptedAux.prefix);BAD_PREDECESSOR(a->scriptedAux.record);
+ BAD_PREDECESSOR(a->critical.commands[0].state);BAD_PREDECESSOR(a->critical.commands[0].operation);
+ BAD_PREDECESSOR(a->critical.command_count);BAD_PREDECESSOR(a->critical.stack[1]);
+ BAD_PREDECESSOR(a->turretMount.currentTop);BAD_PREDECESSOR(a->mapPath.push.selection);
+ BAD_PREDECESSOR(a->mapPath.goal);BAD_PREDECESSOR(a->mapPath.frame);BAD_PREDECESSOR(a->mapPath.source);
+ BAD_PREDECESSOR(a->mapPath.kind);BAD_PREDECESSOR(a->mapPath.contact.serial);
+ BAD_PREDECESSOR(a->scriptedController.lastSelectionFrame);BAD_PREDECESSOR(a->scriptedController.invalid);
+ BAD_PREDECESSOR(a->scriptedController.force250);BAD_PREDECESSOR(a->scriptedController.actorSerial);
+ BAD_PREDECESSOR(a->combat.enemy.generation);BAD_PREDECESSOR(a->combat.receipt);
+#undef BAD_PREDECESSOR
+ assert(sessionReads==21);
+ sessionAccept=0;assert(!ActorMapPathCommandCurrent(&cmd,1));assert(sessionReads==23);
+ assert(!memcmp(a,owner,sizeof(*a)));cod1FaceFrames[0]=f;*a=saved;
+}
 static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,int source,int direct,int base){
  cod1ActorRecord_t a=*owner,before;
  C1ControllerOperation op={0};
@@ -246,6 +307,7 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
  }
  before=a;
  assert(ActorControllerRecordDomain(&op,&a));
+ if(base==2)moving_commands(&op,&a);
 #define BAD_PUSH(x) do{ ++x;assert(!ActorControllerRecordDomain(&op,&a));--x; }while(0)
  BAD_PUSH(a.goal.assignment);BAD_PUSH(a.initialGoalAssignment);BAD_PUSH(a.goalGraphReceipt);
  BAD_PUSH(a.mapPath.frame);BAD_PUSH(a.mapPath.source);BAD_PUSH(a.mapPath.goal);
@@ -281,6 +343,7 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
  a.turretMount.currentTop=1;a.turretMount.currentStack[1]=9;a.critical.command_count=0;
  m->force250=0;before=a;
  assert(ActorControllerRecordDomain(&op,&a));
+ assert(!ActorMapMovementBeforePush(l,&a,f.frame,op.treeOwnerIdentity,op.map.bank.program));
  BAD_PUSH(a.mapPath.push.selection);BAD_PUSH(a.mapPath.push.frame);BAD_PUSH(a.mapPath.push.lower);
  BAD_PUSH(a.mapPath.push.registration);BAD_PUSH(a.mapPath.push.tree);BAD_PUSH(a.critical.command_count);
 #undef BAD_PUSH
@@ -999,7 +1062,7 @@ int main(void){
   }
   s->defaults.cell0020=0;assert(!ActorMapStoredGoal(&lease,&a));
  }
- printf("PASS 128 wall retries, 128 normal and 128 scripted death positions, 256 assigned death entries, 256 resumed and 384 reassigned stops and %d refused stale inputs\n",checks);
+ printf("PASS queued pre-SELECT movement commands, 128 wall retries, 128 normal and 128 scripted death positions, 256 assigned death entries, 256 resumed and 384 reassigned stops and %d refused stale inputs\n",checks);
  return 0;
 }
 """
@@ -1061,9 +1124,10 @@ def main():
     code = code.replace("@SCRIPTED@", "\n".join(clear) + "\n" + "\n".join(function(controller, name) for name in (
         "ActorMapScriptedBase", "ActorMapScriptedStack", "ActorMapScriptedClockOwner",
         "ActorControllerFreshDomain", "ActorMapScriptedGoal", "ActorMapScriptedStartDomain",
-        "ActorMapFirstRecordGoal", "ActorMapRecordGoal", "ActorMapRouteScript",
+        "ActorMapFirstRecordGoal", "ActorMapRecordGoal", "ActorMapRouteScriptOwner", "ActorMapMovementBeforePush", "ActorMapRouteScript",
         "ActorMapRouteEnter", "ActorControllerRecordDomain",
         "ActorControllerRouteEmptyEnter", "ActorControllerStateCallback")) + "\n" + function(route, "ActorMapScriptedResumeOwner"))
+    code = code.replace("@COMMAND@", function(route, "ActorMapPathCommandCurrent"))
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
         (path / "work.c").write_text(code, encoding="utf-8")
