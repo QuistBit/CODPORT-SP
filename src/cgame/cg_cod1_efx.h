@@ -370,7 +370,8 @@ static void ceMake(int id,int primId,const vec3_t origin,const vec3_t basis[3],d
                    const ceViewAttachment *attach) {
     ceMakeInto(id,primId,origin,basis,at,depth,attach,NULL);
 }
-static void ceSpawnInto(int id,const vec3_t origin,const vec3_t basis[3],double at,int depth,ceRangeBatch *range) {
+static void ceSpawnAttached(int id,const vec3_t origin,const vec3_t basis[3],double at,int depth,
+                            const ceViewAttachment *attach,ceRangeBatch *range) {
     ceCached *c;int i,j,count;float delay;
     if(id<=0||id>ceState.cacheCount||depth>CE_DEPTH) { ++ceState.dropped;return; }
     c=&ceState.cache[id-1];if(c->state!=2) return;
@@ -380,9 +381,12 @@ static void ceSpawnInto(int id,const vec3_t origin,const vec3_t basis[3],double 
         for(j=0;j<count;++j) {
             if(p->spawn&CE_EVEN) delay=fminf(p->delay.a,p->delay.b)+fabsf(p->delay.b-p->delay.a)*j/count;
             else delay=ceSample(p->delay);
-            ceMakeInto(id,i,origin,basis,at+delay,depth,NULL,range);
+            ceMakeInto(id,i,origin,basis,at+delay,depth,attach,range);
         }
     }
+}
+static void ceSpawnInto(int id,const vec3_t origin,const vec3_t basis[3],double at,int depth,ceRangeBatch *range) {
+    ceSpawnAttached(id,origin,basis,at,depth,NULL,range);
 }
 static void ceSpawn(int id,const vec3_t origin,const vec3_t basis[3],double at,int depth) {
     ceSpawnInto(id,origin,basis,at,depth,NULL);
@@ -392,7 +396,7 @@ static void cePosition(const ceLive *l,double at,vec3_t out) {
     for(i=0;i<3;++i) out[i]=(float)(l->base[i]+l->vel[i]*t+0.5*l->acc[i]*t*t);
 }
 /* Swept cosmetic collisions only. No damage, grenade entities or pmove data. */
-static int ceMove(ceLive *l,double at) {
+static int ceMoveInView(ceLive *l,double at,const ceViewAttachment *view) {
     vec3_t end;trace_t trace;int i;
     uint64_t cache=l->script?l->scriptCacheGeneration:0;
     uint64_t scene=l->script?l->scriptSceneGeneration:0;
@@ -412,13 +416,13 @@ static int ceMove(ceLive *l,double at) {
     if(l->type==CE_LINE) {
         if(l->relative) {
             vec3_t world;
-            if(!ceMuzzle.view.valid || ceMuzzle.view.generation!=l->attachment) {
+            if(!view->valid || view->generation!=l->attachment) {
                 l->used=0;return 0;
             }
-            ceTransform(l->base,ceMuzzle.view.tag.axis,world);
-            VectorAdd(ceMuzzle.view.tag.origin,world,l->pos);
-            ceTransform(l->lineEndBase,ceMuzzle.view.tag.axis,world);
-            VectorAdd(ceMuzzle.view.tag.origin,world,l->lineEnd);
+            ceTransform(l->base,view->tag.axis,world);
+            VectorAdd(view->tag.origin,world,l->pos);
+            ceTransform(l->lineEndBase,view->tag.axis,world);
+            VectorAdd(view->tag.origin,world,l->lineEnd);
         } else {
             VectorCopy(l->base,l->pos);VectorCopy(l->lineEndBase,l->lineEnd);
         }
@@ -435,8 +439,8 @@ static int ceMove(ceLive *l,double at) {
     else cePosition(l,at,end);
     if(l->relative) {
         vec3_t world;
-        if(!ceMuzzle.view.valid || ceMuzzle.view.generation!=l->attachment) { l->used=0;return 0; }
-        ceTransform(end,ceMuzzle.view.tag.axis,world);VectorAdd(ceMuzzle.view.tag.origin,world,end);
+        if(!view->valid || view->generation!=l->attachment) { l->used=0;return 0; }
+        ceTransform(end,view->tag.axis,world);VectorAdd(view->tag.origin,world,end);
     }
     if((l->flags&CE_PHYSICS) && at>l->last) {
         if(l->script) {
@@ -478,6 +482,7 @@ static int ceMove(ceLive *l,double at) {
     }
     VectorCopy(end,l->pos);l->last=at;return 1;
 }
+static int ceMove(ceLive *l,double at) { return ceMoveInView(l,at,&ceMuzzle.view); }
 static void ceExpire(ceLive *l) {
     if((l->flags&CE_DEATHFX) && l->deathFx) {
         int child=l->deathFx,depth=l->depth+1,previous=ceImpactNoMarks;
@@ -601,7 +606,7 @@ static void ceSubmitQuad(const ceLive *l,const vec3_t center,const vec3_t left,c
         trap_R_AddPolyToScene(l->shader,4,v);
     }
 }
-static void ceDrawAt(const ceLive *l,unsigned clock) {
+static void ceDrawInView(const ceLive *l,unsigned clock,const ceViewAttachment *view) {
     if(l->script && !ceScriptLiveCurrent(l,l->scriptCacheGeneration,l->scriptSceneGeneration,l->scriptSerial))return;
     float t=(float)(((double)cg.time-l->start)/(l->end-l->start));
     float size=ceMix(l->size0,l->size1,l->sizeLinear?t:0);
@@ -635,9 +640,9 @@ static void ceDrawAt(const ceLive *l,unsigned clock) {
         vec3_t direction,eye,side,half,center,raw;byte color[4];float length;
         float elapsed=(float)(((double)cg.time-l->start)*0.001);
         for(i=0;i<3;i++)raw[i]=l->vel[i]+((l->impact||l->script)?0:l->acc[i]*elapsed);
-        if(l->worldOwner)ceTransform(raw,l->worldBasis,direction);else if(l->relative)ceTransform(raw,ceMuzzle.view.tag.axis,direction);else VectorCopy(raw,direction);
+        if(l->worldOwner)ceTransform(raw,l->worldBasis,direction);else if(l->relative)ceTransform(raw,view->tag.axis,direction);else VectorCopy(raw,direction);
         if(VectorNormalize(direction)<0.0001f) {
-            if(l->worldOwner)VectorCopy(l->worldBasis[0],direction);else if(l->relative)VectorCopy(ceMuzzle.view.tag.axis[0],direction);else VectorCopy(l->axis[0],direction);
+            if(l->worldOwner)VectorCopy(l->worldBasis[0],direction);else if(l->relative)VectorCopy(view->tag.axis[0],direction);else VectorCopy(l->axis[0],direction);
         }
         length=ceClamp(ceMix(l->length0,l->length1,ceCurveBias(l,&p->length,t,5,clock)),0,8192);
         if(length<=0)return;
@@ -682,6 +687,7 @@ static void ceDrawAt(const ceLive *l,unsigned clock) {
         ceSubmitQuad(l,l->pos,left,up,color);
     }
 }
+static void ceDrawAt(const ceLive *l,unsigned clock) { ceDrawInView(l,clock,&ceMuzzle.view); }
 static void ceDraw(const ceLive *l) { ceDrawAt(l,(unsigned)cg.time); }
 void CG_Cod1EfxAdd(void) {
     int i;double now=(double)cg.time;

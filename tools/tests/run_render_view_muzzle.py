@@ -69,6 +69,11 @@ C_SRC = r'''
 #define CHECK(x) do {if(!(x)){printf("FAILED line %d: %s (%s)\n",__LINE__,#x,path);exit(2);}}while(0)
 static char path[MAX_QPATH],buffer[CEFX_FILE_LIMIT+1];
 static int length,missing,lights,refs,enabled=1;
+static unsigned geometry;
+static void capture(const void *p,size_t n){
+    const unsigned char *b=p;
+    while(n--)geometry=(geometry^*b++)*16777619u;
+}
 cg_t cg;
 cgs_t cgs;
 vmCvar_t cg_tracerChance;
@@ -95,9 +100,9 @@ sfxHandle_t trap_S_RegisterSound(const char*s){abort();return 0;}
 void trap_Cod1StartAliasSound(vec3_t o,int n,int c,sfxHandle_t s,float g,float p,float a,float b){abort();}
 void trap_Cvar_Update(vmCvar_t *cv){cv->integer=enabled;}
 void trap_Cvar_VariableStringBuffer(const char *name,char *b,int n){if(n>=2){b[0]='1';b[1]=0;}}
-void trap_R_AddRefEntityToScene(const refEntity_t *re){CHECK(re->customShader==12);refs++;}
+void trap_R_AddRefEntityToScene(const refEntity_t *re){CHECK(re->customShader==12);capture(re->origin,sizeof(re->origin));capture(re->axis,sizeof(re->axis));capture(re->shaderRGBA,sizeof(re->shaderRGBA));refs++;}
 void trap_R_AddPolyToScene(qhandle_t h,int n,const polyVert_t *v){CHECK(h==12 && n==4);refs++;}
-void trap_R_AddLightToScene(const vec3_t pos,float intensity,float r,float g,float b,int overdraw){CHECK(intensity>0);lights++;}
+void trap_R_AddLightToScene(const vec3_t pos,float intensity,float r,float g,float b,int overdraw){CHECK(intensity>0);capture(pos,sizeof(vec3_t));capture(&intensity,sizeof(float));lights++;}
 void CG_Trace(trace_t *t,const vec3_t a,const vec3_t mins,const vec3_t maxs,const vec3_t b,int sk,int mask){abort();}
 void CG_ImpactMark(qhandle_t h,const vec3_t org,const vec3_t dir,float angle,
                    float r,float g,float b,float a,qboolean fade,float radius,qboolean temp,int duration){abort();}
@@ -138,6 +143,40 @@ int main(void){
     CG_Cod1EfxMuzzleShot(id,7);CG_Cod1EfxBeginView();
     CG_Cod1EfxMuzzleViewPose(id,7,&gun,NULL,qtrue);CG_Cod1EfxAddView();
     CHECK(ceMuzzle.played==1 && ceMuzzle.discarded==2);
+    {
+        int f,t,iteration,rendered=0,savedRefs=refs,savedLights=lights;
+        static unsigned char muzzle[sizeof(ceMuzzle)],state[sizeof(ceState)];
+        CG_Cod1EfxBeginView();
+        memcpy(muzzle,&ceMuzzle,sizeof(ceMuzzle));memcpy(state,&ceState,sizeof(ceState));
+        CHECK(CG_RenderTestSampleMuzzle(id,&gun,&tag,0)<0);
+        cgs.localServer=cgs.cod1MapEntities=qtrue;cgs.gametype=GT_SINGLE_PLAYER;
+        strcpy(cgs.mapname,"maps/render_test.bsp");
+        CHECK(CG_RenderTestSampleMuzzle(id,&gun,NULL,0)<0);
+        CHECK(CG_RenderTestSampleMuzzle(id,&gun,&tag,-1)<0);
+        CHECK(CG_RenderTestSampleMuzzle(0,&gun,&tag,50)<0);
+        CHECK(CG_RenderTestSampleMuzzle(id,&gun,&tag,86400000)==0);
+        CHECK(refs==savedRefs && lights==savedLights);
+        for(f=1;f<=6;f++){
+            int first=refs;
+            for(t=0;t<=500;t+=10) {
+                unsigned expected=0;
+                int count=-1;
+                for(iteration=0;iteration<2;iteration++){
+                    int active;
+                    cg.time=10000+t+iteration*777;
+                    geometry=2166136261u;
+                    active=CG_RenderTestSampleMuzzle(f,&gun,&tag,t);
+                    CHECK(active>=0);
+                    if(iteration)CHECK(expected==geometry && count==active);
+                    expected=geometry;count=active;
+                }
+            }
+            if(refs>first)rendered++;
+        }
+        CHECK(rendered==6 && !memcmp(muzzle,&ceMuzzle,sizeof(muzzle)) && !memcmp(state,&ceState,sizeof(state)));
+        printf("Frozen shots: %d/6, 306 repeated times, unchanged live state. ",rendered);
+        refs=savedRefs;lights=savedLights;
+    }
     CG_Cod1EfxReset();missing=1;
     CHECK(!CG_Cod1EfxRegisterMuzzle(path));
     CG_Cod1EfxMuzzleShot(1,7);CHECK(!ceMuzzle.count);

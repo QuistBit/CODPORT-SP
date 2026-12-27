@@ -1,6 +1,6 @@
 /* First-person DObj inspection on the local F showcase only.
  * A fixed pose uses the same authored XAnim leaves, timing and native
- * submission as gameplay. There is no prediction, bob, fire event or sway. */
+ * submission as gameplay. Shot effects use an isolated playback clock. */
 void CG_RenderTestViewPose(cgRenderTestView_t *sample,int elapsed) {
     static const int actions[]={CN_IDLE,CN_FIRE,CN_RELOAD,CN_ADS_FIRE,
                                 CN_RECHAMBER,CN_EMPTY_IDLE,CN_RAISE,CN_DROP};
@@ -57,6 +57,20 @@ void CG_RenderTestViewPose(cgRenderTestView_t *sample,int elapsed) {
     memset(&tags,0,sizeof(tags)); tags.flashIndex=tags.brassIndex=-1;
     accepted=trap_R_AddCod1NativeView(&gun,&state,&tags)!=0;
     route=accepted?(alias?"view-idle-alias":"view-native2"):"view-submit";
+    if (accepted && (action==CN_FIRE || action==CN_ADS_FIRE)) {
+        const char *path=CW_String(def,"viewFlashEffect");
+        if (*path) {
+            int active;
+            if (!sample->muzzle) {
+                sample->muzzle=CG_Cod1EfxRegisterMuzzle(path);
+                if (!sample->muzzle) sample->muzzle=-1;
+            }
+            active=CG_RenderTestSampleMuzzle(sample->muzzle,&gun,tags.flashIndex>=0?&tags.flash:NULL,elapsed);
+            if (!sample->noted || sample->accepted!=accepted)
+                CG_Printf("[render_test] stage=view-muzzle slot=%d effect=%d tag=%d age=%d active=%d name=%s\n",
+                          sample->slot,sample->muzzle,tags.flashIndex,elapsed,active,path);
+        }
+    }
 report:
     if (!sample->noted || sample->accepted!=accepted) {
         CG_Printf("[render_test] stage=client zone=F page=-1 slot=%d kind=viewweapon route=%s handle=%d accepted=%d name=%s\n",

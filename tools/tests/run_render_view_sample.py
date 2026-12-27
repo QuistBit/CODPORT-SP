@@ -108,7 +108,12 @@ PREFIX = r'''
 #define CHECK(x) do {if(!(x)){printf("FAILED line %d: %s\n",__LINE__,#x);exit(2);}}while(0)
 static char paths[512][64],plan[512],keys[64][64],vals[64][160],last[512];
 static unsigned char headers[512][9];
-static int files,cvars,submitted,registered,receipts,missModel,rejectPose;
+static int files,cvars,submitted,registered,receipts,missModel,rejectPose,flashes,flashAge;
+int CG_Cod1EfxRegisterMuzzle(const char *path){CHECK(path && *path);return 12;}
+int CG_RenderTestSampleMuzzle(int effect,const refEntity_t *gun,const orientation_t *tag,int elapsed){
+    CHECK(effect==12 && gun && gun->hModel && tag && elapsed>=0);
+    flashes++;flashAge=elapsed;return 3;
+}
 static cod1NativeAnimState_t pose;
 static snapshot_t snap;
 cg_t cg;
@@ -229,6 +234,8 @@ int main(void){
         char row[180];
         int before=receipts,calls=submitted,models=registered,leaf=actions[j];
         int age=j*31+17;
+        int previous=flashes;
+        int expected=(j==1 || j==3) && *CW_String(&cwDefs[i],"viewFlashEffect");
         Com_sprintf(row,sizeof(row),"F -1 %d 1 %d 1 0 -361 0 0 -801 view/%s",j,age,cwDefs[i].name);
         CHECK(apply(row) && !*get("rt_anim") && !strcmp(get("rt_view"),cwDefs[i].name));
         CG_RenderTestView();CHECK(CG_RenderTestFirstPerson() && receipts==before && submitted==calls);
@@ -243,6 +250,7 @@ int main(void){
         a=pose;cg.time+=777;cg.clientFrame+=31;
         CG_RenderTestView();CHECK(CG_RenderTestFirstPerson() && !memcmp(&a,&pose,sizeof(a)));
         CHECK(receipts==before+1 && registered==models+1 && submitted==calls+2);
+        CHECK(flashes==previous+2*expected && (!expected || flashAge==age));
         n++;
     }
     CHECK(!memcmp(&saved,&cg.predictedPlayerState,sizeof(saved)));
