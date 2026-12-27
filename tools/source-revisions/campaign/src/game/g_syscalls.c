@@ -29,6 +29,7 @@ If you have questions concerning this license or the applicable additional terms
 // Copyright (C) 1999-2000 Id Software, Inc.
 //
 #include "g_local.h"
+#include "../qcommon/cod1_program_controls.h"
 #include "../qcommon/cod1_shared_dobj.h"
 #include "../qcommon/cod1_model_configstring_r50.h"
 
@@ -40,11 +41,23 @@ static int ( QDECL * syscall )( int arg, ... ) = ( int ( QDECL * )( int, ... ) )
 #if defined( __MACOS__ )
 #pragma export on
 #endif
+static int cod1ProgramControls;
 void dllEntry( int ( QDECL *syscallptr )( int arg,... ) ) {
 #if defined( __MACOS__ )
 #pragma export off
 #endif
+	cod1ProgramControls = 0;
 	syscall = syscallptr;
+}
+
+/* A module loaded by an older engine never issues the new syscall. */
+void G_Cod1AcceptProgramControls(int enabled) {
+    cod1ProgramControls = enabled == 1;
+}
+int trap_Cod1ProgramControls(const char *developer, const char *save, const char *map,
+                             const char *randomFloat, const char *trees) {
+    if (!cod1ProgramControls) return -1;
+    return syscall(G_COD1_PROGRAM_CONTROLS, developer, save, map, randomFloat, trees);
 }
 
 int PASSFLOAT( float x ) {

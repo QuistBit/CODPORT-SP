@@ -90,6 +90,31 @@ static void GscConfigString47(unsigned key,char*out,int cap){
  }
  C1CP47_LaneString(C1CP47_MapOwnedKey(key)?GscCampaignLane47():-1,gscCampaignOwner47.profile,key,out,cap,config);
 }
+/* The control import is selected separately from the native owner.
+ * An older engine always returns -1 from its local GAME wrapper. */
+#include "cod1_program_controls.h"
+static int controlsMode,bulkReads;
+int trap_Cod1ProgramControls(const char *developer,const char *save,const char *map,
+                             const char *randomFloat,const char *trees){
+ if(!controlsMode)return -1;
+ ++bulkReads;
+ assert(!strcmp(developer,"1")&&!strcmp(save,"1")&&!strcmp(map,"pathfinder"));
+ assert(!strcmp(randomFloat,"1")&&!strcmp(trees,"1"));
+ switch(controlsMode){
+ case 1:return 1;
+ case 2:return 0;
+ case 3:++level.time;return 1;
+ case 4:++level.num_entities;return 1;
+ case 5:valid=0;return 1;
+ case 6:ready=0;return 1;
+ case 7:gscTestStopRequested=1;return 1;
+ case 8:gscTestSession=pool+1;return 1;
+ case 9:mutate_seal();return 1;
+ case 10:assert(!GscCampaignProgramCurrent(epoch));return 1;
+ case 11:return 2;
+ default:return -1;
+ }
+}
 #include "handoff.inc"
 static void mutate_seal(void){
  assert(flipAt<sizeof(gscNativeProgram.image));
@@ -212,6 +237,24 @@ int main(void){
  int n,m,cases=0;
  check_map_owner();
  check_live_match();
+ /* Even a matching reply does not authorize an expired map or changed
+  * declaration, and a legacy provider still sees every ordered callback. */
+ controlsMode=1;bulkReads=0;reset(0);bulkReads=0;
+ for(n=0;n<10;n++)assert(GscCampaignProgramCurrent(epoch));
+ assert(bulkReads==10&&!reads);
+ reset(1);bulkReads=0;
+ assert(GscCampaignProgramCurrent(epoch)&&reads==10&&!bulkReads);
+ controlsMode=0;
+ for(n=2;n<=11;n++){
+  reset(0);controlsMode=n;bulkReads=0;flipAt=7;
+  assert(!GscCampaignProgramCurrent(epoch)&&!gscTestEarlyProgram.busy);
+  assert(!reads&&bulkReads==1);
+  controlsMode=0;
+ }
+ reset(0);controlsMode=12;bulkReads=0;
+ assert(GscCampaignProgramCurrent(epoch)&&reads==5&&bulkReads==1);
+ controlsMode=0;
+ printf("PASS single native program import, complete owner fences and legacy dispatch\n");
  check_layout();
  compare_image();reset(0);
  for(n=0;n<10;n++){
@@ -299,7 +342,8 @@ def main():
         (path / "program.c").write_text(PRELUDE, encoding="utf-8")
         (path / "map.c").write_text(vehicle_probe(), encoding="utf-8")
         subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3", "/fp:strict",
-                        "/I" + str(CAMPAIGN), "/I" + str(HOST), *flags, "program.c", "map.c",
+                        "/I" + str(CAMPAIGN), "/I" + str(HOST), "/I" + str(ROOT / "src/qcommon"),
+                        *flags, "program.c", "map.c",
                         "/link", "/incremental:no"], cwd=path, check=True)
         subprocess.run([path / "program.exe"], cwd=path, check=True)
 

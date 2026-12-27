@@ -213,6 +213,36 @@ void Cvar_VariableStringBuffer( const char *var_name, char *buffer, int bufsize 
 	}
 }
 
+/* The five inputs have the same limits and order as the string traps in
+ * GscNativeProgramCurrent. Compare the effective bytes through the first
+ * terminator or the truncation boundary. Cvar_FindReadVar revalidates the
+ * record and reads its current string. No setting value survives this call.
+ * No update, callback, script or other GAME code can run inside this read. */
+#include "cod1_program_controls.h"
+static int Cvar_ProgramTextMatches(const char *name, const char *expected, int capacity) {
+    cvar_t *cv;
+    const char *s;
+    int i;
+    if (!expected) return 0;
+    cv = Cvar_FindReadVar(name);
+    if (!cv) return !expected[0];
+    s = cv->string;
+    if (!s) return 0;
+    for (i = 0; i < capacity - 1; ++i) {
+        if (s[i] != expected[i]) return 0;
+        if (!s[i]) return 1;
+    }
+    return !expected[i];
+}
+int Cvar_Cod1ProgramControls(const char *developer, const char *save, const char *map,
+                             const char *randomFloat, const char *trees) {
+    return Cvar_ProgramTextMatches("developer_script", developer, MAX_CVAR_VALUE_STRING) &&
+           Cvar_ProgramTextMatches("savegame_loading", save, MAX_CVAR_VALUE_STRING) &&
+           Cvar_ProgramTextMatches("mapname", map, MAX_CVAR_VALUE_STRING) &&
+           Cvar_ProgramTextMatches("g_cod1GscFloat32RandomFloat", randomFloat, MAX_CVAR_VALUE_STRING) &&
+           Cvar_ProgramTextMatches("g_cod1GscDeclarationTrees", trees, COD1_PROGRAM_CONTROLS_TREES);
+}
+
 
 /*
 ============

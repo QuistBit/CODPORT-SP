@@ -681,6 +681,24 @@
   },
   {
     "path": "game/gsc_host/g_cod1_early_program_handoff.inc",
+    "name": "GscNativeProgramCurrent",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "  if(same!=-1){",
+        "after": "C1PERF_WORK(\"program_control_batch\",1);"
+      },
+      {
+        "anchor": " for(n=0;n<gscNativeProgram.count;n++){",
+        "after": "C1PERF_WORK(\"program_control_legacy\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_early_program_handoff.inc",
     "name": "GscNativeProgramSame",
     "group": "VM",
     "actor": "-1",

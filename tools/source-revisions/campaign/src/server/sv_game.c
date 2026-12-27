@@ -29,6 +29,7 @@ If you have questions concerning this license or the applicable additional terms
 // sv_game.c -- interface to the game dll
 
 #include "server.h"
+#include "../qcommon/cod1_program_controls.h"
 #include "sv_cod1_shared_api.h"
 #include "sv_cod1_dobj_pose.h"
 #include "sv_cod1_location_trace.h"
@@ -488,6 +489,8 @@ int SV_GameSystemCalls( int *args ) {
 		return 0;
 	case G_CVAR_VARIABLE_INTEGER_VALUE:
 		return Cvar_VariableIntegerValue( (const char *)VMA( 1 ) );
+	case G_COD1_PROGRAM_CONTROLS:
+		return Cvar_Cod1ProgramControls(VMA(1), VMA(2), VMA(3), VMA(4), VMA(5));
 	case G_CVAR_VARIABLE_STRING_BUFFER:
 		Cvar_VariableStringBuffer( VMA( 1 ), VMA( 2 ), args[3] );
 		return 0;
@@ -1223,6 +1226,11 @@ static void SV_InitGameVM( qboolean restart ) {
 		Com_Error(ERR_DROP, "PATCH42: rebuild and copy qagamex86.dll together with WolfSP.exe");
 	}
 
+
+	/* The capability offer does not change player or snapshot layout.
+	 * Legacy GAME replies -1 here and never calls this optional import. */
+	VM_Call(gvm, GAME_COD1_STATE_ABI, COD1_PROGRAM_CONTROLS_API,
+	        MAX_CVAR_VALUE_STRING, COD1_PROGRAM_CONTROLS_TREES);
 
 	/* ABI checked; register before any GAME_INIT resource/registry intake. */
 	SV_Cod1NavigationBeginGameModule();

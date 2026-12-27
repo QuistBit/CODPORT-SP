@@ -1310,6 +1310,7 @@ static void GscTestCheckCompleted( void ) {
             snap.fog.exp_callbacks, snap.fog.cull_callbacks);
     }
 }
+#include "../../qcommon/cod1_program_controls.h"
 #define COD1_CAMPAIGN_PROGRAM_READER 1
 #include "g_cod1_early_program_handoff.inc"
 static int GscCampaignScanActive(void){

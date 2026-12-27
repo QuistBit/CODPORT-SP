@@ -46,6 +46,51 @@ static void invalid(char*name,int cap){
     }
     expect_error=0;
 }
+static void compare_live_program(void){
+    static char *names[]={"developer_script","savegame_loading","mapname",
+                          "g_cod1GscFloat32RandomFloat","g_cod1GscDeclarationTrees"};
+    enum { N=COD1_PROGRAM_CONTROLS_TREES };
+    char text[5][N+64],expected[5][N];
+    cvar_t *cv[5];
+    int i,j,n,k,count=0;
+    memset(expected,0,sizeof(expected));
+    #define MATCH() Cvar_Cod1ProgramControls(expected[0],expected[1],expected[2],expected[3],expected[4])
+    /* A miss follows VariableStringBuffer's empty first byte. Immediately
+     * registering the setting must invalidate a miss as well as a hit. */
+    assert(MATCH());
+    for(i=0;i<5;i++){
+        cv[i]=declare(names[i]);
+        strcpy(text[i],"1");
+        cv[i]->string=text[i];
+        assert(!MATCH());
+        strcpy(expected[i],"1");
+        assert(MATCH());
+    }
+    for(i=0;i<5;i++){
+        int cap=i==4?N:MAX_CVAR_VALUE_STRING;
+        for(n=0;n<N+63;n++){
+            for(k=0;k<n;k++)text[i][k]=(char)(1+(k*29+n*3)%255);
+            text[i][n]=0;
+            memset(expected[i],0x64,sizeof(expected[i]));
+            Cvar_VariableStringBuffer(names[i],expected[i],cap);
+            assert(MATCH());
+            for(j=0;j<cap;j++){
+                expected[i][j]^=0x40;
+                assert(MATCH()==(j>n));
+                expected[i][j]^=0x40;
+                ++count;
+            }
+        }
+        /* String content and pointer may both change between calls. */
+        cv[i]->string="second";assert(!MATCH());
+        cv[i]->string=text[i];assert(MATCH());
+        cv[i]->string=NULL;assert(!MATCH());
+        cv[i]->string=text[i];
+    }
+    assert(!Cvar_Cod1ProgramControls(NULL,expected[1],expected[2],expected[3],expected[4]));
+    printf("PASS %d program-control byte comparisons, misses, name registration and live replacement\n",count);
+    #undef MATCH
+}
 int main(void){
     static const int sizes[]={1,2,7,30,31,32,33,63,64,65,127,255,256,257,511,512,514,1024,1100};
     static const int lengths[]={0,1,2,4,10,15,16,30,31,32,33,63,64,65,97,128,255,256,514,1023,1190};
@@ -87,6 +132,7 @@ int main(void){
     assert(!strcmp(dest,"updated")&&!dest[255]);
     invalid(query,-1);invalid(query,0);
     entry->string=NULL;invalid(query,256);
+    compare_live_program();
     assert(short_calls==9*11*32);
     printf("PASS %d Cvar buffer comparisons, %d short reads, mutable name, misses and invalid input\n",count,short_calls);
     return 0;
@@ -107,7 +153,7 @@ def main():
         path = Path(temp)
         cvar = (ROOT / "src/qcommon/cvar.c").read_text(encoding="utf-8")
         shared = (ROOT / "src/game/q_shared.c").read_text(encoding="utf-8")
-        last = function(cvar, "void Cvar_VariableStringBuffer(")
+        last = function(cvar, "int Cvar_Cod1ProgramControls(")
         (path / "cvar.c").write_text(cvar[:cvar.index(last)] + last, encoding="utf-8")
         routines = ("int Q_islower(", "void Q_strncpyz(", "int Q_stricmpn(", "int Q_stricmp(")
         helper = '#include "q_shared.h"\n' + "\n".join(function(shared, name) for name in routines)

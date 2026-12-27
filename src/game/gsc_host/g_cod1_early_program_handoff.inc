@@ -187,6 +187,30 @@ static int GscNativeProgramCurrent(uint64_t epoch){
  if(gscTestEarlyProgram.busy){gscTestEarlyProgram.cancelled=1;return 0;}
  if(!GscNativeProgramSame(epoch)||!GscTestEarlyOwner())return 0;
  gscTestEarlyProgram.busy=1;
+#if defined(COD1_PROGRAM_CONTROLS_API)
+ /* The bound native reader and the negotiated ENGINE comparison are
+  * synchronous pure reads. Compare every live value in one import with
+  * owner checks on both sides. Generic or older hosts keep every callback.
+  * Recheck the list order if a later revision introduces a new live key. */
+ _Static_assert(COD1_PROGRAM_CONTROLS_TREES==C1DT45_READ_CAPACITY,"tree buffer ABI");
+ if(gscNativeProgram.count==4 &&
+    gscEarlyKeys[gscNativeProgram.live[0]]==C1CP47_K_DEVELOPER &&
+    gscEarlyKeys[gscNativeProgram.live[1]]==C1CP47_K_SAVE &&
+    gscEarlyKeys[gscNativeProgram.live[2]]==C1CP47_K_MAP &&
+    gscEarlyKeys[gscNativeProgram.live[3]]==C1CP47_K_FLOAT32_RANDOMFLOAT &&
+    G_Cod1NativeProgramReader(gscTestEarlyProgram.current,gscTestEarlyProgram.user)){
+  const char (*options)[MAX_CVAR_VALUE_STRING]=gscTestEarlyProgram.options;
+  const char *randomFloat=options[C1CP47_K_FLOAT32_RANDOMFLOAT-C1CP47_K_ROOT];
+  int same=trap_Cod1ProgramControls(options[C1CP47_K_DEVELOPER-C1CP47_K_ROOT],
+                                   options[C1CP47_K_SAVE-C1CP47_K_ROOT],
+                                   options[C1CP47_K_MAP-C1CP47_K_ROOT],
+                                   randomFloat,gscTestEarlyProgram.declarationTrees);
+  if(same!=-1){
+   ok=same==1&&C1CP47_Float32RandomFloatValue(randomFloat)>=0&&GscTestEarlyOwner();
+   goto checked;
+  }
+ }
+#endif
  for(n=0;n<gscNativeProgram.count;n++){
   unsigned i=gscNativeProgram.live[n],key=gscEarlyKeys[i];
   memset(value,0,sizeof(value));GscConfigString47(key,value,sizeof(value));
@@ -198,6 +222,9 @@ static int GscNativeProgramCurrent(uint64_t epoch){
   memset(trees,0xff,sizeof(trees));GscConfigString47(C1CP47_K_DECLARATION_TREES,trees,sizeof(trees));
   ok=GscNativeTextEqual(trees,gscTestEarlyProgram.declarationTrees,sizeof(trees))&&GscTestEarlyOwner();
  }
+#if defined(COD1_PROGRAM_CONTROLS_API)
+checked:
+#endif
  if(!ok)gscTestEarlyProgram.cancelled=1;
  gscTestEarlyProgram.busy=0;
  return ok&&now==level.time&&count==level.num_entities&&GscNativeProgramSame(epoch);
