@@ -748,6 +748,102 @@ int Pickup_Ammo( gentity_t *ent, gentity_t *other ) {
 //======================================================================
 
 
+static void G_LogInventoryExchange(gentity_t *pickup,gentity_t *drop,int weapon) {
+    if(g_debugMove.integer)G_Printf("[Training exchange] take=%d old=%d source=%d placed=%d xyz=%.3f %.3f %.3f item=%.3f %.3f %.3f presentation=%d/%d stationary=%d\n",
+        pickup->item->giTag,weapon,pickup->s.number,drop->s.number,pickup->r.currentOrigin[0],pickup->r.currentOrigin[1],pickup->r.currentOrigin[2],
+        drop->r.currentOrigin[0],drop->r.currentOrigin[1],drop->r.currentOrigin[2],pickup->s.otherEntityNum2,drop->s.otherEntityNum2,drop->s.pos.trType==TR_STATIONARY);
+}
+
+#if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
+/* The outgoing weapon takes the place of the pickup. Publish it once, at
+ * rest, with its own world model. No toss, bouncing flag or respawn timer.
+ * The receiver and inventory must survive all model reads, spawn and link. */
+typedef struct {
+    GscEntityRef owner,source;
+    gentity_t pickup;
+    gclient_t *client;
+    playerState_t inventory;
+    unsigned revision;
+    int now;
+} C1ExchangeSource;
+
+static int G_Cod1ExchangeSourceCurrent(const C1ExchangeSource *s) {
+    return s->now==level.time && G_Cod1MapEntities() && g_gametype.integer==GT_SINGLE_PLAYER &&
+        s->revision==CW_RegistryRevision() && G_Cod1EntitySameAllocation(&s->owner) &&
+        G_Cod1EntitySameAllocation(&s->source) &&
+        g_entities[s->owner.slot].client==s->client &&
+        !memcmp(&s->client->ps,&s->inventory,sizeof(s->inventory)) &&
+        !memcmp(g_entities+s->source.slot,&s->pickup,sizeof(s->pickup));
+}
+
+static gentity_t *G_Cod1PlaceExchange(gentity_t *other,gentity_t *pickup,gitem_t *item,int clip,int ammo) {
+    extern int G_Cod1InventoryExchangeBind(gentity_t*,gentity_t*);
+    C1ExchangeSource src;
+    GscEntityRef ref;
+    gentity_t *drop;
+    int i,model=0,weapon=item->giTag;
+    const char *world=CW_String(CW_WeaponDef(weapon),"worldModel");
+    char name[MAX_STRING_CHARS],registered[MAX_STRING_CHARS];
+    if(level.time<0||level.time>INT_MAX-500||!world||!world[0]||strlen(world)>=sizeof(name)||
+       !G_Cod1EntityCapture(other,&src.owner)||src.owner.slot>=MAX_CLIENTS||
+       !G_Cod1EntityCapture(pickup,&src.source)||src.source.slot<MAX_CLIENTS||
+       !pickup->item||pickup->s.eType!=ET_ITEM||pickup->item->giType!=IT_WEAPON||
+       clip<=0||clip>=WP_NUM_WEAPONS||ammo<=0||ammo>=WP_NUM_WEAPONS||
+       other->client->ps.ammoclip[clip]<0||other->client->ps.ammo[ammo]<0||
+       other->client->ps.ammoclip[clip]>INT_MAX-other->client->ps.ammo[ammo])return NULL;
+    src.now=level.time;src.revision=CW_RegistryRevision();src.client=other->client;
+    if(!src.revision)return NULL;
+    memcpy(&src.inventory,&src.client->ps,sizeof(src.inventory));
+    memcpy(&src.pickup,pickup,sizeof(src.pickup));
+    for(i=0;i<3;i++)if(!isfinite(src.pickup.r.currentOrigin[i])||!isfinite(src.pickup.r.currentAngles[i])||
+        !isfinite(src.pickup.r.mins[i])||!isfinite(src.pickup.r.maxs[i])||
+        src.pickup.r.mins[i]>src.pickup.r.maxs[i])return NULL;
+
+    /* Registration may be sparse. Slot zero leaves worldModel resolution
+     * to CGAME. Never use the incoming weapon's configstring or add one. */
+    strcpy(name,world);
+    for(i=1;i<MAX_MODELS;i++){
+        trap_GetConfigstring(CS_MODELS+i,registered,sizeof(registered));
+        if(!G_Cod1ExchangeSourceCurrent(&src)||!memchr(registered,0,sizeof(registered)))return NULL;
+        if(!strcmp(registered,name)){model=i;break;}
+    }
+    if(level.num_entities>=ENTITYNUM_MAX_NORMAL&&!G_EntitiesFree())return NULL;
+    drop=G_Spawn();
+    if(!drop||!G_Cod1EntityCapture(drop,&ref))return NULL;
+    if(!G_Cod1ExchangeSourceCurrent(&src))goto failed;
+    drop->classname=item->classname;drop->item=item;
+    drop->s.eType=ET_ITEM;drop->s.modelindex=(int)(item-bg_itemlist);drop->s.modelindex2=model;
+    drop->s.groundEntityNum=src.pickup.s.groundEntityNum;
+    G_SetOrigin(drop,src.pickup.r.currentOrigin);
+    G_SetAngle(drop,src.pickup.r.currentAngles);
+    VectorCopy(drop->r.currentOrigin,drop->s.origin);
+    VectorCopy(drop->r.currentAngles,drop->s.angles);
+    VectorCopy(src.pickup.r.mins,drop->r.mins);
+    VectorCopy(src.pickup.r.maxs,drop->r.maxs);
+    drop->r.contents=CONTENTS_TRIGGER|CONTENTS_ITEM;
+    drop->r.svFlags=SVF_USE_CURRENT_ORIGIN;drop->r.ownerNum=ENTITYNUM_NONE;
+    drop->touch=Touch_Item_Auto;drop->flags=FL_DROPPED_ITEM;drop->active=qtrue;
+    drop->cod1DroppedAmmo=qtrue;drop->cod1DropOwner=src.owner.slot;
+    drop->cod1DropOwnerUntil=src.now+500;drop->cod1DropClip=src.inventory.ammoclip[clip];
+    drop->count=drop->cod1DropReserve=src.inventory.ammo[ammo];
+    trap_LinkEntity(drop);
+    if(!G_Cod1EntitySameAllocation(&ref)||!G_Cod1ExchangeSourceCurrent(&src))goto failed;
+    G_LogInventoryExchange(pickup,drop,weapon);
+    if(model){
+        trap_GetConfigstring(CS_MODELS+model,registered,sizeof(registered));
+        if(!memchr(registered,0,sizeof(registered))||strcmp(registered,name))goto failed;
+    }
+    if(G_Cod1EntitySameAllocation(&ref)&&G_Cod1ExchangeSourceCurrent(&src)&&drop->item==item&&
+       !memcmp(drop->r.currentOrigin,src.pickup.r.currentOrigin,sizeof(vec3_t))&&
+       !memcmp(drop->r.currentAngles,src.pickup.r.currentAngles,sizeof(vec3_t))&&
+       drop->s.modelindex2==model&&drop->cod1DropClip==src.inventory.ammoclip[clip]&&
+       drop->cod1DropReserve==src.inventory.ammo[ammo]&&G_Cod1InventoryExchangeBind(other,drop))return drop;
+failed:
+    if(G_Cod1EntitySameAllocation(&ref))G_FreeEntity(drop);
+    return NULL;
+}
+#endif
+
 /* A dropped CoD weapon retains two distinct ammunition quantities. Zero is
  * literal, unlike RTCW's count==0 default/random ammunition convention. */
 static gentity_t *G_Cod1DropInventoryWeapon(gentity_t *other,gentity_t *pickup,int weapon) {
@@ -755,34 +851,28 @@ static gentity_t *G_Cod1DropInventoryWeapon(gentity_t *other,gentity_t *pickup,i
     gitem_t *item=BG_FindItemForWeapon(weapon);
     gentity_t *drop;int clip=BG_FindClipForWeapon(weapon),ammo=BG_PlayerAmmoIndex(ps,weapon),i;
     if(!item)return NULL;
-    /* A slot exchange inherits the world placement of the item taken.
-     * The inventory bookkeeping below still owns the old clip and reserve. */
-    drop=LaunchItem(item,pickup->r.currentOrigin,vec3_origin);
-    if(!drop)return NULL;
-    G_SetOrigin(drop,pickup->r.currentOrigin);
-    G_SetAngle(drop,pickup->r.currentAngles);
-    drop->s.groundEntityNum=pickup->s.groundEntityNum;
-    drop->s.otherEntityNum2=pickup->s.otherEntityNum2;
-    drop->s.eFlags &= ~EF_BOUNCE_HALF;
-    VectorCopy(pickup->r.mins,drop->r.mins);
-    VectorCopy(pickup->r.maxs,drop->r.maxs);
-    trap_LinkEntity(drop);
-    if(g_debugMove.integer)G_Printf("[Training exchange] take=%d old=%d source=%d placed=%d xyz=%.3f %.3f %.3f item=%.3f %.3f %.3f presentation=%d/%d stationary=%d\n",
-        pickup->item->giTag,weapon,pickup->s.number,drop->s.number,pickup->r.currentOrigin[0],pickup->r.currentOrigin[1],pickup->r.currentOrigin[2],
-        drop->r.currentOrigin[0],drop->r.currentOrigin[1],drop->r.currentOrigin[2],pickup->s.otherEntityNum2,drop->s.otherEntityNum2,drop->s.pos.trType==TR_STATIONARY);
-    drop->cod1DroppedAmmo=qtrue;
-    drop->cod1DropClip=ps->ammoclip[clip];drop->cod1DropReserve=ps->ammo[ammo];
-    drop->cod1DropOwner=other->s.number;drop->cod1DropOwnerUntil=level.time+500;
 #if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
-    if(G_Cod1MapEntities()){
-        extern int G_Cod1InventoryExchangeBind(gentity_t*,gentity_t*);
-        if(!G_Cod1InventoryExchangeBind(other,drop)){
-            G_Printf("[inventory] could not bind exchanged weapon %d at %d\n",weapon,level.time);
-            G_FreeEntity(drop);
-            return NULL;
-        }
-    }
+    if(g_gametype.integer==GT_SINGLE_PLAYER&&G_Cod1MapEntities()&&!ps->aiChar&&CW_WeaponDef(weapon)){
+        drop=G_Cod1PlaceExchange(other,pickup,item,clip,ammo);
+        if(!drop)return NULL;
+    }else
 #endif
+    {
+        drop=LaunchItem(item,pickup->r.currentOrigin,vec3_origin);
+        if(!drop)return NULL;
+        G_SetOrigin(drop,pickup->r.currentOrigin);
+        G_SetAngle(drop,pickup->r.currentAngles);
+        drop->s.groundEntityNum=pickup->s.groundEntityNum;
+        drop->s.otherEntityNum2=pickup->s.otherEntityNum2;
+        drop->s.eFlags &= ~EF_BOUNCE_HALF;
+        VectorCopy(pickup->r.mins,drop->r.mins);
+        VectorCopy(pickup->r.maxs,drop->r.maxs);
+        trap_LinkEntity(drop);
+        G_LogInventoryExchange(pickup,drop,weapon);
+        drop->cod1DroppedAmmo=qtrue;
+        drop->cod1DropClip=ps->ammoclip[clip];drop->cod1DropReserve=ps->ammo[ammo];
+        drop->cod1DropOwner=other->s.number;drop->cod1DropOwnerUntil=level.time+500;
+    }
     ps->ammoclip[clip]=0;ps->ammo[ammo]=0;
     COM_BitClear(ps->weapons,weapon);
     for(i=1;i<CW_SLOT_COUNT;i++)if(ps->cod1Slots[i]==weapon)ps->cod1Slots[i]=0;

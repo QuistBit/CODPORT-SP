@@ -190,8 +190,12 @@ static int array_collect_selected(GscRuntime *r,Task *root,const int *hook_budge
      * entries. No callback, allocation or host effect occurs during commit. */
     for(n=0;n<r->array_entry_count;n++)if(r->array_entries[n].owner<1||r->array_entries[n].owner>r->array_count)
         return rfail(r,0,"selected array collector entry owner invalid");
+    /* The mark walk has checked every live handle and token. With no
+     * holes in the live prefix their sorted remap is the identity. No
+     * callback can change the graph between this check and commit. */
+    if(live==r->array_count){array_index_rebuild55(r);return 1;}
     old_arrays=r->array_count;old_entries=r->array_entry_count;c.remap=1;
-    array_collect_roots(r,&c);
+    if(live&&c.map[live]!=(uint32_t)live)array_collect_roots(r,&c);
     for(n=0;n<old_entries;n++) {
         ArrayEntry entry=r->array_entries[n];
         if(!c.map[entry.owner])continue;
