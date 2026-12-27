@@ -109,17 +109,19 @@ static void RTC_PlanFinish(int ok) {
     trap_Cvar_Set("rt_batch","0");
     if (rtcBatch.exit) trap_SendConsoleCommand("quit\n");
 }
-static int RTC_CaptureExists(const RTC_Shot *q) {
+static int RTC_CaptureSize(const RTC_Shot *q) {
     char path[100];
     fileHandle_t f;
     int len;
     Com_sprintf(path,sizeof(path),"screenshots/%s.%s",q->label,rtcBatch.tga?"tga":"jpg");
     len=trap_FS_FOpenFile(path,&f,FS_READ);
     if (len>=0) trap_FS_FCloseFile(f);
-    return len>18;
+    return len;
 }
+#include "cg_cod1_render_scenario.inc"
 static void RTC_Step(void) {
     RTC_Shot *q;
+    if (rtcProbe.mode) { RTC_ProbeStep(); return; }
     if (!rtcBatch.state || !cg.snap) return;
     if (rtcBatch.state<0) { RTC_PlanFinish(0); return; }
     if (rtcBatch.index>=rtcBatch.total) { RTC_PlanFinish(1); return; }
@@ -135,7 +137,7 @@ static void RTC_Step(void) {
             }
             return;
         }
-        if (RTC_CaptureExists(q)) {
+        if (RTC_CaptureSize(q)>=0) {
             CG_Printf("[render_test] stage=batch reason=existing-file shot=%s\n",q->label);
             RTC_PlanFinish(0); return;
         }
@@ -154,7 +156,7 @@ static void RTC_Step(void) {
         rtcBatch.frame=cg.clientFrame; rtcBatch.stamp=cg.time;
         rtcBatch.state=3;
     } else if (rtcBatch.state==3 && cg.clientFrame-rtcBatch.frame>=3) {
-        if (RTC_CaptureExists(q)) {
+        if (RTC_CaptureSize(q)>18) {
             CG_Printf("[render_test] stage=saved shot=%s serial=%d tick=%d\n",q->label,
                       rtc.serial,cg.snap->serverTime);
             rtcBatch.index++; rtcBatch.state=1;

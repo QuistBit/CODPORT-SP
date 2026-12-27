@@ -54,6 +54,7 @@ void CG_RenderTestStart(void) {
         (rtc.installedBsp || !Q_stricmp(cgs.mapname,"maps/render_test.bsp"))) {
         cg_renderTestActive=qtrue;
         RTC_PlanBegin();
+        RTC_ProbeBegin();
         CG_Printf("[render_test] stage=client map=%s controls=rt\n",cgs.mapname);
     }
 }
