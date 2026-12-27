@@ -4,6 +4,14 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0731 · [E0733](native-game-runtime/evidence/iteration-0731/README.md)
+
+E0733. Исправлен отказ getKeyBinding при отрицательном идентификаторе сервера. Проверена загрузка и высадка на Windows с точным номером из журнала DroidDeck. Исправлен обход погибшего бойца. Оценки сохранены.
+
+Затронуты в технической работе — [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [Sentient · состояние, команды и память](ENGINE_SYSTEMS_READINESS.md#s-sentient), [NPC AI · Think и порядок обработки](ENGINE_SYSTEMS_READINESS.md#s-think), [NPC AI · стек состояний и контроллеры](ENGINE_SYSTEMS_READINESS.md#s-state), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [Передвижение и физика NPC](ENGINE_SYSTEMS_READINESS.md#s-motion), [Жизненный цикл gentity_t · delete, G_FreeEntity и освобождение данных VM](ENGINE_SYSTEMS_READINESS.md#s-entity-lifetime), [GSC · встроенные методы и поля объектов](ENGINE_SYSTEMS_READINESS.md#s-natives), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [NPC · атака, стрельба и укрытия](ENGINE_SYSTEMS_READINESS.md#s-npc-combat), [Серверный кадр и планировщик GAME](ENGINE_SYSTEMS_READINESS.md#s-server), [ENGINE · запуск Windows x86 и цикл приложения](ENGINE_SYSTEMS_READINESS.md#s-engine), [Клиент ENGINE · подключение и смена состояния](ENGINE_SYSTEMS_READINESS.md#s-client), [CGAME · кадр и построение сцены](ENGINE_SYSTEMS_READINESS.md#s-cgame), [Windows, клавиатура, мышь и usercmd](ENGINE_SYSTEMS_READINESS.md#s-input), [Владелец программы карты, session и INIT](ENGINE_SYSTEMS_READINESS.md#s-bootstrap).
+
+Критерии и оценки не изменились.
+
 ## 0730 · [E0732](native-game-runtime/evidence/iteration-0730/README.md)
 
 E0732. Pathfinder запускается и проходит высадку на Windows x86 без читов. С `god` включены оба маяка и получена третья задача. Исправлены выстрелы при пересечении, обновление взгляда, смена цели и ожидание в бою. Оценки сохранены.

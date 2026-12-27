@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0733](../optimization/native-game-runtime/evidence/iteration-0731/README.md)** На Windows E0733 прошла высадку без читов с номером сервера из журнала, подтверждения с FEX ещё нет. С теми же библиотеками и предыдущим EXE после двух маяков союзник дошёл до дома, но выбор сценарной записи из боевого состояния отказал в 273 000 мс.
+
 **[E0732](../optimization/native-game-runtime/evidence/iteration-0730/README.md)** После выхода 585 из команды на 185 150 мс обход бойца 575 остановился на этапе path в 185 200 мс. Проверка на DroidDeck с FEX остаётся открытой.
 
 **[E0731](../optimization/native-game-runtime/evidence/iteration-0729/README.md)** Pathfinder, третья задача. В 241 600 мс первый луч бойца 612 вернул COD1_SPATIAL_UNAVAILABLE на строке 191 в ShootVolley. Завершение прыжка на карте и работа на FEX требуют проверки.
