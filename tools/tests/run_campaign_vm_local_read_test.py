@@ -144,6 +144,7 @@ static Counts check(int mode,int native,int observe,int retire){
     if(mode==WAIT_ARGUMENT||mode==NUMBER_WAIT){
         int before=actors;
         assert(t->depth==2&&t->status==TASK_SLEEP&&t->wake_ms==1000);
+        if(map_continuation_storage(&runtime))assert(t->wait_without_arrays==((native&&!observe)?TASK_SLEEP:0));
         if(mode==NUMBER_WAIT){
             const ResultsNode *call=continuation.nodes;
             assert(call->receiver_guard&&call->receiver.kind==V_ENTITY&&call->receiver.entity.slot==5);
@@ -154,6 +155,7 @@ static Counts check(int mode,int native,int observe,int retire){
         }
         live=!retire;t->status=TASK_READY;
         assert(run_task_results(&runtime,t,&budget)==!retire);
+        assert(!t->wait_without_arrays);
         assert(actors>before);
     }
     assert(!t->depth&&t->status==TASK_DEAD&&!runtime.error[0]);
@@ -336,6 +338,17 @@ int main(void){
     check(FIELD_ARGUMENT,1,0,1);
     check(FIELD_ARGUMENT,1,1,1);
     check(FIELD_ARGUMENT,0,0,1);
+    /* The same suspend/resume path with native map storage selected. */
+    runtime.lifetime_enabled=runtime.expand_map_tasks=runtime.r243_thread_start_enabled=1;
+    runtime.r237_frame_buckets_enabled=runtime.r238_array_value_cow_enabled=1;
+    runtime.lifetime_tasks[0]=runtime.tasks;runtime.r237_next_insertion=1;
+    for(int k=0;k<8;k++){
+        check(WAIT_ARGUMENT,k&1,(k>>1)&1,(k>>2)&1);
+        check(NUMBER_WAIT,k&1,(k>>1)&1,(k>>2)&1);
+    }
+    runtime.lifetime_enabled=runtime.expand_map_tasks=runtime.r243_thread_start_enabled=0;
+    runtime.r237_frame_buckets_enabled=runtime.r238_array_value_cow_enabled=0;
+    runtime.lifetime_tasks[0]=NULL;runtime.r237_next_insertion=0;
     for(int n=2;n<=MAX_PARAMS;n++){
         recycled_slots(0,n);recycled_slots(1,n);
     }

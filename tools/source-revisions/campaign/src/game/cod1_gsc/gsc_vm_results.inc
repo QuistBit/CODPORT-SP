@@ -1106,10 +1106,12 @@ static int array_container_scan_threshold(const GscRuntime *r) {
         ? GSC_ARRAY_CONTAINER_CAPACITY / 2 : GSC_ARRAY_CONTAINER_CAPACITY * 3 / 4;
 }
 static int array_collect_at_boundary(GscRuntime *,Task *);
+static void array_task_suspend(GscRuntime *,Task *);
 static int run_task_results(GscRuntime *r,Task *task,int *budget) {
     const GscProgram *g=r->program;const Instr *i;const Func *fun;
     ResultsTask *state;ResultsPending *p;Frame *f;int status,n,target,delay,passes;
     double ms;
+    task->wait_without_arrays=0;
     if(!task->results) {
         task->results=GSC_RUNTIME_CALLOC(1,sizeof(*task->results));
         if(!task->results)return rfail(r,0,"expression continuation allocation failed");
@@ -1353,5 +1355,6 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
         results_clear_statement(state,statementFrame);
     }
     if(!task->depth)task->status=TASK_DEAD;
+    else array_task_suspend(r,task);
     return 1;
 }

@@ -51,6 +51,9 @@ static void frame_classic_value_store(Frame *f,int index,const Value *value) {
 static int frame_local_store(GscRuntime *r,Frame *f,int index,const Value *value,int line) {
     StackValue fresh={0};
     if(index<0 || index>=f->local_count)return rfail(r,line,"invalid local slot");
+#if defined(GSC_FRAME_ARRAY_ROOTS)
+    if(value&&value->kind==V_ARRAY)array_task_store(r,f);
+#endif
     if(f->compact){
         if(!stack_value_pack(f->compact->strings,value,&fresh))return rfail(r,line,"cannot store compact local");
         stack_value_clear(f->compact->strings,&f->compact->values[index]);

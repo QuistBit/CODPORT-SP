@@ -272,7 +272,7 @@ typedef struct {
     union {GscEntityRef owner;GscVehicleNodeRef vehicle;};
     char event[128];
 } EndonSubscription;
-typedef struct GscEventTask { int status, depth, retired_depth, wake_ms,cadence_event_resume; struct GscEventTask *delivery_next; uint64_t serial,frame_sequence; int r237_enqueued; uint64_t r237_insertion,r243_time_root_incarnation; char event[128];
+typedef struct GscEventTask { int status, depth, retired_depth, wake_ms,cadence_event_resume; struct GscEventTask *delivery_next; uint64_t serial,frame_sequence; int r237_enqueued,wait_without_arrays; uint64_t r237_insertion,r243_time_root_incarnation; char event[128];
                  int event_scope; uint32_t event_struct_id;
                  union {GscEntityRef event_owner;GscVehicleNodeRef event_vehicle;};
                  Value initial_self;
@@ -539,6 +539,7 @@ static int array_container_limit(const GscRuntime *r) {
         ? GSC_ARRAY_CONTAINER_STORAGE : GSC_ARRAY_CONTAINER_CAPACITY;
 }
 #include "gsc_stack_value.inc"
+static void array_task_store(GscRuntime *,const Frame *);
 #define GSC_FRAME_ARRAY_ROOTS 1
 #include "gsc_vm_frame_storage.inc"
 #undef GSC_FRAME_ARRAY_ROOTS

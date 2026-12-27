@@ -151,7 +151,9 @@ static int r238_cow_references(GscRuntime*r,const ArrayLvalue*path,int*refs,int 
  for(n=0;n<r->state_field_capacity;n++)if(r->state_fields[n].used)R238_COUNT(&r->state_fields[n].value);
 
  for(n=0;n<r->task_count;n++){
-  t=task_at(r,n);if(t->status==TASK_DEAD)continue;R238_COUNT(&t->initial_self);
+  t=task_at(r,n);if(t->status==TASK_DEAD)continue;
+  if(array_task_wait_empty(t))continue;
+  R238_COUNT(&t->initial_self);
   for(k=0;k<t->event_filter_count;k++)R238_COUNT(&t->event_filters[k]);
   if(!array_task_handles(r,t,r238_count_task_handle,&task_refs))goto original;
   s=t->results;if(!s)continue;

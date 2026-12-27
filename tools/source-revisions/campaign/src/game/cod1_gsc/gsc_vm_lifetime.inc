@@ -8,6 +8,23 @@ static Task *task_at(const GscRuntime *r,int n) {
     if(n<GSC_LIFETIME_TASK_CAPACITY)return r->lifetime_tasks[n];
     return r->extra_tasks[n-GSC_LIFETIME_TASK_CAPACITY];
 }
+/* The interpreter normally stores only to the executing task. Cover an
+ * array written to another frame before its next root walk as well. The
+ * event payload writer invalidates its known destination directly. */
+static void array_task_store(GscRuntime *r,const Frame *f){
+    Task *t;int n;
+    if(!r||r->native_readonly_scan!=1)return;
+    t=r->executing_task;
+    if(t&&(uintptr_t)f-(uintptr_t)t->frames<sizeof(t->frames)){
+        t->wait_without_arrays=0;return;
+    }
+    for(n=0;n<r->task_count;n++){
+        t=task_at(r,n);
+        if(t->wait_without_arrays&&(uintptr_t)f-(uintptr_t)t->frames<sizeof(t->frames)){
+            t->wait_without_arrays=0;return;
+        }
+    }
+}
 /* Compare pointer values only: never dereference a borrowed Task until
  * membership is established. Stable directories, no persistent index. */
 static int task_member(const GscRuntime *r,const Task *task) {
@@ -22,6 +39,7 @@ static int task_member(const GscRuntime *r,const Task *task) {
     return 0;
 }
 static void task_results_clear(Task *task) {
+    task->wait_without_arrays=0;
     task_frames_clear(task);
     if(task->results)GSC_RUNTIME_FREE(task->results);
     task->results=NULL;

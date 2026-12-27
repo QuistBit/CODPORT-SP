@@ -309,8 +309,117 @@ static void check_interleaved(void){
         }
     }
 }
+/* The only omitted task is a completed wait with no array anywhere.
+ * Compare its ordered root log and COW counts with a forced full walk. */
+static Task *wait_owner(int status){
+    Task*t;
+    reset();v.task_count=1;t=v.tasks;v.lifetime_tasks[0]=t;
+    v.expand_map_tasks=v.lifetime_enabled=v.r237_frame_buckets_enabled=v.r243_thread_start_enabled=1;
+    v.native_readonly_scan=v.map_actor_animations_enabled=1;
+    t->serial=1;t->results=&result;t->depth=MAX_FRAMES;t->status=status;
+    return t;
+}
+static void suspend_owner(Task *t,int empty){
+    v.executing_task=t;array_task_suspend(&v,t);v.executing_task=NULL;
+    assert(t->wait_without_arrays==(empty?t->status:0));
+}
+static void wait_compare(Task *t,int roots){
+    ArrayCollection a={0},b={0};
+    ArrayRootLog one={0},two={0};
+    int before[GSC_ARRAY_CONTAINER_STORAGE],after[GSC_ARRAY_CONTAINER_STORAGE],saved=t->wait_without_arrays;
+    a.record=&one;b.record=&two;
+    array_collect_roots(&v,&a);
+    assert(r238_cow_references(&v,NULL,after,1));
+    t->wait_without_arrays=0;
+    array_collect_roots(&v,&b);
+    assert(r238_cow_references_reference(&v,NULL,before,1));
+    t->wait_without_arrays=saved;
+    assert(!v.error[0]&&one.count==roots&&two.count==roots);
+    assert(!memcmp(one.slots,two.slots,(size_t)roots*sizeof(*one.slots)));
+    assert(a.count==b.count&&!a.failed&&!b.failed&&!a.record&&!b.record);
+    assert(!memcmp(a.marked,b.marked,sizeof(a.marked))&&!memcmp(a.queue,b.queue,sizeof(a.queue)));
+    assert(!memcmp(before,after,sizeof(before)));
+}
+static void check_empty_wait(void){
+    int i,k,n,depth=MAX_FRAMES-1;
+    for(int status=TASK_SLEEP;status<=TASK_EVENT;status++){
+        Task*t=wait_owner(status);
+        ResultsPending *p=result.pending+depth;
+        ResultsNode *node=result.nodes+RESULTS_EXPR_CAPACITY-1;
+        Value *slots[16+MAX_PARAMS*2];
+        n=0;slots[n++]=&t->initial_self;slots[n++]=&t->frames[depth].self;
+        slots[n++]=&t->event_filters[GSC_EVENT_PAYLOAD_CAPACITY-1];
+        slots[n++]=&node->a;slots[n++]=&node->b;slots[n++]=&node->receiver;
+        slots[n++]=&p->owner;slots[n++]=&p->receiver;
+        slots[n++]=&p->current;slots[n++]=&p->value;
+        slots[n++]=&p->path.base;slots[n++]=&p->path.owner;
+        for(k=0;k<MAX_PARAMS;k++){slots[n++]=p->args+k;slots[n++]=node->args+k;}
+        t->event_filter_count=GSC_EVENT_PAYLOAD_CAPACITY;
+        result.node_count=RESULTS_EXPR_CAPACITY;result.active[depth]=1;
+        suspend_owner(t,1);wait_compare(t,0);
+        for(i=0;i<n;i++){
+            reference(slots[i],N);suspend_owner(t,0);wait_compare(t,1);
+            slots[i]->object_token++;
+            assert(!array_collect_safe_point(&v)&&strstr(v.error,"root invalid"));
+            v.error[0]=0;assert(slots[i]->array==N&&v.array_count==N);
+            memset(slots[i],0,sizeof(*slots[i]));
+        }
+        for(k=0;k<48;k++){
+            p->ancestors[k].kind=V_ARRAY;p->ancestors[k].array=N;p->ancestors[k].object_token=v.array_token;
+            suspend_owner(t,0);wait_compare(t,1);
+            p->ancestors[k].kind=V_UNDEFINED;
+        }
+        suspend_owner(t,1);wait_compare(t,0);
+        t->status=TASK_READY;reference(slots[0],N);
+        wait_compare(t,1);
+        t->status=status;memset(slots[0],0,sizeof(*slots[0]));
+        result.active[depth]=0;reference(&p->args[MAX_PARAMS-1],N);
+        suspend_owner(t,1);wait_compare(t,0);
+        result.active[depth]=1;suspend_owner(t,0);wait_compare(t,1);
+        t->results=NULL;task_results_clear(t);assert(!t->wait_without_arrays);
+    }
+    for(i=0;i<4;i++){
+        Task*t=wait_owner(i==3?TASK_EVENT:TASK_SLEEP);Frame*f=t->frames+depth;
+        Value a={0};
+        f->classic=GSC_RUNTIME_CALLOC(1,sizeof(*f->classic));assert(f->classic);
+        f->local_count=MAX_LOCALS;f->classic_nonarrays=UINT32_MAX;
+        suspend_owner(t,1);reference(&a,N);
+        if(i==3){
+            t->event_scope=EVENT_LEVEL;strcpy(t->event,"arrived");
+            t->event_count=1;t->event_slots[0]=MAX_LOCALS-1;t->event_frame=depth;
+            v.r237_next_insertion=1;t->blast_wait_serial=1;v.next_blast_wait_serial=2;
+            assert(payload_deliver(&v,NULL,"arrived",&a,1,1)==1&&t->status==TASK_READY&&t->r237_enqueued);
+        }else{
+            v.executing_task=i==0?NULL:i==1?t:t+1;
+            assert(frame_local_store(&v,f,MAX_LOCALS-1,&a,1));
+            v.executing_task=NULL;
+        }
+        assert(!t->wait_without_arrays);wait_compare(t,1);
+        assert(array_collect_safe_point(&v)&&v.array_count==1);
+        assert(f->classic->locals[MAX_LOCALS-1].value.array==1);
+        frame_release(f);
+    }
+    {
+        Task*t=wait_owner(TASK_SLEEP);int budget=0;
+        v.native_readonly_scan=0;suspend_owner(t,0);
+        v.native_readonly_scan=1;suspend_owner(t,1);
+        t->status=TASK_READY;
+        assert(!run_task_results(&v,t,&budget)&&!t->wait_without_arrays);
+        v.error[0]=0;t->status=TASK_SLEEP;suspend_owner(t,1);
+        t->results=NULL;task_results_clear(t);assert(!t->wait_without_arrays);
+    }
+    {
+        Task*t=wait_owner(TASK_SLEEP);Frame*f=t->frames;
+        f->compact=GSC_RUNTIME_CALLOC(1,sizeof(*f->compact)+sizeof(StackValue));
+        assert(f->compact);f->local_count=1;
+        suspend_owner(t,0);
+        assert(!frame_local_store(&v,f,0,NULL,1)&&strstr(v.error,"cannot store compact local"));
+        GSC_RUNTIME_FREE(f->compact);f->compact=NULL;f->local_count=0;v.error[0]=0;
+    }
+    puts("PASS sleeping and event roots, ordered logs, COW, resume, payload and foreign frame stores");
+}
 int main(void){
-    check_identity();check_tail();check_move();check_invalid();check_interleaved();check_root_log();check_pending();
+    check_empty_wait();check_identity();check_tail();check_move();check_invalid();check_interleaved();check_root_log();check_pending();
     puts("PASS array roots identity tail compaction sparse remap validation pins");return 0;
 }
 """

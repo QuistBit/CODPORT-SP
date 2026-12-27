@@ -54,6 +54,45 @@ static int array_task_handles(GscRuntime *r,Task *t,ArrayTaskHandleVisit visit,v
     }
     return 1;
 }
+/* Zero means walk every root. A completed wait has no writer until its
+ * dispatch or event delivery. Record only the absence of array handles.
+ * Never infer completeness from a slot number, time, or count of arrays.
+ * Leave the stack interpreter and archives on the full walker. Inspect
+ * all captured slots, including trailing arguments and hidden ancestors.
+ * Any array kind, even with an invalid ID or token, needs the full walk. */
+static int array_task_reject_handle(GscRuntime *r,uint32_t *id,const uint64_t *token,void *context){
+    (void)r;(void)id;(void)token;(void)context;return 0;
+}
+static void array_task_suspend(GscRuntime *r,Task *t){
+    int i,j;ResultsTask *s=t->results;
+    t->wait_without_arrays=0;
+    if(!map_continuation_storage(r)||r->native_readonly_scan!=1||
+       !r->map_actor_animations_enabled||r->r55_breakdown_scope||r->placed_cohort||
+       r->executing_task!=t||r->error[0]||
+       (t->status!=TASK_SLEEP&&t->status!=TASK_EVENT)||
+       !s||r->stack_program.words||t->stack||t->wait_archive||t->initial_self.kind==V_ARRAY||
+       (unsigned)t->depth>MAX_FRAMES||(unsigned)s->node_count>RESULTS_EXPR_CAPACITY||
+       (unsigned)t->event_filter_count>GSC_EVENT_PAYLOAD_CAPACITY)return;
+    for(i=0;i<t->event_filter_count;i++)if(t->event_filters[i].kind==V_ARRAY)return;
+    for(i=0;i<t->depth;i++)if(t->frames[i].compact)return;
+    if(!array_task_handles(r,t,array_task_reject_handle,NULL))return;
+    for(i=0;i<s->node_count;i++){
+        const ResultsNode *node=s->nodes+i;
+        if(node->a.kind==V_ARRAY||node->b.kind==V_ARRAY||node->receiver.kind==V_ARRAY)return;
+        for(j=0;j<MAX_PARAMS;j++)if(node->args[j].kind==V_ARRAY)return;
+    }
+    for(i=0;i<t->depth;i++)if(s->active[i]){
+        const ResultsPending *p=s->pending+i;
+        if(p->owner.kind==V_ARRAY||p->receiver.kind==V_ARRAY||p->current.kind==V_ARRAY||
+           p->value.kind==V_ARRAY||p->path.owner.kind==V_ARRAY||p->path.base.kind==V_ARRAY)return;
+        for(j=0;j<MAX_PARAMS;j++)if(p->args[j].kind==V_ARRAY)return;
+        for(j=0;j<48;j++)if(p->ancestors[j].kind==V_ARRAY)return;
+    }
+    t->wait_without_arrays=t->status;
+}
+static int array_task_wait_empty(const Task *t){
+    return (t->status==TASK_SLEEP||t->status==TASK_EVENT)&&t->wait_without_arrays==t->status;
+}
 typedef struct {uint32_t owner; int count;} ArrayAliasCount;
 static int array_unshared_handle(GscRuntime *r,uint32_t *id,const uint64_t *token,void *context) {
     ArrayAliasCount *alias=context;
@@ -133,6 +172,7 @@ static void array_collect_roots(GscRuntime *r,ArrayCollection *c) {
         array_collect_value(r,c,&r->state_fields[n].value);
     for(n=0;n<r->task_count;n++) {
         task=task_at(r,n);if(task->status==TASK_DEAD)continue;
+        if(array_task_wait_empty(task))continue;
         array_collect_value(r,c,&task->initial_self);
         for(k=0;k<task->event_filter_count;k++)array_collect_value(r,c,&task->event_filters[k]);
         if(!array_task_handles(r,task,array_collect_handle,c))return;
