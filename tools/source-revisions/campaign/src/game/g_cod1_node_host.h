@@ -74,6 +74,7 @@ typedef struct {
 int G_Cod1NodeGraphNegotiationPair(GscSession*,uint64_t,const GscNodeRef*,const GscNodeRef*,cod1NegotiationPair_t*);
 /* Pure allocation/graph check inside an enclosing live map/resource lease. */
 int G_Cod1NodeGraphNegotiationCurrent(const cod1NegotiationPair_t*);
+int G_Cod1NodeGraphNegotiationPath(uint64_t,unsigned,unsigned,cod1NegotiationPair_t*);
 typedef struct {uint64_t receipt;uint32_t nodes,links,beginRefs,owners;} cod1NodeGraphPublication_t;
 cod1NodeGraphPublication_t G_Cod1NodeGraphPublishedInfo(GscSession *,uint64_t,uint64_t);
 
