@@ -305,6 +305,52 @@ static void recycled_slots(int method,int count){
         expect_zero(continuation.nodes+i,sizeof(ResultsNode));
     }
 }
+
+/* Only the ordered path is eligible for an entry read while recording
+ * keys. Every assignment must validate its newly captured path. */
+static void ordered_store(int native,int observer,int n,int fromField,int lose){
+    Task*t=bind_task(native);
+    GscBreakdown55 scope={0};
+    int before,entry=0,budget=8000,ok;
+    Value result={0};
+    assemble(EMPTY_RETURN);
+    scope.clock=clock_read;runtime.r55_breakdown_scope=observer?&scope:NULL;
+    runtime.arrays_enabled=program.arrays_mode=runtime.game_array_enabled=1;
+    runtime.r238_array_value_cow_enabled=program.r238_array_value_cow_selected=1;
+    runtime.owned_numeric_delete_enabled=program.owned_numeric_delete_selected=1;
+    runtime.sparse_numeric_arrays_enabled=1;
+    memset(runtime.arrays,0,sizeof(runtime.arrays));memset(runtime.array_entries,0,sizeof(runtime.array_entries));
+    runtime.array_entry_count=runtime.array_count=0;array_index_rebuild55(&runtime);
+    fields[0].used=1;fields[0].owner_kind=V_ENTITY;fields[0].owner=t->initial_self.entity;
+    strcpy(fields[0].name,"mark");scalar_integer(&fields[0].value,3);
+    expressions[6]=(Expr){0};expressions[6].kind=E_INDEX;expressions[6].a=1;
+    expressions[6].b=fromField==1?5:0;
+    expressions[7]=(Expr){0};expressions[7].kind=E_INDEX;expressions[7].a=6;
+    assert(push_frame(&runtime,t,0,NULL,0,&t->initial_self,0));
+    assert(results_guard_read(&runtime,t,0,&entry));
+    continuation.active[0]=1;
+    before=owners;fail_read=lose;
+    ok=results_assign(&runtime,t,t->frames,5+n,fromField==2?5:0,0,0,&budget,entry);
+    assert(!runtime.error[0]&&ok==!lose&&host_reads==(fromField!=0));
+    if(lose)assert(t->context_retired&&!runtime.array_entry_count);
+    else{
+        if(native&&!observer&&!fromField)assert(owners-before==3);
+        assert(!continuation.pending[0].path.count&&!continuation.pending[0].path_ready);
+        assert(results_eval(&runtime,t,t->frames,5+n,&result,0,&budget)==1);
+        assert(result.kind==V_NUMBER&&result.number==(fromField==2?3:1));
+    }
+    if(t->depth)frame_release(t->frames);
+    t->depth=0;runtime.r55_breakdown_scope=NULL;
+    runtime.arrays_enabled=program.arrays_mode=runtime.game_array_enabled=0;
+    runtime.r238_array_value_cow_enabled=program.r238_array_value_cow_selected=0;
+    runtime.owned_numeric_delete_enabled=program.owned_numeric_delete_selected=0;
+    runtime.sparse_numeric_arrays_enabled=0;
+}
+static void ordered_stores(void){
+    for(int k=0;k<4;k++)for(int n=1;n<=2;n++)for(int f=0;f<=2;f++)
+        for(int lose=0;lose<=(f!=0);lose++)ordered_store(k&1,k>>1,n,f,lose);
+    puts("PASS ordered keys, values, callbacks and cancellation");
+}
 static void retire_receiver(int native,int observe){
     Task*t=bind_task(native);
     GscBreakdown55 scope={0};
@@ -407,7 +453,7 @@ static void receiver_edge(int native,int observe,int which){
         assert(ok==1&&result.kind==V_NUMBER&&result.number==19&&!runtime.error[0]);
         assert(host_reads==(which==0));
         if(native&&!observe){
-            assert(exitRead&&owners-before==(which==1?0:2));
+            assert(exitRead&&owners-before==(which==1?0:1));
         }else assert(owners>before);
     }else if(which==3){
         assert(!ok&&host_reads==1&&!runtime.error[0]&&t->context_retired);
@@ -418,6 +464,74 @@ static void receiver_edge(int native,int observe,int which){
     if(t->depth)frame_release(t->frames);
     t->depth=0;runtime.error[0]=0;runtime.r55_breakdown_scope=NULL;
     stale_peer=retire_guard=0;
+}
+
+/* A field can retire the task, retire a captured peer, mutate a
+ * captured array root, fail outright, or invalidate the native binding. */
+static int field_mode,field_action,field_visits;
+static void field_effect(void){
+    Value v={0};++field_visits;
+    if(field_action==1)live=0;
+    if(field_action==2)stale_peer=1;
+    if(field_action==3){
+        scalar_integer(&v,17);
+        assert(assignment(&runtime,runtime.executing_task->frames,"x",v,0));
+    }
+    if(field_action==5)runtime.native_readonly_scan=0;
+}
+static int field_probe(void*u,const GscEntityRef*e,const char*n,char*error,size_t size){
+    assert(classify(u,e,n,error,size)==GSC_ENTITY_FIELD_DYNAMIC);
+    if(!field_mode)field_effect();
+    return field_mode;
+}
+static int value_probe(void*u,const GscEntityRef*e,const char*n,GscStringCastValue*v,char*error,size_t size){
+    assert(!u&&e->slot==5&&!strcmp(n,"mark"));
+    field_effect();v->type=5;v->integer=19;return field_action!=4;
+}
+static int ref_probe(void*u,const GscEntityRef*e,const char*n,GscEntityRef*v,char*error,size_t size){
+    assert(!u&&e->slot==5&&!strcmp(n,"mark"));
+    field_effect();*v=*e;v->slot=7;return field_action!=4;
+}
+static void checked_field(int native,int observer,int type,int effect){
+    Task*t=bind_task(native);
+    GscBreakdown55 scope={0};
+    int before,entry=0,exitRead=0,budget=8000,ok;
+    Value result={0},peer=t->initial_self;
+    peer.entity.slot=6;
+    assemble(EMPTY_RETURN);
+    scope.clock=clock_read;runtime.r55_breakdown_scope=observer?&scope:NULL;
+    assert(push_frame(&runtime,t,0,NULL,0,&t->initial_self,0));
+    runtime.entity_fields.classify=field_probe;
+    runtime.entity_fields.read=value_probe;
+    runtime.entity_fields.read_reference=ref_probe;
+    field_mode=type;field_action=effect;field_visits=0;
+    if(effect==2){continuation.pending[0].owner=peer;continuation.pending[0].owner_guard=1;}
+    if(effect==3){continuation.pending[0].path_ready=1;continuation.pending[0].path.root=1;}
+    assert(results_guard_read(&runtime,t,0,&entry));
+    before=owners;
+    ok=results_eval_continuation(&runtime,t,t->frames,5,&result,0,&budget,entry,&exitRead);
+    assert(host_reads==1&&field_visits==1);
+    if(!effect||effect==5){
+        assert(ok==1&&!runtime.error[0]);
+        if(type==GSC_ENTITY_FIELD_VALUE)assert(result.kind==V_NUMBER&&result.number==19);
+        else if(type==GSC_ENTITY_FIELD_REFERENCE)assert(result.kind==V_ENTITY&&result.entity.slot==7);
+        else assert(result.kind==V_UNDEFINED);
+        if(native&&!observer&&!effect)assert(exitRead&&owners-before==(type==0?1:type==1?2:4));
+        if(effect==5)assert(!exitRead);
+    }else if(effect==1)assert(!ok&&!runtime.error[0]&&t->context_retired);
+    else{
+        assert(!ok&&live);
+        assert(strstr(runtime.error,effect==2?"state receiver is stale or missing":
+            effect==3?"captured array root changed":"refused"));
+    }
+    if(t->depth)frame_release(t->frames);
+    t->depth=0;runtime.error[0]=0;runtime.r55_breakdown_scope=NULL;
+    runtime.entity_fields.read=NULL;runtime.entity_fields.read_reference=NULL;stale_peer=0;
+}
+static void checked_fields(void){
+    for(int k=0;k<4;k++)for(int type=0;type<=2;type++)for(int effect=0;effect<=5;effect++)
+        if(type||effect!=4)checked_field(k&1,k>>1,type,effect);
+    puts("PASS dynamic, scalar and reference fields after callback, capture loss and binding change");
 }
 static void method_statement(int native,int observe,int stale){
     Task*t=bind_task(native);
@@ -455,6 +569,8 @@ int main(void){
     actor_bound_cases();
     numeric_cases();
     receiver_cases();
+    ordered_stores();
+    checked_fields();
     for(m=0;m<=NUMBER_FIELD;m++){
         Counts a=check(m,1,0,0),b=check(m,1,1,0),c=check(m,0,0,0),d=check(m,0,1,0);
         printf("case %d steps %d native %d observer %d generic %d\n",m,a.steps,a.maps,b.maps,c.maps);

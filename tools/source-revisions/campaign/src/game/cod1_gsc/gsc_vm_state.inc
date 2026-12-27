@@ -229,14 +229,17 @@ static void state_fields_retire_entity(GscRuntime *r,const GscEntityRef *owner) 
     }
 }
 static int state_field_value(GscRuntime *r,const Value *receiver,const char *name,
-                             int line,Value *out,int property) {
-    int index;
+                             int line,Value *out,int property,int *checked) {
+    int index,classified=0;
+    if(checked)*checked=0;
     if(r->executing_task&&r->executing_task->status==TASK_DEAD)return 0;
     if(receiver->kind==V_ENTITY) {
-        int native=entity_field_classify(r,&receiver->entity,name,line);
+        /* Classification can supply a read only for the VM table.
+         * All provider paths below discard it before dispatch. */
+        int native=entity_field_classify_read(r,&receiver->entity,name,line,&classified);
         if(native<0)return 0;
-        if(native==GSC_ENTITY_FIELD_REFERENCE)return entity_field_read_reference(r,&receiver->entity,name,line,out);
-        if(native==GSC_ENTITY_FIELD_VALUE)return entity_field_read(r,&receiver->entity,name,line,out);
+        if(native==GSC_ENTITY_FIELD_REFERENCE)return entity_field_read_reference(r,&receiver->entity,name,line,out,checked);
+        if(native==GSC_ENTITY_FIELD_VALUE)return entity_field_read(r,&receiver->entity,name,line,out,checked);
     }
     if(r->controls_enabled&&receiver->kind==V_ENTITY&&control_metadata_name(name))
         return bridge_control_string(r,receiver,name,line,out);
@@ -250,6 +253,7 @@ static int state_field_value(GscRuntime *r,const Value *receiver,const char *nam
     memset(out,0,sizeof(*out));
     if(index>=0)*out=r->state_fields[index].value;
     else if(receiver->kind==V_VEHICLE_NODE)return vehicle_node_field_read(r,receiver,name,line,out);
+    if(checked)*checked=classified;
     return 1;
 }
 static int state_field_read(GscRuntime *r,const Value *receiver,const char *name,
@@ -258,7 +262,7 @@ static int state_field_read(GscRuntime *r,const Value *receiver,const char *name
     if(receiver&&receiver->kind==V_HUDELEM)return hud_field_read(r,receiver,name,line,out);
     if(receiver&&receiver->kind==V_NODE)return node_field_read(r,receiver,name,line,out);
     if(!state_field_receiver(r,receiver,name,line))return 0;
-    return state_field_value(r,receiver,name,line,out,property);
+    return state_field_value(r,receiver,name,line,out,property,NULL);
 }
 static int state_field_write(GscRuntime *r,const Value *receiver,const char *name,
                              const Value *value,int line) {

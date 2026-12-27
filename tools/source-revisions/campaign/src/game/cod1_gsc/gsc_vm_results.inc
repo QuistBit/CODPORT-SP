@@ -367,11 +367,13 @@ static int results_local_read(const GscRuntime *r,int checked) {
  * dispatch, re-entry or a yield. A new receiver always goes through
  * state_receiver_after_entry, including its allocation/retirement checks.
  * Non-entity classes (including WORLD) keep their own field authority. */
-static int results_receiver_entry(GscRuntime *r,Task *task,const Value *receiver,int checked) {
+static int results_native_entry(GscRuntime *r,Task *task,int checked) {
     return results_local_read(r,checked)&&r->executing_task==task&&task->status==TASK_READY&&
         r->state_enabled&&r->readonly_context.frame_active&&!task->returned_body.serial&&
-        !r->error[0]&&!r->state_arena_busy&&!r->entity_prepare_busy&&!r->entity_certificate_busy&&
-        (receiver->kind==V_ENTITY||receiver->kind==V_LEVEL);
+        !r->error[0]&&!r->state_arena_busy&&!r->entity_prepare_busy&&!r->entity_certificate_busy;
+}
+static int results_receiver_entry(GscRuntime *r,Task *task,const Value *receiver,int checked) {
+    return results_native_entry(r,task,checked)&&(receiver->kind==V_ENTITY||receiver->kind==V_LEVEL);
 }
 static int results_capture_receiver(GscRuntime *r,Task *task,const Value *receiver,int line,int checked) {
     return results_receiver_entry(r,task,receiver,checked)?
@@ -403,7 +405,7 @@ static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expre
     while(state->node_count) {
         ResultsNode *node=&state->nodes[state->node_count-1];
         const Expr *e=&r->program->expr[node->expression];Value value;
-        int done=0,nativeRead=0,localOnly=0;
+        int done=0,nativeRead=0,localOnly=0,fieldRead=0;
         if(node->frame!=frame)return rfail(r,line,"invalid expression continuation frame");
         if(!flow_budget(r,budget,line))return 0;
         if(continuationChecked){
@@ -440,12 +442,11 @@ static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expre
                     if(!array_field_read(r,&node->a,e->name,line,&value))return 0;
                 } else if(results_receiver_entry(r,task,&node->a,nativeRead)) {
                     int property=control_property_descriptor(r->program,e->name);
-                    /* A level field is just a VM table read. Entity fields
-                     * can classify or invoke a provider. Always take their
-                     * post-call guard, even for a dynamic or absent field. */
+                    /* Only a level field can use the opening read.
+                     * An entity always needs a new, post-callback read. */
                     localOnly=node->a.kind==V_LEVEL;
                     if(!state_receiver_after_entry(r,&node->a,line)||
-                       !state_field_value(r,&node->a,e->name,line,&value,property))return 0;
+                       !state_field_value(r,&node->a,e->name,line,&value,property,&fieldRead))return 0;
                 } else if(!state_field_read(r,&node->a,e->name,line,&value))return 0;
             } else if(!R55B_CALL(r,R55B_NATIVE_EXPR,invoke_builtin_expression(r,e->target,&node->a,1,line,&value)))return 0;
             done=1;break;
@@ -846,8 +847,14 @@ script_call:
             int destination=node->destination;
             int parentChecked=nativeRead && localOnly;
             state->node_count--;
-            /* Dropping a node after a VM-local operation only removes guards. Recheck after
-             * all other operations, including host-backed variable reads. */
+            /* A field may have just validated the task, self chain and
+             * receiver after the last callback. Still check every captured
+             * receiver, owner, function, root and ancestor at the original
+             * boundary. Any unsupported scan takes the ordered guard. */
+            if(fieldRead&&results_native_entry(r,task,fieldRead)&&task->results==state){
+                int read=0;
+                parentChecked=results_readonly_guards(r,task,&read)==1;
+            }
             if(!parentChecked && !R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,line,&parentChecked)))return 0;
             if(!state->node_count||state->nodes[state->node_count-1].frame!=frame) {
                 *out=value;pending->expression_active=0;
@@ -981,8 +988,12 @@ static int results_assign(GscRuntime *r,Task *task,Frame *f,int lhs,int rhs,int 
     if(!p->assignment_active) {
         p->assignment_active=1;p->lhs=lhs;p->rhs=rhs;p->op=op;p->assign_phase=0;
         if(e->kind==E_INDEX) {
-            /* Fresh path preparation changes capture metadata. Recheck. */
-            entryChecked=0;
+            /* The ordered form first records expression indices only.
+             * Until path_ready, neither an owner nor a path has been
+             * captured. The guard cannot read chain[] or unbound keys. */
+            if(!ordered||p->path_ready||p->path.count||p->owner_guard||p->receiver_guard||
+               !results_local_read(r,entryChecked))
+                entryChecked=0;
             if(!array_lvalue_valid(r->program,lhs))return rfail(r,line,"unsupported array lvalue");
             index=lhs;while(r->program->expr[index].kind==E_INDEX) {
                 p->chain[p->path.count++]=index;index=r->program->expr[index].a;
@@ -993,8 +1004,9 @@ static int results_assign(GscRuntime *r,Task *task,Frame *f,int lhs,int rhs,int 
     while(p->assign_phase<6) {
         int entryRead=entryChecked;
         const Expr *root=e->kind==E_INDEX?&r->program->expr[p->path.root]:e;
-        /* Every phase consumes its entry proof. Only an unguarded local
-         * value or the RHS store below may supply the next one. */
+        /* Each phase consumes its entry proof. A successful native data
+         * evaluation may supply a fresh one only across local stores.
+         * A yield always returns to an independent statement guard. */
         entryChecked=0;
         if(!flow_budget(r,budget,line)||
            (!entryRead&&!R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,line,&entryRead))))return 0;
@@ -1004,16 +1016,18 @@ static int results_assign(GscRuntime *r,Task *task,Frame *f,int lhs,int rhs,int 
         if(ordered&&p->assign_phase==0) {
             if(array_assignment_clear(r->program,rhs,op))memset(&p->value,0,sizeof(p->value));
             else {
-                status=R55B_CALL(r,R55B_EVAL,results_eval_checked(r,task,f,rhs,&p->value,line,budget,entryRead));
+                status=results_eval_data(r,task,f,rhs,&p->value,line,budget,&entryRead);
                 if(status!=1)return status;
             }
+            if(!p->path_ready)entryChecked=results_local_read(r,entryRead);
             p->assign_phase=1;continue;
         }
         if(ordered&&p->assign_phase==1&&p->key_index<p->path.count) {
             n=p->key_index;
-            status=R55B_CALL(r,R55B_EVAL,results_eval_checked(r,task,f,r->program->expr[p->chain[n]].b,&key,line,budget,entryRead));
+            status=results_eval_data(r,task,f,r->program->expr[p->chain[n]].b,&key,line,budget,&entryRead);
             if(status!=1)return status;
             array_source_key(&key,&p->path.keys[p->path.count-1-n]);
+            if(!p->path_ready)entryChecked=results_local_read(r,entryRead);
             p->key_index++;continue;
         }
         if(p->assign_phase==0||(ordered&&p->assign_phase==1)) {
@@ -1037,7 +1051,7 @@ static int results_assign(GscRuntime *r,Task *task,Frame *f,int lhs,int rhs,int 
                 }else status=R55B_CALL(r,R55B_EVAL,results_eval_checked(r,task,f,e->kind==E_INDEX?p->path.root:lhs,&p->current,line,budget,entryRead));
                 if(status!=1)return status;
                 if(e->kind==E_INDEX)p->path.base=p->current;
-            }
+            } else if(e->kind==E_VAR)entryChecked=results_local_read(r,entryRead);
             if(ordered) {
                 for(n=0;n<p->path.count;n++) {
                     if(!array_source_key_valid(r,&p->path.keys[n],line))return 0;
@@ -1048,6 +1062,8 @@ static int results_assign(GscRuntime *r,Task *task,Frame *f,int lhs,int rhs,int 
                     if(p->current.kind==V_ARRAY&&!array_read_key(r,p->current.array,&p->path.keys[n],line,&next))return 0;
                     p->ancestors[n]=results_capture_ancestor(&next);p->current=next;
                 }
+                /* Resolve the captured root and its ancestors again on
+                 * entry to phase four, before publishing any write. */
                 p->path_ready=1;p->assign_phase=4;continue;
             }
             if(e->kind==E_INDEX)p->path_ready=1;
@@ -1081,14 +1097,18 @@ static int results_assign(GscRuntime *r,Task *task,Frame *f,int lhs,int rhs,int 
             if(e->kind!=E_INDEX)entryChecked=results_local_read(r,entryRead);
             p->assign_phase=4;
         } else if(p->assign_phase==4) {
-            /* The mutation evaluator clears its separate output before
-             * dispatch; do not copy the RHS just to overwrite it. */
+            /* This phase has already checked any captured path. A
+             * plain copy and integer scalar arithmetic cannot dispatch
+             * a provider or alter a guard. Classify before dispatch. */
+            int local=!op;
             if(op) {
+                local=e->kind==E_VAR&&p->current.kind==V_NUMBER&&p->value.kind==V_NUMBER&&
+                    p->current.integer==1&&p->value.integer==1&&
+                    (op==GSC_MUT_INC||op==GSC_MUT_DEC||op==GSC_MUT_ADD||
+                     op==GSC_MUT_SUB||op==GSC_MUT_MUL||op==GSC_MUT_DIV);
                 if(!results_mutation(r,lhs,op,&p->current,&p->value,line,&result))return 0;
             } else result=p->value;
-            /* A plain store only copied the value since this phase's
-             * read. Keep the final guard after all mutation operators. */
-            if((op||e->kind==E_INDEX||!results_local_read(r,entryRead))&&!results_guard(r,task,line))return 0;
+            if((!local||!results_local_read(r,entryRead))&&!results_guard(r,task,line))return 0;
             if(!(e->kind==E_INDEX?array_lvalue_commit(r,task,f,&p->path,&result,array_assignment_clear(r->program,p->rhs,p->op),line):
                 e->kind==E_VAR?assignment(r,f,e->name,result,line):
                 state_field_write(r,&p->owner,e->name,&result,line)))return 0;

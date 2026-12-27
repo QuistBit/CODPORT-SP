@@ -26,10 +26,16 @@ static int entity_field_native_receivers(GscRuntime *r,const GscEntityRef *ref){
     return r->entities.validate(r->entities.user,&borrowed)==1 &&
            state_ref_equal(&borrowed,ref) && !r->error[0];
 }
-static int entity_field_finish(GscRuntime *r,const GscEntityRef *ref,int line) {
+static int entity_field_finish(GscRuntime *r,const GscEntityRef *ref,int line,int *checked) {
     int alive;
+    if(checked)*checked=0;
     if(r->error[0])return -1;
-    if(entity_field_native_receivers(r,ref))return 1;
+    /* Only the task certificate just taken AFTER the field callback
+     * and successful native allocation reads can supply this result. */
+    if(entity_field_native_receivers(r,ref)){
+        if(checked)*checked=1;
+        return 1;
+    }
     if(r->error[0])return -1;
     if(r->executing_task) {
         if(!refresh_state_context(r,r->executing_task))return -1;
@@ -45,7 +51,7 @@ static int entity_field_begin(GscRuntime *r,int line) {
     if(r->entity_field_busy||r->entity_method_busy)return rfail(r,line,"native entity field callback reentered");
     r->entity_field_busy=1;return 1;
 }
-static int entity_field_classify(GscRuntime *r,const GscEntityRef *owner,const char *name,int line) {
+static int entity_field_classify_read(GscRuntime *r,const GscEntityRef *owner,const char *name,int line,int *checked) {
     GscEntityRef ref;char copied[128],error[256];int native,finished;
     if(!r->entity_fields_enabled)return 0;
     if(!name||!name[0]||strlen(name)>=sizeof(copied))return -1;
@@ -59,7 +65,10 @@ static int entity_field_classify(GscRuntime *r,const GscEntityRef *owner,const c
        (native!=GSC_ENTITY_FIELD_REFERENCE || !r->entity_fields.read_reference)){
         rfail(r,line,"native field namespace unavailable: %s",error);return -1;
     }
-    finished=entity_field_finish(r,owner,line);return finished<0?finished:native;
+    finished=entity_field_finish(r,owner,line,checked);return finished<0?finished:native;
+}
+static int entity_field_classify(GscRuntime *r,const GscEntityRef *owner,const char *name,int line) {
+    return entity_field_classify_read(r,owner,name,line,NULL);
 }
 static int entity_field_export(const Value *v,GscStringCastValue *out) {
     memset(out,0,sizeof(*out));
@@ -98,7 +107,7 @@ static int entity_field_import(const GscStringCastValue *v,Value *out) {
     }
     return 1;
 }
-static int entity_field_read(GscRuntime *r,const GscEntityRef *owner,const char *name,int line,Value *out) {
+static int entity_field_read(GscRuntime *r,const GscEntityRef *owner,const char *name,int line,Value *out,int *checked) {
     GscEntityRef ref=*owner;GscStringCastValue value;Value copy;char copied[128],error[256];int ok,finished;
     str_copy(copied,sizeof(copied),name);memset(error,0,sizeof(error));memset(&value,0xa5,sizeof(value));
     if(!entity_field_begin(r,line))return 0;
@@ -107,7 +116,8 @@ static int entity_field_read(GscRuntime *r,const GscEntityRef *owner,const char 
     if(r->error[0])return 0;
     if(!entity_task_current(r))return 0;
     if(ok!=1)return rfail(r,line,"native field read refused: %s (field=%s slot=%u)",error,copied,(unsigned)ref.slot);
-    finished=entity_field_finish(r,owner,line);if(finished<0)return 0;
+    /* A node still has its own liveness callback below. */
+    finished=entity_field_finish(r,owner,line,value.type==GSC_FIELD_NODE14?NULL:checked);if(finished<0)return 0;
     if(value.type==GSC_FIELD_NODE14){
         int alive;
         GscStringCastValue checked={0};
@@ -119,12 +129,12 @@ static int entity_field_read(GscRuntime *r,const GscEntityRef *owner,const char 
         if(!GscFieldNode14Name(name)||!state_ref_equal(owner,&ref)||memcmp(&checked,&value,sizeof(value)))
             return rfail(r,line,"invalid sentient node field");
         if(!node_ref_live(r,&copy.node,line,&alive))return 0;
-        if(!alive||entity_field_finish(r,owner,line)<1)return rfail(r,line,"sentient node retired");
+        if(!alive||entity_field_finish(r,owner,line,NULL)<1)return rfail(r,line,"sentient node retired");
     }else if(!entity_field_import(&value,&copy))return rfail(r,line,"native field read returned an invalid value");
     *out=copy;return 1;
 }
 static int entity_field_read_reference(GscRuntime *r,const GscEntityRef *owner,
-    const char *name,int line,Value *out) {
+    const char *name,int line,Value *out,int *checked) {
     GscEntityRef borrowed=*owner,target={0,0,0};
     Value result;
     char field[128],error[256]={0};
@@ -148,7 +158,7 @@ static int entity_field_read_reference(GscRuntime *r,const GscEntityRef *owner,
     if(present)
         live=target.epoch==owner->epoch && target.generation && state_entity_live(r,&target)==1;
     r->entity_field_busy=0;
-    if(!entity_task_current(r) || entity_field_finish(r,owner,line)!=1)return 0;
+    if(!entity_task_current(r) || entity_field_finish(r,owner,line,checked)!=1)return 0;
     if(!live)return rfail(r,line,"native entity reference is stale or outside the receiver map");
     memset(&result,0,sizeof(result));
     if(present){result.kind=V_ENTITY;result.entity=target;}
@@ -165,5 +175,5 @@ static int entity_field_write(GscRuntime *r,const GscEntityRef *owner,const char
     if(r->error[0])return 0;
     if(!entity_task_current(r))return !r->error[0];
     if(ok!=1)return rfail(r,line,"native field write refused: %s",error);
-    finished=entity_field_finish(r,owner,line);return finished==1||finished==-2;
+    finished=entity_field_finish(r,owner,line,NULL);return finished==1||finished==-2;
 }

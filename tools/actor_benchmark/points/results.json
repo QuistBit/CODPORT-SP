@@ -57,7 +57,7 @@
       },
       {
         "hot": true,
-        "anchor": "if((op||e->kind==E_INDEX||!results_local_read(r,entryRead))&&",
+        "anchor": "if((!local||!results_local_read(r,entryRead))&&",
         "after": "(C1PERF_WORK(\"guard_call_assign_final\",1),1)&&"
       }
     ]

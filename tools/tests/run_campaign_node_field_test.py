@@ -69,7 +69,7 @@ static int node_ref_live(GscRuntime*r,GscNodeRef*v,int line,int*alive){
 }
 #define str_copy(s,n,v) strcpy_s(s,n,v)
 #define state_ref_equal(a,b) (!memcmp(a,b,sizeof(*a)))
-#define entity_field_finish(r,o,l) (valid?1:-1)
+#define entity_field_finish(r,o,l,checked) (valid?1:-1)
 #define entity_field_begin(r,l) ((r)->entity_field_busy=1)
 #define entity_task_current(r) 1
 #define rfail(...) 0
@@ -79,14 +79,14 @@ static GscEntityRef owner={123,2,7};
 static void reject(const char*field){
  Value before,out;
  memset(&before,0xa5,sizeof(before));out=before;
- assert(!entity_field_read(&vm,&owner,field,7,&out)&&!vm.entity_field_busy&&!memcmp(&before,&out,sizeof(out)));
+ assert(!entity_field_read(&vm,&owner,field,7,&out,NULL)&&!vm.entity_field_busy&&!memcmp(&before,&out,sizeof(out)));
 }
 int main(void){
  cod1SentientRecord_t*s=cod1Sentients;
  Value out;
  vm.entity_fields.read=read_field;
- assert(entity_field_read(&vm,&owner,"Node",7,&out)&&!out.kind);
- assert(entity_field_read(&vm,&owner,"chainnode",7,&out)&&!out.kind);
+ assert(entity_field_read(&vm,&owner,"Node",7,&out,NULL)&&!out.kind);
+ assert(entity_field_read(&vm,&owner,"chainnode",7,&out,NULL)&&!out.kind);
  s->claimGraph=s->chainGraph=cod1NodePublication;
  for(unsigned i=0;i<2048;++i){
   unsigned id=(i*567+83)%2048;
@@ -97,14 +97,14 @@ int main(void){
   unsigned id=(physical*567+83)%2048;
   s->rawGoal.node0040=physical+1;
   s->rawGoal.node004c=2048-physical;
-  assert(entity_field_read(&vm,&owner,"NoDE",7,&out)&&out.kind==V_NODE&&
+  assert(entity_field_read(&vm,&owner,"NoDE",7,&out,NULL)&&out.kind==V_NODE&&
       out.node.epoch==cod1NodeEpoch&&out.node.index==id&&out.node.generation==1);
-  assert(entity_field_read(&vm,&owner,"chainNode",7,&out)&&out.kind==V_NODE&&
+  assert(entity_field_read(&vm,&owner,"chainNode",7,&out,NULL)&&out.kind==V_NODE&&
       out.node.index==((2047-physical)*567+83)%2048);
   inverse[id]^=1;reject("node");inverse[id]^=1;
  }
  reject("node");physical=2047;
- claim=0;reject("node");assert(entity_field_read(&vm,&owner,"chainnode",7,&out));claim=1;
+ claim=0;reject("node");assert(entity_field_read(&vm,&owner,"chainnode",7,&out,NULL));claim=1;
  --s->claimGraph;reject("node");++s->claimGraph;
  --s->chainGraph;reject("chainnode");++s->chainGraph;
  ++cod1NodePublication;reject("node");--cod1NodePublication;
@@ -113,7 +113,7 @@ int main(void){
  live=0;reject("node");live=1;
  corrupt=1;reject("node");corrupt=2;reject("other");corrupt=0;
  s->rawGoal.node004c=2049;reject("chainnode");
- s->rawGoal.node0040=0;assert(entity_field_read(&vm,&owner,"node",7,&out)&&!out.kind);
+ s->rawGoal.node0040=0;assert(entity_field_read(&vm,&owner,"node",7,&out,NULL)&&!out.kind);
  puts("PASS 4096 node reads, 2048 inverse mismatches, independent claims, stale and null fields");
  return 0;
 }
