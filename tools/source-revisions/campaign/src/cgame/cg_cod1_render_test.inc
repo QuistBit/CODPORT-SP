@@ -13,7 +13,7 @@ static struct {
     RTC_Sample sample[RT_MAX_ROWS];
     int rowForEntity[MAX_GENTITIES];
     int serial,count,zone,page,slot,cam,elapsed,trace,previousLog,ready;
-    int drawingHud;
+    int drawingHud,hudSample;
 } rtc;
 static int RTC_Read(const char *key,int low,int high,int def) {
     char text[48];
@@ -45,6 +45,7 @@ static void RTC_PrintHelp(void) {
     CG_Printf("rt zone A..I | page -1..N | next | prev | slot -1..7 | solo 0/1 | pick <name>\n");
     CG_Printf("rt cam 0..5 (0 walk) | distance 64..2800 | spin -360..360 | yaw -360..360 | turret 0/1 | drop 0/1\n");
     CG_Printf("rt anim <clip|off> | pause 0/1 | time <ms|-1> | overlay 0/1 | trace 0..2 | reset\n");
+    CG_Printf("rt hud 0/1/2   H showcase slot 0 compass, 1..3 BAR, 4 frag, 5 arc, 6 FG42, 7 Springfield\n");
 }
 void CG_RenderTestControls(void) {
     static const char *const keys[]={"page","slot","solo","cam","distance","spin","yaw",
@@ -101,7 +102,7 @@ static void RTC_Plan(int serial) {
     memcpy(prev,rtc.sample,sizeof(prev));
     memset(rtc.rowForEntity,0,sizeof(rtc.rowForEntity));
     memset(rtc.sample,0,sizeof(rtc.sample));
-    rtc.serial=serial; rtc.count=0; rtc.ready=0;
+    rtc.serial=serial; rtc.count=0; rtc.ready=0; rtc.hudSample=0;
     for (i=0;i<n;i++) {
         char line[256];
         RTC_Sample *s=rtc.sample+rtc.count;
@@ -121,7 +122,9 @@ static void RTC_Plan(int serial) {
             if (o->slot==s->slot && o->zone==s->zone && o->page==s->page &&
                 !strcmp(o->name,s->name) && !strcmp(o->kind,s->kind)) {
                 s->asset=o->asset;
-                if (s->zone!=6 || !rtcBatch.state) { s->next=o->next; s->noted=o->noted; }
+                /* Every shot needs its own client receipt, even when two
+                 * consecutive shots reference exactly the same material. */
+                if (!rtcBatch.state) { s->next=o->next; s->noted=o->noted; }
                 break;
             }
         }
@@ -331,6 +334,7 @@ static void RTC_Hud(float width) {
 void CG_RenderTestOverlay(void) {
     float width;
     int zone,focus=-1,i;
+    const char *hudLabel=NULL;
     char line[256];
     const vec4_t dark={.025f,.043f,.053f,.88f},gold={.85f,.63f,.24f,1};
     RTC_Step();
@@ -342,7 +346,18 @@ void CG_RenderTestOverlay(void) {
         int b=(int)floor((3072-cg.refdef.vieworg[1])/2048);
         if (a>=0 && a<3 && b>=0 && b<3) zone=3*a+b;
     }
-    if (zone==7 && RTC_Read("rt_hud",0,1,1)) RTC_Hud(width);
+    if (zone==7) {
+        int mode=RTC_Read("rt_hud",0,2,1);
+        if (mode==2 && rtc.page<0) {
+            const vec4_t light={.86f,.86f,.84f,1},shade={.06f,.065f,.07f,1};
+            int slot=rtc.slot<0?0:rtc.slot,bg=RTC_Read("rt_bg",0,2,0);
+            RTC_Rect(0,0,width*.5f,480,bg==2?shade:light);
+            RTC_Rect(width*.5f,0,width*.5f,480,bg==1?light:shade);
+            hudLabel=CG_RenderTestHudSample(slot,rtc.hudSample!=slot+1);
+            rtc.hudSample=slot+1;
+        } else if (mode) RTC_Hud(width);
+    }
+    if (!hudLabel) rtc.hudSample=0;
     if (!RTC_Read("rt_overlay",0,1,1)) return;
     RTC_Rect(14,26,212,41,dark);
     RTC_Rect(14,26,3,41,gold);
@@ -360,7 +375,9 @@ void CG_RenderTestOverlay(void) {
     }
     if (rtc.slot>=0) for (i=0;i<rtc.count;i++) if (rtc.sample[i].zone==zone &&
         rtc.sample[i].slot==rtc.slot) { focus=i; break; }
-    if (focus>=0) {
+    if (hudLabel) {
+        Com_sprintf(line,sizeof(line),"%d  %s",rtc.hudSample-1,hudLabel);
+    } else if (focus>=0) {
         RTC_Sample *s=rtc.sample+focus;
         Com_sprintf(line,sizeof(line),"%d  %s   %s   e%d   h%d   %s",s->slot,s->name,s->mode,
                     s->id,s->handle,s->rejected?"REJECTED":s->path?s->path:"-");

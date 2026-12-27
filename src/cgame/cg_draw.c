@@ -2649,6 +2649,7 @@ CG_Draw2D
 void CG_RenderTestLabel(float x,float y,const char *text,float scale) {
 	if (CodHud_Init()) CodHud_Text(x,y,text,scale);
 }
+#include "cg_cod1_render_hud.inc"
 #include "cg_cod1_prompts.h"
 #include "cg_cod1_objectives.h"
 /* Crosshair trace includes scenery and other bodies. Stationary training
