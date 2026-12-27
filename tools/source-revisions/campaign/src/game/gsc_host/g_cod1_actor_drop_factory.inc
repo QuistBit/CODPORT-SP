@@ -15,10 +15,28 @@ static struct {
 static int DropActorStorage(const void*p,size_t n){return ActorOverlap(p,n,&cod1ActorDrop,sizeof(cod1ActorDrop));}
 static int DropActorBusy(void){if(cod1ActorDrop.active){cod1ActorDrop.cancelled=1;return 1;}return 0;}
 static void DropActorReset(void){if(cod1ActorDrop.active)cod1ActorDrop.cancelled=1;else memset(&cod1ActorDrop,0,sizeof(cod1ActorDrop));}
-/* The native32 queue is complete only when every live dropped weapon is
- * owned by this producer. Legacy player drops outside that domain refuse;
- * they are not silently omitted from a supposedly complete native queue. */
-static int DropActorQueueCovered(void){int i;for(i=MAX_CLIENTS;i<level.num_entities;i++){gentity_t*e=g_entities+i;GscEntityRef ref;if(!e->inuse||e->s.eType!=ET_ITEM||!e->item||e->item->giType!=IT_WEAPON||(!e->cod1DroppedAmmo&&!(e->flags&FL_DROPPED_ITEM)))continue;if(!G_Cod1EntityCapture(e,&ref)||!LiveItemRefEqual(&ref,&cod1Drops.rows[i].ref)||!DropBody(cod1Drops.rows+i))return 0;}return 1;}
+/* The 32-slot queue owns moving drops. A stationary inventory exchange
+ * has its own generation and no queue cell. An unregistered dropped gun,
+ * a broken owner or conflicting registrations still invalidate the scan. */
+static int DropActorQueueCovered(void){
+ int i;
+ for(i=MAX_CLIENTS;i<level.num_entities;i++){
+  gentity_t*e=g_entities+i;
+  GscEntityRef ref;
+  if(!e->inuse||e->s.eType!=ET_ITEM||!e->item||e->item->giType!=IT_WEAPON||
+     (!e->cod1DroppedAmmo&&!(e->flags&FL_DROPPED_ITEM)))continue;
+  if(!G_Cod1EntityCapture(e,&ref))return 0;
+  if(LiveItemRefEqual(&ref,&cod1Exchanges[i].ref)){
+   unsigned j;
+   if(!ExchangeBody(cod1Exchanges+i)||LiveItemRefEqual(&ref,&cod1Drops.rows[i].ref)||
+      (cod1DropPickup.active&&LiveItemRefEqual(&ref,&cod1DropPickup.item)))return 0;
+   for(j=0;j<32;j++)if(LiveItemRefEqual(&ref,cod1Drops.queue+j))return 0;
+   continue;
+  }
+  if(!LiveItemRefEqual(&ref,&cod1Drops.rows[i].ref)||!DropBody(cod1Drops.rows+i))return 0;
+ }
+ return 1;
+}
 static int DropActorLease(const GscEntityRef*ref,cod1ActorLease_t*l){
  if(!ActorClockLease(ref,l))return 0;
  return cod1Actors[l->actorIndex].alive||ActorMapDeathSource(cod1Actors+l->actorIndex);

@@ -43,7 +43,7 @@ typedef struct {
          trajectory_t pos,apos;vec3_t origin,angles;} s;
  struct {int bmodel,linked,contents,svFlags,ownerNum;vec3_t mins,maxs,currentOrigin,currentAngles;} r;
  int flags,use,cod1DroppedAmmo,cod1DropClip,cod1DropReserve,cod1DropOwner,cod1DropOwnerUntil,nextthink;
- int active,count,neverFree,physicsObject,freeAfterEvent,wait,random,spawnflags,target,targetname;
+ int inuse,active,count,neverFree,physicsObject,freeAfterEvent,wait,random,spawnflags,target,targetname;
  gclient_t*client;gitem_t*item;const char*classname;
  void (*think)(void*),(*touch)(void);
 } gentity_t;
@@ -73,10 +73,11 @@ static int CW_Number(const cwDef_t*d,const char*k){abort();}
 static unsigned CW_RegistryRevision(void){return revision;}
 static int DropMap(void){return !!cod1Drops.key;}
 static int DropActorBusy(void){return 0;}
-static int DropBody(const C1DroppedRow*x){return 0;}
+static int movingCurrent;
+static int DropBody(const C1DroppedRow*x){return movingCurrent&&x==cod1Drops.rows+3;}
 static void Touch_Item_Auto(void){}
 static void G_FreeEntity(void*p){
- gentity_t*d=p;int i=(int)(d-g_entities);assert(i>=MAX_CLIENTS&&live[i]);frees++;live[i]=0;generations[i]++;
+ gentity_t*d=p;int i=(int)(d-g_entities);assert(i>=MAX_CLIENTS&&live[i]);frees++;d->inuse=live[i]=0;generations[i]++;
 }
 static int DropBuffers(const void*i,size_t a,void*out,size_t b,char*s,size_t n){return i!=out;}
 static int LiveItemRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*b));}
@@ -99,7 +100,7 @@ static void trap_GetConfigstring(int index,char*out,int n){
 static int G_EntitiesFree(void){return 0;}
 static gentity_t*G_Spawn(void){
  int n=level.num_entities++;gentity_t*e=g_entities+n;
- assert(n<ENTITYNUM_MAX_NORMAL);memset(e,0,sizeof(*e));e->s.number=n;live[n]=1;
+ assert(n<ENTITYNUM_MAX_NORMAL);memset(e,0,sizeof(*e));e->s.number=n;e->inuse=live[n]=1;
  if(mutation==4)generations[0]++;
  return e;
 }
@@ -160,6 +161,7 @@ static void seed(void){
  bg_itemlist[2]=(gitem_t){IT_WEAPON,36,"weapon_m1carbine"};
  bg_itemlist[3]=(gitem_t){IT_WEAPON,37,"weapon_kar98k"};
  g_gametype.integer=GT_SINGLE_PLAYER;g_weaponTeamRespawn.integer=30;
+ player->inuse=p->inuse=1;movingCurrent=0;
  player->client=c;c->pers.autoActivate=PICKUP_FORCE;
  c->ps.weapon=c->ps.cod1Slots[1]=36;c->ps.weapons[36]=1;c->ps.ammoclip[36]=15;c->ps.ammo[36]=300;
  p->s.number=3;p->s.modelindex=3;p->s.modelindex2=6;p->s.otherEntityNum2=1;p->s.eType=ET_ITEM;
@@ -186,6 +188,22 @@ int main(void){
  assert(first.drop.clip==15&&first.drop.reserve==300&&first.drop.until==20000);
  /* A later moving drop opens its own queue. An exchange never consumes a cell. */
  cod1Drops.epoch=7;cod1Drops.key=44;cod1Drops.serial=13;
+ /* The taken item still has its moving owner before the pickup commits.
+  * The next Actor DropWeapon must accept both current registrations. */
+ assert(!DropActorQueueCovered());
+ assert(G_Cod1EntityCapture(p,&cod1Drops.rows[3].ref));
+ cod1Drops.queue[0]=cod1Drops.rows[3].ref;
+ assert(!DropActorQueueCovered());
+ movingCurrent=1;assert(DropActorQueueCovered());
+ cod1Drops.rows[8].ref=w;assert(!DropActorQueueCovered());
+ memset(&cod1Drops.rows[8].ref,0,sizeof(w));
+ cod1Drops.queue[1]=w;assert(!DropActorQueueCovered());
+ --cod1Drops.queue[1].generation;assert(DropActorQueueCovered());
+ ++generations[8];assert(!DropActorQueueCovered());--generations[8];
+ ++d->cod1DropClip;assert(!DropActorQueueCovered());--d->cod1DropClip;
+ ++d->s.modelindex2;assert(!DropActorQueueCovered());--d->s.modelindex2;
+ d->cod1DroppedAmmo=0;assert(!DropActorQueueCovered());d->cod1DroppedAmmo=1;
+ p->inuse=live[3]=0;assert(DropActorQueueCovered());
  level.time+=499;assert(!G_Cod1PickupWeapon(d,player)&&links==1);
  level.time+=30002;assert(G_Cod1DroppedItemFrame(d)&&!frees);
  assert(G_Cod1ContactDropRead(&w,&again)&&!memcmp(&first,&again,sizeof(first)));
@@ -200,11 +218,13 @@ int main(void){
  assert(G_Cod1DroppedItemPickupOwner(d,&o)==-1);
  assert(G_Cod1DroppedItemPickupBegin(d,player,&b)==1&&LiveItemRefEqual(&b,&w));
  assert(G_Cod1DroppedItemPickupOwner(d,&o)==1&&G_Cod1DroppedItemPickupCurrent(&b));
+ assert(!DropActorQueueCovered());
  ps->ammoclip[37]++;assert(!G_Cod1DroppedItemPickupCurrent(&b));ps->ammoclip[37]--;
  assert(G_Cod1PickupWeapon(d,player)==RESPAWN_SP&&links==2);
  assert(G_Cod1DroppedItemPickupCommit(&b,RESPAWN_SP)==1&&frees==1);
  assert(G_Cod1DroppedItemPickupPlayerAlive(&b,player));
  G_Cod1DroppedItemPickupEnd(&b);
+ assert(DropActorQueueCovered());
  assert(!live[8]&&live[9]&&ps->ammo[36]==300&&ps->ammoclip[36]==15&&ps->cod1Slots[1]==36);
  assert(g_entities[9].cod1DropClip==3&&g_entities[9].cod1DropReserve==21&&g_entities[9].s.modelindex2==6);
  assert(!G_Cod1MapDroppedWeapon(&w)&&!G_Cod1ContactDropRead(&w,&again));
@@ -227,7 +247,7 @@ int main(void){
  seed();level.time=INT_MAX-499;assert(!G_Cod1PickupWeapon(p,player)&&!links);
  seed();g_gametype.integer=GT_TEAM;map=0;
  assert(G_Cod1PickupWeapon(p,player)==30&&launches==1&&d->nextthink==level.time+30000);
- puts("PASS inventory exchange, physical placement, ownership, empty magazines, contact, navigation, pickup commit and slot reuse");
+ puts("PASS inventory exchange, physical placement, ownership, empty magazines, contact, navigation, pickup commit, Actor drop coverage and slot reuse");
  return 0;
 }
 """
@@ -246,7 +266,9 @@ def main():
     items = (HOST.parent / "g_items.c").read_text(encoding="utf-8")
     begin = items.rindex("//====", 0, items.index("/* A dropped CoD weapon"))
     inventory = items[begin:items.index("#if defined(COD1_GSC_TEST_WIP)",items.index("static int G_Cod1PickupWeapon("))]
-    code = FIXTURE.replace("@ACTUAL@", "\n".join([fields, read, frame, nav[:nav.index("\n}") + 2], pickup, inventory]))
+    factory = (HOST / "g_cod1_actor_drop_factory.inc").read_text(encoding="utf-8")
+    coverage = factory[factory.index("static int DropActorQueueCovered("):factory.index("static int DropActorLease(")]
+    code = FIXTURE.replace("@ACTUAL@", "\n".join([fields, read, frame, nav[:nav.index("\n}") + 2], pickup, inventory, coverage]))
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "exchange.c").write_text(code, encoding="utf-8")
