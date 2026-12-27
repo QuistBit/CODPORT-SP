@@ -131,7 +131,52 @@ static void exercise_bank(void){
   assert(dst.ps.stats[STAT_COD1_MODE]==(p.stats[STAT_COD1_MODE]|1024));
   ++count;alt+=other;bolts+=p.cod1Rechamber!=0;
  }
- assert(count==29&&alt==5&&bolts==6);
+ assert(count==33&&alt==5&&bolts==7);
+ /* Every stock handheld maps to a carrier. Stationary weapons stay outside this
+  * inventory. Check the registry's pool identities against both sides of
+  * the port projection without presuming the weapon table order. */
+ for(int i=1;i<=registry.weaponCount;i++){
+  const cwDef_t *d=CW_Get(i-1);int wp=layout.port[i].wp;
+  assert(d);
+  if(!Q_stricmp(CW_String(d,"weaponSlot"),"none")){
+   assert(!Q_stricmp(CW_String(d,"weaponClass"),"turret")||
+          !Q_stricmp(CW_String(d,"weaponClass"),"non-player"));
+   assert(wp<0);
+   continue;
+  }
+  assert(wp>0&&wp<WP_NUM_WEAPONS&&CW_WeaponRoot(wp)==CW_FamilyRoot(i-1));
+  assert(CW_SlotKind(wp)>0);
+  for(int j=1;j<=registry.weaponCount;j++){
+   if(layout.port[j].wp<1)continue;
+   const cwDef_t *other=CW_Get(j-1);
+   assert((!Q_stricmp(CW_String(d,"ammoName"),CW_String(other,"ammoName")))==
+          (layout.port[i].ammoCell==layout.port[j].ammoCell));
+   assert((!Q_stricmp(CW_String(d,"clipName"),CW_String(other,"clipName")))==
+          (layout.port[i].clipCell==layout.port[j].clipCell));
+  }
+ }
+ {
+  static const int pairs[][2]={{WP_KAR98K_PAVLOV,WP_KAR98K},{WP_M1CARBINE_MEDIC,WP_M1CARBINE},
+                               {WP_STEN_ENGINEER,WP_STEN},{WP_BROWNING30CAL,WP_BAR}};
+  for(unsigned i=0;i<sizeof(pairs)/sizeof(pairs[0]);i++){
+   int a=pairs[i][0],b=pairs[i][1],ca=BG_FindClipForWeapon(a),aa=BG_PlayerAmmoIndex(&p,a);
+   assert(ca==BG_FindClipForWeapon(b)&&aa==BG_PlayerAmmoIndex(&p,b)&&a!=aa&&a!=ca);
+   assert(CW_WeaponRoot(a)!=CW_WeaponRoot(b));
+   memset(&p,0,sizeof(p));p.stats[STAT_HEALTH]=48;p.stats[STAT_MAX_HEALTH]=100;
+   grant(a,1,0);grant(b,2,0);p.weapon=a;p.ammoclip[ca]=2;p.ammo[aa]=25;
+   p.cod1Rechamber=CW_BoltBit(a);
+   assert(save_player()&&read_player());
+   assert(dst.ps.weapon==a&&C1PP_Has(&dst.ps,a)&&C1PP_Has(&dst.ps,b));
+   assert(dst.ps.cod1Slots[1]==a&&dst.ps.cod1Slots[2]==b);
+   assert(dst.ps.ammoclip[ca]==2&&dst.ps.ammo[aa]==25&&!dst.ps.ammo[a]&&!dst.ps.ammoclip[a]);
+   assert(dst.ps.cod1Rechamber==CW_BoltBit(a)&&!(dst.ps.cod1Rechamber&CW_BoltBit(b)));
+  }
+  assert((int)CW_Number(CW_WeaponDef(WP_KAR98K_PAVLOV),"fireTime")==1500);
+  assert((int)CW_Number(CW_WeaponDef(WP_KAR98K),"fireTime")==330);
+  assert((int)CW_Number(CW_WeaponDef(WP_KAR98K_PAVLOV),"damage")==180);
+  assert(CW_BoltBit(WP_KAR98K_PAVLOV)==64);
+  printf("PASS four separate inventory pairs, exact shared reserves and clips, independent bolt state\n");
+ }
  printf("PASS %d mapped definitions, %d alternate modes, %d bolt weapons, 48 original definitions\n",count,alt,bolts);
 }
 int main(void){

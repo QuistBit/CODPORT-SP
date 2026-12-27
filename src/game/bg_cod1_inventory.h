@@ -30,6 +30,10 @@ static int CW_WeaponRoot(int weapon) {
     case WP_MK1:name="mk1britishfrag";break;
     case WP_RGD33:name="rgd-33russianfrag";break;
     case WP_STALINGRAD_AMMO:name="stalingrad_ammo";break;
+    case WP_KAR98K_PAVLOV:name="kar98k_pavlovsniper";break;
+    case WP_M1CARBINE_MEDIC:name="m1carbine_medic";break;
+    case WP_STEN_ENGINEER:name="sten_engineer";break;
+    case WP_BROWNING30CAL:name="30cal";break;
     case WP_PANZERFAUST:name="panzerfaust";break;
     case WP_GRENADE_PINEAPPLE:name="fraggrenade";break;
     case WP_GRENADE_LAUNCHER:name="stielhandgranate";break;
@@ -37,7 +41,10 @@ static int CW_WeaponRoot(int weapon) {
     }
     return CW_Find(name);
 }
-static int CW_BoltBit(int weapon) {return weapon>=WP_KAR98K && weapon<=WP_SPRINGFIELD ? 1<<(weapon-WP_KAR98K):0;}
+static int CW_BoltBit(int weapon) {
+    if(weapon==WP_KAR98K_PAVLOV)return 1<<6;
+    return weapon>=WP_KAR98K && weapon<=WP_SPRINGFIELD ? 1<<(weapon-WP_KAR98K):0;
+}
 static int CW_ModeBit(int weapon) {
     switch(weapon) {
     case WP_THOMPSON:return 1;case WP_MP44:return 2;case WP_PPSH:return 4;

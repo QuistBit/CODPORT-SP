@@ -648,7 +648,8 @@ typedef enum {
 
 	WP_MP44, WP_PPSH, WP_BAR, WP_BREN, WP_M1CARBINE, // PATCH62: slots 32..36
 	WP_KAR98K, WP_ENFIELD, WP_MOSIN, WP_KAR98KSCOPE, WP_MOSINSCOPE, WP_SPRINGFIELD, WP_MK1, WP_RGD33, WP_STALINGRAD_AMMO, // PATCH64: slots 37..45
-	WP_NUM_WEAPONS          // 46   NOTE: this cannot be larger than 64 for AI/player weapons!
+    WP_KAR98K_PAVLOV, WP_M1CARBINE_MEDIC, WP_STEN_ENGINEER, WP_BROWNING30CAL,
+	WP_NUM_WEAPONS          // 50   NOTE: this cannot be larger than 64 for AI/player weapons!
 
 } weapon_t;
 

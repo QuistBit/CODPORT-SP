@@ -1708,7 +1708,7 @@ netField_t playerStateFields[] =
 	{ PSF( footstepCount ), 0},
 	{ PSF( jumpTime ), 32 },
 	{ PSF( cod1JumpApex ), 0 },
-    { PSF( cod1Rechamber ), 6 },
+    { PSF( cod1Rechamber ), 7 },
     { PSF( cod1LadderNormal[0] ), 0 },
     { PSF( cod1LadderNormal[1] ), 0 },
     { PSF( cod1LadderNormal[2] ), 0 },
