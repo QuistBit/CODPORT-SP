@@ -135,14 +135,19 @@ def inspect(text, case, count, seed, length, warmup):
     leader = leaders[0] if leaders else None
     validate_actions(case, count, last, w, actions[0], leader, length)
     require(last["peak"] == count and last["born"] == count, "actor creation count mismatch")
+    if case == "spawn":
+        require(not count or w["lastspawn"], "spawn sequence did not finish")
+        # A fresh Actor can spend one or two steps awaiting its first pose.
+        # Check the completed population together at the final GAME sample.
+        require(last["actors"] == last["live"] == count, "incomplete live spawn population")
+        require(last["wire"] == count and (last["poses"] >= count if count else not last["poses"]),
+                "incomplete final spawn publication, allow one or two ticks after the last birth")
     if count:
         require(last["poses"] and any(r["wire"] for r in rows), "no live pose / publication witness")
         if case in ("standing", "waiting"):
             require(not last["moved"], "stationary group moved")
         if case in ("move", "opposing", "follow", "cover"):
             require(last["moved"], "no movement")
-        if case == "spawn":
-            require(w["lastspawn"], "spawn sequence did not finish")
         if case in ("detect", "combat", "cover") and count >= 2:
             require(w["contact"] and last["acquired"], "contact was not established")
         if case == "damage":
