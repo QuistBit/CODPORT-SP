@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -21,16 +22,58 @@ def run(tool, arguments, directory, label):
         raise SystemExit(f"{tool} failed. See {log.name}")
 
 
+def stage_actor_profile(inputs, targets, hot=False, trace_memory=True):
+    """Add probes after selecting the campaign sources, before header revisions."""
+    tools = ROOT / "tools/actor_benchmark"
+    overlay = inputs / "actor-profile"
+    # Instrument the same bytes as the staged campaign, even if a checkout
+    # changes while this separate build is running.
+    command = [sys.executable, "-B", str(tools / "instrument.py"),
+               "--root", str(inputs), "--out", str(overlay)]
+    if hot:
+        command.append("--hot")
+    if not trace_memory:
+        command.append("--no-memory")
+    subprocess.run(command, check=True)
+    shutil.copytree(overlay / "src", inputs / "src", dirs_exist_ok=True)
+
+    # Keep the generated table private to this TU. The static renderer links
+    # to the EXE. Only GAME and CGAME need the forwarding implementation.
+    source = "actor-profile/c1perf.c"
+    shutil.copyfile(tools / "c1perf.c", inputs / source)
+    for name, anchor in (("wolf", "src/qcommon/common.c"),
+                         ("game", "src/game/gsc_host/g_cod1_entity_host.c"),
+                         ("cgame", "src/cgame/cg_view.c")):
+        target = targets[name]
+        group = next(g for g in target["compile"] if anchor in g["sources"])
+        flags = group["flags"] + ["/Isrc/qcommon"]
+        if name != "wolf":
+            flags.append("/DC1PERF_MODULE=1")
+        target["compile"].append({"flags": flags, "sources": [source]})
+        target["objects"].append(source)
+    return overlay
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "build")
     parser.add_argument("--campaign", action="store_true",
                         help="Use the matched campaign ENGINE/GAME 86 and CGAME/UI 61 source revisions.")
+    parser.add_argument("--actor-profile", action="store_true",
+                        help="Instrument a --campaign build for the actor benchmark.")
+    parser.add_argument("--actor-hot", action="store_true",
+                        help="Include high frequency probes in --actor-profile.")
+    parser.add_argument("--actor-no-memory", action="store_true",
+                        help="Omit explicit memory probes in --actor-profile.")
     parser.add_argument("--game-pgd", type=Path,
                         help="Use an existing compatible MSVC GAME profile for the final /LTCG link.")
     parser.add_argument("--openal", type=Path,
                         help="Copy an x86 OpenAL Soft DLL to bin/soft_oal.dll for the launcher.")
     args = parser.parse_args()
+    if args.actor_profile and not args.campaign:
+        parser.error("--actor-profile requires --campaign")
+    if (args.actor_hot or args.actor_no_memory) and not args.actor_profile:
+        parser.error("--actor-hot and --actor-no-memory require --actor-profile")
     for supplied in (args.game_pgd, args.openal):
         if supplied and not supplied.is_file():
             parser.error(f"File does not exist: {supplied}")
@@ -71,9 +114,18 @@ def main():
             legacy["sources"].remove(player)
             live["sources"].append(player)
 
+    overlay = None
+    if args.actor_profile:
+        overlay = stage_actor_profile(inputs, targets, args.actor_hot, not args.actor_no_memory)
+        print(f"Actor profile metadata: {overlay / 'profile.json'}", flush=True)
+
     def source(path):
         # A group reset must restore the selected profile, including when
         # switching back from a saved per-object header revision.
+        # A pinned header (e.g. 118C) must be restored to the measured
+        # campaign source when later groups return to their active headers.
+        if overlay is not None and (overlay / path).is_file():
+            return overlay / path
         if campaign is not None and (campaign / path).is_file():
             return campaign / path
         return ROOT / path
