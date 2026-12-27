@@ -89,13 +89,23 @@ static int ActorMapTraverseStack(const cod1ActorRecord_t*a){
     a->pathPlanning||a->turretMount.mounted||a->defaults.allocation.cell0120!=1||
     a->critical.stack[0]!=base||a->critical.top!=1||a->critical.stack[1]!=11||
     (a->combat.active?((base!=1&&base!=2)||a->combat.receipt!=edge->receipt):base!=4))return 0;
+ /* Only the just-completed thread can replan before POP. The new
+  * path can legitimately contain a different edge or no edge. */
+ if(a->mapTraverse.ending){
+  return ActorMapTraverseActive(a)&&!a->critical.command_count&&
+   a->mapTraverse.ending==a->scriptedController.selectionSerial&&
+   a->scriptedController.currentSource==key&&a->mapPath.source==key&&
+   a->scriptedController.lastSelectionFrame==a->mapPath.frame&&
+   a->mapPath.kind==1&&a->mapPath.category>=4&&a->mapPath.category<=6;
+ }
  if(count){
   if(count<2||count>32||lower<=0||lower>=count||a->pathGraphReceipt!=edge->receipt||
      C1PFWord(p,28*lower+24)!=edge->beginPhysical||
      C1PFWord(p,28*(lower-1)+24)!=edge->endPhysical)return 0;
  }else if(a->pathGraphReceipt||C1PFWord(p,0x380)||a->mapTraverse.goal==a->goal.assignment)return 0;
  if(ActorMapTraverseActive(a))
-  return !a->critical.command_count&&!a->turretMount.claimedNode40&&
+  return !a->critical.command_count&&(!a->turretMount.claimedNode40||
+         (a->mapTraverse.replacedCritical&&ActorCoverBinding(a)))&&
          ActorMapTraverseCategory(a->defaults.allocation.cell024c)!=0;
  return a->mapPath.frame==a->mapTraverse.frame&&a->mapPath.goal==a->mapTraverse.goal&&
   a->mapPath.category==1&&!a->mapPath.kind&&a->mapPath.source>=1&&a->mapPath.source<=3&&
@@ -103,7 +113,7 @@ static int ActorMapTraverseStack(const cod1ActorRecord_t*a){
   (top==0?command->operation==2:top==1&&a->turretMount.currentStack[1]==8&&command->operation==1);
 }
 static int ActorMapTraverseSource(const cod1ActorRecord_t*a){
- return ActorMapTraverseActive(a)&&ActorMapTraverseStack(a)&&
+ return !a->mapTraverse.ending&&ActorMapTraverseActive(a)&&ActorMapTraverseStack(a)&&
   a->mapPath.source==GscMapTraverseKey(a->mapTraverse.edge.script.entry)&&
   a->mapPath.frame>a->mapTraverse.frame&&a->mapPath.goal==a->goal.assignment&&
   a->mapPath.category>=4&&a->mapPath.category<=6&&a->mapPath.kind==1;

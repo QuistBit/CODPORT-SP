@@ -242,7 +242,7 @@ static int ActorMapTurretDeathExit(C1MapEngagement*c,char*error,size_t cap){
 }
 /* 5C700 calls EXIT3 on SUSPEND. Unlike StopUseTurret it preserves
  * +11B0. The POP after pain invokes START3 again through 5C720. */
-static int ActorMapTurretPain(C1MapPain*p,int phase,int state,int related,int*out){
+static int ActorMapTurretPain(C1MapOverlay*p,int phase,int state,int related,int*out){
  C1MapEngagement*c=&p->combat;
  cod1ActorRecord_t*a=c->actor;
  cod1ActorTurretMount_t*t=&a->turretMount;
@@ -282,7 +282,7 @@ static int ActorMapTurretPain(C1MapPain*p,int phase,int state,int related,int*ou
 }
 /* Only a successful POP to 3 reaches this body. Both stacks must be
  * visible before the gun can publish an owner change. */
-static int ActorMapTurretResume(C1MapPain*p){
+static int ActorMapTurretResume(C1MapOverlay*p){
  C1MapEngagement*c=&p->combat;
  cod1ActorRecord_t*a=c->actor;
  C1TRecord*r;

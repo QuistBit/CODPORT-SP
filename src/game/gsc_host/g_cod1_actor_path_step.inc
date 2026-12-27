@@ -889,6 +889,7 @@ static void ActorMapCommitTraverse(cod1ActorRecord_t*a,const C1MapTraverseArriva
  ActorStateQueueCommit(a,&v->after);
  a->mapTraverse.serial=v->serial;a->mapTraverse.goal=v->goal;a->mapTraverse.frame=v->frame;
  a->mapTraverse.edge=v->edge;
+ a->mapTraverse.replacedCritical=v->after.commands[0].operation==1;
  a->defaults.allocation.cell0120=1;
 }
 static int ActorMapMotionStep(C1MapPoseCall*owner){

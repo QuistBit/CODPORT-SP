@@ -27,9 +27,9 @@ typedef struct {
  C1MapEngagement combat;
  char*error;
  size_t cap;
-} C1MapPain;
-static int ActorMapTurretPain(C1MapPain*,int,int,int,int*);
-static int ActorMapTurretResume(C1MapPain*);
+} C1MapOverlay;
+static int ActorMapTurretPain(C1MapOverlay*,int,int,int,int*);
+static int ActorMapTurretResume(C1MapOverlay*);
 static int ActorMapReleaseClaim(C1MapEngagement*c){
  C1AC14Node held;
  if(!c->member->rawGoal.node0040)
@@ -91,9 +91,9 @@ static int ActorMapEndCombat(C1MapEngagement*c){
  return 1;
 }
 /* 5C700 forwards SUSPEND to EXIT. The 5C720 and 5A360
- * resumes from 7 run the underlying entry, including cover selection. */
-static int ActorPainTransition(void*ctx,int phase,int state,int related,int*out){
- C1MapPain*p=ctx;
+ * resumes from 7 and 11 run the underlying entry, including cover selection. */
+static int ActorMapOverlayTransition(void*ctx,int phase,int state,int related,int*out){
+ C1MapOverlay*p=ctx;
  C1MapEngagement*c=&p->combat;
  cod1ActorRecord_t*a=c->actor;
  cod1ActorScriptedController_t*m=&a->scriptedController;
@@ -109,9 +109,9 @@ static int ActorPainTransition(void*ctx,int phase,int state,int related,int*out)
   return 1;
  }
  if(a->turretMount.currentStack[0]==3)return ActorMapTurretPain(p,phase,state,related,out);
- if(state==8)return phase==COD1_ACTOR_STATE_EXIT&&related==7;
+ if(state==8)return phase==COD1_ACTOR_STATE_EXIT&&(related==7||related==11);
  if(state==4){
-  if(phase==COD1_ACTOR_STATE_SUSPEND||phase==COD1_ACTOR_STATE_RESUME)return related==7;
+  if(phase==COD1_ACTOR_STATE_SUSPEND||phase==COD1_ACTOR_STATE_RESUME)return related==7||related==11;
   if(phase!=COD1_ACTOR_STATE_ENTER||(related!=1&&related!=2)||
      (t->enemy.epoch&&(related!=1||!ActorMapCoverReplace(c,phase,state,related,out)))||
      c->now>INT_MAX-2000||!ActorMapClearPath(a,origin))return 0;
@@ -119,7 +119,7 @@ static int ActorPainTransition(void*ctx,int phase,int state,int related,int*out)
   return 1;
  }
  if((state!=1&&state!=2)||!a->combat.active)return 0;
- if(phase==COD1_ACTOR_STATE_SUSPEND)return related==7&&ActorMapReleaseClaim(c);
+ if(phase==COD1_ACTOR_STATE_SUSPEND)return (related==7||related==11)&&ActorMapReleaseClaim(c);
  if(phase==COD1_ACTOR_STATE_EXIT){
   if(state==2&&related==1)return ActorMapCoverEnter(c,phase,state,related,out);
   return (related==4||(state==1&&related==2))&&ActorMapReleaseClaim(c);
@@ -128,7 +128,10 @@ static int ActorPainTransition(void*ctx,int phase,int state,int related,int*out)
   if(state==1)return ActorMapCoverEnter(c,phase,state,related,out);
   return ActorMapCoverReplace(c,phase,state,related,out);
  }
- if(phase!=COD1_ACTOR_STATE_RESUME||related!=7||t->rawGoal.node0040)return 0;
+ if(phase!=COD1_ACTOR_STATE_RESUME||(related!=7&&related!=11))return 0;
+ /* REPLACE(8,11) skips the base SUSPEND. Retire that still-owned
+  * claim on re-entry before searching for cover again. */
+ if(t->rawGoal.node0040&&(related!=11||!ActorMapReleaseClaim(c)))return 0;
  if(!t->enemy.epoch&&!ActorMapPathObserve(c->operation,p->error,p->cap))return 0;
  if(!t->enemyKnown)return 0;
  if(!t->enemy.epoch){*out=4;return 1;}
@@ -145,12 +148,12 @@ static int ActorPainTransition(void*ctx,int phase,int state,int related,int*out)
   return 1;
  }
 }
-static int ActorPainConsume(C1MapPain*p,int pop){
+static int ActorPainConsume(C1MapOverlay*p,int pop){
  C1MapEngagement*c=&p->combat;
  cod1ActorRecord_t*a=c->actor;
  cod1ActorActualState_t actual;
  cod1ActorCriticalState_t queue=ActorStateQueueKernel(a);
- cod1ActorStateCallbacks_t callbacks={p,ActorPainTransition};
+ cod1ActorStateCallbacks_t callbacks={p,ActorMapOverlayTransition};
  const int base=a->turretMount.currentStack[0];
  ActorControllerActualRead(a,&actual);
  if(pop){
@@ -185,7 +188,7 @@ static int ActorMapPainStep(GscSession*s,uint64_t id,C1MapPathOperation*operatio
  cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
  cod1ActorScriptedController_t*m=&a->scriptedController;
  const int now=f->request.now;
- C1MapPain p={{l,a,cod1Sentients+l->sentientIndex,now,operation,s,id},error,cap};
+ C1MapOverlay p={{l,a,cod1Sentients+l->sentientIndex,now,operation,s,id},error,cap};
  *selected=0;
  if(now<0||now>INT_MAX-2000||m->revision>=UINT64_MAX-4||
     !ActorMapPathOwner(operation)||!ActorLeaseValid(l)||!ActorMapControllerStack(a))return 0;

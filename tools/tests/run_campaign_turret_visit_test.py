@@ -391,7 +391,7 @@ static void injury(int mode){
  cod1ActorRecord_t*a=cod1Actors;
  cod1ActorScriptedController_t*m=&a->scriptedController;
  char error[128]={0};
- C1MapPain p={{actors,a,cod1Sentients,1150,&operation,&scene,901},error,sizeof(error)};
+ C1MapOverlay p={{actors,a,cod1Sentients,1150,&operation,&scene,901},error,sizeof(error)};
  GscTurretReply reply={0};
  start(4,mode%3,0,0);relay=0;
  assert(visit(0,NULL)==1&&signals==1);
@@ -515,7 +515,7 @@ def production():
         function(combat, "ActorMapEnterCombat"),
             function(read("turret_host"), "TurretActorStop"), gun,
             pain[pain.index("typedef struct {"):pain.index("static int ActorMapReleaseClaim")],
-            function(pain, "ActorPainTransition"), function(pain, "ActorPainConsume"),
+            function(pain, "ActorMapOverlayTransition"), function(pain, "ActorPainConsume"),
             visit[visit.index("static int ActorMapTurretEnter("):]]
     return CHECK.replace("@MOUNT@", member).replace("@ENGAGEMENT@", engagement).replace("@CODE@", "\n".join(code))
 

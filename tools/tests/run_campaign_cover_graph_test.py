@@ -141,6 +141,7 @@ static int ActorMapRouteGoal(const cod1ActorLease_t*l,const Person*a){
 #define ActorMapCombatReturnSame(...) 0
 #define GscMapOrdinarySource(x) ((x)==2)
 #define ActorMapPreviousTurret(...) 0
+#define ActorMapTraversalSight(...) 0
 #define ActorMapPainCurrent(a) 0
 #define ActorMapTurretStack(a) 0
 @GOAL@

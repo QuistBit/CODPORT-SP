@@ -59,7 +59,8 @@ typedef struct {
  cod1ActorCriticalState_t critical;
  struct {int active;uint64_t receipt;}combat;
  struct {uint64_t frame,goal;int kind,category,source;}mapPath;
- struct {uint64_t serial,frame,goal;cod1NegotiationPair_t edge;}mapTraverse;
+ struct {uint64_t serial,frame,goal,ending;int replacedCritical;cod1NegotiationPair_t edge;}mapTraverse;
+ struct {uint64_t selectionSerial,lastSelectionFrame;int currentSource;}scriptedController;
  struct {uint64_t assignment;} goal;
  uint64_t pathGraphReceipt,goalGraphReceipt;
  struct {struct {float origin[3];}entity;}nativeData;
@@ -202,7 +203,9 @@ static void traversal(void){
   BAD(a->mapTraverse.edge.receipt++);BAD(a->mapTraverse.edge.sessionId++);
   BAD(a->mapTraverse.edge.script.entry++);BAD(a->mapTraverse.edge.script.cache=0);
   BAD(a->mapPath.kind=0);BAD(a->mapPath.category=1);BAD(a->mapPath.frame=23);
-  BAD(a->critical.command_count=1);BAD(a->critical.stack[1]=8);BAD(a->turretMount.claimedNode40=1);
+  BAD(a->critical.command_count=1);BAD(a->critical.stack[1]=8);BAD(a->mapTraverse.ending=9);
+  if(!upper){BAD(a->turretMount.claimedNode40=1);}
+  else if(base==1){a->turretMount.claimedNode40=1;assert(ActorMapTraverseSource(a));*a=prior;}
   BAD(a->pathGraphReceipt++);BAD(a->defaults.allocation.cell024c=0);
   BAD(a->turretMount.currentTop=0);BAD(a->alive=0);BAD(a->pathPlanning=1);
   if(order!=2){BAD(C1PFSetShort(path,0x386,0));BAD(C1PFSetWord(path,28*4+24,0));}

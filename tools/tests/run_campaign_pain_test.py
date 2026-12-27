@@ -1,4 +1,4 @@
-"""Run state 7 on the actual controller queue with a counted animation and sight service."""
+"""Run pain and traversal on the controller queue with counted script, route and sight services."""
 import argparse
 from pathlib import Path
 import subprocess
@@ -19,6 +19,9 @@ CHECK = r"""
 #include "g_cod1_actor_state_consumer_core.h"
 #include "cod1_gsc/gsc_map_ordinary_source.h"
 enum { COD1_ACTOR_CAPACITY=1 };
+typedef struct {uint64_t cache,entry;} GscNodeScriptRef;
+typedef struct {uint64_t receipt,sessionId;GscNodeScriptRef script;unsigned beginPhysical,endPhysical;} cod1NegotiationPair_t;
+static struct {uint64_t id;} cod1GenericMapOwner={3};
 typedef struct { unsigned slot; uint64_t epoch; } GscEntityRef;
 typedef struct { unsigned actorIndex,sentientIndex; uint64_t serial; GscEntityRef entity; } cod1ActorLease_t;
 typedef struct {
@@ -27,13 +30,15 @@ typedef struct {
  uint64_t selectionSerial,revision,lastSelectionFrame;
 } cod1ActorScriptedController_t;
 typedef struct {
- struct {int currentTop,currentStack[COD1_CRITICAL_STACK_CAPACITY],claimedNode40;}turretMount;
+ struct {int currentTop,currentStack[COD1_CRITICAL_STACK_CAPACITY],claimedNode40,mounted;}turretMount;
  cod1ActorCriticalState_t critical;
- struct {struct {int defaultsightlatency,cell0120;}allocation;unsigned char pathWords[C1PF_BYTES];int cell0774;}defaults;
+ struct {struct {int defaultsightlatency,cell0120,cell024c,cell025c;}allocation;unsigned char pathWords[C1PF_BYTES];int cell0774;}defaults;
  struct {int active,coverRoot,attempt;uint64_t receipt;GscEntityRef enemy;}combat;
  struct {struct {uint64_t serial;}contact;uint64_t frame,goal;int kind,category,source,timeout,singleWait;}mapPath;
  struct {int assigned,changed;uint64_t assignment;}goal;
  int pathPlanning,alive,pair;
+ uint64_t serial;
+ struct {cod1NegotiationPair_t edge;uint64_t serial,goal,frame,ending;int replacedCritical;}mapTraverse;
  struct {struct {float origin[3];} entity;} nativeData;
  uint64_t pathGraphReceipt,goalGraphReceipt,positionAssignment,damageWorldEpoch,damageReportedEpoch;
  struct {uint64_t serial;GscEntityRef owner;}damageAttacker,avoidance77c;
@@ -43,7 +48,7 @@ typedef struct {int enemyKnown;GscEntityRef enemy;struct {unsigned node0040;}raw
 typedef struct {int now;uint64_t generation;} C1MCRequest;
 typedef struct {cod1ActorLease_t lease;} C1MCPrepared;
 typedef struct {struct {C1MCPrepared owner;const C1MCRequest*q;}clock;C1MCRequest request;C1MCPrepared*borrowed;} C1MapPoseCall;
-typedef struct {C1MapPoseCall frame;cod1ActorRecord_t actor;cod1SentientRecord_t sentient;} C1MapPathOperation;
+typedef struct {C1MapPoseCall frame;cod1ActorRecord_t actor;cod1SentientRecord_t sentient;uint64_t traverseSelection;int traverseSource;} C1MapPathOperation;
 typedef struct {int state;}GscSession;
 typedef struct {int ok;char error[80];}GscLocomotionMainResult;
 typedef struct {GscEntityRef owner;uint64_t serial;void(*current)(void);}GscEntityExecutionCertificate;
@@ -79,14 +84,15 @@ static int ActorClaimChange(const cod1ActorLease_t*l,int n,const C1AC14Node*node
  cod1Actors->turretMount.claimedNode40=0;return 1;
 }
 static int ActorMapOrdinaryStack(const cod1ActorRecord_t*);
+static int ActorMapControllerStack(const cod1ActorRecord_t*);
 static int dispatches,stale;
 static int ActorMapContactDispatch(const cod1ActorLease_t*l,cod1ActorRecord_t*a,int now){
  assert(ActorLeaseValid(l)&&a==cod1Actors&&now==level.time);
- assert(a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==7&&!a->critical.command_count);
+ assert(a->turretMount.currentTop==1&&(a->turretMount.currentStack[1]==7||a->turretMount.currentStack[1]==11)&&!a->critical.command_count);
  ++dispatches;return !stale;
 }
 static int ActorMapPathObserve(C1MapPathOperation*p,char*err,size_t cap){
- assert(ActorMapPathOwner(p)&&ActorMapOrdinaryStack(cod1Actors));++sight;return fail!=3;
+ assert(ActorMapPathOwner(p)&&ActorMapControllerStack(cod1Actors));++sight;return fail!=3;
 }
 static cod1ActorCriticalState_t ActorStateQueueKernel(const cod1ActorRecord_t*a){return a->critical;}
 static void ActorStateQueueCommit(cod1ActorRecord_t*a,const cod1ActorCriticalState_t*q){a->critical=*q;}
@@ -128,10 +134,12 @@ GscLocomotionMainResult gsc_session_owned_pain_status(GscSession*s,uint64_t id,G
 /* Pain tests do not provide a retained travel wait. */
 static int ActorMapYieldState(const cod1ActorRecord_t*a){return a->pair;}
 static int ActorMapTravelStop(const cod1ActorRecord_t*a,int now){(void)a;(void)now;return 0;}
-static int ActorMapControllerStack(const cod1ActorRecord_t*a){return ActorMapOrdinaryStack(a);}
+@OWNER@
+static int ActorMapTurretStack(const cod1ActorRecord_t*a){assert(0);return 0;}
+@STACK@
 @CODE@
-static int ActorMapTurretPain(C1MapPain*p,int phase,int state,int related,int*out){assert(0);return 0;}
-static int ActorMapTurretResume(C1MapPain*p){assert(0);return 0;}
+static int ActorMapTurretPain(C1MapOverlay*p,int phase,int state,int related,int*out){assert(0);return 0;}
+static int ActorMapTurretResume(C1MapOverlay*p){assert(0);return 0;}
 static void setup(int base,int push){
  cod1ActorRecord_t*a=cod1Actors;
  const GscEntityRef player={1,5};
@@ -221,7 +229,129 @@ static int step(int now){
  }
  return selected;
 }
+static unsigned routes,checks,queries;
+static int edgeFailure,probeFailure,routeFailure,produceRoute;
+static int G_Cod1NodeGraphNegotiationCurrent(const cod1NegotiationPair_t*edge){
+ ++checks;
+ return (!edgeFailure||checks!=edgeFailure)&&edge->receipt==50&&edge->sessionId==3&&
+        edge->script.cache==64&&edge->script.entry==3&&edge->beginPhysical==14&&edge->endPhysical==15;
+}
+static int ActorMapRouteGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ return ActorLeaseValid(l)&&a->goal.assignment&&a==cod1Actors;
+}
+GscLocomotionMainResult gsc_session_owned_traverse_main(GscSession*s,uint64_t id,
+ GscEntityExecutionCertificate cert,GscNodeScriptRef ref,uint64_t selection){
+ GscLocomotionMainResult v={0};
+ assert(s==&scene&&id==3&&ref.cache==64&&ref.entry==3&&cert.owner.epoch==5&&
+  cert.serial==43&&cert.current==ActorInheritedCertificate&&selection==42);
+ assert(ActorMapTraverseActive(cod1Actors)&&!cod1Actors->mapTraverse.ending);
+ ++queries;v.ok=live;
+ if(probeFailure==1)++cod1Actors->scriptedController.selectionSerial;
+ if(probeFailure==2)++cod1Actors->mapTraverse.edge.script.entry;
+ if(probeFailure==3)++cod1Actors->mapTraverse.serial;
+ return v;
+}
+typedef struct {GscEntityRef actor;float goal[3],moveAllowanceSquared;int time,allowTraverse;unsigned nodeSlot;} cod1ActorRouteRequest_t;
+typedef struct {int unused;} C1PNActorRouteResult;
+static int ActorMapPathPlanning(void*ctx){
+ C1MapPathOperation*op=ctx;
+ return ActorMapPathOwner(op)&&!memcmp(cod1Actors,&op->actor,sizeof(*cod1Actors))&&
+        !memcmp(cod1Sentients,&op->sentient,sizeof(*cod1Sentients));
+}
+static int G_Cod1ActorRoutePublish(GscSession*s,uint64_t id,const cod1ActorRouteRequest_t*q,
+ int(*current)(void*),void*ctx,C1PNActorRouteResult*out){
+ cod1ActorRecord_t*a=cod1Actors;
+ unsigned char*p=a->defaults.pathWords;
+ assert(s==&scene&&id==3&&q->actor.epoch==5&&q->time==level.time&&q->allowTraverse==1);
+ assert(!q->nodeSlot&&!q->moveAllowanceSquared&&q->goal[0]==10&&q->goal[1]==20&&q->goal[2]==30);
+ assert(a->mapTraverse.ending==42&&a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==11);
+ assert(!a->pathGraphReceipt&&!C1PFWord(p,0x380)&&!a->defaults.cell0774&&!a->pathPlanning);
+ a->pathPlanning=1;assert(current(ctx));a->pathPlanning=0;++routes;
+ if(routeFailure)return 0;
+ if(produceRoute){
+  a->pathGraphReceipt=50;C1PFSetWord(p,0x380,2+2*65536);
+  C1PFSetShort(p,0x386,0);C1PFSetWord(p,24,1);
+ }
+ return 1;
+}
+@TRAVERSE@
+static void startTraverse(int base,int upper){
+ cod1ActorRecord_t*a=cod1Actors;
+ unsigned char*p=a->defaults.pathWords;
+ setup(base,0);
+ a->serial=a->mapTraverse.serial=43;a->mapTraverse.goal=1;a->mapTraverse.frame=20;
+ a->mapTraverse.edge=(cod1NegotiationPair_t){50,3,{64,3},14,15};
+ a->mapPath.kind=0;a->mapPath.source=a->scriptedController.currentSource=2;
+ a->scriptedController.lastSelectionFrame=20;a->scriptedController.revision=19;
+ a->mapPath.category=1;a->defaults.allocation.cell0120=1;
+ a->pathGraphReceipt=50;C1PFSetWord(p,0x380,6+6*65536);
+ C1PFSetShort(p,0x386,5);C1PFSetWord(p,28*5+24,14);C1PFSetWord(p,28*4+24,15);
+ C1PFSetFloat(p,0x38c,10);C1PFSetFloat(p,0x390,20);C1PFSetFloat(p,0x394,30);
+ a->defaults.cell0774=11;
+ if(upper){
+  a->turretMount.currentTop=a->critical.top=a->mapTraverse.replacedCritical=1;
+  a->turretMount.currentStack[1]=a->critical.stack[1]=8;
+ }
+ assert(Cod1ActorPlanPush(&a->critical,11)==1&&ActorMapTraverseStack(a));
+ routes=checks=queries=edgeFailure=probeFailure=routeFailure=dispatches=stale=coverResult=0;
+}
+static int traverseVisit(int frame){
+ int selected;
+ level.time=operation.frame.request.now=1000+frame*50;
+ operation.frame.request.generation=frame;
+ if(!ActorMapTraverseStep(&scene,3,&operation,&selected,NULL,0))return -1;
+ if(selected){
+  cod1ActorRecord_t*a=cod1Actors;
+  assert(ActorMapTraverseSource(a)&&a->mapPath.frame==frame&&a->mapPath.source==66);
+  a->scriptedController.currentSource=66;a->scriptedController.lastSelectionFrame=frame;
+  a->scriptedController.selectionSerial=42;a->defaults.allocation.cell025c=a->mapPath.category;
+ }
+ return selected;
+}
+static void traverseTest(void){
+ int n=0;
+ cod1ActorRecord_t*a=cod1Actors;
+ for(int base=1;base<=4;base*=2)for(int upper=0;upper<2;upper++)
+ for(int mode=1;mode<=3;mode++)for(int change=0;change<=1;change++)
+ for(int lost=0;lost<=1;lost++)for(produceRoute=0;produceRoute<=1;produceRoute++){
+  startTraverse(base,upper);
+  assert(traverseVisit(21)==1&&!queries&&!routes&&dispatches==1&&sight==1);
+  assert(a->mapPath.category==6&&a->defaults.allocation.cell024c==2&&!notice&&!pain&&!query);
+  assert(claim==(base==1&&!upper));
+  a->defaults.allocation.cell024c=mode;
+  if(change){
+   C1PFSetWord(a->defaults.pathWords,0x380,0);
+   a->pathGraphReceipt=0;++a->goal.assignment;
+  }
+  assert(traverseVisit(22)==1&&queries==1&&!routes&&dispatches==2);
+  assert(a->mapPath.category==(mode==1?4:mode==2?6:5)&&a->mapPath.goal==1+change);
+  if(lost)memset(&cod1Sentients->enemy,0,sizeof(cod1Sentients->enemy));
+  live=GSC_MAP_OVERLAY_ENDED;
+  assert(traverseVisit(23)==0&&queries==2&&routes==1&&dispatches==2);
+  assert(!ActorMapTraverseOwned(a)&&!a->critical.command_count&&!a->turretMount.currentTop&&!a->critical.top);
+  assert(a->critical.stack[0]==(lost?4:base)&&a->turretMount.currentStack[0]==(lost?4:base));
+  assert(claim==(base==1)&&a->mapPath.frame==22&&a->goal.assignment==1+change);
+  assert(a->scriptedController.selectionSerial==42&&ActorMapTraversalSight(&operation,a));
+  operation.traverseSelection++;assert(!ActorMapTraversalSight(&operation,a));
+  assert(!pain&&!query&&!notice);++n;
+ }
+ for(int i=1;i<=9;i++){
+  startTraverse(4,0);assert(traverseVisit(21)==1);
+  checks=0;live=GSC_MAP_OVERLAY_ENDED;
+  if(i<=3)probeFailure=i;
+  if(i==4)edgeFailure=1;
+  if(i==5)edgeFailure=2;
+  if(i==6)live=0;
+  if(i==7)routeFailure=1;
+  if(i==8)++a->mapTraverse.edge.beginPhysical;
+  if(i==9)++a->mapPath.source;
+  assert(traverseVisit(22)==-1&&routes==(i==7)&&a->turretMount.currentTop==1);
+ }
+ printf("PASS %d traversal entries, live mode updates and replans before POP, 9 stale owners\n",n);
+}
 int main(void){
+ traverseTest();
+ dispatches=0;
  cod1ActorRecord_t*a=cod1Actors;
  cod1ActorScriptedController_t*m=&a->scriptedController;
  for(int base=1;base<=2;base++)for(int fault=0;fault<=15;fault++)lost(base,fault);
@@ -296,6 +426,12 @@ def main():
                        selector[selector.index("static int ActorMapStopShape("):selector.index("static int ActorMapSelectedPath(const cod1ActorRecord_t*a){")],
                        pain))
     code = CHECK.replace("@CODE@", actual).replace("@ENGAGEMENT@", combat[combat.index("typedef struct {"):combat.index("} C1MapEngagement;")+len("} C1MapEngagement;")])
+    visit = (HOST / "g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
+    begin = visit.index("/* State 11. Selection and completion")
+    start = selector.index("static int ActorMapTraverseOwned(")
+    code = code.replace("@OWNER@", selector[start:selector.index("static int ActorMapControllerStack(", start)])
+    code = code.replace("@STACK@", function(selector, "ActorMapControllerStack"))
+    code = code.replace("@TRAVERSE@", visit[begin:visit.index("/* After the physical range", begin)])
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "pain.c").write_text(code, encoding="utf-8")

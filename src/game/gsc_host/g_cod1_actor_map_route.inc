@@ -7,7 +7,8 @@
 
 typedef struct {
  C1MapPoseCall frame;
- uint64_t firstInit,releasedTurret;
+ uint64_t firstInit,releasedTurret,traverseSelection;
+ int traverseSource;
  struct {uint64_t selection;int key,previous;} mount;
  const GscActorControllerPrefixRun*returned;
  GscActorControllerPrefixRun completion;
@@ -611,6 +612,135 @@ static int ActorMapPreviousTurret(const C1MapPathOperation*,const cod1ActorRecor
 #include "g_cod1_actor_map_combat.inc"
 #include "g_cod1_actor_map_pain.inc"
 #include "g_cod1_actor_map_turret.inc"
+/* State 11. Selection and completion are separate operations. In
+ * particular, a marker or a timer cannot substitute for the return of
+ * the map's own traversal MAIN. */
+extern GscLocomotionMainResult gsc_session_owned_traverse_main(GscSession*,uint64_t,
+ GscEntityExecutionCertificate,GscNodeScriptRef,uint64_t);
+static int ActorMapTraversalSight(const C1MapPathOperation*op,const cod1ActorRecord_t*a){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ if(!GscMapTraverseSource(m->currentSource)||!m->selectionSerial||
+    m->lastSelectionFrame!=a->mapPath.frame||a->mapPath.source!=m->currentSource||
+    a->mapPath.kind!=1||a->mapPath.category<4||a->mapPath.category>6)return 0;
+ if(ActorMapTraverseActive(a))
+  return ActorMapTraverseStack(a)&&m->currentSource==GscMapTraverseKey(a->mapTraverse.edge.script.entry);
+ return op->traverseSelection==m->selectionSerial&&op->traverseSource==m->currentSource&&
+  a->serial==op->frame.clock.owner.lease.serial&&!ActorMapTraverseOwned(a);
+}
+static int ActorMapTraverseTransition(void*ctx,int phase,int state,int related,int*out){
+ C1MapOverlay*p=ctx;
+ C1MapEngagement*c=&p->combat;
+ cod1ActorRecord_t*a=c->actor;
+ if(state!=11)return ActorMapOverlayTransition(ctx,phase,state,related,out);
+ if(!out||!ActorMapPathOwner(c->operation)||!ActorLeaseValid(c->owner))return 0;
+ *out=0;
+ if(phase==COD1_ACTOR_STATE_EXIT)return a->mapTraverse.ending&&related==a->turretMount.currentStack[0];
+ if(phase!=COD1_ACTOR_STATE_ENTER||a->mapTraverse.ending)return 0;
+ a->defaults.allocation.cell024c=2;
+ return 1;
+}
+static int ActorMapTraverseConsume(C1MapOverlay*p,int pop){
+ C1MapEngagement*c=&p->combat;
+ cod1ActorRecord_t*a=c->actor;
+ cod1ActorActualState_t actual;
+ cod1ActorCriticalState_t queue=ActorStateQueueKernel(a);
+ cod1ActorStateCallbacks_t cb={p,ActorMapTraverseTransition};
+ int base=a->turretMount.currentStack[0];
+ if(!ActorMapTraverseStack(a)||!ActorMapPathOwner(c->operation)||!ActorLeaseValid(c->owner))return 0;
+ ActorControllerActualRead(a,&actual);
+ if(pop){
+  if(!a->mapTraverse.ending||!ActorMapTraverseActive(a)||
+     queue.command_count||!Cod1ActorCriticalAppend(&queue,3,0))return 0;
+  --queue.top;
+ }else if(a->mapTraverse.ending||queue.command_count!=1||ActorMapTraverseActive(a))return 0;
+ if(!Cod1ActorStateConsume(&actual,&queue,c->now,&cb)||queue.command_count||
+    (pop?actual.top!=0:(actual.top!=1||actual.stack[1]!=11))||queue.top!=actual.top||
+    (actual.stack[0]!=1&&actual.stack[0]!=2&&actual.stack[0]!=4)||
+    !ActorMapPathOwner(c->operation)||!ActorLeaseValid(c->owner))return 0;
+ ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
+ ++a->scriptedController.revision;
+ if(!pop)return ActorMapTraverseActive(a)&&ActorMapTraverseStack(a);
+ memset(&a->mapTraverse,0,sizeof(a->mapTraverse));
+ if((base==1||base==2)&&actual.stack[0]==2&&!ActorMapOpenCombat(c))return 0;
+ return ActorMapControllerStack(a);
+}
+static int ActorMapTraverseReplan(C1MapOverlay*p){
+ C1MapEngagement*c=&p->combat;
+ C1MapPathOperation*op=c->operation;
+ cod1ActorRecord_t*a=c->actor;
+ cod1ActorRouteRequest_t request={0};
+ C1PNActorRouteResult result={0};
+ const unsigned char*path=(const unsigned char*)a->defaults.pathWords;
+ const float*origin=g_entities[c->owner->entity.slot].r.currentOrigin;
+ /* 6521D requests +700, even when a later script already cleared
+  * the count. The following base Think owns the current script goal. */
+ request.actor=c->owner->entity;request.time=c->now;request.allowTraverse=1;
+ memcpy(request.goal,path+0x38c,12);
+ if(!C1MMP14_Vec(request.goal)||!ActorMapClearPath(a,origin))return 0;
+ op->traverseSelection=a->mapTraverse.ending=a->scriptedController.selectionSerial;
+ op->traverseSource=a->scriptedController.currentSource;
+ op->actor=*a;op->sentient=*c->member;op->actor.pathPlanning=1;
+ return G_Cod1ActorRoutePublish(c->session,c->id,&request,ActorMapPathPlanning,op,&result)&&
+  ActorMapPathOwner(op)&&ActorLeaseValid(c->owner)&&ActorMapRouteGoal(c->owner,a)&&
+  ActorMapTraverseConsume(p,1)&&ActorMapTraversalSight(op,a);
+}
+static int ActorMapTraverseStep(GscSession*s,uint64_t id,C1MapPathOperation*op,
+ int*selected,char*error,size_t cap){
+ C1MapPoseCall*f=&op->frame;
+ const cod1ActorLease_t*l=&f->clock.owner.lease;
+ cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
+ cod1ActorScriptedController_t*m=&a->scriptedController;
+ const int now=f->request.now;
+ C1MapOverlay p={{l,a,cod1Sentients+l->sentientIndex,now,op,s,id},error,cap};
+ const int entering=!ActorMapTraverseActive(a);
+ cod1NegotiationPair_t edge=a->mapTraverse.edge;
+ const int key=GscMapTraverseKey(edge.script.entry);
+ *selected=0;
+ if(now<0||now>INT_MAX-2000||m->revision>=UINT64_MAX-4||a->mapTraverse.ending||
+    !key||edge.sessionId!=id||!ActorMapTraverseStack(a)||!ActorMapPathOwner(op)||
+    !ActorLeaseValid(l)||!G_Cod1NodeGraphNegotiationCurrent(&edge)||
+    m->lastSelectionFrame!=a->mapPath.frame||m->currentSource!=a->mapPath.source||
+    !m->selectionSerial||m->lastSelectionFrame>=f->request.generation)return 0;
+ if(entering){
+  if(!ActorMapTraverseConsume(&p,0))return 0;
+ }else{
+  GscEntityExecutionCertificate cert={0};
+  GscLocomotionMainResult result;
+  const uint64_t selection=m->selectionSerial;
+  if(m->currentSource!=key||!ActorMapTraversalSight(op,a))return 0;
+  cert.owner=l->entity;cert.serial=l->serial;cert.current=ActorInheritedCertificate;
+  result=gsc_session_owned_traverse_main(s,id,cert,edge.script,selection);
+  if(!ActorMapPathOwner(op)||!ActorLeaseValid(l)||m->selectionSerial!=selection||
+     !ActorMapTraversalSight(op,a)||memcmp(&edge,&a->mapTraverse.edge,sizeof(edge))||
+     !G_Cod1NodeGraphNegotiationCurrent(&edge))return 0;
+  if(result.ok==GSC_MAP_OVERLAY_ENDED){
+   if(!ActorMapTraverseReplan(&p))return 0;
+   if(g_debugMove.integer)
+    G_Printf("[map traverse] returned owner=%u tick=%d base=%d key=%d count=%d\n",
+     l->entity.slot,now,a->turretMount.currentStack[0],key,
+     C1PFShort((const unsigned char*)a->defaults.pathWords,0x380));
+   return 1;
+  }
+  if(result.ok!=GSC_MAP_MAIN_RUNNING){
+   if(error&&cap&&*result.error)Q_strncpyz(error,result.error,cap);
+   return 0;
+  }
+ }
+ if(!ActorMapContactDispatch(l,a,now)||!ActorMapPathObserve(op,error,cap)||
+    !ActorMapTraverseStack(a)||memcmp(&edge,&a->mapTraverse.edge,sizeof(edge))||
+    !G_Cod1NodeGraphNegotiationCurrent(&edge))return 0;
+ a->mapPath.frame=f->request.generation;a->mapPath.goal=a->goal.assignment;
+ a->mapPath.source=key;a->mapPath.kind=1;
+ a->mapPath.category=ActorMapTraverseCategory(a->defaults.allocation.cell024c);
+ if(!ActorMapTraverseSource(a))return 0;
+ if(g_debugMove.integer&&(entering||a->mapPath.category!=a->defaults.allocation.cell025c))
+  G_Printf("[map traverse] %s owner=%u tick=%d base=%d key=%d mode=%u category=%d\n",
+   entering?"entered":"step",l->entity.slot,now,a->turretMount.currentStack[0],key,
+   a->defaults.allocation.cell024c,a->mapPath.category);
+ *selected=1;
+ return 1;
+}
+
 /* After the physical range, contact and facing checks, a returning
  * script or new node can choose STOP without a route. The previous
  * selection has to be the one that owned the actual actor frame.
@@ -755,6 +885,14 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  /* Consume the real transition before choosing the state to visit.
   * A GSC goal change can coincide with the exit from the stop blend. */
  stage=12;
+ if(!run&&ActorMapTraverseOwned(a)){
+  int traverse;
+  stage=22;
+  if(!ActorMapTraverseStep(s,id,c,&traverse,error,cap))goto done;
+  if(traverse)goto selected;
+  if(!ActorMapRoutePosition(l,&v))goto done;
+  stage=12;
+ }
  if(!run&&(ActorMapPainCurrent(a)||(a->critical.top==1&&a->critical.stack[1]==7))){
   int pain;
   stage=15;
@@ -866,6 +1004,9 @@ goalDecision:
    if(run||!(first?ActorMapFirstVisit(l,a):
       (ActorMapPreviousTurret(c,a)&&a->turretMount.currentStack[0]==4&&!a->combat.active))||
       !ActorMapRouteGoal(l,a))goto done;
+  }else if(c->traverseSelection){
+   if(run||!ActorMapTraversalSight(c,a)||a->combat.active||a->turretMount.currentStack[0]!=4||
+      !ActorMapControllerStack(a)||!ActorMapRouteGoal(l,a))goto done;
   }else if(!ActorMapRestOwner(l,a,run,q->generation))goto done;
   if(peer.serial&&!ActorMapSeparationPeer(l,&peer))goto done;
   a->mapPath.contact=peer;
@@ -890,7 +1031,13 @@ selected:
  stage=4;
  forced=m->force250!=0;
  cert.owner=l->entity;cert.serial=l->serial;cert.current=ActorInheritedCertificate;
- main=gsc_session_owned_locomotion_main(s,id,cert,a->mapPath.source);
+ if(GscMapTraverseSource(a->mapPath.source)){
+  cod1NegotiationPair_t edge=a->mapTraverse.edge;
+  if(!ActorMapTraverseSource(a)||edge.sessionId!=id||!G_Cod1NodeGraphNegotiationCurrent(&edge))goto done;
+  main=gsc_session_owned_traverse_main(s,id,cert,edge.script,0);
+  if(!ActorLeaseValid(l)||memcmp(&edge,&a->mapTraverse.edge,sizeof(edge))||
+     !G_Cod1NodeGraphNegotiationCurrent(&edge))goto done;
+ }else main=gsc_session_owned_locomotion_main(s,id,cert,a->mapPath.source);
  if(!main.ok){
   G_Printf("[map route] MAIN refused owner=%u tick=%d error=%s\n",l->entity.slot,q->now,main.error);
   if(error&&cap&&*main.error)Q_strncpyz(error,main.error,cap);

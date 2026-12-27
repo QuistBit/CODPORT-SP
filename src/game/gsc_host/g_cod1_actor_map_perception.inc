@@ -80,7 +80,7 @@ static int ActorMapPathSightCheck(const C1MapPathOperation*c,uint64_t graph){
  return a->mapPath.frame&&a->mapPath.frame<c->frame.request.generation&&
    a->mapPath.goal&&a->mapPath.goal<=a->goal.assignment&&(a->goal.assigned||ActorMapSightGoal(l,a,graph))&&
    m->lastSelectionFrame==a->mapPath.frame&&m->currentSource==a->mapPath.source&&
-   (GscMapOrdinarySource(m->currentSource)||ActorMapPreviousTurret(c,a)||
+   (GscMapOrdinarySource(m->currentSource)||ActorMapPreviousTurret(c,a)||ActorMapTraversalSight(c,a)||
     (m->force250&&ActorMapPainCurrent(a)&&a->turretMount.currentStack[0]==3&&
      m->currentSource==a->mapTurret.source&&ActorMapTurretStack(a)))&&
    m->selectionSerial&&m->nativeClass268==a->mapPath.kind&&

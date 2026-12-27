@@ -130,7 +130,8 @@ typedef struct {
      * Retain its identity across goal reassignment, until EXIT 11. */
     struct {
         cod1NegotiationPair_t edge;
-        uint64_t serial,goal,frame;
+        uint64_t serial,goal,frame,ending;
+        int replacedCritical;
     } mapTraverse;
     /* Actor allocation lifetime. Field 899F4 is signed type0. 4E84B
      * sets the second word even if health is already one. */
