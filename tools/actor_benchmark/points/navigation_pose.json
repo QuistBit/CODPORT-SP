@@ -1,0 +1,756 @@
+[
+  {
+    "path": "game/gsc_host/g_cod1_actor_path_step.inc",
+    "name": "ActorMapMotionStep",
+    "group": "Motion",
+    "actor": "(owner?(int)(owner->clock.owner.lease.entity.slot):-1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_path_step.inc",
+    "name": "ActorMapMovementCheck",
+    "group": "Motion",
+    "actor": "(c&&c->owner?(int)(c->owner->clock.owner.lease.entity.slot):-1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_path_step.inc",
+    "name": "ActorMapLinkAndContact",
+    "group": "Motion",
+    "actor": "(owner?(int)(owner->clock.owner.lease.entity.slot):-1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_path_step.inc",
+    "name": "ActorInterestFacing",
+    "group": "Motion",
+    "actor": "(c&&c->owner?(int)(c->owner->clock.owner.lease.entity.slot):-1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_path_step.inc",
+    "name": "ActorMapWallPlan",
+    "group": "Motion",
+    "actor": "(move&&move->owner?(int)(move->owner->clock.owner.lease.entity.slot):-1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_path_step.inc",
+    "name": "ActorMapWallTurn",
+    "group": "Motion",
+    "actor": "(c&&c->owner?(int)(c->owner->clock.owner.lease.entity.slot):-1)"
+  },
+  {
+    "path": "game/bg_cod1_actor_move_api.h",
+    "name": "C1APMove",
+    "group": "Motion",
+    "actor": "-1"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+    "name": "ActorPredictionSolve",
+    "group": "Motion",
+    "actor": "-1"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+    "name": "ActorPredictionPhysics",
+    "group": "Motion",
+    "actor": "(r?(int)(r->lease.entity.slot):-1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+    "name": "ActorCapsuleMoveTrace",
+    "group": "Motion",
+    "actor": "(int)slot",
+    "metrics": [
+      {
+        "anchor": "if(!*world && (!G_Cod1NavigationWorldBegin(ownerMask,world) ||",
+        "before": "int c1perfNewWorld901=!*world;"
+      },
+      {
+        "anchor": "q.version=COD1_SPATIAL_VERSION;q.bytes=sizeof(q);",
+        "before": "{if(c1perfNewWorld901){uint64_t c1w[4]={cod1EntityEpoch,(uint64_t)level.time,(uint64_t)level.num_entities,ownerMask};C1PERF_QUERY(\"nav_begin\",slot,c1w,sizeof(c1w));}}"
+      },
+      {
+        "anchor": "sent=q;",
+        "before": "{uint32_t c1mv[16]={(uint32_t)q.passEntity[0],(uint32_t)q.passEntity[1],q.contentsMask,ownerMask};memcpy(c1mv+4,q.start,12);memcpy(c1mv+7,q.end,12);memcpy(c1mv+10,q.mins,12);memcpy(c1mv+13,q.maxs,12);C1PERF_QUERY(\"capsule_shape\",slot,c1mv,sizeof(c1mv));}"
+      }
+    ]
+  },
+  {
+    "path": "game/g_cod1_navigation_world.inc",
+    "name": "G_Cod1NavigationWorldBegin",
+    "group": "PathNodes",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "receipt=++cod1NavigationWorld.serial;cod1NavigationWorld.receipt=receipt;cod1NavigationWorld.busy=0;",
+        "before": "C1PERF_WORK(\"nav_capture_pass\",1);C1PERF_WORK(\"nav_capture_rows\",cod1NavigationWorld.count);{uint64_t c1w[4]={cod1NavigationWorld.epoch,(uint64_t)cod1NavigationWorld.now,(uint64_t)cod1NavigationWorld.count,mask};C1PERF_QUERY(\"nav_scope\",0,c1w,sizeof(c1w));}"
+      }
+    ]
+  },
+  {
+    "path": "game/g_cod1_navigation_world.inc",
+    "name": "G_Cod1NavigationWorldCurrent",
+    "group": "PathNodes",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "ok=cod1NavigationWorld.epoch==G_Cod1EntityMapEpoch()&&cod1NavigationWorld.count==level.num_entities&&cod1NavigationWorld.now==level.time&&!cod1NavigationWorld.cancelled;",
+        "before": "C1PERF_WORK(\"nav_current_pass\",1);C1PERF_WORK(\"nav_current_rows\",cod1NavigationWorld.count);C1PERF_QUERY(\"nav_receipt\",0,&receipt,sizeof(receipt));"
+      }
+    ]
+  },
+  {
+    "path": "game/g_cod1_health_mask.inc",
+    "name": "Cod1HealthCurrent",
+    "group": "PathNodes",
+    "actor": "(ref?(int)(ref->slot):-1)"
+  },
+  {
+    "path": "game/g_cod1_health_mask.inc",
+    "name": "Cod1HealthReadResource",
+    "group": "PathNodes",
+    "actor": "(ref?(int)(ref->slot):-1)",
+    "metrics": [
+      {
+        "anchor": "memset(path,0xff,sizeof(path));cod1HealthReadBusy=1;trap_GetConfigstring(CS_MODELS+index,path,sizeof(path));cod1HealthReadBusy=0;",
+        "before": "C1PERF_WORK(\"aid_resource_calls\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_item_lifecycle.inc",
+    "name": "G_Cod1ItemLifecycleMaskCurrent",
+    "group": "PathNodes",
+    "actor": "(input?(int)(input->slot):-1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_contact_item.inc",
+    "name": "G_Cod1ContactItemRead",
+    "group": "PathNodes",
+    "actor": "(input?(int)(input->slot):-1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_entity_host.c",
+    "name": "BodyPoseOwner",
+    "group": "PathNodes",
+    "actor": "(k?(int)(k->entity.slot):-1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_map_body.inc",
+    "name": "G_Cod1MapBodyPhysical",
+    "group": "PathNodes",
+    "actor": "(ref?(int)(ref->slot):-1)",
+    "metrics": [
+      {
+        "anchor": "memset(&k,0,sizeof(k));",
+        "before": "C1PERF_WORK(\"body_live_reads\",1);"
+      },
+      {
+        "anchor": "return k.model;",
+        "before": "C1PERF_WORK(\"body_live_pass\",1);"
+      }
+    ],
+    "wrap": false
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_map_route.inc",
+    "name": "ActorMapPathPlanning",
+    "group": "PathNodes",
+    "actor": "-1"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_map_route.inc",
+    "name": "ActorMapStopScan",
+    "group": "PathNodes",
+    "actor": "(l?(int)(l->entity.slot):-1)",
+    "metrics": [
+      {
+        "anchor": "for(i=0;i<C1AS14_ROWS;i++){",
+        "before": "C1PERF_WORK(\"stop_pool_span\",C1AS14_ROWS);"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_map_route.inc",
+    "name": "ActorMapRouteQuery",
+    "group": "PathNodes",
+    "actor": "(l?(int)(l->entity.slot):-1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_route.inc",
+    "name": "ActorRoutePublish",
+    "group": "PathNodes",
+    "actor": "(request?(int)(request->actor.slot):-1)"
+  },
+  {
+    "path": "game/g_cod1_node_graph_stage.inc",
+    "name": "G_Cod1NodeGraphPlanActorPath",
+    "group": "PathNodes",
+    "actor": "-1"
+  },
+  {
+    "path": "game/g_cod1_node_graph_stage.inc",
+    "name": "G_Cod1NodeGraphFollowRoute",
+    "group": "PathNodes",
+    "actor": "-1"
+  },
+  {
+    "path": "game/g_cod1_node_graph_stage.inc",
+    "name": "Cod1EnemySearch",
+    "group": "PathNodes",
+    "actor": "-1"
+  },
+  {
+    "path": "game/bg_cod1_path_navigation.h",
+    "name": "C1PNActorRouteInner",
+    "group": "PathNodes",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "route.action=C1PN_ACTOR_ROUTE_RETAINED;",
+        "before": "C1PERF_WORK(\"route_retained\",1);"
+      },
+      {
+        "anchor": "scratch=malloc(graph->count*sizeof(*scratch));",
+        "before": "C1PERF_WORK(\"route_search\",1);"
+      },
+      {
+        "anchor": "for(unsigned i=0;i<graph->count;i++)parents[i]=scratch[i].parent;",
+        "before": "C1PERF_WORK(\"route_parent_pass\",1);C1PERF_WORK(\"route_parent_rows\",graph->count);"
+      },
+      {
+        "anchor": "success=1;",
+        "before": "if(route.action==C1PN_ACTOR_ROUTE_BUILT){C1PERF_WORK(\"route_built\",1);}C1PERF_WORK(\"route_start_requests\",route.startQueries);C1PERF_WORK(\"route_goal_requests\",route.goalQueries);"
+      }
+    ]
+  },
+  {
+    "path": "game/bg_cod1_path_search.h",
+    "name": "C1PSRunQuery",
+    "group": "PathNodes",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "s=out;memset(s,0,os);",
+        "before": "C1PERF_WORK(\"search_check_pass\",1);C1PERF_WORK(\"search_check_rows\",count);C1PERF_WORK(\"search_init_rows\",count);"
+      },
+      {
+        "anchor": "*result=r;return 1;",
+        "before": "C1PERF_WORK(\"search_expanded\",r.expanded);C1PERF_WORK(\"search_relaxed\",r.relaxed);C1PERF_WORK(\"search_reopened\",r.reopened);if(r.found){C1PERF_WORK(\"search_found\",1);}"
+      }
+    ]
+  },
+  {
+    "path": "game/bg_cod1_node_reachable.h",
+    "name": "C1NRNearestInner",
+    "group": "PathNodes",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "C1NRSort(candidates,result.candidates,records);",
+        "before": "C1PERF_WORK(\"nearest_candidates\",result.candidates);"
+      }
+    ]
+  },
+  {
+    "path": "game/bg_cod1_node_reachable.h",
+    "name": "C1NRTraceCall",
+    "group": "PathNodes",
+    "actor": "-1"
+  },
+  {
+    "path": "game/bg_cod1_node_candidates.h",
+    "name": "C1NQQuery",
+    "group": "PathNodes",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "next=calloc(capacity?capacity:1,sizeof(*next));if(!next)return 0;",
+        "before": "C1PERF_WORK(\"tree_vfy_pass\",1);C1PERF_WORK(\"tree_order_rows\",tree->count);C1PERF_WORK(\"tree_node_rows\",tree->used);C1PERF_WORK(\"tree_seen_rows\",tree->count);"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_map_perception.inc",
+    "name": "ActorMapPathObserve",
+    "group": "Sentient",
+    "actor": "(c?(int)(c->frame.clock.owner.lease.entity.slot):-1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_map_perception.inc",
+    "name": "ActorMapPathSightCheck",
+    "group": "Sentient",
+    "actor": "(c?(int)(c->frame.clock.owner.lease.entity.slot):-1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_map_perception.inc",
+    "name": "ActorMapPerceptionRun",
+    "group": "Sentient",
+    "actor": "-1"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_map_perception.inc",
+    "name": "ActorMapThreatNodeSight",
+    "group": "Sentient",
+    "actor": "(l?(int)(l->entity.slot):-1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_map_perception.inc",
+    "name": "ActorMapEnemySight",
+    "group": "Sentient",
+    "actor": "(c?(int)(c->frame.clock.owner.lease.entity.slot):-1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_observation.inc",
+    "name": "ActorVisibilityProcess",
+    "group": "Sentient",
+    "actor": "(l?(int)(l->entity.slot):-1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_observation.inc",
+    "name": "ActorVisibilityCollect",
+    "group": "Sentient",
+    "actor": "(l?(int)(l->entity.slot):-1)",
+    "metrics": [
+      {
+        "anchor": "ActorVisibilitySort(p->list,p->count);",
+        "before": "C1PERF_WORK(\"vis_pool_rows\",C1PER14_SLOTS);C1PERF_WORK(\"vis_candidates\",p->count);"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_observation.inc",
+    "name": "ActorVisibilityNext",
+    "group": "Sentient",
+    "actor": "(p?(int)(p->observer.entity.slot):-1)",
+    "metrics": [
+      {
+        "anchor": "memcpy(&checked,a->observations.row[i].word+2,4);",
+        "before": "C1PERF_WORK(\"vis_rank_visit\",1);"
+      },
+      {
+        "anchor": "*out=current;return (int)i;",
+        "before": "C1PERF_WORK(\"vis_rank_select\",1);"
+      }
+    ],
+    "wrap": false
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_spawn_sight.inc",
+    "name": "ActorSightCurrent",
+    "group": "Sentient",
+    "actor": "-1"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_spawn_sight.inc",
+    "name": "ActorSightSame",
+    "group": "Sentient",
+    "actor": "(o?(int)(o->observer.entity.slot):-1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_spawn_sight.inc",
+    "name": "ActorSightPeerCurrent",
+    "group": "Sentient",
+    "actor": "(o?(int)(o->observer.entity.slot):-1)",
+    "hot": true
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_spawn_sight.inc",
+    "name": "ActorSightProjection",
+    "group": "Sentient",
+    "actor": "(o?(int)(o->observer.entity.slot):-1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_spawn_sight.inc",
+    "name": "ActorSightPeerEye",
+    "group": "Sentient",
+    "actor": "(o?(int)(o->observer.entity.slot):-1)",
+    "metrics": [
+      {
+        "anchor": "p->reading=1;",
+        "before": "C1PERF_WORK(\"sight_peer_eye_miss\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_spawn_sight.inc",
+    "name": "ActorSightSample",
+    "group": "Sentient",
+    "actor": "(p?(int)(p->observer.entity.slot):-1)",
+    "metrics": [
+      {
+        "anchor": "eye=o->cache;",
+        "before": "C1PERF_WORK(\"sight_self_eye\",1);"
+      },
+      {
+        "anchor": "if(!o->now||!ActorFaceTagMatrixRead(&ref,\"BIP01 HEAD\",o->now,matrix,ActorSightCurrent,o,NULL)||",
+        "before": "C1PERF_WORK(\"sight_self_eye_miss\",1);"
+      },
+      {
+        "anchor": "if(required){",
+        "before": "if(!required){C1PERF_WORK(\"sight_early_out\",1);}"
+      },
+      {
+        "anchor": "cod1ActorEyes[i]=eye;",
+        "before": "C1PERF_WORK(\"sight_committed\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_point_sight.inc",
+    "name": "ActorSightQuery",
+    "group": "Sentient",
+    "actor": "(o?(int)(o->observer.entity.slot):-1)",
+    "metrics": [
+      {
+        "anchor": "status=trap_Cod1SpatialPointSight(&sent,previous,&result);",
+        "before": "C1PERF_WORK(\"sight_issued\",1);{uint32_t c1los[12]={q.contentsMask,(uint32_t)q.passEntity[0],(uint32_t)q.passEntity[1],o->observer.entity.generation,o->target.entity.generation,(uint32_t)previous};memcpy(c1los+6,q.start,12);memcpy(c1los+9,q.end,12);C1PERF_QUERY(\"sight_request\",o->observer.entity.slot,c1los,sizeof(c1los));}"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_map_clock.inc",
+    "name": "ActorMapClockPrepare",
+    "group": "XAnim",
+    "actor": "-1"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_map_clock.inc",
+    "name": "ActorMapClockStep",
+    "group": "XAnim",
+    "actor": "(o&&o->q?(int)(o->q->expected.lease.entity.slot):-1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_map_aim.inc",
+    "name": "ActorMapAimTransaction",
+    "group": "XAnim",
+    "actor": "(pos&&pos->call?(int)(pos->call->lease.entity.slot):-1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_placed_init.inc",
+    "name": "ActorMapClipRead",
+    "group": "XAnim",
+    "actor": "-1"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_placed_init.inc",
+    "name": "ActorMapReviewRows",
+    "group": "XAnim",
+    "actor": "(r?(int)(r->lease.entity.slot):-1)",
+    "metrics": [
+      {
+        "anchor": "for(i=1;i<=t->high;i++){",
+        "before": "C1PERF_WORK(\"review_high\",t->high);C1PERF_WORK(\"review_edits\",a->tx.count);"
+      }
+    ]
+  },
+  {
+    "path": "qcommon/cod1_xanim_instance.h",
+    "name": "C1XAnimApply",
+    "group": "XAnim",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "if (changedPose) ++t->serverPoseRevision;",
+        "before": "if(changedPose){C1PERF_WORK(\"xanim_invalidate\",1);}C1PERF_WORK(\"xanim_apply_edits\",tx->count);"
+      }
+    ]
+  },
+  {
+    "path": "qcommon/cod1_xanim_pose.h",
+    "name": "C1XAnimCollectPose",
+    "group": "XAnim",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "packet->count = count;",
+        "before": "C1PERF_WORK(\"xanim_packet_rows\",count);"
+      }
+    ]
+  },
+  {
+    "path": "qcommon/cod1_xanim_clock.h",
+    "name": "C1XAnimClockStep",
+    "group": "XAnim",
+    "actor": "-1"
+  },
+  {
+    "path": "qcommon/cod1_actor_source_channels14.h",
+    "name": "C1ASC14_Sample",
+    "group": "XAnim",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "if(!partial)return C1AST14_Sample(b,n,count,out,capacity);",
+        "before": "C1PERF_WORK(\"xanim_sample_rows\",count);"
+      }
+    ]
+  },
+  {
+    "path": "qcommon/cod1_actor_source_channels14.h",
+    "name": "C1ASC14_Map",
+    "group": "XAnim",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "top=&r->assembly->topology;",
+        "before": "C1PERF_WORK(\"xanim_bind_bones\",c->bones);"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_map_sight_pose.inc",
+    "name": "ActorMapLocalProjection",
+    "group": "XAnim",
+    "actor": "(c?(int)(c->actor.slot):-1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_map_sight_pose.inc",
+    "name": "ActorMapSightPose",
+    "group": "XAnim",
+    "actor": "(c?(int)(c->actor.slot):-1)",
+    "metrics": [
+      {
+        "anchor": "enclosed=ActorMapSightEnclosed(c);",
+        "after": "if(enclosed){C1PERF_WORK(\"pose_enclosed\",1);}if(enclosed&&!c->models[0]){C1PERF_WORK(\"pose_cached_local\",1);}"
+      },
+      {
+        "anchor": "memset(out,0,sizeof(*out)*bank.bones);",
+        "before": "C1PERF_WORK(\"map_bind_pose\",1);"
+      },
+      {
+        "anchor": "if(!count||!active[0]||C1ASP14_Bits(nodes[0].currentWeight)!=0x3f800000u)return 0;",
+        "before": "C1PERF_WORK(\"map_dense_pass\",1);C1PERF_WORK(\"map_dense_rows\",C1GA_COUNT);C1PERF_WORK(\"map_positive_rows\",count);C1PERF_WORK(\"map_leaf_rows\",bank.count);"
+      },
+      {
+        "anchor": "!C1APP14_Apply(r->full,controller,out,bank.bones)||(!enclosed&&!ActorFaceTagFence(c)))return 0;",
+        "after": "{uint64_t c1pk[16]={c->actor.epoch,c->actor.generation,c->lease.serial,c->treeOwnerIdentity,c->actorBefore.dobj.summary.topologySerial,(uint64_t)(uintptr_t)r->full,tree->serverPoseRevision,c->sourceRevision,bank.bones,count,bank.count,(uint64_t)partial,0};memcpy(c1pk+13,controller,24);C1PERF_QUERY(\"pose_state\",c->actor.slot,c1pk,sizeof(c1pk));c1pk[12]=tree->revision;C1PERF_QUERY(\"pose_tree\",c->actor.slot,c1pk,sizeof(c1pk));if(c->sourcePose==2){C1PERF_WORK(\"pose_sight\",1);}if(c->sourcePose==3){C1PERF_WORK(\"pose_local\",1);}if(!c->copiedName[0]){C1PERF_WORK(\"pose_physical\",1);}}"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_action.inc",
+    "name": "ActorActionPose",
+    "group": "DObj",
+    "actor": "(c?(int)(c->lease.entity.slot):-1)",
+    "metrics": [
+      {
+        "anchor": "if((!flash||!eye)&&(!ActorLookPrepareQuery(c,read)||!ActorActionCurrent(c,s,cell)))return 0;",
+        "before": "if(!flash){C1PERF_WORK(\"muzzle_miss\",1);}if(!eye){C1PERF_WORK(\"action_eye_miss\",1);}if(!flash&&!eye){C1PERF_WORK(\"action_both_miss\",1);}"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_look_host.inc",
+    "name": "ActorMapEyeRead",
+    "group": "DObj",
+    "actor": "(l?(int)(l->entity.slot):-1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_look_host.inc",
+    "name": "ActorEyeInvoke",
+    "group": "DObj",
+    "actor": "-1"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_face_tags.inc",
+    "name": "ActorFaceTagMatrixRead",
+    "group": "DObj",
+    "actor": "(actor?(int)(actor->slot):-1)",
+    "metrics": [
+      {
+        "anchor": "r=ActorFaceTagResource(c);",
+        "after": "if(r&&!c->models[0]){C1PERF_WORK(\"tag_cached\",1);}if(r&&c->models[0]){C1PERF_WORK(\"tag_created\",1);}if(!r){C1PERF_WORK(\"tag_missing\",1);}"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_face_tags.inc",
+    "name": "ActorFaceTagAcquire",
+    "group": "DObj",
+    "actor": "(actor?(int)(actor->slot):-1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_face_tags.inc",
+    "name": "ActorFaceTagResource",
+    "group": "DObj",
+    "actor": "(c?(int)(c->actor.slot):-1)",
+    "metrics": [
+      {
+        "anchor": "if(!c->actorBefore.modelComposition.descriptorCount||c->actorBefore.modelComposition.descriptorCount>8||c->stageResource)return NULL;",
+        "before": "C1PERF_WORK(\"resource_cold\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_face_tags.inc",
+    "name": "ActorFaceModelPose",
+    "group": "DObj",
+    "actor": "(c?(int)(c->actor.slot):-1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_face_tags.inc",
+    "name": "ActorFacePrepareBones",
+    "group": "DObj",
+    "actor": "(c?(int)(c->actor.slot):-1)",
+    "metrics": [
+      {
+        "anchor": "if(plan.count){",
+        "before": "C1PERF_WORK(\"lazy_bones\",plan.count);if(!plan.count){C1PERF_WORK(\"lazy_reused\",1);}"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_map_sight_pose.inc",
+    "name": "ActorMapPhysicalPose",
+    "group": "DObj",
+    "actor": "(actor?(int)(actor->slot):-1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_unmounted_publisher.inc",
+    "name": "ActorPublishUnmounted",
+    "group": "DObj",
+    "actor": "(input?(int)(input->slot):-1)"
+  },
+  {
+    "path": "qcommon/cod1_actor_dobj_pose14.h",
+    "name": "C1AD14_Build",
+    "group": "DObj",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "return ok;",
+        "before": "if(ok){C1PERF_WORK(\"dobj_full_bones\",n);}"
+      }
+    ]
+  },
+  {
+    "path": "server/sv_cod1_dobj_pose.inc",
+    "name": "CD_VisitCollisionPose",
+    "group": "DObj",
+    "actor": "(key?(int)(key->slot):-1)"
+  },
+  {
+    "path": "server/sv_cod1_spatial.inc",
+    "name": "SV_Cod1SpatialArea",
+    "group": "Collision",
+    "actor": "-1"
+  },
+  {
+    "path": "server/sv_cod1_spatial.inc",
+    "name": "SV_Cod1SpatialCapsuleTrace",
+    "group": "Collision",
+    "actor": "-1"
+  },
+  {
+    "path": "server/sv_cod1_spatial.inc",
+    "name": "SV_Cod1SpatialBoxTrace",
+    "group": "Collision",
+    "actor": "-1"
+  },
+  {
+    "path": "server/sv_cod1_spatial.inc",
+    "name": "SV_Cod1SpatialPointTrace",
+    "group": "Collision",
+    "actor": "-1"
+  },
+  {
+    "path": "server/sv_cod1_spatial.inc",
+    "name": "SV_Cod1SpatialLocationTrace",
+    "group": "Collision",
+    "actor": "-1"
+  },
+  {
+    "path": "server/sv_cod1_spatial.inc",
+    "name": "SV_Cod1SpatialSight",
+    "group": "Collision",
+    "actor": "-1"
+  },
+  {
+    "path": "server/sv_cod1_spatial.inc",
+    "name": "SV_Cod1SpatialActorLink",
+    "group": "Collision",
+    "actor": "-1"
+  },
+  {
+    "path": "server/sv_cod1_spatial.inc",
+    "name": "CS_QueryTrace",
+    "group": "Collision",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "for (i=0;i<area.count;++i) {",
+        "before": "C1PERF_WORK(\"trace_area_rows\",area.count);"
+      },
+      {
+        "anchor": "status=CS_TargetTrace(&candidate,slot,ent,start,end,mins,maxs,mask,capsule,contents,locational);",
+        "before": "C1PERF_WORK(\"trace_target_pass\",1);"
+      }
+    ]
+  },
+  {
+    "path": "server/sv_cod1_path_world_sight.inc",
+    "name": "CS_RunPathSight",
+    "group": "Collision",
+    "actor": "-1"
+  },
+  {
+    "path": "server/sv_cod1_location_trace.inc",
+    "name": "CS_LocationTarget",
+    "group": "Collision",
+    "actor": "slot"
+  },
+  {
+    "path": "qcommon/cm_v59.c",
+    "name": "CM_TraceV59Internal",
+    "group": "Collision",
+    "actor": "-1"
+  },
+  {
+    "path": "qcommon/cm_trace.c",
+    "name": "CM_TraceInternal",
+    "group": "Collision",
+    "actor": "-1"
+  },
+  {
+    "path": "qcommon/cm_cod1_path_world_sight.inc",
+    "name": "CM_Cod1PointSight",
+    "group": "Collision",
+    "actor": "-1"
+  },
+  {
+    "path": "qcommon/cm_cod1_path_world_sight.inc",
+    "name": "CM_Cod1PathNativeSight",
+    "group": "Collision",
+    "actor": "-1"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_face_tags.inc",
+    "name": "ActorFaceTagFence",
+    "group": "DObj",
+    "actor": "(c?(int)(c->actor.slot):-1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_face_tags.inc",
+    "name": "ActorFaceTagCurrent",
+    "group": "DObj",
+    "actor": "(c?(int)(c->actor.slot):-1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_face_tags.inc",
+    "name": "ActorFaceTagStart",
+    "group": "DObj",
+    "actor": "(c?(int)(c->actor.slot):-1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_face_tags.inc",
+    "name": "ActorFaceTagRead",
+    "group": "DObj",
+    "actor": "(c?(int)(c->actor.slot):-1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_spawn_sight.inc",
+    "name": "ActorSightSynchronous",
+    "group": "DObj",
+    "actor": "(o?(int)(o->observer.entity.slot):-1)",
+    "hot": true
+  }
+]

@@ -1,0 +1,207 @@
+[
+  {
+    "path": "game/cod1_gsc/gsc_session.c",
+    "name": "session_script_sound",
+    "group": "Sound",
+    "actor": "owner ? (int)owner->slot : -1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_session.c",
+    "name": "session_sound_notify",
+    "group": "Sound",
+    "actor": "request ? (int)request->owner.slot : -1"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_script_sound_notify_host.inc",
+    "name": "GscSoundInvokeSelected",
+    "group": "Sound",
+    "actor": "owner ? (int)owner->slot : -1",
+    "metrics": [
+      {
+        "anchor": "c.owner=*owner;strcpy(c.alias,alias);",
+        "before": "C1PERF_WORK(\"snd_enter_valid\",1);C1PERF_QUERY(\"snd_same_alias\",0,alias,(unsigned)strlen(alias)+1);"
+      },
+      {
+        "anchor": "if(!(total>0))goto refuse;",
+        "before": "C1PERF_WORK(\"snd_valid_variants\",c.plan.count);"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_script_sound_notify_host.inc",
+    "name": "GscSoundResolve",
+    "group": "Sound",
+    "actor": "-1"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_script_sound_notify_host.inc",
+    "name": "GscSoundList",
+    "group": "Sound",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "return count>=COD1_SS_TABLES?-1:count;",
+        "before": "if(count>0)C1PERF_WORK(\"snd_csv_count\",count);"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_script_sound_notify_host.inc",
+    "name": "GscSoundRead",
+    "group": "Sound",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "*out=p;*size=(size_t)len;return 1;",
+        "before": "C1PERF_WORK(\"snd_csv_bytes\",len);"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_script_sound_notify_host.inc",
+    "name": "GscSoundExists",
+    "group": "Sound",
+    "actor": "-1"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_script_sound_notify_host.inc",
+    "name": "GscSoundCurrent",
+    "group": "Sound",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/bg_cod1_script_sound.h",
+    "name": "Cod1ScriptSoundResolveModeCached56",
+    "group": "Sound",
+    "actor": "-1"
+  },
+  {
+    "path": "game/bg_cod1_sound_absence56.inc",
+    "name": "Cod1SS_ParseCached56",
+    "group": "Sound",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "return COD1_SS_RESOURCE_NONE;",
+        "before": "C1PERF_WORK(\"snd_cache_absent\",1);"
+      },
+      {
+        "anchor": "Cod1SS_AbsentDrop56(cache,t);empty=t;t=NULL;",
+        "before": "C1PERF_WORK(\"snd_cache_changed\",1);"
+      },
+      {
+        "anchor": "status=Cod1ScriptSoundParseTableIndexed56(",
+        "before": "C1PERF_WORK(\"snd_cache_reparse\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/bg_cod1_script_sound.h",
+    "name": "Cod1ScriptSoundParseTableIndexed56",
+    "group": "Sound",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "if(index&&index->ready!=1)index=NULL;",
+        "after": "if(index)C1PERF_WORK(\"snd_indexed\",1);else C1PERF_WORK(\"snd_fullscan\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/bg_cod1_sound_rows56.inc",
+    "name": "Cod1SS_RowBuild56",
+    "group": "Sound",
+    "actor": "-1"
+  },
+  {
+    "path": "qcommon/files.c",
+    "name": "FS_ListFilteredFiles",
+    "group": "ENGINE",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "for ( i = 0; i < pak->numfiles; i++ ) {",
+        "before": "C1PERF_WORK(\"vfs_names\",pak->numfiles);C1PERF_BEGIN(\"ENGINE\",\"VfsPakList\",-1);"
+      },
+      {
+        "anchor": "} else if ( search->dir ) { // scan for files in the filesystem",
+        "before": "C1PERF_END();"
+      },
+      {
+        "anchor": "sysFiles = Sys_ListFiles( netpath, extension, filter, &numSysFiles, qfalse );",
+        "before": "C1PERF_BEGIN(\"ENGINE\",\"VfsDirList\",-1);",
+        "after": "C1PERF_END();"
+      }
+    ]
+  },
+  {
+    "path": "qcommon/files.c",
+    "name": "FS_FOpenFileRead",
+    "group": "ENGINE",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "fsh[*file].handleFiles.file.o = fopen( netpath, \"rb\" );",
+        "before": "C1PERF_BEGIN(\"ENGINE\",\"VfsDirTry\",-1);",
+        "after": "C1PERF_END();"
+      },
+      {
+        "anchor": "unzSetCurrentFileInfoPosition( pak->handle, pakFile->pos );",
+        "before": "C1PERF_BEGIN(\"ENGINE\",\"VfsZipPosition\",-1);",
+        "after": "C1PERF_END();"
+      }
+    ]
+  },
+  {
+    "path": "qcommon/files.c",
+    "name": "FS_FCloseFile",
+    "group": "ENGINE",
+    "actor": "-1"
+  },
+  {
+    "path": "qcommon/files.c",
+    "name": "FS_Read",
+    "group": "ENGINE",
+    "actor": "-1"
+  },
+  {
+    "path": "qcommon/unzip.c",
+    "name": "unzReOpen",
+    "group": "ENGINE",
+    "actor": "-1"
+  },
+  {
+    "path": "qcommon/unzip.c",
+    "name": "unzOpenCurrentFile",
+    "group": "ENGINE",
+    "actor": "-1"
+  },
+  {
+    "path": "qcommon/unzip.c",
+    "name": "unzReadCurrentFile",
+    "group": "ENGINE",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "err=inflate(&pfile_in_zip_read_info->stream,flush);",
+        "before": "C1PERF_BEGIN(\"ENGINE\",\"VfsInflate\",-1);",
+        "after": "C1PERF_END();"
+      },
+      {
+        "anchor": "pfile_in_zip_read_info->pos_in_zipfile += uReadThis;",
+        "before": "C1PERF_WORK(\"vfs_zip_read_bytes\",uReadThis);"
+      },
+      {
+        "anchor": "uOutThis = uTotalOutAfter-uTotalOutBefore;",
+        "after": "C1PERF_WORK(\"vfs_deflated_size\",uOutThis);"
+      }
+    ]
+  },
+  {
+    "path": "qcommon/unzip.c",
+    "name": "unzCloseCurrentFile",
+    "group": "ENGINE",
+    "actor": "-1"
+  }
+]

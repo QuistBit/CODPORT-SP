@@ -1,0 +1,287 @@
+#!/usr/bin/env python3
+"""Exercise the SP Actor matrix one isolated engine process at a time."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import subprocess
+import sys
+import time
+
+from build import CASES, COUNTS, MAX_ACTORS, install
+from report import Profile, require, stats
+# build.py adds the existing diagnostic tools directory to the import path.
+from run import MODULES, assets, resolution, store
+
+ERROR = re.compile(rb"^(?:ERROR:|\[GSC R77\].*failed|Campaign GSC.*failed|Com_Error|"
+                   rb"Campaign Actor.*failed|Actor controller failed|drop:|\*+ ERROR:)", re.M)
+FIELDS = "ms steps actors live wire moving enemies peak born moved hurt died acquired poses state".split()
+WITNESSES = "contact animation playing done hit lastspawn".split()
+BEGIN = 1050
+
+
+def digest(path):
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def identify(port):
+    files = {f: digest(port/f) for f in MODULES}
+    manifest = port/"manifest.json"
+    if manifest.is_file():
+        source = json.loads(manifest.read_text("utf8"))
+        require(all(source["files"][p]["sha256"] == h for p, h in files.items()), "Lite manifest mismatch")
+    return files
+
+
+def fields(line, required):
+    pairs = re.findall(r"(\w+)=([^\s]+)", line)
+    d = dict(pairs)
+    require(len(pairs) == len(d) and set(required) <= d.keys(), f"bad record {line}")
+    out = {}
+    for key in required:
+        if key == "state":
+            require(re.fullmatch(r"[a-fA-F0-9]{8}", d[key]), "invalid state hash")
+            out[key] = d[key]
+        else:
+            require(d[key].isdigit(), f"invalid {key}")
+            out[key] = int(d[key])
+    return out
+
+
+def environment(text):
+    def match(expr):
+        part = re.search(expr, text, re.M)
+        return part[1].strip() if part else None
+    return dict(vendor=match(r"^GL_VENDOR: (.+)"), renderer=match(r"^GL_RENDERER: (.+)"),
+                version=match(r"^GL_VERSION: (.+)"),
+                audio=match(r"^Initializing DirectSound\r?\n([^\r\n]+)") if "Sound Info" not in text else "device")
+
+
+def inspect(text, case, count, seed, length, warmup):
+    start = re.findall(r"^\[ActorBench\] begin time=(\d+) seed=(\d+)", text, re.M)
+    end = re.findall(r"^\[ActorBench\] end time=(\d+)", text, re.M)
+    require(len(start) == len(end) == 1, "incomplete or restarted benchmark")
+    epoch, actual = map(int, start[0])
+    require(epoch == BEGIN and actual == seed and int(end[0]) == epoch + length, "unexpected clock or seed")
+    rows = [fields(x, FIELDS) for x in re.findall(r"^\[ActorBench\] sample (.*)", text, re.M)]
+    events = [fields(x, WITNESSES) for x in re.findall(r"^\[ActorBench\] witnesses (.*)", text, re.M)]
+    require(len(events) == 1 and rows and rows[0]["ms"] == 0 and rows[-1]["ms"] == length,
+            "missing scenario evidence")
+    require(all(b["ms"] > a["ms"] for a, b in zip(rows, rows[1:])) and
+            all(r["steps"] * 50 == r["ms"] + 50 for r in rows), "non-monotone simulation clock")
+    w = events[0]
+    last = rows[-1]
+    require(last["peak"] == count and last["born"] == count, "actor creation count mismatch")
+    if count:
+        require(last["poses"] and any(r["wire"] for r in rows), "no live pose / publication witness")
+        if case in ("standing", "waiting"):
+            require(not last["moved"], "stationary group moved")
+        if case in ("move", "opposing", "follow", "cover"):
+            require(last["moved"], "no movement")
+        if case == "spawn":
+            require(w["lastspawn"], "spawn sequence did not finish")
+        if case in ("detect", "combat", "cover") and count >= 2:
+            require(w["contact"] and last["acquired"], "contact was not established")
+        if case == "damage":
+            require(w["hit"] and last["hurt"] >= count and last["died"] >= count, "damage/death not observed")
+        if case == "animation":
+            require(w["animation"] and w["playing"] and w["done"], "incomplete scripted animation")
+    lo, hi = epoch + warmup, epoch + length
+    times, totals = [], []
+    for line in text.splitlines():
+        if not line.startswith("[GSC_TICK] map=actor_benchmark active=1 "):
+            continue
+        tick = dict(re.findall(r"(\w+)=(\S+)", line))
+        t = int(tick["time"])
+        if lo < t < hi:
+            require(tick["step"] == "50", "unexpected tick period")
+            times.append(t)
+            totals.append(float(tick["total_us"]))
+    require(times == list(range(lo + 50, hi, 50)), "incomplete tick series")
+    # publish_us is part of total_us. 'all' from com_speeds omits early frame waits.
+    return dict(samples=rows, witnesses=w, runtime=environment(text),
+                engine_tick_ms=stats(totals, .001), window=[lo+50, hi])
+
+
+def command(args, folder, case, count):
+    width, height = args.resolution
+    cfg = dict(fs_basepath=args.port, fs_homepath=folder, fs_cdpath=args.game, logfile=1,
+               com_introplayed=1, com_recommendedSet=1, r_fullscreen=0, r_mode=-1,
+               r_customwidth=width, r_customheight=height, r_ignorehwgamma=1,
+               r_picmip=1, r_cod1NativeXModel=3, sv_fps=20, com_maxfps=args.cap,
+               sv_gscTickProfile=1, g_skill=1, ui_e0337ClickPregame=1,
+               ab_case=case, ab_count=count, ab_seed=args.seed, ab_exit=1,
+               ab_duration=args.warmup + args.duration)
+    if args.software:
+        cfg.update(r_allowSoftwareGL=1, r_glDriver=args.port/"opengl32.dll")
+    if args.profile:
+        cfg.update(ab_profile=args.profile, ab_from=BEGIN + args.warmup)
+    else:
+        cfg.update(com_speeds=1)
+    cmd = [str(args.port/MODULES[0])]
+    for k, v in cfg.items():
+        require(not re.search(r'[;"\r\n+]', str(v)), "reserved character in path")
+        cmd.extend(["+set", k, str(v)])
+    cmd.extend(["+spmap", "actor_benchmark"])
+    encoding = "mbcs" if os.name == "nt" else "utf8"
+    require(len(cfg) < 30 and len(subprocess.list2cmdline(cmd[1:]).encode(encoding)) < 1024,
+            "console limits exceeded, use shorter paths")
+    return cmd
+
+
+def execute(args, folder, cmd):
+    env = os.environ.copy()
+    if args.software:
+        env["GALLIUM_DRIVER"] = "llvmpipe"
+    startup = None
+    if os.name == "nt" and not args.visible:
+        startup = subprocess.STARTUPINFO()
+        startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        startup.wShowWindow = subprocess.SW_HIDE
+    start = time.monotonic()
+    console = folder/"main/console.log"
+    why = None
+    position = 0
+    with (folder/"stdout.txt").open("xb") as f:
+        proc = subprocess.Popen(cmd, cwd=args.port, env=env, stdin=subprocess.DEVNULL,
+                                stdout=f, stderr=subprocess.STDOUT, startupinfo=startup)
+        try:
+            while proc.poll() is None:
+                try:
+                    proc.wait(1)
+                except subprocess.TimeoutExpired:
+                    if time.monotonic()-start > args.timeout:
+                        why = "timeout"
+                        break
+                    if console.is_file():
+                        with console.open("rb") as log:
+                            log.seek(max(0, position-512))
+                            tail = log.read()
+                            position = log.tell()
+                        problem = ERROR.search(tail)
+                        if problem:
+                            why = tail[problem.start():].splitlines()[0][:256].decode("latin1")
+                            break
+        finally:
+            if proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(10)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait()
+            store(folder/"process.json", dict(pid=proc.pid, exit_code=proc.returncode, aborted=why,
+                                               seconds=round(time.monotonic()-start, 3)))
+    require(why is None and proc.returncode == 0, why or f"exit {proc.returncode}")
+    text = console.read_bytes()
+    require(not ERROR.search(text), "engine error")
+    return text.decode("latin1")
+
+
+def trial(args, folder, case, count, repeat):
+    folder.mkdir()
+    cmd = command(args, folder, case, count)
+    install(folder/"main")
+    pair = {p.name: digest(p) for p in (folder/"main/maps").iterdir()}
+    # A Lite installation may have its own arena. Avoid mixing revisions.
+    for name, h in pair.items():
+        p = args.port/"main/maps"/name
+        require(not p.exists() or digest(p) == h, "installed benchmark differs from generator")
+    store(folder/"launch.json", dict(command=cmd, maps=pair))
+    text = execute(args, folder, cmd)
+    rec = inspect(text, case, count, args.seed, args.duration + args.warmup, args.warmup)
+    rec.update(case=case, count=count, repeat=repeat, maps=pair)
+    if args.profile:
+        p = Profile(folder/"main/actor_profile.bin")
+        require(p.mode == args.profile, "unexpected profile mode")
+        result = p.report()
+        rec["instrumentation"] = {k: result[k] for k in ("mode", "hot", "memory")}
+        require(result["ticks"] and result["frames"], "empty profile")
+        require(result["ticks"]["first"] >= rec["window"][0] and
+                result["ticks"]["last"] < rec["window"][1], "profile outside measurement window")
+        store(folder/"report.json", result)
+        for key in ("ticks", "frames"):
+            row = result[key]
+            rec[key] = {k: row[k] for k in ("first", "last", "wall_ms", "thread_cpu_ms", "groups",
+                                              "over_2_ms", "over_60hz", "over_90hz")}
+            rec[key]["top"] = [{"name": f["name"], "calls": f["calls"], "self_ms": f["self_ms"]}
+                               for f in row["functions"][:10]]
+    return rec
+
+
+def run(args):
+    port, game = args.port, args.game
+    require(game != port and not port.is_relative_to(game), "use a separate port directory")
+    require(not args.out.is_relative_to(game) and not args.out.is_relative_to(port), "use separate output")
+    require(not args.software or (port/"opengl32.dll").is_file(), "missing software GL in --port")
+    files = identify(port)
+    original = assets(game, args.hash_pk3)
+    args.out.mkdir(parents=True)
+    records = {}
+    bench = dict(schema="actor-matrix-v1", files=files, platform=platform.platform(), cpu=platform.processor(),
+                 settings={k: getattr(args,k) for k in ("duration", "warmup", "seed", "resolution", "cap",
+                                                       "profile", "software")},
+                 source=args.source, archives=original, trials=records)
+    ledger = args.out/"matrix.json"
+    store(ledger, bench)
+    try:
+        for i in range(args.repeat):
+            for case in dict.fromkeys(args.case):
+                for count in dict.fromkeys([0] if case == "empty" else args.count):
+                    key = f"{case}-{count:02d}-{i:02d}"
+                    folder = args.out/key
+                    print(key, flush=True)
+                    try:
+                        rec = trial(args, folder, case, count, i)
+                        rec["status"] = "MEASURED"
+                    except (ValueError, KeyError, OSError) as exc:
+                        rec = dict(case=case, count=count, repeat=i, status="INVALID", reason=str(exc))
+                    records[key] = rec
+                    store(ledger, bench)
+                    print(key, rec["status"], rec.get("reason", rec.get("engine_tick_ms")), flush=True)
+                    if rec["status"] != "MEASURED" and args.fail_fast:
+                        return 1
+    finally:
+        bench["unchanged"] = files == identify(port) and original == assets(game, args.hash_pk3)
+        store(ledger, bench)
+        require(bench["unchanged"], "installation changed during benchmark")
+    return int(any(v["status"] != "MEASURED" for v in records.values()))
+
+
+def options(argv=None):
+    p = argparse.ArgumentParser(description=__doc__)
+    for arg in ("port", "game", "out"):
+        p.add_argument("--"+arg, required=True, type=lambda s: Path(s).resolve())
+    p.add_argument("--source", required=True, help="exact source revision / build ID")
+    p.add_argument("--case", nargs="+", choices=CASES, default=CASES)
+    p.add_argument("--count", type=int, nargs="+", default=COUNTS)
+    p.add_argument("--repeat", type=int, default=1)
+    p.add_argument("--seed", type=int, default=2003)
+    p.add_argument("--duration", type=int, default=6000, help="measurement time in simulation ms")
+    p.add_argument("--warmup", type=int, default=1000, help="discard this many simulation ms")
+    p.add_argument("--resolution", type=resolution, default=(960, 540))
+    p.add_argument("--cap", type=int, default=60)
+    p.add_argument("--profile", type=int, choices=range(4), default=0)
+    p.add_argument("--timeout", type=int, default=480)
+    for k in ("software", "visible", "hash-pk3", "fail-fast"):
+        p.add_argument("--"+k, action="store_true")
+    args = p.parse_args(argv)
+    if not (0 < args.repeat <= 100 and 0 < args.seed < 2**31 and 1 <= args.cap <= 1000 and args.timeout > 0):
+        p.error("invalid repeat count, seed, cap or timeout")
+    if min(args.count) < 0 or max(args.count) > MAX_ACTORS:
+        p.error(f"count must be in 0..{MAX_ACTORS}")
+    if (args.warmup < 0 or args.duration < 500 or args.duration+args.warmup > 600000
+            or args.warmup % 50 or args.duration % 50):
+        p.error("intervals must align to 50 ms and total 500..600000 ms")
+    return args
+
+
+if __name__ == "__main__":
+    sys.exit(run(options()))

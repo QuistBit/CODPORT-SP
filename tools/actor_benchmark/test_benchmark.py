@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Read synthetic telemetry, exercise failure paths and guard matched comparisons."""
+import copy
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+import bench
+import compare
+import instrument
+import report as r
+
+
+def event(kind, frame, time, rows, wall):
+    stream = r.HEADER.pack(kind, frame, time, len(rows), 0, 0, 3, 0, wall, 90, 2)
+    for index, total, own in rows:
+        stream += r.ROW.pack(index, 1, total, own, total, own, *([0]*10))
+    return stream
+
+
+def trace(missing_edge=False, unbalanced=False):
+    sites = [["ENGINE", "Com_Frame", "scope"], ["SERVER", "SV_Tick", "scope"],
+             ["SERVER", "SV_EarlyWork", "scope"], ["Actor", "move", "scope"]]
+    info = json.dumps(dict(sites=sites, version=1, sealed_edges=True, memory=True, hot=False)).encode()
+    body = r.PREAMBLE.pack(0x31504241, 1, len(info), 3584, 1_000_000) + info
+    body += event(3, 20, 200, [(2, 6, 6)], 6)
+    body += event(1, 20, 150, [(0, 15, 9), (2, 6, 6)], 16)
+    body += event(2, 21, 200, [(1, 11, 3), (3, 8, 8)], 11)
+    body += event(1, 21, 200, [(0, 26, 15 + unbalanced), (1, 11, 3), (3, 8, 8)], 27)
+    hist = [(0, 15, 1), (0, 26, 1), (1, 11, 1), (2, 6, 1), (3, 8, 1)]
+    edges = [(0, 2, 1, 6), (0, 1, 1, 11), (1, 3, 1, 8)]
+    if missing_edge:
+        edges.pop()
+    body += r.HEADER.pack(4, 0, 0, len(hist), 0, 0, 0, len(edges), 0, 0, 0)
+    return (body + b"".join(r.SAMPLE.pack(*x) for x in hist) +
+            b"".join(r.EDGE.pack(*x) for x in edges) + b"ABP1END\n")
+
+
+def parse(data):
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d)/"profile.bin"
+        path.write_bytes(data)
+        return r.Profile(path)
+
+
+def matrix():
+    trial = dict(status="MEASURED", case="move", count=2, repeat=0, samples=[dict(state="aabbccdd")],
+                 engine_tick_ms=r.stats([1, 2, 3]), frame_ms=r.stats([15, 18, 19]),
+                 runtime=dict(renderer="M"), maps={"actor": "arena"})
+    return dict(schema="actor-matrix-v1", source="rev", unchanged=True, settings=dict(profile=0),
+                platform="x86", cpu="local", archives={}, trials={"move-02-00": trial})
+
+
+class ActorTests(unittest.TestCase):
+    def test_slices(self):
+        p = parse(trace())
+        data = p.report()
+        step = data["ticks"]
+        self.assertEqual(step["parts"], 2)
+        self.assertAlmostEqual(step["wall_ms"]["mean"], .017)
+        self.assertAlmostEqual(step["groups"]["Actor"]["mean_ms"], .008)
+        self.assertAlmostEqual(step["groups"]["SERVER"]["mean_ms"], .009)
+        frame = data["frames"]
+        self.assertAlmostEqual(sum(g["fraction"] for g in frame["groups"].values()), 1)
+        self.assertAlmostEqual(frame["groups"]["Unscoped"]["mean_ms"], .001)
+        self.assertEqual(frame["functions"][0]["call_us_bounds"]["p50"], [15, 15])
+        part = p.report(200)
+        self.assertEqual(part["frames"]["wall_ms"]["n"], 1)
+        self.assertFalse(part["call_edges"])
+        self.assertNotIn("call_us_bounds", part["frames"]["functions"][0])
+
+    def test_incomplete(self):
+        for data in [trace()[:-1], trace()+b"0", trace(missing_edge=True), trace(unbalanced=True)]:
+            with self.assertRaises(ValueError):
+                parse(data)
+
+    def test_ranks(self):
+        data = r.stats(range(1, 1001))
+        self.assertEqual([data[k] for k, _ in r.QUANTILES], [500, 950, 990, 999])
+        self.assertEqual(r.stats([1, 2, 99])["p99"], 99)
+
+    def test_witness(self):
+        sample = ("[ActorBench] sample ms={0} steps={1} actors=0 live=0 wire=0 moving=0 "
+                  "enemies=0 peak=0 born=0 moved=0 hurt=0 died=0 acquired=0 poses=0 state=00000000\n")
+        tick = "[GSC_TICK] map=actor_benchmark active=1 time={} step=50 total_us=2500 publish_us=500\n"
+        log = ("[ActorBench] begin time=1050 seed=2003\n" + sample.format(0, 1) +
+               "".join(tick.format(i) for i in range(1100, 1550, 50)) + sample.format(500, 11) +
+               "[ActorBench] witnesses contact=0 animation=0 playing=0 done=0 hit=0 lastspawn=0\n"
+               "[ActorBench] end time=1550\n")
+        self.assertEqual(bench.inspect(log, "move", 0, 2003, 500, 0)["engine_tick_ms"]["mean"], 2.5)
+        for text, count in [(log, 1), (log[:-7], 0), (log.replace("time=1400", "time=1350"), 0)]:
+            with self.assertRaises(ValueError):
+                bench.inspect(text, "move", count, 2003, 500, 0)
+
+    def test_gate(self):
+        a = matrix()
+        self.assertEqual(compare.compare(a, a)["verdict"], "INSUFFICIENT")
+        b = copy.deepcopy(a)
+        self.assertEqual(compare.compare(a, b, minimum=1)["verdict"], "WITHIN_GATE")
+        rec = next(iter(b["trials"].values()))
+        rec["frame_ms"]["p99"] += 4
+        self.assertEqual(compare.compare(a, b, minimum=1)["verdict"], "REGRESSION")
+        rec["samples"][0]["state"] = "00000000"
+        with self.assertRaises(ValueError):
+            compare.compare(a, b)
+
+    def test_sources(self):
+        for value in ("../src/file.c", "game/../file.c", "/tmp/file.c", "C:/file.c", "x\\y"):
+            with self.assertRaises(ValueError):
+                instrument.active(Path("."), value)
+
+
+if __name__ == "__main__":
+    unittest.main()

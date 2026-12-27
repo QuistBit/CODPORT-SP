@@ -1,0 +1,161 @@
+[
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_eval_continuation",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_assign",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_loop",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_return",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_fixture.c",
+    "name": "push_frame_core",
+    "group": "VM",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "        f->compact=GSC_RUNTIME_CALLOC(1,bytes);",
+        "before": "C1PERF_WORK(\"frame_compact_bytes\",bytes); C1PERF_BEGIN(\"VM\",\"frame_compact_calloc\",-1);",
+        "after": "C1PERF_END();"
+      },
+      {
+        "anchor": "        f->classic=GSC_RUNTIME_CALLOC(1,sizeof(*f->classic));",
+        "before": "C1PERF_WORK(\"frame_classic_bytes\",sizeof(*f->classic)); C1PERF_BEGIN(\"VM\",\"frame_classic_calloc\",-1);",
+        "after": "C1PERF_END();"
+      },
+      {
+        "anchor": "        if(!reusable || !r->verified_function_closure[fn]){",
+        "after": "C1PERF_WORK(\"frame_admission_walk\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_r243_controller_return.inc",
+    "name": "r243_pop_normal_frame",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_frame_storage.inc",
+    "name": "frame_release",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_state.inc",
+    "name": "state_field_read",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_state.inc",
+    "name": "state_field_write",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_state.inc",
+    "name": "state_receiver",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_state.inc",
+    "name": "refresh_state_context",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_fixture.c",
+    "name": "invoke_builtin_expression",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_fixture.c",
+    "name": "invoke_builtin_statement",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_actor_methods.inc",
+    "name": "actor_method_vm_invoke",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_fixture.c",
+    "name": "run_entity_event",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_event_payloads.inc",
+    "name": "run_payload_event",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_array_cow_r238.inc",
+    "name": "r238_stage_clone",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_array_cow_r238.inc",
+    "name": "r238_cow_references_reference",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_node_push",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_clear_statement",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_state.inc",
+    "name": "readonly_context_selected",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_state.inc",
+    "name": "readonly_receivers_live",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_readonly_guards",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  }
+]
