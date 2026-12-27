@@ -9,8 +9,9 @@ typedef struct {
 typedef struct {
     int active,records,models;
     char map[MAX_QPATH];
-    RT_BspPose start;
+    RT_BspPose start,brush[MAX_INLINE_MODELS];
 } RT_BspState;
 extern RT_BspState rtBsp;
 int G_RenderBspStart(int restart);
+int G_RenderBspIndex(const char *model);
 #endif

@@ -367,12 +367,44 @@ int R_BmodelFogNum( trRefEntity_t *re, bmodel_t *bmodel ) {
 R_AddBrushModelSurfaces
 =================
 */
+static void R_RenderTestInline(int first,const trRefEntity_t *ent,const model_t *model) {
+    static int lastSerial,lastEntity,lastHandle,lastCount;
+    static vec3_t lastOrigin,lastForward;
+    int serial,i,j,end=tr.refdef.numDrawSurfs;
+    const bmodel_t *bm=model->bmodel;
+    cvar_t *owner;
+    if (!tr.world || !tr.world->isCod1 || tr.viewParms.isPortal || first>=end ||
+        first<0 || end-first>MAX_DRAWSURFS || ent->e.entityNum<=0 || model->name[0]!='*') return;
+    owner=ri.Cvar_Get("sv_rtMap","",CVAR_ROM|CVAR_TEMP);
+    if (!*owner->string || Q_stricmp(owner->string,tr.world->baseName)) return;
+    serial=ri.Cvar_Get("rt_serial","0",CVAR_TEMP)->integer;
+    if (serial<=0 || (lastSerial==serial && lastEntity==ent->e.entityNum &&
+        lastHandle==ent->e.hModel && lastCount==end-first &&
+        VectorCompare(lastOrigin,ent->e.origin) && VectorCompare(lastForward,ent->e.axis[0]))) return;
+    lastSerial=serial; lastEntity=ent->e.entityNum; lastHandle=ent->e.hModel; lastCount=end-first;
+    VectorCopy(ent->e.origin,lastOrigin);
+    VectorCopy(ent->e.axis[0],lastForward);
+    /* R_CullLocalBox succeeding does not prove that a brush surface made
+     * it through R_AddWorldSurface. Match actual queued geometry. */
+    for (j=first;j<end;j++) for (i=0;i<bm->numSurfaces;i++) {
+        const msurface_t *s=bm->firstSurface+i;
+        if (tr.refdef.drawSurfs[j & DRAWSURF_MASK].surface!=s->data) continue;
+        ri.Printf(PRINT_ALL,
+            "[render_test] stage=brush_draw serial=%d map=%s ent=%d handle=%d model=%s "
+            "surface=%d xyz=%.3f,%.3f,%.3f forward=%.4f,%.4f,%.4f material=%d shader=%s\n",
+            serial,tr.world->name,lastEntity,lastHandle,model->name,i,
+            lastOrigin[0],lastOrigin[1],lastOrigin[2],lastForward[0],lastForward[1],lastForward[2],
+            s->shader->index,s->shader->name);
+        break;
+    }
+}
+
 void R_AddBrushModelSurfaces( trRefEntity_t *ent ) {
 	bmodel_t    *bmodel;
 	int clip;
 	model_t     *pModel;
 	int i;
-	int fognum;
+	int fognum,first;
 
 	pModel = R_GetModelByHandle( ent->e.hModel );
 
@@ -392,11 +424,13 @@ void R_AddBrushModelSurfaces( trRefEntity_t *ent ) {
 //----(SA) modified
 	// determine if in fog
 	fognum = R_BmodelFogNum( ent, bmodel );
+	first = tr.refdef.numDrawSurfs;
 
 	for ( i = 0 ; i < bmodel->numSurfaces ; i++ ) {
 		( bmodel->firstSurface + i )->fogIndex = fognum;
 		R_AddWorldSurface( bmodel->firstSurface + i, tr.currentEntity->needDlights );
 	}
+	if (r_renderTestTrace && r_renderTestTrace->integer) R_RenderTestInline(first,ent,pModel);
 //----(SA) end
 }
 

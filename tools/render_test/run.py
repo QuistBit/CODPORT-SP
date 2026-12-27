@@ -207,6 +207,8 @@ def execute(args):
     cases = read_catalog(port/"main")
     pages = by_page(cases)
     inspect_bsp = bsp_pages.requested(args)
+    if args.map and not inspect_bsp:
+        raise ValueError("--map requires --world or --inline")
     if inspect_bsp:
         shots = bsp_pages.select(pages, args)
     else:
@@ -333,9 +335,11 @@ def parser():
         p.add_argument("--"+key, type=Path, required=True)
     p.add_argument("--plan", type=Path, help="custom render_test.plan, 1..256 unique rows")
     mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--inline", action="store_true", help="inspect zone A/B *n brushes in their own SP BSP")
     mode.add_argument("--world", action="store_true", help="inspect zone I installed SP BSPs without a mission")
     mode.add_argument("--static", action="store_true",
                    help="capture A or I XModels as world misc_model, one layout per process (LOD0 only)")
+    p.add_argument("--map", metavar="LEVEL", help="one installed SP level with --world or --inline")
     p.add_argument("--zone", type=str.upper, help="one or more zone letters, e.g. DE")
     which = p.add_mutually_exclusive_group()
     which.add_argument("--page", type=int)

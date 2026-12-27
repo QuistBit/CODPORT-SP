@@ -16,6 +16,7 @@ PREFIX = r"""
 #define MKDIR(p) mkdir(p,0700)
 #endif
 #define MAX_QPATH 64
+#define MAX_INLINE_MODELS 510
 #define MAX_OSPATH 256
 #define CVAR_SERVERINFO 1
 #define CVAR_USERINFO 2
@@ -116,6 +117,13 @@ static void SV_SpawnServer(char *name,qboolean killBots) {
         assert(RT_BspRecord()==1);
         assert(rtBsp.start.source==2 && rtBsp.start.origin[0]==15 && rtBsp.start.angles[1]==123);
         assert(RT_BspRecord()<0);
+        level.spawnVars[0][1]="script_brushmodel";
+        level.numSpawnVars=4;
+        level.spawnVars[3][0]="model"; level.spawnVars[3][1]="*4";
+        assert(RT_BspRecord()==0 && rtBsp.brush[4].source==4);
+        assert(G_RenderBspIndex("*4")==4 && !G_RenderBspIndex("*5") && !G_RenderBspIndex("*04"));
+        assert(!G_RenderBspIndex("*-1") && !G_RenderBspIndex("*0") && !G_RenderBspIndex("*4x"));
+        assert(RT_BspRecord()==0 && rtBsp.brush[4].source<0);
         ++privates;
     } else {
         assert(!SV_RenderBspActive());

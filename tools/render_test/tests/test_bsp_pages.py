@@ -73,6 +73,59 @@ class BSPTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 bsp.select(self.pages, self.options("--world", "--page", "1"))
 
+    def test_inline_slots_and_grouping(self):
+        for zone, mode in (("A", "inline"), ("B", "script_brushmodel")):
+            self.pages[zone, 0] = [
+                catalog.Entry(zone, 0, 0, "inline", mode, "maps/base.bsp#*3"),
+                catalog.Entry(zone, 0, 1, "inline", mode, "maps/base2.bsp#*3"),
+                catalog.Entry(zone, 0, 2, "inline", mode, "maps/mp/other.bsp#*2")]
+        opts = self.options("--inline", "--time", "0", "800")
+        shots = bsp.select(self.pages, opts)
+        groups = list(bsp.split(shots, self.pages, 64, 8))
+        self.assertEqual(len(shots), 8)
+        self.assertEqual(len(groups), 2)
+        self.assertEqual([bsp.subject(s, self.pages) for s in groups[0]], ["maps/base.bsp"]*4)
+        one = bsp.select(self.pages, self.options("--inline", "--zone", "A", "--map", "base"))
+        self.assertEqual([s.key for s in one], ["A/0/0"])
+        for bad in ("*0", "*02", "*510", "*-2", "*2#3", "*1;quit"):
+            self.pages["A", 0][0].name = "maps/base.bsp#"+bad
+            with self.assertRaises(ValueError):
+                bsp.select(self.pages, opts)
+
+    def test_inline_submit_requires_same_world_entity_and_pose(self):
+        path = "maps/base.bsp"
+        self.pages["B", 0] = [catalog.Entry("B", 0, 0, "inline", "script_brushmodel", path+"#*3")]
+        shot = plans.Shot("test", "B", 0, 0)
+        source = dict(path=path)
+        stages = [
+            "game zone=B page=0 slot=0 ent=80 type=4 model=3 source=15 class=script_brushmodel pose=move "
+            "xyz=100,20,3 forward=1,0,0 visible=1 linked=1 name=*3",
+            "bsp_plan zone=B page=0 slot=0 serial=5 source=15 class=script_brushmodel clear=1 "
+            "eye=32,54,30 name=maps/base.bsp#*3",
+            "snapshot ent=80 type=4 model=3 visible=1",
+            "bsp_draw serial=5 map=maps/base.bsp surfaces=62 eye=32,54,30",
+            "renderer ent=80 handle=8 lod=0 material=17 route=brush shader=wood",
+            "brush_draw serial=5 map=maps/base.bsp ent=80 handle=8 model=*3 surface=0 "
+            "xyz=100,20,3 forward=1,0,0 material=17 shader=wood",
+            "client zone=B page=0 slot=0 ent=80 route=brush handle=8 received=1 submitted=1"]
+
+        def observe(bad=-1, old="", new=""):
+            text = "\n".join("[render_test] stage="+(s.replace(old, new) if i == bad else s)
+                             for i, s in enumerate(stages))
+            return bsp.observation(shot, self.pages, source, list(evidence.events(text)), "5", [], evidence.case_evidence)
+
+        good = observe()
+        self.assertEqual(good["status"], "PARTIAL")
+        self.assertEqual(good["materials"], [("17", "wood")])
+        self.assertEqual(good["brush_surfaces"][0]["model"], "*3")
+        for change in [(0, "source=15", "source=16"), (2, "model=3", "model=4"),
+                       (5, "serial=5", "serial=4"), (5, "maps/base.", "maps/base2."),
+                       (5, "ent=80", "ent=81"), (5, "model=*3", "model=*4"),
+                       (5, "100,20", "101,20"), (5, "1,0,0", "0,1,0"), (6, "submitted=1", "submitted=0")]:
+            row = observe(*change)
+            self.assertEqual(row["status"], "NOT_TESTED", change)
+            self.assertNotIn("brush_surfaces", row)
+
     def test_source_and_eye(self):
         s = plans.Shot("test", "I", 1, 0)
         source, = bsp.sources(self.root, [[s]], self.pages)

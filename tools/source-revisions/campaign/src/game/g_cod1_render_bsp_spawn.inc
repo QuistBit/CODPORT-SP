@@ -16,7 +16,7 @@ int G_RenderBspStart(int restart) {
         trap_Cvar_VariableIntegerValue("rt_trace")!=1 || trap_Cvar_VariableIntegerValue("rt_static") ||
         trap_Cvar_VariableIntegerValue("g_cod1GscGraphStartup") ||
         trap_Cvar_VariableIntegerValue("g_cod1GscBspConstruct") || *script ||
-        rtBsp.models<1 || strlen(map)>48) return 0;
+        rtBsp.models<1 || rtBsp.models>MAX_INLINE_MODELS || strlen(map)>48) return 0;
     Com_sprintf(rtBsp.map,sizeof(rtBsp.map),"maps/%s.bsp",map);
     rtBsp.active=1;
     return 1;
@@ -43,13 +43,29 @@ static int RT_BspReadPose(RT_BspPose *p,const char *classname) {
     return 1;
 }
 
+int G_RenderBspIndex(const char *model) {
+    int value=0;
+    if (!model || model[0]!='*' || model[1]<'1' || model[1]>'9') return 0;
+    while (*++model) {
+        if (*model<'0' || *model>'9') return 0;
+        value=10*value+(*model-'0');
+        if (value>=rtBsp.models || value>=MAX_INLINE_MODELS) return 0;
+    }
+    return value;
+}
+
 /* Index the original records, but instantiate only the real spawn point.
  * No mission-controlled actors, triggers, movers or scripts are started. */
 static int RT_BspRecord(void) {
-    char *classname;
+    char *classname,*model;
+    int index;
     ++rtBsp.records;
     G_SpawnString("classname","",&classname);
     if (!Q_stricmp(classname,"info_player_start"))
         return RT_BspReadPose(&rtBsp.start,classname)?1:-1;
+    G_SpawnString("model","",&model);
+    index=G_RenderBspIndex(model);
+    if (index && !RT_BspReadPose(&rtBsp.brush[index],classname))
+        rtBsp.brush[index].source=-1; /* ambiguous or malformed source */
     return 0;
 }
