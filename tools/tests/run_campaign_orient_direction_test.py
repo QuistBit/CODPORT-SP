@@ -51,14 +51,19 @@ static int readnode(void*u,const GscNodeRef*q,const char*k,int t,GscNodeFieldVal
 
 #define COD1_ACTOR_CAPACITY 1
 typedef struct {GscEntityRef entity;unsigned actorIndex;uint64_t serial;} cod1ActorLease_t;
-typedef struct {const GscActorAnimationRequest*q;} C1ActorMapCommand;
+typedef struct C1ActorMapCommand C1ActorMapCommand;
+typedef struct {int (*current)(void*);void*ctx;const GscActorAnimationRequest*q;} Current;
+typedef struct {uint64_t epoch,early,id,program;} cod1ActorBankOwner_t;
+typedef int C1ActorPoseRead,C1MapClipRead;
+typedef struct {unsigned parent,children;} TestDef;
+typedef struct {uint64_t revision,serverPoseRevision;void*slots;unsigned count;TestDef *defs;} c1XAnimTree_t;
 typedef struct {struct {struct {uint32_t cell0134;} allocation;} defaults;
  struct {struct {uint32_t zeroCells[9];} actor;} nativeData;
  int desiredAngleUnavailable; uint32_t desiredAngle148,orientAngles138[3];} cod1ActorRecord_t;
 typedef struct {int state;} gentity_t;
 typedef struct {int used,nodes,notify,names;uint64_t runtime,catalog;cod1ActorLease_t lease;} C1GARecord;
 static struct {int time,spawning,restarted;} level;
-static struct {int busy;} cod1GenericOperation;
+static struct {int busy,cancelled;} cod1GenericOperation;
 static int cod1EntityReady=1;
 static uint64_t cod1EntityEpoch=51,cod1GenericEpoch=51;
 static gentity_t g_entities[18];
@@ -70,19 +75,39 @@ static int ActorGoalLease(const GscEntityRef*e,cod1ActorLease_t*out){
 }
 #define ActorClockLease(e,l) 0
 #define ActorMapPendingCommand(a,q) 0
-#define ActorMapCommandCurrent(...) 0
 #define ActorGoalBuffers(...) 1
 #define ActorImmediatePrivate(...) 0
 #define ActorControllerForeignMutationAllowed() 1
 #define ActorMapAvailable() 1
-#define TurretAnimationMapCurrent(...) 1
+/* One implicit root and one declared leaf in this fixture. */
+enum { C1GA_COUNT=2 };
+static int bankCase,cod1PlacedBankBusy,banksValid;
+static uint64_t cod1GenericReceipt,cod1TurretAnimationReceipt,cod1GenericMapPeer,cod1GenericLookRevision;
+static struct { int ready;uint64_t generation; } cod1MapTrees={1,5};
+static struct { int count; } cod1GenericTopology={C1GA_COUNT};
+static struct { int busy;uint64_t epoch,revision; } cod1LocoResources={0,51,3},cod1ScriptedResources,cod1FaceResources;
+static cod1ActorBankOwner_t cod1GenericMapOwner;
+static c1XAnimTree_t testTree={1,1,&testTree,C1GA_COUNT,NULL};
+static GscAnimationCatalogEntry cod1GenericNames[C1GA_COUNT];
+#define ActorMapTreeForLease(l) (&testTree)
+#define C1AGO14_Matches(...) 1
+#define ActorScriptedReady(epoch) ((epoch)==51)
+#define TurretAnimationBanks() banksValid
+#define ActorMapClipRead(...) (abort(),0)
+static int checkAgain(void*);
+static GscActorCatalogView G_Cod1MapReceiverView(const cod1ActorBankOwner_t*b,const GscEntityRef*e,
+ uint64_t runtime,int now,int(*current)(void*),void*ctx,int finish,uint64_t serial){
+ Current*k=ctx;
+ assert(current==checkAgain&&finish==2&&runtime==k->q->runtime_identity&&now==0&&e==&k->q->entity);
+ return R232MapValidationData(testRuntime,rig,map,e,k->current,k->ctx,&presence,serial,k->q);
+}
+/* map owners */
 #define ActorProneInvoke(...) (abort(),0)
 #define ActorScriptedInvoke(...) (abort(),0)
 #define ActorGenericInvoke(...) (abort(),0)
 #define ActorGenericBinding(...) (abort(),0)
 #define ActorStoreAimNodes(...) abort()
 /* immediate */
-typedef struct {int (*current)(void*);void*ctx;const GscActorAnimationRequest*q;} Current;
 static int checkAgain(void*ctx){
  Current*k=ctx;
  if(!k->current(k->ctx))return 0;
@@ -90,6 +115,16 @@ static int checkAgain(void*ctx){
   if(mutation==1)((GscActorAnimationRequest*)k->q)->scalar_bits[2]^=1;
   if(mutation==2)g_entities[17].state++;
   if(mutation==3)return 0;
+  if(bankCase==3)++cod1GenericMapOwner.early;
+  if(bankCase==4)++cod1MapTrees.generation;
+  if(bankCase==5)++testTree.serverPoseRevision;
+  if(bankCase==6)cod1GenericMapPeer=cod1TurretAnimationReceipt=7;
+  if(bankCase==7)banksValid=0;
+  if(bankCase==8)++cod1LocoResources.revision;
+  if(bankCase==9)cod1GenericOperation.busy=1;
+  if(bankCase==13)++testTree.revision;
+  if(bankCase==14)++cod1GenericMapOwner.program;
+  if(bankCase==15)++cod1EntityEpoch;
  }
  return 1;
 }
@@ -99,7 +134,18 @@ static int actorEdit(void*u,const GscActorAnimationRequest*q,char*err,size_t cap
  assert(v.instance==q->runtime_identity&&v.space==q->catalog_identity&&f(c)&&valid(NULL,&q->entity));
  assert(!q->now_ms&&checks==writes+1);
  ++writes;ensureCurrent=0;
- return ActorImmediateInvokeCore(NULL,q,err,cap,checkAgain,&current,0,NULL);
+ C1ActorMapCommand m={0};
+ cod1EntityEpoch=51;cod1GenericEpoch=bankCase?0:51;cod1GenericOperation.busy=0;banksValid=1;
+ cod1GenericMapPeer=cod1TurretAnimationReceipt=(!bankCase||bankCase==2||bankCase==7||bankCase==13)?17:0;
+ cod1GenericMapOwner=(cod1ActorBankOwner_t){51,8,2,v.program};
+ m.q=q;m.current=checkAgain;m.ctx=&current;m.bank=cod1GenericMapOwner;m.view=v;
+ assert(ActorGoalLease(&q->entity,&m.lease));
+ m.peer=cod1GenericMapPeer;m.generation=cod1MapTrees.generation;m.loco=cod1LocoResources.revision;
+ m.revision=testTree.revision;m.pose=testTree.serverPoseRevision;m.slots=(uintptr_t)testTree.slots;
+ if(bankCase==10)m.ctx=NULL;
+ if(bankCase==11)++m.lease.serial;
+ if(bankCase==12)++m.view.space;
+ return ActorImmediateInvokeCore(NULL,q,err,cap,checkAgain,&current,0,bankCase?&m:NULL);
 }
 static void run(int stack,int scenario){
  GscEntityHost entities={NULL,lookup,writepos,valid};
@@ -155,8 +201,9 @@ static void run(int stack,int scenario){
  if(stack)MUST(gsc_runtime_select_stack_vm(testRuntime,error,sizeof(error)));
  ok=gsc_start_with_map(testRuntime,&map,running,NULL);
  MUST(checks==1&&writes==1&&!cod1ActorImmediateOperation.busy&&!cod1ActorImmediateOperation.stage);
- if(mutation){
+ if(mutation||bankCase>=3){
   MUST(!ok&&!a->defaults.allocation.cell0134&&!record->known144&&!record->knownAngle);
+  MUST(!a->orientAngles138[0]&&a->orientAngles138[1]==0x42b40000&&!a->orientAngles138[2]);
  }else if(scenario>=10){
   const int modes[]={0,1,1,3,2,1};
   MUST(a->defaults.allocation.cell0134==modes[scenario-10]&&record->known144&&!record->cell0144);
@@ -218,7 +265,8 @@ int main(void){
   assert(!C1AI14_OrientDirection(bits,cells)&&cells[4]==5);
  }
  for(int stack=0;stack<2;++stack)for(int j=0;j<16;j++)run(stack,j);
- puts("PASS 32 OrientMode VM calls across six modes, linked helper, prefix, stale commands and owner changes");
+ for(bankCase=1;bankCase<=15;bankCase++)for(int stack=0;stack<2;stack++)run(stack,11);
+ puts("PASS 32 OrientMode VM calls, 4 placed face current commands with and without turret, 26 stale refusals");
  return 0;
 }
 """
@@ -235,7 +283,14 @@ def source():
                           host[host.index("typedef struct {GscActorAnimationRequest q;"):host.index("static void ActorStoreAimNodes(")],
                           host[host.index("static void ActorStoreFacing("):host.index("static int ActorMapPredictionAngle(")],
                           host[host.index("static int ActorImmediateInvokeCore("):host.index("/* Six-node AIM")]))
-    return DRIVER.replace("/* immediate */", handlers)
+    placed = (game / "g_cod1_actor_placed_init.inc").read_text(encoding="utf-8")
+    generic = (game / "g_cod1_actor_generic_host.inc").read_text(encoding="utf-8")
+    turret = (game / "g_cod1_turret_animation_host.inc").read_text(encoding="utf-8")
+    owners = "\n".join((generic[generic.index("static int ActorGenericMapMatches("):generic.index("static int ActorGenericMapCurrent(")],
+                        turret[turret.index("static int TurretAnimationMapCurrent("):turret.index("static int TurretAnimationDeclaration(")],
+                        placed[placed.index("static int ActorPlacedMapDataBound("):placed.index("extern GscActorCatalogView G_Cod1MapReceiverView(")],
+                        placed[placed.index("static int ActorMapReadList("):placed.index("/* Ordinary map SetAnim.")]))
+    return DRIVER.replace("/* immediate */", handlers).replace("/* map owners */", owners)
 
 
 def main():

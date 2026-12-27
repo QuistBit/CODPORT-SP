@@ -19,7 +19,9 @@ typedef struct {GscActorAnimationRequest q;cod1ActorLease_t lease;uint64_t seria
  * must both survive each fence. No other immediate action inherits it. */
 static int ActorImmediateLease(const GscActorAnimationRequest*q,C1ActorMapCommand*map,
  int(*current)(void*),void*ctx,cod1ActorLease_t*l){
- if(ActorGoalLease(&q->entity,l))return 1;
+ /* A placed command already owns a map tree and its optional turret
+  * peer. Recheck that exact borrow at entry and around every callback. */
+ if(ActorGoalLease(&q->entity,l))return !map||ActorMapCommandCurrent(map,q,l,current,ctx);
  return map&&map->q==q&&q->method==GSC_ACTOR_ANIMATION_ORIENT_MODE&&
   ActorClockLease(&q->entity,l)&&ActorMapPendingCommand(cod1Actors+l->actorIndex,q)&&
   ActorMapCommandCurrent(map,q,l,current,ctx);
@@ -29,7 +31,8 @@ static int ActorImmediateScope(C1AICall*c){cod1ActorLease_t after;
   (c->q.method!=GSC_ACTOR_ANIMATION_AIM_NODES||
    (cod1GenericEpoch==c->epoch&&!cod1GenericOperation.busy&&
     !memcmp(&c->aimTree,cod1GenericActors+c->lease.actorIndex,sizeof(c->aimTree))))&&
-  c->q.now_ms==level.time&&cod1EntityReady&&!level.spawning&&!level.restarted&&ActorMapAvailable()&&TurretAnimationMapCurrent(cod1TurretAnimationReceipt)&&
+  c->q.now_ms==level.time&&cod1EntityReady&&!level.spawning&&!level.restarted&&ActorMapAvailable()&&
+  (c->map||TurretAnimationMapCurrent(cod1TurretAnimationReceipt))&&
   ActorGoalBuffers(c->source,sizeof(*c->source),NULL,0,NULL,0)&&!ActorImmediatePrivate(c->source,sizeof(*c->source))&&!memcmp(c->source,&c->q,sizeof(c->q))&&
   ActorImmediateLease(c->source,c->map,c->current,c->ctx,&after)&&!memcmp(&after,&c->lease,sizeof(after))&&
   !memcmp(&c->actor,&cod1Actors[c->lease.actorIndex],sizeof(c->actor))&&!memcmp(&c->body,g_entities+c->q.entity.slot,sizeof(c->body))&&!memcmp(&c->previous,cod1ActorImmediate+c->lease.actorIndex,sizeof(c->previous));
