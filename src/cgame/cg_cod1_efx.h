@@ -307,7 +307,12 @@ full:
 }
 static float ceEmitterStep(const cePrimitive *p) {
     /* Provisional distance interpretation, not particles/second. */
-    return fmaxf(0.25f,fabsf(ceSample(p->density)+(2*ceUnit()-1)*ceSample(p->variance)));
+    /* Keep the port's /Ob1 draw order. These reads share one stream,
+     * so inlining must not change the selected density or variance. */
+    float unit=ceUnit();
+    float density=ceSample(p->density);
+    float variance=ceSample(p->variance);
+    return fmaxf(0.25f,fabsf(density+(2*unit-1)*variance));
 }
 static void ceSpawn(int id,const vec3_t origin,const vec3_t basis[3],double at,int depth);
 static void ceSpawnInto(int id,const vec3_t origin,const vec3_t basis[3],double at,int depth,ceRangeBatch *range);
