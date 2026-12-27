@@ -111,8 +111,46 @@ static void cache(void){
  printf("Binding cache %u vs %u bytes per model, %u resources\n",
   (unsigned)sizeof(first),129*C1ASP14_RESOURCES,C1ASP14_RESOURCES);
 }
+/* Resolve a full, wrapping probe chain. The first occurrence of a
+ * physical name wins even inside a single model. The last matching
+ * clip channel wins independently. Every lookup is rebuilt after edits. */
+static void physical_order(void){
+ unsigned i,n=0,serial=0;
+ unsigned char map[128],saved[128];
+ char name[32];
+ reset();part(0,64);part(1,63);clip.bones=127;
+ while(n<127){
+  sprintf(name,"joint_%u",serial++);
+  assert(serial<200000);
+  if(C1DT_NameHash(name)!=C1DT_NAME_SLOTS-1)continue;
+  strcpy(model.part[n/64].skeleton.boneName[n%64],name);
+  strcpy(clip.bone[n].name,name);
+  ++n;
+ }
+ compare(&clip,C1ASC14_FULL);
+ strcpy(model.part[1].skeleton.boneName[62],model.part[0].skeleton.boneName[4]);
+ strcpy(model.part[0].skeleton.boneName[5],model.part[0].skeleton.boneName[4]);
+ strcpy(clip.bone[91].name,clip.bone[4].name);clip.bone[91].name[0]='J';
+ compare(&clip,C1ASC14_PARTIAL);
+ memset(map,233,sizeof(map));assert(C1ASC14_Map(&resource,&clip,map)==C1ASC14_PARTIAL);
+ assert(map[4]==127&&map[5]==127&&map[91]==4&&map[126]==127&&map[127]==233);
+ strcpy(model.part[0].skeleton.boneName[4],"renamed");
+ compare(&clip,C1ASC14_PARTIAL);
+ assert(C1ASC14_Map(&resource,&clip,map)==C1ASC14_PARTIAL&&map[91]==5);
+ memcpy(saved,map,sizeof(saved));
+ for(i=0;i<127;i++){
+  char prior=clip.bone[i].name[0];
+  clip.bone[i].name[0]=(char)128;
+  assert(!C1ASC14_Map(&resource,&clip,map)&&!memcmp(map,saved,sizeof(map)));
+  clip.bone[i].name[0]=prior;
+ }
+ memset(model.part[1].skeleton.boneName[0],'z',sizeof(model.part[1].skeleton.boneName[0]));
+ assert(!C1ASC14_Map(&resource,&clip,map)&&!memcmp(map,saved,sizeof(map)));
+ memset(&model,0,sizeof(model));memset(&clip,0,sizeof(clip));
+}
 int main(int argc,char **argv){
  cache();
+ physical_order();
  unsigned i,j,k;
  unsigned char map[128],saved[128];
  static float translations[20][2][3];

@@ -42,6 +42,7 @@ static void C1ASC14_Remember(c1asc14Cache_t*c,unsigned id,int mode,const unsigne
 }
 static int C1ASC14_Map(const c1ad14Resource_t*r,const c1ab14Clip_t*c,unsigned char map[128]){
  const c1dtTopology_t*top;
+ unsigned char head[C1DT_NAME_SLOTS],next[128],owner[128];
  unsigned char staged[128],used[128]={0};
  unsigned i,j,k,offset=0,mode=C1ASC14_FULL;
  if(!r||!r->assembly||!r->assembly->count||r->assembly->count>8||!c||!map||
@@ -60,6 +61,24 @@ static int C1ASC14_Map(const c1ad14Resource_t*r,const c1ab14Clip_t*c,unsigned ch
   offset+=m->boneCount;
  }
  if(offset!=top->boneCount)return 0;
+ /* The physical binding order differs from tag lookup. Prefer the
+  * first bone in the first eligible model. The reverse channel walk
+  * below retains the last matching clip channel. Keep the linear scan
+  * for short clips and small models. No index survives this call. */
+ const int indexed=c->bones>=48&&top->boneCount>=32;
+ if(indexed){
+  /* Prepend in reverse physical order. A nonzero link is lane + 1 and
+   * always points to a later lane. Compare names exactly on collisions. */
+  memset(head,0,sizeof(head));
+  for(k=top->modelCount;k;k--){
+   const c1dtModel_t*m=top->models+k-1;
+   for(j=m->boneCount;j;j--){
+    unsigned lane=m->firstBone+j-1,at=C1DT_NameHash(m->resource->skeleton.boneName[j-1]);
+    next[lane]=head[at];owner[lane]=(unsigned char)(k-1);
+    head[at]=(unsigned char)(lane+1);
+   }
+  }
+ }
  memset(staged,127,c->bones);
  for(i=c->bones;i>0;i--){
   const c1ab14Bone_t*t=c->bone+i-1;
@@ -73,7 +92,17 @@ static int C1ASC14_Map(const c1ad14Resource_t*r,const c1ab14Clip_t*c,unsigned ch
    if(!ch)break;
   }
   if(!j||j==sizeof(t->name)||j==sizeof(lower))return 0;
-  for(k=0;k<top->modelCount;k++){
+  if(indexed){
+   unsigned match;
+   for(match=head[C1DT_NameHash(lower)];match;match=next[match-1]){
+    const c1dtModel_t*m=top->models+owner[match-1];
+    unsigned lane=match-1;
+    if(!strcmp(m->resource->skeleton.boneName[lane-m->firstBone],lower)){
+     if(!used[lane]){staged[i-1]=(unsigned char)lane;used[lane]=1;}
+     break;
+    }
+   }
+  }else for(k=0;k<top->modelCount;k++){
    const c1dtModel_t*m=top->models+k;
    for(j=0;j<m->boneCount;j++)if(!strcmp(m->resource->skeleton.boneName[j],lower)){
     unsigned index=m->firstBone+j;
