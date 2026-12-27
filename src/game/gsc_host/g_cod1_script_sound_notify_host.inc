@@ -169,6 +169,24 @@ static int GscSoundNotifyQueue(void *user,const C1NIdentity *id,const char *name
  event->owner=gscSoundOwners[id->entity].owner;strcpy(event->notify,name);return 1;
 }
 static C1NOps GscSoundNotifyOps(void){C1NOps ops;memset(&ops,0,sizeof(ops));ops.current=GscSoundNotifyCurrent;ops.notify=GscSoundNotifyQueue;return ops;}
+/* 1EF10 can deliver a named event while the device is still draining.
+ * A client failure may retire that stream but cannot revoke a successful
+ * delivery. Check the same waiter and stream on both sides of the VM call.
+ * The automatic channel, overlapping effects and captions have other owners. */
+static int GscSoundDeliveryVoice(const GscSoundEvent *event){
+ const C1NIdentity *id=&event->identity;
+ const GscSoundOwner *side;
+ C1NIdentity voice;
+ if(id->entity>=MAX_GENTITIES||event->owner.slot!=id->entity||
+    event->owner.epoch!=id->epoch||event->owner.generation!=id->generation)return 0;
+ side=&gscSoundOwners[id->entity];
+ if(!side->voiceActive||!side->voiced||!side->voiceHasNotify||side->voiceFailed||
+    side->loadedCaption||side->pendingAuto||side->pendingSeparate||
+    side->pending.pending||side->pending.busy||side->pending.cancelled||
+    !C1N_SameOwner(id,&side->pending.identity)||id->sequence!=side->pending.identity.sequence)return 0;
+ voice=C1N_PacketIdentity(&side->voicePacket);
+ return C1N_SameOwner(id,&voice)&&voice.sequence==id->sequence;
+}
 static void GscSoundStopPacket(C1NIdentity id){
  C1DReport report={0};char command[C1D_CAPACITY];
  report.identity=id;
@@ -213,7 +231,10 @@ static int GscSoundNotifyFlush(int now,char *error,size_t cap){
  for(i=0;i<count;i++){
   event=gscSoundEvents[i];
   if(!GscSoundNotifyCurrent(NULL,&event.identity)||!G_Cod1EntitySameAllocation(&event.owner))continue;
+  int voice=GscSoundDeliveryVoice(&event);
   awakened=0;if(!gsc_session_notify_entity(gscTestSession,event.identity.session,&event.owner,event.notify,&awakened,error,cap))return 0;
+  if(voice&&GscSoundNotifyCurrent(NULL,&event.identity)&&GscSoundDeliveryVoice(&event))
+   gscSoundOwners[event.identity.entity].voiceHasNotify=0;
   G_Printf("[sound completion] owner=%u tick=%d seq=%llu event=%s woken=%d\n",event.owner.slot,now,(unsigned long long)event.identity.sequence,event.notify,awakened);
  }
  memset(gscSoundEvents,0,sizeof(gscSoundEvents));gscSoundEventCount=0;return 1;
@@ -258,7 +279,7 @@ void G_Cod1GscVoiceReply(int clientNum){
   /* Ordinary playsound has no completion dependency (native event 0xAC).
    * Release this stream; never consume a pending notification from this owner. */
   if(!side->voiceHasNotify && (!side->pending.pending||side->pendingSeparate)){
-   G_Printf("[R227] optional voice cancelled owner=%u sequence=%llu, no notify requested\n",
+   G_Printf("[R227] voice cancelled owner=%u sequence=%llu, no live waiter\n",
        (unsigned)expected.entity,(unsigned long long)expected.sequence);
    return;
   }

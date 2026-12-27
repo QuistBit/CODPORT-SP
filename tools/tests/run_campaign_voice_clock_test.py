@@ -34,10 +34,11 @@ static void trap_Argv(int i,char*b,int n){assert(strlen(args[i])<(unsigned)n);st
 static void trap_SendServerCommand(int n,const char*b){assert(n==0&&!strncmp(b,"c1x ",4));++stops;}
 static void GscTestError(char*b,size_t n,const char*e){assert(n>strlen(e));strcpy(b,e);}
 #define G_Printf(...) ((void)0)
+static int (*during_delivery)(int *awakened);
 static int deliver(int session,uint64_t id,const GscEntityRef*r,const char*event,int*awakened,char*b,size_t n){
  assert(session==1&&id==31&&G_Cod1EntitySameAllocation(r)&&!strcmp(event,"animscript facesound"));
  assert(awakened&&!*awakened&&b&&n);
- *awakened=1;count++;return 1;
+ *awakened=1;count++;return during_delivery?during_delivery(awakened):1;
 }
 #define gsc_session_sound_notify_native(...) (++native,deliver(__VA_ARGS__))
 #define gsc_session_notify_entity deliver
@@ -79,6 +80,71 @@ static C1NIdentity setup(int stream,int mode,int start){
  C1NIdentity id=C1N_PacketIdentity(&s->voicePacket);
  assert(C1N_Begin(&s->pending,&id,"animscript facesound",mode,start,&ops));
  return id;
+}
+static int mutation;
+static int inside_notify(int *awakened){
+ C1NIdentity id=C1N_PacketIdentity(&s->voicePacket);
+ C1NOps ops=GscSoundNotifyOps();
+ assert(!s->pending.pending&&s->voiceActive&&s->voiceHasNotify);
+ switch(mutation){
+ case 0:break;
+ case 1:*awakened=0;break;
+ case 2:return 0;
+ case 3:
+  gscTestBusy=1;report(id,1,0);gscTestBusy=0;
+  assert(s->voiceActive&&s->voiceHasNotify&&!s->voiceFailed);
+  break;
+ case 4:s->voicePacket.sound.sequence++;break;
+ case 5:
+  ++id.sequence;s->voicePacket.sound.sequence=id.sequence;
+  assert(C1N_Begin(&s->pending,&id,"animscript facesound",1,level.time,&ops));
+  break;
+ case 6:generation++;break;
+ case 7:report(id,1,0);assert(s->voiceFailed&&!s->voiceActive);break;
+ case 8:s->pending.identity.sequence++;break;
+ case 9:s->voicePacket.generation++;break;
+ case 10:s->voicePacket.session++;break;
+ case 11:s->voicePacket.sound.epoch++;break;
+ case 12:s->voicePacket.sound.entity++;break;
+ case 13:s->pending.busy=1;break;
+ case 14:s->pendingSeparate=1;break;
+ case 15:s->pendingAuto=1;break;
+ }
+ return 1;
+}
+static void late_cancel(void){
+ for(mutation=0;mutation<16;mutation++){
+  C1NIdentity id=setup(1,1,182300);
+  report(id,0,1550);
+  assert(frame(183800)&&!count&&s->pending.pending);
+  during_delivery=inside_notify;
+  assert(frame(183850)==(mutation!=2));
+  during_delivery=NULL;
+  assert(count==1);
+  if(mutation==0||mutation==1||mutation==3){
+   assert(!s->voiceHasNotify&&s->voiceActive&&!s->voiceFailed);
+   report(id,1,0);report(id,1,0);
+   assert(frame(185950)&&count==1&&!s->voiceActive&&!s->voiceFailed&&!stops);
+  }else if(mutation==2){
+   assert(s->voiceHasNotify);
+   report(id,1,0);assert(s->voiceFailed);
+   gscSoundEventCount=0;
+  }else if(mutation==5){
+   C1NIdentity next=C1N_PacketIdentity(&s->voicePacket);
+   report(id,1,0);assert(s->voiceHasNotify&&s->voiceActive&&s->pending.pending);
+   report(next,1,0);assert(!frame(183900)&&s->voiceFailed&&count==1);
+  }else if(mutation==7)assert(s->voiceFailed&&!frame(183900));
+  else assert(s->voiceHasNotify);
+ }
+ for(int mode=0;mode<2;mode++){
+  C1NIdentity id=setup(1,mode,500);
+  report(id,0,700);assert(frame(1199)&&!count);
+  report(id,1,0);assert(!frame(1200)&&!count&&s->voiceFailed);
+  id=setup(1,mode,500);
+  assert(frame(5500)&&count==1);
+  report(id,1,0);assert(frame(6000)&&count==1&&!s->voiceFailed);
+ }
+ puts("PASS late voice cancellation after delivery, early failure, reentry and changed identities");
 }
 static void interval(int stream,int mode,int start){
  C1NIdentity id=setup(stream,mode,start);
@@ -159,6 +225,7 @@ static void overlap(void){
  puts("PASS independent streamed and loaded voice, delayed original report and 4 replacement mode pairs");
 }
 int main(void){
+ late_cancel();
  overlap();
  int n=0;
  for(int stream=0;stream<2;stream++)for(int mode=0;mode<2;mode++)
