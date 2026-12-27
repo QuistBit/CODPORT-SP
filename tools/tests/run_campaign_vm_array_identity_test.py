@@ -44,8 +44,75 @@ static void reset(void){
     }
     array_index_rebuild55(&v);
 }
+/* Reuse one dirty private stage. Compare existing, duplicate, appended and
+ * cloned stores, then alternate with full-stage array and nested paths. */
+static void check_single_store(void){
+    static R238ArrayStage stage;
+    static Expr root;
+    int mode,i,index,entries,ok;
+    memset(&stage,0x55,sizeof(stage));
+    for(mode=0;mode<12;mode++){
+        ArrayLvalue path={0};Value value={0};Task*t;
+        reset();program.expr=&root;root.kind=E_VAR;strcpy(root.name,"game");
+        v.r329_cow_scratch=&stage;v.r329_cow_scratch_bytes=sizeof(stage);
+        v.task_count=1;t=v.tasks;t->status=TASK_READY;t->depth=1;
+        reference(&v.game_array_root,N);path.base=v.game_array_root;path.count=1;
+        path.keys[0].kind=V_NUMBER;path.keys[0].number=1;
+        value.kind=V_NUMBER;value.number=901;
+        for(i=0;i<N;i++){v.array_entries[i].value.kind=V_NUMBER;v.array_entries[i].value.number=42;}
+        if(mode==1){
+            path.keys[0].kind=V_STRING;strcpy(path.keys[0].string,"rounds");
+            v.array_entries[N-1].key=v.array_entries[2*N-1].key=path.keys[0];
+            v.arrays[N-1].numeric_count=0;
+        }
+        if(mode==2||mode==9)path.keys[0].number=2;
+        if(mode==3)path.keys[0].number=5;
+        if(mode==4||mode==5||mode==6){
+            states[0].used=1;reference(&states[0].value,N);
+            if(mode!=4)reference(&v.array_entries[N-1].value,mode==5?N-1:N);
+        }
+        if(mode==7)reference(&value,N-1);
+        if(mode==8){
+            path.count=2;path.keys[1]=path.keys[0];path.keys[0].number=0;
+            reference(&v.array_entries[N-1].value,N-1);
+        }
+        if(mode==9||mode==10)while(v.array_entry_count<GSC_ARRAY_ENTRY_CAPACITY)
+            v.array_entries[v.array_entry_count++].owner=1;
+        if(mode==11)v.r329_cow_scratch_bytes--;
+        array_index_rebuild55(&v);entries=v.array_entry_count;
+        memcpy(saved,v.array_entries,sizeof(saved));
+        ok=array_lvalue_commit(&v,t,t->frames,&path,&value,0,1);
+        assert(!v.state_scratch&&!v.state_scratch_bytes);
+        if(mode==3||mode==6||mode==9||mode==11){
+            const char *why=mode==3?"sparse numeric":mode==6?"cycle refused":
+                            mode==9?"entry capacity":"scratch ownership";
+            assert(!ok&&strstr(v.error,why)&&v.game_array_root.array==N);
+            assert(v.array_count==N&&v.array_entry_count==entries);
+            assert(!memcmp(saved,v.array_entries,sizeof(saved)));
+        }else{
+            unsigned owner=v.game_array_root.array;
+            assert(ok&&!v.error[0]);
+            if(mode==4||mode==5){
+                int extra=mode==5?2:1;
+                assert(owner==N+1&&v.array_count==N+extra&&states[0].value.array==N);
+                assert(v.array_entry_count==entries+2*extra&&!memcmp(saved,v.array_entries,sizeof(saved)));
+                if(mode==5)assert(v.array_entries[entries].value.array==N+2);
+            }else{
+                assert(owner==N&&v.array_count==N&&v.array_entry_count==entries+(mode==2));
+                if(mode==2)assert(v.arrays[N-1].count==3&&v.arrays[N-1].numeric_count==3);
+                if(mode==1)assert(v.array_entries[2*N-1].value.number==N);
+            }
+            if(mode==8)owner=N-1;
+            index=array_entry_find(&v,owner,path.keys+path.count-1);
+            assert(index>=0&&index==array_entry_find_reference55(&v,owner,path.keys+path.count-1));
+            if(mode==1)assert(index==N-1);
+            assert(!memcmp(&v.array_entries[index].value,&value,sizeof(value)));
+        }
+    }
+}
 static void check_identity(void){
     int i;
+    check_single_store();
     reset();
     reference(&v.game_array_root,1);
     for(i=0;i<N;i++)reference(&v.array_entries[i].value,1+(i+1)%N);
@@ -80,10 +147,10 @@ static void check_move(void){
     states[0].used=1;reference(&states[0].value,4);
     reference(&v.game_array_root,4);
     reference(&t->frames[0].self,9);
-    result.pending[0].active=1;reference(&result.pending[0].args[0],N);
+    result.active[0]=1;reference(&result.pending[0].args[0],N);
     reference(&v.array_entries[3].value,9);
     assert(array_collect_safe_point(&v));
-    assert(rootPasses==2&&v.array_count==3&&v.array_entry_count==6);
+    assert(rootPasses==1&&v.array_count==3&&v.array_entry_count==6);
     assert(v.game_array_root.array==1&&states[0].value.array==1);
     assert(t->frames[0].self.array==2&&result.pending[0].args[0].array==3);
     assert(v.array_entries[0].owner==1&&v.array_entries[0].value.array==2);
@@ -106,8 +173,94 @@ static void check_invalid(void){
     reset();v.task_count=1;v.tasks[0].host_entry_pins=1;
     assert(array_collect_safe_point(&v)&&!rootPasses&&v.array_count==N);
 }
+/* Scan each frame as the only active statement. Inactive stale cells must
+ * remain invisible; activation must refuse them without a partial remap. */
+static void check_pending(void){
+    int i,other,counts[GSC_ARRAY_CONTAINER_STORAGE],expected[GSC_ARRAY_CONTAINER_STORAGE];
+    for(i=0;i<MAX_FRAMES;i++){
+        Task*t;ResultsPending*p,*stale;
+        reset();v.array_entry_count=0;memset(v.arrays,0,sizeof(v.arrays));array_index_rebuild55(&v);
+        v.task_count=1;t=v.tasks;t->status=TASK_SLEEP;t->depth=MAX_FRAMES;t->results=&result;
+        other=(i+1)%MAX_FRAMES;result.active[i]=1;
+        p=result.pending+i;stale=result.pending+other;
+        reference(&stale->receiver,N);stale->receiver.object_token++;
+        reference(&p->args[MAX_PARAMS-1],N);reference(&p->value,N);
+        reference(&p->current,3);reference(&p->path.base,3);
+        p->ancestors[47].kind=V_ARRAY;p->ancestors[47].array=5;
+        p->ancestors[47].object_token=v.array_token;
+        assert(r238_cow_references(&v,&p->path,counts,1));
+        assert(r238_cow_references_reference(&v,&p->path,expected,1));
+        assert(!memcmp(counts,expected,sizeof(counts)));
+        assert(counts[N-1]==2&&!counts[2]&&!counts[4]);
+        assert(r238_cow_references(&v,NULL,counts,1)&&counts[2]==2&&counts[4]==1);
+        assert(array_collect_safe_point(&v)&&v.array_count==3);
+        assert(p->current.array==1&&p->path.base.array==1&&p->ancestors[47].array==2);
+        assert(p->args[MAX_PARAMS-1].array==3&&p->value.array==3&&stale->receiver.array==N);
+        result.active[other]=1;stale->receiver.array=1;
+        assert(!r238_cow_references(&v,NULL,counts,1)&&strstr(v.error,"live graph invalid"));
+        v.error[0]=0;v.array_count=N;
+        assert(!array_collect_safe_point(&v)&&strstr(v.error,"root invalid"));
+        assert(v.array_count==N&&p->value.array==3&&stale->receiver.array==1);
+    }
+}
+/* The last available slot and the first excess root must yield the
+ * same full remap. A stale excess token still aborts before any writes. */
+static void check_root_log(void){
+    static StateField many[ARRAY_ROOT_LOG_CAPACITY+1];
+    int n,mode;
+    for(mode=0;mode<3;mode++){
+        reset();v.state_fields=many;
+        v.state_field_capacity=ARRAY_ROOT_LOG_CAPACITY+(mode!=0);
+        for(n=0;n<v.state_field_capacity;n++){
+            many[n].used=1;reference(&many[n].value,(n&1)?N:5);
+        }
+        if(mode==2){
+            many[n-1].value.object_token++;
+            assert(!array_collect_safe_point(&v)&&strstr(v.error,"root invalid"));
+            assert(rootPasses==1&&v.array_count==N&&v.array_entry_count==2*N);
+            for(n=0;n<v.state_field_capacity;n++)assert(many[n].value.array==((n&1)?N:5));
+        }else{
+            assert(array_collect_safe_point(&v));
+            assert(rootPasses==mode+1&&v.array_count==2&&v.array_entry_count==4);
+            for(n=0;n<v.state_field_capacity;n++)assert(many[n].value.array==1u+(n&1));
+            assert(v.array_entries[0].value.array==1&&v.array_entries[1].value.array==2);
+            assert(v.array_entries[2].value.number==5&&v.array_entries[3].value.number==N);
+        }
+    }
+}
+/* Interleaved owners, live prefix with remapped edges, deleted slots,
+ * duplicate references and a fully cleared suffix on every pass. */
+static void check_interleaved(void){
+    int n,k,live,used,map[N+1];
+    static ArrayEntry expected[2*N];
+    for(k=2;k<=N;k++){
+        reset();memset(expected,0,sizeof(expected));live=used=0;
+        for(n=1;n<=N;n++){
+            map[n]=(n%k)?++live:0;
+            if(map[n]){states[n-1].used=1;reference(&states[n-1].value,n);}
+        }
+        for(n=1;n<=N;n++)if(map[n]){
+            int target=(n*31+17)%N+1;
+            if(!map[target])target=1;
+            reference(&v.array_entries[n-1].value,target);
+        }
+        for(n=0;n<2*N;n++){
+            ArrayEntry entry=v.array_entries[n];
+            if(!(entry.owner=map[entry.owner]))continue;
+            if(entry.value.kind==V_ARRAY)entry.value.array=(unsigned)map[entry.value.array];
+            expected[used++]=entry;
+        }
+        assert(array_collect_safe_point(&v)&&v.array_count==live&&v.array_entry_count==used);
+        assert(!memcmp(expected,v.array_entries,sizeof(expected)));
+        for(n=1;n<=N;n++)if(map[n]){
+            assert(states[n-1].value.array==(unsigned)map[n]);
+            assert(v.array_lookup_head[map[n]-1]==map[n]);
+            assert(v.array_lookup_tail[map[n]-1]==map[n]+live);
+        }
+    }
+}
 int main(void){
-    check_identity();check_tail();check_move();check_invalid();
+    check_identity();check_tail();check_move();check_invalid();check_interleaved();check_root_log();check_pending();
     puts("PASS array roots identity tail compaction sparse remap validation pins");return 0;
 }
 """

@@ -28,7 +28,7 @@ static int results_same_ancestor(const Value *value,const ResultsAncestor *ref) 
         (value->kind==V_ARRAY && value->array==ref->array));
 }
 typedef struct {
-    int active, instruction, stage, argument, expression_active;
+    int instruction, stage, argument, expression_active;
     int assignment_active, lhs,rhs,op,assign_phase,key_index,chain[48];
     int owner_guard, receiver_guard, path_ready, boundary, function_guard;
     Value owner,receiver,current,value,args[MAX_PARAMS];
@@ -38,6 +38,9 @@ typedef struct {
 } ResultsPending;
 struct ResultsTask {
     int node_count;
+    /* Sole active flags, kept together for root and COW scans. The full
+     * expression, argument and ancestor slots remain in their owning frame. */
+    unsigned char active[MAX_FRAMES];
     ResultsNode nodes[RESULTS_EXPR_CAPACITY];
     ResultsPending pending[MAX_FRAMES];
 };
@@ -200,7 +203,9 @@ static size_t results_argument_bytes(int count) {
 /* A complete statement owns a contiguous argument prefix. Keep every
  * operand live through a yield. At completion reset the prefix, loop
  * and captured ancestors, leaving only bytes that are already zero. */
-static void results_clear_statement(ResultsPending *p) {
+static void results_clear_statement(ResultsTask *state,int frame) {
+    ResultsPending *p=state->pending+frame;
+    state->active[frame]=0;
     size_t end=offsetof(ResultsPending,ancestors)+(size_t)p->key_index*sizeof(p->ancestors[0]);
     memset(p,0,offsetof(ResultsPending,args)+results_argument_bytes(p->argument));
     memset((unsigned char*)p+offsetof(ResultsPending,loop),0,end-offsetof(ResultsPending,loop));
@@ -840,7 +845,7 @@ static int results_return(GscRuntime *r,Task *task,const Value *value,int line,i
      * normal return clear it here before any pop callback. A later push
      * at this depth can reuse it directly. Retirement discards the whole
      * continuation before a task slot is acquired again. */
-    results_clear_statement(&state->pending[frame]);
+    results_clear_statement(state,frame);
     if(!r243_pop_normal_frame(r,task,line))return 0;
     if(frame==0 && task->initial_thread_result && !task->context_retired)*task->initial_thread_result=returned;
     if(task->depth&&state->node_count) {
@@ -1093,10 +1098,11 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
     }
     state=task->results;
     while(task->status==TASK_READY&&task->depth) {
-        int entryRead=0;
+        int entryRead=0,statementFrame;
         if(!flow_budget(r,budget,0)||!R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,0,&entryRead)))return 0;
-        f=&task->frames[task->depth-1];fun=&g->funcs[f->fn];p=&state->pending[task->depth-1];
-        if(!p->active) {
+        statementFrame=task->depth-1;
+        f=&task->frames[statementFrame];fun=&g->funcs[f->fn];p=&state->pending[statementFrame];
+        if(!state->active[statementFrame]) {
             /* A top-level scheduler invocation owns this fresh statement.
              * No native evaluator or child thread holds a borrowed Value. */
             if(task==r->array_dispatch_root &&
@@ -1115,12 +1121,12 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
             }
             if(f->loop_count&&f->pc>=f->classic->loops[f->loop_count-1].end) {
                 if(f->pc>f->classic->loops[f->loop_count-1].end)return rfail(r,0,"escaped active loop body");
-                p->active=1;p->boundary=1;p->instruction=f->classic->loops[f->loop_count-1].owner;
+                state->active[statementFrame]=1;p->boundary=1;p->instruction=f->classic->loops[f->loop_count-1].owner;
             } else if(f->pc>=fun->end) {
                 Value undefined;memset(&undefined,0,sizeof(undefined));
                 if(!results_return(r,task,&undefined,0,entryRead))return 0;
                 continue;
-            } else {int next_pc=developer_skip_region(g,f->pc);if(next_pc!=f->pc){f->pc=next_pc;continue;}p->active=1;p->instruction=f->pc++;}
+            } else {int next_pc=developer_skip_region(g,f->pc);if(next_pc!=f->pc){f->pc=next_pc;continue;}state->active[statementFrame]=1;p->instruction=f->pc++;}
         }
         i=&g->code[p->instruction];status=1;
         if(p->boundary)status=results_loop(r,task,f,p,i->line,budget,entryRead);
@@ -1323,7 +1329,7 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
         /* A completed assignment has cleared path. Only ancestors below
          * key_index have been written. Keep them as roots through a yielding
          * loop condition, then clear them with the rest of this statement. */
-        results_clear_statement(p);
+        results_clear_statement(state,statementFrame);
     }
     if(!task->depth)task->status=TASK_DEAD;
     return 1;

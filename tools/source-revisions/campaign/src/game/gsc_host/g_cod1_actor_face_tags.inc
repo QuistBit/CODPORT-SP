@@ -364,11 +364,14 @@ static int ActorFaceModelPose(C1FActorTagCall*c,C1FActorTagResource*r,
 }
 static int ActorFaceTagMatrixRead(const GscEntityRef *actor,const char *name,int now,float out[16],int(*current)(void*),void *context,const C1ActorPoseRead*read){
  C1FActorTagCall *c=NULL;C1FActorTagResource *r;
- c1aw14Pose_t pose;float matrix[16],facial[2][25];int bone,ok=0;
+ c1aw14Pose_t pose;float matrix[16],facial[2][25];int bone,ok=0;size_t n;
  if(!actor||!name||!out||!current||cod1FaceTagBusy||cod1FaceTagOperation||cod1FaceTagExhausted||now!=level.time||
- !C1DT_String(name)||!name[0]||!ActorGoalBuffers(actor,sizeof(*actor),out,64,NULL,0)||
- !ActorGoalBuffers(name,strlen(name)+1,out,64,NULL,0)||ActorFaceTagPrivate(actor,sizeof(*actor))||
- ActorFaceTagPrivate(name,strlen(name)+1)||ActorFaceTagPrivate(out,64))return 0;
+ !C1DT_String(name)||!name[0])return 0;
+ /* ActorGoalPrivate already covers Face tag storage. Check each range
+  * once on each side of the provider, and each input against the output. */
+ n=strlen(name)+1;
+ if(!ActorGoalBuffers(actor,sizeof(*actor),out,64,NULL,0)||
+    ActorGoalPrivate(name,n)||ActorOverlap(name,n,out,64))return 0;
  c=ActorFaceTagAcquire(actor,name,now,current,context,read);if(!c)return 0;
  if(!ActorFaceTagStart(c,facial))goto done;
  r=ActorFaceTagResource(c);
@@ -379,8 +382,10 @@ static int ActorFaceTagMatrixRead(const GscEntityRef *actor,const char *name,int
  if(!ActorFaceModelPose(c,r,facial,&pose)||!C1AW584_TagMatrix(&pose,c->origin,c->angles,(unsigned)bone,matrix))goto done;
  }
 
- if(!ActorFaceTagFence(c)||!ActorGoalBuffers(actor,sizeof(*actor),out,64,NULL,0)||
- !ActorGoalBuffers(name,strlen(c->copiedName)+1,out,64,NULL,0)||ActorFaceTagPrivate(out,64))goto done;
+ if(!ActorFaceTagFence(c))goto done;
+ n=strlen(c->copiedName)+1;
+ if(!ActorGoalBuffers(actor,sizeof(*actor),out,64,NULL,0)||
+    ActorGoalPrivate(name,n)||ActorOverlap(name,n,out,64))goto done;
  memcpy(out,matrix,64);ok=1;
  if(c->sourcePose&&c->jumper&&g_debugMove.integer>1)G_Printf("[386 jumper eye] owner=%u/%u tick=%d tag=%s phase=%.6f jumpWeight=%.6f runWeight=%.6f xyz=%.6f %.6f %.6f\n",c->actor.slot,c->actor.generation,now,c->copiedName,c->genericBefore.nodes[892].phase,c->genericBefore.nodes[892].currentWeight,c->genericBefore.nodes[164].currentWeight,matrix[12],matrix[13],matrix[14]);
  if(c->sourcePose&&g_debugMove.integer>1)G_Printf("[379 source tag] owner=%u tick=%d tag=%s source_clock=1 xyz=%.6f %.6f %.6f\n",c->actor.slot,now,c->copiedName,matrix[12],matrix[13],matrix[14]);
@@ -394,12 +399,12 @@ int G_Cod1ActorFaceTagMatrix(const GscEntityRef*actor,const char*name,int now,fl
 int G_Cod1ActorFaceTagWorld(const GscEntityRef *actor,const char *name,int now,float origin[3],float angles[3],int(*current)(void*),void *context){
  float matrix[16],a[3];size_t n;
  if(!actor||!name||!origin||!angles||!C1DT_String(name))return 0;n=strlen(name)+1;
- if(!ActorGoalBuffers(actor,sizeof(*actor),origin,12,NULL,0)||!ActorGoalBuffers(actor,sizeof(*actor),angles,12,NULL,0)||
- !ActorGoalBuffers(name,n,origin,12,NULL,0)||!ActorGoalBuffers(name,n,angles,12,NULL,0)||ActorOverlap(origin,12,angles,12)||
- ActorFaceTagPrivate(origin,12)||ActorFaceTagPrivate(angles,12))return 0;
+ /* Validate each range once per side. The two crossed pairs and
+  * the overlap between the two destinations are independent. */
+ if(!ActorGoalBuffers(actor,sizeof(*actor),origin,12,NULL,0)||!ActorGoalBuffers(name,n,angles,12,NULL,0)||
+    ActorOverlap(actor,sizeof(*actor),angles,12)||ActorOverlap(name,n,origin,12)||ActorOverlap(origin,12,angles,12))return 0;
  if(!G_Cod1ActorFaceTagMatrix(actor,name,now,matrix,current,context)||!C1AT14_MatrixAngles(matrix,a)||
- !ActorGoalBuffers(actor,sizeof(*actor),origin,12,NULL,0)||!ActorGoalBuffers(actor,sizeof(*actor),angles,12,NULL,0)||
- !ActorGoalBuffers(name,n,origin,12,NULL,0)||!ActorGoalBuffers(name,n,angles,12,NULL,0)||
- ActorFaceTagPrivate(origin,12)||ActorFaceTagPrivate(angles,12))return 0;
+ !ActorGoalBuffers(actor,sizeof(*actor),origin,12,NULL,0)||!ActorGoalBuffers(name,n,angles,12,NULL,0)||
+    ActorOverlap(actor,sizeof(*actor),angles,12)||ActorOverlap(name,n,origin,12))return 0;
  memcpy(origin,matrix+12,12);memcpy(angles,a,12);return 1;
 }

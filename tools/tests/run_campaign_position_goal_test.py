@@ -222,7 +222,10 @@ static int test_path_session(const TestCommand*q,uint64_t serial,uint64_t select
  sessionReads+=1+take;return sessionAccept;
 }
 #define MapSessionPathCommand(q,fn,ctx,...) test_path_session(q,__VA_ARGS__)
+static const char*rejectedClaim;
+#define G_Printf(format,id,time,reason,...) ((void)(rejectedClaim=(reason)))
 @COMMAND@
+#undef G_Printf
 static void moving_commands(const C1ControllerOperation*o,const cod1ActorRecord_t*owner){
  cod1ActorRecord_t saved=*cod1Actors,*a=cod1Actors;
  C1FaceFrame f=cod1FaceFrames[0];
@@ -237,7 +240,9 @@ static void moving_commands(const C1ControllerOperation*o,const cod1ActorRecord_
   assert(ActorMapPathCommandCurrent(&cmd,1));
  }
  assert(sessionReads==21);
+ cmd.frame=0;assert(!ActorMapPathCommandCurrent(&cmd,0)&&!strcmp(rejectedClaim,"clock"));cmd.frame=71;
  q.method=GSC_ACTOR_INTERRUPT_POINT;assert(!ActorMapPathCommandCurrent(&cmd,0));q.method=1;
+ assert(!strcmp(rejectedClaim,"controller"));
  cmd.frame=70;assert(!ActorMapPathCommandCurrent(&cmd,0));cmd.frame=71;
  cmd.bank.program=0;assert(!ActorMapPathCommandCurrent(&cmd,0));cmd.bank.program=o->map.bank.program;
  cmd.q=NULL;assert(!ActorMapPathCommandCurrent(&cmd,0));cmd.q=&q;
@@ -245,7 +250,9 @@ static void moving_commands(const C1ControllerOperation*o,const cod1ActorRecord_
  BAD_PREDECESSOR(cmd.bank.epoch);BAD_PREDECESSOR(cmd.frame);BAD_PREDECESSOR(cmd.lookNodes);
  BAD_PREDECESSOR(cmd.lease.serial);BAD_PREDECESSOR(cmd.lease.entity.generation);
  BAD_PREDECESSOR(cod1FaceFrames->identity);BAD_PREDECESSOR(cod1NormalRecords[0]);
+ assert(!strcmp(rejectedClaim,"selection"));
  BAD_PREDECESSOR(cod1LocoResources.busy);BAD_PREDECESSOR(cod1LocoResources.epoch);
+ assert(!strcmp(rejectedClaim,"resources"));
  BAD_PREDECESSOR(a->scriptedAux.link);BAD_PREDECESSOR(a->scriptedAux.admitted);
  BAD_PREDECESSOR(a->scriptedAux.prefix);BAD_PREDECESSOR(a->scriptedAux.record);
  BAD_PREDECESSOR(a->critical.commands[0].state);BAD_PREDECESSOR(a->critical.commands[0].operation);
@@ -259,6 +266,7 @@ static void moving_commands(const C1ControllerOperation*o,const cod1ActorRecord_
 #undef BAD_PREDECESSOR
  assert(sessionReads==21);
  sessionAccept=0;assert(!ActorMapPathCommandCurrent(&cmd,1));assert(sessionReads==23);
+ assert(!strcmp(rejectedClaim,"session"));
  assert(!memcmp(a,owner,sizeof(*a)));cod1FaceFrames[0]=f;*a=saved;
 }
 static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,int source,int direct,int base){

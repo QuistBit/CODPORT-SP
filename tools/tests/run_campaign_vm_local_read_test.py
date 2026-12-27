@@ -199,7 +199,7 @@ static void recycled_slots(int method,int count){
     assert(push_frame(&runtime,t,0,NULL,0,&t->initial_self,0));
     assert(run_task_results(&runtime,t,&budget)&&t->status==TASK_SLEEP&&t->depth==2);
     ResultsPending*p=continuation.pending;
-    assert(p->active&&p->expression_active);
+    assert(continuation.active[0]&&p->expression_active);
     if(count){
         Value*root=(method?continuation.nodes[0].args:p->args)+count-1;
         assert(method?continuation.nodes[0].argument==2:p->argument==1);
@@ -214,6 +214,7 @@ static void recycled_slots(int method,int count){
     assert(run_task_results(&runtime,t,&budget)&&t->status==TASK_DEAD&&!t->depth);
     assert(result.kind==V_NUMBER&&result.number==1&&!continuation.node_count);
     t->initial_thread_result=NULL;
+    expect_zero(continuation.active,sizeof(continuation.active));
     expect_zero(p,sizeof(*p));expect_zero(p+1,sizeof(*p));
     /* Header values are deliberately zero so this compares every byte. */
     for(int i=0;i<RESULTS_EXPR_CAPACITY;i++){
