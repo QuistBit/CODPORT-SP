@@ -16,6 +16,10 @@ int gsc_runtime_r243_controller_storage_separate(const GscRuntime*r,const void*p
  C1CTRL_BANK(whiles,while_capacity);C1CTRL_BANK(do_whiles,do_while_capacity);C1CTRL_BANK(switches,switch_capacity);C1CTRL_BANK(cases,case_capacity);
  C1CTRL_BANK(funcs,func_capacity);C1CTRL_BANK(modules,module_capacity);C1CTRL_BANK(dev_blocks,dev_capacity);C1CTRL_BANK(strings,string_capacity);
 #undef C1CTRL_BANK
+ /* Stack-VM local names have their own ownership. For that backend and
+  * for incomplete or intersecting directories use the original walk. */
+ i=0;
+ if(r->stack_program.function_count||controller_owners_may_overlap(&g->parameter_owners,g->func_count,p,n))
  for(i=0;i<g->func_count;i++){
   if(Cod1ModelStringOverlap(p,n,g->funcs[i].params,(size_t)g->funcs[i].params_capacity*sizeof(*g->funcs[i].params)))return 0;
   if(i<r->stack_program.function_count){
@@ -23,6 +27,9 @@ int gsc_runtime_r243_controller_storage_separate(const GscRuntime*r,const void*p
    if(Cod1ModelStringOverlap(p,n,layout->names,(size_t)layout->capacity*sizeof(*layout->names)))return 0;
   }
  }
+ if(r->results_spare&&Cod1ModelStringOverlap(p,n,r->results_spare,sizeof(*r->results_spare)))return 0;
+ i=0;
+ if(!r->lifetime_enabled||controller_owners_may_overlap(&r->task_owners,r->task_count,p,n))
  for(i=0;i<r->task_count;i++){const Task*t=task_at(r,i);
   if(Cod1ModelStringOverlap(p,n,t,sizeof(*t))||Cod1ModelStringOverlap(p,n,t->results,t->results?sizeof(*t->results):0))return 0;}
  return gsc_native_registry_storage_separate(r->native_registry,p,n);

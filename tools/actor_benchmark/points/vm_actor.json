@@ -560,7 +560,7 @@
     "actor": "-1",
     "metrics": [
       {
-        "anchor": " for(i=0;i<r->task_count;i++){const Task*t=task_at(r,i);",
+        "anchor": " if(r->results_spare&&Cod1ModelStringOverlap(p,n,r->results_spare,sizeof(*r->results_spare)))return 0;",
         "before": "C1PERF_WORK(\"storage_program_visit\",i);"
       },
       {

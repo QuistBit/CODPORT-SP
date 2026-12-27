@@ -78,6 +78,7 @@ static void task_results_finish(GscRuntime *r,Task *task) {
 static void results_take_spare(GscRuntime *r,Task *task) {
     if(!task->results && r->results_spare) {
         task->results=r->results_spare;
+        controller_owners_extend(&r->task_owners,task->results,sizeof(*task->results));
         r->results_spare=NULL;
     }
 }
@@ -1180,6 +1181,7 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
     if(!task->results) {
         task->results=GSC_RUNTIME_CALLOC(1,sizeof(*task->results));
         if(!task->results)return rfail(r,0,"expression continuation allocation failed");
+        controller_owners_extend(&r->task_owners,task->results,sizeof(*task->results));
     }
     state=task->results;
     while(task->status==TASK_READY&&task->depth) {

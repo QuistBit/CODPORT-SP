@@ -94,6 +94,8 @@ static Task *task_acquire(GscRuntime *r,int line) {
             if(!task) {rfail(r,line,"task allocation failed");return NULL;}
             if(r->task_count<GSC_LIFETIME_TASK_CAPACITY)r->lifetime_tasks[r->task_count]=task;
             else r->extra_tasks[r->task_count-GSC_LIFETIME_TASK_CAPACITY]=task;
+            controller_owners_extend(&r->task_owners,task,sizeof(*task));
+            if(r->task_owners.tracked==r->task_count)++r->task_owners.tracked;
             ++r->task_count;
         }
         /* Clear ResultsTask first, then every owner/payload/frame/self/flow

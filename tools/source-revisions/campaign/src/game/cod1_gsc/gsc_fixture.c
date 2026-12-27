@@ -156,6 +156,25 @@ typedef struct { int scope, module, line, col, code_start, code_end,
  * tables. These IR tables grow only as source is successfully compiled; the
  * caps above are explicit refusal boundaries, not preallocated storage. */
 #include "gsc_vm_r243_staged_types.h"
+/* Conservative bounds for private allocations referenced through indirect
+ * tables. Only the owning allocator grows them. Reallocations and retired
+ * slots can leave holes. An intersecting range is always checked against
+ * every live owner and never rejected solely on these bounds. */
+typedef struct { uintptr_t low,high; int tracked; } ControllerOwners;
+static void controller_owners_extend(ControllerOwners *owners,const void *data,size_t bytes) {
+    uintptr_t start=(uintptr_t)data,end;
+    if(!start||!bytes)return;
+    if(start>UINTPTR_MAX-bytes){owners->low=1;owners->high=UINTPTR_MAX;return;}
+    end=start+bytes-1;
+    if(!owners->low||start<owners->low)owners->low=start;
+    if(end>owners->high)owners->high=end;
+}
+static int controller_owners_may_overlap(const ControllerOwners *owners,int count,
+                                         const void *p,size_t n) {
+    uintptr_t start=(uintptr_t)p;
+    if(owners->tracked!=count||!owners->low||!p||!n||start>UINTPTR_MAX-n)return 1;
+    return start<=owners->high && start+n>owners->low;
+}
 struct GscProgram { int automatic_declarations_pending; int r243s_requested;R243SProgramDescriptor r243s_descriptor; Expr *expr; int expr_count, expr_capacity;
                     Instr *code; int code_count, code_capacity;
                     ForNode *loops; int loop_count, loop_capacity;
@@ -163,6 +182,7 @@ struct GscProgram { int automatic_declarations_pending; int r243s_requested;R243
                     SwitchNode *switches; int switch_count, switch_capacity;
                     CaseNode *cases; int case_count, case_capacity;
                     Func *funcs; int func_count, func_capacity;
+                    ControllerOwners parameter_owners;
                     char (*modules)[MAX_MODULE_PATH]; int module_count, module_capacity;
                     DevBlock *dev_blocks; int dev_count, dev_capacity,dev_code_ordered;
                     StringLiteral *strings; int string_count, string_capacity;
@@ -444,6 +464,7 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; Stac
                     StateField *state_fields;int state_field_capacity,state_field_scan_end_plus1;uint32_t state_field_limit;int state_arena_busy;void *state_scratch;size_t state_scratch_bytes;
                     void *r329_cow_scratch;size_t r329_cow_scratch_bytes;
                     ResultsTask *results_spare;
+                    ControllerOwners task_owners;
                     GscEntityCollectionHost collections; int arrays_enabled, results_enabled, event_payloads_enabled;
                     int sparse_numeric_arrays_enabled,owned_numeric_delete_enabled,r238_array_value_cow_enabled,r239_mixed_scalar_equality_enabled;int r243_thread_start_enabled,r243_same_bucket_wait_enabled;unsigned r243_thread_start_depth;int r243_scripted_prefix_enabled,r243_scripted_init_fn;GscActorScriptedPrefixHost r243_scripted_prefix;GscActorScriptedStartHost r243_scripted_start;int r243_scripted_start_enabled;const void *active_scripted_start,*active_scripted_prefix;GscActorScriptedStartHost r243_scripted_stop;GscActorScriptedControllerHost r243_controller;GscControllerSelectWithCleanup r243_select_with_cleanup;int r243_controller_enabled,r243_controller_busy,r243_controller_callback_busy;uint64_t r243_next_main_receipt;R243ControllerMainOwner r243_controller_main[32];GscThreadEntityAuthorityHost r243_thread_entities;int r243_thread_entities_enabled;
                     GscEntityPredicateHost predicates; int predicates_enabled;
@@ -2768,6 +2789,7 @@ static int parse_top_item(Parser *p,GscProgram *g) {
             fail(p,p->tok.line,p->tok.col,"builtin cannot be redefined");return 0;
         }
         if(literal_name(p->tok.word))g->requires_literal_semantics=1;
+        if(g->parameter_owners.tracked==g->func_count)++g->parameter_owners.tracked;
         fn=&g->funcs[g->func_count++];memset(fn,0,sizeof(*fn));fn->module=p->module;
         str_copy(fn->name,sizeof(fn->name),p->tok.word);
         next(p);
@@ -2790,6 +2812,7 @@ static int parse_top_item(Parser *p,GscProgram *g) {
                                               MAX_PARAMS,sizeof(*fn->params),"parameter");
                 if(!fresh)return 0;
                 fn->params=fresh;
+                controller_owners_extend(&g->parameter_owners,fresh,(size_t)fn->params_capacity*sizeof(*fresh));
             }
             str_copy(fn->params[fn->argc++],sizeof(fn->params[0]),p->tok.word);
             next(p);
