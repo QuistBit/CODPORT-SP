@@ -7,8 +7,9 @@ typedef struct {
  GscTestQuakeScene scene;GscEntityRef owner,recipient;char alias[128],map[128];int argc,unregisteredVoice;GscSoundNotifyRequest request;
  Cod1SSPlan plan;Cod1SSDiagnostic diag;
 } GscSoundCall;
-typedef struct {GscEntityRef owner;Cod1ScriptSoundState state;C1NPending pending;uint64_t session;C1NPacket voicePacket;int voiceActive,voiced,loadedCaption,voiceFailed,voiceHasNotify,pendingSeparate;} GscSoundOwner;
+typedef struct {GscEntityRef owner;Cod1ScriptSoundState state;C1NPending pending;uint64_t session;C1NPacket voicePacket;int voiceActive,voiced,loadedCaption,voiceFailed,voiceHasNotify,pendingSeparate,pendingAuto;} GscSoundOwner;
 static GscSoundOwner gscSoundOwners[MAX_GENTITIES];
+static C1VAutoStreams gscSoundAuto;
 static char gscSoundIndices[256][128];
 static uint64_t gscSoundEpoch;
 static uint32_t gscSoundRandom=1;
@@ -52,6 +53,34 @@ static int GscSoundVoicePlan(const Cod1SSPlan*plan,int allowLoaded){
      (!v->streamed&&(!allowLoaded||v->subtitle[0]||
                      gscSoundStreamedSelected!=COD1_SS_CAMPAIGN_VOICE_PROFILE)))return 0;
  }
+ return 1;
+}
+static int GscSoundAutoPlan(const Cod1SSPlan*plan){
+ unsigned i;
+ if(gscSoundStreamedSelected!=COD1_SS_CAMPAIGN_VOICE_PROFILE||
+    !plan->count||plan->count>COD1_SS_VARIANTS)return 0;
+ for(i=0;i<plan->count;i++){
+  const Cod1SSVariant *v=plan->variants+i;
+  if(!v->streamed||!Cod1SS_Equal(v->channel,"auto")||v->subtitle[0]||
+     v->mix_mode||v->slave_cap!=0)return 0;
+ }
+ return 1;
+}
+/* An AC effect has no waiter. Either the new effect or the pending AD
+ * can be automatic. Its drain need not coincide with the AD deadline. */
+static int GscSoundAutoOverlap(const GscSoundCall*c){
+ const GscSoundOwner *side=gscSoundOwners+c->owner.slot;
+ const C1NIdentity *id=&side->pending.identity;
+ unsigned i;
+ if(c->argc!=1||gscSoundStreamedSelected!=COD1_SS_CAMPAIGN_VOICE_PROFILE||
+    !c->plan.count||c->plan.count>COD1_SS_VARIANTS||!side->pending.pending||side->voiceFailed||
+    id->epoch!=c->scene.epoch||id->session!=gscTestId||id->entity!=c->owner.slot||
+    id->generation!=c->owner.generation)return 0;
+ if(GscSoundAutoPlan(&c->plan))return 1;
+ if(!side->pendingAuto||!side->voiced)return 0;
+ if(GscSoundVoicePlan(&c->plan,1))return 1;
+ for(i=0;i<c->plan.count;i++)
+  if(c->plan.variants[i].streamed||c->plan.variants[i].subtitle[0])return 0;
  return 1;
 }
 /* Native event AC plays the next voice without replacing the older AD
@@ -101,7 +130,7 @@ static int GscSoundResolve(void *user,const char *alias) {
     G_Cod1GscFeature47(C1CP47_F_CAPTIONS)==1)
   profile=COD1_SS_LOADED_CAPTION_PROFILE;
  status=Cod1ScriptSoundResolveModeCached56(&files,alias,c->map,&c->plan,&c->diag,profile,0,&gscSoundAbsence56);
- if(status==COD1_SS_RESOURCE_READY){unsigned i;if(c->argc==1&&gscSoundOwners[c->owner.slot].pending.pending&&(gscSoundOwners[c->owner.slot].voiced||gscSoundOwners[c->owner.slot].loadedCaption||c->plan.variants[0].streamed)&&!GscSoundIndependentVoice(c)&&!GscSoundSeparateEffect(c)){c->diag.reason=COD1_SS_REASON_UNSUPPORTED;return -1;}for(i=1;i<c->plan.count;i++)if(c->plan.variants[i].streamed!=c->plan.variants[0].streamed || !!c->plan.variants[i].subtitle[0]!=!!c->plan.variants[0].subtitle[0]){c->diag.reason=COD1_SS_REASON_UNSUPPORTED;return -1;}}
+ if(status==COD1_SS_RESOURCE_READY){unsigned i;if(c->argc==1&&gscSoundOwners[c->owner.slot].pending.pending&&(gscSoundOwners[c->owner.slot].voiced||gscSoundOwners[c->owner.slot].loadedCaption||c->plan.variants[0].streamed)&&!GscSoundIndependentVoice(c)&&!GscSoundSeparateEffect(c)&&!GscSoundAutoOverlap(c)){c->diag.reason=COD1_SS_REASON_UNSUPPORTED;return -1;}for(i=1;i<c->plan.count;i++)if(c->plan.variants[i].streamed!=c->plan.variants[0].streamed || !!c->plan.variants[i].subtitle[0]!=!!c->plan.variants[0].subtitle[0]){c->diag.reason=COD1_SS_REASON_UNSUPPORTED;return -1;}}
  return status==COD1_SS_RESOURCE_READY?1:status==COD1_SS_RESOURCE_NONE?0:-1;
 }
 static int GscSoundIndexGet(void *user,unsigned i,char *out,size_t cap) {
@@ -140,10 +169,28 @@ static int GscSoundNotifyQueue(void *user,const C1NIdentity *id,const char *name
  event->owner=gscSoundOwners[id->entity].owner;strcpy(event->notify,name);return 1;
 }
 static C1NOps GscSoundNotifyOps(void){C1NOps ops;memset(&ops,0,sizeof(ops));ops.current=GscSoundNotifyCurrent;ops.notify=GscSoundNotifyQueue;return ops;}
-static void GscSoundVoiceStop(GscSoundOwner *side){C1DReport report;char command[C1D_CAPACITY];C1NPacket packet;if(!side->voiceActive)return;packet=side->voicePacket;side->voiceActive=0;memset(&report,0,sizeof(report));report.identity=C1N_PacketIdentity(&packet);if(C1V_ControlEncode(command,sizeof(command),&report,'x'))trap_SendServerCommand(0,command);}
-static void GscSoundNotifyReset(void){unsigned i;Cod1SS_ReadReset56(&gscSoundRead56);Cod1SS_AbsentReset56(&gscSoundAbsence56);gscSoundNotifySelected=0;gscSoundStreamedSelected=0;for(i=0;i<MAX_GENTITIES;i++)GscSoundVoiceStop(&gscSoundOwners[i]);memset(gscSoundOwners,0,sizeof(gscSoundOwners));memset(gscSoundEvents,0,sizeof(gscSoundEvents));gscSoundEventCount=0;}
+static void GscSoundStopPacket(C1NIdentity id){
+ C1DReport report={0};char command[C1D_CAPACITY];
+ report.identity=id;
+ if(C1V_ControlEncode(command,sizeof(command),&report,'x'))trap_SendServerCommand(0,command);
+}
+static void GscSoundVoiceStop(GscSoundOwner *side){
+ if(!side->voiceActive)return;
+ side->voiceActive=0;
+ GscSoundStopPacket(C1N_PacketIdentity(&side->voicePacket));
+}
+static void GscSoundAutoSweep(int all){
+ unsigned i;
+ for(i=0;i<gscSoundAuto.used;i++){
+  C1NIdentity id=gscSoundAuto.slot[i];
+  if(id.sequence&&(all||!GscSoundNotifyCurrent(NULL,&id))&&C1V_AutoClose(&gscSoundAuto,&id))
+   GscSoundStopPacket(id);
+ }
+}
+static void GscSoundNotifyReset(void){unsigned i;GscSoundAutoSweep(1);Cod1SS_ReadReset56(&gscSoundRead56);Cod1SS_AbsentReset56(&gscSoundAbsence56);gscSoundNotifySelected=0;gscSoundStreamedSelected=0;for(i=0;i<MAX_GENTITIES;i++)GscSoundVoiceStop(&gscSoundOwners[i]);memset(gscSoundOwners,0,sizeof(gscSoundOwners));memset(gscSoundEvents,0,sizeof(gscSoundEvents));gscSoundEventCount=0;}
 static int GscSoundNotifyFlush(int now,char *error,size_t cap){
  unsigned i,count;int awakened;C1NOps ops=GscSoundNotifyOps();GscSoundEvent event;
+ GscSoundAutoSweep(0);
  for(i=0;i<MAX_GENTITIES;i++){
   GscSoundOwner *side=&gscSoundOwners[i];C1NPending *pending=&side->pending;
   if(side->voiceActive){C1NIdentity id=C1N_PacketIdentity(&side->voicePacket);if(!GscSoundNotifyCurrent(NULL,&id)){GscSoundVoiceStop(side);C1N_Reset(pending);continue;}}
@@ -154,7 +201,10 @@ static int GscSoundNotifyFlush(int now,char *error,size_t cap){
    * the native unknown-duration deadline. The stream can drain later:
    * keep its packet until CG reports completion, cancellation or reuse. */
   if(pending->pending&&(side->voiced||side->loadedCaption)&&pending->duration==0){
-   GscSoundVoiceStop(side);C1N_Reset(pending);
+   if(side->pendingAuto){
+    if(C1V_AutoClose(&gscSoundAuto,&pending->identity))GscSoundStopPacket(pending->identity);
+   }else GscSoundVoiceStop(side);
+   C1N_Reset(pending);
    GscTestError(error,cap,"invalid zero voice duration; no completion generated");return 0;
   }
   if(pending->pending&&!C1N_Frame(pending,now,&ops)){GscTestError(error,cap,"sound completion frame refused");return 0;}
@@ -180,7 +230,27 @@ void G_Cod1GscVoiceReply(int clientNum){
  if(clientNum!=0||gscTestBusy||!gscTestSession||!gscSoundStreamedSelected||!g_entities[0].client||g_entities[0].client->pers.connected!=CON_CONNECTED||trap_Argc()!=C1D_ARGC)return;
  for(i=0;i<C1D_ARGC;i++){memset(copied[i],0,sizeof(copied[i]));trap_Argv(i,copied[i],sizeof(copied[i]));argv[i]=copied[i];}
  if(!C1V_ControlDecode(C1D_ARGC,argv,&report,'f')||!GscSoundNotifyCurrent(NULL,&report.identity))return;
- side=&gscSoundOwners[report.identity.entity];expected=C1N_PacketIdentity(&side->voicePacket);if(!side->voiceActive||memcmp(&expected,&report.identity,sizeof(expected)))return;
+ side=&gscSoundOwners[report.identity.entity];
+ if(C1V_AutoFind(&gscSoundAuto,&report.identity)>=0){
+  int waiting=side->pending.pending&&side->pendingAuto&&
+     side->pending.identity.sequence==report.identity.sequence&&
+     C1N_SameOwner(&side->pending.identity,&report.identity);
+  if(waiting&&report.duration&&side->pending.duration>0&&side->pending.duration!=report.duration)return;
+  C1V_AutoClose(&gscSoundAuto,&report.identity);
+  if(!report.duration){
+   G_Printf("[stream auto] cancelled owner=%u generation=%u seq=%llu waiting=%d\n",
+     report.identity.entity,report.identity.generation,(unsigned long long)report.identity.sequence,waiting);
+   if(waiting){side->voiceFailed=1;C1N_Reset(&side->pending);}
+  }
+  return;
+ }
+ expected=C1N_PacketIdentity(&side->voicePacket);
+ if(!side->voiceActive||memcmp(&expected,&report.identity,sizeof(expected)))return;
+ /* A previous voice can drain or be cancelled while an independent
+  * automatic event owns the only script waiter. */
+ if(side->pendingAuto&&side->pending.identity.sequence!=expected.sequence){
+  side->voiceActive=0;return;
+ }
  /* A loaded one-shot has one start result and never reports a stream drain. */
  if(side->loadedCaption && (report.duration || !side->pending.pending || side->pending.duration>=0))return;
  if(!report.duration){
@@ -206,28 +276,33 @@ static int GscSoundPending(void *user,unsigned index,uint32_t notify,int32_t mod
  memset(&id,0,sizeof(id));id.epoch=c->scene.epoch;id.session=gscTestId;id.entity=c->owner.slot;id.generation=c->owner.generation;id.sequence=gscTestQuake.sequence+1;
  {GscSoundOwner *side=&gscSoundOwners[c->owner.slot];int conflict=0;
  int ok=C1N_BeginResult(&side->pending,&id,c->request.notify,mode,level.time,&ops,&conflict);
- if(conflict&&side->voiced&&GscSoundVoicePlan(&c->plan,0)){
+ if(conflict&&side->voiced&&(GscSoundVoicePlan(&c->plan,0)||GscSoundAutoPlan(&c->plan))){
   /* GAME 466A0 signalled the former waiter and declined the new name.
    * The AD event was already emitted, and the script method returns. */
   c->unregisteredVoice=1;
+  /* The first waiter was delivered in C1N_BeginResult. An automatic
+   * second stream leaves the previous voice audible but without a waiter. */
+  side->voiceHasNotify=0;
   side->pendingSeparate=0;
   G_Printf("[voice] second notification declined owner=%u old=%s new=%s\n",
     id.entity,side->pending.notify,c->request.notify);
   return 1;
  }
  if(ok){side->voiced=c->plan.count&&c->plan.variants[0].streamed;
+  side->pendingAuto=0;
  side->loadedCaption=c->plan.count&&!side->voiced&&c->plan.variants[0].subtitle[0];side->voiceFailed=0;side->pendingSeparate=0;}return ok;}
 }
 static int GscSoundInvokeSelected(void *user,const GscEntityRef *owner,const char *alias,int argc,const GscSoundNotifyRequest *request,char *error,size_t cap) {
  GscSoundCall c;GscSoundOwner *side;Cod1ScriptSoundOps ops;Cod1ScriptSoundResult result;
  Cod1SoundPacket packet;Cod1SSVariant *v;char command[C1V_CAPACITY],actual[MAX_STRING_CHARS],marker[32];
  float total=0,draw;unsigned i,pick=0;uint64_t next;int channel;
+ C1NIdentity autoId={0};
  (void)user;memset(&c,0,sizeof(c));c.scene=gscTestQuake;
  if(!owner||!alias||!Cod1ScriptSoundText(alias)||!Cod1SS_Token(alias,128)||
     !GscTestQuakeCurrent(&c.scene)||!c.scene.marker_ready||!G_Cod1EntitySameAllocation(owner)||owner->slot>=MAX_GENTITIES)goto refuse;
  c.owner=*owner;strcpy(c.alias,alias);c.argc=argc;if(request)c.request=*request;
  if(!G_Cod1EntityCapture(&g_entities[0],&c.recipient)||!GscTestQuakePlayerCurrent(&c.recipient))goto refuse;
- if(gscSoundEpoch!=owner->epoch){Cod1SS_ReadReset56(&gscSoundRead56);Cod1SS_AbsentReset56(&gscSoundAbsence56);gscSoundEpoch=owner->epoch;memset(gscSoundIndices,0,sizeof(gscSoundIndices));memset(gscSoundOwners,0,sizeof(gscSoundOwners));gscSoundRandom=1;}
+ if(gscSoundEpoch!=owner->epoch){Cod1SS_ReadReset56(&gscSoundRead56);Cod1SS_AbsentReset56(&gscSoundAbsence56);GscSoundAutoSweep(1);gscSoundEpoch=owner->epoch;memset(gscSoundIndices,0,sizeof(gscSoundIndices));memset(gscSoundOwners,0,sizeof(gscSoundOwners));gscSoundRandom=1;}
  trap_Cvar_VariableStringBuffer("mapname",c.map,sizeof(c.map));if(!GscSoundCurrent(&c))goto refuse;
  side=&gscSoundOwners[owner->slot];
  if(side->owner.epoch!=owner->epoch||side->owner.generation!=owner->generation){GscSoundVoiceStop(side);memset(side,0,sizeof(*side));side->owner=*owner;}
@@ -238,7 +313,7 @@ static int GscSoundInvokeSelected(void *user,const GscEntityRef *owner,const cha
  if(request){ops.read_mode=GscSoundMode;ops.read_notify=GscSoundNotifyName;ops.notify=GscSoundPending;}
  result=Cod1ScriptSoundInvoke(&side->state,1,(uint32_t)level.time,&ops);
  if(result!=COD1_SS_OK||(!request&&argc!=1)||!GscSoundCurrent(&c)) {
-  snprintf(error,cap,"sound core=%d resource=%d line=%u; selected sound invocation refused",(int)result,(int)c.diag.reason,c.diag.line);return 0;
+  snprintf(error,cap,"sound core=%d resource=%d line=%u alias=%s; selected sound invocation refused",(int)result,(int)c.diag.reason,c.diag.line,c.alias);return 0;
  }
  /* Reject unsupported mixer ranges rather than clamp or substitute resources. */
  for(i=0;i<c.plan.count;++i){v=&c.plan.variants[i];
@@ -257,13 +332,18 @@ static int GscSoundInvokeSelected(void *user,const GscEntityRef *owner,const cha
  packet.pitch=v->pitch_min+(v->pitch_max-v->pitch_min)*GscSoundUnit();packet.dist_min=v->dist_min;packet.dist_max=v->dist_max;
  if(v->streamed){C1VPacket p;memset(&p,0,sizeof(p));p.sound.sound=packet;p.sound.session=gscTestId;p.sound.generation=owner->generation;strcpy(p.subtitle,v->subtitle);p.mix_mode=v->mix_mode;p.slave_cap=v->slave_cap;
   if(!gscSoundStreamedSelected||!C1V_EncodePacket(command,sizeof(command),&p))goto refuse;
-  if(GscSoundIndependentVoice(&c)){
-   side->pendingSeparate=1;
-   if(g_debugMove.integer)G_Printf("[voice overlap] owner=%u old=%llu new=%llu start=%d duration=%d\n",
-     owner->slot,(unsigned long long)side->pending.identity.sequence,(unsigned long long)packet.sequence,
-     (int)side->pending.start,side->pending.duration);
+  if(!channel){
+   autoId=C1N_PacketIdentity(&p.sound);
+   if(request&&!c.unregisteredVoice)side->pendingAuto=1;
+  }else{
+   if(GscSoundIndependentVoice(&c)){
+    side->pendingSeparate=1;
+    if(g_debugMove.integer)G_Printf("[voice overlap] owner=%u old=%llu new=%llu start=%d duration=%d\n",
+      owner->slot,(unsigned long long)side->pending.identity.sequence,(unsigned long long)packet.sequence,
+      (int)side->pending.start,side->pending.duration);
+   }
+   side->voicePacket=p.sound;side->voiceHasNotify=argc>=2&&!c.unregisteredVoice;side->loadedCaption=0;side->voiceActive=1;side->voiceFailed=0;
   }
-  side->voicePacket=p.sound;side->voiceHasNotify=argc>=2&&!c.unregisteredVoice;side->loadedCaption=0;side->voiceActive=1;side->voiceFailed=0;
  }else if(v->subtitle[0]){
   C1VPacket caption={0};
   caption.sound.sound=packet;caption.sound.session=gscTestId;caption.sound.generation=owner->generation;
@@ -275,7 +355,7 @@ static int GscSoundInvokeSelected(void *user,const GscEntityRef *owner,const cha
   /* Event AC replaces the audible channel, retaining an older AD deadline.
    * Its completion still uses that original sample's positive duration. */
   if(GscSoundIndependentVoice(&c))side->pendingSeparate=1;
-  if(!GscSoundSeparateEffect(&c))GscSoundVoiceStop(side);
+  if(!GscSoundSeparateEffect(&c)&&(channel==3||!GscSoundAutoOverlap(&c)))GscSoundVoiceStop(side);
   if(request){C1NPacket p;memset(&p,0,sizeof(p));p.sound=packet;p.session=gscTestId;p.generation=owner->generation;
   if(!C1N_EncodePacket(command,sizeof(command),&p))goto refuse;
  }else if(!C1S_Encode(command,sizeof(command),&packet))goto refuse;}
@@ -283,12 +363,13 @@ static int GscSoundInvokeSelected(void *user,const GscEntityRef *owner,const cha
     !GscSoundCurrent(&c)||!GscTestQuakeAdmission(&c.scene))goto refuse;
  trap_GetConfigstring(CS_COD1_SCRIPT_EFFECTS,actual,sizeof(actual));
  if(!GscSoundCurrent(&c)||strcmp(actual,marker)||gscTestQuake.sequence!=next)goto refuse;
+ if(autoId.sequence&&C1V_AutoOpen(&gscSoundAuto,&autoId)<0)goto refuse;
  gscTestQuake.sequence=packet.sequence;trap_SendServerCommand(0,command);
  if(!GscSoundCurrent(&c)||gscTestQuake.sequence!=packet.sequence)goto refuse;
  if(side->voiceActive && side->pending.pending && GscSoundSeparateEffect(&c))
   G_Printf("[voice/body] owner=%u generation=%u tick=%d voice=%llu body=%s\n",owner->slot,owner->generation,level.time,(unsigned long long)side->pending.identity.sequence,alias);
  if(v->streamed && request)
-  G_Printf("[voice start] owner=%u tick=%d seq=%llu alias=%s\n",owner->slot,level.time,(unsigned long long)packet.sequence,alias);
+  G_Printf("[voice start] owner=%u tick=%d seq=%llu alias=%s channel=%d\n",owner->slot,level.time,(unsigned long long)packet.sequence,alias,channel);
  G_DPrintf("[R194] SOUND_SENT alias=%s path=%s owner=%u\n",alias,packet.path,owner->slot);
  return GscSoundCurrent(&c);
 refuse:
