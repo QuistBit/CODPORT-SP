@@ -32,8 +32,8 @@ class BindingTest(unittest.TestCase):
             ["handmodel", "xmodel/hands", 1], ["gunmodel", "xmodel/gun", 1],
             ["worldmodel", "xmodel/world", 1], ["fireanim", "xanim/fire", 1]])
         clip = self.add("xanim/fire", "xanim", 1, bone_count=2, bones=["origin", "bolt"])
-        self.assertEqual(self.rows()[0], links.HEADER + "F\t3\t0\tweapon\tworld\t-\n"
-                         "F\t3\t1\trig\thands|gun@tag_weapon\tfire\n")
+        self.assertEqual(self.rows()[0], links.HEADER + "F\t3\t0\tw\tweapon\tworld\t-\n"
+                         "F\t3\t1\tfire\trig\thands|gun@tag_weapon\tfire\n")
         clip["bones"][1] = "unknown"
         self.assertIn("unsupported\t-\tfire\n", self.rows()[0])
 

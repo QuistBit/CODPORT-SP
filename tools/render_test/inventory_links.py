@@ -13,7 +13,7 @@ from pathlib import Path
 import re
 
 
-HEADER = "#render_test_links_v1\n"
+HEADER = "#render_test_links_v2\n"
 SAFE = re.compile(r"[a-z0-9_][a-z0-9_./-]*")
 
 
@@ -176,11 +176,14 @@ def resolve(report):
             clip = obj["name"] if obj["kind"] == "xanim" else "-"
             if clip != "-" and not safe(clip):
                 route, model, clip, why = "unsupported", "-", "-", {"basis": "invalid_name"}
-            lines[index] = "\t".join(map(str, (*index, route, model, clip))) + "\n"
+            subject = obj["name"]
+            if not isinstance(subject, str) or not subject.isascii() or not subject.isprintable():
+                raise ValueError("invalid catalog name")
+            lines[index] = "\t".join(map(str, (*index, subject, route, model, clip))) + "\n"
             details[key] = dict(route=route, model=model, clip=clip, **why)
             counts[route] += 1
     return HEADER + "".join(lines[k] for k in sorted(lines)), {
-        "schema": "render_test_links_v1", "counts": dict(counts), "bindings": details}
+        "schema": "render_test_links_v2", "counts": dict(counts), "bindings": details}
 
 
 def main():

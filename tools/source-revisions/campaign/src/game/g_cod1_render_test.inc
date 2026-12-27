@@ -128,9 +128,29 @@ static void RT_FreeObject(RT_Object *o) {
 }
 static void G_RenderTestEnd(void) {
     G_RenderTestRigsReset();
-    if (rt.db) { free(rt.db->text); free(rt.db); }
+    if (rt.db) { free(rt.db->links); free(rt.db->text); free(rt.db); }
     memset(&rt,0,sizeof(rt));
     g_renderTestActive=qfalse;
+}
+static void RT_LoadLinks(RT_Catalog *db) {
+    fileHandle_t file;
+    int length=trap_FS_FOpenFile("render_test.links",&file,FS_READ);
+    char *text;
+    int rows=0;
+    if (length<0) {
+        G_Printf("[render_test] stage=links reason=missing\n");
+        return;
+    }
+    text=length>0 && length<=RT_TSV_LIMIT?(char *)malloc(length+1):NULL;
+    if (text && trap_FS_ReadCount(text,length,file)==length) {
+        text[length]=0;
+        rows=RT_Associate(db,text,length);
+    }
+    trap_FS_FCloseFile(file);
+    if (!rows) {
+        free(text);
+        G_Printf("[render_test] stage=links reason=invalid\n");
+    } else G_Printf("[render_test] stage=links rows=%d\n",rows);
 }
 static void G_RenderTestBegin(void) {
     int length;
@@ -157,6 +177,7 @@ static void G_RenderTestBegin(void) {
     }
     trap_FS_FCloseFile(file);
     if (!rt.db) G_Printf("[render_test] stage=catalog reason=invalid\n");
+    else RT_LoadLinks(rt.db);
 }
 
 static void RT_Define(int zone,int slot,int page,const char *kind,const char *mode,
@@ -217,9 +238,19 @@ static void RT_Plan(const RT_Choice *choice) {
         if (!n) G_Printf("[render_test] stage=page zone=%c page=%d reason=no-page\n",'A'+zone,page);
         for (i=0;i<n;i++) {
             const RT_Row *r=row+i;
+            RT_Link link;
             int y=(3-2*(i%4))*(zone==4?162:88);
             int z=!strcmp(r->kind,"fx")?36:zone==3?42:0;
-            RT_Define(zone,i,page,r->kind,r->mode,r->name,"",(i/4)*540-115,y,z,145);
+            const char *kind=r->kind,*name=r->name,*mode=r->mode,*anim="";
+            if (RT_FindLink(rt.db,r,&link) && strcmp(link.route,"unsupported")) {
+                name=link.model; kind="xmodel"; mode=link.route;
+                if (strcmp(link.clip,"-")) anim=link.clip;
+                if (!strcmp(mode,"suggested_rig")) mode="rig";
+                if (choice->slot<0 || choice->slot==i || !choice->solo)
+                    G_Printf("[render_test] stage=binding zone=%c page=%d slot=%d source=%s route=%s model=%s anim=%s\n",
+                             'A'+zone,page,i,r->name,link.route,name,link.clip);
+            }
+            RT_Define(zone,i,page,kind,mode,name,anim,(i/4)*540-115,y,z,145);
         }
     }
     trap_Cvar_Set("rt_pages",va("%d",rt.db?rt.db->pages[zone]:0));
