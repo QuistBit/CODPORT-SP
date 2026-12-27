@@ -40,6 +40,11 @@
         "hot": true,
         "anchor": "    if(!pending->expression_active) {",
         "after": "\n{\n if(entryChecked&&r->native_readonly_scan==1&&!r->r55_breakdown_scope&&\n    expression>=0&&expression<r->program->expr_count){\n  const Expr *abE=r->program->expr+expression;if(abE->kind==E_NUMBER||abE->kind==E_STRING||abE->kind==E_LOCALIZED_STRING||(abE->kind==E_VAR&&(!r->anim_data_enabled||strcmp(abE->name,\"anim\"))&&(!r->game_array_enabled||strcmp(abE->name,\"game\")))){C1PERF_WORK(\"gs_root_atom\",1);}\n }\n}\n"
+      },
+      {
+        "hot": true,
+        "anchor": "                if(exitRead)*exitRead=results_local_read(r,parentChecked);",
+        "after": "\n{\n if(parentChecked&&out==&pending->value&&state->active[frame]&&!pending->boundary&&\n    pending->instruction>=0&&r->program&&pending->instruction<r->program->code_count&&\n    r->program->code&&results_native_entry(r,task,1)&&task->results==state&&\n task->certificate.serial&&task->certificate.current&&\n task->certificate.current==r->readonly_context.actor_current&&\n r->readonly_context.developer_after_program&&r->map_actor_animations_enabled&&\n r->program&&!r->program->developer_value_only&&\n readonly_developer_selected(r,&r->readonly_context)&&\n readonly_certificate_matches(&r->anim_data,&r->readonly_context.developer_program)&&\n readonly_certificate_matches(&r->anim_data,&r->readonly_context.animation)&&\n (!task->map_certificate.receipt||\n  readonly_certificate_matches(&task->map_certificate,&r->readonly_context.map)||\n  readonly_certificate_matches(&task->map_certificate,&r->anim_data))){\n  const Instr *abI=r->program->code+pending->instruction;\n  if(expression==abI->expr&&((abI->kind==I_JZ&&(value.kind==V_NUMBER||value.kind==V_STRING))||\n (abI->kind==I_SET&&(f->classic&&!f->compact&&(value.kind==V_UNDEFINED||value.kind==V_NUMBER||\n value.kind==V_STRING||value.kind==V_LOCALIZED_STRING||value.kind==V_VECTOR||\n value.kind==V_ENTITY||value.kind==V_LEVEL))&&!game_array_selected(r,abI->name)))){\n   int abPath=0;\n if(abI->kind==I_SET)for(int abN=0;abN<frame;abN++)if(state->pending[abN].path_ready){abPath=1;break;}\n   if(abPath){C1PERF_WORK(\"gs_tail_path\",1);}\n   else if(abI->kind==I_JZ){C1PERF_WORK(\"gs_tail_jz\",1);}\n   else {C1PERF_WORK(\"gs_tail_set\",1);}\n  }\n }\n}\n"
       }
     ]
   },

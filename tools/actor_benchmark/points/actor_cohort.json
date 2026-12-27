@@ -18,7 +18,19 @@
     "name": "Cod1ActorBspCohortCurrent",
     "group": "Actor",
     "actor": "-1",
-    "hot": true
+    "hot": true,
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "    if(!cod1ActorPrefix.placedRows)return Cod1BspSpawnerCohort(receipt,0);",
+        "before": "\nif(!cod1ActorPrefix.placedRows){\n if(cod1ActorPrefix.runComplete){C1PERF_WORK(\"gs_cohort_spawn\",1);}\n else {C1PERF_WORK(\"gs_cohort_start\",1);}\n}\n"
+      },
+      {
+        "hot": true,
+        "anchor": "    if(!Cod1CohortRowsFull(receipt))return 0;",
+        "before": "\nC1PERF_WORK(\"gs_cohort_full\",1);\n"
+      }
+    ]
   },
   {
     "path": "game/gsc_host/g_cod1_actor_bootstrap_host.inc",
