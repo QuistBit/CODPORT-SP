@@ -27,6 +27,7 @@ If you have questions concerning this license or the applicable additional terms
 */
 
 #include "tr_local.h"
+#include "tr_cod1_range_capture.h"
 #include "../qcommon/cod1_client_frame_scopes.h"
 
 backEndData_t   *backEndData[SMP_FRAMES];
@@ -1555,6 +1556,8 @@ RB_SwapBuffers
 
 =============
 */
+#include "tr_cod1_range_back.inc"
+
 const void  *RB_SwapBuffers( const void *data ) {
 	const swapBuffersCommand_t  *cmd;
 
@@ -1643,6 +1646,9 @@ void RB_ExecuteRenderCommands( const void *data ) {
 			break;
 		case RC_DRAW_BUFFER:
 			data = RB_DrawBuffer( data );
+			break;
+		case RT_FRAME_COMMAND:
+			data = RB_RangeCapture( data );
 			break;
 		case RC_SWAP_BUFFERS:
 			data = RB_SwapBuffers( data );
