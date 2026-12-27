@@ -18,7 +18,7 @@ FIXTURE = r"""
 #include "g_cod1_actor_critical_core.h"
 
 enum {COD1_ACTOR_LEASE_PLAYER=1,COD1_ACTOR_LEASE_ACTOR=2,COD1_ACTOR_CAPACITY=32,
-      COD1_SENTIENT_CAPACITY=36,COD1_SPATIAL_ACTOR_CONTENTS=0x2000000};
+      COD1_SENTIENT_CAPACITY=36,COD1_SPATIAL_ACTOR_CONTENTS=0x2000000,CONTENTS_CORPSE=0x4000000};
 typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct {uint64_t serial;GscEntityRef owner;} Cod1ObservationTarget;
 typedef struct {GscEntityRef ref;uint64_t actorSerial;} C1ContactOwner;
@@ -41,7 +41,7 @@ typedef struct {
  unsigned sentientIndex;
  struct {int currentStack[6],currentTop;} turretMount;
  struct {struct {unsigned nativeServerFlags,cell01a4;}entity;} nativeData;
- struct {int timer28,timer2c,timer34,currentSource,initTask;uint64_t selectionSerial,lastSelectionFrame;} scriptedController;
+ struct {int timer28,timer2c,timer34,currentSource,initTask,base_entered_ms;uint64_t selectionSerial,lastSelectionFrame;} scriptedController;
  struct {uint64_t assignment;struct {unsigned index;}node;} goal;
  struct {uint64_t goal,frame;int source,category,kind,timeout,singleWait;cod1ActorLease_t contact;} mapPath;
  struct {
@@ -121,8 +121,8 @@ static int ActorMapStopScan(const cod1ActorLease_t*l,int now,cod1ActorLease_t*pe
 #define ActorMapPathOwner(c) (current)
 #define ActorMapRouteGoal(l,a) (goal)
 #define ActorMapNewController(a,l,p) ((p)==3)
-/* Detours do not supply a death allocation or a pain command queue. */
-#define ActorMapDeathSource(a) 0
+/* Only this fixture's explicit relink has an installed death controller. */
+#define ActorMapDeathSource(a) ((a)->scriptedController.currentSource==42)
 #define ActorDeathLifetime(a) 0
 #define ActorMapPainStack(a) 0
 static int ActorMapContactPeer(const cod1ActorLease_t*l,const cod1ActorLease_t*p){
@@ -134,12 +134,12 @@ static int ActorGoalLease(const GscEntityRef*r,cod1ActorLease_t*out){
  *out=ally;return 1;
 }
 #define ActorBspLinkedOwner(a) ((a)==cod1Actors+1)
-static int readFault,reads;
+static int readFault,reads,relinked;
 static char reason[300];
 #define G_Printf(fmt,...) do{if(strstr(fmt,"[map detour] refused"))snprintf(reason,sizeof(reason),fmt,__VA_ARGS__);}while(0)
 static int G_Cod1ActorPathRead(const GscEntityRef*r,cod1ActorPathView_t*p){
  assert(ActorRefEqual(r,&ally.entity));
- memset(p,0,sizeof(*p));p->lease=ally;p->linked=1;p->contents=COD1_SPATIAL_ACTOR_CONTENTS;
+ memset(p,0,sizeof(*p));p->lease=ally;p->linked=1;p->contents=relinked?CONTENTS_CORPSE:COD1_SPATIAL_ACTOR_CONTENTS;
  assert(offsetof(cod1ActorLease_t,serial)>sizeof(unsigned));
  ((unsigned char*)&p->lease)[sizeof(unsigned)]=(unsigned char)(91+ ++reads);
  if(reads>1)switch(readFault){
@@ -153,6 +153,9 @@ static int G_Cod1ActorPathRead(const GscEntityRef*r,cod1ActorPathView_t*p){
   case 8:p->linked=0;break;
   case 9:p->contents++;break;
   case 10:p->flags++;break;
+ case 11:cod1Actors[1].scriptedController.currentSource=0;break;
+ case 12:p->contents=COD1_SPATIAL_ACTOR_CONTENTS;break;
+ case 13:g_entities[81].r.currentOrigin[0]++;break;
  }
  return 1;
 }
@@ -454,7 +457,41 @@ static void routePlanes(void){
  memset(cod1SentientByEntity,0,sizeof(cod1SentientByEntity));
  printf("PASS %d retained and empty route decisions on six previous planes\n",total);
 }
+static void corpseTail(void){
+ cod1ActorRecord_t*a=cod1Actors,*b=a+1,copy;
+ unsigned char*p=a->defaults.pathWords;
+ for(int released=0;released<2;released++)for(int k=0;k<=16;k++){
+  setup(1,512);
+  cod1Sentients[1].activation=0;cod1Sentients[1].defaults.team=2;
+  *b=(cod1ActorRecord_t){0};b->serial=ally.serial;b->owner=ally.entity;b->sentientIndex=1;
+  b->defaults.lifeWords[(0x35c-0x26c)/4]=2047;
+  b->turretMount.currentStack[0]=6;b->scriptedController.timer28=400;
+  b->scriptedController.base_entered_ms=37000;
+  b->scriptedController.currentSource=42;
+  g_entities[81].inuse=g_entities[81].r.linked=1;
+  g_entities[81].s.pos.trBase[0]=124;
+  g_entities[81].r.currentOrigin[0]=released?60.f:59.99f;
+  C1PFSetShort(p,0x384,-1);C1PFSetShort(p,0x38a,81);
+  if(k==14)b->scriptedController.base_entered_ms++;
+  if(k==15)b->turretMount.currentStack[0]=1;
+  if(k==16)g_entities[81].r.linked=0;
+  relinked=1;reason[0]=0;readFault=k;copy=*a;
+  if(!k){
+   assert(choose()&&reads>=3&&!reason[0]&&!legs);
+   assert(C1PFShort(p,0x38a)==(released?2047:81));
+   assert(C1PFShort(p,0x384)==(released?0:-1));
+  }else{
+   assert(!choose()&&reads==(k==16?1:2)&&!memcmp(&copy,a,sizeof(copy)));
+   /* Fault 13 moves the live bounds inside the mock view read,
+    * after the initial bounds check. The exit check owns this fault. */
+   assert(strstr(reason,k==13?"phase=after peer=81":"phase=before peer=81"));
+  }
+  relinked=0;
+ }
+ puts("PASS relinked death at 500 ms, retained and released detours, 32 rejected stale reads");
+}
 int main(void){
+ corpseTail();
  routePlanes();
  cod1ActorRecord_t*a=cod1Actors,before;
  unsigned char*p=a->defaults.pathWords;

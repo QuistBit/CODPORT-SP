@@ -80,7 +80,7 @@ typedef struct {
  struct { uint64_t assignment; } goal;
  struct { uint64_t goal,frame;int source,category,kind,timeout,singleWait;
   cod1ActorLease_t contact; } mapPath;
- struct { int currentSource;uint64_t selectionSerial,lastSelectionFrame; } scriptedController;
+ struct { int currentSource,base_entered_ms;uint64_t selectionSerial,lastSelectionFrame; } scriptedController;
  struct { unsigned char pathWords[C1PF_BYTES];int cell0774,lifeWords[32]; } defaults;
 } cod1ActorRecord_t;
 enum { COD1_ACTOR_LEASE_PLAYER=1,COD1_ACTOR_LEASE_ACTOR=2,COD1_CRITICAL_STATE=8 };
@@ -89,7 +89,7 @@ static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){
 }
 static cod1ActorLease_t live={2,12,{7,81,3}},player={1,17,{7,0,9}};
 static int client,other,connected=1,reserved=1;
-static struct { int*clients; } level={&client};
+static struct { int*clients;int time; } level={&client,6500};
 static struct { int inuse,*client;struct {int linked;}r; } g_entities[1]={{1,&client,{1}}};
 static int SentientLeaseForEntity(const GscEntityRef*peer,cod1ActorLease_t*lease){
  if(!ActorRefEqual(peer,&player.entity))return 0;
@@ -105,7 +105,8 @@ static int ActorGoalLease(const GscEntityRef*peer,cod1ActorLease_t*lease){
  *lease=live;
  return 1;
 }
-enum { COD1_SPATIAL_ACTOR_CONTENTS=0x2000000 };
+enum { COD1_SPATIAL_ACTOR_CONTENTS=0x2000000, CONTENTS_CORPSE=0x4000000 };
+#define ActorMapDeathSource(a) ((a)->scriptedController.currentSource==42)
 /* YIELD_DECISION */
 static void falling(void){
  const int mask=COD1_SPATIAL_ACTOR_CONTENTS;
@@ -113,6 +114,7 @@ static void falling(void){
  p.alive=p.spatial.linked=p.nativeDataInitialized=p.dataInitialized=1;
  p.owner.epoch=p.damageWorldEpoch=7;
  assert(ActorMapDetourPeer(&p,mask,0)&&!ActorMapDetourPeer(&p,mask,1));
+ assert(!ActorMapDetourPeer(&p,CONTENTS_CORPSE,0));
  p.alive=0;
  assert(!ActorMapDetourPeer(&p,mask,0));
  p.damageLocation230=2;p.damageTaken21c=86;p.nativeData.entity.health=-85;
@@ -122,6 +124,13 @@ static void falling(void){
   p.critical.command_count=base!=6;
   p.critical.commands[0].operation=1;p.critical.commands[0].state=6;
   assert(ActorMapDetourPeer(&p,mask,base));
+  q=p;q.scriptedController.currentSource=42;q.scriptedController.base_entered_ms=6000;
+  assert(ActorMapDetourPeer(&q,CONTENTS_CORPSE,base)==(base==6));
+  q.scriptedController.base_entered_ms=6001;assert(!ActorMapDetourPeer(&q,CONTENTS_CORPSE,base));
+  q.scriptedController.base_entered_ms=-1;assert(!ActorMapDetourPeer(&q,CONTENTS_CORPSE,base));
+  q.scriptedController.base_entered_ms=5700;q.damageWorldEpoch++;
+  assert(!ActorMapDetourPeer(&q,CONTENTS_CORPSE,base));
+  assert(!ActorMapDetourPeer(&p,CONTENTS_CORPSE,base));
   assert(!ActorMapDetourPeer(&p,mask,0)&&!ActorMapDetourPeer(&p,mask^1,base));
   assert(!ActorMapDetourPeer(&p,mask,base==6?1:6));
   q=p;q.alive=1;assert(!ActorMapDetourPeer(&q,mask,base));

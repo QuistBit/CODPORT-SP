@@ -12,14 +12,17 @@ typedef struct {
  int now,falling;
 } C1MapDetour;
 
-/* 53500 reads a linked obstruction, not an animation or a live goal.
- * A pending SET 6 and the falling state both retain the physical hull
- * until 59693 relinks it as a corpse. Recheck the same phase on return. */
+/* 53500 can still read the same Actor's origin through +6FE after
+ * 59693 relinks it. This is a contents transition, not the 4C5FE free.
+ * The current path view and bounds have to match on every read. */
 static int ActorMapDetourPeer(const cod1ActorRecord_t*a,unsigned contents,int falling){
  if(!ActorBspLinkedOwner(a))return 0;
- if(!falling)return a->alive!=0;
- return !a->alive&&falling==a->turretMount.currentStack[0]&&
-    contents==COD1_SPATIAL_ACTOR_CONTENTS;
+ if(!falling)return a->alive!=0&&contents!=CONTENTS_CORPSE;
+ if(a->alive||falling!=a->turretMount.currentStack[0])return 0;
+ if(contents==COD1_SPATIAL_ACTOR_CONTENTS)return 1;
+ return contents==CONTENTS_CORPSE&&falling==6&&ActorMapDeathSource(a)&&
+    level.time>=0&&a->scriptedController.base_entered_ms>=0&&
+    level.time-a->scriptedController.base_entered_ms>=500;
 }
 
 static int ActorMapDetourCurrent(const C1MapDetour*w){
