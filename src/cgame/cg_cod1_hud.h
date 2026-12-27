@@ -639,9 +639,8 @@ static void CodHud_WeaponSelect(void) {
             continue;
         }
         selected=w!=WP_NONE && w==cg.weaponSelect;
-        d=w!=WP_NONE?CW_WeaponDef(w):NULL;
+        d=CW_WeaponModeDef(&ps,w);
         baseRoot=d?CW_WeaponRoot(w):-1;
-        if(selected && ps.weapon==w && CW_PSDef(&ps))d=CW_PSDef(&ps);
         root=d?CW_Find(d->name):-1;
         icon=(root>=0 && root<CW_MAX_DEFS)?codHud.weaponIcons[root]:0;
         if(!icon && baseRoot>=0 && baseRoot<CW_MAX_DEFS)icon=codHud.weaponIcons[baseRoot];
@@ -1056,7 +1055,7 @@ static void CodHud_Draw(void) {
            !COM_BitCheck(ps->weapons,nameWeapon))nameWeapon=weapon;
         if(ps->eFlags & EF_MG42_ACTIVE) weaponName="MG42";
         else {
-            const cwDef_t *definition=nameWeapon==weapon?CW_PSDef(ps):CW_WeaponDef(nameWeapon);
+            const cwDef_t *definition=CW_WeaponModeDef(ps,nameWeapon);
             const char *mode=CodHud_WeaponPart(CW_String(definition,"modeName"));
             weaponName=CodHud_WeaponPart(CW_String(definition,"displayName"));
             if(!weaponName)for(i=1;i<bg_numItems;i++) {
@@ -1082,7 +1081,7 @@ static void CodHud_Draw(void) {
         ammoWeapon=nameWeapon; /* ID 5/6 use owned selection before active weapon. */
         if(ammoWeapon>WP_KNIFE && ammoWeapon<WP_NUM_WEAPONS &&
            !(ps->eFlags & EF_MG42_ACTIVE)) {
-            const cwDef_t *ammoDef=ammoWeapon==weapon?CW_PSDef(ps):CW_WeaponDef(ammoWeapon);
+            const cwDef_t *ammoDef=CW_WeaponModeDef(ps,ammoWeapon);
             int clipIndex=BG_FindClipForWeapon(ammoWeapon);
             int reserveIndex=BG_PlayerAmmoIndex(ps,ammoWeapon);
             int clipValid=clipIndex>0 && (!ammoDef || CW_Number(ammoDef,"clipSize")>0);
@@ -1115,7 +1114,7 @@ static void CodHud_Draw(void) {
         }
     }
     if(cg_drawStatus.integer && !(ps->eFlags&EF_MG42_ACTIVE)) {
-        const cwDef_t *modeDef=nameWeapon==weapon?CW_PSDef(ps):CW_WeaponDef(nameWeapon);
+        const cwDef_t *modeDef=CW_WeaponModeDef(ps,nameWeapon);
         int mode=modeDef?CW_Find(modeDef->name):-1;
         qhandle_t icon=mode>=0 && mode<CW_MAX_DEFS?codHud.modeIcons[mode]:0;
         int age=cg.time-codHud.modeFadeTime;

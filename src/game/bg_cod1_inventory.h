@@ -52,10 +52,14 @@ static int CW_ModeBit(int weapon) {
     }
 }
 static const cwDef_t *CW_WeaponDef(int weapon) { return CW_Get(CW_WeaponRoot(weapon)); }
-static const cwDef_t *CW_PSDef(const playerState_t *ps) {
-    const cwDef_t *root=CW_WeaponDef(ps->weapon);
-    if(root && (ps->stats[STAT_COD1_MODE]&CW_ModeBit(ps->weapon)) && CW_Get(root->altIndex))return CW_Get(root->altIndex);
+/* Each owned weapon retains its own mode while holstered or pending. */
+static const cwDef_t *CW_WeaponModeDef(const playerState_t *ps,int weapon) {
+    const cwDef_t *root=CW_WeaponDef(weapon);
+    if(root && (ps->stats[STAT_COD1_MODE]&CW_ModeBit(weapon)) && CW_Get(root->altIndex))return CW_Get(root->altIndex);
     return root;
+}
+static const cwDef_t *CW_PSDef(const playerState_t *ps) {
+    return CW_WeaponModeDef(ps,ps->weapon);
 }
 static void CW_SetMode(playerState_t *ps,int weapon,int definition) {
     int root=CW_WeaponRoot(weapon),bit=CW_ModeBit(weapon);
