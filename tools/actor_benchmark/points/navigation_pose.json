@@ -752,5 +752,23 @@
     "group": "DObj",
     "actor": "(o?(int)(o->observer.entity.slot):-1)",
     "hot": true
+  },
+  {
+    "path": "qcommon/cod1_dobj_topology.h",
+    "name": "C1DT_Build",
+    "group": "DObj",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "anchor = C1DT_FindBone(&result, tag);",
+        "before": "C1PERF_WORK(\"dobj_tag_prefix_bones\",result.boneCount);",
+        "after": "C1PERF_WORK(\"dobj_tag_matched\",anchor>=0);"
+      },
+      {
+        "anchor": "C1DT_IndexNames(&result, names);",
+        "before": "C1PERF_WORK(\"dobj_indexed_bones\",result.boneCount);"
+      }
+    ],
+    "hot": true
   }
 ]

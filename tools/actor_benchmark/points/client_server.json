@@ -537,6 +537,7 @@
       },
       {
         "anchor": "staged->handle=trap_R_RegisterCod1TurretActor(&def);",
+        "before": "C1PERF_WORK(\"cg_register_owner_sum\",l->actor.number);C1PERF_WORK(\"cg_register_config_sum\",config);",
         "after": "C1PERF_WORK(\"cg_resource_registered\",(staged->handle!=0));"
       }
     ]
@@ -862,6 +863,59 @@
     "path": "win32/win_glimp.c",
     "name": "GLimp_WakeRenderer",
     "group": "Wait",
+    "actor": "-1"
+  },
+  {
+    "path": "renderer/tr_cod1_turret_actor_resource.inc",
+    "name": "RE_RegisterCod1TurretActor",
+    "group": "Renderer",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "memset(parts,0,sizeof(parts));",
+        "before": "C1PERF_WORK(\"r_actor_registration_parts\",def.partCount);"
+      },
+      {
+        "anchor": "arena.data=malloc(arena.capacity);",
+        "before": "C1PERF_WORK(\"r_actor_bind_requested\",arena.capacity);"
+      },
+      {
+        "anchor": "captured=C1AA14_Capture(r->resource,bind.world,bind.n,&arena);",
+        "before": "C1PERF_BEGIN(\"Renderer\",\"r_actor_initial_capture\",-1);",
+        "after": "C1PERF_END();C1PERF_WORK(\"r_actor_bind_used\",arena.used);"
+      },
+      {
+        "anchor": "C1AA575_Build(r->resource,&r->poseBounds);",
+        "before": "C1PERF_BEGIN(\"Renderer\",\"r_actor_base_bounds\",-1);",
+        "after": "C1PERF_END();"
+      },
+      {
+        "anchor": "C1AA575_BuildLevels(r->resource,&r->lodBounds,C1AA14_LODS);",
+        "before": "C1PERF_BEGIN(\"Renderer\",\"r_actor_lod_bounds\",-1);",
+        "after": "C1PERF_END();"
+      },
+      {
+        "anchor": "model=R_AllocModel();",
+        "before": "C1PERF_WORK(\"r_actor_levels\",numLods);"
+      }
+    ]
+  },
+  {
+    "path": "renderer/tr_cod1_turret_actor_resource.inc",
+    "name": "R_LoadActorLod",
+    "group": "Renderer",
+    "actor": "-1"
+  },
+  {
+    "path": "renderer/cod1_actor_assembly14.h",
+    "name": "C1AA14_Create",
+    "group": "Renderer",
+    "actor": "-1"
+  },
+  {
+    "path": "renderer/cod1_actor_assembly14.h",
+    "name": "C1AA14_LoadLod",
+    "group": "Renderer",
     "actor": "-1"
   }
 ]

@@ -110,6 +110,11 @@
       {
         "anchor": "        if(!reusable || !r->verified_function_closure[fn]){",
         "after": "C1PERF_WORK(\"frame_admission_walk\",1);"
+      },
+      {
+        "hot": true,
+        "anchor": "    if(argc>function->argc){rfail(r,line,\"function called with too many parameters\");goto failed;}",
+        "after": "\n    if(!argc&&f->classic){C1PERF_WORK(\"rs_frame_noarg\",function->argc==0);}"
       }
     ]
   },
@@ -117,13 +122,27 @@
     "path": "game/cod1_gsc/gsc_vm_r243_controller_return.inc",
     "name": "r243_pop_normal_frame",
     "group": "VM",
-    "actor": "-1"
+    "actor": "-1",
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": " f=t->frames+t->depth-1;fn=r->program->funcs+f->fn;",
+        "after": "\n{\n if(f->classic&&fn->argc==0){\n  static const unsigned char rsBlank[sizeof(*f->classic)]={0};\n  int rsClean=!f->local_count&&!f->loop_count&&!(memcmp)(f->classic,rsBlank,sizeof(rsBlank));\n  if(fn->end==fn->start){C1PERF_WORK(\"rs_noarg_empty\",rsClean);}\n  else if(fn->end>fn->start&&fn->end-fn->start<=4){C1PERF_WORK(\"rs_noarg_short\",rsClean);}\n  else{C1PERF_WORK(\"rs_noarg_other\",rsClean);}\n }\n}\n"
+      }
+    ]
   },
   {
     "path": "game/cod1_gsc/gsc_vm_frame_storage.inc",
     "name": "frame_release",
     "group": "VM",
-    "actor": "-1"
+    "actor": "-1",
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "    GSC_RUNTIME_FREE(f->classic);",
+        "before": "    if(f->classic){C1PERF_WORK(\"rs_classic_locals\",f->local_count);}\n"
+      }
+    ]
   },
   {
     "path": "game/cod1_gsc/gsc_vm_state.inc",
@@ -203,7 +222,14 @@
     "name": "results_clear_statement",
     "group": "VM",
     "actor": "-1",
-    "hot": true
+    "hot": true,
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "    state->active[frame]=0;",
+        "before": "{\n static const unsigned char rsZero[sizeof(ResultsPending)]={0};\n if(!state->active[frame]){\n  C1PERF_WORK(\"rs_implicit_zero\",!(memcmp)(p,rsZero,sizeof(*p)));\n }else if(!p->boundary&&!p->argument&&!p->key_index){\n  size_t rsFrom=offsetof(ResultsPending,owner);\n  size_t rsTo=p->value.kind==V_UNDEFINED?offsetof(ResultsPending,args):offsetof(ResultsPending,value);\n  int rsClear=!(memcmp)((const unsigned char *)p+rsFrom,rsZero,rsTo-rsFrom)&&\n              !(memcmp)(&p->loop,rsZero,sizeof(p->loop));\n  if(p->value.kind==V_UNDEFINED){C1PERF_WORK(\"rs_args_none\",rsClear);}\n  else{C1PERF_WORK(\"rs_args_value\",rsClear);}\n }\n}\n"
+      }
+    ]
   },
   {
     "path": "game/cod1_gsc/gsc_vm_state.inc",

@@ -75,6 +75,27 @@ class ActorTests(unittest.TestCase):
                          {"anchor": "f();", "after": "h();"}),
                          "if(x) {f();h();} else g();")
 
+    def test_fill_arguments(self):
+        for body in (
+            "memset(node,0,offsetof(ResultsNode,a));",
+            "memset(node,0,offsetof(ResultsNode,args)+bytes(node->argument));",
+            "memset((unsigned char*)p+offsetof(Pending,loop),0,end-off(Pending,loop));",
+            "Com_Memset(dest(i++,j++),/* , */ 0,size(a,b++));",
+            'memset(dest(",",v),0,(n++,size(n,4)));',
+            "memset((a[i,j]),0,n);",
+        ):
+            self.assertEqual(instrument.memory(body), "C1Perf_" + body)
+        for body in (
+            "memset(dst,42,choose(n,0,1));",
+            "Com_Memset(dst,next(),bytes(x,0,n));",
+            "memset(dst,(counter++,0),n);",
+            "memset(dst,zero,offsetof(State,last));",
+            "memset(a[i,j],0,n);",
+            "memset((Pair[]){{1,2}},0,n);",
+            "/* memset(x,0,n) */",
+        ):
+            self.assertEqual(instrument.memory(body), body)
+
     def test_optional_work_metrics(self):
         text = "static int read_lease(int n){return n && check(n);}"
         spec = dict(name="read_lease", group="VM", wrap=False, metrics=[

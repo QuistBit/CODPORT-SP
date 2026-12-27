@@ -84,6 +84,25 @@ def names(parameters):
     return args
 
 
+def zero_fill(scan, start):
+    """Recognize a literal zero as the second macro argument."""
+    # The C preprocessor protects commas in parentheses, including those
+    # inside offsetof(), casts of callers' expressions and nested calls.
+    # An unprotected comma inside braces or brackets would split the macro.
+    commas = []
+    pos = start + 1
+    while pos < len(scan):
+        if scan[pos] == "(":
+            pos = after(scan, pos)
+            continue
+        if scan[pos] == ")":
+            return len(commas) == 2 and scan[commas[0] + 1:commas[1]].strip() == "0"
+        if scan[pos] == ",":
+            commas.append(pos)
+        pos += 1
+    raise ValueError("unbalanced zero fill")
+
+
 def memory(body):
     # Count explicit byte operations in the observed definitions only. The
     # compiler may inline/elide them. This is not a DRAM bandwidth counter.
@@ -94,9 +113,7 @@ def memory(body):
         if key in ("memset", "Com_Memset"):
             # Only literal zero fills count as zeroing. Keep nonzero fills
             # untouched and never re-evaluate an expression just to classify it.
-            end = after(scan, match.end())
-            fields = scan[match.end() + 1:end - 1].rsplit(",", 2)
-            if len(fields) != 3 or fields[1].strip() != "0":
+            if not zero_fill(scan, match.end()):
                 continue
         if key in ALLOC:
             end = after(scan, match.end())
