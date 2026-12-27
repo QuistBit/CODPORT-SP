@@ -184,8 +184,34 @@ static void check_layout(void){
  legacyCapture=0;reset(0);
  assert(!gscTestEarlyProgram.legacy&&GscCampaignProgramCurrent(epoch));
 }
+/* Every possible first terminator, missing terminators, unequal
+ * prefixes and differing bytes on the unused side of that boundary. */
+static void check_live_match(void){
+ char live[C1DT45_READ_CAPACITY],owner[C1DT45_READ_CAPACITY];
+ size_t cap,n;unsigned comparisons=0;
+ for(cap=0;cap<=sizeof(live);cap++){
+  memset(live,'x',sizeof(live));memset(owner,'x',sizeof(owner));
+  if(cap<sizeof(live))live[cap]=owner[cap]=0;
+  assert(!GscNativeTextEqual(live,owner,cap));comparisons++;
+  for(n=0;n<cap;n++){
+   live[n]=owner[n]=0;
+   assert(GscNativeTextEqual(live,owner,cap));comparisons++;
+   if(n+1<cap){
+    owner[n+1]^=1;assert(GscNativeTextEqual(live,owner,cap));comparisons++;
+    owner[n+1]^=1;
+   }
+   owner[n]='x';assert(!GscNativeTextEqual(live,owner,cap));comparisons++;
+   owner[n]=0;live[n]='x';assert(!GscNativeTextEqual(live,owner,cap));comparisons++;
+   owner[n]='x';
+  }
+ }
+ printf("PASS program bounded live values %u comparisons\n",comparisons);
+}
+void check_map_owner(void);
 int main(void){
  int n,m,cases=0;
+ check_map_owner();
+ check_live_match();
  check_layout();
  compare_image();reset(0);
  for(n=0;n<10;n++){
@@ -213,6 +239,50 @@ int main(void){
 """
 
 
+def vehicle_probe():
+    """Compare the live map predicate to the expanded guard in a separate TU."""
+    def function(path, signature):
+        source = path.read_text(encoding="utf-8")
+        begin = source.index(signature)
+        return source[begin:source.index("}", begin) + 1]
+
+    host = CAMPAIGN / "g_cod1_entity_host.c"
+    return "\n".join((
+        """#include <assert.h>
+#include <stdio.h>
+#include <stdint.h>
+enum { GT_SINGLE_PLAYER=1, MAX_GENTITIES=2048 };
+typedef int qboolean;
+static struct {int num_entities,spawning,restarted;} level;
+static struct {int integer;} g_gametype;
+static int cod1EntityCollectionReentered,cod1EntityReady,cod1EntityActive,g_cod1MapEntities;
+static uint64_t cod1EntityEpoch;""",
+        function(CAMPAIGN.parent / "g_spawn.c", "qboolean G_Cod1MapEntities("),
+        function(host, "uint64_t G_Cod1EntityMapEpoch("),
+        function(host, "static int EntityCollectionContext("),
+        function(host, "int G_Cod1EntityCollectionReady("),
+        function(CAMPAIGN / "g_cod1_gsc_test.c", "static int GscVehicleMapCurrent(uint64_t epoch){"),
+        r"""void check_map_owner(void){
+ const uint64_t epochs[]={0,7,9,UINT64_MAX};
+ const int counts[]={-1,0,1,MAX_GENTITIES,MAX_GENTITIES+1};
+ unsigned f,i,j,k,cases=0;
+ for(f=0;f<128;f++){
+  cod1EntityCollectionReentered=f&1;cod1EntityActive=f&2;cod1EntityReady=f&4;
+  level.spawning=f&8;level.restarted=f&16;g_cod1MapEntities=f&32;
+  g_gametype.integer=f&64?GT_SINGLE_PLAYER:0;
+  for(i=0;i<4;i++)for(j=0;j<4;j++)for(k=0;k<5;k++){
+   uint64_t request=epochs[i];
+   cod1EntityEpoch=epochs[j];level.num_entities=counts[k];
+   int expanded=request&&request==G_Cod1EntityMapEpoch()&&g_gametype.integer==GT_SINGLE_PLAYER&&
+    !level.spawning&&!level.restarted&&G_Cod1MapEntities()&&
+    G_Cod1EntityCollectionReady(request,level.num_entities);
+   assert(GscVehicleMapCurrent(request)==expanded);cases++;
+  }
+ }
+ printf("PASS map owner combinations %u\n",cases);
+}"""))
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--asan", action="store_true")
@@ -227,8 +297,9 @@ def main():
         path = Path(temp)
         (path / "handoff.inc").write_text(keep, encoding="utf-8")
         (path / "program.c").write_text(PRELUDE, encoding="utf-8")
+        (path / "map.c").write_text(vehicle_probe(), encoding="utf-8")
         subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3", "/fp:strict",
-                        "/I" + str(CAMPAIGN), "/I" + str(HOST), *flags, "program.c",
+                        "/I" + str(CAMPAIGN), "/I" + str(HOST), *flags, "program.c", "map.c",
                         "/link", "/incremental:no"], cwd=path, check=True)
         subprocess.run([path / "program.exe"], cwd=path, check=True)
 

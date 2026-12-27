@@ -436,7 +436,11 @@ static int GscEntityTreeApply(const GscSession *s,const GscEntityTreeRequest *q,
 }
 
 #include "g_cod1_actor_methods_game.inc"
-static int GscVehicleMapCurrent(uint64_t epoch){return epoch&&epoch==G_Cod1EntityMapEpoch()&&g_gametype.integer==GT_SINGLE_PLAYER&&!level.spawning&&!level.restarted&&G_Cod1MapEntities()&&G_Cod1EntityCollectionReady(epoch,level.num_entities);}
+static int GscVehicleMapCurrent(uint64_t epoch){
+ /* EntityCollectionContext reads the active epoch, BSP, game type,
+  * spawning flag and entity count together. No callback intervenes. */
+ return !level.restarted&&G_Cod1EntityCollectionReady(epoch,level.num_entities);
+}
 #include "g_cod1_loop_sound_host.inc"
 #include "g_cod1_loop_delivery_host.inc"
 #include "g_cod1_fx_host.inc"
