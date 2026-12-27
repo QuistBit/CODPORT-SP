@@ -4,6 +4,14 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0727 · [E0729](native-game-runtime/evidence/iteration-0727/README.md)
+
+Исправлены порядок вычислений DoDamage и обработка попадания в собственный origin бойца. Проверенный запрос головы при смерти действует до отделения тела. Удаление зарегистрированной точки появления завершает привязанные к ней ожидания VM и сохраняет созданных бойцов. Общий обработчик взрывов получает spawnflags модели и размещённой аптечки. При face motion поворот использует уже обновлённую историю направлений. Оценки сохранены.
+
+Затронуты в технической работе — [GSC VM · задачи и кадры вызова](ENGINE_SYSTEMS_READINESS.md#s-vm), [GSC · R237, ожидания и продолжение кадра](ENGINE_SYSTEMS_READINESS.md#s-scheduler), [GSC · notify, waittill, endon и полезная нагрузка](ENGINE_SYSTEMS_READINESS.md#s-events), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [Sentient · состояние, команды и память](ENGINE_SYSTEMS_READINESS.md#s-sentient), [NPC AI · Think и порядок обработки](ENGINE_SYSTEMS_READINESS.md#s-think), [NPC AI · стек состояний и контроллеры](ENGINE_SYSTEMS_READINESS.md#s-state), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [PathNodes · граф, видимость и связи](ENGINE_SYSTEMS_READINESS.md#s-nodes), [Навигация · поиск пути и цель](ENGINE_SYSTEMS_READINESS.md#s-route), [Передвижение и физика NPC](ENGINE_SYSTEMS_READINESS.md#s-motion), [Жизненный цикл gentity_t · delete, G_FreeEntity и освобождение данных VM](ENGINE_SYSTEMS_READINESS.md#s-entity-lifetime), [GSC · встроенные методы и поля объектов](ENGINE_SYSTEMS_READINESS.md#s-natives), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [XAnim · банк, дерево и часы](ENGINE_SYSTEMS_READINESS.md#s-xanim), [NPC · атака, стрельба и укрытия](ENGINE_SYSTEMS_READINESS.md#s-npc-combat), [Оружие · определения, режимы и выбор](ENGINE_SYSTEMS_READINESS.md#s-weapon).
+
+Критерии и оценки не изменились.
+
 ## 0726 · [E0728](native-game-runtime/evidence/iteration-0726/README.md)
 
 Исправлены обработка привязок вне локали C, завершение анимации попадания при смерти и удаление после сигнала о достижении цели. При выстрелах бойцов учитываются подвижные поверхности и пересечения триггеров урона. Вызов CanSee из GSC обновляет просроченную запись видимости. Оценки сохранены.
