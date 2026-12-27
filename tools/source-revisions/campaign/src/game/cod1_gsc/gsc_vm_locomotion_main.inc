@@ -84,30 +84,48 @@ static int locomotion_end_death(R243ControllerLease*l,R243ControllerMainOwner*o)
 /* Reserving an unused slot does not authorize an entry. Map selection
  * subsequently has to prove first dispatch using the same closed GAME
  * clock, with no replacement service or previous MAIN selection. */
-static int locomotion_first_source(int source,int mapped,int owned,uint64_t painSelection){
+static int locomotion_first_source(int source,int mapped,int owned,uint64_t retainedSelection){
  if(!mapped)return source==1||source==2;
- return owned&&!painSelection&&GscMapControllerSource(source)&&
-        source!=GSC_MAP_DEATH&&source!=GSC_MAP_PAIN;
+ return owned&&!retainedSelection&&GscMapControllerSource(source)&&
+        source!=GSC_MAP_DEATH&&source!=GSC_MAP_PAIN&&!GscMapTraverseSource(source);
 }
 /* Both adapters supply either checked borrowed ranges or their own C locals.
  * The final application still sees the current map and certificate. */
-/* 65760 reads the retained thread before notify, perception or a new
+/* Pain and traversal Think read the retained thread before notify, perception or a new
  * selection. A probe cannot advance last_frame or consume an endon. */
-static int locomotion_pain_status(const GscRuntime*r,const R243ControllerMainOwner*o,
- uint64_t selection,uint64_t frame){
+static int locomotion_retained_status(const GscRuntime*r,const R243ControllerMainOwner*o,
+ int source,uint64_t selection,uint64_t frame){
  const Task*t;
  if(!r||!r->map_actor_animations_enabled||!o||!o->used||o->initial_stop||
-    !selection||o->selection!=selection||!o->receipt||o->ordinary_source!=GSC_MAP_PAIN||
+    (source!=GSC_MAP_PAIN&&!GscMapTraverseSource(source))||
+    !selection||o->selection!=selection||!o->receipt||o->ordinary_source!=source||
     frame<2||o->last_frame!=frame-1||!r243_main_task_owned(r,o->task,o->task_serial))return 0;
  t=o->task;
  if(t->context_retired||t->host_entry_pins||t->retained_owner_refs!=1||t->map_path_main!=t->serial)return 0;
  if(t->status==TASK_SLEEP||t->status==TASK_EVENT)return t->depth?GSC_MAP_MAIN_RUNNING:0;
- if(r243_map_returned_main(r,t,GSC_MAP_PAIN)||r243_map_pain_finished(r,t,GSC_MAP_PAIN))return GSC_MAP_PAIN_ENDED;
+ if(r243_map_returned_main(r,t,source)||r243_map_overlay_finished(r,t,source))return GSC_MAP_OVERLAY_ENDED;
  return 0;
 }
+/* Resolve the exact main behind a graph entry. A turret handle, text
+ * label or other program's matching function number is insufficient. */
+static uint32_t locomotion_traverse_main(const GscRuntime*r,int source,GscNodeScriptRef ref){
+ char module[128];
+ const char *name;
+ int m,fn;
+ if(!r||!GscMapTraverseSource(source)||GscMapTraverseKey(ref.entry)!=source||
+    ref.entry>GSC_NODE_SCRIPT_CAPACITY||!gsc_runtime_node_script_current(r,ref))return 0;
+ name=r->node_scripts[(unsigned)ref.entry-1].name;
+ if(!gsc_node_script_name_valid(name))return 0;
+ snprintf(module,sizeof(module),"animscripts/traverse/%s",name);
+ m=find_module(r->program,module);
+ if(m<0||m!=r->node_scripts[(unsigned)ref.entry-1].identity.module||
+    (fn=find_func(r->program,m,"main"))<0||
+    fn!=r->node_scripts[(unsigned)ref.entry-1].identity.function)return 0;
+ return (uint32_t)fn+1;
+}
 static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificate*input,
- const GscMapExecutionCertificate*map,int source,GscEntityScriptRun*out,int owned,uint64_t painSelection,
- uint32_t turretMain){
+ const GscMapExecutionCertificate*map,int source,GscEntityScriptRun*out,int owned,uint64_t retainedSelection,
+ uint32_t turretMain,GscNodeScriptRef traverse){
  R243ControllerCall call;R243ControllerLease*l=&call.lease;R243MainCapture*c=&call.capture;
  R243ControllerMainOwner*owner=NULL;R243MainReplacement replacement={0};
  GscEntityExecutionCertificate cert;GscEntityScriptEntry entry={0};GscEntityScriptRun run={0};
@@ -115,15 +133,20 @@ static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificat
  int i,module,fn,ok=0,ended=0;char why[384];
  cert=*input;if(!cert.serial||!cert.current||!cert.owner.epoch||!cert.owner.generation||
     !map->receipt||!map->current||!r->r237_frame_generation||r->r243_next_main_receipt==UINT64_MAX)return 0;
- if(painSelection&&(!owned||source!=GSC_MAP_PAIN))return 0;
+ uint32_t linkedMain=turretMain;
+ if(retainedSelection&&(!owned||(source!=GSC_MAP_PAIN&&!GscMapTraverseSource(source))))return 0;
+ if(GscMapTraverseSource(source)){
+  if(!owned||!r->map_actor_animations_enabled||
+     !(linkedMain=locomotion_traverse_main(r,source,traverse)))return 0;
+ }else if(traverse.entry||traverse.cache)return 0;
  if(GscMapTurretSource(source)!=!!turretMain)return 0;
- if(source&&!painSelection){
+ if(source&&!retainedSelection){
   entry.entity=cert.owner;strcpy(entry.function,"main");
-  if(turretMain){
+  if(linkedMain){
    GscLinkFunctionInfo info;
-   if(!owned||!r->map_actor_animations_enabled||!r->turrets_enabled||!r->program->map_turret_commands||
-      turretMain>(uint32_t)r->program->func_count||
-      !gsc_program_link_function_get(r->program,(int)turretMain-1,&info)||info.argc||
+   if(!owned||!r->map_actor_animations_enabled||(turretMain&&(!r->turrets_enabled||!r->program->map_turret_commands))||
+      linkedMain>(uint32_t)r->program->func_count||
+      !gsc_program_link_function_get(r->program,(int)linkedMain-1,&info)||info.argc||
       strcmp(info.name,"main")||strncmp(info.module,"animscripts/",12)||
       strlen(info.module)>=sizeof(entry.module))return 0;
    strcpy(entry.module,info.module);
@@ -133,7 +156,7 @@ static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificat
    strcpy(entry.module,name);
   }
   module=find_module(r->program,entry.module);
-  if(module<0||(fn=find_func(r->program,module,"main"))<0||(turretMain&&(uint32_t)fn+1!=turretMain)||
+  if(module<0||(fn=find_func(r->program,module,"main"))<0||(linkedMain&&(uint32_t)fn+1!=linkedMain)||
      !locomotion_admission_current(r,fn,why,sizeof(why)))return 0;
  }
  memset(&call,0,sizeof(call));call.copied.entity=cert.owner;call.copied.actor_serial=cert.serial;
@@ -141,7 +164,7 @@ static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificat
  call.copied.frame_generation=r->r237_frame_generation;call.copied.now_ms=r->now_ms;call.copied.locomotion_source=source?source:-1;
  l->r=r;l->host=r->r243_controller;l->select=r->r243_select_with_cleanup;l->q=call.copied;l->input=&call.copied;
  l->map=*map;l->animationMap=r->anim_data;l->instance=r->array_token;l->catalog=r->animation_namespace.identity;
- l->time_root=r->r237_frame_time_root;l->now=r->now_ms;l->bucket=r237_bucket(r);c->lease=l;c->turretMain=turretMain;
+ l->time_root=r->r237_frame_time_root;l->now=r->now_ms;l->bucket=r237_bucket(r);c->lease=l;c->linkedMain=linkedMain;
  r->r243_controller_capture=c;r->r243_controller_capture_bytes=sizeof(call);r->r243_controller_busy=1;r->advancing=1;
  if(!r243_controller_current(l))goto done;
  for(i=0;i<32;i++)if(r->r243_controller_main[i].used&&state_ref_equal(&r->r243_controller_main[i].entity,&cert.owner)){
@@ -159,18 +182,18 @@ static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificat
   replacement.lease=l;replacement.owner=owner;replacement.seal=*owner;
   service.context=&replacement;service.run=r243_replace_main;
  }else{
-  if(!locomotion_first_source(source,r->map_actor_animations_enabled,owned,painSelection))goto done;
+  if(!locomotion_first_source(source,r->map_actor_animations_enabled,owned,retainedSelection))goto done;
   for(i=0;i<32;i++)if(!r->r243_controller_main[i].used){owner=r->r243_controller_main+i;break;}
   if(!owner)goto done;
  }
- if(painSelection){
-  int state=locomotion_pain_status(r,owner,painSelection,l->q.frame_generation);
+ if(retainedSelection){
+  int state=locomotion_retained_status(r,owner,source,retainedSelection,l->q.frame_generation);
   if(!state||!r243_main_owner_current(l,owner)||!gsc_session_locomotion_map_matches(r,l->map)||
-     state!=locomotion_pain_status(r,owner,painSelection,l->q.frame_generation)||
+     state!=locomotion_retained_status(r,owner,source,retainedSelection,l->q.frame_generation)||
      memcmp(&replacement.seal,owner,sizeof(*owner))||memcmp(input,&cert,sizeof(cert))||
      memcmp(map,&l->map,sizeof(l->map)))goto done;
   run.entity=owner->entity;run.task_serial=owner->task_serial;
-  run.status=state==GSC_MAP_PAIN_ENDED?GSC_ENTITY_ENTRY_RETURNED:
+  run.status=state==GSC_MAP_OVERLAY_ENDED?GSC_ENTITY_ENTRY_RETURNED:
              owner->task->status==TASK_EVENT?GSC_ENTITY_ENTRY_WAITING:GSC_ENTITY_ENTRY_SLEEPING;
   *out=run;ok=state;goto done;
  }
@@ -204,7 +227,7 @@ static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificat
   if(!i||!c->claimed||c->pending||!r243_controller_current(l)||
      (run.status!=GSC_ENTITY_ENTRY_WAITING&&run.status!=GSC_ENTITY_ENTRY_SLEEPING&&
       (run.status!=GSC_ENTITY_ENTRY_RETURNED||!owned||
-       (!r243_map_returned_main(r,owner->task,source)&&!r243_map_pain_finished(r,owner->task,source)))))goto done;
+       (!r243_map_returned_main(r,owner->task,source)&&!r243_map_overlay_finished(r,owner->task,source)))))goto done;
  }
  if(memcmp(input,&cert,sizeof(cert))||memcmp(map,&l->map,sizeof(*map))||
     (owned&&!gsc_session_locomotion_map_matches(r,l->map))||
@@ -236,13 +259,14 @@ int gsc_runtime_locomotion_main(GscRuntime*r,const GscEntityExecutionCertificate
     !gsc_runtime_r243_controller_storage_separate(r,out,sizeof(*out))||
     Cod1ModelStringOverlap(input,sizeof(*input),out,sizeof(*out))||
     Cod1ModelStringOverlap(map,sizeof(*map),out,sizeof(*out)))return 0;
- return locomotion_vm_execute(r,input,map,source,out,0,0,0);
+ GscNodeScriptRef empty={0};
+ return locomotion_vm_execute(r,input,map,source,out,0,0,0,empty);
 }
 
 GscLocomotionRun gsc_runtime_owned_locomotion_main(GscRuntime*r){
  GscLocomotionRun result={0};
  GscLocomotionRequest request=gsc_session_take_locomotion(r);
  if(request.actor.serial&&locomotion_vm_available(r,request.source))
-  result.ok=locomotion_vm_execute(r,&request.actor,&request.map,request.source,&result.run,1,request.painSelection,request.turretMain);
+  result.ok=locomotion_vm_execute(r,&request.actor,&request.map,request.source,&result.run,1,request.retainedSelection,request.turretMain,request.traverse);
  return result;
 }

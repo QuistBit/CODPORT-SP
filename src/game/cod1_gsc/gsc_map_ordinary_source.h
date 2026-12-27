@@ -7,7 +7,7 @@ enum { GSC_MAP_COMBAT = 5, GSC_MAP_REACQUIRE = 6, GSC_MAP_COVER_FIRST = 7, GSC_M
        GSC_MAP_DEATH = 17, GSC_MAP_PAIN = 18 };
 /* Positive results of a closed campaign MAIN visit. Only the death
  * source can hand its finished animation back to GAME for conversion. */
-enum { GSC_MAP_MAIN_RUNNING=1, GSC_MAP_MAIN_BODY=2, GSC_MAP_PAIN_ENDED=3 };
+enum { GSC_MAP_MAIN_RUNNING=1, GSC_MAP_MAIN_BODY=2, GSC_MAP_OVERLAY_ENDED=3, GSC_MAP_PAIN_ENDED=GSC_MAP_OVERLAY_ENDED };
 /* The ten cover roots are consecutive in the Actor script table at 2FE20.
  * Their order differs from physical pathnode types. */
 static int GscMapCoverSource(int root){
@@ -24,8 +24,22 @@ enum { GSC_MAP_TURRET_FIRST=32, GSC_MAP_TURRET_LIMIT=64 };
 static int GscMapTurretSource(int source){
  return source>=GSC_MAP_TURRET_FIRST&&source<GSC_MAP_TURRET_LIMIT;
 }
+/* The node-script cache is published once for the current linked map.
+ * A key identifies the ordered entry, never a GSC function number.
+ * Session and VM must still hold the exact cache and execution owner. */
+enum { GSC_MAP_TRAVERSE_FIRST=64, GSC_MAP_TRAVERSE_LIMIT=96 };
+static int GscMapTraverseSource(int source){
+ return source>=GSC_MAP_TRAVERSE_FIRST&&source<GSC_MAP_TRAVERSE_LIMIT;
+}
+static int GscMapTraverseKey(unsigned long long entry){
+ return entry&&entry<=GSC_MAP_TRAVERSE_LIMIT-GSC_MAP_TRAVERSE_FIRST?
+        GSC_MAP_TRAVERSE_FIRST+(int)entry-1:0;
+}
+static int GscMapLinkedSource(int source){
+ return GscMapTurretSource(source)||GscMapTraverseSource(source);
+}
 static int GscMapControllerSource(int source){
- return GscMapOrdinarySource(source)||GscMapTurretSource(source);
+ return GscMapOrdinarySource(source)||GscMapLinkedSource(source);
 }
 static const char*GscMapOrdinaryModule(int source){
  static const char*const cover[]={

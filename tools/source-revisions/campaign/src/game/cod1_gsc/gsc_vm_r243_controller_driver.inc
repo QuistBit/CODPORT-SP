@@ -55,7 +55,7 @@ typedef struct {
  GscActorControllerSelection selection;R243ControllerMainOwner owner_seal;
  Task*pending;Task*claimed_task;uint64_t claimed_serial,claimed_receipt;
  int armed,claimed,initial_stop,ordinary_source;
- Task*running;uint64_t runningSerial;int runningFunction;uint32_t turretMain;
+ Task*running;uint64_t runningSerial;int runningFunction;uint32_t linkedMain;
  R243ControllerMainOwner*updating;R243ControllerMainOwner updateSeal;
  int contact;
  /* GAME exposes 10-bit entity slots. A controller UPDATE may touch
@@ -342,7 +342,7 @@ static int r243_replace_main(void *context,int phase,uint64_t selection,int (*fe
  GscRuntime *r;
  Task *t;
  int matched,ok=0,kill_endon=0,j,queued,wake;uint64_t insertion,stamp;
- int children=0,finishedPain=0,finishedAtDeath=0;
+ int children=0,finishedOverlay=0,finishedAtDeath=0;
  const char*stage="old handle";
  R243MapEndon*saved=NULL;
  if(!x)return 0;
@@ -358,7 +358,7 @@ static int r243_replace_main(void *context,int phase,uint64_t selection,int (*fe
   * waiter. Both are real native57080 recipients; the runtime gate is not a
   * task-status test. Keep unsupported receiver domains closed. */
  if(o->ordinary_source&&!o->initial_stop&&t->status==TASK_DEAD){
-  if(r243_map_pain_finished(r,t,o->ordinary_source))finishedPain=1;
+  if(r243_map_overlay_finished(r,t,o->ordinary_source))finishedOverlay=1;
   else if(!r243_map_returned_main(r,t,o->ordinary_source)||
           !(children=r243_map_collect_endons(r,t,&l->q.entity,NULL,0))){
    if(!r243_map_death_replaces_returned(l,o))goto done;
@@ -385,8 +385,8 @@ static int r243_replace_main(void *context,int phase,uint64_t selection,int (*fe
      x->failed||memcmp(o,&x->seal,sizeof(*o))||!r243_main_task_owned(r,t,x->seal.task_serial)||
      t->retained_owner_refs!=1||r237_bucket(r)!=l->now)goto done;
   stage="recipient retirement";
-  if(finishedPain||finishedAtDeath){
-   if(!(finishedPain?r243_map_pain_finished(r,t,o->ordinary_source):r243_map_death_replaces_returned(l,o))||
+  if(finishedOverlay||finishedAtDeath){
+   if(!(finishedOverlay?r243_map_overlay_finished(r,t,o->ordinary_source):r243_map_death_replaces_returned(l,o))||
       t->r237_enqueued!=queued||t->wake_ms!=wake||t->r237_insertion!=insertion||
       t->r243_time_root_incarnation!=stamp)goto done;
   }else if(children){

@@ -26,7 +26,8 @@ int gsc_runtime_node_scripts_build(GscRuntime*r,const GscNodeScriptNames*input){
 }
 int gsc_runtime_node_script_current(const GscRuntime*r,GscNodeScriptRef ref){
  const FunctionIdentity*id;
- if(!r||!r->program||!r->program->linked||r->error[0]||r->r243_time_root_teardown||!ref.cache||ref.cache!=r->node_script_cache||!ref.entry||ref.entry>r->node_script_count)return 0;
+ if(!r||!r->program||!r->program->linked||r->error[0]||r->r243_time_root_teardown||!ref.cache||ref.cache!=r->node_script_cache||!ref.entry||
+    r->node_script_count>GSC_NODE_SCRIPT_CAPACITY||ref.entry>r->node_script_count)return 0;
  id=&r->node_scripts[(unsigned)ref.entry-1].identity;
  return id->program&&id->program==r->program->function_program_token&&id->runtime&&id->runtime==r->array_token&&
   id->module>=0&&id->module<r->program->module_count&&id->function>=0&&id->function<r->program->func_count&&r->program->funcs[id->function].module==id->module;

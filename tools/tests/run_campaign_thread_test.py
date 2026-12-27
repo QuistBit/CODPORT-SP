@@ -75,7 +75,7 @@ typedef struct {
  R243ControllerMainOwner *owner,owner_seal;
  struct {int source_changed;uint64_t selection_serial;GscEntityExecutionCertificate certificate;} selection;
  Task *pending,*claimed_task,*running;uint64_t runningSerial,claimed_serial,claimed_receipt;
- int armed,claimed,initial_stop,ordinary_source,runningFunction;uint32_t turretMain;
+ int armed,claimed,initial_stop,ordinary_source,runningFunction;uint32_t linkedMain;
 } R243MainCapture;
 static int r243_main_task_owned(const GscRuntime*r,const Task*t,uint64_t serial){
  return t&&task_member(r,t)&&serial&&serial==t->serial&&t->retained_owner_refs;
@@ -149,12 +149,14 @@ static void resumed(Task parent,Task child){
  assert(!CALL);memcpy(&(x),saved,sizeof(x));assert(CALL); \
 }while(0)
  assert(CALL);
- for(int i=-2;i<=GSC_MAP_TURRET_LIMIT;i++){
+ for(int i=-2;i<=GSC_MAP_TRAVERSE_LIMIT;i++){
   o->ordinary_source=i;
   int wanted=(i==1||i==2||i==3||(i>=5&&i<=18));
-  int turret=(i>=32&&i<64);
-  assert(GscMapTurretSource(i)==turret&&GscMapControllerSource(i)==(wanted||turret));
-  assert(!!R243MapPathResume(&r,&q,lease_probe,&q,9,4,476,i,472,map)==(wanted||turret));
+  int turret=(i>=32&&i<64),traverse=(i>=64&&i<96);
+  assert(GscMapTraverseSource(i)==traverse);
+  assert(GscMapTraverseKey((unsigned long long)(i-63))==(traverse?i:0));
+  assert(GscMapTurretSource(i)==turret&&GscMapControllerSource(i)==(wanted||turret||traverse));
+  assert(!!R243MapPathResume(&r,&q,lease_probe,&q,9,4,476,i,472,map)==(wanted||turret||traverse));
   assert(!!GscMapOrdinaryModule(i)==wanted);
  }
  assert(!strcmp(GscMapOrdinaryModule(5),"animscripts/combat"));
@@ -299,17 +301,23 @@ static void pain_status_test(void){
   root.retained_owner_refs=(i&16384)?2:1;
   child.serial=9;child.map_path_main=7;child.status=(i&32768)?TASK_SLEEP:TASK_DEAD;
   copy=*o;
-  assert(locomotion_pain_status(&r,o,(i&1)?0:4,(i&1024)?1:10)==(!i?GSC_MAP_PAIN_ENDED:0));
+  assert(locomotion_retained_status(&r,o,GSC_MAP_PAIN,(i&1)?0:4,(i&1024)?1:10)==(!i?GSC_MAP_PAIN_ENDED:0));
+  int key=GSC_MAP_TRAVERSE_FIRST+(i%32);
+  assert(!locomotion_retained_status(&r,o,key,4,10));
+  if(!(i&128))o->ordinary_source=key;
+  assert(locomotion_retained_status(&r,o,key,(i&1)?0:4,(i&1024)?1:10)==(!i?GSC_MAP_OVERLAY_ENDED:0));
+  assert(!locomotion_retained_status(&r,o,key+1,4,10));
+  o->ordinary_source=copy.ordinary_source;
   assert(!memcmp(&copy,o,sizeof(copy)));
   if(!i){
-   root.status=TASK_EVENT;assert(!locomotion_pain_status(&r,o,4,10));
-   root.depth=1;assert(locomotion_pain_status(&r,o,4,10)==GSC_MAP_MAIN_RUNNING);
-   root.status=TASK_SLEEP;assert(locomotion_pain_status(&r,o,4,10)==GSC_MAP_MAIN_RUNNING);
-   root.status=TASK_READY;assert(!locomotion_pain_status(&r,o,4,10));
-   assert(!r243_map_pain_finished(&r,&root,GSC_MAP_DEATH));
+   root.status=TASK_EVENT;assert(!locomotion_retained_status(&r,o,GSC_MAP_PAIN,4,10));
+   root.depth=1;assert(locomotion_retained_status(&r,o,GSC_MAP_PAIN,4,10)==GSC_MAP_MAIN_RUNNING);
+   root.status=TASK_SLEEP;assert(locomotion_retained_status(&r,o,GSC_MAP_PAIN,4,10)==GSC_MAP_MAIN_RUNNING);
+   root.status=TASK_READY;assert(!locomotion_retained_status(&r,o,GSC_MAP_PAIN,4,10));
+   assert(!r243_map_overlay_finished(&r,&root,GSC_MAP_DEATH));
   }
  }
- puts("PASS 65536 pain thread states, exact retained owner and read-only liveness");
+ puts("PASS 65536 pain and 65536 traversal thread states, exact retained owner and read-only liveness");
 }
 static void finished_death_test(void){
  unsigned i;
@@ -596,6 +604,77 @@ int main(void){
 }
 """
 
+NODE = r"""
+#include <stdint.h>
+#include <string.h>
+#include <assert.h>
+#include <stdio.h>
+#include "gsc_node_script_types.h"
+#include "gsc_map_ordinary_source.h"
+typedef struct { uint64_t program,runtime;int module,function; } FunctionIdentity;
+typedef struct {int linked,module_count,func_count;uint64_t function_program_token;
+ struct {int module;} funcs[49];} Program;
+typedef struct { Program *program; int error[1],r243_time_root_teardown;
+ uint64_t array_token,node_script_cache;unsigned node_script_count;
+ struct {char name[64];FunctionIdentity identity;} node_scripts[32];
+} GscRuntime;
+static int find_module(const Program*p,const char*name){
+ for(int i=0;i<32;i++){
+  char expected[128];snprintf(expected,sizeof(expected),"animscripts/traverse/move_%d",i);
+  if(!strcmp(name,expected))return 31-i;
+ }
+ return -1;
+}
+static int find_func(const Program*p,int module,const char*fn){
+ return module>=0&&module<32&&!strcmp(fn,"main")?47-module:-1;
+}
+/* imported */
+int main(void){
+ int count=0;
+ for(unsigned i=0;i<32;i++)for(unsigned j=0;j<23;j++){
+  Program p={1,32,49,443};
+  GscRuntime r={0};
+  int key=GSC_MAP_TRAVERSE_FIRST+i;
+  FunctionIdentity *id=&r.node_scripts[i].identity;
+  GscNodeScriptRef ref={29,i+1};
+  r.program=&p;r.array_token=17;r.node_script_cache=29;r.node_script_count=32;
+  id->program=443;id->runtime=17;id->module=31-i;id->function=16+i;
+  p.funcs[16+i].module=31-i;
+  snprintf(r.node_scripts[i].name,64,"move_%u",i);
+  switch(j){
+   case 1:r.node_script_cache++;break;
+   case 2:r.array_token++;break;
+   case 3:p.function_program_token++;break;
+   case 4:p.linked=0;break;
+   case 5:ref.entry=0;break;
+   case 6:r.node_script_count=i;break;
+   case 7:r.node_script_count=33;break;
+   case 8:key=GSC_MAP_TURRET_FIRST+i;break;
+   case 9:key++;break;
+   case 10:ref.entry=UINT64_MAX;break;
+   case 11:id->module=-1;break;
+   case 12:p.funcs[16+i].module++;break;
+   case 13:id->function=49;break;
+   case 14:p.funcs[0].module=id->module;id->function=0;break;
+   case 15:r.error[0]=1;break;
+   case 16:r.r243_time_root_teardown=1;break;
+   case 17:memset(r.node_scripts[i].name,'a',64);break;
+   case 18:snprintf(r.node_scripts[i].name,64,"move_%u",(i+1)%32);break;
+   case 19:ref.cache=0;break;
+   case 20:r.program=NULL;break;
+   case 21:key=0;ref.entry=0;break;
+   case 22:r.node_scripts[i].name[0]='/';break;
+  }
+  assert(locomotion_traverse_main(&r,key,ref)==(j?0u:17+i));
+  assert(!locomotion_first_source(GSC_MAP_TRAVERSE_FIRST+(int)i,1,1,0));
+  ++count;
+ }
+ assert(count==736);
+ puts("PASS 32 linked traversal MAIN entries and 704 rejected script changes");
+}
+"""
+
+
 def read_function(path, name):
     text = path.read_text(encoding="utf-8")
     start = text.rindex(name)
@@ -614,8 +693,8 @@ def main():
     resume_owner = read_function(path, "static int r243_map_path_resume_owner(")
     family = read_function(path, "static int r243_map_family_member(")
     returned = read_function(path, "static int r243_map_returned_main(")
-    finished_pain = read_function(path, "static int r243_map_pain_finished(")
-    pain_status = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_pain_status(")
+    finished_pain = read_function(path, "static int r243_map_overlay_finished(")
+    pain_status = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_retained_status(")
     transfer = read_function(path.with_name("gsc_vm_map_step.inc"), "static int r243_map_transferred_main(")
     drain = read_function(path, "static int r243_map_drain_command(")
     controller = (CAMPAIGN / "gsc_vm_r243_controller_driver.inc").read_text(encoding="utf-8")
@@ -628,6 +707,14 @@ def main():
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
+        base = ROOT / "src/game/cod1_gsc"
+        current = read_function(base / "gsc_vm_node_scripts.inc", "int gsc_runtime_node_script_current(")
+        traverse = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static uint32_t locomotion_traverse_main(")
+        initial = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_first_source(")
+        (path / "linked.c").write_text(NODE.replace("/* imported */", "\n".join((current, traverse, initial))), encoding="utf-8")
+        subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3", "/I" + str(base),
+                        *flags, "linked.c", "/link", "/incremental:no"], cwd=path, check=True)
+        subprocess.run([path / "linked.exe"], cwd=path, check=True)
         (path / "thread.c").write_text(fixture, encoding="utf-8")
         subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3",
                         *flags, "thread.c", "/link", "/incremental:no"], cwd=path, check=True)

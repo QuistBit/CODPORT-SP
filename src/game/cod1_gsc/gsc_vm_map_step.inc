@@ -17,7 +17,7 @@ static int r243_map_transferred_main(const GscRuntime*r,const GscActorController
     !(t=owner->task)||t!=c->claimed_task||!r243_main_task_owned(r,t,c->claimed_serial))return 0;
  return t->retained_owner_refs==1&&!t->host_entry_pins&&!t->context_retired&&
     (t->status!=TASK_DEAD||r243_map_returned_main(r,t,owner->ordinary_source)||
-     r243_map_pain_finished(r,t,owner->ordinary_source))&&
+     r243_map_overlay_finished(r,t,owner->ordinary_source))&&
     t->initial_self.kind==V_ENTITY&&state_ref_equal(&t->initial_self.entity,&q->entity)&&
     !memcmp(&t->certificate,&owner->certificate,sizeof(t->certificate))&&
     !memcmp(&owner->certificate,&c->selection.certificate,sizeof(owner->certificate))&&
