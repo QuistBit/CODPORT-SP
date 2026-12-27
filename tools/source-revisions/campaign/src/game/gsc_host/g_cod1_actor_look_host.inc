@@ -254,6 +254,28 @@ static int ActorLookTagMatrix(C1ALCall*c,const char*name,float matrix[16]){
  * Map validation and the actual getter must name the same owner, DObj
  * topology and animation revision. No script_model uses this branch. */
 static int ActorMapLookFrameCurrent(void*ctx);
+/* The face clock may already have advanced when another MAIN fires.
+ * Only a prior pose has a C1ActorPoseRead. Both clocks must name the
+ * same attached opponent and the same head query as the outer call. */
+static int ActorMapDeathHeadLease(C1FActorTagCall*c){
+ C1ALCall*v;
+ const GscActorLookRequest*q;
+ if(c->current!=ActorLookFence||!(v=c->context)||v->mapCommand||c->borrowed!=&v->entity||
+    c->now!=v->now||strcmp(c->copiedName,"BIP01 HEAD")||c->poseRead!=v->poseRead||
+    (c->poseRead?(v->eye.tick>=v->now||c->poseRead->pendingMuzzle!=C1_POSE_DEATH_SIGHT):
+                 v->eye.tick!=v->now))return 0;
+ if(v->mapEye==1){
+  if(v->current==ActorBlastEyeCurrent||
+     ActorMapPendingEyeRead(v,&c->lease)!=C1_POSE_DEATH_SIGHT)return 0;
+ }else{
+  if(v->mapEye==2){
+   if(v->current!=ActorFireEyeCurrent||v->bytes!=sizeof(*q)||!(q=v->copy)||
+      q->method!=GSC_ACTOR_LOOK_SHOOT||q->tag[0]||q->now_ms!=v->now)return 0;
+  }else if(v->mapEye!=5||v->current!=ActorMapLookFrameCurrent||v->bytes!=sizeof(v->entity))return 0;
+  if(!ActorMapDeathSightLease(c->borrowed,&c->lease))return 0;
+ }
+ return !memcmp(&c->lease,&v->lease,sizeof(c->lease))&&ActorLookScope(v);
+}
 static int ActorMapTagName(const C1ALCall*v,const char*name){
  const GscActorLookRequest*q;
  if(v->mapEye==5)return v->current==ActorMapLookFrameCurrent&&!strcmp(name,"BIP01 HEAD");

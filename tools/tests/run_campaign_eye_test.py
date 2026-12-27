@@ -30,7 +30,7 @@ typedef struct {
  struct {uint64_t frame;}mapPath;
 } cod1ActorRecord_t;
 static cod1ActorRecord_t cod1Actors[2];
-typedef struct { int sentinel; } C1ActorPoseRead;
+typedef struct { int pendingMuzzle; } C1ActorPoseRead;
 typedef struct { unsigned method,tag; } GscActorAnimationRequest;
 typedef struct { const GscActorAnimationRequest*q;cod1ActorLease_t lease; } C1ActorMapCommand;
 static int insideClock,invalid,cod1MapReview,cod1DisplacedReview,cod1LocoStage;
@@ -98,11 +98,15 @@ static int ActorGoalLease(const GscEntityRef*e,cod1ActorLease_t*l){++normalReads
 static int ActorMapDeathPoseLease(const GscEntityRef*e,cod1ActorLease_t*l){++deathReads;return !live;}
 static int attached;
 static int ActorFireEyeCurrent(void*p){return p==&attached;}
-static int ActorMapDeathSightLease(const GscEntityRef*e,cod1ActorLease_t*l){return attached&&!live;}
+static int ActorMapDeathSightLease(const GscEntityRef*e,cod1ActorLease_t*l){
+ if(!attached||live)return 0;
+ *l=cod1GenericActors[1].lease;return 1;
+}
 static int ActorMapAnimationLease(const GscEntityRef*e,cod1ActorLease_t*l,const GscActorAnimationRequest*q,void*w){
  ++animationReads;return q->method==1;
 }
 /* look lease */
+/* head */
 static int count;
 #define CHANGE(x,val) do{ \
  unsigned char tmp[sizeof(x)];memcpy(tmp,&(x),sizeof(x));(x)=(val);++count; \
@@ -310,6 +314,44 @@ int main(void){
  memcpy(t.copiedName,"BIP01 HEAD",sizeof("BIP01 HEAD"));t.sourceRevision=UINT64_MAX;
  assert(ActorMapEyeTagOwned(&t,&t.sourceRevision)&&!t.sourceRevision);
  t.sourcePose=3;assert(ActorMapEyeTagOwned(&t,NULL));
+ {
+  C1ALCall before=c;
+  GscActorLookRequest shot={0};
+  GscSpatialNativeRequest spatial;
+  C1ActorMapCommand command={0};
+  /* The target has already advanced its animation clock. No previous
+   * pose ticket is present, even though its death MAIN is attached. */
+  live=0;attached=1;shot.method=GSC_ACTOR_LOOK_SHOOT;shot.now_ms=c.now;
+  c.mapEye=2;c.current=ActorFireEyeCurrent;c.ctx=&attached;
+  c.copy=c.source=&shot;c.bytes=sizeof(shot);
+  assert(ActorMapDeathHeadLease(&t)&&ActorMapEyeTagOwned(&t,NULL));
+#define NO_HEAD(x,value) do{ \
+ unsigned char keep[sizeof(x)];memcpy(keep,&(x),sizeof(x));(x)=(value); \
+ assert(!ActorMapDeathHeadLease(&t));memcpy(&(x),keep,sizeof(x));assert(ActorMapDeathHeadLease(&t)); \
+}while(0)
+  NO_HEAD(attached,0);NO_HEAD(live,1);NO_HEAD(t.current,SessionShot);
+  NO_HEAD(t.context,NULL);NO_HEAD(t.borrowed,&copy);NO_HEAD(t.copiedName[0],'T');
+  NO_HEAD(t.now,249);NO_HEAD(c.lease.serial,40);NO_HEAD(c.mapCommand,&command);
+  NO_HEAD(shot.method,GSC_ACTOR_LOOK_MELEE);NO_HEAD(shot.tag[0],'A');NO_HEAD(shot.now_ms,249);
+  NO_HEAD(c.current,SessionShot);NO_HEAD(c.mapEye,4);NO_HEAD(c.bytes,1);
+  NO_HEAD(f->poisoned,1);NO_HEAD(f->identity,11);NO_HEAD(cod1ActorXAnim[1].tree.revision,47);
+  receipt.pendingMuzzle=C1_POSE_DEATH_SIGHT;
+  c.poseRead=t.poseRead=&receipt;
+  assert(!ActorMapDeathHeadLease(&t));
+  f->tick=200;f->gameFrame=4;assert(ActorMapEyeRead(&c.lease,250,&c.eye,0));
+  assert(ActorMapDeathHeadLease(&t));NO_HEAD(receipt.pendingMuzzle,1);NO_HEAD(t.poseRead,NULL);
+  c.poseRead=t.poseRead=NULL;assert(!ActorMapDeathHeadLease(&t));
+  f->tick=250;f->gameFrame=5;c.eye=saved;
+  c.mapEye=5;c.current=ActorMapLookFrameCurrent;c.bytes=sizeof(c.entity);c.source=c.copy=&c.entity;
+  assert(ActorMapDeathHeadLease(&t));NO_HEAD(c.current,SessionShot);NO_HEAD(c.bytes,1);
+  c.mapEye=1;c.current=SessionShot;c.ctx=&mapped;
+  spatial=mapped;c.source=&mapped;c.copy=&spatial;c.bytes=sizeof(mapped);
+  assert(ActorMapDeathHeadLease(&t));NO_HEAD(c.current,ActorBlastEyeCurrent);NO_HEAD(c.ctx,&spatial);
+  NO_HEAD(spatial.receiver.generation,15);NO_HEAD(attached,0);
+#undef NO_HEAD
+  c=before;live=1;attached=0;
+  puts("PASS attached death head, current Shoot and prior pose, side probe and Session GetEye");
+ }
  {
   cod1ActorRecord_t*a=cod1Actors+1;
   cod1ActorScriptedController_t*m=&a->scriptedController;
@@ -548,6 +590,8 @@ def main():
     fixture = fixture.replace("/* tag */", source[start:end])
     a = source.index("static int ActorDeathTagRead(")
     fixture = fixture.replace("/* death tag */", source[a:source.index("\n}", a) + 2])
+    a = source.index("static int ActorMapDeathHeadLease(")
+    fixture = fixture.replace("/* head */", source[a:source.index("\n}", a) + 2])
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     a = source.index("static int ActorMapPendingMuzzle(")
     fixture = fixture.replace("/* look lease */", source[a:source.index("\n}", a) + 2] + "\n/* look lease */")
