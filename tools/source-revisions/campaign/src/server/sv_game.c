@@ -130,7 +130,7 @@ refused:
     sv_bindingFailure.time=svs.time;
     Com_sprintf(sv_bindingFailure.reason,sizeof(sv_bindingFailure.reason),
                 "%s %s (abi=%u phase=%u)",side,why,abi,phase);
-    Com_Printf("[GSC binding] SV refused %s server=%d restart=%d reload=%d loading=%d engine=E0736\n",
+    Com_Printf("[GSC binding] SV refused %s server=%d restart=%d reload=%d loading=%d engine=E0737\n",
                sv_bindingFailure.reason,serverId,sv.restartedServerId,sv_reloading?sv_reloading->integer:-1,
                Cvar_VariableIntegerValue("savegame_loading"));
     return qfalse;
@@ -148,12 +148,12 @@ static const char *SV_Cod1CampaignError(const char *message,char *detail,int cap
        sv.serverId==sv_bindingFailure.serverId && svs.time==sv_bindingFailure.time &&
        sv_bindingFailure.reason[0] && strstr(message,"getkeybinding query host refused") &&
        strlen(message)+sizeof(sv_bindingFailure.reason)+16<(size_t)capacity){
-        Com_sprintf(detail,capacity,"%s\n[E0736 %s]",message,sv_bindingFailure.reason);
+        Com_sprintf(detail,capacity,"%s\n[E0737 %s]",message,sv_bindingFailure.reason);
         message=detail;
     }
     SV_Cod1BindingClearFailure();
     Com_sprintf(record,sizeof(record),
-        "CODPORT engine E0736 server=%d restart=%d reload=%d loading=%d time=%d\n%.1100s\n",
+        "CODPORT engine E0737 server=%d restart=%d reload=%d loading=%d time=%d\n%.1100s\n",
         sv.serverId,sv.restartedServerId,sv_reloading?sv_reloading->integer:-1,
         Cvar_VariableIntegerValue("savegame_loading"),svs.time,message);
     file=FS_FOpenFileWrite("campaign-error.log");
@@ -1215,7 +1215,7 @@ Called for both a full init and a restart
 */
 static void SV_InitGameVM( qboolean restart ) {
 	SV_Cod1BindingClearFailure();
-	Com_Printf("[GSC binding] engine=E0736 server=%d restart=%d startupABI=%u wireABI=%u\n",
+	Com_Printf("[GSC binding] engine=E0737 server=%d restart=%d startupABI=%u wireABI=%u\n",
 	           sv.serverId,sv.restartedServerId,COD1_KEYBINDING_STARTUP_ABI,COD1_KEYBINDING_WIRE_ABI);
 	/* GAME_INIT may now emit authored fog through SV_SendServerCommand.
 	 * Clearing only afterwards leaves the previous map's entities reachable

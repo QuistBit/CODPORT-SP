@@ -55,10 +55,40 @@ def launchers(cmd):
     return {"RenderTest.cmd": cmd.encode("ascii"), "Pathfinder.cmd": campaign.encode("ascii")}
 
 
-def package(binary, catalog, out, release, revision, ui=None):
+def add_actor_benchmark(data, binary):
+    """Add only the authored, reproducible arena and its manual launcher."""
+    import sys
+    saved = sys.path.copy()
+    sys.path.insert(0, str(HERE.parent))
+    try:
+        from actor_benchmark import build
+    finally:
+        sys.path[:] = saved
+    for module, tag in (("qagamex86.dll", b"[ActorBench] actions "),
+                        ("uix86.dll", b"[ActorBench] pregame ")):
+        if tag not in data[module]:
+            raise ValueError(f"{module} missing Actor Benchmark controls")
+    expected = {"bsp": build.build(),
+                "gsc": (HERE.parent/"actor_benchmark/actor_benchmark.gsc").read_bytes().replace(b"\r\n", b"\n")}
+    for suffix, content in expected.items():
+        relative = f"main/maps/actor_benchmark.{suffix}"
+        if (binary/relative).read_bytes() != content:
+            raise ValueError(f"inconsistent authored arena {relative}")
+        data[relative] = content
+    launcher = (HERE.parents[1]/"packaging/windows/Play-Actor-Benchmark.cmd").read_text(encoding="ascii")
+    if (launcher.count("+spmap actor_benchmark") != 1 or "+set ab_batch 0" not in launcher or
+            "+set ab_exit 0" not in launcher or "ui_e0337ClickPregame" in launcher):
+        raise ValueError("unexpected manual benchmark controls")
+    data["ActorBenchmark.cmd"] = launcher.replace("\n", "\r\n").encode("ascii")
+    guide = (HERE.parent/"actor_benchmark/LITE.md").read_text(encoding="utf-8").strip()
+    data["README.txt"] = (guide+"\n\n"+data["README.txt"].decode("utf-8-sig")).encode("utf-8-sig")
+
+
+def package(binary, catalog, out, release, revision, ui=None, actors=False):
     if not re.fullmatch(r"E[0-9]{4}[a-z]?", release) or not re.fullmatch("[0-9a-f]{40}", revision):
         raise ValueError("specify an E number and full source commit")
-    name = f"CODPORT-SP-{release}-RenderTest-x86-Lite"
+    target = "ActorBenchmark" if actors else "RenderTest"
+    name = f"CODPORT-SP-{release}-{target}-x86-Lite"
     cases = read_catalog(catalog)
     data = {n: x86(ui if ui and n == "uix86.dll" else binary/n) for n in MODULES}
     check_distributable(data)
@@ -74,6 +104,8 @@ def package(binary, catalog, out, release, revision, ui=None):
     data["README.txt"] = (HERE.parents[1]/"docs/render-test/QUICKSTART.md").read_text(
         encoding="utf-8").replace("\n", "\r\n").encode("utf-8-sig")
     data.update(launchers((HERE/"RenderTest.cmd").read_text(encoding="ascii")))
+    if actors:
+        add_actor_benchmark(data, binary)
     data["manifest.json"] = (json.dumps({
         "schema": "codport_render_test_package_v1", "release": release, "source": revision,
         "cases": len(cases), "pages": len({(r.zone, r.page) for r in cases.values()}),
@@ -84,7 +116,7 @@ def package(binary, catalog, out, release, revision, ui=None):
     with zipfile.ZipFile(path, "x", zipfile.ZIP_DEFLATED) as z:
         for relative, raw in sorted(data.items()):
             # Fixed entry headers. Never include a profile, archive, texture, game
-            # script, extracted BSP, captured image or external driver directory.
+            # mission script, extracted BSP, captured image or external driver directory.
             info = zipfile.ZipInfo(name+"/"+relative, (1980, 1, 1, 0, 0, 0))
             info.create_system = 0
             z.writestr(info, raw, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
@@ -99,9 +131,10 @@ if __name__ == "__main__":
     p.add_argument("--bin", type=Path, required=True)
     p.add_argument("--ui", type=Path, help="override uix86.dll from an existing CODPORT-SP build")
     p.add_argument("--catalog", type=Path, required=True)
+    p.add_argument("--actor-benchmark", action="store_true", help="also ship the authored NPC arena")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--release", required=True)
     p.add_argument("--revision", required=True)
     a = p.parse_args()
-    result = package(a.bin, a.catalog, a.out, a.release, a.revision, a.ui)
+    result = package(a.bin, a.catalog, a.out, a.release, a.revision, a.ui, a.actor_benchmark)
     print(result, result.stat().st_size, sha(result.read_bytes()))

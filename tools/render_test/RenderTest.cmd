@@ -20,7 +20,7 @@ if not exist "%home%\main\wolfconfig.cfg" echo // CODPORT-SP private profile>"%h
 echo Assets: "%game%\Main"
 echo Profile: "%home%"
 echo Loading render_test. Use the console command rt for help.
-"%~dp0WolfSP.exe" +set dedicated 0 +set fs_basepath "%~dp0." +set fs_homepath "%home%" +set fs_cdpath "%game%" +set fs_game main +set vm_game 0 +set vm_cgame 0 +set vm_ui 0 +set logfile 1 +set com_introplayed 1 +set r_fullscreen 0 +set r_mode 6 +set r_ignorehwgamma 1 +set r_picmip 0 +set sv_fps 20 +set ui_e0337ClickPregame 1 +set con_notifytime 0 +set r_cod1NativeXModel 3 +spmap render_test
+"%~dp0WolfSP.exe" +set dedicated 0 +set fs_basepath "%~dp0." +set fs_homepath "%home%" +set fs_cdpath "%game%" +set fs_game main +set vm_game 0 +set vm_cgame 0 +set vm_ui 0 +set logfile 1 +set com_introplayed 1 +set r_fullscreen 0 +set r_mode 6 +set r_ignorehwgamma 1 +set r_picmip 0 +set sv_fps 20 +set con_notifytime 0 +set r_cod1NativeXModel 3 +spmap render_test
 if errorlevel 1 goto error
 exit /b 0
 :incomplete
