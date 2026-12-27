@@ -60,7 +60,7 @@ def sources(override):
     case = ev.index("case EV_COD1_WEAPON_AMMO_PICKUP:")
     transition = state.index("    if(!ps->aiChar && !(ps->pm_flags&PMF_FOLLOW)")
     until = state.index("CG_CheckPlayerstateEvents( ps, ops );",transition)
-    copy = predict.index("if ( cg.nextSnap && !cg.nextFrameTeleport && !cg.thisFrameTeleport )",
+    copy = predict.index("predictionFrame = cg.nextSnap && !cg.nextFrameTeleport && !cg.thisFrameTeleport",
                          predict.index("void CG_PredictPlayerState( void ) {"))
     data = "\n".join((
         function(bg,"void BG_AddPredictableEventToPlayerstate("),
@@ -83,7 +83,8 @@ def sources(override):
         function(state,"void CG_CheckPlayerstateEvents( playerState_t *ps, playerState_t *ops ) {"),
         "static void transition(playerState_t *ps,playerState_t *ops){int respawned=0;",
         state[transition:until], "CG_CheckPlayerstateEvents( ps, ops );}",
-        "static void predict(void){", predict[copy:predict.index("if ( pmove_msec.integer < 8 )",copy)], "}",
+        "static void predict(void){snapshot_t *predictionFrame;",
+        predict[copy:predict.index("#ifdef CG_COD1_LINK_PREDICTION",copy)], "}",
     ))
     return TEST.replace("/*definitions*/",data)
 
