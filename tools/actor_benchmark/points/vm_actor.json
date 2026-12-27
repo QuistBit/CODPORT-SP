@@ -301,7 +301,7 @@
         "before": "C1PERF_WORK(\"statement_enter\",1);"
       },
       {
-        "anchor": "    if(!task->depth)task->status=TASK_DEAD;",
+        "anchor": "    else array_task_suspend(r,task);",
         "after": "if(task->status==TASK_SLEEP) C1PERF_WORK(\"results_sleep\",1); if(task->status==TASK_EVENT) C1PERF_WORK(\"results_wait_event\",1);"
       }
     ]

@@ -53,6 +53,41 @@ def matrix():
 
 
 class ActorTests(unittest.TestCase):
+
+    def test_insertion_does_not_change_control_flow(self):
+        inject = 'if (x) C1PERF_WORK("branch",1);'
+        for body, anchor, key in (
+            ("if(c) f(); /* note */ else g();", "f();", "after"),
+            ("if(c) { f(); }\nelse g();", "else g();", "before"),
+            ("if(c) { f(); }\n#if OPT\nelse g();\n#endif", "f(); }", "after"),
+            ("if(c) f();", "f();", "before"),
+            ("if(c) f(); else g();", "g();", "before"),
+            ("for(i=0;i<5;i++) f();", "f();", "before"),
+            ("while(f(x)) g();", "g();", "before"),
+            ("do { f(); } while(flag);", "f(); }", "after"),
+        ):
+            with self.subTest(body=body, key=key), self.assertRaises(ValueError):
+                instrument.insert_probe(body, {"anchor": anchor, key: inject})
+        self.assertEqual(instrument.insert_probe("if(x) f(); else g();",
+                         {"anchor": "f();", "before": "{h();", "after": "}"}),
+                         "if(x) {h();f();} else g();")
+        self.assertEqual(instrument.insert_probe("if(x) {f();} else g();",
+                         {"anchor": "f();", "after": "h();"}),
+                         "if(x) {f();h();} else g();")
+
+    def test_vm_suspend_boundary(self):
+        directory = Path(__file__).resolve().parent
+        specs = json.loads((directory / "points/vm_actor.json").read_text(encoding="utf-8"))
+        spec, = (p for p in specs if p["name"] == "run_task_results")
+        src = directory.parents[1] / "tools/source-revisions/campaign/src" / spec["path"]
+        text = src.read_text(encoding="utf-8")
+        for trace_memory in (False, True):
+            sites = instrument.Sites()
+            body = instrument.instrument(sites, text, spec, trace_memory)
+            self.assertIn("if(!task->depth)task->status=TASK_DEAD;\n    else array_task_suspend(r,task);", body)
+            for name in ("results_sleep", "results_wait_event"):
+                self.assertIn(("VM", name, "work"), sites.rows)
+
     def test_slices(self):
         p = parse(trace())
         data = p.report()

@@ -118,6 +118,50 @@ def once(source, old, new):
     return source.replace(old, new)
 
 
+def insert_probe(body, metric):
+    """Refuse an anchor that would steal an unbraced C branch."""
+    anchor = metric["anchor"]
+    before, tail = metric.get("before", ""), metric.get("after", "")
+    staged = once(body, anchor, before + anchor + tail)
+    at = body.index(anchor)
+    # Inspect the original statement around each boundary. Comments, quoted
+    # strings and conditional compilation lines must not hide an 'else'.
+    scan = blank(body)
+    scan = re.sub(r"(?m)^[ \t]*#[^\n]*", lambda m: " " * len(m[0]), scan)
+    wraps = before.lstrip().startswith("{") and tail.rstrip().endswith("}")
+    for offset, code in ((at, before), (at + len(anchor), tail)):
+        if not code:
+            continue
+        left = scan[:offset].rstrip()
+        right = scan[offset:].lstrip()
+        if wraps:
+            # Legal instrumentation of the whole statement under an if.
+            joined = blank(before + anchor + tail).strip()
+            if after(joined, 0) != len(joined):
+                raise ValueError(f"probe has a trailing statement at {anchor!r}")
+            continue
+        if re.match(r"else\b", right):
+            raise ValueError(f"probe splits if/else at {anchor!r}")
+        loop = re.match(r"while\s*\(", right)
+        if loop and re.search(r"\bdo\b", left):
+            close = after(right, loop.end() - 1)
+            if right[close:].lstrip().startswith(";"):
+                raise ValueError(f"probe splits do/while at {anchor!r}")
+        if code.lstrip().startswith("{"):
+            continue
+        if re.search(r"\b(?:else|do)$", left):
+            raise ValueError(f"probe precedes unbraced body at {anchor!r}")
+        if left.endswith(")"):
+            depth = 1
+            for i in range(len(left) - 2, -1, -1):
+                depth += (left[i] == ")") - (left[i] == "(")
+                if depth == 0:
+                    if re.search(r"\b(?:if|for|while|switch)\s*$", left[:i]):
+                        raise ValueError(f"probe precedes unbraced body at {anchor!r}")
+                    break
+    return staged
+
+
 class Sites:
     def __init__(self):
         self.rows = []
@@ -154,8 +198,7 @@ def instrument(sites, text, spec, trace_memory=True):
     body = text[brace:end]
     try:
         for metric in spec.get("metrics", ()):
-            anchor = metric["anchor"]
-            body = once(body, anchor, metric.get("before", "") + anchor + metric.get("after", ""))
+            body = insert_probe(body, metric)
         body = sites.metrics(body, group)
         if trace_memory:
             body = memory(body)

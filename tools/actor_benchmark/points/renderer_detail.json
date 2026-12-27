@@ -1,0 +1,55 @@
+[
+  {
+    "path": "renderer/tr_world.c",
+    "name": "R_CullTriSurf",
+    "group": "Renderer",
+    "actor": "-1",
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "boxCull = R_CullLocalBox( cv->bounds );",
+        "before": "C1PERF_WORK(\"r_world_tri_cull\",(tr.currentEntityNum == ENTITYNUM_WORLD && tr.world && tr.world->isCod1) ? 1 : 0);"
+      }
+    ]
+  },
+  {
+    "path": "renderer/tr_cod1_viewmodel.h",
+    "name": "R_CV14LoadViewPose",
+    "group": "Renderer",
+    "actor": "-1",
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "if(R_LoadCod1ViewFrame(pose,profile,clip,sample,files))",
+        "before": "{int k,seen=0; for(k=0;k<clipIndex;k++){const char*prior=CW_ViewClip(profile,k); if(prior&&*prior&&!strcmp(prior,clip)){seen=1;break;}} if(seen)C1PERF_BEGIN(\"Renderer\",\"r_view_clip_repeat\",-1);else C1PERF_BEGIN(\"Renderer\",\"r_view_clip_first\",-1);",
+        "after": "{C1PERF_END();"
+      },
+      {
+        "anchor": "/* Presentation-only Bren melee fallback retained from HOTFIX_R2. */",
+        "before": "} C1PERF_END(); }\n    "
+      }
+    ]
+  },
+  {
+    "path": "renderer/tr_cod1_viewmodel.h",
+    "name": "R_CV14HideFarParts",
+    "group": "Renderer",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "s=&mesh->s[i];",
+        "before": "int farPart=0;",
+        "after": "C1PERF_WORK(\"r_view_hide_triangles\",s->nt);C1PERF_WORK(\"r_view_hide_vertices\",s->nv);"
+      },
+      {
+        "anchor": "hidden[a]=1;",
+        "before": "{farPart=1;",
+        "after": "}"
+      },
+      {
+        "anchor": "for(j=0;j<s->nv;j++)if(hidden[parent[j]])",
+        "before": "C1PERF_WORK(\"r_view_hide_surface\",farPart);"
+      }
+    ]
+  }
+]
