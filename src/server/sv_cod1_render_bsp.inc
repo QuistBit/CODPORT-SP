@@ -14,6 +14,16 @@ int SV_RenderBspActive(void) {
            !Q_stricmp(sv_rtMap->string,sv_mapname->string);
 }
 
+/* Refuse save reads before FS search or copying a checkpoint to the
+ * working slot. A normal spmap still clears a preceding BSP binding. */
+static int SV_RenderBatchBlocksLoad(void) {
+    if (!com_sv_running || !com_sv_running->integer) return 0;
+    if (SV_RenderBspActive()) return 1;
+    return sv_mapname && !Q_stricmp(sv_mapname->string,"render_test") &&
+           sv_gametype && sv_gametype->integer==GT_SINGLE_PLAYER &&
+           Cvar_VariableIntegerValue("rt_batch")==1 && Cvar_VariableIntegerValue("rt_exit")==1;
+}
+
 static int SV_RenderBspAdmit(const char *name,const char *crc) {
     const char *home=Cvar_VariableString("fs_homepath");
     const char *allowed="abcdefghijklmnopqrstuvwxyz0123456789_";

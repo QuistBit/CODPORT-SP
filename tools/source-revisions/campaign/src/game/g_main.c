@@ -311,7 +311,11 @@ void G_InitGame( int levelTime, int randomSeed, int restart, int coldBotRestart 
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
 #include "g_cod1_render_bsp.h"
 #endif
+#include "g_cod1_render_save.h"
 static qboolean g_renderTestActive;
+qboolean G_RenderTestBlocksSaves(void) {
+    return g_renderTestActive;
+}
 static void G_RenderTestBegin(void);
 static void G_RenderTestFrame(void);
 static void G_RenderTestEnd(void);
@@ -1296,7 +1300,14 @@ void G_UpdateCvars( void ) {
 				}
 
 				if ( cv->vmCvar == &g_playerStart && g_playerStart.integer ) {
-					gentity_t *player = G_PregamePlayer();
+					gentity_t *player;
+					if (G_RenderTestBlocksSaves()) {
+						/* Release the pregame screen without playerstart or an autosave. */
+						trap_Cvar_Set("cg_norender","0");
+						trap_Cvar_Set("g_playerstart","0");
+						continue;
+					}
+					player = G_PregamePlayer();
 					if ( player ) {
 						char filename[MAX_QPATH];
 						char mapname[MAX_QPATH];
@@ -1706,6 +1717,7 @@ G_ShutdownGame
 =================
 */
 void G_ShutdownGame( int restart ) {
+	qboolean range = G_RenderTestBlocksSaves();
 	if (g_renderTestActive) G_RenderTestEnd();
 	g_scriptSliceEntered = 0;
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
@@ -1725,7 +1737,7 @@ void G_ShutdownGame( int restart ) {
 	}
 
 	// RF, update the playtime
-	if ( g_gametype.integer == GT_SINGLE_PLAYER ) {
+	if ( !range && g_gametype.integer == GT_SINGLE_PLAYER ) {
 		G_PlayerRunAgePlayTime();
 	}
 

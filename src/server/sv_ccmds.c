@@ -302,6 +302,7 @@ static void SV_Map_f( void ) {
 	}
 #endif
 	if ( strstr( mapname, ".svg" ) ) {
+		if (SV_RenderBatchBlocksLoad()) return;
 		if ( !strncmp( mapname, "save/", 5 ) ) {
 			Q_strncpyz( savemap, mapname, sizeof( savemap ) );
 		} else {
@@ -495,7 +496,8 @@ static void SV_MapRestart_f( void ) {
 	int delay, savegameTime = -1;
 	char activeMap[MAX_QPATH], savedMap[MAX_QPATH];
 
-	if ( SV_RenderBspActive() ) return;
+	if ( SV_RenderBspActive() ||
+	     (SV_RenderBatchBlocksLoad() && Cvar_VariableIntegerValue("savegame_loading")) ) return;
 	// make sure we aren't restarting twice in the same frame
 	if ( com_frameTime == sv.serverId ) {
 		return;
@@ -554,6 +556,7 @@ void    SV_LoadGame_f( void ) {
 	byte *buffer;
 	int size, savegameTime;
 
+	if (SV_RenderBatchBlocksLoad()) return;
 	// dont allow command if another loadgame is pending
 	if ( Cvar_VariableIntegerValue( "savegame_loading" ) ) {
 		return;

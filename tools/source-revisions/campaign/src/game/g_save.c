@@ -33,6 +33,7 @@ If you have questions concerning this license or the applicable additional terms
 
 #include <stddef.h>
 #include "../game/g_local.h"
+#include "g_cod1_render_save.h"
 #include "g_cod1_campaign_api47.h"
 #include "g_cod1_gsc_test.h"
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
@@ -88,7 +89,7 @@ void G_PlayerRunStatsReset( void ) {
 void G_PlayerRunAgePlayTime( void ) {
 	int elapsed;
 
-	if ( saveGamePending || g_reloading.integer ) {
+	if ( G_RenderTestBlocksSaves() || saveGamePending || g_reloading.integer ) {
 		return;
 	}
 	elapsed = level.time - playerRunStats.lastLoadTime;
@@ -1271,6 +1272,8 @@ qboolean G_SaveGame( char *username ) {
 	cast_state_t    *cs;
 	int playtime, minutes;
 
+	if (G_RenderTestBlocksSaves()) return qfalse;
+
 	/* A raw RTCW snapshot has no GSC VM/Session serialization. Refuse
 	 * before playtime, counters, filesystem or save metadata are changed. */
 	if (G_Cod1GscTestBlocksRawSave()||G_Cod1AuthorFogBlocksRawSave()) {
@@ -2002,6 +2005,7 @@ qboolean G_SavePersistant( char *nextmap ) {
 	fileHandle_t f;
 	int persid;
 
+	if (G_RenderTestBlocksSaves()) return qfalse;
 	saveByteCount = 0;
 
 	// open the file
@@ -2171,9 +2175,11 @@ void G_CheckPendingSaveGame( void ) {
 		level.reloadPauseTime = level.time + 1100;
 		trap_SendServerCommand( -1, va( "snd_fade 1 %d", 2000 ) );
 	} else {
-		G_LoadPersistant();
-		trap_Cvar_Set( "g_totalPlayTime", "0" );
-		trap_Cvar_Set( "g_attempts", "0" );
+		if (!G_RenderTestBlocksSaves()) {
+			G_LoadPersistant();
+			trap_Cvar_Set( "g_totalPlayTime", "0" );
+			trap_Cvar_Set( "g_attempts", "0" );
+		}
 		if ( player->s.number == 0 ) {
 			G_PlayerRunStatsReset();
 		} else {

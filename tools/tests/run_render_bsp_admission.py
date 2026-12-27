@@ -38,9 +38,18 @@ PREFIX = r"""
 #define Cvar_SetLatched(...) ((void)0)
 #define SV_MapAvailable(name) 1
 #define SV_FinishFrameSlice() ((void)0)
-#define FS_ReadFile(path,ptr) -1
+static int saveReads;
+/* No real save file is opened. Even a failed read counts as a probe. */
+#define FS_ReadFile(path,ptr) (*(ptr)=NULL,++saveReads,-1)
+#define Q_strncmp strncmp
+#define Q_strcat(d,n,s) strcat(d,s)
+#define va(fmt,s) (s)
+#define SV_RestartAccepted(...) abort()
+#define Cbuf_ExecuteText(...) abort()
+static int com_frameTime=1;
+static struct { int serverId,restartTime; } sv;
 #define Hunk_FreeTempMemory(ptr) ((void)0)
-#define SV_ReadSaveGameHeader(...) 0
+#define SV_ReadSaveGameHeader(name,buf,size,map,time) ((void)(time),0)
 #define SV_CopyCurrentSave(...) 0
 typedef unsigned char byte;
 typedef int qboolean;
@@ -151,10 +160,23 @@ int main(void) {
     SV_Map_f();
     assert(launches==1);
     args[0]="spmap";
+    args[1]="save/checkpoint.svg";
+    SV_LoadGame_f(); SV_Map_f();
+    assert(!saveReads && launches==1);
+    args[1]="testmap";
     SV_Map_f();
     args[1]="pathfinder";
     SV_Map_f();
     assert(launches==3 && privates==1);
+    args[1]="save/checkpoint.svg";
+    SV_LoadGame_f(); SV_Map_f();
+    assert(saveReads==2); /* a real map with batch cvars is still a real map */
+    strcpy(map.string,"render_test");
+    SV_LoadGame_f(); SV_Map_f();
+    assert(saveReads==2);
+    selected=0;
+    SV_LoadGame_f(); SV_Map_f();
+    assert(saveReads==4); /* interactive spmap can load a user's saved campaign */
     puts("PASS");
     return 0;
 }
@@ -168,8 +190,11 @@ def source():
     begin = commands.index("static void SV_Map_f( void ) {")
     end = commands.index("\n}", begin) + 2
     game = "tools/source-revisions/campaign/src/game/"
+    load = commands.index("SV_LoadGame_f( void ) {")
+    load = commands.rindex("\n", 0, load) + 1
+    load_end = commands.index("\n}", load) + 2
     parts = [PREFIX, read("src/server/sv_cod1_render_bsp.inc"), read("src/qcommon/cm_cod1_render_bsp.inc"),
-             read(game+"g_cod1_render_bsp_spawn.inc"), commands[begin:end], MAIN]
+             read(game+"g_cod1_render_bsp_spawn.inc"), commands[begin:end], commands[load:load_end], MAIN]
     return "\n".join(parts).replace("@CRC@", f"{crc32(b'123456789' + bytes(263)):08x}")
 
 
