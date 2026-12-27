@@ -4595,6 +4595,23 @@ void CG_FireWeapon( centity_t *cent ) {
     ent = &cent->currentState;
     if(CG_Cod1WorldFire(ent))return;
     shotWeapon=CW_ProjectileFireEventWeapon(ent->event,ent->eventParm,ent->aiChar);
+    /* Prediction emits events before CG_AddPacketEntities rebuilds the
+     * player's entity. A script switch can already have fired the new
+     * weapon. Require the exact definition emitted by PM_Weapon, including
+     * its fire mode. Keep the cached entity and all other event lanes intact. */
+    if (shotWeapon == WP_NONE && cent == &cg.predictedPlayerEntity &&
+        cgs.cod1MapEntities && cgs.gametype == GT_SINGLE_PLAYER &&
+        !cg.demoPlayback && !(cg.snap->ps.pm_flags & PMF_FOLLOW) &&
+        !ent->aiChar && !cg.snap->ps.aiChar && !cg.predictedPlayerState.aiChar &&
+        ent->number == cg.snap->ps.clientNum && ent->number == cg.predictedPlayerState.clientNum &&
+        ent->weapon != cg.predictedPlayerState.weapon && ent->eventParm > 0) {
+        int event = ent->event & ~EV_EVENT_BITS;
+        const cwDef_t *fired = CW_Get(ent->eventParm - 1);
+        if ((event == EV_FIRE_WEAPON || event == EV_FIRE_WEAPON_LASTSHOT) &&
+            fired && fired == CW_PSDef(&cg.predictedPlayerState) &&
+            !strcmp(CW_String(fired,"weaponType"),"bullet"))
+            shotWeapon = cg.predictedPlayerState.weapon;
+    }
     if(shotWeapon!=WP_NONE) {
         shotState=*ent;shotState.weapon=shotWeapon;ent=&shotState;
     }
