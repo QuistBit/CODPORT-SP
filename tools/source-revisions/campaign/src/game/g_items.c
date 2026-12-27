@@ -41,6 +41,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "g_local.h"
 #include "g_cod1_dropped_item.h"
 #include "bg_cod1_inventory.h"
+#include "bg_cod1_pickup_clip.h"
 #include "g_cod1_health_fence.inc"
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
 #include "g_cod1_item_lifecycle.h"
@@ -712,6 +713,17 @@ void Add_Ammo( gentity_t *ent, int weapon, int count, qboolean fillClip ) {
 }
 
 
+/* Apply the same clip and group limit that admitted this pickup.
+ * Script grants and cheats remain separate from world item transfers. */
+static void G_AddPickupAmmo(gentity_t *other,int weapon,int count,qboolean fillClip) {
+    if(g_gametype.integer==GT_SINGLE_PLAYER && count>0) {
+        int room=CW_PickupClipRoom(&other->client->ps,weapon);
+        if(!room)return;
+        if(room>0 && count>room)count=room;
+    }
+    Add_Ammo(other,weapon,count,fillClip);
+}
+
 /*
 ==============
 Pickup_Ammo
@@ -733,7 +745,7 @@ int Pickup_Ammo( gentity_t *ent, gentity_t *other ) {
 		}
 	}
 
-	Add_Ammo( other, ent->item->giTag, quantity, qfalse );   //----(SA)	modified
+	G_AddPickupAmmo( other, ent->item->giTag, quantity, qfalse );   //----(SA)	modified
 
 	// single player has no respawns	(SA)
 	if ( g_gametype.integer == GT_SINGLE_PLAYER ) {
@@ -894,14 +906,16 @@ static int G_Cod1PickupWeapon(gentity_t *ent,gentity_t *other) {
     if(slot && (!old || !CW_SlotStackable(weapon)))ps->cod1Slots[slot]=weapon;
     clip=BG_FindClipForWeapon(weapon);ammo=BG_PlayerAmmoIndex(ps,weapon);
     if(ent->cod1DroppedAmmo) {
-        if(!owned) {
+        /* Only weapons with a reserve can keep two counters on transfer. */
+        if(!owned && (g_gametype.integer!=GT_SINGLE_PLAYER ||
+                      !CW_Number(CW_WeaponDef(weapon),"clipOnly"))) {
             ps->ammoclip[clip]=ent->cod1DropClip;
             ps->ammo[ammo]=ent->cod1DropReserve;
-        } else Add_Ammo(other,weapon,ent->cod1DropClip+ent->cod1DropReserve,qfalse);
+        } else G_AddPickupAmmo(other,weapon,ent->cod1DropClip+ent->cod1DropReserve,qfalse);
     } else {
         quantity=ent->count<0?0:ent->count;
         if(!ent->count)quantity=(int)CW_Number(CW_WeaponDef(weapon),"startAmmo");
-        Add_Ammo(other,weapon,quantity,!owned);
+        G_AddPickupAmmo(other,weapon,quantity,!owned);
     }
     CW_SyncSlots(ps);
     /* A forced slot replacement can drop the selected gun before another

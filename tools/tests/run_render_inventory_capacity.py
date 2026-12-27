@@ -1,0 +1,204 @@
+"""MSVC x86 pickup capacity tests for the ordinary GAME and CGAME item paths.
+
+Use --main or --manifest to stream the local SP WeaponDefs without extraction.
+"""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+import zipfile
+
+from run_render_material_common import ROOT, archive_paths
+from run_render_material_efx_sampling import stage
+
+NAMES = ("stielhandgranate", "fraggrenade", "mk1britishfrag", "rgd-33russianfrag",
+         "panzerfaust", "bar")
+BASE = "tools/source-revisions/campaign/src/game/"
+
+
+def inputs(args):
+    if not (args.manifest or args.main):
+        mock = (br"WEAPONFILE\weaponSlot\grenade\slotStackable\1\clipOnly\1\clipSize\10"
+                br"\maxAmmo\10\sharedAmmoCapName\grenades\sharedAmmoCap\10")
+        return [mock]*4 + [br"WEAPONFILE\weaponSlot\primary\clipOnly\1\clipSize\1\maxAmmo\1",
+                           br"WEAPONFILE\weaponSlot\primary\clipSize\20\maxAmmo\300"]
+    selected = {}
+    for path in archive_paths(args):
+        with zipfile.ZipFile(path) as archive:
+            for info in archive.infolist():
+                key = info.filename.lower().replace("\\","/")
+                if key.startswith("weapons/sp/") and key[11:] in NAMES:
+                    if not 0 < info.file_size < 16384:
+                        raise ValueError(f"Bad size for {key}")
+                    selected[key[11:]] = archive.read(info)
+    return [selected[k] for k in NAMES]
+
+
+def function(source, signature):
+    start = source.index(signature)
+    return source[start:source.index("\n}", start)+2]
+
+
+def main(args, override=None, directory=None):
+    def source(name):
+        key = BASE + name
+        return override[key] if override and key in override else (ROOT / key).read_text("utf-8")
+    bg = source("bg_misc.c")
+    item = source("g_items.c")
+    payload = b"".join(len(d).to_bytes(4,"little")+d for d in inputs(args))
+    fields = bg.index("ammotable_t ammoTable[WP_NUM_WEAPONS]")
+    data = "\n".join([
+        bg[bg.index("#define MAX_AMMO_45"):bg.index("\n};",fields)+3],
+        bg[bg.index("gitem_t bg_itemlist[]"):bg.index(";",bg.index("int bg_numItems ="))+1],
+        function(bg,"weapon_t BG_FindClipForWeapon("),
+        function(bg,"weapon_t BG_FindAmmoForWeapon("),
+        function(bg,"weapon_t BG_PlayerAmmoIndex("),
+        function(bg,"qboolean isClipOnly("),
+        function(bg,"qboolean    BG_CanItemBeGrabbed("),
+        item[item.index("void Fill_Clip("):item.index("//====",item.index("int Pickup_Ammo("))],
+        function(item,"static int G_Cod1PickupWeapon(")
+    ])
+    with tempfile.TemporaryDirectory(prefix="teamhud_capacity_",dir=directory) as tmp:
+        work = stage(Path(tmp))
+        header = "bg_cod1_pickup_clip.h"
+        if header in bg:
+            assert header in item
+            (work / "../game" / header).write_text(source(header),encoding="utf-8")
+            data = f'#include "{header}"\n' + data
+        test = PROBE.replace("/*definitions*/",data).replace("/*names*/",",".join(f'"{n}"' for n in NAMES))
+        (work / "test.c").write_text(test,encoding="utf-8")
+        cmd = ["cl","/nologo","/std:c11","/MT","/W3","/DNDEBUG","/DWIN32","/D_WINDOWS",
+               "/D_CRT_SECURE_NO_WARNINGS","/Gy","/I.","/I../game","/I../renderer"]
+        cmd += ["/Od","/Zi","/fsanitize=address"] if args.asan else ["/O2"]
+        failed = 0
+        for target in ("GAMEDLL","CGAMEDLL"):
+            subprocess.run(cmd + ["/D"+target,"test.c","../game/q_math.c","../game/q_shared.c",
+                                  "/link","/OPT:REF","/incremental:no"],cwd=work,check=True)
+            failed |= subprocess.run([work / "test.exe"],cwd=work,input=payload).returncode
+        if failed:
+            raise SystemExit(1)
+
+
+PROBE = r'''
+#define COD1_WEAPONDEF_IMPLEMENTATION
+#include "q_shared.h"
+#include "bg_public.h"
+#include "bg_cod1_inventory.h"
+#include <stdio.h>
+#include <io.h>
+#include <fcntl.h>
+#define RESPAWN_SP -1
+#define RESPAWN_AMMO 40
+#define PICKUP_FORCE 2
+typedef struct {playerState_t ps;struct {int autoActivate;} pers;} testClient_t;
+typedef struct {
+    entityState_t s;
+    testClient_t *client;
+    int aiCharacter,count,spawnflags,cod1DroppedAmmo,cod1DropClip,cod1DropReserve;
+    int cod1DropOwner,cod1DropOwnerUntil;
+    gitem_t *item;
+} gentity_t;
+vmCvar_t g_gametype,cg_gameType,g_dmflags,g_gameskill,g_weaponTeamRespawn,g_weaponRespawn;
+static struct {int time;} level;
+static testClient_t client;
+static gentity_t player,pickup;
+static int mismatch,failed,transfers,denied,cases,boxes;
+static gentity_t *G_Cod1DropInventoryWeapon(gentity_t *a,gentity_t *b,int w){abort();return NULL;}
+void QDECL Com_Error(int n,const char *msg,...){abort();}
+void QDECL Com_Printf(const char *msg,...){abort();}
+/*definitions*/
+#define REQUIRE(x) do{if(!(x)){if(failed<3)printf("failed line %d\n",__LINE__);failed++;}}while(0)
+static int configure(int type,int wp,int held,int own){
+    int i;
+    for(i=1;i<bg_numItems;i++)if(bg_itemlist[i].giType==type && bg_itemlist[i].giTag==wp)break;
+    if(i==bg_numItems)return 0;
+    memset(&client,0,sizeof(client));memset(&pickup,0,sizeof(pickup));
+    pickup.item=&bg_itemlist[i];pickup.s.modelindex=i;pickup.cod1DropOwner=-1;
+    player.client=&client;
+    if(own)COM_BitSet(client.ps.weapons,wp);
+    client.ps.ammoclip[BG_FindClipForWeapon(wp)]=held;
+    return 1;
+}
+static void check(int expected){
+    int actual=BG_CanItemBeGrabbed(&pickup.s,&client.ps);
+    if(actual!=expected)mismatch++;
+    cases++;if(!actual)denied++;
+}
+int main(void){
+    const char *names[]={/*names*/};
+    int tags[]={WP_GRENADE_LAUNCHER,WP_GRENADE_PINEAPPLE,WP_MK1,WP_RGD33,WP_PANZERFAUST,WP_BAR};
+    int i,j,size,k,mode;
+    char data[CW_TEXT_SIZE];
+    playerState_t *ps=&client.ps;
+    _setmode(_fileno(stdin),_O_BINARY);
+    g_gametype.integer=cg_gameType.integer=GT_SINGLE_PLAYER;
+    for(i=0;i<6;i++){
+        if(fread(&size,4,1,stdin)!=1||size<1||size>=sizeof(data)||
+           fread(data,1,size,stdin)!=size||CW_Parse(&cwDefs[cwCount],names[i],data,size)<0)abort();
+        cwCount++;
+        if(!CW_WeaponDef(tags[i]))abort();
+    }
+    for(i=0;i<5;i++){
+        int wp=tags[i],cap=i==4?1:10;
+        REQUIRE(CW_MaxClip(ps,wp)==cap && CW_Number(CW_WeaponDef(wp),"clipOnly")==1);
+        REQUIRE(configure(IT_WEAPON,wp,1,0));check(0);
+        REQUIRE(configure(IT_WEAPON,wp,0,1));ps->ammo[BG_PlayerAmmoIndex(ps,wp)]=1;check(0);
+        REQUIRE(configure(IT_WEAPON,wp,-1,1));check(0);
+        for(k=0;k<=cap;k++){
+            REQUIRE(configure(IT_WEAPON,wp,k,1));check(k<cap);
+            if(configure(IT_AMMO,wp,k,1)){check(k<cap);boxes++;}
+        }
+    }
+    REQUIRE(boxes>0);
+    for(i=0;i<4;i++)for(j=0;j<4;j++)if(i!=j){
+        int wp=tags[i],peer=tags[j],cc=BG_FindClipForWeapon(wp),pc=BG_FindClipForWeapon(peer);
+        for(mode=0;mode<5;mode++)for(k=0;k<=10;k++){
+            int old=mode<2?2:0,expected=10-k,amount=7;
+            if(!configure(mode==4?IT_AMMO:IT_WEAPON,wp,old,mode<2 || mode==4))continue;
+            COM_BitSet(ps->weapons,peer);ps->ammoclip[pc]=k;
+            check(expected>old);
+            if(expected<=old)continue;
+            if(expected>old+amount)expected=old+amount;
+            pickup.count=amount;
+            if(mode==1 || mode==3){
+                pickup.cod1DroppedAmmo=1;pickup.cod1DropClip=3;pickup.cod1DropReserve=4;
+            }
+            if(mode==4)REQUIRE(Pickup_Ammo(&pickup,&player)==RESPAWN_SP);
+            else REQUIRE(G_Cod1PickupWeapon(&pickup,&player)==RESPAWN_SP);
+            if(ps->ammoclip[cc]!=expected || ps->ammoclip[pc]!=k ||
+               ps->ammo[BG_PlayerAmmoIndex(ps,wp)]!=0 || !COM_BitCheck(ps->weapons,wp))transfers++;
+        }
+    }
+    /* Ordinary magazines retain their two literal counts. */
+    REQUIRE(configure(IT_WEAPON,WP_BAR,0,0));check(1);
+    pickup.cod1DroppedAmmo=1;pickup.cod1DropClip=3;pickup.cod1DropReserve=4;
+    REQUIRE(G_Cod1PickupWeapon(&pickup,&player)==RESPAWN_SP);
+    REQUIRE(ps->ammoclip[WP_BAR]==3 && ps->ammo[WP_BAR]==4);
+    /* Legacy actors, multiplayer, and missing definitions keep donor rules. */
+    REQUIRE(configure(IT_WEAPON,WP_GRENADE_PINEAPPLE,10,1));ps->aiChar=1;check(1);
+    ps->aiChar=0;g_gametype.integer=cg_gameType.integer=GT_WOLF;check(1);
+    g_gametype.integer=cg_gameType.integer=GT_SINGLE_PLAYER;cwCount=0;check(1);
+    ps->ammoclip[WP_GRENADE_PINEAPPLE]=15;check(0);
+#ifdef GAMEDLL
+    printf("GAME ");
+#else
+    printf("CGAME ");
+#endif
+    printf("cases=%d denied=%d bad admission=%d bad transfers=%d other failures=%d\n",
+           cases,denied,mismatch,transfers,failed);
+    return mismatch || transfers || failed;
+}
+'''
+
+
+def arguments():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--asan",action="store_true")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--main",type=Path)
+    group.add_argument("--manifest",type=Path)
+    return parser
+
+
+if __name__=="__main__":
+    main(arguments().parse_args())

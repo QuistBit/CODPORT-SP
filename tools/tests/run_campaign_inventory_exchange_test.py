@@ -69,7 +69,7 @@ static int launches,links,frees,map,missing,mutation,live[32];
 static gentity_t initialLink;
 static const cwDef_t*CW_WeaponDef(int id){return id==36||id==37?defs+id-36:NULL;}
 static const char*CW_String(const cwDef_t*d,const char*k){assert(!strcmp(k,"worldModel"));return d->world;}
-static int CW_Number(const cwDef_t*d,const char*k){abort();}
+static int CW_Number(const cwDef_t*d,const char*k){assert(d && !strcmp(k,"clipOnly"));return 0;}
 static unsigned CW_RegistryRevision(void){return revision;}
 static int DropMap(void){return !!cod1Drops.key;}
 static int DropActorBusy(void){return 0;}
@@ -133,7 +133,7 @@ static int BG_PlayerAmmoIndex(const playerState_t*ps,int w){return w;}
 static void CW_SyncSlots(playerState_t*ps){}
 static int CW_PickupSlot(const playerState_t*ps,int w,int force){return force?1:0;}
 static int CW_SlotStackable(int w){return 0;}
-static void Add_Ammo(gentity_t*e,int w,int count,int fill){e->client->ps.ammo[w]+=count;}
+static void G_AddPickupAmmo(gentity_t*e,int w,int count,int fill){e->client->ps.ammo[w]+=count;}
 #define COM_BitCheck(a,n) ((a)[n])
 #define COM_BitClear(a,n) ((a)[n]=0)
 #define COM_BitSet(a,n) ((a)[n]=1)

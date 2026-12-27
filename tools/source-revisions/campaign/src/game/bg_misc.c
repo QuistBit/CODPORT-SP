@@ -39,6 +39,7 @@ If you have questions concerning this license or the applicable additional terms
 #if defined(GAMEDLL) || defined(CGAMEDLL)
 /* UI also compiles bg_misc.c, but does not own a WeaponDef registry. */
 #include "bg_cod1_inventory.h"
+#include "bg_cod1_pickup_clip.h"
 #endif
 
 
@@ -3971,6 +3972,20 @@ qboolean    BG_CanItemBeGrabbed( const entityState_t *ent, const playerState_t *
 //----(SA)	end
 
 	item = &bg_itemlist[ent->modelindex];
+
+#if defined(GAMEDLL) || defined(CGAMEDLL)
+	if ( item->giType == IT_WEAPON || item->giType == IT_AMMO ) {
+#ifdef GAMEDLL
+		int mode = g_gametype.integer;
+#else
+		int mode = cg_gameType.integer;
+#endif
+		if ( mode == GT_SINGLE_PLAYER ) {
+			int room = CW_PickupClipRoom( ps, item->giTag );
+			if ( room >= 0 ) return room > 0;
+		}
+	}
+#endif
 
 	switch ( item->giType ) {
 
