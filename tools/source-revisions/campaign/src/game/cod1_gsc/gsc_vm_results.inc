@@ -361,6 +361,21 @@ static int thread_expression_bound(const GscProgram *g,const Expr *e){
 static int results_local_read(const GscRuntime *r,int checked) {
     return checked && r->native_readonly_scan==1 && !r->r55_breakdown_scope;
 }
+/* Only the current expression's bound, successful read can supply the
+ * opening task certificate. No proof survives capturing the receiver,
+ * dispatch, re-entry or a yield. A new receiver always goes through
+ * state_receiver_after_entry, including its allocation/retirement checks.
+ * Non-entity classes (including WORLD) keep their own field authority. */
+static int results_receiver_entry(GscRuntime *r,Task *task,const Value *receiver,int checked) {
+    return results_local_read(r,checked)&&r->executing_task==task&&task->status==TASK_READY&&
+        r->state_enabled&&r->readonly_context.frame_active&&!task->returned_body.serial&&
+        !r->error[0]&&!r->state_arena_busy&&!r->entity_prepare_busy&&!r->entity_certificate_busy&&
+        (receiver->kind==V_ENTITY||receiver->kind==V_LEVEL);
+}
+static int results_capture_receiver(GscRuntime *r,Task *task,const Value *receiver,int line,int checked) {
+    return results_receiver_entry(r,task,receiver,checked)?
+        state_receiver_after_entry(r,receiver,line):state_receiver(r,receiver,line);
+}
 /* Classify before evaluating. Selected floating-point arithmetic
  * validates the execution context and can call a provider. Comparisons
  * in the source arithmetic profile use only the two numeric payloads. */
@@ -420,8 +435,17 @@ static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expre
                 localOnly=node->a.kind==V_NUMBER || e->op=='!';
             } else if(e->kind==E_FIELD) {
                 localOnly=node->a.kind==V_ARRAY || string_size_field(&node->a,e->name);
-                if(!(localOnly?array_field_read(r,&node->a,e->name,line,&value):
-                    state_field_read(r,&node->a,e->name,line,&value)))return 0;
+                if(localOnly) {
+                    if(!array_field_read(r,&node->a,e->name,line,&value))return 0;
+                } else if(results_receiver_entry(r,task,&node->a,nativeRead)) {
+                    int property=control_property_descriptor(r->program,e->name);
+                    /* A level field is just a VM table read. Entity fields
+                     * can classify or invoke a provider. Always take their
+                     * post-call guard, even for a dynamic or absent field. */
+                    localOnly=node->a.kind==V_LEVEL;
+                    if(!state_receiver_after_entry(r,&node->a,line)||
+                       !state_field_value(r,&node->a,e->name,line,&value,property))return 0;
+                } else if(!state_field_read(r,&node->a,e->name,line,&value))return 0;
             } else if(!R55B_CALL(r,R55B_NATIVE_EXPR,invoke_builtin_expression(r,e->target,&node->a,1,line,&value)))return 0;
             done=1;break;
           case E_BINARY:case E_INDEX:
@@ -476,7 +500,7 @@ static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expre
             }
             if(node->phase==1) {
                 if(e->b>=0) {
-                    if(!state_receiver(r,&node->receiver,line))return 0;
+                    if(!results_capture_receiver(r,task,&node->receiver,line,nativeRead))return 0;
                     node->receiver_guard=1;
                 }
                 if(e->kind==E_THREAD_CALL && e->op==GSC_THREAD_EXPR_NAMED){
@@ -531,7 +555,7 @@ script_call:
                     e->receiver_binding_kind==GSC_RECEIVER_TARGET_ENTITY_NATIVE&&
                     actor_spawn_native_descriptor(e->receiver_native_target)&&node->receiver.kind!=V_ENTITY;
                 if(!defer) {
-                    if(!state_receiver(r,&node->receiver,line))return 0;
+                    if(!results_capture_receiver(r,task,&node->receiver,line,nativeRead))return 0;
                     node->receiver_guard=1;
                 }
                 /* Never carry an entry read across this capture or a
@@ -556,7 +580,7 @@ script_call:
                     continuationChecked=results_local_read(r,nativeRead);continue;
                 }
                 if(!node->receiver_guard) {
-                    if(!state_receiver(r,&node->receiver,line))return 0;
+                    if(!results_capture_receiver(r,task,&node->receiver,line,nativeRead))return 0;
                     node->receiver_guard=1;
                 }
             }
@@ -993,10 +1017,12 @@ static int results_assign(GscRuntime *r,Task *task,Frame *f,int lhs,int rhs,int 
         }
         if(p->assign_phase==0||(ordered&&p->assign_phase==1)) {
             if(root->kind==E_FIELD) {
-                status=R55B_CALL(r,R55B_EVAL,results_eval_checked(r,task,f,root->a,&p->owner,line,budget,entryRead));
+                status=results_eval_data(r,task,f,root->a,&p->owner,line,budget,&entryRead);
                 if(status!=1)return status;
                 if(p->owner.kind==V_ARRAY)return rfail(r,line,"array size field is read-only");
-                if(!state_field_receiver(r,&p->owner,root->name,line))return 0;
+                if(results_receiver_entry(r,task,&p->owner,entryRead)) {
+                    if(!state_receiver_after_entry(r,&p->owner,line))return 0;
+                } else if(!state_field_receiver(r,&p->owner,root->name,line))return 0;
                 p->owner_guard=1;
                 if(e->kind==E_INDEX) {
                     p->path.owner=p->owner;
@@ -1269,9 +1295,11 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
                 }
                 if(status!=1)break;
                 if(i->receiver>=0) {
-                    status=results_eval_first56(r,task,f,i->receiver,&p->receiver,i->line,budget,&entryRead);
+                    int receiverRead=entryRead;
+                    entryRead=0;
+                    status=results_eval_data(r,task,f,i->receiver,&p->receiver,i->line,budget,&receiverRead);
                     if(status!=1)break;
-                    if(!state_receiver(r,&p->receiver,i->line))return 0;
+                    if(!results_capture_receiver(r,task,&p->receiver,i->line,receiverRead))return 0;
                     p->receiver_guard=1;
                 }
                 p->stage=1;
@@ -1311,13 +1339,15 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
             if(i->kind==I_METHOD||i->kind==I_METHOD_THREAD) {
                 if(p->stage==0) {
                     int defer;
-                    status=results_eval_first56(r,task,f,i->receiver,&p->receiver,i->line,budget,&entryRead);
+                    int receiverRead=entryRead;
+                    entryRead=0;
+                    status=results_eval_data(r,task,f,i->receiver,&p->receiver,i->line,budget,&receiverRead);
                     if(status!=1)break;
                     defer=r->actor_spawners_enabled&&i->kind==I_METHOD&&
                         i->receiver_binding_kind==GSC_RECEIVER_TARGET_ENTITY_NATIVE&&
                         actor_spawn_native_descriptor(i->receiver_native_target)&&p->receiver.kind!=V_ENTITY;
                     if(!defer) {
-                        if(!state_receiver(r,&p->receiver,i->line))return 0;
+                        if(!results_capture_receiver(r,task,&p->receiver,i->line,receiverRead))return 0;
                         p->receiver_guard=1;
                     }
                     p->stage=1;

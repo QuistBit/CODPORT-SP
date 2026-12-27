@@ -121,9 +121,10 @@ static int refresh_state_context(GscRuntime *,Task *);
 static int readonly_receivers_live(GscRuntime *,Task *,int *);
 #include "gsc_vm_entity_fields.inc"
 #include "gsc_vm_entity_methods.inc"
-static int state_receiver(GscRuntime *r,const Value *receiver,int line) {
+/* The caller owns an immediately preceding task certificate. The
+ * receiver itself is still a new value and must be checked live. */
+static int state_receiver_after_entry(GscRuntime *r,const Value *receiver,int line) {
     int alive;
-    if(!entity_task_current(r))return 0;
     if(!r->state_enabled||!receiver)return rfail(r,line,"state receiver is unavailable");
     if(receiver->kind==V_HUDELEM)return hud_receiver(r,receiver,line);
     if(receiver->kind==V_LEVEL)return 1;
@@ -158,6 +159,9 @@ static int state_receiver(GscRuntime *r,const Value *receiver,int line) {
     if(alive!=1)return entity_task_current(r)?rfail(r,line,"state receiver is stale or missing"):0;
     if(r->executing_task&&!refresh_state_context(r,r->executing_task))return 0;
     return 1;
+}
+static int state_receiver(GscRuntime *r,const Value *receiver,int line) {
+    return entity_task_current(r)&&state_receiver_after_entry(r,receiver,line);
 }
 /* WORLD is issued by the class directory. An old object retains its
  * fields after the cache is retired. A field owner alone never authorizes
@@ -224,12 +228,9 @@ static void state_fields_retire_entity(GscRuntime *r,const GscEntityRef *owner) 
             state_field_erase(r,n);
     }
 }
-static int state_field_read(GscRuntime *r,const Value *receiver,const char *name,
-                            int line,Value *out) {
-    int index,property=control_property_descriptor(r->program,name);
-    if(receiver&&receiver->kind==V_HUDELEM)return hud_field_read(r,receiver,name,line,out);
-    if(receiver&&receiver->kind==V_NODE)return node_field_read(r,receiver,name,line,out);
-    if(!state_field_receiver(r,receiver,name,line))return 0;
+static int state_field_value(GscRuntime *r,const Value *receiver,const char *name,
+                             int line,Value *out,int property) {
+    int index;
     if(r->executing_task&&r->executing_task->status==TASK_DEAD)return 0;
     if(receiver->kind==V_ENTITY) {
         int native=entity_field_classify(r,&receiver->entity,name,line);
@@ -250,6 +251,14 @@ static int state_field_read(GscRuntime *r,const Value *receiver,const char *name
     if(index>=0)*out=r->state_fields[index].value;
     else if(receiver->kind==V_VEHICLE_NODE)return vehicle_node_field_read(r,receiver,name,line,out);
     return 1;
+}
+static int state_field_read(GscRuntime *r,const Value *receiver,const char *name,
+                            int line,Value *out) {
+    int property=control_property_descriptor(r->program,name);
+    if(receiver&&receiver->kind==V_HUDELEM)return hud_field_read(r,receiver,name,line,out);
+    if(receiver&&receiver->kind==V_NODE)return node_field_read(r,receiver,name,line,out);
+    if(!state_field_receiver(r,receiver,name,line))return 0;
+    return state_field_value(r,receiver,name,line,out,property);
 }
 static int state_field_write(GscRuntime *r,const Value *receiver,const char *name,
                              const Value *value,int line) {

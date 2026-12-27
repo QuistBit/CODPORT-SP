@@ -1,0 +1,26 @@
+[
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "task_results_finish",
+    "group": "VM",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "        r->results_spare=storage;",
+        "before": "C1PERF_WORK(\"results_saved\",1);C1PERF_WORK(\"results_written_nodes\",nodes);C1PERF_WORK(\"results_written_frames\",frames);"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_take_spare",
+    "group": "VM",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "        task->results=r->results_spare;",
+        "after": "C1PERF_WORK(\"results_reused\",1);"
+      }
+    ]
+  }
+]

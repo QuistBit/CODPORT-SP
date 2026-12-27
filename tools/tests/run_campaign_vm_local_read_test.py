@@ -22,11 +22,12 @@ static Expr expressions[8];
 static StateField fields[4];
 static Func functions[3];
 static char formals[4][64]={"a","b","c","d"};
-static int owners,actors,allocations,live,host_reads,fail_read,stale_peer;
+static int owners,actors,allocations,live,host_reads,fail_read,stale_peer,retire_guard;
 static int classify(void*user,const GscEntityRef*ref,const char*name,char*error,size_t size){
     assert(!user&&ref->slot==5&&ref->generation==1&&!strcmp(name,"mark"));
     ++host_reads;
     if(fail_read)live=0;
+    if(retire_guard)stale_peer=1;
     return GSC_ENTITY_FIELD_DYNAMIC;
 }
 static uint64_t ticks;
@@ -168,6 +169,67 @@ static Counts check(int mode,int native,int observe,int retire){
     t->initial_thread_result=NULL;
     runtime.r55_breakdown_scope=NULL;
     return (Counts){owners,actors,allocations,8000-budget};
+}
+
+static int reader_case;
+static int borrowed_actor_read(void *arg,const GscEntityRef *ref){
+    int ok=validate(arg,ref);
+    if(reader_case==5)((GscEntityRef*)ref)->slot++;
+    if(reader_case==6)runtime.now_ms++;
+    if(reader_case==9)live=0;
+    return ok;
+}
+static void actor_bound_case(int look,int mode){
+    GscBreakdown55 scope={0};
+    R232ActorAnimationLease a={0};
+    R232ActorLookLease l={0};
+    Task*t=bind_task(mode!=1&&mode!=9);
+    GscRuntime*r=&runtime;
+    int ok;
+    r->entity_method_busy=1;
+    r->actor_animations_enabled=r->actor_look_enabled=r->map_actor_look_enabled=1;
+    a.runtime=l.runtime=r;
+    a.task=l.task=t;
+    a.serial=l.serial=t->serial;
+    a.instance=l.instance=r->array_token;
+    a.catalog=l.catalog=r->animation_namespace.identity;
+    a.now=l.now=r->now_ms;
+    a.host=r->actor_animations;l.host=r->actor_look;
+    a.entity=l.entity=t->initial_self.entity;
+    l.has_argument=1;l.argument=l.entity;l.argument.slot=6;
+    if(mode==2){scope.clock=clock_read;r->r55_breakdown_scope=&scope;}
+    if(mode==3)a.entity.slot=l.entity.slot=6;
+    if(mode==4){stale_peer=1;if(!look)a.entity.slot=t->certificate.owner.slot=6;}
+    if(mode==7)live=0;
+    if(mode==8)r->readonly_context.actor_current=NULL;
+    if(mode==10)r->map_actor_look_enabled=r->map_actor_animations_enabled=0;
+    reader_case=mode;
+    if(mode==5||mode==6||mode==9)r->entities.validate=r->readonly_entity_validate=borrowed_actor_read;
+    ok=look?actor_look_current(&l):actor_animation_current(&a);
+    assert(!a.checking&&!l.checking);
+    if(mode==4||mode==5||mode==6||mode==7||mode==9){
+        assert(!ok);
+        if(mode==4)assert(actors>=2&&allocations==(look?2:1));
+        if(mode==5)assert(strstr(r->error,"mutated its borrowed identity"));
+        if(mode==7)assert(!allocations&&t->context_retired);
+        if(mode==9)assert(t->context_retired);
+    }else{
+        assert(ok&&!r->error[0]&&allocations==(look?2:1));
+        if(!mode){
+            assert(actors==1&&owners==1);
+            /* The successful read must not survive the callback return. */
+            live=0;
+            assert(!(look?actor_look_current(&l):actor_animation_current(&a)));
+            assert(t->context_retired&&actors==2);
+        }else assert(actors>=2);
+    }
+    r->now_ms=0;r->entity_method_busy=0;r->r55_breakdown_scope=NULL;
+    r->error[0]=0;r->actor_animations_enabled=r->actor_look_enabled=r->map_actor_look_enabled=0;
+    stale_peer=reader_case=0;
+}
+static void actor_bound_cases(void){
+    for(int look=0;look<=1;look++)for(int mode=0;mode<=10;mode++)actor_bound_case(look,mode);
+    puts("PASS actor/read ownership, look target, post-call loss, fallback, stale and mutated leases");
 }
 static void expect_zero(const void *p,size_t size){
     static const unsigned char zero[sizeof(ResultsPending)];
@@ -311,9 +373,88 @@ static void numeric_cases(void){
     }
     printf("PASS %d integer, float, mixed comparisons and provider-backed arithmetic cases\n",count);
 }
+
+/* The first read covers the task, not the expression receiver. A field
+ * classification may retire either that task or a different guard. */
+static void receiver_edge(int native,int observe,int which){
+    Task*t=bind_task(native);
+    GscBreakdown55 scope={0};
+    int before,entry=0,exitRead=0,budget=8000,ok;
+    Value result={0},peer=t->initial_self;
+    peer.entity.slot=6;
+    assemble(EMPTY_RETURN);
+    scope.clock=clock_read;runtime.r55_breakdown_scope=observe?&scope:NULL;
+    assert(push_frame(&runtime,t,0,NULL,0,&t->initial_self,0));
+    if(which==1)strcpy(expressions[4].name,"level");
+    if(which==2){
+        assert(assignment(&runtime,t->frames,"peer",peer,0));
+        strcpy(expressions[4].name,"peer");
+        stale_peer=1;
+    }
+    if(which==3)fail_read=1;
+    if(which==4){
+        continuation.pending[0].owner=peer;
+        continuation.pending[0].owner_guard=1;
+        retire_guard=1;
+    }
+    fields[0].used=1;fields[0].owner_kind=which==1?V_LEVEL:V_ENTITY;
+    fields[0].owner=t->initial_self.entity;strcpy(fields[0].name,"mark");
+    fields[0].value.kind=V_NUMBER;fields[0].value.number=19;
+    assert(results_guard_read(&runtime,t,0,&entry));
+    before=owners;
+    ok=results_eval_continuation(&runtime,t,t->frames,5,&result,0,&budget,entry,&exitRead);
+    if(which<2){
+        assert(ok==1&&result.kind==V_NUMBER&&result.number==19&&!runtime.error[0]);
+        assert(host_reads==(which==0));
+        if(native&&!observe){
+            assert(exitRead&&owners-before==(which==1?0:2));
+        }else assert(owners>before);
+    }else if(which==3){
+        assert(!ok&&host_reads==1&&!runtime.error[0]&&t->context_retired);
+    }else{
+        assert(!ok&&host_reads==(which==4)&&live);
+        assert(strstr(runtime.error,"state receiver is stale or missing"));
+    }
+    if(t->depth)frame_release(t->frames);
+    t->depth=0;runtime.error[0]=0;runtime.r55_breakdown_scope=NULL;
+    stale_peer=retire_guard=0;
+}
+static void method_statement(int native,int observe,int stale){
+    Task*t=bind_task(native);
+    GscBreakdown55 scope={0};
+    int budget=8000;
+    Value result={0},peer=t->initial_self;
+    peer.entity.slot=6;
+    assemble(FOUR_ARGUMENTS);
+    scope.clock=clock_read;runtime.r55_breakdown_scope=observe?&scope:NULL;
+    t->initial_thread_result=&result;
+    assert(push_frame(&runtime,t,0,NULL,0,&t->initial_self,0));
+    assert(assignment(&runtime,t->frames,"peer",peer,0));
+    strcpy(expressions[4].name,"peer");
+    instructions[1].kind=I_METHOD;instructions[1].receiver=4;
+    instructions[1].receiver_binding_kind=GSC_RECEIVER_TARGET_LOCAL_SCRIPT;
+    instructions[1].receiver_script_target=1;
+    stale_peer=stale;
+    assert(run_task_results(&runtime,t,&budget)==!stale);
+    if(stale){
+        assert(strstr(runtime.error,"state receiver is stale or missing")&&live&&t->depth==1);
+        frame_release(t->frames);t->depth=0;
+    }else assert(!t->depth&&result.kind==V_NUMBER&&result.number==1);
+    t->initial_thread_result=NULL;runtime.error[0]=0;
+    stale_peer=0;runtime.r55_breakdown_scope=NULL;
+}
+static void receiver_cases(void){
+    for(int mask=0;mask<4;mask++){
+        for(int i=0;i<5;i++)receiver_edge(mask&1,mask>>1,i);
+        for(int i=0;i<2;i++)method_statement(mask&1,mask>>1,i);
+    }
+    puts("PASS receiver task reads, fresh method targets, stale peer and classifier retirement");
+}
 int main(void){
     int m,one=0;
+    actor_bound_cases();
     numeric_cases();
+    receiver_cases();
     for(m=0;m<=NUMBER_FIELD;m++){
         Counts a=check(m,1,0,0),b=check(m,1,1,0),c=check(m,0,0,0),d=check(m,0,1,0);
         printf("case %d steps %d native %d observer %d generic %d\n",m,a.steps,a.maps,b.maps,c.maps);

@@ -54,9 +54,11 @@ static int actor_look_current(void *context) {
     if(l->checking)return rfail(r,0,"actor animation current callback reentered");l->checking=1;
     ok=entity_task_current(r)&&actor_look_scope(l);
     if(ok&&r->readonly_context.frame_active&&readonly_context_selected(r,l->task)){
+        int direct=r->map_actor_look_enabled&&actor_same_native_reader(r,l->task,&l->entity);
         int alive=actor_readonly_entity_live(r,&l->entity)&&actor_look_scope(l)&&
             (!l->has_argument||actor_readonly_entity_live(r,&l->argument));
-        ok=entity_task_current(r)&&actor_look_scope(l)&&alive;
+        ok=(direct&&alive&&actor_look_scope(l))||
+            (entity_task_current(r)&&actor_look_scope(l)&&alive);
     }else if(ok)ok=anim_data_current(r,l->task)&&actor_look_scope(l)&&
         state_entity_live(r,&l->entity)==1&&actor_look_scope(l)&&
         (!l->has_argument||state_entity_live(r,&l->argument)==1)&&actor_look_scope(l)&&entity_task_current(r)&&actor_look_scope(l);

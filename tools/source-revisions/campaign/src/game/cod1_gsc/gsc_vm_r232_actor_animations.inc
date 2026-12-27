@@ -55,9 +55,18 @@ static int actor_animation_scope(const R232ActorAnimationLease *l) {
         r->now_ms==l->now&&r->executing_task==l->task&&l->task&&l->task->serial==l->serial&&l->task->status!=TASK_DEAD&&
         !memcmp(&r->actor_animations,&l->host,sizeof(l->host));
 }
-/* Only the explicitly bound Session allocation reader may enter this
- * callback-free group. The caller fences the complete group on both sides;
- * no result survives this current() invocation or any host callback. */
+/* Only the selected campaign actor validating its own allocation can
+ * finish the current() operation on the opening certificate. In this
+ * group the bound Session validator reads live GAME allocations, with
+ * no script/host dispatch. Other classes, observers, returning bodies
+ * and every failed read retain the original second certificate. */
+static int actor_same_native_reader(const GscRuntime *r,const Task *task,const GscEntityRef *entity){
+    return r->native_readonly_scan==1&&r->map_actor_animations_enabled&&
+        !r->r55_breakdown_scope&&!r->program->developer_value_only&&
+        task->certificate.serial&&!task->returned_body.serial&&
+        task->certificate.current==r->readonly_context.actor_current&&
+        state_ref_equal(&task->certificate.owner,entity);
+}
 static int actor_readonly_entity_live(GscRuntime *r,const GscEntityRef *ref){
     GscEntityRef original=*ref,borrowed=original;int alive;
     if(!original.epoch||!original.generation)return 0;
@@ -73,11 +82,10 @@ static int actor_animation_current(void *context) {
     if(l->checking)return rfail(r,0,"actor animation current callback reentered");l->checking=1;
     ok=entity_task_current(r)&&actor_animation_scope(l);
     if(ok&&r->readonly_context.frame_active&&readonly_context_selected(r,l->task)){
+        int direct=actor_same_native_reader(r,l->task,&l->entity);
         int alive=actor_readonly_entity_live(r,&l->entity);
-        /* The opening certificate already validates anim_data. All work
-         * since it is a bound allocation read; retain the closing fence
-         * even when that allocation is no longer present. */
-        ok=entity_task_current(r)&&actor_animation_scope(l)&&alive;
+        ok=(direct&&alive&&actor_animation_scope(l))||
+            (entity_task_current(r)&&actor_animation_scope(l)&&alive);
     }else if(ok)ok=anim_data_current(r,l->task)&&actor_animation_scope(l)&&
         state_entity_live(r,&l->entity)==1&&actor_animation_scope(l)&&entity_task_current(r)&&actor_animation_scope(l);
     l->checking=0;if(!r243_source_runtime_current(r))return 0;return ok;
