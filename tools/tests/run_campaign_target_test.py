@@ -58,7 +58,7 @@ static void vectors(void){
   C1PostinitPosition p={0},before;
   p.position[0]=-600;p.position[1]=30;p.position[2]=20;
   p.goal[0]=400;p.goal[2]=30;p.radius=radii[r];p.cell20=124;
-  p.node8=state!=0;p.node4c=state==2?3:0;p.node40=claim==2?3:claim?4:0;p.enemy=enemy;
+  p.plannedBase=4;p.node8=state!=0;p.node4c=state==2?3:0;p.node40=claim==2?3:claim?4:0;p.enemy=enemy;
   p.path6f4=words[c];p.cursor6fa=cursors[c];p.cell774=1000;p.cell7e4=0x11223344;
   p.cell78f=(unsigned char)oldrange;
   before=p;

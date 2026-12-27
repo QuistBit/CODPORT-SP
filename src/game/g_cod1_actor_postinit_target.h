@@ -80,6 +80,13 @@ __declspec(naked) static int C1TargetRange(const float*current,const float*goal,
 }
 
 #endif
+/* The follow destination (+4C) and active physical claim (+40) may
+ * name the same node. 739A0 and 73810 read Actor+A4, the projected
+ * base after queue reduction. In states 1 and 5 even this shared claim
+ * is independent of the order. The state exit owns its later release. */
+static int C1GoalDropsClaim(const C1PostinitPosition*s){
+ return s->node4c&&s->node40==s->node4c&&s->plannedBase!=1&&s->plannedBase!=5;
+}
 /* 739A0 leaves the current enemy intact. A live enemy affects the radius
  * in 51DF0 only with contact and a base state other than 4. A caller
  * accepting that branch must first bind the sentient and the contact. */
@@ -94,7 +101,7 @@ static int C1PositionTargetWrite(C1PostinitPosition*s,const float target[3],int 
  v.cell20=-1.0f;
  if(changed){
 #if defined(_MSC_VER) && defined(_M_IX86)
-  if(v.node4c&&v.node40==v.node4c)v.node40=0;
+  if(C1GoalDropsClaim(&v))v.node40=0;
   memcpy(v.goal,target,12);v.node8=0;v.node4c=0;v.path6f4=0;v.cell774=0;v.cell7e4=0;
   v.cell78f=(unsigned char)C1TargetRange(v.position,target,v.radius);
 #else
@@ -121,7 +128,7 @@ static int C1MappedNodeTargetApply(C1PostinitPosition*s,const float target[3],in
 }
 /* 739A0 with a live script position. The caller must own the physical
  * claim (+40) and the separate follow relationship (+8, optional +4C).
- * A changed vector keeps a separate claim. A shared node also releases +40. */
+ * The projected base decides whether a changed vector releases a shared claim. */
 static int C1MappedPositionTargetApply(C1PostinitPosition*s,const float target[3],int running,
                                       int boundEnemy,int boundFollow,int boundClaim){
  return C1PositionPathShape(s,running)&&s->node8==(unsigned)!!boundFollow&&

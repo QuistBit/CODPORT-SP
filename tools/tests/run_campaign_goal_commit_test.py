@@ -32,6 +32,7 @@ typedef struct {
  int positionPostinit,targetAttempted,placedTargetApplied,dynamicTargetApplied,pathPlanning;
  int stationaryGoal,stationaryGoalTick,towerGoalTick;
  struct {int linked;} spatial;
+ struct {int stack[2],top;} critical;
 } cod1ActorRecord_t;
 typedef struct {
  int enemyKnown;GscEntityRef enemy;
@@ -132,6 +133,7 @@ static int read_origin(void*u,const GscNodeRef*n,const char*field,int now,GscNod
  if(fault==20)cod1Actors->stationaryGoalTick++;
  if(fault==21)cod1Actors->stationaryGoal=0;
  if(fault==30)++cod1Sentients->node0044;
+ if(fault==32)cod1Actors->critical.stack[0]=1;
  if(fault==31)++leader.node0044;
  return fault!=18&&current(c);
 }
@@ -192,7 +194,7 @@ static int invoke(void){
 static void preset(int turn,int state,int anchor,int claim){
  cod1ActorRecord_t*a=cod1Actors;
  cod1SentientRecord_t*s=cod1Sentients;
- reset(3);mode=turn;
+ reset(3);mode=turn;a->critical.stack[0]=4;
  a->positionPostinit=a->targetAttempted=a->placedTargetApplied=1;
  a->goal.assignment=7;a->goalGraphReceipt=source.receipt;
  s->rawGoal.position[0]=a->goal.position[0]=14;
@@ -325,15 +327,24 @@ static void nodeFromFollow(void){
   assert(!!a->pathGraphReceipt==(phase==2&&same)&&!!a->defaults.cell0774==same);
   count++;
  }
- for(int n=0;n<11;n++){
-  static const int errors[]={7,8,9,10,14,24,25,28,29,30,31};
+ for(int base=1;base<=11;base++)for(int top=0;top<=1;top++)for(int same=0;same<=1;same++){
+  preset(2,2,1,1);request.positional=0;released=0;s->rawGoal.node0040=31;
+  a->critical.stack[0]=base;a->critical.stack[1]=8;a->critical.top=top;
+  if(same)memcpy(source.position,s->rawGoal.position,12);
+  assert(invoke()&&released==(!same&&base!=1&&base!=5));
+  assert(s->rawGoal.node0040==(released?0:31)&&!!s->claimGraph==!released);
+  assert(!!s->rawGoal.node004c==same&&!!s->followSerial==same);
+  count++;
+ }
+ for(int n=0;n<12;n++){
+  static const int errors[]={7,8,9,10,14,24,25,28,29,30,31,32};
   preset(2,2,1,1);request.positional=0;released=0;
   s->rawGoal.node0040=31;fault=errors[n];
   assert(!invoke()&&!released&&s->rawGoal.node0040==31&&s->rawGoal.node004c==31);
   assert(a->goal.assignment==7&&a->pathGraphReceipt==source.receipt&&s->followSerial==13);
   assert(s->defaults.cell0020==40&&a->defaults.pathWords[0x380/4]==(3|(5<<16)));
  }
- printf("PASS %d node, claim and follow transitions with 11 invalid reads\n",count);
+ printf("PASS %d node, claim and follow transitions with 12 invalid reads\n",count);
 }
 static void currentPosition(void){
  cod1ActorRecord_t*a=cod1Actors;

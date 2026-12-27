@@ -47,6 +47,10 @@ static int ActorGoalReadPosition(const cod1ActorLease_t *l,C1PostinitPosition *v
          !ActorMapContactHeld(l,a))))return 0;
     memset(v,0,sizeof(*v));
     v->enemy=enemy&&enemy->serial;v->node40=s->rawGoal.node0040;
+    if(v->node40){
+        if((unsigned)a->critical.stack[0]-1u>=11u)return 0;
+        v->plannedBase=(unsigned char)a->critical.stack[0];
+    }
     v->node8=follow;v->node4c=s->rawGoal.node004c;
     memcpy(v->position,a->nativeData.entity.origin,12);memcpy(v->goal,s->rawGoal.position,12);
     v->cell20=s->defaults.cell0020;v->radius=s->defaults.goalradius;
@@ -218,7 +222,7 @@ static int ActorMapSetDestination(const GscActorGoalRequest*input,const GscActor
         if(!C1PositionPathShape(&v,path)||!ActorMapLeaderBind(&order,s,&q->target,graph))
             return ActorGoalFailure(q,error,size,"follow leader or path");
         changed=!order.same;
-        if(changed&&v.node4c&&v.node4c==v.node40)next.node40=0;
+        if(changed&&C1GoalDropsClaim(&v))next.node40=0;
     }else{
         if(!C1MappedPositionTargetApply(&next,q->position,path,!!enemy.serial,follow,!!s->claimGraph))
             return ActorGoalFailure(q,error,size,"position vector or path");
@@ -246,7 +250,7 @@ static int ActorMapSetDestination(const GscActorGoalRequest*input,const GscActor
        (follow&&(ActorFollowTarget(s)!=leader||leader->node0044!=anchor||leader->anchorTime!=anchorTime))||
        !ActorGoalReadPosition(l,&verify,&checked,follow)||!ActorSameSenseOwner(&enemy,&checked)||
        memcmp(&v,&verify,sizeof(v))||cod1ActorGoalCancelled)goto done;
-    /* 739A0 and 73810 release only a claim shared with the old follow point.
+    /* The readback pins the projected base as well as both node identities.
      * All fallible owner checks precede the graph transaction. */
     failure="position claim changed";
     if(v.node40&&!next.node40&&!ActorClaimChange(l,now,NULL))goto done;

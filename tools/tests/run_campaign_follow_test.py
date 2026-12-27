@@ -197,12 +197,13 @@ typedef struct {
     unsigned char rawGoalCell078f;
     unsigned sentientIndex;
     uint64_t serial;
-    struct {int claimedNode40Known,claimedNode40,currentStack[4];} turretMount;
+    struct {int claimedNode40Known,claimedNode40,currentStack[4],currentTop;} turretMount;
     struct {int active;uint64_t receipt;GscEntityRef enemy;} combat;
     cod1ActorGoalSnapshot_t goal;
     GscEntityRef owner;
     uint64_t goalGraphReceipt,pathGraphReceipt;int alive,nativeDataInitialized,pathPlanning;
     uint32_t rawGoalCell07e4,goalObservationTail[4];int stationaryGoal;
+    struct {int stack[2],top;} critical;
 } cod1ActorRecord_t;
 typedef struct {
     GscEntityRef owner,enemy;
@@ -679,15 +680,21 @@ static int editCurrent(void*ctx){
  case 7:g_entities[0].r.currentOrigin[1]++;break;
  case 10:++cod1Sentients[3].rawGoal.node004c;break;
  case 11:++((GscActorGoalRequest*)ctx)->target.generation;break;
+ case 12:cod1Actors[1].critical.stack[0]=1;break;
  }
  return 1;
 }
-static int mappedOrder(void){
+static int mappedTarget(int leader,int same){
  cod1ActorLease_t l;
  GscActorGoalRequest in={cod1Sentients[1].owner,cod1Sentients[0].owner},q;
  C1MapGoalOwner owner={44};
  char why[128]={0};
- in.now_ms=level.time;in.positional=2;q=in;
+ in.now_ms=level.time;in.positional=leader?2:1;
+ if(!leader){
+  memset(&in.target,0,sizeof(in.target));
+  in.position[0]=same?400.f:10.f;in.position[1]=same?0.f:20.f;in.position[2]=30.f;
+ }
+ q=in;
  assert(ActorGoalLease(&in.entity,&l));
  int ok=ActorMapSetDestination(&in,&q,&l,orderMode,&owner,level.time,editCurrent,&in,why,sizeof(why));
  assert(!cod1ActorGoalBusy&&!cod1ActorGoalCancelled);
@@ -696,6 +703,7 @@ static int mappedOrder(void){
  assert(ok?!why[0]:!!why[0]);
  return ok;
 }
+static int mappedOrder(void){return mappedTarget(1,0);}
 static void setupOrder(unsigned state,unsigned previous,int claim,unsigned count,int when,int inrange,float x){
  cod1ActorRecord_t*a=cod1Actors+1;
  cod1SentientRecord_t*s=cod1Sentients;
@@ -703,6 +711,7 @@ static void setupOrder(unsigned state,unsigned previous,int claim,unsigned count
  memset(cod1Actors,0,sizeof(cod1Actors));memset(s,0,sizeof(cod1Sentients));
  memset(g_entities,0,sizeof(g_entities));memset(cod1SentientByEntity,0,sizeof(cod1SentientByEntity));
  graph.count=8;level.time=5000;level.previousTime=4950;level.framenum=83;
+ a->critical.stack[0]=4;
  fault=replacementFault=swapped=0;
  for(unsigned i=0;i<8;i++)row(i,1,i+1,(int)i-1,100.f*i,i%3==0?0.f:i%3==1?1.5f:50.f);
  for(unsigned i=0;i<4;i++){
@@ -770,6 +779,35 @@ static void mappedCached(void){
  fault=0;
  puts("PASS releasing a shared point with cached route, new destination, blocked path and ten failures");
 }
+/* 739A0 and 73810 read the projected base, even between a request
+ * and its consumption. Neither the physical base nor an overlay owns
+ * the decision. Include the graph and both path counts in this test. */
+static void baseClaims(void){
+ static const int physical[]={1,2,4,5};
+ static const unsigned counts[]={0,2,32};
+ cod1ActorRecord_t*a=cod1Actors+1;
+ cod1SentientRecord_t*s=cod1Sentients+1;
+ for(int lead=0;lead<=1;lead++){
+  FILE*f=fopen(lead?"leaders.bin":"positions.bin","wb");assert(f);
+  for(int base=1;base<=11;base++)for(int actual=0;actual<4;actual++)
+  for(int top=0;top<=1;top++)for(int planned=0;planned<=1;planned++)
+  for(int c=0;c<3;c++)for(int shared=0;shared<=1;shared++)for(int same=0;same<=1;same++){
+   setupOrder(lead&&same?1:2,shared?4:3,1,counts[c],4930,1,350);
+   a->critical.stack[0]=base;a->critical.stack[1]=8;a->critical.top=planned;
+   a->turretMount.currentStack[0]=physical[actual];a->turretMount.currentStack[1]=8;
+   a->turretMount.currentTop=top;
+   assert(mappedTarget(lead,same));
+   assert(swapped==(!same&&shared&&base!=1&&base!=5));
+   assert(s->claimGraph==(swapped?0:9)&&a->turretMount.claimedNode40==!swapped);
+   assert(a->critical.stack[0]==base&&a->critical.top==planned);
+   assert(a->turretMount.currentStack[0]==physical[actual]&&a->turretMount.currentTop==top);
+   const uint32_t result[]={s->rawGoal.node0040,s->rawGoal.node004c,
+    a->defaults.pathWords[0x380/4],a->defaults.pathWords[0x384/4]>>16};
+   assert(fwrite(result,sizeof(result),1,f)==1);
+  }
+  assert(!fclose(f));
+ }
+}
 static void mappedOrders(void){
  cod1ActorRecord_t*a=cod1Actors+1;
  cod1SentientRecord_t*s=cod1Sentients+1;
@@ -806,14 +844,15 @@ static void mappedOrders(void){
   released+=swapped;repeat+=state==1;total++;
  }
  assert(!fclose(f)&&total==1152&&released==64&&repeat==512);
- for(int i=1;i<=11;i++){
+ baseClaims();
+ for(int i=1;i<=12;i++){
   setupOrder(2,4,1,7,5000,0,350);replacementFault=i;
   assert(!mappedOrder()&&!swapped&&s->rawGoal.node0040==4&&s->rawGoal.node004c==4);
   assert(s->rawGoal.entityGoal.slot==2&&a->goal.assignment==8&&a->pathGraphReceipt==9);
   assert(s->defaults.cell0020==124&&a->defaults.pathWords[0x380/4]==(7|(7<<16)));
   assert(a->defaults.cell0774==1000&&a->rawGoalCell07e4==0x11223344);
  }
- puts("PASS active follow, shared claims and 11 rejected changes during selection");
+ puts("PASS active follow, shared claims and 12 rejected changes during selection");
 }
 int main(void){
     matrix(0);matrix(1);boundaries();followers();followTravel();pending();replayFollow();mappedOrders();
@@ -865,6 +904,13 @@ def main():
         subprocess.run(['cl','/nologo','/std:c11','/MT','/W3','/fp:precise','/I',ROOT/'tools/source-revisions/campaign/src/game','/I',SRC/'gsc_host','/I',SRC,
                         *flags,'follow.c','/link','/incremental:no'],cwd=out,check=True)
         subprocess.run([out/'follow.exe'],cwd=out,check=True)
+        for order, expected in (
+            ('positions','36753cda55511e5d625344672fece938b53dd2a41ebace4fa923e8a664a02054'),
+            ('leaders','e75b7d5f145a5552bff23497a4008c17904dccb923dda107ebd15b2fe44c476a'),
+        ):
+            rows = (out / (order + '.bin')).read_bytes()
+            assert len(rows)==2112*16 and hashlib.sha256(rows).hexdigest()==expected
+            print('PASS 2112 GAME projected base and cover comparisons for', order)
         replacement=(out/'replacement.bin').read_bytes()
         assert len(replacement)==1152*76
         assert hashlib.sha256(replacement).hexdigest()=='bdb9caf416d760700dd8540e265eee7829497979bf110ccb3b0c8cdfb7d79e40'
