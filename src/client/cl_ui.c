@@ -28,6 +28,7 @@ If you have questions concerning this license or the applicable additional terms
 
 
 #include "client.h"
+#include "cl_cod1_mode.h"
 
 #include "../game/botlib.h"
 
@@ -672,10 +673,25 @@ static void Key_KeynumToStringBuf( int keynum, char *buf, int buflen ) {
 Key_GetBindingBuf
 ====================
 */
+/* ItemParse_cvar maps the retail bind widget to +cod1mode. Give both
+ * spellings one row while editing SP controls, without rewriting the
+ * player's original config when an unrelated binding is saved. */
+static qboolean Key_Cod1ModeAlias( const char *binding ) {
+    return binding && !Q_stricmp(binding,"weapalt") && cls.state==CA_ACTIVE &&
+        cls.cgameStarted && cl.snap.valid && !clc.demoplaying && CL_Cod1ModeMap();
+}
+
+static void Key_SetBindingFromUI( int keynum, const char *binding ) {
+    if ( binding && !Q_stricmp(binding,"+cod1mode") &&
+         Key_Cod1ModeAlias(Key_GetBinding(keynum)) ) return;
+    Key_SetBinding(keynum,binding);
+}
+
 static void Key_GetBindingBuf( int keynum, char *buf, int buflen ) {
 	char    *value;
 
 	value = Key_GetBinding( keynum );
+	if ( Key_Cod1ModeAlias(value) ) value = "+cod1mode";
 	if ( value ) {
 		Q_strncpyz( buf, value, buflen );
 	} else {
@@ -698,6 +714,7 @@ Ket_SetCatcher
 ====================
 */
 void Key_SetCatcher( int catcher ) {
+	if ( catcher ) CL_Cod1ModeStop();
 	cls.keyCatchers = catcher;
 }
 
@@ -967,7 +984,7 @@ int CL_UISystemCalls( int *args ) {
 		return 0;
 
 	case UI_KEY_SETBINDING:
-		Key_SetBinding( args[1], VMA( 2 ) );
+		Key_SetBindingFromUI( args[1], VMA( 2 ) );
 		return 0;
 
 	case UI_KEY_ISDOWN:
