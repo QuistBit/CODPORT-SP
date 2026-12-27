@@ -16,6 +16,7 @@ int G_Cod1PathSpawnWorldReady(void);
 int G_Cod1PathHealthStart(gentity_t*,gitem_t*,GscEntityRef*);
 void G_Cod1PathHealthPending(gentity_t*,const GscEntityRef*);
 int G_Cod1PathHealthDataCurrent(const GscEntityRef*);
+int G_Cod1PathWeaponPickupCurrent(const GscEntityRef*);
 int G_Cod1PathHealthFinishStart(gentity_t*,GscEntityRef*);
 void G_Cod1PathHealthFinished(gentity_t*,const GscEntityRef*);
 /* Exact unused RTCW adapter reserve; supplies NO native entity flags. */
