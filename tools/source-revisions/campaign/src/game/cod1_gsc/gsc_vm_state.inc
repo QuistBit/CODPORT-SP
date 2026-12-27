@@ -186,20 +186,31 @@ static int state_field_receiver(GscRuntime *r,const Value *receiver,const char *
     }
     return 1;
 }
-static int state_field_index(GscRuntime *r,const Value *receiver,const char *name) {
-    int n,end=state_fields_scan_end(r);
-    for(n=0;n<end;n++) {
-        const StateField *field=&r->state_fields[n];
-        /* Both predicates are pure reads of VM-owned storage. Compare the
-         * complete owner first; other actors' fields need no name comparison.
-         * The ascending first-match rule and every identity component remain. */
-        if(field->used&&field->owner_kind==receiver->kind&&
+static int state_field_match(const GscRuntime *r,const StateField *field,
+                             const Value *receiver,const char *name){
+    return field->used&&field->owner_kind==receiver->kind&&
            (receiver->kind==V_LEVEL||
             (receiver->kind==V_VEHICLE_NODE?vehicle_node_ref_equal(&field->vehicle_owner,&receiver->vehicle_node):
             (receiver->kind==V_STRUCT||receiver->kind==V_ANIM)?field->struct_owner==receiver->object:
              state_ref_equal(&field->owner,&receiver->entity)))&&
-           (r->controls_enabled?control_field_equal(field->name,name):!strcmp(field->name,name)))return n;
+           (r->controls_enabled?control_field_equal(field->name,name):!strcmp(field->name,name));
+}
+static int state_field_index(GscRuntime *r,const Value *receiver,const char *name) {
+    int n,end=state_fields_scan_end(r);
+    if(state_fields_indexed(r)&&name&&receiver){
+        int kind=receiver->kind,previous=0;
+        unsigned bucket=state_field_bucket(kind,kind==V_LEVEL?0:
+            kind==V_VEHICLE_NODE?receiver->vehicle_node.index:
+            (kind==V_STRUCT||kind==V_ANIM)?receiver->object:receiver->entity.slot,name);
+        int slot=r->field_heads[bucket];
+        while(slot&&slot>previous&&slot<=end){
+            n=slot-1;
+            if(state_field_match(r,r->state_fields+n,receiver,name))return n;
+            previous=slot;slot=r->field_next[n];
+        }
+        if(!slot)return -1;
     }
+    for(n=0;n<end;n++)if(state_field_match(r,r->state_fields+n,receiver,name))return n;
     return -1;
 }
 /* A committed deletion owns this callback-free retirement boundary. Keep
@@ -210,7 +221,7 @@ static void state_fields_retire_entity(GscRuntime *r,const GscEntityRef *owner) 
     for(n=0;n<end;n++) {
         StateField *field=r->state_fields+n;
         if(field->used&&field->owner_kind==V_ENTITY&&state_ref_equal(&field->owner,owner))
-            memset(field,0,sizeof(*field));
+            state_field_erase(r,n);
     }
 }
 static int state_field_read(GscRuntime *r,const Value *receiver,const char *name,
@@ -269,7 +280,7 @@ static int state_field_write(GscRuntime *r,const Value *receiver,const char *nam
         return bridge_property_write(r,receiver,property,value,line);
     if(value->kind==V_UNDEFINED&&receiver->kind==V_STRUCT&&world_handle(r,receiver->object)) {
         index=state_field_index(r,receiver,name);
-        if(index>=0)memset(&r->state_fields[index],0,sizeof(StateField));
+        if(index>=0)state_field_erase(r,index);
         return 1;
     }
     /* Copy every input before a reserve may move the arena. */
