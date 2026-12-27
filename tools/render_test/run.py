@@ -90,6 +90,8 @@ def command(args, folder, size, bsp=None):
         opts["rt_static"] = 1
     if args.drop:
         opts["rt_drop"] = 1
+    if args.fog:
+        opts["rt_fog"] = 1
     if args.tga:
         opts["rt_tga"] = 1
     if args.hud != 1:
@@ -157,7 +159,7 @@ def run_batch(args, folder, size, plan, pages, key, reference, packet=None, stat
                 seconds=round(time.monotonic()-start, 3))
     store(folder/"process.json", meta)
     try:
-        record = evidence(home, pages, reference, size, static=args.static, bsp=bsp)
+        record = evidence(home, pages, reference, size, static=args.static, bsp=bsp, fog=args.fog)
     except (OSError, UnicodeError, KeyError, ValueError) as exc:
         record = dict(schema="render_test_evidence_v1", complete=False, shots=[],
                       errors=[dict(reason="capture-error", detail=str(exc))])
@@ -207,6 +209,8 @@ def execute(args):
     cases = read_catalog(port/"main")
     pages = by_page(cases)
     inspect_bsp = bsp_pages.requested(args)
+    if args.fog and inspect_bsp:
+        raise ValueError("--fog is available on render_test only")
     if args.map and not inspect_bsp:
         raise ValueError("--map requires --world or --inline")
     if inspect_bsp:
@@ -227,6 +231,8 @@ def execute(args):
     inputs = identify(port)
     original = assets(game, args.hash_pk3)
     settings = dict(hud=args.hud, drop=args.drop, settle=args.settle, software=args.software, tga=args.tga)
+    if args.fog:
+        settings["rt_fog"] = 1
     if inspect_bsp:
         settings["bsp_maps"] = bsp_pages.sources(game, chunks, pages)
     if args.static:
@@ -358,6 +364,7 @@ def parser():
     p.add_argument("--hud", type=int, choices=[0, 1, 2], default=1)
     p.add_argument("--background", type=int, nargs="+", default=[0])
     p.add_argument("--drop", action="store_true", help="request physical drops for weapon definitions")
+    p.add_argument("--fog", action="store_true", help="require the range's 0..480 CoD fog target in each view")
     p.add_argument("--settle", type=int, help="minimum real GAME settling time in ms")
     screen = p.add_mutually_exclusive_group()
     screen.add_argument("--resolution", type=resolution, nargs="+", default=[(960, 540)])

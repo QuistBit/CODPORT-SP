@@ -48,14 +48,14 @@ void CG_RenderTestStart(void) {
 }
 static void RTC_PrintHelp(void) {
     CG_Printf("rt zone A..I | page -1..N | next | prev | slot -1..7 | solo 0/1 | pick <name>\n");
-    CG_Printf("rt cam 0..5 (0 walk) | distance 64..2800 | spin -360..360 | yaw -360..360 | turret 0/1 | drop 0/1\n");
+    CG_Printf("rt cam 0..5 (0 walk) | distance 64..2800 | spin -360..360 | yaw -360..360 | turret 0/1 | drop 0/1 | fog 0/1\n");
     CG_Printf("rt anim <clip|off> | pause 0/1 | time <ms|-1> | overlay 0/1 | trace 0..2 | reset\n");
     CG_Printf("rt hud 0/1/2   H showcase slot 0 compass, 1..3 BAR, 4 frag, 5 arc, 6 FG42, 7 Springfield\n");
     CG_Printf("rt view <weapon|off>   F showcase slots 0 idle, 1 fire, 2 reload, 3 ADS fire, 4 bolt, 5 empty, 6 raise, 7 drop\n");
 }
 void CG_RenderTestControls(void) {
     static const char *const keys[]={"page","slot","solo","cam","distance","spin","yaw",
-        "turret","drop","pause","time","overlay","trace","hud","fx","light","bg","height","angle"};
+        "turret","drop","fog","pause","time","overlay","trace","hud","fx","light","bg","height","angle"};
     char action[32],value[RT_LABEL_MAX],key[48];
     int i;
     if (!cg_renderTestActive) {
@@ -367,8 +367,12 @@ void CG_RenderTestScene(void) {
             RTC_Panel(s);
     }
     if (!rtc.ready || log) {
-        CG_Printf("[render_test] stage=frame serial=%d tick=%d time=%d expected=%d seen=%d submitted=%d camera=%d origin=%.1f,%.1f,%.1f angles=%.1f,%.1f,%.1f\n",
-                  rtc.serial,cg.snap->serverTime,rtc.elapsed,expected,seen,draw,rtc.cam,
+        int fog=0;
+#if defined(COD1_DIRECT_FOG_WIP) && COD1_DIRECT_FOG_WIP
+        fog=CG_Cod1DirectFogActive() && RTC_Read("r_wolffog",0,1,0);
+#endif
+        CG_Printf("[render_test] stage=frame serial=%d tick=%d time=%d expected=%d seen=%d submitted=%d camera=%d fog=%d origin=%.1f,%.1f,%.1f angles=%.1f,%.1f,%.1f\n",
+                  rtc.serial,cg.snap->serverTime,rtc.elapsed,expected,seen,draw,rtc.cam,fog,
                   cg.refdef.vieworg[0],cg.refdef.vieworg[1],cg.refdef.vieworg[2],
                   cg.refdefViewAngles[0],cg.refdefViewAngles[1],cg.refdefViewAngles[2]);
     }

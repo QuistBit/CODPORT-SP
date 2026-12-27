@@ -229,7 +229,7 @@ def case_evidence(shot, slot, entry, section):
     return rec
 
 
-def evidence(home, pages, baseline=None, requested_size=None, *, static=False, bsp=None):
+def evidence(home, pages, baseline=None, requested_size=None, *, static=False, bsp=None, fog=False):
     """Analyze the private profile/main directory of a single run."""
     home = Path(home)
     plan = decode((home/"render_test.plan").read_bytes(), pages)
@@ -276,6 +276,8 @@ def evidence(home, pages, baseline=None, requested_size=None, *, static=False, b
         if not frames:
             errors.append(dict(shot=s.label, reason="no-matching-view"))
             continue
+        if fog and frames[-1].get("fog") != "1":
+            errors.append(dict(shot=s.label, reason="fog-not-active"))
         # The old page can draw again between select and plan. Bindings for
         # the new selection precede plan, GAME rows and client layers follow it.
         section = [e for e in before if e["stage"] == "binding"

@@ -96,7 +96,7 @@ typedef struct {
     RT_Catalog *db;
     RT_Choice choice;
     RT_Object objects[RT_MAX_ROWS];
-    int total,serial,now,prev,seek,spin,angle,trace,lastTrace,staticPage;
+    int total,serial,now,prev,seek,spin,angle,trace,lastTrace,staticPage,fog;
     uint64_t dropEpoch;
 } RT_Run;
 static RT_Run rt;
@@ -523,12 +523,25 @@ static void RT_Publish(void) {
 }
 #include "g_cod1_render_bsp.inc"
 
+/* Exercise GAME's retained and live CoD fog routes. Only the diagnostic
+ * arena owns this target. Mission BSP inspection keeps its own settings. */
+static void RT_Fog(void) {
+    int requested=RT_Get("rt_fog",0,1,0),ok=0;
+    if (rt.fog==requested) return;
+    rt.fog=requested;
+#if defined(COD1_DIRECT_FOG_WIP) && COD1_DIRECT_FOG_WIP
+    ok=requested?G_Cod1SetCullFog(0,480,0.10f,0.10f,0.13f,0):G_Cod1DirectFogClear(0);
+#endif
+    G_Printf("[render_test] stage=fog enabled=%d accepted=%d\n",requested,ok);
+}
+
 static void G_RenderTestFrame(void) {
     RT_Choice desired;
     int changed,i,log,seek,delta=level.time-rt.prev;
     rt.prev=level.time;
     RT_ReadControl(&desired);
     if (rtBsp.active) { RT_BspFrame(&desired); return; }
+    RT_Fog();
     changed=!rt.serial || memcmp(&rt.choice,&desired,sizeof(desired))!=0;
     if (changed) RT_Plan(&desired);
     rt.spin=RT_Get("rt_spin",-360,360,0);

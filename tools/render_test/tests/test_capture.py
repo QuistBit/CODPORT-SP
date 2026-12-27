@@ -93,6 +93,17 @@ class CaptureTests(unittest.TestCase):
         record["key"] = self.key
         run.store(self.home.parent/"evidence.json", record)
 
+    def test_require_live_fog(self):
+        def read():
+            return evidence.evidence(self.home, self.pages, fog=True)
+        for marker in (b"", b" fog=0", b" fog=1"):
+            self.console.write_bytes(self.log.replace(b"camera=1", b"camera=1"+marker))
+            expected = marker == b" fog=1"
+            self.assertEqual(read()["complete"], expected)
+            self.assertTrue(self.read()["complete"])
+            if not expected:
+                self.assertIn("fog-not-active", {x["reason"] for x in read()["errors"]})
+
     def test_plans(self):
         self.assertEqual(plans.decode(self.plan, self.pages), [self.shot])
         for bad in (self.plan[:-1], self.plan.replace(b"test", b"../me"),
