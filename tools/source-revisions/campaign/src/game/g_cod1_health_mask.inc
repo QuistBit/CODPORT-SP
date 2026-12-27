@@ -174,6 +174,19 @@ static int Cod1HealthCurrent(const GscEntityRef*ref){
  return Cod1HealthResource(ref)&&Cod1HealthSnapshotMatches(e,h);
 }
 
+/* A completed BSP weapon can leave the initial item mask only once.
+ * Validate the same allocation, descriptor, registry and linked body as
+ * its construction receipt. Never issue a configstring trap in pickup
+ * or refresh a stale receipt. Script handoffs have a separate owner. */
+int G_Cod1PathWeaponPickupCurrent(const GscEntityRef*ref){
+ const C1HealthMask*h;const C1PathEntityRecord*r;
+ if(cod1HealthReadBusy||!G_Cod1PathHealthDataCurrent(ref))return 0;
+ r=cod1PathEntities+ref->slot;h=cod1HealthMasks+ref->slot;
+ return r->kind==9&&r->birth==3&&r->present&&r->entity.slot==ref->slot&&
+  r->nativeContents==0x407c0108u&&h->phase==4&&!G_Cod1ItemLifecycleOwns(ref)&&
+  Cod1HealthSnapshotMatches(g_entities+ref->slot,h)&&Cod1WeaponMaskCurrent(ref->slot);
+}
+
 /* Read existing exact initial ownership without consuming/refreshing it. */
 int G_Cod1PathHealthPreparedItem(const GscEntityRef*input){
  GscEntityRef ref;gentity_t before;int phase;

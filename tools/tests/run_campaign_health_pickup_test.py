@@ -43,6 +43,7 @@ static void unexpected(void){assert(0);}
 #define G_Cod1GscTestCarbineActive() selected
 #define G_Cod1GscNativeCampaignActive() campaign
 #define G_Cod1PathHealthDataCurrent(r) (placed&&G_Cod1EntitySameAllocation(r))
+#define G_Cod1PathWeaponPickupCurrent(r) 0 /* No BSP weapon receipt in the kit fixture. */
 #define G_Cod1GscTestCarbineSpawnAllowed(name) 0
 #define G_Cod1EntityCapture capture
 #define G_Cod1EntitySameAllocation(r) ((r)->epoch==13&&(r)->generation==generation&&(r)->slot==kit.s.number)
