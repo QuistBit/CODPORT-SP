@@ -3,6 +3,8 @@
  * Shared stage owner also serves kind9 authored weapons, whose distinct
  * CW binding is checked below. Only masked participation, not geometry. */
 #include "g_cod1_weapon_mask.inc"
+#include "../qcommon/cod1_exact_bytes_r242.h"
+#include <stddef.h>
 #include "g_cod1_item_lifecycle.h"
 void Use_Item(gentity_t*,gentity_t*,gentity_t*);
 typedef struct {
@@ -12,13 +14,15 @@ typedef struct {
 static C1HealthMask cod1HealthMasks[MAX_GENTITIES];
 static int cod1HealthReadBusy;
 static int Cod1HealthSnapshotMatches(const gentity_t*e,const C1HealthMask*h){
- gentity_t expected=h->snapshot;
+ const gentity_t*expected=&h->snapshot;
+ const size_t field=offsetof(gentity_t,scriptStatusCurrent),after=field+sizeof(e->scriptStatusCurrent);
  /* G_RunThink copies this exact inactive RTCW script status before every
-  * callback. It does not change native health state. Accept only the
-  * initial shadow or this exact copy; all other bytes remain fenced. */
- if(!memcmp(&e->scriptStatusCurrent,&expected.scriptStatus,sizeof(expected.scriptStatus)))
-  expected.scriptStatusCurrent=expected.scriptStatus;
- return !memcmp(e,&expected,sizeof(expected));
+  * callback. Only this field can match either shadow. Compare every byte
+  * on both sides, including padding, without materializing another body. */
+ return (!memcmp(&e->scriptStatusCurrent,&expected->scriptStatus,sizeof(e->scriptStatusCurrent))||
+         !memcmp(&e->scriptStatusCurrent,&expected->scriptStatusCurrent,sizeof(e->scriptStatusCurrent)))&&
+  R242ExactATRBytesEqual(e,expected,field)&&
+  !memcmp((const unsigned char*)e+after,(const unsigned char*)expected+after,sizeof(*e)-after);
 }
 static const char*Cod1HealthModel(const char*name){
  if(!name)return NULL;
@@ -29,7 +33,7 @@ static const char*Cod1HealthModel(const char*name){
 }
 /* 1C5A0/1C080 leave the script name untouched. Keep both identity and
  * bytes across registration, delayed dispatch and engine reentry. */
-int G_Cod1PathHealthDataCurrent(const GscEntityRef*ref){
+static int Cod1HealthDataFields(const GscEntityRef*ref){
  const C1HealthMask*h;const C1PathEntityRecord*r;const gentity_t*e;const char*model;
  if(!G_Cod1EntitySameAllocation(ref))return 0;
  r=cod1PathEntities+ref->slot;h=cod1HealthMasks+ref->slot;e=g_entities+ref->slot;
@@ -39,15 +43,16 @@ int G_Cod1PathHealthDataCurrent(const GscEntityRef*ref){
     e->item!=bg_itemlist+h->itemIndex||memcmp(e->item,&h->item,sizeof(h->item))||
     !e->classname||!e->item->classname||strcmp(h->classText,e->classname)||
     !e->model||strcmp(h->modelText,e->model))return 0;
- if(r->kind==9){
-  /* Read-only resource verification fences the complete registry on
-   * both sides of the lookup. Construction also guards other calls. */
-  return e->item->giType==IT_WEAPON&&
-   ((h->phase==2||h->phase==4)||Cod1WeaponMaskCurrent(ref->slot));
- }
+ if(r->kind==9)return e->item->giType==IT_WEAPON;
  model=Cod1HealthModel(e->classname);
  return e->item->giType==IT_HEALTH&&!strcmp(e->item->classname,e->classname)&&
   model&&!strcmp(model,e->model);
+}
+int G_Cod1PathHealthDataCurrent(const GscEntityRef*ref){
+ const C1HealthMask*h;
+ if(!Cod1HealthDataFields(ref))return 0;
+ h=cod1HealthMasks+ref->slot;
+ return cod1PathEntities[ref->slot].kind!=9||h->phase==2||h->phase==4||Cod1WeaponMaskCurrent(ref->slot);
 }
 static int Cod1HealthItemIndex(const gitem_t*item){
  uintptr_t p=(uintptr_t)item,b=(uintptr_t)bg_itemlist;
@@ -59,15 +64,21 @@ static int Cod1HealthItemIndex(const gitem_t*item){
  * engine reply is a string result. A cached path alone cannot supply it. */
 static int Cod1HealthReadResource(const GscEntityRef*ref,char*out,size_t size){
  gentity_t before;char path[MAX_STRING_CHARS];const char*expected;
- C1HealthMask*h;C1PathEntityRecord*r;int phase,index;
- if(cod1HealthReadBusy||!G_Cod1PathHealthDataCurrent(ref))return 0;
- h=cod1HealthMasks+ref->slot;r=cod1PathEntities+ref->slot;before=g_entities[ref->slot];phase=h->phase;
- expected=h->modelText;index=h->modelIndex;
- if((r->kind==9&&!Cod1WeaponMaskCurrent(ref->slot))||!*expected||!before.model||strcmp(before.model,expected)||h->modelIndex<=0||h->modelIndex>=MAX_MODELS)return 0;
+ const C1HealthMask*h;const C1PathEntityRecord*r;int phase,index;unsigned slot;
+ if(cod1HealthReadBusy||!Cod1HealthDataFields(ref))return 0;
+ slot=ref->slot;h=cod1HealthMasks+slot;r=cod1PathEntities+slot;
+ phase=h->phase;expected=h->modelText;index=h->modelIndex;
+ /* Fields already matched the live model text. Even during construction
+  * a resource read needs one full weapon registry check per side. No
+  * provider runs between the local comparisons and this first check. */
+ if(!*expected||index<=0||index>=MAX_MODELS||(r->kind==9&&!Cod1WeaponMaskCurrent(slot)))return 0;
+ memcpy(&before,g_entities+slot,sizeof(before));
  memset(path,0xff,sizeof(path));cod1HealthReadBusy=1;trap_GetConfigstring(CS_MODELS+index,path,sizeof(path));cod1HealthReadBusy=0;
- if(!(G_Cod1PathHealthDataCurrent(ref)&&h->modelIndex==index&&r->entity.epoch==ref->epoch&&
-  r->entity.generation==ref->generation&&(r->kind==8||r->kind==9)&&h->phase==phase&&(r->kind!=9||Cod1WeaponMaskCurrent(ref->slot))&&
-  !memcmp(&before,g_entities+ref->slot,sizeof(before))&&memchr(path,0,sizeof(path))&&!strcmp(path,expected)))return 0;
+ /* Keep an independent pre-import image. Neither the live body nor the
+  * retained snapshot is trusted to stay unchanged across a trap. */
+ if(ref->slot!=slot||h->modelIndex!=index||h->phase!=phase||!memchr(path,0,sizeof(path))||
+    !R242ExactATRBytesEqual(&before,g_entities+slot,sizeof(before))||
+    !Cod1HealthDataFields(ref)||strcmp(path,expected)||(r->kind==9&&!Cod1WeaponMaskCurrent(slot)))return 0;
  if(out){
   size_t n=strlen(path);
   if(n>=size)return 0;
@@ -150,6 +161,23 @@ void G_Cod1PathHealthHandoff(const GscEntityRef*ref){
  }
  h->phase=5; /* consumed initial snapshot; selected owner must stay current */
 }
+/* The selected lifecycle requires three independent images across its
+ * own callback. Keep those stack pages off the ordinary BSP path. */
+#ifdef _MSC_VER
+__declspec(noinline)
+#endif
+static int Cod1HealthSelectedCurrent(const GscEntityRef*ref,const C1PathEntityRecord*r,
+ const C1HealthMask*h,const gentity_t*e){
+ C1PathEntityRecord pathBefore=*r;C1HealthMask initialBefore=*h;gentity_t bodyBefore=*e;
+ /* The genuine selected lifecycle owns pose/callback/resource changes.
+  * Keep the original BSP/registry binding; never refresh its old snapshot
+  * or fall back to it when the selected lifecycle refuses. */
+ return G_Cod1ItemLifecycleOwns(ref)&&Cod1WeaponMaskCurrent(ref->slot)&&
+  G_Cod1ItemLifecycleMaskCurrent(ref,cod1WeaponMaskBindings[ref->slot].nativeItemIndex)&&
+  G_Cod1EntitySameAllocation(ref)&&!memcmp(r,&pathBefore,sizeof(*r))&&
+  !memcmp(h,&initialBefore,sizeof(*h))&&!memcmp(e,&bodyBefore,sizeof(*e))&&
+  !memcmp(e->item,&h->item,sizeof(h->item))&&Cod1WeaponMaskCurrent(ref->slot);
+}
 static int Cod1HealthCurrent(const GscEntityRef*ref){
  C1PathEntityRecord*r;C1HealthMask*h;gentity_t*e;uint64_t actor;char error[128];
  if(!G_Cod1EntitySameAllocation(ref))return 0;r=cod1PathEntities+ref->slot;h=cod1HealthMasks+ref->slot;e=g_entities+ref->slot;
@@ -157,17 +185,7 @@ static int Cod1HealthCurrent(const GscEntityRef*ref){
     (h->phase!=2&&h->phase!=4&&h->phase!=5)||
     e->item!=bg_itemlist+h->itemIndex||memcmp(e->item,&h->item,sizeof(h->item))||
     r->nativeContents!=0x407c0108u)return 0;
- if(r->kind==9&&h->phase==5){
-  C1PathEntityRecord pathBefore=*r;C1HealthMask initialBefore=*h;gentity_t bodyBefore=*e;
-  /* The genuine selected lifecycle owns pose/callback/resource changes.
-   * Keep the original BSP/registry binding; never refresh its old snapshot
-   * or fall back to it when the selected lifecycle refuses. */
-  return G_Cod1ItemLifecycleOwns(ref)&&Cod1WeaponMaskCurrent(ref->slot)&&
-   G_Cod1ItemLifecycleMaskCurrent(ref,cod1WeaponMaskBindings[ref->slot].nativeItemIndex)&&
-   G_Cod1EntitySameAllocation(ref)&&!memcmp(r,&pathBefore,sizeof(*r))&&
-   !memcmp(h,&initialBefore,sizeof(*h))&&!memcmp(e,&bodyBefore,sizeof(*e))&&
-   !memcmp(e->item,&h->item,sizeof(h->item))&&Cod1WeaponMaskCurrent(ref->slot);
- }
+ if(r->kind==9&&h->phase==5)return Cod1HealthSelectedCurrent(ref,r,h,e);
  if(r->kind==9&&G_Cod1ItemLifecycleOwns(ref))return 0;
  if(!Cod1HealthSnapshotMatches(e,h))return 0;
  if(!G_Cod1ActorPresenceRead(ref,&actor,error,sizeof(error))||actor)return 0;

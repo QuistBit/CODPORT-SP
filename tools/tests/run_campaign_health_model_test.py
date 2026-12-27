@@ -16,6 +16,8 @@ FIXTURE = r"""
 #include <string.h>
 #define COD1_GSC_TEST_WIP 1
 #include "g_local.h"
+#include "../qcommon/cod1_exact_bytes_r242.h"
+#include <stddef.h>
 #include "g_cod1_entity_host.h"
 #include "bg_cod1_script_entity.h"
 #include "g_cod1_path_entity_host.h"
@@ -38,7 +40,12 @@ static GscEntityRef ref;
 #define Q_stricmp _stricmp
 #define G_Cod1VehicleBodyPublished(a) 0
 #define G_Cod1EntityHost() (&entityHost)
-#define Cod1WeaponMaskCurrent(slot) 0
+#define Cod1WeaponMaskCurrent(slot) checkWeapon(slot)
+static int weaponChecks,weaponLimit;
+static int checkWeapon(unsigned slot){
+ assert(slot==SLOT);
+ return ++weaponChecks<=weaponLimit;
+}
 #define Cod1WeaponMaskCapture(ref,e,item) 0
 void FinishSpawningItem(gentity_t *e){}
 void Touch_Item_Auto(gentity_t *e,gentity_t *o,trace_t *t){}
@@ -140,6 +147,50 @@ static void readField(int accepted,int calls){
   assert(checks==2&&!actors&&v.type==1&&!strcmp(v.string,g_entities[SLOT].model));
  }else assert(!memcmp(&before,&v,sizeof(v)));
 }
+static void verifyShadows(void){
+ C1HealthMask h={0};
+ gentity_t image;
+ /* Make the two accepted values differ in every lane. A one-byte
+  * mutation must never be treated as a mixture of the two shadows. */
+ memset(&h.snapshot,0xaa,sizeof(h.snapshot));
+ memset(&h.snapshot.scriptStatus,0x55,sizeof(h.snapshot.scriptStatus));
+ for(int copy=0;copy<2;++copy){
+  memcpy(&image,&h.snapshot,sizeof(image));
+  if(copy)image.scriptStatusCurrent=image.scriptStatus;
+  assert(Cod1HealthSnapshotMatches(&image,&h));
+  for(size_t i=0;i<sizeof(image);i++){
+   ((unsigned char*)&image)[i]^=1;
+   assert(!Cod1HealthSnapshotMatches(&image,&h));
+   ((unsigned char*)&image)[i]^=1;
+  }
+ }
+}
+static void verifyRegistration(void){
+ C1HealthMask*h=cod1HealthMasks+SLOT;
+ gentity_t*e=g_entities+SLOT;
+ for(int phase=1;phase<=4;++phase){
+  int constructing=phase==1||phase==3;
+  char out[MAX_QPATH]="untouched";
+  setup(1,27,phase==4);
+  /* Count the registry boundary separately from the real definition and
+   * ownership checks exercised by run_campaign_weapon_pickup_test.py. */
+  cod1PathEntities[SLOT].kind=9;
+  e->item->giType=h->item.giType=IT_WEAPON;h->phase=phase;
+  weaponChecks=0;weaponLimit=INT_MAX;
+  assert(G_Cod1PathHealthDataCurrent(&ref)&&weaponChecks==constructing);
+  weaponChecks=0;h->modelIndex=MAX_MODELS;
+  assert(!Cod1HealthReadResource(&ref,out,sizeof(out))&&!weaponChecks&&!queries);
+  h->modelIndex=27;
+  weaponChecks=0;weaponLimit=0;
+  assert(!Cod1HealthReadResource(&ref,out,sizeof(out))&&weaponChecks==1&&!queries);
+  weaponChecks=0;weaponLimit=1;
+  assert(!Cod1HealthReadResource(&ref,out,sizeof(out))&&weaponChecks==2&&queries==1);
+  assert(!strcmp(out,"untouched"));
+  weaponChecks=queries=0;weaponLimit=INT_MAX;
+  assert(Cod1HealthReadResource(&ref,out,sizeof(out))&&weaponChecks==2&&queries==1);
+  assert(!strcmp(out,e->model));
+ }
+}
 int main(void){
  int i,j,k;
  gentity_t *e=g_entities+SLOT;
@@ -177,6 +228,8 @@ int main(void){
  assert(!Cod1CampaignFieldRead(NULL,&ref,"model",(GscStringCastValue*)&ref,NULL,0));
  readField(1,1);
  puts("PASS 3 BSP health rows x 2 phases x 3 model indices, 24 callback failures, 13 invalid inputs");
+ verifyShadows();verifyRegistration();
+ printf("PASS %u shadow byte edits and all four registration phases\n",(unsigned)(2*sizeof(gentity_t)));
  return 0;
 }
 """
