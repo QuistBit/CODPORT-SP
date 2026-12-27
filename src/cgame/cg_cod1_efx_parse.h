@@ -269,6 +269,24 @@ static int ceParseList(ceLexer *p,char out[CEFX_MEDIA][CEFX_PATH],int *n,int eff
 static int ceStandaloneImpactParticle(const cePrimitive *e) {
     return e->type==CE_PARTICLE && e->flags==CE_IMPACT_KILLS;
 }
+/* ceMoveScheduled uses the same trajectory and angular motion for a
+ * free model. impactKills is consulted only inside the physics branch.
+ * An emitter spawning its own trail still requires a separate schedule. */
+static int ceFreeScriptModel(const cePrimitive *e) {
+    return e->type==CE_EMITTER && (e->flags&CE_MODEL) &&
+           !(e->flags&~(CE_MODEL|CE_IMPACT_KILLS)) && e->modelCount>0 &&
+           !e->shaderCount && !e->playCount && !e->emitCount && !e->deathCount &&
+           !e->impactCount && !e->soundCount && !e->nonUniform && !e->bounce.a && !e->bounce.b;
+}
+/* ceMakeInto can change its basis only after generating a shape. With
+ * neither shape and a zero first offset, axisFromSphere and cheapOrgCalc
+ * leave both endpoints and the number of random draws unchanged. */
+static int ceStaticScriptLine(const cePrimitive *e) {
+    int i;
+    if(e->spawn&~(CE_CHEAP|CE_AXIS))return 0;
+    for(i=0;i<3;i++)if(e->origin[i].a || e->origin[i].b)return 0;
+    return 1;
+}
 static int ceParsePrimitive(ceLexer *p,cePrimitive *e) {
     char key[CEFX_TOKEN],v[CEFX_VALUES][CEFX_TOKEN];int n,components;
     ceRange *dest;
@@ -399,7 +417,8 @@ static int ceParsePrimitive(ceLexer *p,cePrimitive *e) {
      * The original Line updater transforms endpoints, not velocity/physics. */
     if(e->type==CE_LINE) {
         int i;
-        if(e->spawn || e->gravity.a || e->gravity.b || e->nonUniform)
+        if((e->spawn && !(p->muzzle==6 && ceStaticScriptLine(e))) ||
+           e->gravity.a || e->gravity.b || e->nonUniform)
             return ceError(p,"unsupported Line spawn/motion/scale");
         for(i=0;i<3;i++) if(e->velocity[i].a || e->velocity[i].b ||
             e->acceleration[i].a || e->acceleration[i].b)
@@ -430,7 +449,10 @@ static int ceParsePrimitive(ceLexer *p,cePrimitive *e) {
         if(e->impactCount && (e->type!=CE_EMITTER || !(e->flags&CE_MODEL) ||
            !(e->flags&CE_PHYSICS) || !e->modelCount))
             return ceError(p,"script impactFx requires a physical model emitter");
-        if(e->deathCount && (e->type!=CE_PARTICLE || e->flags&~(CE_DEATHFX|CE_ALPHA)))
+        /* Both sprite types use the same end position and source axis.
+         * Their only orientation difference is in drawing the quad. */
+        if(e->deathCount && ((e->type!=CE_PARTICLE && e->type!=CE_ORIENTED) ||
+           e->flags&~(CE_DEATHFX|CE_ALPHA)))
             return ceError(p,"script deathFx requires a nonphysical particle");
         if(e->flags&~allowed || e->soundCount!=(e->type==CE_SOUND))
             return ceError(p,"unsupported script effect flags/resources");
@@ -438,7 +460,8 @@ static int ceParsePrimitive(ceLexer *p,cePrimitive *e) {
             return ceError(p,"script randrotaroundfwd requires FxRunner");
         if(e->type==CE_EMITTER) {
             if(e->flags&CE_MODEL) {
-                if(!(e->flags&CE_PHYSICS) || !e->modelCount || e->shaderCount ||
+                if((!(e->flags&CE_PHYSICS) && !ceFreeScriptModel(e)) ||
+                   !e->modelCount || e->shaderCount ||
                    e->playCount || e->emitCount || (e->flags&(CE_ALPHA|CE_EMIT|CE_SHADER_TIME)))
                     return ceError(p,"unsupported script model emitter composition");
             } else if(!(e->flags&CE_EMIT) || !e->emitCount || e->modelCount ||
@@ -458,7 +481,8 @@ static int ceParsePrimitive(ceLexer *p,cePrimitive *e) {
         if((e->flags&CE_PHYSICS) && !(e->flags&CE_IMPACT_KILLS) &&
            !(e->type==CE_EMITTER && (e->flags&CE_MODEL)))
             return ceError(p,"script nonmodel physics requires impactKills");
-        if((e->flags&CE_IMPACT_KILLS) && !(e->flags&CE_PHYSICS) && !ceStandaloneImpactParticle(e))
+        if((e->flags&CE_IMPACT_KILLS) && !(e->flags&CE_PHYSICS) &&
+           !ceStandaloneImpactParticle(e) && !ceFreeScriptModel(e))
             return ceError(p,"script impactKills requires physics");
     }
 

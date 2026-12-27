@@ -32,7 +32,8 @@ static int ceRangeGraph(int id,int depth,unsigned char height[CE_CACHE],int *phy
         } else if(p->type==CE_EMITTER) {
             if(p->playCount || p->shaderCount || p->deathCount)return 0;
             if(p->flags&CE_MODEL) {
-                if(!(p->flags&CE_PHYSICS) || p->flags&~(CE_MODEL|CE_PHYSICS|CE_IMPACT_KILLS|CE_IMPACTFX) ||
+                if((!(p->flags&CE_PHYSICS) && !ceFreeScriptModel(p)) ||
+                   p->flags&~(CE_MODEL|CE_PHYSICS|CE_IMPACT_KILLS|CE_IMPACTFX) ||
                    p->emitCount || p->modelCount<=0 || p->modelCount>CEFX_MEDIA ||
                    p->impactCount!=!!(p->flags&CE_IMPACTFX))return 0;
                 for(j=0;j<p->modelCount;j++)if(!c->models[i][j])return 0;
@@ -49,7 +50,8 @@ static int ceRangeGraph(int id,int depth,unsigned char height[CE_CACHE],int *phy
                 p->type!=CE_TAIL && p->type!=CE_LIGHT) || p->playCount || p->emitCount ||
                p->modelCount || p->impactCount)return 0;
             if(p->flags&CE_DEATHFX) {
-                if(p->type!=CE_PARTICLE || p->flags&~(CE_DEATHFX|CE_ALPHA) || p->deathCount!=1)return 0;
+                if((p->type!=CE_PARTICLE && p->type!=CE_ORIENTED) ||
+                   p->flags&~(CE_DEATHFX|CE_ALPHA) || p->deathCount!=1)return 0;
                 n=p->deathCount;children=c->deathFx[i];
             } else {
                 if(p->deathCount)return 0;
