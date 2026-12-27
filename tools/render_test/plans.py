@@ -46,6 +46,10 @@ class Shot:
                 self.zone != "E" or self.page != -1 or self.slot != -1
                 or self.anim[5:] not in ("1", "2")):
             raise ValueError("use link/1 or link/2 for the E demo with slot -1")
+        if self.anim.lower().startswith("vehicle/") and (
+                self.zone != "E" or self.page != -1 or self.slot != -1
+                or self.anim[8:].lower() != "germanfordtruck"):
+            raise ValueError("use vehicle/germanfordtruck for the E demo with slot -1")
         if pages is not None and self.page != -1:
             entries = pages.get((self.zone, self.page))
             if not entries or self.slot >= len(entries):

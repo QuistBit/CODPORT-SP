@@ -320,6 +320,7 @@ static int GscTestCombatSourceCurrent(const GscCombatEventTicket*);
 static int gscVehicleFramesSelected;
 static int gscOrdinaryBspSelected;
 #include "g_cod1_vehicle_host.inc"
+#include "g_cod1_render_vehicle_host.inc"
 static int GscSelectMapCollision(GscSession *session,char *error,size_t cap){
     GscEntityCollisionHost host=*G_Cod1R200CollisionHost();
     host.use_by=GscGameUseBy;

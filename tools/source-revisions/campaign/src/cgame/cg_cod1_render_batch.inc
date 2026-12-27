@@ -52,6 +52,9 @@ static int RTC_LoadPlan(void) {
         if (!Q_stricmpn(q->anim,"link/",5) &&
             (RT_Zone(*q->zone)!=4 || q->page!=-1 || q->slot!=-1 ||
              (strcmp(q->anim+5,"1") && strcmp(q->anim+5,"2")))) goto done;
+        if (!Q_stricmpn(q->anim,"vehicle/",8) &&
+            (RT_Zone(*q->zone)!=4 || q->page!=-1 || q->slot!=-1 ||
+             Q_stricmp(q->anim+8,"germanfordtruck"))) goto done;
         if (q->distance>0 && q->distance<64) goto done;
         ++rtcBatch.total;
         line=end+1;
@@ -79,6 +82,7 @@ static void RTC_Set(const char *name,int val) {
 static void RTC_PlanApply(const RTC_Shot *q) {
     int view=!Q_stricmpn(q->anim,"view/",5);
     int link=!Q_stricmpn(q->anim,"link/",5);
+    int vehicle=!Q_stricmpn(q->anim,"vehicle/",8);
     trap_Cvar_Set("rt_zone",q->zone);
     RTC_Set("rt_page",q->page); RTC_Set("rt_slot",q->slot);
     RTC_Set("rt_cam",q->cam); RTC_Set("rt_time",q->elapsed);
@@ -88,7 +92,8 @@ static void RTC_PlanApply(const RTC_Shot *q) {
     /* Keep diagnostic selectors out of the GAME rig XAnim field. */
     trap_Cvar_Set("rt_view",view?q->anim+5:"");
     trap_Cvar_Set("rt_link",link?q->anim+5:"0");
-    trap_Cvar_Set("rt_anim",view || link || !strcmp(q->anim,"-")?"":q->anim);
+    trap_Cvar_Set("rt_vehicle",vehicle?"germanfordtruck":"");
+    trap_Cvar_Set("rt_anim",view || link || vehicle || !strcmp(q->anim,"-")?"":q->anim);
     trap_Cvar_Set("rt_pick","");
     RTC_Set("rt_reset",RTC_Read("rt_reset",0,99000000,0)+1);
     rtcBatch.serial=rtc.serial;

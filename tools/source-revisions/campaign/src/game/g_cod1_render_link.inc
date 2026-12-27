@@ -17,6 +17,7 @@ static struct {
 
 static int RT_LinkLive(void) {
     int i;
+    if (*rt.choice.vehicle) return RT_VehicleLive();
     if (!g_renderTestActive || !rt.choice.link || rt.total!=2 || rtLink.bad ||
         level.restarted || level.spawning || level.framenum!=rtLink.frame ||
         level.time!=rtLink.tick) return 0;
@@ -72,7 +73,9 @@ static int RT_LinkRetire(void) {
     return 1;
 }
 static int RT_LinkReset(void) {
-    if (!RT_LinkRetire()) { RT_LinkFail("retire"); return 0; }
+    if (*rt.choice.vehicle) {
+        if (!RT_VehicleRetire()) { RT_VehicleFail("retire"); return 0; }
+    } else if (!RT_LinkRetire()) { RT_LinkFail("retire"); return 0; }
     memset(&rtLink,0,sizeof(rtLink));
     rtLink.index=-1;
     return 1;
@@ -126,13 +129,15 @@ static int RT_LinkCall(int op) {
     q.child=rtLink.ref[1];
     q.now_ms=level.time;
     if (op!=GSC_ENTITY_UNLINK) {
-        q.parent=rtLink.ref[0]; q.argc=rt.choice.link==1?4:2;
+        q.parent=rtLink.ref[0]; q.argc=(*rt.choice.vehicle || rt.choice.link==1)?4:2;
         if (op==GSC_ENTITY_LINK_ATTACH) {
             strcpy(q.tag,rtLinkTag);
             if (q.argc==4) {
                 q.explicit_offsets=1;
-                VectorSet(q.origin,0,-12,45);
-                VectorSet(q.angles,0,12,0);
+                if (!*rt.choice.vehicle) {
+                    VectorSet(q.origin,0,-12,45);
+                    VectorSet(q.angles,0,12,0);
+                }
             }
             if (!C1EL_Bind(rtLink.tag,q.explicit_offsets,
                            q.explicit_offsets?q.origin:g_entities[q.child.slot].r.currentOrigin,
@@ -230,6 +235,7 @@ static int RT_LinkRelease(void) {
  * Neither a fabricated script clock nor a second entity pass is needed. */
 static void G_RenderTestLinkScript(void) {
     int attached;
+    if (*rt.choice.vehicle) { G_RenderTestVehicleScript(); return; }
     if (!rt.choice.link) return;
     if (rtLink.bad) { RT_LinkRetire(); return; }
     if (rtLink.pending) { RT_LinkFail("missing-visit"); return; }
@@ -264,6 +270,7 @@ static void G_RenderTestLinkVisit(int slot) {
     int attached,i;
     float world[12];
     const char *phase;
+    if (*rt.choice.vehicle) { G_RenderTestVehicleVisit(slot); return; }
     if (!rt.choice.link || !rtLink.pending || slot!=(int)rtLink.ref[1].slot) return;
     rtLink.pending=0;
     attached=rtLink.state!=RT_LINK_FREE;

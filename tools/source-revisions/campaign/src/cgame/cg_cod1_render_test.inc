@@ -60,6 +60,7 @@ static void RTC_PrintHelp(void) {
     CG_Printf("rt cam 0..5 (0 walk) | distance 64..2800 | spin -360..360 | yaw -360..360 | turret 0/1 | drop 0/1 | fog 0/1\n");
     CG_Printf("rt anim <clip|off> | pause 0/1 | time <ms|-1> | overlay 0/1 | trace 0..2 | reset\n");
     CG_Printf("rt link 0/1/2   E truck and crate: off, tag offset, keep world pose. Unlink at 3000 ms\n");
+    CG_Printf("rt vehicle germanfordtruck/off   E spawnVehicle with an animated driver\n");
     CG_Printf("rt hud 0/1/2   H showcase slot 0 compass, 1..3 BAR, 4 frag, 5 arc, 6 FG42, 7 Springfield\n");
     CG_Printf("rt view <weapon|off>   F showcase slots 0 idle, 1 fire, 2 reload, 3 ADS fire, 4 bolt, 5 empty, 6 raise, 7 drop\n");
 }
@@ -78,6 +79,25 @@ void CG_RenderTestControls(void) {
         !Q_stricmp(action,"next") || !Q_stricmp(action,"prev") || !Q_stricmp(action,"page")) {
         trap_Cvar_Set("rt_view","");
         trap_Cvar_Set("rt_link","0");
+        trap_Cvar_Set("rt_vehicle","");
+    }
+    if (!Q_stricmp(action,"vehicle")) {
+        int off=!Q_stricmp(value,"off");
+        if (rtc.installedBsp || (!off && Q_stricmp(value,"germanfordtruck"))) {
+            CG_Printf("rt vehicle germanfordtruck/off on render_test only\n"); return;
+        }
+        trap_Cvar_Set("rt_link","0");
+        trap_Cvar_Set("rt_vehicle",off?"":"germanfordtruck");
+        if (!off) {
+            trap_Cvar_Set("rt_zone","E"); trap_Cvar_Set("rt_page","-1");
+            trap_Cvar_Set("rt_slot","-1"); trap_Cvar_Set("rt_solo","1");
+            trap_Cvar_Set("rt_pick",""); trap_Cvar_Set("rt_anim","");
+            trap_Cvar_Set("rt_view",""); trap_Cvar_Set("rt_cam","1");
+            trap_Cvar_Set("rt_distance","340"); trap_Cvar_Set("rt_height","63");
+            trap_Cvar_Set("rt_angle","0");
+        }
+        trap_Cvar_Set("rt_reset",va("%d",RTC_Read("rt_reset",0,99000000,0)+1));
+        return;
     }
     if (!Q_stricmp(action,"link")) {
         int mode=RT_Decimal(value,0,2,-1);
@@ -88,11 +108,15 @@ void CG_RenderTestControls(void) {
             trap_Cvar_Set("rt_pick",""); trap_Cvar_Set("rt_anim","");
             trap_Cvar_Set("rt_view",""); trap_Cvar_Set("rt_cam","1");
         }
+        trap_Cvar_Set("rt_vehicle","");
         trap_Cvar_Set("rt_link",va("%d",mode));
         trap_Cvar_Set("rt_reset",va("%d",RTC_Read("rt_reset",0,99000000,0)+1));
         return;
     }
-    if (!Q_stricmp(action,"slot") || !Q_stricmp(action,"view")) trap_Cvar_Set("rt_link","0");
+    if (!Q_stricmp(action,"slot") || !Q_stricmp(action,"view")) {
+        trap_Cvar_Set("rt_link","0");
+        trap_Cvar_Set("rt_vehicle","");
+    }
     if (!Q_stricmp(action,"view") && RT_BaseName(value)) {
         if (Q_stricmp(value,"off")) {
             trap_Cvar_Set("rt_anim","");

@@ -294,6 +294,13 @@ static void G_RunFrameEntity(int slot,gentity_t *e){
 #define RT_Fog() ((void)0)
 #define RT_BspFrame(x) abort()
 #define RT_Update(o,log) 0
+/* No vehicle command in these LinkTo-only controls. */
+static void RT_VehiclePlan(int z){abort();}
+static int RT_VehicleLive(void){abort();}
+static int RT_VehicleRetire(void){abort();}
+static void RT_VehicleFail(const char *s){abort();}
+static void G_RenderTestVehicleScript(void){abort();}
+static void G_RenderTestVehicleVisit(int slot){abort();}
 """
 
 TEST = r"""

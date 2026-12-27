@@ -90,7 +90,7 @@ typedef struct {
 } RT_Object;
 typedef struct {
     int zone,page,slot,solo,drop,reset,link;
-    char anim[MAX_QPATH*2],pick[MAX_QPATH],view[RT_LABEL_MAX];
+    char anim[MAX_QPATH*2],pick[MAX_QPATH],view[RT_LABEL_MAX],vehicle[MAX_QPATH];
 } RT_Choice;
 typedef struct {
     RT_Catalog *db;
@@ -101,6 +101,12 @@ typedef struct {
 } RT_Run;
 static RT_Run rt;
 static int RT_LinkReset(void);
+static void RT_VehiclePlan(int zone);
+static int RT_VehicleLive(void);
+static int RT_VehicleRetire(void);
+static void RT_VehicleFail(const char *);
+static void G_RenderTestVehicleScript(void);
+static void G_RenderTestVehicleVisit(int slot);
 
 static int RT_Get(const char *key,int low,int high,int def) {
     char text[48];
@@ -123,8 +129,10 @@ static void RT_ReadControl(RT_Choice *c) {
     if (!RT_SafeName(c->anim,sizeof(c->anim)-1)) *c->anim=0;
     if (!RT_SafeName(c->pick,sizeof(c->pick)-1)) *c->pick=0;
     if (c->zone=='E'-'A' && c->page==-1 && c->slot==-1 && !*c->pick && !*c->anim &&
-        !rtBsp.active && !(RT_Get("rt_batch",0,1,0) && RT_Get("rt_static",0,1,0)))
+        !rtBsp.active && !(RT_Get("rt_batch",0,1,0) && RT_Get("rt_static",0,1,0))) {
         c->link=RT_Get("rt_link",0,2,0);
+        trap_Cvar_VariableStringBuffer("rt_vehicle",c->vehicle,sizeof(c->vehicle));
+    }
     /* In solo mode the first-person selection owns the F slot. A mannequin
      * behind the gun would make the two poses hard to distinguish. */
     if (c->solo && c->zone=='F'-'A' && c->page==-1 && c->slot>=0 && !*c->pick) {
@@ -304,6 +312,10 @@ static void RT_Plan(const RT_Choice *choice) {
     for (i=0;i<rt.total;i++) RT_FreeObject(rt.objects+i);
     memset(rt.objects,0,sizeof(rt.objects));
     rt.total=0; rt.choice=*choice; rt.now=0; rt.seek=-1;
+    if (*choice->vehicle) {
+        RT_VehiclePlan(zone);
+        goto publish_plan;
+    }
     if (choice->link) {
         RT_Define(zone,0,-1,"xmodel","script_model","vehicle_german_truck","",0,0,0,0);
         RT_Define(zone,1,-1,"xmodel","script_model","crate_misc1","",0,0,94,0);
@@ -447,7 +459,7 @@ static int RT_Mount(RT_Object *o,vec3_t xyz,vec3_t angles,int *parent,const char
 static const char *RT_Reason(int n) {
     static const char *const text[]={"ok","invalid-name","requires-adapter","allocation",
         "owner-changed","model-registration","actor-pose","rig-pose","parent-tag",
-        "weapon-definition","drop-owner","drop-spawn","multiplayer-definition","inventory-slot","entity-link"};
+        "weapon-definition","drop-owner","drop-spawn","multiplayer-definition","inventory-slot","entity-link","script-vehicle"};
     return n>=0 && n<(int)(sizeof(text)/sizeof(text[0]))?text[n]:"unknown";
 }
 static int RT_Update(RT_Object *o,int log) {
@@ -534,6 +546,7 @@ static void RT_Publish(void) {
     trap_Cvar_Set("rt_serial",va("%d",++rt.serial));
 }
 #include "g_cod1_render_link.inc"
+#include "g_cod1_render_vehicle.inc"
 #include "g_cod1_render_bsp.inc"
 
 /* Exercise GAME's retained and live CoD fog routes. Only the diagnostic
@@ -568,7 +581,7 @@ static void G_RenderTestFrame(void) {
     }
     log=rt.trace && (changed || level.time>=rt.lastTrace+1000);
     if (log) rt.lastTrace=level.time;
-    if (rt.choice.link) {
+    if (rt.choice.link || *rt.choice.vehicle) {
         rtLink.verbose=log || seek!=rt.seek;
         rt.seek=seek;
     } else {
