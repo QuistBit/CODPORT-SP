@@ -83,7 +83,7 @@ static void check_move(void){
     result.active[0]=1;reference(&result.pending[0].args[0],N);
     reference(&v.array_entries[3].value,9);
     assert(array_collect_safe_point(&v));
-    assert(rootPasses==2&&v.array_count==3&&v.array_entry_count==6);
+    assert(rootPasses==1&&v.array_count==3&&v.array_entry_count==6);
     assert(v.game_array_root.array==1&&states[0].value.array==1);
     assert(t->frames[0].self.array==2&&result.pending[0].args[0].array==3);
     assert(v.array_entries[0].owner==1&&v.array_entries[0].value.array==2);
@@ -136,8 +136,64 @@ static void check_pending(void){
         assert(v.array_count==N&&p->value.array==3&&stale->receiver.array==1);
     }
 }
+/* The last available slot and the first excess root must yield the
+ * same full remap. A stale excess token still aborts before any writes. */
+static void check_root_log(void){
+    static StateField many[ARRAY_ROOT_LOG_CAPACITY+1];
+    int n,mode;
+    for(mode=0;mode<3;mode++){
+        reset();v.state_fields=many;
+        v.state_field_capacity=ARRAY_ROOT_LOG_CAPACITY+(mode!=0);
+        for(n=0;n<v.state_field_capacity;n++){
+            many[n].used=1;reference(&many[n].value,(n&1)?N:5);
+        }
+        if(mode==2){
+            many[n-1].value.object_token++;
+            assert(!array_collect_safe_point(&v)&&strstr(v.error,"root invalid"));
+            assert(rootPasses==1&&v.array_count==N&&v.array_entry_count==2*N);
+            for(n=0;n<v.state_field_capacity;n++)assert(many[n].value.array==((n&1)?N:5));
+        }else{
+            assert(array_collect_safe_point(&v));
+            assert(rootPasses==mode+1&&v.array_count==2&&v.array_entry_count==4);
+            for(n=0;n<v.state_field_capacity;n++)assert(many[n].value.array==1u+(n&1));
+            assert(v.array_entries[0].value.array==1&&v.array_entries[1].value.array==2);
+            assert(v.array_entries[2].value.number==5&&v.array_entries[3].value.number==N);
+        }
+    }
+}
+/* Interleaved owners, live prefix with remapped edges, deleted slots,
+ * duplicate references and a fully cleared suffix on every pass. */
+static void check_interleaved(void){
+    int n,k,live,used,map[N+1];
+    static ArrayEntry expected[2*N];
+    for(k=2;k<=N;k++){
+        reset();memset(expected,0,sizeof(expected));live=used=0;
+        for(n=1;n<=N;n++){
+            map[n]=(n%k)?++live:0;
+            if(map[n]){states[n-1].used=1;reference(&states[n-1].value,n);}
+        }
+        for(n=1;n<=N;n++)if(map[n]){
+            int target=(n*31+17)%N+1;
+            if(!map[target])target=1;
+            reference(&v.array_entries[n-1].value,target);
+        }
+        for(n=0;n<2*N;n++){
+            ArrayEntry entry=v.array_entries[n];
+            if(!(entry.owner=map[entry.owner]))continue;
+            if(entry.value.kind==V_ARRAY)entry.value.array=(unsigned)map[entry.value.array];
+            expected[used++]=entry;
+        }
+        assert(array_collect_safe_point(&v)&&v.array_count==live&&v.array_entry_count==used);
+        assert(!memcmp(expected,v.array_entries,sizeof(expected)));
+        for(n=1;n<=N;n++)if(map[n]){
+            assert(states[n-1].value.array==(unsigned)map[n]);
+            assert(v.array_lookup_head[map[n]-1]==map[n]);
+            assert(v.array_lookup_tail[map[n]-1]==map[n]+live);
+        }
+    }
+}
 int main(void){
-    check_identity();check_tail();check_move();check_invalid();check_pending();
+    check_identity();check_tail();check_move();check_invalid();check_interleaved();check_root_log();check_pending();
     puts("PASS array roots identity tail compaction sparse remap validation pins");return 0;
 }
 """

@@ -3,7 +3,16 @@
  * only after the ready-task drain, with no evaluator or borrowed host entry.
  * The existing live-container/entry limits and fail-closed allocation remain.
  * Other profiles keep their previous bounded-arena lifetime. */
+/* The root walker visits real mutable slots. Keep their addresses only
+ * within this callback-free collection, through the remap of a sparse
+ * live graph. An oversized set uses the original complete second walk. */
+enum { ARRAY_ROOT_LOG_CAPACITY=1024 };
 typedef struct {
+    struct { uint32_t *id; const uint64_t *token; } slots[ARRAY_ROOT_LOG_CAPACITY];
+    int count;
+} ArrayRootLog;
+typedef struct {
+    ArrayRootLog *record;
     unsigned char marked[GSC_ARRAY_CONTAINER_STORAGE];
     uint32_t queue[GSC_ARRAY_CONTAINER_STORAGE];
     uint32_t map[GSC_ARRAY_CONTAINER_STORAGE+1];
@@ -88,6 +97,14 @@ static void array_collect_reference(GscRuntime *r,ArrayCollection *c,uint32_t *h
     if(r->r238_array_value_cow_enabled&&!r238_array_reference_valid(r,id,*token)){c->failed=1;return;}
     if(!id||id>(uint32_t)r->array_count){c->failed=1;return;}
     if(c->remap){if(!c->map[id])c->failed=1;else *handle=c->map[id];return;}
+    if(c->record){
+        ArrayRootLog *log=c->record;
+        if(log->count==ARRAY_ROOT_LOG_CAPACITY){log->count=-1;c->record=NULL;}
+        else {
+            log->slots[log->count].id=handle;
+            log->slots[log->count++].token=token;
+        }
+    }
     if(!c->marked[id-1]){c->marked[id-1]=1;c->queue[c->count++]=id;}
 }
 static void array_collect_value(GscRuntime *r,ArrayCollection *c,Value *v) {
@@ -129,6 +146,8 @@ static void array_collect_roots(GscRuntime *r,ArrayCollection *c) {
             }
         }
     }
+    /* Leave archive validation, including shape and owner, on both passes. */
+    c->record=NULL;
     if(!stack_wait_archive_handles(r,array_collect_handle,c))c->failed=1;
 }
 /* Build a temporary owner-to-entry index only at the existing safe point.
@@ -158,7 +177,7 @@ static void array_collect_mark_graph(GscRuntime *r,ArrayCollection *c){
             array_collect_value(r,c,&r->array_entries[n].value);
 }
 static int array_collect_selected(GscRuntime *r,Task *root,const int *hook_budget) {
-    ArrayCollection c;int n,live=0,entries=0,old_arrays,old_entries;
+    ArrayCollection c;ArrayRootLog log;int n,live=0,entries=0,old_arrays,old_entries;
     if(!(r->program->grenade_items_selected||r->program->carbine_items_selected||r->r238_array_value_cow_enabled)||!r->arrays_enabled)return 1;
     if(r->array_count<GSC_ARRAY_CONTAINER_CAPACITY/2&&r->array_entry_count<GSC_ARRAY_ENTRY_CAPACITY/2)return 1;
     if(hook_budget){
@@ -182,7 +201,8 @@ static int array_collect_selected(GscRuntime *r,Task *root,const int *hook_budge
     if(r->array_count<0||r->array_count>array_container_limit(r)||
        r->array_entry_count<0||r->array_entry_count>GSC_ARRAY_ENTRY_CAPACITY)
         return rfail(r,0,"selected array collector arena invalid");
-    memset(&c,0,sizeof(c));array_collect_roots(r,&c);
+    memset(&c,0,sizeof(c));log.count=0;c.record=&log;
+    array_collect_roots(r,&c);c.record=NULL;
     array_collect_mark_graph(r,&c);
     if(c.failed)return rfail(r,0,"selected array collector root invalid");
     for(n=1;n<=r->array_count;n++)if(c.marked[n-1])c.map[n]=(uint32_t)++live;
@@ -195,12 +215,26 @@ static int array_collect_selected(GscRuntime *r,Task *root,const int *hook_budge
      * callback can change the graph between this check and commit. */
     if(live==r->array_count){array_index_rebuild55(r);return 1;}
     old_arrays=r->array_count;old_entries=r->array_entry_count;c.remap=1;
-    if(live&&c.map[live]!=(uint32_t)live)array_collect_roots(r,&c);
+    if(live&&c.map[live]!=(uint32_t)live){
+        if(log.count<0)array_collect_roots(r,&c);
+        else {
+            /* No host call, allocation or root change since marking.
+             * Replay every occurrence in order, rechecking ID and token. */
+            for(n=0;n<log.count;n++)
+                array_collect_reference(r,&c,log.slots[n].id,log.slots[n].token);
+            if(!stack_wait_archive_handles(r,array_collect_handle,&c))c.failed=1;
+        }
+    }
     for(n=0;n<old_entries;n++) {
-        ArrayEntry entry=r->array_entries[n];
-        if(!c.map[entry.owner])continue;
-        entry.owner=(int)c.map[entry.owner];array_collect_value(r,&c,&entry.value);
-        r->array_entries[entries++]=entry;
+        /* Survivors move only toward lower slots. Keep an existing
+         * prefix in place, but still remap every owner and live value. */
+        ArrayEntry *source=r->array_entries+n,*dest;
+        int owner=(int)c.map[source->owner];
+        if(!owner)continue;
+        dest=r->array_entries+entries++;
+        if(dest!=source)*dest=*source;
+        if(dest->owner!=owner)dest->owner=owner;
+        array_collect_value(r,&c,&dest->value);
     }
     for(n=1;n<=old_arrays;n++)if(c.map[n])r->arrays[c.map[n]-1]=r->arrays[n-1];
     memset(r->arrays+live,0,(size_t)(old_arrays-live)*sizeof(r->arrays[0]));
