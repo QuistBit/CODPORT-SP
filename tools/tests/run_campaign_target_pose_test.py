@@ -12,6 +12,7 @@ FIXTURE = r"""
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>
+#include "src/qcommon/cod1_exact_bytes_r242.h"
 #include "src/qcommon/cod1_actor_prone_pose_apply14.h"
 #include "src/qcommon/cod1_actor_sparse_tree14.h"
 #include "src/game/gsc_host/g_cod1_actor_tag_matrix584.h"
@@ -21,7 +22,8 @@ typedef struct {unsigned slot;} GscEntityRef;
 typedef struct {unsigned actorIndex,sentientIndex,kind;uint64_t serial;GscEntityRef entity;} cod1ActorLease_t;
 typedef struct {uint64_t serial;unsigned nameCount;} Notify;
 typedef struct {int used,revision,tick,runtime,catalog;Notify*notify;void*nodes;} C1GARecord;
-typedef struct {int selected,open,poisoned,count,nextNote;uint64_t frame;} C1FaceFrame;
+typedef struct {int selected,open,poisoned,count,nextNote,tick;uint64_t frame;unsigned notes[65];} C1FaceFrame;
+@SIGHT_CLOCK@
 typedef struct {
     int initialized,entered,invalid,initTask,revision,currentSource,selectionSerial,entered_ms,runtime,catalog;
     uint64_t actorSerial,lastSelectionFrame;
@@ -44,7 +46,8 @@ typedef struct {
     const void*initial;
     cod1ActorLease_t observer;
     C1GARecord graph;
-    C1FaceFrame clock;
+    C1SightClock clock;
+    C1SightNotes notes;
     uint64_t identity;
     Tree tree;
 } C1ActorSight;
@@ -125,7 +128,47 @@ static void prepare(void){
     assembly.raw[0]=&body;assembly.raw[1]=&head;assembly.assembly=&model;
     assert(model.topology.boneCount==5&&model.topology.bones[3].duplicateBone==2);
 }
+static void sight_clocks(void){
+    C1FaceFrame f={0};
+    C1SightClock c;
+    C1SightNotes stored;
+    unsigned rejected=0;
+    unsigned char area[352];
+    for(unsigned offset=0;offset<32;offset++){
+        for(unsigned n=0;n<=300;n++){
+            memset(area,1,sizeof(area));memset(area+offset,0,n);
+            assert(ActorSightZeroBytes(area+offset,n));
+            if(n){
+                area[offset+n-1]=0x80;
+                assert(!ActorSightZeroBytes(area+offset,n));++rejected;
+            }
+        }
+    }
+    for(unsigned phase=0;phase<6;phase++){
+        f.tick=17+phase;
+        f.notes[0]=phase==1;
+        f.notes[64]=phase==3;
+        f.notes[5]=phase==5;
+        ActorSightClockStore(&c,&stored,&f);
+        assert(c.full==(phase&1)&&ActorSightClockTick(&c)==f.tick);
+        assert(ActorSightClockSame(&f,&c,&stored));
+        for(unsigned i=0;i<sizeof(f);i++){
+            unsigned char*p=(unsigned char*)&f+i;
+            *p^=0x40;assert(!ActorSightClockSame(&f,&c,&stored));*p^=0x40;++rejected;
+        }
+        for(unsigned i=0;i<sizeof(c);i++){
+            unsigned char*p=(unsigned char*)&c+i;
+            *p^=1;assert(!ActorSightClockSame(&f,&c,&stored));*p^=1;++rejected;
+        }
+        if(c.full)for(unsigned i=0;i<sizeof(stored.bytes);i++){
+            stored.bytes[i]^=1;assert(!ActorSightClockSame(&f,&c,&stored));stored.bytes[i]^=1;++rejected;
+        }
+        assert(ActorSightClockSame(&f,&c,&stored));
+    }
+    printf("PASS %u live and captured sight clock mutations, empty and retained notes\n",rejected);
+}
 static void leases(void){
+    sight_clocks();
     C1ActorSight o={0};
     o.initial=cod1TargetScan=&model;
     o.observer.serial=42;cod1Actors[0].scriptedController.actorSerial=42;
@@ -257,7 +300,10 @@ def main():
     tag = (LIVE / "g_cod1_actor_face_tags.inc").read_text(encoding="utf-8")
     pose = (HOST / "g_cod1_actor_map_sight_pose.inc").read_text(encoding="utf-8")
     start = sight.index("static int ActorTargetPoseCurrent(")
-    code = FIXTURE.replace("@OWNER@", sight[start:sight.index("\n}", start) + 2])
+    start_clock = sight.index("typedef struct {\n unsigned char head[offsetof(C1FaceFrame,notes)]")
+    end_clock = sight.index("typedef struct {\n C1GARecord graph;", start_clock)
+    code = FIXTURE.replace("@SIGHT_CLOCK@", sight[start_clock:end_clock])
+    code = code.replace("@OWNER@", sight[start:sight.index("\n}", start) + 2])
     code = code.replace("@TAG@", tag[tag.index("static int ActorFaceInitialSight("):
                                      tag.index("static int ActorFaceTagCurrent(")])
     goal = (LIVE / "g_cod1_actor_goal.inc").read_text(encoding="utf-8")

@@ -794,9 +794,11 @@ static gentity_t *G_Cod1PlaceExchange(gentity_t *other,gentity_t *pickup,gitem_t
     GscEntityRef ref;
     gentity_t *drop;
     int i,model=0,weapon=item->giTag;
-    const char *world=CW_String(CW_WeaponDef(weapon),"worldModel");
+    const cwDef_t *def=CW_WeaponDef(weapon);
+    const char *world=CW_String(def,"worldModel"),*classname=CW_String(def,"radiantName");
     char name[MAX_STRING_CHARS],registered[MAX_STRING_CHARS];
-    if(level.time<0||level.time>INT_MAX-500||!world||!world[0]||strlen(world)>=sizeof(name)||
+    if(!classname||!*classname||strlen(classname)>=64||
+       level.time<0||level.time>INT_MAX-500||!world||!world[0]||strlen(world)>=sizeof(name)||
        !G_Cod1EntityCapture(other,&src.owner)||src.owner.slot>=MAX_CLIENTS||
        !G_Cod1EntityCapture(pickup,&src.source)||src.source.slot<MAX_CLIENTS||
        !pickup->item||pickup->s.eType!=ET_ITEM||pickup->item->giType!=IT_WEAPON||
@@ -823,7 +825,10 @@ static gentity_t *G_Cod1PlaceExchange(gentity_t *other,gentity_t *pickup,gitem_t
     drop=G_Spawn();
     if(!drop||!G_Cod1EntityCapture(drop,&ref))return NULL;
     if(!G_Cod1ExchangeSourceCurrent(&src))goto failed;
-    drop->classname=item->classname;drop->item=item;
+    /* The item index identifies a network slot. Its historical editor name
+     * need not identify this weapon. Borrow the registry's immutable text
+     * for the active definition, just as a spawned pickup uses radiantName. */
+    drop->classname=(char*)classname;drop->item=item;
     drop->s.eType=ET_ITEM;drop->s.modelindex=(int)(item-bg_itemlist);drop->s.modelindex2=model;
     drop->s.groundEntityNum=src.pickup.s.groundEntityNum;
     G_SetOrigin(drop,src.pickup.r.currentOrigin);
@@ -860,11 +865,18 @@ failed:
  * literal, unlike RTCW's count==0 default/random ammunition convention. */
 static gentity_t *G_Cod1DropInventoryWeapon(gentity_t *other,gentity_t *pickup,int weapon) {
     playerState_t *ps=&other->client->ps;
-    gitem_t *item=BG_FindItemForWeapon(weapon);
-    gentity_t *drop;int clip=BG_FindClipForWeapon(weapon),ammo=BG_PlayerAmmoIndex(ps,weapon),i;
-    if(!item)return NULL;
+    gitem_t *item;
+    gentity_t *drop;
+    int clip,ammo,i;
 #if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
-    if(g_gametype.integer==GT_SINGLE_PLAYER&&G_Cod1MapEntities()&&!ps->aiChar&&CW_WeaponDef(weapon)){
+    int native=g_gametype.integer==GT_SINGLE_PLAYER&&G_Cod1MapEntities();
+    if(native&&(ps->aiChar||weapon<=0||weapon>=WP_NUM_WEAPONS||!CW_WeaponDef(weapon)))return NULL;
+#endif
+    item=BG_FindItemForWeapon(weapon);
+    if(!item)return NULL;
+    clip=BG_FindClipForWeapon(weapon);ammo=BG_PlayerAmmoIndex(ps,weapon);
+#if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
+    if(native){
         drop=G_Cod1PlaceExchange(other,pickup,item,clip,ammo);
         if(!drop)return NULL;
     }else
@@ -1455,15 +1467,20 @@ void Touch_Item( gentity_t *ent, gentity_t *other, trace_t *trace ) {
      * owners separate and never retire a replacement allocation. */
     GscEntityRef placedItem;
     int retirePlaced = respawn == RESPAWN_SP && ent->s.eType == ET_ITEM && ent->item &&
-        !(ent->flags & FL_DROPPED_ITEM) && !ent->wait && !ent->targetname && !ent->target &&
+        !(ent->flags & FL_DROPPED_ITEM) && !ent->wait && !ent->target &&
         G_Cod1MapEntities() &&
-        ((ent->item->giType == IT_WEAPON && G_Cod1GscTestCarbineActive() &&
+        ((!ent->targetname && ent->item->giType == IT_WEAPON && G_Cod1GscTestCarbineActive() &&
           CW_WeaponDef(ent->item->giTag) && G_Cod1EntityCapture(ent, &placedItem)) ||
          (g_gametype.integer == GT_SINGLE_PLAYER && ent->item->giType == IT_WEAPON &&
           !ent->random && !ent->cod1DroppedAmmo && !other->client->ps.aiChar &&
           G_Cod1GscNativeCampaignActive() && CW_WeaponDef(ent->item->giTag) &&
+          /* A name alone does not defer a native item at 1C080. Accept
+           * named weapons only in WORLD, still requiring phase 4 and the
+           * original name pointer and bytes. Never adopt a script handoff. */
+          (!ent->targetname || (G_Cod1GscFeature47(C1CP47_F_BSP_CONSTRUCT)==1 &&
+                                G_Cod1GscFeature47(C1CP47_F_CARBINE)==0)) &&
           G_Cod1EntityCapture(ent, &placedItem) && G_Cod1PathWeaponPickupCurrent(&placedItem)) ||
-         (g_gametype.integer == GT_SINGLE_PLAYER && G_Cod1NativeHealthItem(ent->item) &&
+         (!ent->targetname && g_gametype.integer == GT_SINGLE_PLAYER && G_Cod1NativeHealthItem(ent->item) &&
           !ent->random && other->client->ps.stats[STAT_HEALTH] > healthBefore &&
           G_Cod1EntityCapture(ent, &placedItem) &&
           (G_Cod1GscNativeCampaignActive() ? G_Cod1PathHealthDataCurrent(&placedItem)

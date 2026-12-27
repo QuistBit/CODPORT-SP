@@ -11,6 +11,7 @@ typedef struct {
  GscEntityRef ref;
  int index,weapon,owner,clip,reserve,born,model;
  unsigned definition;
+ const char *classname;
 } C1ExchangeWeapon;
 static C1ExchangeWeapon cod1Exchanges[MAX_GENTITIES];
 /* A pickup owns one player/input snapshot across model/log callbacks.
@@ -50,7 +51,8 @@ static int ExchangeBody(const C1ExchangeWeapon*x){
  e=g_entities+x->ref.slot;item=bg_itemlist+x->index;
  weapon=CW_WeaponDef(x->weapon);
  return weapon&&weapon->hash==x->definition&&e->item==item&&item->giType==IT_WEAPON&&
-  item->giTag==x->weapon&&item->classname&&e->classname==item->classname&&
+  item->giTag==x->weapon&&x->classname&&e->classname==x->classname&&
+  x->classname==CW_String(weapon,"radiantName")&&*x->classname&&
   e->s.eType==ET_ITEM&&e->s.modelindex==x->index&&e->s.modelindex2==x->model&&
   !e->client&&!e->r.bmodel&&!e->neverFree&&!e->physicsObject&&!e->freeAfterEvent&&
   e->s.pos.trType==TR_STATIONARY&&e->s.apos.trType==TR_STATIONARY&&
@@ -75,6 +77,7 @@ int G_Cod1InventoryExchangeBind(gentity_t*player,gentity_t*drop){
  x.owner=owner.slot;x.index=drop->s.modelindex;x.weapon=drop->item->giTag;
  x.clip=drop->cod1DropClip;x.reserve=drop->cod1DropReserve;
  x.definition=weapon->hash;x.born=level.time;x.model=drop->s.modelindex2;
+ x.classname=CW_String(weapon,"radiantName");
  if(!ExchangeBody(&x)||LiveItemRefEqual(&x.ref,&cod1Drops.rows[x.ref.slot].ref)||
     LiveItemRefEqual(&x.ref,&cod1Exchanges[x.ref.slot].ref))return 0;
  cod1Exchanges[x.ref.slot]=x;
@@ -270,7 +273,7 @@ int G_Cod1DroppedItemPickupCommit(const GscEntityRef*input,int respawn){GscEntit
   C1ExchangeWeapon*x=cod1Exchanges+ref.slot;
   if(respawn!=-1||!LiveItemRefEqual(&ref,&cod1DropPickup.item)||e->client||e->r.bmodel||
      e->neverFree||cod1ActorByEntity[ref.slot]||e->s.eType!=ET_ITEM||
-     e->item!=bg_itemlist+x->index||e->classname!=e->item->classname)return 1;
+     e->item!=bg_itemlist+x->index||!x->classname||e->classname!=x->classname)return 1;
   G_FreeEntity(e);
   if(!G_Cod1EntitySameAllocation(&ref)&&LiveItemRefEqual(&ref,&x->ref))memset(x,0,sizeof(*x));
   return 1;

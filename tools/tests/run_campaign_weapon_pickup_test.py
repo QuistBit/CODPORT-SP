@@ -28,7 +28,8 @@ def inputs(args):
                 if not key.startswith(b"weapon_"):
                     continue
                 assert not any(row.get(x) for x in (b"wait", b"random", b"target"))
-                rows.append(pack(key) + pack(row[b"model"]) + struct.pack(
+                rows.append(pack(name.encode("ascii")) + pack(row.get(b"targetname") or b"\0") +
+                            pack(key) + pack(row[b"model"]) + struct.pack(
                     "<iiii", name == "training", bool(row.get(b"targetname")),
                     int(row.get(b"spawnflags", 0)), int(row.get(b"count", 0))))
         if len(rows) < 58:
@@ -37,8 +38,10 @@ def inputs(args):
         definition = (br"WEAPONFILE\radiantName\weapon_m1garand\worldModel\test_ground"
                       br"\weaponSlot\primary\startAmmo\15\clipSize\8\maxAmmo\80")
         definitions = struct.pack("<I", 1) + pack(b"m1garand") + pack(definition)
-        for training, named in ((0, 0), (0, 1), (1, 0)):
-            rows.append(pack(b"weapon_m1garand") + pack(b"xmodel/test_ground") +
+        for training, named in ((0, 0), (0, 1), (1, 0), (1, 1)):
+            rows.append(pack(b"training" if training else b"pathfinder") +
+                        pack(b"named test" if named else b"\0") +
+                        pack(b"weapon_m1garand") + pack(b"xmodel/test_ground") +
                         struct.pack("<iiii", training, named, named, 0))
     return definitions + struct.pack("<I", len(rows)) + b"".join(rows)
 
@@ -99,6 +102,7 @@ PREAMBLE = r"""
 #include "bg_cod1_pickup_clip.h"
 #include "g_cod1_contact_world.h"
 #include "g_cod1_player_lifetime.h"
+#include "gsc_host/g_cod1_campaign_features47.h"
 #define CHECK(x) do { if(!(x)) { fprintf(stderr,"failure line %d: %s\n",__LINE__,#x); exit(2); } } while(0)
 vmCvar_t g_gametype,g_gameskill,g_weaponRespawn,g_weaponTeamRespawn,g_dmflags;
 gclient_t g_clients[MAX_CLIENTS];
@@ -195,6 +199,17 @@ static void use(gentity_t *e,gentity_t *other) {
  if(reuse) { ++cod1EntityGeneration[SLOT]; e->r.contents=0x4567; e->s.eType=ET_GENERAL; e->item=NULL; }
 }
 #define G_Cod1GscTestCarbineActive() selected
+static c1cp47Profile mapProfile;
+static c1cp47Profile profileForMap(const char *map) {
+#define PROFILE_ROW(id,name,startup) if(!strcmp(map,#name))return C1CP47_PROFILE_##id;
+ C1CP47_CAMPAIGN_ENTRIES(PROFILE_ROW)
+#undef PROFILE_ROW
+ return C1CP47_PROFILE_NONE;
+}
+static int mapFeature(c1cp47Feature feature) {
+ int value; CHECK(C1CP47_ExpectedFeature(mapProfile,feature,&value)); return value;
+}
+#define G_Cod1GscFeature47(f) mapFeature(f)
 #define G_Cod1GscNativeCampaignActive() inCampaign
 #define G_Cod1GscTestCarbineSpawnAllowed(...) 0
 #define G_Cod1DroppedItemPickupBegin(...) 0
@@ -230,6 +245,7 @@ static void stringfield(char *out) {
  int n=word(); CHECK(n<MAX_QPATH && fread(out,1,n,stdin)==n); out[n]=0;
 }
 static int training,named,flags,count;
+static char mapName[MAX_QPATH],targetName[MAX_QPATH];
 #define player g_entities[0]
 static gitem_t *setup(void) {
  gentity_t *e=g_entities+SLOT;
@@ -242,10 +258,11 @@ static gitem_t *setup(void) {
  level.time=5000;level.num_entities=SLOT+1;level.spawning=1;
  cod1EntityEpoch=19;cod1EntityGeneration[SLOT]+=3;
  events=kind=uses=freed=relinked=reuse=ownedLifecycle=0;
- selected=training;inCampaign=!training;
+ mapProfile=profileForMap(mapName);CHECK(mapProfile!=C1CP47_PROFILE_NONE);
+ selected=training;inCampaign=1;
  memset(e,0,sizeof(*e));e->s.number=SLOT;e->inuse=1;e->classname="noclass";
  Cod1PathEntityMapBirth(e);
- e->classname=classname;e->model=model;e->targetname=named?"script_entry":NULL;
+ e->classname=classname;e->model=model;e->targetname=named?targetName:NULL;
  e->scriptStatus.scriptEventIndex=-1;e->spawnflags=flags;e->count=count;
  Cod1PathEntityDispatch(e);
  CHECK(G_Cod1PathHealthStart(e,row,&ref));
@@ -290,11 +307,12 @@ static int navigation(void) {
  return 1;
 }
 int main(void) {
- int i,n,wp,actual=0,held=0,missing=0,badContact=0,badNav=0,replaced=0,controls=0;
+ int i,n,wp,actual=0,held=0,missing=0,badContact=0,badNav=0,replaced=0,controls=0,namedWorld=0;
  gentity_t *e=g_entities+SLOT;
  load();g_gametype.integer=GT_SINGLE_PLAYER;
  n=word();
  for(i=0;i<n;++i) {
+  stringfield(mapName);stringfield(targetName);
   stringfield(classname);stringfield(model);
   training=field();named=field();flags=field();count=field();
   wp=setup()->giTag;
@@ -306,12 +324,13 @@ int main(void) {
   CHECK(G_Cod1ApplyAimedPickupCandidate(&player,e,qfalse));
   CHECK(events==1&&kind==EV_ITEM_PICKUP&&uses==1&&COM_BitCheck(player.client->ps.weapons,wp));
   CHECK(player.client->pers.autoActivate==PICKUP_TOUCH);
-  if(training||named) {
+  if(training) {
    CHECK(freed==!named);
    ++controls;
    continue;
   }
   ++actual;
+  if(named)++namedWorld;
   if(!freed) { CHECK(e->r.linked&&!e->r.contents&&(e->flags&FL_NODRAW)&&relinked==1); ++missing; }
   if(!contacts())++badContact;
   if(!navigation())++badNav;
@@ -335,7 +354,7 @@ int main(void) {
   if(e->r.contents!=0x4567||relinked)++replaced;
   /* Missing or stale receipts never grant permission to retire an item.
    * Deliberately keep the donor fallback observable for excluded classes. */
-  for(int fault=0;fault<14;++fault) {
+  for(int fault=0;fault<(named?18:14);++fault) {
    setup();
    switch(fault) {
     case 0: inCampaign=0;break;
@@ -352,14 +371,18 @@ int main(void) {
     case 11: ++cod1WeaponMaskBindings[SLOT].revision;break;
     case 12: ++cod1HealthMasks[SLOT].item.quantity;break;
     case 13: e->cod1DroppedAmmo=1;break;
+    case 14: e->targetname=cod1HealthMasks[SLOT].nameText;break;
+    case 15: ++cod1HealthMasks[SLOT].nameText[0];break;
+    case 16: mapProfile=C1CP47_PROFILE_TRAINING;selected=0;break;
+    case 17: mapProfile=C1CP47_PROFILE_US_INTRO;break;
    }
    CHECK(G_Cod1ApplyAimedPickupCandidate(&player,e,qfalse));
    CHECK(uses==1&&events==1&&!freed&&relinked==1);
   }
  }
- printf("weapons=%d defs=%d world=%d held=%d controls=%d retained=%d contactRejected=%d navigationRejected=%d replacementWrites=%d\n",
-        n,CW_Count(),actual,held,controls,missing,badContact,badNav,replaced);
- CHECK(actual>0&&held==actual&&controls>0);
+ printf("weapons=%d defs=%d world=%d named=%d held=%d controls=%d retained=%d contactRejected=%d navigationRejected=%d replacementWrites=%d\n",
+        n,CW_Count(),actual,namedWorld,held,controls,missing,badContact,badNav,replaced);
+ CHECK(actual>namedWorld&&namedWorld>0&&held==actual&&controls>0);
  return !!(missing||badContact||badNav||replaced);
 }
 """

@@ -86,19 +86,95 @@ static int ActorSightReciprocal(c1per14Row_t*row,const c1per14Observation_t*samp
 
 /* INIT and held normal UPDATE have separate, nontransferable owners.
  * Both require the current map bank, tree and the target allocation. */
+/* The note queue is normally cleared after delivery. A count of zero
+ * alone says nothing about its bytes. Inspect the complete live frame on
+ * every pass, including unused notes and any trailing padding. A nonzero
+ * tail keeps a verbatim copy in private storage owned by this sample. */
+typedef struct {
+ unsigned char head[offsetof(C1FaceFrame,notes)];
+ unsigned full;
+} C1SightClock;
+typedef struct {unsigned char bytes[sizeof(C1FaceFrame)-offsetof(C1FaceFrame,notes)];} C1SightNotes;
+
+/* A bitwise OR detects every nonzero byte, including negative zero.
+ * Use the same CPU and OS state gate as the paired exact comparison.
+ * No aligned loads or reads beyond the requested length. */
+#if defined(_MSC_VER) && _MSC_VER >= 1800 && (defined(_M_X64) || defined(_M_IX86))
+__declspec(noinline) static int ActorSightZeroAVX2(const unsigned char*p,size_t n){
+ __m256i x=_mm256_setzero_si256(),y=x,z=x,t=x;
+ while(n>=128){
+  x=_mm256_or_si256(x,_mm256_loadu_si256((const __m256i*)p));
+  y=_mm256_or_si256(y,_mm256_loadu_si256((const __m256i*)(p+32)));
+  z=_mm256_or_si256(z,_mm256_loadu_si256((const __m256i*)(p+64)));
+  t=_mm256_or_si256(t,_mm256_loadu_si256((const __m256i*)(p+96)));
+  p+=128;n-=128;
+ }
+ x=_mm256_or_si256(_mm256_or_si256(x,y),_mm256_or_si256(z,t));
+ int clean=_mm256_testz_si256(x,x);_mm256_zeroupper();
+ if(!clean)return 0;
+ while(n){if(*p++)return 0;--n;}return 1;
+}
+#endif
+
+#if C1EXACT242_VECTOR_PATH
+static int ActorSightZeroBytes(const void*q,size_t n){
+ const unsigned char*p=(const unsigned char*)q;
+#if defined(_MSC_VER) && _MSC_VER >= 1800 && (defined(_M_X64) || defined(_M_IX86))
+ if(R325_HasAvx2())return ActorSightZeroAVX2(p,n);
+#endif
+ __m128i x=_mm_setzero_si128(),y=x,z=x,t=x;
+ while(n>=64){
+  x=_mm_or_si128(x,_mm_loadu_si128((const __m128i*)p));
+  y=_mm_or_si128(y,_mm_loadu_si128((const __m128i*)(p+16)));
+  z=_mm_or_si128(z,_mm_loadu_si128((const __m128i*)(p+32)));
+  t=_mm_or_si128(t,_mm_loadu_si128((const __m128i*)(p+48)));
+  p+=64;n-=64;
+ }
+ x=_mm_or_si128(_mm_or_si128(x,y),_mm_or_si128(z,t));
+ if(_mm_movemask_epi8(_mm_cmpeq_epi8(x,_mm_setzero_si128()))!=65535)return 0;
+ while(n){if(*p++)return 0;--n;}return 1;
+}
+#else
+static int ActorSightZeroBytes(const void*q,size_t n){
+ const unsigned char*p=q;while(n){if(*p++)return 0;--n;}return 1;
+}
+#endif
+static int ActorSightNotesEmpty(const unsigned char*tail){
+ return ActorSightZeroBytes(tail,sizeof(((C1SightNotes*)0)->bytes));
+}
+static void ActorSightClockStore(C1SightClock*out,C1SightNotes*notes,const C1FaceFrame*f){
+ const unsigned char*tail=(const unsigned char*)f+sizeof(out->head);
+ memcpy(out->head,f,sizeof(out->head));
+ out->full=!ActorSightNotesEmpty(tail);
+ if(out->full)memcpy(notes->bytes,tail,sizeof(notes->bytes));
+}
+static int ActorSightClockSame(const C1FaceFrame*f,const C1SightClock*c,const C1SightNotes*notes){
+ const unsigned char*tail=(const unsigned char*)f+sizeof(c->head);
+ if(!R242ExactATRBytesEqual(f,c->head,sizeof(c->head)))return 0;
+ if(!c->full)return ActorSightNotesEmpty(tail);
+ /* Delivery fills the queue from the front. A populated first note
+  * proves the tail is nonzero. Always compare the entire retained tail. */
+ if(c->full!=1||(ActorSightZeroBytes(tail,sizeof(f->notes[0]))&&ActorSightNotesEmpty(tail)))return 0;
+ return R242ExactATRBytesEqual(tail,notes->bytes,sizeof(notes->bytes));
+}
+static int ActorSightClockTick(const C1SightClock*c){
+ int tick;
+ memcpy(&tick,c->head+offsetof(C1FaceFrame,tick),sizeof(tick));return tick;
+}
 /* The target can still be on the previous committed animation when its
  * own update follows the observer. Carry that read receipt separately.
  * Sampling its current pose never runs another Actor update. */
 typedef struct {
  C1GARecord graph;
  c1XAnimTree_t tree;
- C1FaceFrame clock;
+ C1SightClock clock;
  cod1ActorRecord_t actor;
  C1ActorEyeCache cache;
  uint64_t identity;
  const C1ActorPoseRead*prior;
  const GscEntityRef*ref;
  int reading;
+ C1SightNotes notes;
 } C1SightPeer;
 typedef struct {
  C1SpawnControllerScope scope;
@@ -111,7 +187,7 @@ typedef struct {
  uint64_t generation,peer,loco,look,face,scripted,identity;
  C1GARecord graph;
  c1XAnimTree_t tree;
- C1FaceFrame clock;
+ C1SightClock clock;
  cod1ActorRecord_t actor;
  cod1SentientRecord_t from,to;
  gentity_t body,targetBody;
@@ -119,6 +195,7 @@ typedef struct {
  playerState_t ps;
  C1ActorEyeCache cache;
  const GscEntityRef*ref;
+ C1SightNotes notes;
 } C1ActorSight;
 static C1ActorSight*cod1Sight;
 #include "g_cod1_actor_map_perception.inc"
@@ -143,7 +220,7 @@ static int ActorSightPeerCurrent(const C1ActorSight*o){
     (!a->alive&&(!ActorMapDeathSightLease(&t->entity,&dying)||memcmp(&dying,t,sizeof(dying))))||
     !a->dobj.present||!ActorMapFaceBound(j)||!ActorMapLookModel(t,a)||
     cod1MapTrees.deferred[j].used||!p->identity||cod1ActorXAnim[j].identity!=p->identity||
-    memcmp(&r->lease,t,sizeof(*t))||!R242ExactATRBytesEqual(f,&p->clock,sizeof(*f))||
+    memcmp(&r->lease,t,sizeof(*t))||!ActorSightClockSame(f,&p->clock,&p->notes)||
     f->tick>o->now||f->count||f->nextNote||
     (f->open&&(!G_Cod1GscMapPathPartial(t,f->identity,f->frame)||f->done))||
     (f->tick==o->now?f->gameFrame!=o->frame:
@@ -166,7 +243,7 @@ static int ActorTargetPoseCurrent(const C1ActorSight*o){
  return o->initial&&o->initial==cod1TargetScan&&m->initialized&&!m->entered&&
     !m->invalid&&!m->initTask&&m->actorSerial==l->serial&&
     !f->selected&&!f->open&&!f->poisoned&&!f->count&&!f->nextNote&&
-    R242ExactATRBytesEqual(f,&o->clock,sizeof(*f))&&!r->used&&!r->revision&&!r->notify&&
+    ActorSightClockSame(f,&o->clock,&o->notes)&&!r->used&&!r->revision&&!r->notify&&
     !o->identity&&!x->identity&&ActorGenericReadOwnerCurrent(r,&o->graph,0)&&
     !cod1MapTrees.projection[i].record&&!cod1MapTrees.projection[i].tree&&
     !x->importChecked&&!x->importedRevision&&!x->commandBaseValid&&!x->closureBaseValid&&
@@ -237,7 +314,7 @@ static int ActorSightSame(const C1ActorSight*o){
     m->runtime!=r->runtime||m->catalog!=r->catalog||
     !c->selected||!c->scripted||(c->open&&(!o->script||!o->script->eye.partial))||
     c->tick!=o->now||c->gameFrame!=o->frame||
-    c->identity!=o->identity||memcmp(&c->lease,l,sizeof(*l))||!R242ExactATRBytesEqual(c,&o->clock,sizeof(*c))||
+    c->identity!=o->identity||memcmp(&c->lease,l,sizeof(*l))||!ActorSightClockSame(c,&o->clock,&o->notes)||
     !r->used||r->detachedMG||r->tick!=o->now||memcmp(&r->lease,l,sizeof(*l))||
     !ActorGenericReadOwnerCurrent(r,&o->graph,o->identity)||o->identity!=cod1ActorXAnim[i].identity||
     !r->revision||r->revision!=cod1MapTrees.projection[i].record||!ActorReserveProjection(r)||
@@ -393,7 +470,10 @@ static int ActorSightSample(const C1VisibilityPlan*p,const cod1ActorLease_t*t,ch
  }
  a=cod1Actors+i;
  if(!ActorVisibilityBinding(a,t)||a->nativeVisibilityQueriesF0!=p->queries)return 0;
- o=calloc(1,sizeof(*o)+(isPeer?sizeof(C1SightPeer):0));if(!o)return 0;
+ /* Both note buffers stay inside the original one-shot private
+  * allocation. Only a selected buffer can be read after capture. */
+ o=malloc(sizeof(*o)+(isPeer?sizeof(C1SightPeer):0));if(!o)return 0;
+ memset(o,0,offsetof(C1ActorSight,notes));
  if(script)o->script=script;
  else if(!update&&cod1TargetScan)o->initial=cod1TargetScan;
  else if(!update)o->scope=cod1SpawnControllerScope;
@@ -402,18 +482,19 @@ static int ActorSightSample(const C1VisibilityPlan*p,const cod1ActorLease_t*t,ch
  o->loco=cod1LocoResources.revision;o->look=cod1GenericLookRevision;
  o->face=cod1FaceResources.revision;o->scripted=cod1ScriptedResources.revision;
  o->identity=cod1ActorXAnim[i].identity;o->tree=cod1ActorXAnim[i].tree;
- o->clock=cod1FaceFrames[i];o->graph=cod1GenericActors[i];o->actor=*a;
+ ActorSightClockStore(&o->clock,&o->notes,cod1FaceFrames+i);o->graph=cod1GenericActors[i];o->actor=*a;
  o->from=cod1Sentients[l->sentientIndex];o->to=cod1Sentients[j];
  o->body=g_entities[ref.slot];o->targetBody=g_entities[t->entity.slot];
  o->cache=cod1ActorEyes[i];o->ref=&ref;cod1Sight=o;
  if(isPeer){
   unsigned k=t->actorIndex;
   C1SightPeer*peer=o->pair=(C1SightPeer*)(o+1);
+  memset(peer,0,offsetof(C1SightPeer,notes));
   why="target clock";
   peer->ref=&targetRef;peer->identity=cod1ActorXAnim[k].identity;
   peer->graph=cod1GenericActors[k];peer->tree=cod1ActorXAnim[k].tree;
-  peer->clock=cod1FaceFrames[k];peer->actor=cod1Actors[k];peer->cache=cod1ActorEyes[k];
-  if(peer->clock.tick<o->now){
+  ActorSightClockStore(&peer->clock,&peer->notes,cod1FaceFrames+k);peer->actor=cod1Actors[k];peer->cache=cod1ActorEyes[k];
+  if(ActorSightClockTick(&peer->clock)<o->now){
    if(!ActorPoseReadBeginMode(&targetRef,o->now,&prior,peer->actor.alive?0:C1_POSE_DEATH_SIGHT))goto done;
    peer->prior=&prior;
   }
@@ -471,7 +552,7 @@ static int ActorSightSample(const C1VisibilityPlan*p,const cod1ActorLease_t*t,ch
  if(update)ActorMapSightMirror(update,a,j,goal);
  if(isPeer&&!o->pair->actor.alive&&g_debugMove.integer>1)
   G_Printf("[death sight] observer=%u target=%u tick=%d base=%d pose=%d\n",
-    l->entity.slot,t->entity.slot,o->now,o->pair->actor.turretMount.currentStack[0],o->pair->clock.tick);
+    l->entity.slot,t->entity.slot,o->now,o->pair->actor.turretMount.currentStack[0],ActorSightClockTick(&o->pair->clock));
  ok=1;
 done:
  cod1Sight=NULL;free(o);
