@@ -394,8 +394,13 @@ static int C1AF14KeepsPath(const C1AF14Frame*v,const C1AF14Stage*s){
            (unsigned)s->nearIndex>=C1AF14_ROWS||s->nearIndex==v->owner)return 0;
         r=v->members+s->nearIndex;
         if(r->kind!=C1AF14_ACTOR||r->slot!=s->tail)return 0;
-        if(s->peerDelay)return s->peerDelay==1&&s->links[s->nearIndex].blocker==v->owner+1&&r->goalKnown==1&&
-            (!r->inRange||(r->category!=7&&r->inRange==1))&&s->store770==1&&
+        /* 543C2 tests a stopped peer in range against the signed
+         * cursor. A zero cursor retries, but a bend in progress can
+         * reach 5449F and keep both the path and the reverse wait.
+         * The detour pass made that decision before staging peerDelay. */
+        if(s->peerDelay)return s->peerDelay==1&&s->links[s->nearIndex].blocker==v->owner+1&&
+            s->links[s->nearIndex].driver&&!s->links[v->owner].driver&&!s->links[v->owner].blocker&&
+            r->goalKnown==1&&(unsigned)r->inRange<=1u&&s->store770==1&&
             v->now<=INT32_MAX-500&&s->timeout==v->now+500;
         return s->store774==1&&!s->store770&&s->timeout==v->timeout&&
                v->now<=INT32_MAX-1000&&s->deadline==v->now+1000;

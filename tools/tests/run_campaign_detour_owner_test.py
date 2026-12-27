@@ -1,5 +1,6 @@
 """Exercise the GAME path selector with a client Sentient, including callback changes."""
 import argparse
+import hashlib
 from pathlib import Path
 import subprocess
 import tempfile
@@ -517,7 +518,86 @@ static void corpseTail(void){
  }
  puts("PASS relinked death at 500 ms, retained and released detours, 32 rejected stale reads");
 }
+/* 543C2 and 5449F. A reverse wait does not recreate the owner's
+ * pair. Compare the selected gait, waits, both links and cursor to
+ * the blocked-leg GAME matrix, including all four clock intervals. */
+static void peerProgress(void){
+ static const int times[]={198250,198500,199000,199950},actions[]={100,211,500};
+ cod1ActorRecord_t*a=cod1Actors,*b=a+1;
+ unsigned char*p=a->defaults.pathWords;
+ FILE*rows=NULL;
+ int timesHeld=0;
+ assert(!fopen_s(&rows,"peer-progress.bin","wb")&&rows);
+ for(int cat=1;cat<=7;cat+=6)for(int len=0;len<2;len++)
+ for(int t=0;t<4;t++)for(int k=-1;k<=2;k++)
+ for(int range=0;range<=1;range++)for(int other=1;other<=7;other+=6)
+ for(int back=0;back<=1;back++)for(int j=0;j<3;j++){
+  const int now=times[t],action=actions[j];
+  float d=6,velocity=120;
+  enter(action,0);
+  level.time=now;
+  a->avoidance778=(Cod1ObservationTarget){0};a->avoidance77c=(Cod1ObservationTarget){0};
+  a->rawGoalCell078f=1;a->defaults.allocation.cell025c=cat;a->defaults.cell0774=now-150;
+  a->defaults.lifeWords[(0x35c-0x26c)/4]=2047;
+  memcpy(a->defaults.lifeWords+(0x298-0x26c)/4,&d,4);
+  memcpy(a->defaults.lifeWords+(0x278-0x26c)/4,&velocity,4);
+  a->defaults.allocation.interval=30;
+  if(action==500){
+   a->combat.active=0;a->combat.receipt=0;a->turretMount.currentStack[0]=4;
+  }
+  b->defaults.allocation.cell025c=other;b->rawGoalCell078f=range;
+  b->turretMount.currentStack[0]=1;b->scriptedController.timer28=100;b->mapPath.timeout=now+450;
+  if(back){
+   b->avoidance778=(Cod1ObservationTarget){ally.serial,ally.entity};
+   b->avoidance77c=(Cod1ObservationTarget){owner.serial,owner.entity};
+  }
+  C1PFSetShort(p,0x384,k);C1PFSetShort(p,0x38a,81);
+  C1PFSetFloat(p,0x3ac,len?140.f:11.f);C1PFSetFloat(p,0x3b0,.001f);
+  C1PFSetWord(p,0x3b8,16);
+  cod1ActorRecord_t peer=*b;
+  assert(choose()&&legs==3&&!memcmp(b,&peer,sizeof(peer)));
+  int data[]={a->mapPath.category==7,a->mapPath.timeout,a->defaults.cell0774,
+    ActorMapYieldState(a),ActorMapYieldState(b),C1PFShort(p,0x380)>0,C1PFShort(p,0x384)};
+  assert(data[4]==back&&C1PFShort(p,0x38a)==81&&stopped==data[0]);
+  assert(fwrite(data,sizeof(data),1,rows)==1);
+  if(back&&other==7&&range&&data[5]&&data[1]>now){
+   assert(k&&data[0]&&data[1]==now+500&&data[2]==now-150&&data[6]==k);
+   assert(a->mapPath.singleWait&&!data[3]&&a->pathGraphReceipt==9);
+   if(action!=500)assert(ActorMapCombatStopped(a));
+   ++timesHeld;
+   /* Check both scheduling orders during the remaining wait. The
+    * neighbour finishes a tick earlier. Its release cannot shorten
+    * this actor's own wait. */
+   a->defaults.allocation.cell025c=7;
+   cod1ActorRecord_t held=*a;
+   for(int late=0;late<=1;late++){
+    *a=held;*b=peer;
+    g_entities[81].s.pos.trBase[0]=g_entities[81].r.currentOrigin[0]=32;
+    int startLegs=legs;
+    for(int tick=1;tick<=9;tick++){
+     level.time=now+50*tick;
+     b->nativeData.entity.cell01a4=level.time+(late?0:50);
+     if(tick==9&&!late){
+      b->avoidance778=(Cod1ObservationTarget){0};b->avoidance77c=(Cod1ObservationTarget){0};
+     }
+     assert(choose()&&a->mapPath.singleWait&&!ActorMapYieldState(a)&&a->mapPath.category==7);
+     assert(a->mapPath.timeout==now+500&&a->defaults.cell0774==now-150);
+     assert(C1PFShort(p,0x384)==k&&C1PFShort(p,0x38a)==81&&legs==startLegs);
+    }
+    b->avoidance778=(Cod1ObservationTarget){0};b->avoidance77c=(Cod1ObservationTarget){0};
+    g_entities[81].s.pos.trBase[0]=g_entities[81].r.currentOrigin[0]=512;
+    level.time=now+500;
+    assert(choose()&&!a->mapPath.singleWait&&!ActorMapYieldState(a)&&C1PFShort(p,0x38a)==2047);
+    level.time+=50;
+    assert(choose()&&a->mapPath.category==1&&C1PFShort(p,0x380)==3&&legs==startLegs);
+   }
+  }
+ }
+ assert(!fclose(rows)&&timesHeld==90);
+ printf("PASS %d retained reverse waits, 180 expiry and travel resumptions\n",timesHeld);
+}
 int main(void){
+ peerProgress();
  corpseTail();
  routePlanes();
  cod1ActorRecord_t*a=cod1Actors,before;
@@ -706,6 +786,10 @@ def main():
                         "/I" + str(ROOT / "src/game"), "/I" + str(ROOT / "src/qcommon"),
                         *flags, "owner.c", "/link", "/incremental:no"], cwd=path, check=True)
         subprocess.run([path / "owner.exe"], cwd=path, check=True)
+        rows = (path / "peer-progress.bin").read_bytes()
+        digest = hashlib.sha256(rows).hexdigest()
+        assert len(rows) == 1536 * 28 and digest == "37ebf871af16f02b619e6b039b96730d13e26c0d5cc0c904f222d258fd981cd9", digest
+        print("PASS 1536 GAME blocked paths with and without a reverse link", digest)
 
 
 if __name__ == "__main__":
