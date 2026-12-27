@@ -26,7 +26,7 @@ static int GRT_RigOwner(const grtRigOwner_t *active, const GscEntityRef *owner, 
 }
 
 static int G_RenderTestRig(gentity_t *ent, const char *model, const char *anim, int elapsed, int reset) {
-    char text[C1RIG14_TEXT];
+    char text[C1RIG14_TEXT], primary[MAX_QPATH];
     GscEntityRef owner;
     grtRigOwner_t *active;
     c1rig14Resource_t staged = {0}, *resource = NULL;
@@ -38,10 +38,10 @@ static int G_RenderTestRig(gentity_t *ent, const char *model, const char *anim, 
     before = ent->s;
     active = grtRigOwners + owner.slot;
     if ((!reset && !GRT_RigOwner(active, &owner, before.modelindex)) ||
-        !GRT_Model(before.modelindex, model) || !GRT_Current(&owner, tick)) return 0;
+        !C1RIG14_Primary(model, primary) || !GRT_Model(before.modelindex, primary) || !GRT_Current(&owner, tick)) return 0;
     if (reset) {
         for (i = 0; i < MAX_COD1_ACTOR_CONFIGS; ++i) {
-            if (!strcmp(model, grtRigClips[i].model) && !strcmp(anim, grtRigClips[i].anim)) break;
+            if (!strcmp(model, C1RIG14_Model(grtRigClips + i)) && !strcmp(anim, grtRigClips[i].anim)) break;
         }
         if (i == MAX_COD1_ACTOR_CONFIGS && !C1RIG14_Load(&staged, model, anim, GRT_Read)) return 0;
     }
@@ -49,7 +49,7 @@ static int G_RenderTestRig(gentity_t *ent, const char *model, const char *anim, 
     if (!config) goto done;
     resource = grtRigClips + C1RIG14_Index(config);
     if ((!resource->skeleton && !staged.skeleton) ||
-        (resource->skeleton && (strcmp(resource->model, model) || strcmp(resource->anim, anim)))) goto done;
+        (resource->skeleton && (strcmp(C1RIG14_Model(resource), model) || strcmp(resource->anim, anim)))) goto done;
     wire = before;
     wire.eType = ET_GENERAL;
     wire.frame = 0;
@@ -141,11 +141,17 @@ static int G_RenderTestRigTag(const gentity_t *parent, const char *name,
             (uint32_t)s.effect2Time != owner.generation || (uint32_t)s.effect3Time != (uint32_t)owner.epoch ||
             (uint32_t)s.cod1TurretEpochHi != (uint32_t)(owner.epoch >> 32)) return 0;
         r = grtRigClips + C1RIG14_Index(active->config);
-        if (!C1RIG14_Text(r->model, r->anim, text) || !GRT_Model(s.modelindex, r->model) ||
+        if (!C1RIG14_Text(C1RIG14_Model(r), r->anim, text) || !GRT_Model(s.modelindex, r->model) ||
             !GRT_Config(&owner, tick, text, active->config) || !C1RIG14_Sample(r, s.time, &pose)) return 0;
     } else if (!GRT_BindPose(&s, &owner, tick, &r, &pose)) return 0;
     if (!GRT_Current(&owner, tick) || memcmp(&s, &parent->s, sizeof(s))) return 0;
-    for (i = 0; i < pose.bones; ++i) if (!Q_stricmp(name, r->skeleton->source.boneName[i])) break;
+    if (r->dobj) {
+        int bone = C1AT14_Find(r->dobj->assembly, name);
+        if (bone < 0 || (unsigned)bone >= pose.bones) return 0;
+        i = (unsigned)bone;
+    } else {
+        for (i = 0; i < pose.bones; ++i) if (!Q_stricmp(name, r->skeleton->source.boneName[i])) break;
+    }
     if (i == pose.bones) return 0;
     for (k = 0; k < 3; ++k) memcpy(axis[k], pose.matrix[i] + 4 * k, sizeof(vec3_t));
     AxisToAngles(axis, localAngles);

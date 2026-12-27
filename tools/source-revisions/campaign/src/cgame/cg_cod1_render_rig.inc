@@ -29,43 +29,54 @@ static void *CGR_Read(const char *folder, const char *name, size_t *size) {
     return bytes;
 }
 
-static int CGR_Config(const entityState_t *s, char model[MAX_QPATH], char anim[MAX_QPATH]) {
+/* The immutable config entry is parsed once. Check its complete spelling,
+ * including secondary models and attachment tags, on every subsequent use. */
+static int CGR_Matches(const entityState_t *s, const c1rig14Resource_t *source) {
+    const char *path = CG_ConfigString(CS_MODELS + s->modelindex);
+    const char *model = C1RIG14_Model(source), *text;
+    size_t n = strlen(model);
+    if (!path || strncmp(path, "xmodel/", 7) || Q_stricmp(path + 7, source->model)) return 0;
+    text = CG_ConfigString(s->cod1TurretActorConfig);
+    return text && !strncmp(text, source->composition ? "c1rig2|" : "c1rig1|", 7) &&
+           !strncmp(text + 7, model, n) && text[7 + n] == '|' && !strcmp(text + 8 + n, source->anim);
+}
+
+static int CGR_Config(const entityState_t *s, char model[C1RIG14_TEXT], char anim[MAX_QPATH]) {
+    char primary[MAX_QPATH], canonical[C1RIG14_TEXT];
     const char *path = CG_ConfigString(CS_MODELS + s->modelindex);
     const char *text, *sep;
+    size_t n;
     if (!path || strncmp(path, "xmodel/", 7) || !C1RIG14_Name(path + 7)) return 0;
-    strcpy(model, path + 7);
     text = CG_ConfigString(s->cod1TurretActorConfig);
-    if (!text || strncmp(text, "c1rig1|", 7)) return 0;
-    sep = strchr(text + 7, '|');
-    if (!sep || (size_t)(sep - text - 7) != strlen(model) ||
-        Q_stricmpn(model, text + 7, (int)strlen(model)) || !C1RIG14_Name(sep + 1)) return 0;
+    if (!text || (strncmp(text, "c1rig1|", 7) && strncmp(text, "c1rig2|", 7))) return 0;
+    sep = strrchr(text + 7, '|');
+    if (!sep || !C1RIG14_Name(sep + 1)) return 0;
+    n = (size_t)(sep - (text + 7));
+    if (!n || n >= C1RIG14_TEXT) return 0;
+    memcpy(model, text + 7, n);
+    model[n] = 0;
     strcpy(anim, sep + 1);
-    return 1;
+    return C1RIG14_Primary(model, primary) && !Q_stricmp(path + 7, primary) &&
+           C1RIG14_Text(model, anim, canonical) && !strcmp(text, canonical);
 }
 
 static cgrRig_t *CGR_Resource(const centity_t *cent, const entityState_t *s, const char **stage) {
     unsigned revision = cgrRevision;
-    char model[MAX_QPATH], anim[MAX_QPATH];
+    char model[C1RIG14_TEXT], anim[MAX_QPATH], composition[1024];
     cgrRig_t *slot = cgrRigs + C1RIG14_Index(s->cod1TurretActorConfig);
     cgrRig_t staged = {0};
     cod1TurretActorResourceState_t def = {0};
     *stage = "rig_config";
+    if (slot->handle) return CGR_Matches(s, &slot->source) ? slot : NULL;
     if (!CGR_Config(s, model, anim)) return NULL;
-    if (slot->handle) {
-        return !strcmp(model, slot->source.model) && !strcmp(anim, slot->source.anim) ? slot : NULL;
-    }
     *stage = "rig_decode";
     if (!C1RIG14_Load(&staged.source, model, anim, CGR_Read)) return NULL;
     if (revision != cgrRevision || memcmp(s, &cent->currentState, sizeof(*s))) goto failed;
     *stage = "rig_register";
-    def.version = COD1_TURRET_ACTOR_RESOURCE_VERSION;
-    def.size = sizeof(def);
-    def.partCount = 1;
-    strcpy(def.model[0], model);
+    if (!C1RIG14_Composition(model, composition, &def)) goto failed;
     staged.handle = trap_R_RegisterCod1TurretActor(&def);
     if (!staged.handle || revision != cgrRevision || slot->handle ||
-        memcmp(s, &cent->currentState, sizeof(*s)) || !CGR_Config(s, model, anim) ||
-        strcmp(model, staged.source.model) || strcmp(anim, staged.source.anim)) goto failed;
+        memcmp(s, &cent->currentState, sizeof(*s)) || !CGR_Matches(s, &staged.source)) goto failed;
     *slot = staged;
     return slot;
 failed:
@@ -125,7 +136,7 @@ static int CG_RenderTestRig(centity_t *cent) {
         for (k = 0; k < 4; ++k) state.q[i][k] = (float)(pose.q[i][k] / norm);
         memcpy(state.p[i], pose.matrix[i] + 12, 12);
     }
-    stage = "rig";
+    stage = r->source.unmapped ? "rig_partial" : "rig";
     accepted = trap_R_AddCod1TurretActorToScene(&state) == 1;
 done:
     if (cg_renderTestActive) CG_RenderTestObserved(cent, stage, state.hModel, accepted);

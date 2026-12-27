@@ -9,7 +9,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
 PROFILE = ROOT / "tools/source-revisions/campaign/src"
-CHECK = r"""
+COMMON = r"""
 #include <stdint.h>
 #include <fcntl.h>
 #include <io.h>
@@ -201,7 +201,7 @@ static void CG_RenderTestObserved(const centity_t *cent,const char *stage,int ha
     stageName=stage;accepted=ok;if(ok)CHECK(handle==17);
 }
 static int trap_R_RegisterCod1TurretActor(const cod1TurretActorResourceState_t *d){
-    CHECK(!asset&&d->partCount==1&&d->tag[0][0]==0);
+    CHECK(!asset&&d->partCount>=1&&d->partCount<=8&&d->tag[0][0]==0);
     if(refuse==1)return 0;
     asset=mesh(d);++registered;return 17;
 }
@@ -233,6 +233,59 @@ static void match(const char *tag){
     for(int j=0;j<3;++j)for(int k=0;k<3;++k)CHECK(fabs(axis[j][k]-original[4*j+k])<.001);
     CHECK(!G_RenderTestRigTag(&ent,"tag_absent",pos,ang));
 }
+static void composite(const char *name,const char *anim){
+    const c1rig14Resource_t *resource=grtRigClips+C1RIG14_Index(ent.s.cod1TurretActorConfig);
+    const char *description=cfg[ent.s.cod1TurretActorConfig];
+    const c1dtTopology_t *top=&asset->topology;
+    CHECK(!strcmp(name,C1RIG14_Model(resource))&&!strcmp(anim,resource->anim));
+    if(!strchr(name,'|')){
+        CHECK(!resource->dobj&&!resource->composition&&top->modelCount==1&&!strncmp(description,"c1rig1|",7));
+        return;
+    }
+    CHECK(resource->dobj&&resource->composition&&top->modelCount==2&&!strncmp(description,"c1rig2|",7));
+    CHECK(resource->dobj->assembly->topology.boneCount==geometry->boneCount);
+    CHECK(geometry->partCount==2&&geometry->boneCount==top->boneCount);
+    CHECK(geometry->partCount==asset->partCount);
+    for(unsigned i=0;i<asset->partCount;++i)CHECK(!strcmp(geometry->modelName[i],asset->part[i].source.modelName));
+    for(unsigned i=0;i<top->boneCount;++i){
+        const c1dtBone_t *b=top->bones+i;
+        if(b->duplicateBone>=0){
+            CHECK(b->duplicateBone<(int)i);
+            CHECK(!memcmp(geometry->world+i,geometry->world+b->duplicateBone,sizeof(cv14Transform)));
+        }
+    }
+    if(!strncmp(name,"viewmodel_hands_sten|",21)){
+        int anchor=C1DT_FindBone(top,"tag_weapon");
+        CHECK(top->boneCount==50&&resource->clip->bones==48&&resource->unmapped==1);
+        CHECK(anchor>=0&&top->models[1].anchorBone==anchor&&top->models[1].firstBone==45);
+        for(unsigned i=0;i<resource->clip->bones;++i){
+            CHECK((resource->map[i]==127)==(!strcmp(resource->clip->bone[i].name,"tag_brass")));
+        }
+        match("tag_weapon");match("tag_flash");match("sten_clip");
+    }else if(!strncmp(name,"viewmodel_",10)){
+        int anchor=C1DT_FindBone(top,"tag_weapon");
+        CHECK(top->boneCount==62&&resource->clip->bones==49&&anchor>=0);
+        const c1dtModel_t *bar=top->models+1;
+        CHECK(anchor<(int)bar->firstBone&&bar->firstBone==55);
+        if(strchr(name,'@')){
+            CHECK(bar->anchorBone==anchor&&top->duplicateCount==0);
+            CHECK(top->bones[bar->firstBone].parentBone==anchor);
+        }else{
+            CHECK(bar->anchorBone<0&&top->duplicateCount==1);
+            CHECK(top->bones[bar->firstBone].duplicateBone==anchor);
+        }
+        unsigned attachments=0;
+        for(unsigned i=0;i<resource->clip->bones;++i){
+            attachments+=resource->map[i]>=bar->firstBone;
+            if(!strcmp(resource->clip->bone[i].name,"tag_weapon"))CHECK(resource->map[i]==anchor);
+        }
+        CHECK(attachments==6);
+        match("tag_weapon");match("tag_flash");match("bar_clip");
+    }else{
+        CHECK(top->boneCount==97&&top->duplicateCount==3&&top->models[1].anchorBone<0);
+        match("tag_eye");match("bip01 head");match("bip01 neck");match("bip01 spine2");match("jaw");
+    }
+}
 static void rig(const char *name,const char *anim,const char *tag,int dt){
     centity_t cent={0};
     cv14Transform start[128]={0};
@@ -241,20 +294,22 @@ static void rig(const char *name,const char *anim,const char *tag,int dt){
     ++current.generation;place(name);level.time+=100;first.serverTime=level.time;
     printf("test rig=%s anim=%s ",name,anim);fflush(stdout);
     CHECK(G_RenderTestRig(&ent,name,anim,0,1));
+    const c1rig14Resource_t *resource=grtRigClips+C1RIG14_Index(ent.s.cod1TurretActorConfig);
+    const char *route=resource->unmapped?"rig_partial":"rig";
     cent.currentState=ent.s;
     refuse=1;CHECK(CG_RenderTestRig(&cent)&&!accepted&&!strcmp(stageName,"rig_register"));refuse=0;
-    CHECK(CG_RenderTestRig(&cent)&&accepted&&!strcmp(stageName,"rig"));
-    CHECK(registered==n+1);match(tag);
+    CHECK(CG_RenderTestRig(&cent)&&accepted&&!strcmp(stageName,route));
+    CHECK(registered==n+1);match(tag);composite(name,anim);
     memcpy(start,geometry->world,geometry->boneCount*sizeof(*start));
     int count=reads;
     level.time+=dt;first.serverTime=level.time;
     CHECK(G_RenderTestRig(&ent,name,anim,dt,0));
     cent.currentState=ent.s;
     CHECK(CG_RenderTestRig(&cent)&&accepted);match(tag);
-    CHECK(registered==n+1&&count==reads);
+    CHECK(registered==n+1&&count==reads);composite(name,anim);
     /* Authored holds can cover most of a one-shot clip. Search its original
        frame times before treating a stationary sample as a missing pose. */
-    if(!memcmp(start,geometry->world,geometry->boneCount*sizeof(*start))){
+    if(dt&&!memcmp(start,geometry->world,geometry->boneCount*sizeof(*start))){
         const c1ab14Clip_t *clip=grtRigClips[C1RIG14_Index(ent.s.cod1TurretActorConfig)].clip;
         for(unsigned j=1;j<=clip->intervals;++j){
             dt=(int)(j*1000u/clip->fps);level.time+=33;first.serverTime=level.time;
@@ -263,15 +318,30 @@ static void rig(const char *name,const char *anim,const char *tag,int dt){
             if(memcmp(start,geometry->world,geometry->boneCount*sizeof(*start)))break;
         }
     }
-    CHECK(memcmp(start,geometry->world,geometry->boneCount*sizeof(*start)));
+    CHECK((memcmp(start,geometry->world,geometry->boneCount*sizeof(*start))!=0)==(dt!=0));
     cent.nextState=cent.currentState;
     cent.nextState.time+=40;cent.nextState.time2+=40;cent.interpolate=1;
     second.serverTime=first.serverTime+40;
     CHECK(CGR_Elapsed(&cent,&cent.currentState)==dt+20);
     cent.nextState.effect2Time++;CHECK(CGR_Elapsed(&cent,&cent.currentState)==dt);
     CHECK(CG_RenderTestRig(&cent)&&accepted);match(tag);
-    refuse=2;CHECK(CG_RenderTestRig(&cent)&&!accepted&&!strcmp(stageName,"rig"));refuse=0;
+    refuse=2;CHECK(CG_RenderTestRig(&cent)&&!accepted&&!strcmp(stageName,route));refuse=0;
     int config=ent.s.cod1TurretActorConfig,hits=submitted;
+    char version=cfg[config][5];
+    cfg[config][5]=version=='1'?'2':'1';
+    CHECK(CG_RenderTestRig(&cent)&&!accepted&&!strcmp(stageName,"rig_config"));
+    cfg[config][5]=version;
+    if(strchr(name,'|')){
+        char prior[1024];strcpy(prior,cfg[config]);
+        char *sep=strchr(cfg[config]+7,'|');CHECK(sep);sep[1]='x';
+        CHECK(CG_RenderTestRig(&cent)&&!accepted&&!strcmp(stageName,"rig_config"));
+        CHECK(!G_RenderTestRig(&ent,name,anim,dt,0));
+        strcpy(cfg[config],prior);
+        strcpy(prior,cfg[CS_MODELS+2]);strcpy(cfg[CS_MODELS+2],"xmodel/c47");
+        CHECK(CG_RenderTestRig(&cent)&&!accepted&&!strcmp(stageName,"rig_config"));
+        CHECK(!G_RenderTestRig(&ent,name,anim,dt,0));
+        strcpy(cfg[CS_MODELS+2],prior);
+    }
     cfg[config][0]='x';
     CHECK(CG_RenderTestRig(&cent)&&!accepted&&!strcmp(stageName,"rig_config"));
     CHECK(!G_RenderTestRig(&ent,name,anim,dt,0));cfg[config][0]='c';
@@ -307,6 +377,23 @@ static void vehicleTag(void){
     CHECK(!G_RenderTestRig(&ent,"c47","c47_idlea",0,1));
     CHECK(n==writes&&!opened);
 }
+static void rejectComposite(void){
+    const char *h="viewmodel_hands_new|viewmodel_bar@tag_weapon";
+    ++current.generation;place(h);
+    entityState_t before=ent.s;
+    int n=writes;
+    CHECK(!G_RenderTestRig(&ent,h,"",20,1));
+    CHECK(!G_RenderTestRig(&ent,h,"parachute_idlea",20,1));
+    CHECK(!G_RenderTestRig(&ent,"viewmodel_hands_new","viewmodel_bar_reload",20,1));
+    CHECK(!G_RenderTestRig(&ent,"viewmodel_hands_new|viewmodel_bar@tag_missing","viewmodel_bar_reload",20,1));
+    CHECK(!G_RenderTestRig(&ent,"viewmodel_hands_new||viewmodel_bar","viewmodel_bar_reload",20,1));
+    CHECK(!G_RenderTestRig(&ent,"viewmodel_hands_new|viewmodel_bar@","viewmodel_bar_reload",20,1));
+    CHECK(!G_RenderTestRig(&ent,"viewmodel_hands_new|../viewmodel_bar","viewmodel_bar_reload",20,1));
+    CHECK(!G_RenderTestRig(&ent,"viewmodel_hands_new|head_foley","viewmodel_bar_reload",20,1));
+    CHECK(!G_RenderTestRig(&ent,"viewmodel_hands_new|viewmodel_bar@tag_weapon","missing",20,1));
+    CHECK(!G_RenderTestRig(&ent,"viewmodel_hands_new|character_foley@tag_weapon","stand_alert_1",20,1));
+    CHECK(!memcmp(&before,&ent.s,sizeof(before))&&n==writes&&!opened);
+}
 static void rigs(void){
     rig("parachute_animrig","parachute_idlea","tag_player",227);
     rig("parachute_animrig","parachute_jumpa","tag_player",527);
@@ -317,10 +404,22 @@ static void rigs(void){
     rig("vehicle_tank_t34","t34_fire","tag_barrel",33);
     rig("vehicle_plane_stuka","stuka_takeoff","tag_engine_left",371);
     rig("vehicle_german_kubelwagen","kubelwagon_car_startcar","tag_body",1213);
+    rig("character_foley|head_foley","stand_alert_1","tag_eye",227);
+    rig("character_foley|head_foley","facial_alert01","jaw",227);
+    rig("character_elder|head_elder","airborne_idleA","tag_eye",227);
+    rig("viewmodel_hands_new|viewmodel_bar@tag_weapon","viewmodel_bar_idle","tag_flash",0);
+    rig("viewmodel_hands_new|viewmodel_bar@tag_weapon","viewmodel_bar_reload","bar_clip",1027);
+    rig("viewmodel_hands_new|viewmodel_bar@tag_weapon","viewmodel_bar_fire","tag_flash",127);
+    rig("viewmodel_hands_new|viewmodel_bar","viewmodel_bar_reload","bar_clip",1027);
+    rig("viewmodel_hands_sten|viewmodel_sten@tag_weapon","viewmodel_sten_reload","sten_clip",927);
+    rejectComposite();
     vehicleTag();
     G_RenderTestRigsReset();
 }
 
+"""
+
+CHECK = COMMON + r"""
 int main(void){
     _setmode(_fileno(stdin),_O_BINARY);
     files=word();CHECK(files<128);
@@ -336,7 +435,7 @@ int main(void){
     actor(foley,clips[5]);actor(elder,clips[6]);
     actor(elder,"airborne_idleA");actor(elder,"airborne_jumpA");
     actor(elder,"airborne_hitA");actor(elder,"airborne_landing_roll");
-    CHECK(writes==4);rigs();rejection();CHECK(writes==13);
+    CHECK(writes==4);rigs();rejection();CHECK(writes==21);
     for(int i=1;i<=files;++i)free(data[i]);
     for(unsigned i=0;i<C1ASP14_RESOURCES;++i)C1AB14_Free(cgSourcePoseClips[i]);
     free(arena.data);
@@ -356,11 +455,13 @@ def inputs(main):
         character_elder head_elder gear_us_helmet_net gear_us_elder weapon_m1carbine
         character_moody head_moody gear_us_helmet gear_us_moody
         character_german_wehrmacta basehead2_01
-        parachute_animrig c47 vehicle_german_truck vehicle_tank_t34 vehicle_plane_stuka vehicle_german_kubelwagen
+        viewmodel_hands_new viewmodel_bar viewmodel_hands_sten viewmodel_sten
+    parachute_animrig c47 vehicle_german_truck vehicle_tank_t34 vehicle_plane_stuka vehicle_german_kubelwagen
     """.split()
     anims = """stand_alert_1 facial_alert01 combatrun_forward_1 germantruck_driver_drive_loop
                kubelwagon_moody_sitidle death_stand_dropinplace prone_crawl
                airborne_idlea airborne_jumpa airborne_hita airborne_landing_roll
+               viewmodel_bar_idle viewmodel_bar_reload viewmodel_bar_fire viewmodel_sten_reload
                parachute_idlea parachute_jumpa parachute_hita c47_idlea c47_spin germantruck_truck_closedoor
                t34_fire stuka_takeoff kubelwagon_car_startcar""".split()
     with ExitStack() as stack:
@@ -389,22 +490,26 @@ def inputs(main):
             packed(name.encode("ascii")) + packed(data) for name, data in files.items())
 
 
+def run_pose(check, data, asan):
+    flags = ["/Od", "/fsanitize=address", "/Zi"] if asan else ["/O2"]
+    paths = [PROFILE / "game", PROFILE / "cgame", ROOT / "src/game",
+             ROOT / "src/cgame", ROOT / "src"]
+    with tempfile.TemporaryDirectory() as work:
+        path = Path(work)
+        (path / "pose.c").write_text(check, encoding="utf-8")
+        subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", *flags, "/DWIN32",
+                        "/D_WINDOWS", "/D_CRT_SECURE_NO_WARNINGS", *["/I" + str(p) for p in paths],
+                        "/Gy", "pose.c", str(ROOT / "src/game/q_math.c"),
+                        "/link", "/incremental:no", "/opt:ref"], check=True, cwd=path)
+        subprocess.run([path / "pose.exe"], input=data, check=True, cwd=path)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--main", type=Path, required=True)
     parser.add_argument("--asan", action="store_true")
     args = parser.parse_args()
-    flags = ["/Od", "/fsanitize=address", "/Zi"] if args.asan else ["/O2"]
-    paths = [PROFILE / "game", PROFILE / "cgame", ROOT / "src/game",
-             ROOT / "src/cgame", ROOT / "src"]
-    with tempfile.TemporaryDirectory() as work:
-        path = Path(work)
-        (path / "pose.c").write_text(CHECK, encoding="utf-8")
-        subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", *flags, "/DWIN32",
-                        "/D_WINDOWS", "/D_CRT_SECURE_NO_WARNINGS", *["/I" + str(p) for p in paths],
-                        "/Gy", "pose.c", str(ROOT / "src/game/q_math.c"),
-                        "/link", "/incremental:no", "/opt:ref"], check=True, cwd=path)
-        subprocess.run([path / "pose.exe"], input=inputs(args.main), check=True, cwd=path)
+    run_pose(CHECK, inputs(args.main), args.asan)
 
 
 if __name__ == "__main__":

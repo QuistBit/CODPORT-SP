@@ -3,6 +3,7 @@
  * generic_human source tree. There is no model-only fallback on rejection. */
 #include "source_pose_wire.h"
 #include "source_walk_wire.h"
+#include "bg_cod1_render_rig.h"
 #include "../qcommon/cod1_actor_source_channels14.h"
 
 typedef struct {
@@ -54,32 +55,6 @@ static int GRT_Model(int index, const char *name) {
     return !Q_stricmpn(actual, "xmodel/", 7) && !Q_stricmp(actual + 7, name);
 }
 
-static int GRT_NameChar(unsigned char c) {
-    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
-           (c >= '0' && c <= '9') || c == '_' || c == '-';
-}
-
-static int GRT_Composition(const char *model, char text[1024], cod1TurretActorResourceState_t *def) {
-    size_t used = 5;
-    int tag = 0;
-    memcpy(text, "c1ta1|", 6);
-    while (*model) {
-        unsigned char c = (unsigned char)*model++;
-        if (used + 4 >= 1024) return 0;
-        if (c == '|') {
-            if (!tag) text[++used] = '@';
-            tag = 0;
-        } else if (c == '@') {
-            if (tag || !*model || *model == '|') return 0;
-            tag = 1;
-        } else if (!GRT_NameChar(c)) return 0;
-        text[++used] = (char)c;
-    }
-    if (!tag) text[++used] = '@';
-    text[used + 1] = 0;
-    return C1TAW_Composition(text, def);
-}
-
 static void *GRT_Read(const char *folder, const char *name, size_t *size) {
     fileHandle_t file = 0;
     char path[128];
@@ -101,29 +76,7 @@ static void *GRT_Read(const char *folder, const char *name, size_t *size) {
 }
 
 static c1ad14Resource_t *GRT_DObj(const cod1TurretActorResourceState_t *def) {
-    c1at14Input_t in[8] = {0};
-    c1ad14Resource_t *dobj = NULL;
-    char parts[8][64];
-    int i;
-    for (i = 0; i < def->partCount; ++i) {
-        c1mrModelHeader_t header;
-        in[i].modelName = def->model[i];
-        in[i].tag = def->tag[i];
-        in[i].model = GRT_Read("xmodel", in[i].modelName, &in[i].modelBytes);
-        if (!in[i].model || !C1MR_DecodeModel(in[i].model, in[i].modelBytes, &header) ||
-            !C1TAW_Name(header.lodName[0])) goto done;
-        strcpy(parts[i], header.lodName[0]);
-        in[i].partsName = parts[i];
-        in[i].parts = GRT_Read("xmodelparts", parts[i], &in[i].partsBytes);
-        if (!in[i].parts) goto done;
-    }
-    C1AD14_Create(in, def->partCount, &dobj);
-done:
-    for (i = 0; i < def->partCount; ++i) {
-        free((void *)in[i].model);
-        free((void *)in[i].parts);
-    }
-    return dobj;
+    return C1RIG14_DObj(def, GRT_Read);
 }
 
 static int GRT_Clip(const c1ad14Resource_t *dobj, const char *name, grtClip_t *out) {
@@ -220,7 +173,7 @@ static int G_RenderTestActor(gentity_t *ent, const char *model, const char *anim
     char text[1024];
     int tick = level.time;
     if (!model || !anim || elapsed < 0 || tick < 0 || !G_Cod1EntityCapture(ent, &owner) ||
-        ent->client || !GRT_Composition(model, text, &def)) return 0;
+        ent->client || !C1RIG14_Composition(model, text, &def)) return 0;
     before = ent->s;
     if (!GRT_Model(before.modelindex, def.model[0]) || !GRT_Current(&owner, tick)) return 0;
     if (reset) {

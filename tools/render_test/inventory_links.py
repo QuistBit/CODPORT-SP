@@ -62,7 +62,9 @@ def resolve(report):
         if body not in bones or child not in bones or body == child:
             return None
         if tag:
-            if tag not in bones[body] or tag not in roots[child]:
+            # The mount is resolved on the parent. Some WeaponDefs use
+            # tag_origin for the root of the attached gun.
+            if tag not in bones[body] or tuple(roots[child]) not in ((tag,), ("tag_origin",)):
                 return None
         elif not set(roots[child]) <= bones[body]:
             return None
@@ -155,6 +157,11 @@ def resolve(report):
         exact = [(w, role, rig) for w, role, rig, supplied in hands[key] if required <= supplied]
         if len({x[2] for x in exact}) == 1:
             return "rig", exact[0][2], {"basis": "weapon_anim", "source": exact[0][0], "role": exact[0][1]}
+        if not exact and len({row[2] for row in hands[key]}) == 1:
+            weapon, role, rig, supplied = hands[key][0]
+            if required & supplied:
+                return "rig", rig, {"basis": "weapon_anim_partial", "source": weapon,
+                                    "role": role, "unmapped": sorted(required - supplied)}
         if hands[key]:
             return "unsupported", "-", {"basis": "weapon_track_mismatch_or_ambiguity"}
         return suggest(required)

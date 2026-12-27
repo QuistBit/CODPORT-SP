@@ -34,7 +34,13 @@ class BindingTest(unittest.TestCase):
         clip = self.add("xanim/fire", "xanim", 1, bone_count=2, bones=["origin", "bolt"])
         self.assertEqual(self.rows()[0], links.HEADER + "F\t3\t0\tw\tweapon\tworld\t-\n"
                          "F\t3\t1\tfire\trig\thands|gun@tag_weapon\tfire\n")
+        self.items["xmodelparts/gun"]["bones"][0] = "tag_origin"
+        self.assertEqual(self.rows()[1]["bindings"]["xanim/fire"]["basis"], "weapon_anim")
         clip["bones"][1] = "unknown"
+        entry = self.rows()[1]["bindings"]["xanim/fire"]
+        self.assertEqual(entry["basis"], "weapon_anim_partial")
+        self.assertEqual(entry["unmapped"], ["unknown"])
+        clip["bones"][0] = "other"
         self.assertIn("unsupported\t-\tfire\n", self.rows()[0])
 
     def test_vehicle_cooccurrence_and_fallback(self):
