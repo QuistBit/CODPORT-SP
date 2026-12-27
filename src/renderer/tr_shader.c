@@ -2801,6 +2801,22 @@ static void SortNewShader( void ) {
 
 	newShader->sortedIndex = i + 1;
 	tr.sortedShaders[i + 1] = newShader;
+
+	// RC_DRAW_SURFS keeps pointers into the current frame. A later HUD
+	// registration moves sorted indices while those surfaces are queued.
+	if ( tr.registered && i + 1 < tr.numShaders - 1 && backEndData[tr.smpFrame] ) {
+		extern int r_firstSceneDrawSurf;
+		drawSurf_t *surfs = backEndData[tr.smpFrame]->drawSurfs;
+		int count = r_firstSceneDrawSurf;
+		if ( count > MAX_DRAWSURFS ) {
+			count = MAX_DRAWSURFS;
+		}
+		for ( i = 0; i < count; ++i ) {
+			if ( ( surfs[i].sort >> QSORT_SHADERNUM_SHIFT ) >= (unsigned)newShader->sortedIndex ) {
+				surfs[i].sort += 1u << QSORT_SHADERNUM_SHIFT;
+			}
+		}
+	}
 }
 
 
