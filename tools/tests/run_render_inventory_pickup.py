@@ -26,6 +26,7 @@ def main(args, override=None, directory=None):
     case = ev.index("case EV_COD1_WEAPON_AMMO_PICKUP:")
     cases = ev[case:ev.index("case EV_VENOM:",case)]
     data = "\n".join([
+        function(source("cg_main.c"),"static void CG_LoadTranslateStrings("),
         wp[bank:bank_end], function(wp,"int CG_WeaponIndex( int weapnum, int *bank, int *cycle ) {"),
         function(ev,"static void CG_ItemPickup("),
         ui[ui.index("#define COD1_PROMPT_STATUS_X"):ui.index("/* Font glyphs")],
@@ -62,6 +63,9 @@ int bg_numItems=8;
 static int sounds,ammoSounds,failures,translate,wrongSwitch,wrongText;
 static snapshot_t snap;
 static char drawn[4096];
+static int pickupTables,translationTables,longName;
+static void CG_LoadPickupNames(void){pickupTables++;}
+static void CG_LoadTranslationStrings(void){translationTables++;}
 void QDECL Com_Error(int n,const char *msg,...){abort();}
 void QDECL Com_Printf(const char *msg,...){abort();}
 void trap_S_StartSound(vec3_t origin,int n,int channel,sfxHandle_t sfx){abort();}
@@ -72,7 +76,8 @@ void CG_PlayItemPickup(int index,int entity){sounds++;}
 const char *CG_Cod1LocaleLookup(const char *key){
     if(!strcmp(key,"TEST_BAR"))return "Native rifle";
     if(!strcmp(key,"TEST_FRAG"))return "Native grenade";
-    if(!strcmp(key,"TEST_ENGINEER"))return "Native engineer";
+    if(!strcmp(key,"TEST_ENGINEER"))return longName?
+        "A localized name with well over thirty-two characters": "Native engineer";
     if(translate && !strcmp(key,"GAME_PICKUP_AMMO"))return "Reserve: %s %%";
     if(translate && !strcmp(key,"GAME_PICKUP_CLIPONLY_AMMO"))return "Clip: %s";
     return NULL;
@@ -121,6 +126,26 @@ int main(void){
     for(i=0;i<3;i++){item(i+1,IT_WEAPON,tags[i],"Donor");COM_BitSet(snap.ps.weapons,tags[i]);}
     item(4,IT_HEALTH,0,"Kit");item(5,IT_AMMO,WP_BAR,"Box");
     item(6,IT_WEAPON,WP_MAUSER,"Legacy");item(7,IT_HOLDABLE,1,"Tool");
+    strcpy(cgs.itemPrintNames[1],"From legacy table");
+    strcpy(cgs.itemPrintNames[6],"Stale label");
+    CG_LoadTranslateStrings();
+    REQUIRE(!pickupTables && !translationTables);
+    REQUIRE(!strcmp(cgs.itemPrintNames[1],"Native rifle"));
+    REQUIRE(!strcmp(cgs.itemPrintNames[2],"Native grenade"));
+    REQUIRE(!strcmp(cgs.itemPrintNames[3],"Native engineer"));
+    REQUIRE(!cgs.itemPrintNames[6][0]);
+    longName=1;
+    CG_LoadTranslateStrings();
+    REQUIRE(strlen(cgs.itemPrintNames[3])==sizeof(cgs.itemPrintNames[3])-1);
+    REQUIRE(!cgs.itemPrintNames[4][0]);
+    longName=0;
+    cgs.gametype=GT_TEAM;
+    CG_LoadTranslateStrings();
+    cgs.gametype=GT_SINGLE_PLAYER;cgs.cod1MapEntities=qfalse;
+    CG_LoadTranslateStrings();
+    REQUIRE(pickupTables==2 && translationTables==2);
+    cgs.cod1MapEntities=qtrue;
+    CG_LoadTranslateStrings();
     translate=1;
     for(i=0;i<3;i++)for(mode=0;mode<=5;mode++)for(start=0;start<2;start++){
         int previous=start?WP_LUGER:WP_NONE;

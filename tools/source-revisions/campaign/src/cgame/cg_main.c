@@ -906,6 +906,27 @@ static void CG_LoadTranslationStrings( void ) {
 
 
 static void CG_LoadTranslateStrings( void ) {
+	if ( cgs.cod1MapEntities && cgs.gametype == GT_SINGLE_PLAYER ) {
+		int i;
+		/* The two text tables are indexed in RTCW item order. On a CoD
+		 * map the HUD resolves StringEd keys live. Feed the legacy drawing
+		 * slots only names from the corresponding loaded WeaponDefs. */
+		for ( i = 1; i < bg_numItems && i < MAX_ITEMS; ++i ) {
+			const gitem_t *item = &bg_itemlist[i];
+			const cwDef_t *def;
+			const char *key, *localized;
+			if ( item->giType != IT_WEAPON ) continue;
+			cgs.itemPrintNames[i][0] = 0;
+			def = CW_WeaponDef( item->giTag );
+			if ( !def ) continue;
+			key = CW_String( def, "displayName" );
+			if ( !key || !*key ) continue;
+			localized = CG_Cod1LocaleLookup( key );
+			Q_strncpyz( cgs.itemPrintNames[i], localized ? localized : key,
+				sizeof( cgs.itemPrintNames[i] ) );
+		}
+		return;
+	}
 	CG_LoadPickupNames();
 	CG_LoadTranslationStrings();    // right now just centerprint
 }
