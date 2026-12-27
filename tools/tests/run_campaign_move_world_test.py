@@ -338,6 +338,34 @@ static int Cod1PathWorldOverlap(const void *p,size_t n,const void *q,size_t m){
 }
 #include "row.inc"
 
+/* A prefix may prove that a span is nonzero, but every byte can
+ * distinguish an all-zero span, even after an unaligned start. */
+static void checkClearAt(const unsigned char*p,int expected){
+ assert(C1NW_SpanClear(p)==expected);
+#if C1EXACT242_VECTOR_PATH && defined(_MSC_VER) && _MSC_VER >= 1800 && (defined(_M_X64) || defined(_M_IX86))
+ if(R325_HasAvx2())assert(C1NW_SpanClear256(p)==expected);
+#endif
+}
+static void checkNavigationSpan(void){
+ unsigned char bytes[C1NW_SPAN+33];
+ unsigned i,j,pass=0;
+ memset(bytes,0,sizeof(bytes));
+ for(i=0;i<32;i++){
+  unsigned char*p=bytes+1+i;
+  bytes[i]=0x40;
+  p[C1NW_SPAN]=0x20;
+  checkClearAt(p,1);
+  for(j=0;j<C1NW_SPAN;j++){
+   p[j]=(unsigned char)(1u<<(j&7));
+   checkClearAt(p,0);p[j]=0;++pass;
+  }
+  checkClearAt(p,1);
+  bytes[i]=0;
+  p[C1NW_SPAN]=0;
+ }
+ printf("PASS %u live navigation span mutations at 32 byte offsets\n",pass);
+}
+
 /* Exercise the retained navigation representation independently of the
  * full contact row oracle. Include nonzero data in both halves of the
  * omitted span and force repeated transitions through the same slot. */
@@ -697,6 +725,7 @@ int main(void){
  spawnerFields();assert(fields==128+257);
  modelFields();assert(fields==128+257+257);
  healthFields();assert(fields==128+257+257+12);
+ checkNavigationSpan();
  checkNavigation();
  checkEmptyRecords();
  printf("PASS world rows=%d refused=%d flags=%d\n",passed,rejected,fields);

@@ -68,11 +68,43 @@ static int C1NW_ImagesMatch(const C1NWView*w,const C1NWRow*v,const unsigned char
  return !memcmp(w->owner,v,sizeof(w->owner))&&!memcmp(w->state,head,sizeof(w->state))&&!memcmp(w->shape,tail,sizeof(w->shape));
 #endif
 }
-/* The empty representation covers a fixed contiguous range of the live
- * entity. Fold that range directly. There is no second image to read, and
- * the complete live range is checked on every visit, even after reentry. */
+/* Keep the exact empty header. The fast path does not enter the
+ * nonempty row constructor or read any inactive payload. */
+static int C1NW_Empty(C1NWView*view,C1NWAction action){
+ static const C1NWView blank={~0u};
+ if(action==C1NW_CURRENT)return !memcmp(view,&blank,C1NW_EMPTY_BYTES);
+ memcpy(view,&blank,C1NW_EMPTY_BYTES);return 1;
+}
+/* Prove the current all-zero representation from the live bytes on
+ * every visit. Nonzero spans still require a complete copy on capture
+ * and full exact comparison on replay, including after reentry. */
 #if C1EXACT242_VECTOR_PATH || defined(__SSE2__)
 #include <emmintrin.h>
+#if C1EXACT242_VECTOR_PATH && defined(_MSC_VER) && _MSC_VER >= 1800 && (defined(_M_X64) || defined(_M_IX86))
+/* Same boolean reduction on AVX2, called only when this machine and OS
+ * support the instructions and at least 64 live bytes are available. */
+__declspec(noinline) static int C1NW_SpanClear256(const unsigned char*p){
+ const unsigned char*end=p+C1NW_SPAN;
+ __m256i a,b,c,d;
+ int clear;
+ a=_mm256_or_si256(_mm256_loadu_si256((const __m256i*)p),_mm256_loadu_si256((const __m256i*)(p+32)));
+ if(!_mm256_testz_si256(a,a)){_mm256_zeroupper();return 0;}
+ p+=64;
+ a=b=c=d=_mm256_setzero_si256();
+ while(end-p>=128){
+  a=_mm256_or_si256(a,_mm256_loadu_si256((const __m256i*)p));
+  b=_mm256_or_si256(b,_mm256_loadu_si256((const __m256i*)(p+32)));
+  c=_mm256_or_si256(c,_mm256_loadu_si256((const __m256i*)(p+64)));
+  d=_mm256_or_si256(d,_mm256_loadu_si256((const __m256i*)(p+96)));
+  p+=128;
+ }
+ a=_mm256_or_si256(_mm256_or_si256(a,b),_mm256_or_si256(c,d));
+ while(end-p>=32){a=_mm256_or_si256(a,_mm256_loadu_si256((const __m256i*)p));p+=32;}
+ if(p!=end)a=_mm256_or_si256(a,_mm256_loadu_si256((const __m256i*)(end-32)));
+ clear=_mm256_testz_si256(a,a);
+ _mm256_zeroupper();return clear;
+}
+#endif
 static int C1NW_SpanClear(const unsigned char*p){
  const unsigned char*end=p+C1NW_SPAN;
  __m128i a=_mm_setzero_si128(),b=a,c=a,d=a;
@@ -176,7 +208,6 @@ static int Cod1NavigationGrenade(const gentity_t*e,const GscEntityRef*ref){
  * live entity. Compare their complete bytes without two temporary copies.
  * All padding in a captured row is initially zero. */
 static int Cod1NavigationObserve(unsigned slot,unsigned mask,C1NWRow*out,const C1NWRow*expected,C1NWAction action){
- static const C1NWView blank={~0u};
  C1NWView*view=action==C1NW_ROW?NULL:cod1NavigationWorld.rows+slot;
  static const C1NWRow empty={0};
  C1NWRow v;gentity_t*e=g_entities+slot;C1PathEntityRecord*r=cod1PathEntities+slot;unsigned contents;
@@ -184,10 +215,7 @@ static int Cod1NavigationObserve(unsigned slot,unsigned mask,C1NWRow*out,const C
  const size_t end=offsetof(C1NWRow,state)+sizeof(v.state);
  int scriptContents;
  if(!e->inuse){
-  if(view){
-   if(action==C1NW_CURRENT)return !memcmp(view,&blank,C1NW_EMPTY_BYTES);
-   memcpy(view,&blank,C1NW_EMPTY_BYTES);return 1;
-  }
+  if(view)return C1NW_Empty(view,action);
   if(expected)return R242ExactATRBytesEqual(expected,&empty,sizeof(empty));
   memset(out,0,sizeof(*out));return 1;
  }
@@ -302,7 +330,11 @@ static int Cod1NavigationObserve(unsigned slot,unsigned mask,C1NWRow*out,const C
   /* Recompute from all live bytes on every pass, including the final
    * check in Begin. A prior span cannot authorize a different representation.
    * For all-zero values the retained representation has no span to read. */
-  const unsigned full=!C1NW_SpanClear(span);
+  const unsigned full=
+#if C1EXACT242_VECTOR_PATH && defined(_MSC_VER) && _MSC_VER >= 1800 && (defined(_M_X64) || defined(_M_IX86))
+   action==C1NW_CURRENT&&C1NW_SPAN>=64&&R325_HasAvx2()?!C1NW_SpanClear256(span):
+#endif
+   !C1NW_SpanClear(span);
   unsigned char*saved=cod1NavigationWorld.span[slot];
   if(action==C1NW_CURRENT){
    int same=view->full==full&&C1NW_ImagesMatch(view,&v,head,tail)&&
@@ -343,6 +375,10 @@ static int Cod1NavigationInspect(unsigned slot,unsigned mask,C1NWRow*out,const C
 static int Cod1NavigationWorldRow(unsigned slot,unsigned mask,C1NWRow*out){
  return Cod1NavigationInspect(slot,mask,out,NULL);
 }
+static int C1NW_Visit(unsigned i,unsigned mask,C1NWAction action){
+ if(!g_entities[i].inuse)return C1NW_Empty(cod1NavigationWorld.rows+i,action);
+ return Cod1NavigationObserve(i,mask,NULL,NULL,action);
+}
 void G_Cod1NavigationWorldEnd(uint64_t receipt){
  if(!receipt||receipt!=cod1NavigationWorld.receipt)return;
  if(cod1NavigationWorld.busy){cod1NavigationWorld.cancelled=1;return;}
@@ -358,7 +394,7 @@ int G_Cod1NavigationWorldCurrent(uint64_t receipt){
  if(cod1NavigationWorld.cancelled||!g_cod1MapEntities||cod1PathWorldPhase||
   cod1NavigationWorld.epoch!=G_Cod1EntityMapEpoch()||cod1NavigationWorld.count!=level.num_entities||cod1NavigationWorld.now!=level.time)goto done;
  for(i=0;i<cod1NavigationWorld.count;i++)
-  if(!Cod1NavigationObserve(i,cod1NavigationWorld.mask,NULL,NULL,C1NW_CURRENT)||cod1NavigationWorld.cancelled)goto done;
+  if(!C1NW_Visit(i,cod1NavigationWorld.mask,C1NW_CURRENT)||cod1NavigationWorld.cancelled)goto done;
  ok=cod1NavigationWorld.epoch==G_Cod1EntityMapEpoch()&&cod1NavigationWorld.count==level.num_entities&&cod1NavigationWorld.now==level.time&&!cod1NavigationWorld.cancelled;
 done:cod1NavigationWorld.busy=0;if(!ok)G_Cod1NavigationWorldEnd(receipt);return ok;
 }
@@ -369,7 +405,7 @@ int G_Cod1NavigationWorldBegin(unsigned mask,uint64_t*out){
   cod1NavigationWorld.receipt||cod1NavigationWorld.busy||cod1NavigationWorld.serial==UINT64_MAX||
   !g_cod1MapEntities||cod1PathWorldPhase||!G_Cod1EntityMapEpoch()||level.num_entities<0||level.num_entities>MAX_GENTITIES)return 0;
  cod1NavigationWorld.busy=1;cod1NavigationWorld.cancelled=0;cod1NavigationWorld.epoch=G_Cod1EntityMapEpoch();cod1NavigationWorld.now=level.time;cod1NavigationWorld.count=level.num_entities;cod1NavigationWorld.mask=mask;
- for(i=0;i<cod1NavigationWorld.count;i++)if(!Cod1NavigationObserve(i,mask,NULL,NULL,C1NW_CAPTURE)||cod1NavigationWorld.cancelled){
+ for(i=0;i<cod1NavigationWorld.count;i++)if(!C1NW_Visit(i,mask,C1NW_CAPTURE)||cod1NavigationWorld.cancelled){
   G_Printf("[549 navigation world] refused slot=%d class=%s tick=%d\n",i,g_entities[i].classname?g_entities[i].classname:"",level.time);cod1NavigationWorld.busy=0;return 0;
  }
  receipt=++cod1NavigationWorld.serial;cod1NavigationWorld.receipt=receipt;cod1NavigationWorld.busy=0;
