@@ -471,7 +471,10 @@ script_call:
             /* Native method/vector argument order retains its older bounded
              * policy. R122 changes only selected script call evaluation. */
             if(!script&&e->kind==E_METHOD_CALL&&node->phase==0) {
-                node->phase=1;if(!results_node_push(r,task,frame,e->a,-3,line))return 0;continue;
+                /* Neither the initial receiver expression nor its empty
+                 * stack slot has captured the receiver yet. */
+                node->phase=1;if(!results_node_push(r,task,frame,e->a,-3,line))return 0;
+                continuationChecked=results_local_read(r,nativeRead);continue;
             }
             if(!script&&e->kind==E_METHOD_CALL&&!node->receiver_guard) {
                 /* New native arguments still evaluate before a nonentity
@@ -484,17 +487,20 @@ script_call:
                     if(!state_receiver(r,&node->receiver,line))return 0;
                     node->receiver_guard=1;
                 }
+                /* Never carry an entry read across this capture or a
+                 * deferred attempt, even midway through the arguments. */
+                nativeRead=0;
             }
             argc=e->kind==E_ISDEFINED?1:e->argc;
             if(argc<0||argc>MAX_PARAMS)return rfail(r,line,"invalid expression arity");
             if(node->argument<argc) {
                 k=script?argc-1-node->argument++:node->argument++;
                 if(!results_node_push(r,task,frame,e->kind==E_ISDEFINED?e->a:e->args[k],k,line))return 0;
-                /* A script method evaluates all arguments before the
-                 * receiver. No receiver guard has yet been acquired.
-                 * Native methods still fence the captured receiver. */
+                /* Script arguments precede their receiver. For a native
+                 * method only a receiver already checked on entry can
+                 * survive the push of an empty argument node. */
                 continuationChecked=nativeRead &&
-                    (e->kind!=E_METHOD_CALL||(script&&results_local_read(r,nativeRead)));
+                    (e->kind!=E_METHOD_CALL||results_local_read(r,nativeRead));
                 continue;
             }
             if(script&&e->kind==E_METHOD_CALL) {
@@ -786,7 +792,10 @@ script_call:
             /* args, a and b do not replace a guarded receiver. A successful
              * read-only carry excludes captured function guards; captured array
              * roots/ancestors are unchanged by these node result stores. */
-            continuationChecked=parentChecked && destination>=-2;
+            /* An unguarded receiver slot can take its first value here.
+             * The next state_receiver still captures it in order. */
+            continuationChecked=parentChecked && (destination>=-2||
+                (destination==-3&&!node->receiver_guard&&results_local_read(r,parentChecked)));
         }
     }
     return rfail(r,line,"lost expression continuation");
@@ -1272,7 +1281,10 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
                 p->argument++;
             }
             if(status!=1)break;
-            if(!results_guard(r,task,i->line))return 0;
+            /* No host call or capture follows the last successful data
+             * read before dispatch. A receiver consumes the proof until a
+             * fresh read covers it, including on the zero-argument path. */
+            if(!results_local_read(r,entryRead)&&!results_guard(r,task,i->line))return 0;
             if(i->kind==I_CALL&&i->target<0) {
                 if(!R55B_CALL(r,R55B_NATIVE_STMT,invoke_builtin_statement(r,-1-i->target,p->args,i->argc,i->line)))return 0;
             } else if(i->kind==I_METHOD&&i->receiver_binding_kind==GSC_RECEIVER_TARGET_HUDELEM_NATIVE) {

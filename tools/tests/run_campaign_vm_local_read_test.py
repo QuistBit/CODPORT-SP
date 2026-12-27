@@ -22,7 +22,7 @@ static Expr expressions[8];
 static StateField fields[4];
 static Func functions[3];
 static char formals[4][64]={"a","b","c","d"};
-static int owners,actors,allocations,live,host_reads,fail_read;
+static int owners,actors,allocations,live,host_reads,fail_read,stale_peer;
 static int classify(void*user,const GscEntityRef*ref,const char*name,char*error,size_t size){
     assert(!user&&ref->slot==5&&ref->generation==1&&!strcmp(name,"mark"));
     ++host_reads;
@@ -41,7 +41,7 @@ static int actor(const GscEntityRef*ref,uint64_t serial){
 }
 static int validate(void*arg,const GscEntityRef*ref){
     ++allocations;
-    return !arg&&ref->generation==1;
+    return !arg&&ref->generation==1&&!(stale_peer&&ref->slot==6);
 }
 static Task* bind_task(int native){
     GscRuntime *r=&runtime;
@@ -74,7 +74,8 @@ static Task* bind_task(int native){
     t->initial_self.kind=V_ENTITY;t->initial_self.entity=t->certificate.owner;
     return t;
 }
-enum { EMPTY_RETURN, FOUR_ARGUMENTS, ADD_ASSIGN, WAIT_ARGUMENT, FIELD_ARGUMENT, FIELD_STORE, METHOD_ONE, METHOD_FOUR, VECTOR };
+enum { EMPTY_RETURN, FOUR_ARGUMENTS, ADD_ASSIGN, WAIT_ARGUMENT, FIELD_ARGUMENT, FIELD_STORE, METHOD_ONE, METHOD_FOUR, VECTOR,
+       NUMBER_ZERO, NUMBER_ONE, NUMBER_FOUR, NUMBER_WAIT, NUMBER_FIELD };
 static void assemble(int mode){
     int i,argc=mode==EMPTY_RETURN?0:4;
     Instr *code=instructions;
@@ -92,9 +93,20 @@ static void assemble(int mode){
     e[6].kind=E_METHOD_CALL;e[6].a=4;e[6].argc=mode==METHOD_ONE?1:4;
     e[6].receiver_binding_kind=GSC_RECEIVER_TARGET_LOCAL_SCRIPT;e[6].receiver_script_target=1;
     e[7].kind=E_VECTOR;e[7].argc=3;
+    runtime.native_queries_enabled=mode>=NUMBER_ZERO;
+    if(mode>=NUMBER_ZERO){
+        e[6].argc=mode==NUMBER_ZERO?0:mode==NUMBER_ONE?1:4;
+        e[6].receiver_binding_kind=GSC_RECEIVER_TARGET_ENTITY_NATIVE;
+        e[6].receiver_native_target=ENTITY_METHOD_GETNUMBER;
+        e[6].receiver_script_target=e[6].receiver_event_target=-1;
+        strcpy(e[6].name,"getentitynumber");
+        if(mode==NUMBER_WAIT)e[6].args[2]=3;
+        if(mode==NUMBER_FIELD)e[6].args[2]=5;
+    }
     code[0].kind=I_SET;strcpy(code[0].name,"x");code[0].expr=0;
     for(i=1;i<=4;i++){
-        if(mode==METHOD_ONE||mode==METHOD_FOUR||mode==VECTOR){
+        if(mode>=NUMBER_WAIT&&i>1){code[i].kind=I_EMPTY;continue;}
+        if(mode==METHOD_ONE||mode==METHOD_FOUR||mode==VECTOR||mode>=NUMBER_ZERO){
             code[i].kind=I_SET;strcpy(code[i].name,"x");code[i].expr=mode==VECTOR?7:6;
         }else if(mode==FIELD_STORE){
             code[i].kind=I_GAME_SET;code[i].dest=5;code[i].expr=0;
@@ -125,21 +137,28 @@ static Counts check(int mode,int native,int observe,int retire){
     runtime.r55_breakdown_scope=observe?&scope:NULL;
     t->initial_thread_result=&result;
     assert(push_frame(&runtime,t,0,NULL,0,&t->initial_self,0));
-    fail_read=retire&&mode==FIELD_ARGUMENT;
+    fail_read=retire&&(mode==FIELD_ARGUMENT||mode==NUMBER_FIELD);
     assert(run_task_results(&runtime,t,&budget)==!fail_read);
-    if(mode==FIELD_ARGUMENT)assert(host_reads==1);
+    if(mode==FIELD_ARGUMENT||mode==NUMBER_FIELD)assert(host_reads==1);
     if(mode==FIELD_STORE)assert(host_reads==5&&fields[0].used&&fields[0].value.number==1);
-    if(mode==WAIT_ARGUMENT){
+    if(mode==WAIT_ARGUMENT||mode==NUMBER_WAIT){
         int before=actors;
         assert(t->depth==2&&t->status==TASK_SLEEP&&t->wake_ms==1000);
-        assert(continuation.pending[0].argument==1);
-        assert(continuation.pending[0].args[3].number==1);
+        if(mode==NUMBER_WAIT){
+            const ResultsNode *call=continuation.nodes;
+            assert(call->receiver_guard&&call->receiver.kind==V_ENTITY&&call->receiver.entity.slot==5);
+            assert(call->argument==3&&call->args[0].number==1&&call->args[1].number==1);
+        }else{
+            assert(continuation.pending[0].argument==1);
+            assert(continuation.pending[0].args[3].number==1);
+        }
         live=!retire;t->status=TASK_READY;
         assert(run_task_results(&runtime,t,&budget)==!retire);
         assert(actors>before);
     }
     assert(!t->depth&&t->status==TASK_DEAD&&!runtime.error[0]);
     if(retire)assert(t->context_retired&&result.kind==V_UNDEFINED);
+    else if(mode>=NUMBER_ZERO)assert(result.kind==V_NUMBER&&result.number==5);
     else if(mode==VECTOR)assert(result.kind==V_VECTOR&&result.vector[0]==1&&
                                 result.vector[1]==1&&result.vector[2]==1);
     else assert(result.kind==V_NUMBER&&result.number==(mode==ADD_ASSIGN?5:1));
@@ -222,18 +241,44 @@ static void recycled_slots(int method,int count){
         expect_zero(continuation.nodes+i,sizeof(ResultsNode));
     }
 }
+static void retire_receiver(int native,int observe){
+    Task*t=bind_task(native);
+    GscBreakdown55 scope={0};
+    int budget=8000;
+    Value peer=t->initial_self;
+    peer.entity.slot=6;
+    assemble(NUMBER_WAIT);
+    strcpy(expressions[2].name,"peer");expressions[6].a=2;
+    scope.clock=clock_read;runtime.r55_breakdown_scope=observe?&scope:NULL;
+    assert(push_frame(&runtime,t,0,NULL,0,&t->initial_self,0));
+    assert(assignment(&runtime,t->frames,"peer",peer,0));
+    assert(run_task_results(&runtime,t,&budget)&&t->status==TASK_SLEEP);
+    assert(continuation.nodes[0].receiver_guard&&continuation.nodes[0].receiver.entity.slot==6);
+    stale_peer=1;t->status=TASK_READY;
+    assert(!run_task_results(&runtime,t,&budget)&&live);
+    assert(strstr(runtime.error,"state receiver is stale or missing"));
+    stale_peer=0;runtime.error[0]=0;runtime.r55_breakdown_scope=NULL;
+}
 int main(void){
     int m,one=0;
-    for(m=0;m<=VECTOR;m++){
+    for(m=0;m<=NUMBER_FIELD;m++){
         Counts a=check(m,1,0,0),b=check(m,1,1,0),c=check(m,0,0,0),d=check(m,0,1,0);
         printf("case %d steps %d native %d observer %d generic %d\n",m,a.steps,a.maps,b.maps,c.maps);
         if(m==METHOD_ONE)one=a.maps;
         if(m==METHOD_FOUR)assert(one==a.maps);
         if(m==VECTOR)assert(a.maps==6);
+        if(m==NUMBER_ONE)one=a.maps;
+        if(m==NUMBER_FOUR)assert(one==a.maps);
+        if(m==FOUR_ARGUMENTS)assert(a.maps==10);
         assert(a.steps==b.steps&&a.steps==c.steps&&a.steps==d.steps);
         assert(c.maps==d.maps&&c.certs==d.certs&&c.reads==d.reads);
         assert(a.maps>0&&a.maps<b.maps&&a.certs==a.maps&&a.reads>0);
     }
+    for(m=NUMBER_WAIT;m<=NUMBER_FIELD;m++){
+        check(m,1,0,1);check(m,1,1,1);
+        check(m,0,0,1);check(m,0,1,1);
+    }
+    puts("PASS native method receiver, captured arguments, suspension and owner loss");
     check(WAIT_ARGUMENT,1,0,1);
     check(WAIT_ARGUMENT,1,1,1);
     check(WAIT_ARGUMENT,0,0,1);
@@ -244,6 +289,7 @@ int main(void){
         recycled_slots(0,n);recycled_slots(1,n);
     }
     recycled_slots(0,0);
+    for(int i=0;i<4;i++)retire_receiver(i&1,i>>1);
     puts("PASS suspended argument roots, indexed assignment and fully reset continuation slots");
     puts("PASS native VM operand reads, observer, generic, wait, field store and owner loss");
     return 0;
