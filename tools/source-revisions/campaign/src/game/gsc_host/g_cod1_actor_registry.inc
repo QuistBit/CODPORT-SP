@@ -427,6 +427,7 @@ static void ActorHistoryRecord(unsigned i,unsigned j,uint64_t serial) {
     h->epoch=a->owner.epoch;
     memcpy(h->tail,a->observations.row[j].word+1,sizeof(h->tail));
 }
+static void ActorMapReleaseYield(cod1ActorRecord_t*,int);
 /* Actor retirement and expiry have different effects. Expiry preserves the
  * source for the next selection. Retirement invalidates every matching source,
  * including an expired row. The geometric plane and observation tail survive. */
@@ -456,9 +457,7 @@ static void ActorThreatRelease(cod1SentientRecord_t *retiring,
         (observer->avoidance778.serial==retiring->serial&&
          ActorRefEqual(&observer->avoidance778.owner,&retiring->owner)))){
         /* The wait can outlive either allocation. Do not bind a reused slot. */
-        if(observer->mapPath.timeout>level.time)observer->mapPath.singleWait=1;
-        memset(&observer->avoidance778,0,sizeof(observer->avoidance778));
-        memset(&observer->avoidance77c,0,sizeof(observer->avoidance77c));
+        ActorMapReleaseYield(observer,level.time);
     }
     if(observer->mapPath.contact.serial==retiring->serial&&retiring->serial&&
        ActorRefEqual(&observer->mapPath.contact.entity,&retiring->owner))
