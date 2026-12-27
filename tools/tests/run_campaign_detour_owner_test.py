@@ -37,7 +37,7 @@ typedef struct {
  Cod1ObservationTarget avoidance778,avoidance77c;
  struct {C1ContactOwner hit;} contacts;
  struct {int active;uint64_t receipt;} combat;
- int alive,positionPostinit,rawGoalCell078f;
+ int alive,positionPostinit,rawGoalCell078f;struct{int linked;}spatial;
  unsigned sentientIndex;
  struct {int currentStack[6],currentTop;} turretMount;
  struct {struct {unsigned nativeServerFlags,cell01a4;}entity;} nativeData;
@@ -128,7 +128,7 @@ static int ActorMapStopScan(const cod1ActorLease_t*l,int now,cod1ActorLease_t*pe
 static int ActorMapContactPeer(const cod1ActorLease_t*l,const cod1ActorLease_t*p){
  return ActorLeaseValid(l)&&ActorLeaseValid(p)&&l->serial!=p->serial&&p->kind==2;
 }
-static int ActorGoalLease(const GscEntityRef*r,cod1ActorLease_t*out){
+static int ActorClockLease(const GscEntityRef*r,cod1ActorLease_t*out){
  if(ActorRefEqual(r,&owner.entity)&&cod1Actors[0].alive){*out=owner;return 1;}
  if(!ActorRefEqual(r,&ally.entity)||!cod1Actors[1].alive)return 0;
  *out=ally;return 1;
@@ -649,7 +649,7 @@ def main():
     ]
     start = motion.index("static int ActorMapPlayerObstacle(")
     peers = motion[start:motion.index("static int ActorMapContactHeld(", start)]
-    start = motion.index("static int ActorMapYieldState(")
+    start = motion.index("static int ActorMapYieldActor(")
     sense = (folder / "g_cod1_actor_route.inc").read_text(encoding="utf-8")
     left = sense.index("static int ActorSameSenseOwner(")
     combat = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_map_combat.inc").read_text("utf-8")

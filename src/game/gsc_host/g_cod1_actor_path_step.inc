@@ -169,6 +169,18 @@ static int ActorMapRootPeerCurrent(const cod1ActorRecord_t*a){
   owner.actorIndex<COD1_ACTOR_CAPACITY&&cod1Actors+owner.actorIndex==a&&
   ActorMapContactHeld(&owner,a);
 }
+/* The physical scan can bind an Actor during the fall. The link
+ * remains until the pair clears or the allocation is retired. A
+ * combat target would require ActorGoalLease, which excludes that
+ * lifetime. ActorClockLease checks the pending SET 6 or active death
+ * and the generation before we consult the spatial binding. */
+static int ActorMapYieldActor(const GscEntityRef*ref,cod1ActorLease_t*target){
+ const cod1ActorRecord_t*a;
+ if(!ActorClockLease(ref,target)||target->kind!=COD1_ACTOR_LEASE_ACTOR||
+    target->actorIndex>=COD1_ACTOR_CAPACITY)return 0;
+ a=cod1Actors+target->actorIndex;
+ return a->alive||a->spatial.linked;
+}
 /* The wait can be direct (1) or inherited (2). +778 always names
  * an Actor allocation, +77C can also name a live SP client. Never
  * reconstruct either reference from the immediate obstacle at +6FE. */
@@ -181,12 +193,12 @@ static int ActorMapYieldState(const cod1ActorRecord_t*a){
     !peer->serial||peer->owner.slot==a->owner.slot||peer->owner.slot==driver->owner.slot||
     peer->owner.epoch!=a->owner.epoch||
     (peer->owner.slot?
-     (!ActorGoalLease(&peer->owner,&target)||target.kind!=COD1_ACTOR_LEASE_ACTOR):
+     (!ActorMapYieldActor(&peer->owner,&target)):
      (!SentientLeaseForEntity(&peer->owner,&target)||!ActorMapPlayerObstacle(&target)))||
     target.serial!=peer->serial||!ActorRefEqual(&target.entity,&peer->owner))return -1;
  if(driver->owner.slot==a->owner.slot)
   return driver->serial==a->serial&&ActorRefEqual(&driver->owner,&a->owner)?1:-1;
- if(!ActorGoalLease(&driver->owner,&target)||target.kind!=COD1_ACTOR_LEASE_ACTOR||
+ if(!ActorMapYieldActor(&driver->owner,&target)||
     target.serial!=driver->serial||!ActorRefEqual(&target.entity,&driver->owner))return -1;
  return 2;
 }

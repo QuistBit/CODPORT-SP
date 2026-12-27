@@ -63,20 +63,22 @@ static int run(unsigned char*out,const unsigned char*p,C1AF14Frame*v,C1AF14Stage
 }
 typedef struct { uint64_t epoch;unsigned slot,generation; } GscEntityRef;
 typedef struct { uint64_t serial;GscEntityRef owner; } Cod1ObservationTarget;
-typedef struct { unsigned kind;uint64_t serial;GscEntityRef entity; } cod1ActorLease_t;
+typedef struct { unsigned kind;uint64_t serial;GscEntityRef entity;unsigned actorIndex,sentientIndex; } cod1ActorLease_t;
 typedef struct {
  uint64_t serial,goalGraphReceipt,pathGraphReceipt;
  GscEntityRef owner;
  Cod1ObservationTarget avoidance778,avoidance77c;
- struct { int active; } combat;
+ struct { int active;uint64_t receipt; } combat;
  int alive,positionPostinit,nativeDataInitialized,dataInitialized;
+ int initialized,modelBusy,modelMethodBusy;unsigned sentientIndex;
+ struct {int busy;} dobj;
  int damageStateUnavailable,damageLocation230,damageTaken21c;
  uint64_t damageWorldEpoch;
  Cod1ObservationTarget damageAttacker;
  struct { int currentTop,currentStack[2]; } turretMount;
  struct { int top,stack[2],command_count;struct {int operation,state;}commands[1]; } critical;
  struct { struct { int health; } entity; } nativeData;
- struct { int linked; } spatial;
+ struct { int linked,busy; } spatial;
  struct { uint64_t assignment; } goal;
  struct { uint64_t goal,frame;int source,category,kind,timeout,singleWait;
   cod1ActorLease_t contact; } mapPath;
@@ -96,14 +98,30 @@ static int SentientLeaseForEntity(const GscEntityRef*peer,cod1ActorLease_t*lease
  *lease=player;
  return 1;
 }
-static int ActorLeaseValid(const cod1ActorLease_t*l){return reserved&&l->serial==player.serial;}
+enum {COD1_ACTOR_CAPACITY=2,MAX_GENTITIES=1024};
+static cod1ActorRecord_t cod1Actors[COD1_ACTOR_CAPACITY];
+static unsigned cod1ActorByEntity[MAX_GENTITIES];
+static int ActorLeaseValid(const cod1ActorLease_t*l){
+ if(l->kind==COD1_ACTOR_LEASE_PLAYER)return reserved&&l->serial==player.serial;
+ return l->kind==COD1_ACTOR_LEASE_ACTOR&&l->actorIndex<2&&
+  (l->actorIndex||live.kind==COD1_ACTOR_LEASE_ACTOR)&&
+  l->serial==cod1Actors[l->actorIndex].serial&&l->sentientIndex==l->actorIndex&&
+  ActorRefEqual(&l->entity,&cod1Actors[l->actorIndex].owner);
+}
+static int G_Cod1EntitySameAllocation(const GscEntityRef*r){
+ return r->slot>=81&&r->slot<=82&&ActorRefEqual(r,&cod1Actors[r->slot-81].owner);
+}
+static void peerSetup(void){
+ memset(cod1Actors,0,sizeof(cod1Actors));
+ for(int i=0;i<2;i++){
+  cod1ActorRecord_t*b=cod1Actors+i;
+  b->alive=b->nativeDataInitialized=b->dataInitialized=b->spatial.linked=1;
+  b->owner=(GscEntityRef){7,81+i,3};b->serial=12+i;b->sentientIndex=i;
+  cod1ActorByEntity[81+i]=i+1;
+ }
+}
 static int G_Cod1PlayerLifetimeOwnsSentient(const GscEntityRef*r,uint64_t serial){
  return connected&&serial==17&&ActorRefEqual(r,&player.entity);
-}
-static int ActorGoalLease(const GscEntityRef*peer,cod1ActorLease_t*lease){
- if(!ActorRefEqual(peer,&live.entity))return 0;
- *lease=live;
- return 1;
 }
 enum { COD1_SPATIAL_ACTOR_CONTENTS=0x2000000, CONTENTS_CORPSE=0x4000000 };
 #define ActorMapDeathSource(a) ((a)->scriptedController.currentSource==42)
@@ -147,7 +165,58 @@ static void falling(void){
  }
  puts("PASS 11 pending or falling bases, linked hull, damage owner and lifetime changes");
 }
+static void fallingWait(void){
+ cod1ActorRecord_t a={0},*b;
+ unsigned char*p=a.defaults.pathWords;
+ cod1ActorLease_t result;
+ a.serial=11;a.owner=(GscEntityRef){7,80,2};a.pathGraphReceipt=a.goalGraphReceipt=a.combat.receipt=9;
+ a.positionPostinit=a.alive=a.combat.active=1;a.goal.assignment=a.mapPath.goal=2;
+ a.mapPath.frame=13;a.mapPath.category=7;a.mapPath.timeout=7000;
+ a.scriptedController.currentSource=2;
+ C1PFSetShort(p,0x380,3);C1PFSetShort(p,0x382,3);C1PFSetShort(p,0x38a,81);
+ int checked=0;
+ for(int fall=0;fall<2;fall++)for(int role=0;role<3;role++)for(int walk=0;walk<2;walk++){
+  peerSetup();
+  a.mapPath.source=walk?3:1;
+  a.mapPath.contact.serial=walk?12:0;
+  a.avoidance778=role?(Cod1ObservationTarget){13,cod1Actors[1].owner}:(Cod1ObservationTarget){11,a.owner};
+  a.avoidance77c=(Cod1ObservationTarget){12,live.entity};
+  b=cod1Actors+(role==2);
+  assert(ActorGoalLease(&b->owner,&result)&&ActorMapRetainedStop(&a));
+  b->alive=0;b->nativeData.entity.health=-400;
+  b->damageWorldEpoch=7;b->damageTaken21c=500;b->damageLocation230=2;
+  b->turretMount.currentStack[0]=fall?6:1;b->critical.stack[0]=6;
+  b->critical.command_count=!fall;b->critical.commands[0].operation=1;b->critical.commands[0].state=6;
+  b->scriptedController.base_entered_ms=6250;
+  assert(!ActorGoalLease(&b->owner,&result)&&ActorClockLease(&b->owner,&result));
+  assert(ActorMapYieldState(&a)==(role?2:1)&&ActorMapRetainedStop(&a));
+  cod1ActorRecord_t saved=*b;
+  for(int fault=0;fault<14;fault++){
+   *b=saved;
+   switch(fault){
+   case 0:b->spatial.linked=0;break;
+   case 1:b->owner.generation++;break;
+   case 2:b->serial++;break;
+   case 3:b->damageTaken21c=0;break;
+   case 4:b->damageLocation230=0;break;
+   case 5:b->damageWorldEpoch++;break;
+   case 6:b->nativeData.entity.health=1;break;
+   case 7:b->critical.command_count=fall;break;
+   case 8:b->critical.stack[0]=7;break;
+   case 9:b->sentientIndex++;break;
+   case 10:b->modelBusy=1;break;
+   case 11:b->spatial.busy=1;break;
+   case 12:b->dobj.busy=1;break;
+   case 13:b->damageStateUnavailable=1;break;
+   }
+   assert(ActorMapYieldState(&a)<0&&!ActorMapRetainedStop(&a));checked++;
+  }
+ }
+ assert(checked==168);peerSetup();
+ puts("PASS 12 direct/inherited waits with pending or active death, 168 stale or unlinked states");
+}
 static void owners(void){
+ fallingWait();
  cod1ActorRecord_t a={0},b;
  C1AF14Frame v;
  unsigned char*p=a.defaults.pathWords;
@@ -753,7 +822,7 @@ def main():
         motion = (ROOT / "src/game/gsc_host/g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
         start = motion.index("static int ActorMapPlayerObstacle(")
         player = motion[start:motion.index("\n}", start) + 2]
-        start = motion.index("static int ActorMapYieldState(")
+        start = motion.index("static int ActorMapYieldActor(")
         end = motion.index("static int ActorMapMovementState(", start)
         detour = (ROOT / "src/game/gsc_host/g_cod1_actor_detour.inc").read_text(encoding="utf-8")
         registry = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_registry.inc").read_text(encoding="utf-8")
@@ -764,7 +833,12 @@ def main():
         select = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_locomotion_select.inc").read_text("utf-8")
         held = select.index("static int ActorMapCriticalStopOwner(")
         critical = select[held:select.index("\n}", held) + 2]
-        case = FIXTURE.replace("/* YIELD_DECISION */", player + "\n" + critical + "\n" + motion[start:end] + registry[c:d] + detour[a:b])
+        goals = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_goal.inc").read_text("utf-8")
+        leases = goals[goals.index("static int ActorClockLease("):goals.index('#include "../g_cod1_actor_postinit_target.h"')]
+        begin = select.index("static int ActorMapRetainedStop(")
+        retained = select[begin:select.index("\n}", begin) + 2]
+        case = FIXTURE.replace("/* YIELD_DECISION */", "\n".join(
+            [player, critical, registry[c:d], leases, motion[start:end], retained, detour[a:b]]))
         (path / "detour.c").write_text(case, encoding="utf-8")
         subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3", "/fp:precise",
                         "/I" + str(ROOT / "src/game"), "/I" + str(ROOT / "src/qcommon"),
