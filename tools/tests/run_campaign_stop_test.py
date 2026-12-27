@@ -861,6 +861,46 @@ static void validateStop(void){
    }
   }
   puts("PASS 128 retained search paths through MAIN and queued transition, 1792 invalid inputs");
+  /* 73810 clears both path counts on the new leader. 739A0 can
+   * replace that point before the Actor has another Think, including
+   * an active critical transition, its queued PUSH or its POP. */
+  for(int action=203;action<=206;++action)for(int turn=0;turn<3;++turn){
+   cod1ActorRecord_t q=side,prior,bad;
+   q.scriptedController.timer28=action;
+   q.turretMount.currentTop=turn!=0;q.critical.top=turn!=2;
+   if(turn)q.turretMount.currentStack[1]=COD1_CRITICAL_STATE;
+   if(turn!=2)q.critical.stack[1]=COD1_CRITICAL_STATE;
+   if(turn!=1){
+    q.critical.command_count=1;q.critical.commands[0].operation=turn?3:2;
+    q.critical.commands[0].state=turn?0:COD1_CRITICAL_STATE;
+   }
+   q.pathGraphReceipt=q.goalGraphReceipt;
+   C1PFSetWord(q.defaults.pathWords,0x380,5*65537u);
+   C1PFSetShort(q.defaults.pathWords,0x386,4);
+   assert(ActorMapOrdinaryStack(&q)&&ActorMapSelectedPath(&q));
+   C1PFSetWord(q.defaults.pathWords,0x380,0);q.pathGraphReceipt=0;
+   q.goal.assigned=0;q.goal.changed=1;
+   for(int order=1;order<=2;++order){
+    q.positionAssignment=++q.goal.assignment;prior=q;
+    assert(ActorMapOrdinaryStack(&q)&&!ActorMapSelectedPath(&q)&&!ActorMapCombatRoot(&q));
+    assert(!memcmp(&q,&prior,sizeof(q)));
+#define NO_OLD_ORDER(op) do{bad=q;op;assert(!ActorMapOrdinaryStack(&bad));}while(0)
+    NO_OLD_ORDER(bad.mapPath.goal=bad.goal.assignment+1);
+    NO_OLD_ORDER(bad.positionAssignment--);
+    NO_OLD_ORDER(bad.goal.changed=0);
+    NO_OLD_ORDER(bad.pathGraphReceipt=bad.goalGraphReceipt);
+    NO_OLD_ORDER(C1PFSetShort(bad.defaults.pathWords,0x382,1));
+    NO_OLD_ORDER(bad.combat.receipt++);
+    NO_OLD_ORDER(bad.turretMount.claimedNode40=1);
+    NO_OLD_ORDER(bad.scriptedController.timer28=207);
+    NO_OLD_ORDER(bad.defaults.allocation.cell0120=3);
+    NO_OLD_ORDER(bad.critical.stack[0]=4);
+#undef NO_OLD_ORDER
+   }
+   q.mapPath.goal=q.goal.assignment;++q.mapPath.frame;
+   assert(ActorMapSelectedPath(&q)&&ActorMapCombatRoot(&q));
+  }
+  puts("PASS 24 replaced orders over search transitions, 240 invalid owners");
   side.mapPath.category=7;
   for(int mode=3;mode<=4;++mode)for(int remaining=1;remaining<=500;++remaining){
    cod1ActorRecord_t next=side,bad;

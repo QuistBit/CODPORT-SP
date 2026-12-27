@@ -44,7 +44,15 @@ static int ActorMapRunningGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out,
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const C1GARecord*r=cod1GenericActors+i;
  const C1FaceFrame*f=cod1FaceFrames+i;
- if(ActorMapRunningGoalProblem(l,writing))return -1;
+ const char*problem=ActorMapRunningGoalProblem(l,writing);
+ if(problem){
+  if(g_debugMove.integer)
+   G_Printf("[map goal] refused owner=%u tick=%d reason=%s writing=%d source=%d action=%d top=%d/%d pending=%d goals=%llu/%llu path=%d\n",
+    l->entity.slot,level.time,problem,writing,m->currentSource,m->timer28,
+    a->turretMount.currentTop,a->critical.top,a->critical.command_count,a->mapPath.goal,
+    a->goal.assignment,C1PFShort((const unsigned char*)a->defaults.pathWords,0x380));
+  return -1;
+ }
  out->controller=*m;out->aux=a->scriptedAux.revision;
  out->program=cod1GenericMapOwner.program;out->bank=cod1GenericMapOwner.id;
  out->early=cod1GenericMapOwner.early;out->peer=cod1GenericMapPeer;
