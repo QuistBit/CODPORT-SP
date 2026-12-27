@@ -1,0 +1,184 @@
+"""Exercise adjacent VM operand reads with and without native ownership."""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+from run_campaign_vehicle_event_test import ROOT, stage
+
+CHECK = r"""
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+#include "gsc_fixture.c"
+
+void __cdecl G_Printf(const char*fmt,...){(void)fmt;}
+
+static GscRuntime runtime;
+static GscProgram program;
+static ResultsTask continuation;
+static Instr instructions[10];
+static Expr expressions[6];
+static StateField fields[4];
+static Func functions[3];
+static char formals[4][64]={"a","b","c","d"};
+static int owners,actors,allocations,live,host_reads,fail_read;
+static int classify(void*user,const GscEntityRef*ref,const char*name,char*error,size_t size){
+    assert(!user&&ref->slot==5&&ref->generation==1&&!strcmp(name,"mark"));
+    ++host_reads;
+    if(fail_read)live=0;
+    return GSC_ENTITY_FIELD_DYNAMIC;
+}
+static uint64_t ticks;
+static uint64_t clock_read(void){return ++ticks;}
+static int active(void){return 1;}
+static int developer(uint64_t receipt){return receipt==7;}
+static int animation(uint64_t receipt){return receipt==51;}
+static int owner(uint64_t receipt){++owners;return receipt==51;}
+static int actor(const GscEntityRef*ref,uint64_t serial){
+    ++actors;
+    return live&&ref->generation==1&&serial==13;
+}
+static int validate(void*arg,const GscEntityRef*ref){
+    ++allocations;
+    return !arg&&ref->generation==1;
+}
+static Task* bind_task(int native){
+    GscRuntime *r=&runtime;
+    GscProgram *g=&program;
+    Task*t=r->tasks;
+    memset(t,0,sizeof(*t));memset(&continuation,0,sizeof(continuation));
+    live=1;owners=actors=allocations=host_reads=fail_read=0;ticks=0;
+    memset(fields,0,sizeof(fields));
+    r->state_fields=fields;r->state_field_capacity=4;r->state_field_scan_end_plus1=0;
+    r->entity_fields_enabled=1;r->entity_fields.classify=classify;
+    r->program=g;r->state_enabled=r->flow_enabled=r->results_enabled=1;
+    r->started=r->advancing=1;r->executing_task=t;r->task_count=1;
+    t->serial=1;t->status=TASK_READY;t->results=&continuation;
+    g->developer_selected=g->map_developer_selected=1;
+    g->developer.certificate.current=developer;g->developer.certificate.receipt=7;
+    g->animation_namespace_selected=r->animation_namespace_enabled=r->anim_data_enabled=1;
+    r->anim_data.receipt=51;r->anim_data.current=animation;
+    r->animation_namespace.map_certificate=r->anim_data;
+    r->animation_namespace.program=g;r->animation_namespace.identity=31;
+    r->animation_namespace.runtime_identity=r->array_token=17;
+    r->readonly_context.frame_active=active;r->readonly_context.actor_current=actor;
+    r->readonly_context.map.receipt=51;r->readonly_context.map.current=owner;
+    r->readonly_context.animation=r->anim_data;
+    r->readonly_context.developer=g->developer.certificate;
+    r->map_actor_animations_enabled=r->entities_enabled=1;r->native_readonly_scan=native;
+    r->entities.validate=r->readonly_entity_validate=validate;
+    t->map_certificate=r->readonly_context.map;t->certificate.serial=13;
+    t->certificate.current=actor;
+    t->certificate.owner.slot=5;t->certificate.owner.generation=1;t->certificate.owner.epoch=51;
+    t->initial_self.kind=V_ENTITY;t->initial_self.entity=t->certificate.owner;
+    return t;
+}
+enum { EMPTY_RETURN, FOUR_ARGUMENTS, ADD_ASSIGN, WAIT_ARGUMENT, FIELD_ARGUMENT, FIELD_STORE };
+static void assemble(int mode){
+    int i,argc=mode==EMPTY_RETURN?0:4;
+    Instr *code=instructions;
+    Expr *e=expressions;
+    Func *fn=functions;
+    memset(code,0,sizeof(instructions));memset(e,0,sizeof(expressions));memset(fn,0,sizeof(functions));
+    program.expr=e;program.expr_count=6;program.code=code;program.code_count=9;
+    program.funcs=fn;program.func_count=3;
+    e[0].kind=E_NUMBER;e[0].integer=1;e[0].number=1;e[0].integer_value=1;
+    e[1].kind=E_VAR;strcpy(e[1].name,"x");
+    e[2].kind=E_VAR;strcpy(e[2].name,"a");
+    e[3].kind=E_SCOPED_CALL;e[3].target=2;
+    e[4].kind=E_VAR;strcpy(e[4].name,"self");
+    e[5].kind=E_FIELD;e[5].a=4;strcpy(e[5].name,"mark");
+    code[0].kind=I_SET;strcpy(code[0].name,"x");code[0].expr=0;
+    for(i=1;i<=4;i++){
+        if(mode==FIELD_STORE){
+            code[i].kind=I_GAME_SET;code[i].dest=5;code[i].expr=0;
+        }else if(mode==ADD_ASSIGN){
+            code[i].kind=I_MUTATE;code[i].op=GSC_MUT_ADD;code[i].dest=1;code[i].expr=0;
+        }else{
+            code[i].kind=I_CALL;code[i].target=1;code[i].argc=argc;
+        }
+    }
+    if(mode==WAIT_ARGUMENT)code[1].args[2]=3;
+    if(mode==FIELD_ARGUMENT)code[1].args[2]=5;
+    code[5].kind=I_RETURN;code[5].expr=mode==FIELD_STORE?5:1;
+    code[6].kind=I_RETURN;code[6].expr=2;
+    code[7].kind=I_WAIT;code[7].expr=0;
+    code[8].kind=I_RETURN;code[8].expr=0;
+    fn[0].end=6;fn[1].start=6;fn[1].end=6+(argc!=0);
+    fn[1].argc=argc;fn[1].params=formals;
+    fn[2].start=7;fn[2].end=9;
+}
+typedef struct {int maps,certs,reads,steps;} Counts;
+static Counts check(int mode,int native,int observe,int retire){
+    Task*t=bind_task(native);
+    GscBreakdown55 scope={0};
+    int budget=8000;
+    Value result={0};
+    assemble(mode);
+    scope.clock=clock_read;
+    runtime.r55_breakdown_scope=observe?&scope:NULL;
+    t->initial_thread_result=&result;
+    assert(push_frame(&runtime,t,0,NULL,0,&t->initial_self,0));
+    fail_read=retire&&mode==FIELD_ARGUMENT;
+    assert(run_task_results(&runtime,t,&budget)==!fail_read);
+    if(mode==FIELD_ARGUMENT)assert(host_reads==1);
+    if(mode==FIELD_STORE)assert(host_reads==5&&fields[0].used&&fields[0].value.number==1);
+    if(mode==WAIT_ARGUMENT){
+        int before=actors;
+        assert(t->depth==2&&t->status==TASK_SLEEP&&t->wake_ms==1000);
+        assert(continuation.pending[0].argument==1);
+        assert(continuation.pending[0].args[3].number==1);
+        live=!retire;t->status=TASK_READY;
+        assert(run_task_results(&runtime,t,&budget)==!retire);
+        assert(actors>before);
+    }
+    assert(!t->depth&&t->status==TASK_DEAD&&!runtime.error[0]);
+    if(retire)assert(t->context_retired&&result.kind==V_UNDEFINED);
+    else assert(result.kind==V_NUMBER&&result.number==(mode==ADD_ASSIGN?5:1));
+    assert(observe?(ticks>0&&!scope.failures):!ticks);
+    t->initial_thread_result=NULL;
+    runtime.r55_breakdown_scope=NULL;
+    return (Counts){owners,actors,allocations,8000-budget};
+}
+int main(void){
+    int m;
+    for(m=0;m<=FIELD_STORE;m++){
+        Counts a=check(m,1,0,0),b=check(m,1,1,0),c=check(m,0,0,0),d=check(m,0,1,0);
+        printf("case %d steps %d native %d observer %d generic %d\n",m,a.steps,a.maps,b.maps,c.maps);
+        assert(a.steps==b.steps&&a.steps==c.steps&&a.steps==d.steps);
+        assert(c.maps==d.maps&&c.certs==d.certs&&c.reads==d.reads);
+        assert(a.maps>0&&a.maps<b.maps&&a.certs==a.maps&&a.reads>0);
+    }
+    check(WAIT_ARGUMENT,1,0,1);
+    check(WAIT_ARGUMENT,1,1,1);
+    check(WAIT_ARGUMENT,0,0,1);
+    check(FIELD_ARGUMENT,1,0,1);
+    check(FIELD_ARGUMENT,1,1,1);
+    check(FIELD_ARGUMENT,0,0,1);
+    puts("PASS native VM operand reads, observer, generic, wait, field store and owner loss");
+    return 0;
+}
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    args = parser.parse_args()
+    with tempfile.TemporaryDirectory() as temp:
+        path = Path(temp)
+        stage(path)
+        (path / "operands.c").write_text(CHECK, encoding="utf-8")
+        flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
+        subprocess.run(["cl", "/nologo", "/W3", "/std:c11", "/MT", "/Gy", "/Gw", *flags,
+                        "/D_CRT_SECURE_NO_WARNINGS", "/Isrc/game", "/Isrc/game/cod1_gsc",
+                        "/I", ROOT / "src/game", "/I", ROOT / "src/qcommon",
+                        "operands.c", "src/game/cod1_gsc/gsc_native_imports.c",
+                        "src/game/cod1_gsc/gsc_session.c", "/link", "/opt:ref", "/incremental:no",
+                        "/stack:8388608"], cwd=path, check=True)
+        subprocess.run([path / "operands.exe"], cwd=path, check=True)
+
+
+if __name__ == "__main__":
+    main()
