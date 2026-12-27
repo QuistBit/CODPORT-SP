@@ -47,9 +47,9 @@ def inputs(args):
             add(key)
             model(d["handModel"])
             model(d["gunModel"])
-            for field in ("idleAnim", "adsUpAnim"):
-                if d.get(field):
-                    add("xanim/" + d[field])
+            for field, value in d.items():
+                if field.lower().endswith("anim") and value:
+                    add("xanim/" + value)
 
         return struct.pack("<I", len(assets)) + b"".join(
             pack(path.encode("ascii")) + pack(data) for path, data in assets.items())
@@ -82,6 +82,7 @@ def source():
         '#include <fcntl.h>',
         through("tr_cod1_viewmodel.h", "static qboolean R_LoadCod1ViewFrame("),
         through("tr_cod1_native.h", "static qboolean R_LoadCod1NativeViewWeapon("),
+        through("tr_cod1_native_animated.h", "static qboolean R_LoadCod1NativeAnimated("),
         (renderer / "tr_cod1_turret_actor_resource.inc").read_text("utf-8"),
         math_helpers(),
         TEST,
@@ -91,9 +92,9 @@ def source():
 TEST = r'''
 #define CHECK(x) do {if(!(x)){fprintf(stderr,"%s line %d failed: %s\n",label,__LINE__,#x);exit(2);}}while(0)
 static const char *label="start";
-static struct {char path[128];int bytes;void *data;} files[512];
+static struct {char path[128];int bytes;void *data;} files[1024];
 static int fileCount,shaderCount,failView,failNative,failWorld,explicitErrors,weaponErrors;
-static int profiles,nations,surfaceChecks,plainWorld,worldOnly;
+static int profiles,nations,surfaceChecks,plainWorld,worldOnly,poses,boltAliases;
 static shader_t shaders[256];
 static model_t slot;
 static cvar_t enabled;
@@ -149,6 +150,50 @@ static void checkMaterial(const char *actual,const xm14Model *meta,int part,int 
     surfaceChecks++;
 }
 
+static void checkProfile(cwDef_t *d,const cwViewProfile *profile,model_t *model,const char *key){
+    cod1NativeAnimState_t state={0};
+    cv14Transform final[CV14_BONES];
+    int i,j,n;
+    void *bytes;
+    cwViewAnim info;
+    for(i=0;i<CW_VIEW_CLIPS;i++){
+        const char *clip=CW_ViewClip(profile,i);
+        if(!*clip)continue;
+        n=readFile(clip,&bytes);
+        CHECK(CW_ViewAnimInfo(bytes,n,&info));
+    }
+    CHECK(R_LoadCod1NativeAnimated(model,key));
+    state.version=COD1_NATIVE_STATE_VERSION;state.size=sizeof(state);
+    for(i=1;i<COD1_NATIVE_LEAVES;i++){
+        state.weight[i]=1;
+        for(j=0;j<3;j++){
+            state.time[i]=j*.5f;
+            CHECK(CN_Evaluate(&model->cod1Native->animated->definition,&state,final));
+            poses++;
+        }
+        state.weight[i]=0;
+    }
+    if(CW_Number(d,"boltAction")){
+        const char *fields[]={"rechamberAnim","adsRechamberAnim"};
+        const int leaves[]={6,18};
+        for(i=0;i<2;i++)if(!*CW_String(d,fields[i])){
+            cnDefinition_t *def=&model->cod1Native->animated->definition;
+            const cnLeaf_t *a=def->leaf+1,*b=def->leaf+leaves[i];
+            cwViewProfile changed;
+            int id=CW_FieldIndex(fields[i]);
+            const char *saved=d->value[id];
+            CHECK(!strcmp(profile->extra[i],profile->idle));
+            CHECK(a->data!=b->data && a->size==b->size && !memcmp(a->data,b->data,a->size));
+            d->value[id]="../invalid";CHECK(!CW_ViewProfile(d,&changed));
+            d->value[id]="explicit_absent";
+            CHECK(CW_ViewProfile(d,&changed) && !strcmp(changed.extra[i],"xanim/explicit_absent"));
+            d->value[id]=saved;boltAliases++;
+        }
+    }
+    if(!*CW_String(d,"emptyIdleAnim"))CHECK(!strcmp(profile->emptyIdle,profile->idle));
+    free(model->cod1Native->animated);model->cod1Native->animated=NULL;
+}
+
 static void single(const char *weapon,const char *hands,int bare){
     static cwDef_t definition;
     static xm14Model meta[2];
@@ -197,6 +242,7 @@ static void single(const char *weapon,const char *hands,int bare){
     if(!ready){worldOnly++;return;}
     shaderCount=0;
     CHECK(R_LoadCod1NativeViewWeapon(&native,key));
+    if(!profile.selectedHands)checkProfile(&definition,&profile,&native,key);
     CHECK(R_LoadCod1ViewFrame(&view,&profile,profile.idle,0,input));
     md3Header_t *header=view.md3[0];
     md3Surface_t *surface=(md3Surface_t*)((byte*)header+header->ofsSurfaces);
@@ -241,7 +287,7 @@ static void controls(void){
 
 int main(void){
     _setmode(_fileno(stdin),_O_BINARY);
-    fileCount=word();CHECK(fileCount<=512);
+    fileCount=word();CHECK(fileCount<=1024);
     for(int i=0;i<fileCount;i++){
         int n=word();CHECK(n<128&&fread(files[i].path,1,n,stdin)==n);
         n=word();files[i].bytes=n;files[i].data=calloc(1,n+1);
@@ -260,10 +306,11 @@ int main(void){
            strcmp(s+7,"viewmodel_hands_sten"))single("bar",s+7,0);
     }
     single("bar","",1);single("sten","",1);
-    CHECK(profiles+worldOnly>=33&&profiles>=32&&nations>=13&&plainWorld==2);
+    CHECK(profiles+worldOnly>=33&&nations>=13&&plainWorld==2);
     for(int i=0;i<fileCount;i++)free(files[i].data);
-    printf("profiles=%d selected=%d bare=%d onlyWorld=%d surfaces=%d view=%d native=%d world=%d explicit=%d guns=%d\n",
-           profiles,nations,plainWorld,worldOnly,surfaceChecks,failView,failNative,failWorld,explicitErrors,weaponErrors);
+    printf("profiles=%d selected=%d bare=%d onlyWorld=%d poses=%d boltAliases=%d surfaces=%d view=%d native=%d world=%d explicit=%d guns=%d\n",
+           profiles,nations,plainWorld,worldOnly,poses,boltAliases,surfaceChecks,failView,failNative,failWorld,explicitErrors,weaponErrors);
+    CHECK(profiles>=33 && !worldOnly && boltAliases>=2 && poses==profiles*60);
     return 0;
 }
 '''

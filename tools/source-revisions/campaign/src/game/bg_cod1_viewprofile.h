@@ -80,7 +80,10 @@ static int CW_ViewProfile(const cwDef_t *d,cwViewProfile *p) {
     for(i=0;i<CW_VIEW_EXTRA;i++) {
         int needed=i<2?CW_Number(d,"boltAction")!=0:i<4?CW_Number(d,"segmentedReload")!=0:
             i==CW_VIEW_HOLD?!strcmp(CW_String(d,"weaponType"),"grenade"):CW_Number(d,"meleeDamage")>0;
-        if(needed && !CW_ViewPath(p->extra[i],CW_String(d,extra[i]),"xanim/",0))return 0;
+        /* Match both Native-2 loaders: an empty bolt field has its own
+         * action slot backed by idle. Keep a supplied path authoritative. */
+        const char *clip=i<=CW_VIEW_ADSBOLT?CW_ViewFallback(d,extra[i],"idleAnim"):CW_String(d,extra[i]);
+        if(needed && !CW_ViewPath(p->extra[i],clip,"xanim/",0))return 0;
     }
     return CW_ViewPath(p->fire,CW_String(d,"fireAnim"),"xanim/",0) &&
         CW_ViewPath(p->reload[0],CW_ViewFallback(d,"reloadAnim","idleAnim"),"xanim/",0) &&
