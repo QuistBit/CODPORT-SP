@@ -111,6 +111,8 @@ static int sample(float *m){
     return 1;
 }
 #define C1DT_String(n) (strlen(n)<sizeof(call.copiedName))
+/* The fixture has a provider and never enters a local sight UPDATE. */
+#define ActorFaceTagStartHeld(c) 0
 #define ActorFaceTagStart(c,f) 1
 #define ActorFaceTagResource(c) (&row)
 #define C1AT14_Find(a,n) 5

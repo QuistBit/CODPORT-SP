@@ -28,6 +28,7 @@ typedef struct {
  struct {int used;} genericBefore;
  int(*current)(void*);
  void*context;
+ void*models[1];
 } C1FActorTagCall;
 static C1FActorTagCall*cod1FaceTagOperation;
 static int cod1NativeDObjEnabled;
@@ -88,6 +89,11 @@ static int ActorFaceTagMatrixRead(const int*ptr,const char*name,int now,float*m,
 }
 static int ActorEyeMatrixOrigin(const float*m,float*out){out[0]=m[0];return 1;}
 static int ActorEyeHeading(const float*m,float*out){out[0]=-m[0];return 1;}
+static unsigned statusReads,generation;
+static int ActorFaceTagCurrent(const C1FActorTagCall*c){
+ ++statusReads;
+ return c==cod1FaceTagOperation&&generation==17;
+}
 /* production */
 static int eyes(C1ActorSight*o,int local,int*observed){
  int ref=1;
@@ -163,9 +169,78 @@ static void eyeCases(void){
  cod1TurretWatches[1].base=0;cod1FaceTagOperation=NULL;cod1Sight=NULL;
  printf("PASS %d cached and fresh eyes, matrix mutations, owner changes, provider counts and enclosed pose guards\n",count);
 }
+static int external(void*ctx){
+ ++providers;
+ if(behavior==1)return 0;
+ if(behavior==2)++generation;
+ if(behavior==3)cod1FaceTagOperation=NULL;
+ return 1;
+}
+static int referenceFence(C1FActorTagCall*c){
+ return ActorFaceTagCurrent(c)&&c->current(c->context)==1&&ActorFaceTagCurrent(c);
+}
+static int tagSequence(C1FActorTagCall*c,int cold,int change,int reference){
+ int(*fence)(C1FActorTagCall*)=reference?referenceFence:ActorFaceTagFence;
+ if(!fence(c))return 0;
+ if(cold){
+  c->models[0]=c;
+  if(change==1)++generation;
+  if(change==2)++moving;
+  if(change==3)cod1FaceTagOperation=NULL;
+ }
+ if((reference||!ActorFaceTagStartHeld(c))&&!fence(c))return 0;
+ if(change==4)++generation;
+ if(change==5)++moving;
+ if(change==6)cod1FaceTagOperation=NULL;
+ return fence(c);
+}
+static void tagFences(void){
+ int count=0,skipped=0;
+ for(int route=0;route<15;route++)for(int cold=0;cold<2;cold++)
+ for(int change=0;change<7;change++)for(behavior=0;behavior<4;behavior++){
+  Path path={0};
+  C1MapPerception p={0,&path};C1ActorSight o={0};Pair pair={0};
+  C1FActorTagCall c={2,1,0,0,{1},ActorSightCurrent,&o};
+  int ok[2],calls[2],checks[2],same[2],q=12;
+  cod1Sight=&o;o.update=&p;
+  path.cover=route==1;path.interrupt=route==2;cod1TurretWatches[0].base=route==3;
+  o.actor.avoidance77c.serial=route==4;o.actor.turretMount.mounted=route==5;
+  if(route==6){p.owner=1;p.path=NULL;}
+  if(route==7){o.script=&q;o.update=NULL;}
+  if(route==8){o.initial=1;o.update=NULL;}
+  if(route==9){c.current=external;}
+  if(route>=10&&route<=13){
+   o.pair=&pair;pair.actor.alive=route!=10;pair.prior=route==11?&path:NULL;
+   pair.actor.turretMount.mounted=route==12;
+  }
+  c.poseRead=route==14;
+  int local=route==0||route==13;
+  for(int m=0;m<2;m++){
+   o.cancelled=o.checking=moving=snapshot=scans=reads=providers=statusReads=0;
+   valid=ready=1;generation=17;c.models[0]=NULL;cod1FaceTagOperation=&c;
+   assert(ActorMapSightEnclosed(&c)==local);
+   ok[m]=tagSequence(&c,cold,change,m);
+   calls[m]=providers;checks[m]=statusReads;same[m]=reads;
+   assert(!o.checking);
+   if(local)assert(ok[m]==(!change||(!cold&&change<4)));
+   if(route==9&&behavior)assert(!ok[m]);
+  }
+  assert(ok[0]==ok[1]&&calls[0]==calls[1]);
+  if(!local)assert(checks[0]==checks[1]&&same[0]==same[1]);
+  else if(cold)assert(checks[0]<=checks[1]&&same[0]==same[1]);
+  else if(!change){
+   assert(!calls[0]&&checks[0]==2&&same[0]==2&&checks[1]==6&&same[1]==3);
+   ++skipped;
+  }
+  ++count;
+ }
+ cod1TurretWatches[0].base=0;cod1FaceTagOperation=NULL;cod1Sight=NULL;
+ assert(skipped>0);
+ printf("PASS %d tag fences, cold loads, owner mutations and callback counts\n",count);
+}
 int main(void){
  int count=0,controller=0;
- eyeCases();
+ eyeCases();tagFences();
  for(unsigned mask=0;mask<128;mask++)for(unsigned source=0;source<6;source++)
  for(int mutate=0;mutate<6;mutate++){
   Path path={mask&1,mask&2,mask&4,mask&8};
@@ -294,7 +369,16 @@ def main():
     tags = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_face_tags.inc").read_text(encoding="utf-8")
     check_pose_callers(pose, tags)
     before, after = function(tags, "ActorFaceTagMatrixRead").split("ActorFaceModelPose(c,r,facial,&pose)")
+    assert before.index("ActorFaceTagStart(c,facial)") < before.index("ActorFaceTagResource(c)")
+    assert "if(!r||(!ActorFaceTagStartHeld(c)&&!ActorFaceTagFence(c))||" in before
     assert before.index("ActorFaceTagResource(c)") < before.index("!ActorFaceTagFence(c)")
+    assert function(tags, "ActorFaceTagStart").rstrip().endswith("if(!ActorFaceTagFence(c))return 0;\n return 1;\n}")
+    resource = tags[tags.index("static C1FActorTagResource *ActorFaceTagResource("):]
+    resource = resource[:resource.index("\n}")]
+    assert resource.index("!c->actorBefore.modelComposition.descriptorCount") < resource.index("for(i=0;")
+    assert resource.index("c->models[i]=ActorFaceTagRead(") < resource.index("if(!c->models[i]||")
+    assert resource.index("if(!c->models[i]||") < resource.index("C1AD14_Create(")
+    assert resource.count("c->models[i]=") == 1
     assert after.index("!ActorFaceTagFence(c)") < after.index("memcpy(out,matrix,64)")
     sample = function(sight, "ActorSightSample")
     assert sample.index("held=ActorSightSynchronous(o)") < sample.index("if(!ActorSightCurrent(o)")
@@ -312,7 +396,8 @@ def main():
                       function(sense, "ActorMapPerceptionCurrent"),
                       function(sight, "ActorSightLocalPath"), function(sight, "ActorSightCurrent"),
                       function(sight, "ActorSightSynchronous"), function(sight, "ActorSightPeerEye"),
-                      function(pose, "ActorMapSightEnclosed")))
+                      function(pose, "ActorMapSightEnclosed"),
+                      function(tags, "ActorFaceTagFence"), function(tags, "ActorFaceTagStartHeld")))
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "owner.c").write_text(CHECK.replace("/* production */", code).replace("/* observer */", observer), encoding="utf-8")

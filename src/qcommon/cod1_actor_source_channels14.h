@@ -40,6 +40,14 @@ static void C1ASC14_Remember(c1asc14Cache_t*c,unsigned id,int mode,const unsigne
  }
  memcpy(c->map[slot],map,128);c->binding[slot]=(unsigned char)mode;c->tag[slot]=(unsigned short)(id+1);
 }
+/* Route only validated names to collision chains. Bone names often
+ * share a long prefix. Test the complete name on every candidate,
+ * retaining the original physical order even if all keys coincide. */
+static unsigned C1ASC14_Key(const char *name,unsigned n){
+ const unsigned char*p=(const unsigned char*)name;
+ unsigned a=n>=2?p[n-2]:0,b=n?p[n-1]:0;
+ return ((a*31u+b)*7u+p[n>>1]+n*19u)&(C1DT_NAME_SLOTS-1);
+}
 static int C1ASC14_Map(const c1ad14Resource_t*r,const c1ab14Clip_t*c,unsigned char map[128]){
  const c1dtTopology_t*top;
  unsigned char head[C1DT_NAME_SLOTS],next[128],owner[128];
@@ -65,7 +73,7 @@ static int C1ASC14_Map(const c1ad14Resource_t*r,const c1ab14Clip_t*c,unsigned ch
   * first bone in the first eligible model. The reverse channel walk
   * below retains the last matching clip channel. Keep the linear scan
   * for short clips and small models. No index survives this call. */
- const int indexed=c->bones>=48&&top->boneCount>=32;
+ const int indexed=c->bones>=16&&top->boneCount>=32;
  if(indexed){
   /* Prepend in reverse physical order. A nonzero link is lane + 1 and
    * always points to a later lane. Compare names exactly on collisions. */
@@ -73,7 +81,8 @@ static int C1ASC14_Map(const c1ad14Resource_t*r,const c1ab14Clip_t*c,unsigned ch
   for(k=top->modelCount;k;k--){
    const c1dtModel_t*m=top->models+k-1;
    for(j=m->boneCount;j;j--){
-    unsigned lane=m->firstBone+j-1,at=C1DT_NameHash(m->resource->skeleton.boneName[j-1]);
+    const char *name=m->resource->skeleton.boneName[j-1];
+    unsigned lane=m->firstBone+j-1,at=C1ASC14_Key(name,(unsigned)strlen(name));
     next[lane]=head[at];owner[lane]=(unsigned char)(k-1);
     head[at]=(unsigned char)(lane+1);
    }
@@ -94,7 +103,7 @@ static int C1ASC14_Map(const c1ad14Resource_t*r,const c1ab14Clip_t*c,unsigned ch
   if(!j||j==sizeof(t->name)||j==sizeof(lower))return 0;
   if(indexed){
    unsigned match;
-   for(match=head[C1DT_NameHash(lower)];match;match=next[match-1]){
+   for(match=head[C1ASC14_Key(lower,j)];match;match=next[match-1]){
     const c1dtModel_t*m=top->models+owner[match-1];
     unsigned lane=match-1;
     if(!strcmp(m->resource->skeleton.boneName[lane-m->firstBone],lower)){

@@ -185,8 +185,15 @@ static int ActorFaceTagCurrent(const C1FActorTagCall *c){
  ActorGenericReadOwnerCurrent(g,&c->genericBefore,c->treeOwnerIdentity)&&
  (g->used?ActorPoseReadAllowed(g,c->now,c->poseRead):ActorFaceInitialSight(c));
 }
+static int ActorMapSightEnclosed(const C1FActorTagCall*);
 static int ActorFaceTagFence(C1FActorTagCall *c){
- return ActorFaceTagCurrent(c)&&c->current(c->context)==1&&ActorFaceTagCurrent(c);
+ int local;
+ if(!ActorFaceTagCurrent(c))return 0;
+ /* Classify before the callback. Only the synchronous path-bound sight
+  * reader checks local data without a provider or a watched resource.
+  * Every other reader may retire the allocation and needs both checks. */
+ local=ActorMapSightEnclosed(c);
+ return c->current(c->context)==1&&(local||ActorFaceTagCurrent(c));
 }
 static void *ActorFaceTagRead(C1FActorTagCall *c,const char *path,size_t *size){
  fileHandle_t f=0;void *p=NULL;int n=trap_FS_FOpenFile(path,&f,FS_READ);
@@ -372,6 +379,13 @@ static int ActorFaceModelPose(C1FActorTagCall*c,C1FActorTagResource*r,
  }
  return C1AD14_Build(r->full,accum,bones,pose);
 }
+/* Only between Start's final fence and a successful Resource lookup.
+ * A fresh call owns no models. Every cold load, including its FS
+ * callbacks, retains at least models[0] until Release. A hit compares
+ * only the epoch and composition and cannot change a local owner. */
+static int ActorFaceTagStartHeld(const C1FActorTagCall*c){
+ return !c->models[0]&&ActorMapSightEnclosed(c);
+}
 static int ActorFaceTagMatrixRead(const GscEntityRef *actor,const char *name,int now,float out[16],int(*current)(void*),void *context,const C1ActorPoseRead*read){
  C1FActorTagCall *c=NULL;C1FActorTagResource *r;
  c1aw14Pose_t pose;float matrix[16],facial[2][25];int bone,ok=0;size_t n;
@@ -385,7 +399,8 @@ static int ActorFaceTagMatrixRead(const GscEntityRef *actor,const char *name,int
  c=ActorFaceTagAcquire(actor,name,now,current,context,read);if(!c)return 0;
  if(!ActorFaceTagStart(c,facial))goto done;
  r=ActorFaceTagResource(c);
- if(!r||!ActorFaceTagFence(c)||(bone=C1AT14_Find(r->full->assembly,c->copiedName))<0)goto done;
+ if(!r||(!ActorFaceTagStartHeld(c)&&!ActorFaceTagFence(c))||
+    (bone=C1AT14_Find(r->full->assembly,c->copiedName))<0)goto done;
 #ifdef G_COD1_ACTOR_TAG_FX_H
  if(current==ActorTagFxReadCurrent&&!ActorTagFxOwned(c,NULL,bone))goto done;
 #endif

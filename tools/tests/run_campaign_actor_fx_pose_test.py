@@ -206,6 +206,8 @@ static C1FActorTagCall *ActorFaceTagAcquire(const GscEntityRef*r,const char *nam
     cod1FaceTagBusy=1;return &call;
 }
 static void ActorFaceTagRelease(C1FActorTagCall*c){assert(c==&call);cod1FaceTagBusy=0;}
+/* ActorTagFxReadCurrent is always a provider, even on a resource hit. */
+#define ActorFaceTagStartHeld(c) 0
 static int ActorFaceTagFence(C1FActorTagCall*c){
     return c==&call&&cod1FaceTagBusy&&ActorTagFxOwned(c,NULL,-1)&&
         ActorPoseReadAllowed(cod1GenericActors,c->now,c->poseRead)&&c->current(c->context);

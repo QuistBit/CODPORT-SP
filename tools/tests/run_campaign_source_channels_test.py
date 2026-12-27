@@ -111,7 +111,7 @@ static void cache(void){
  printf("Binding cache %u vs %u bytes per model, %u resources\n",
   (unsigned)sizeof(first),129*C1ASP14_RESOURCES,C1ASP14_RESOURCES);
 }
-/* Resolve a full, wrapping probe chain. The first occurrence of a
+/* Resolve 127 collisions in the final bucket. The first occurrence of a
  * physical name wins even inside a single model. The last matching
  * clip channel wins independently. Every lookup is rebuilt after edits. */
 static void physical_order(void){
@@ -122,7 +122,7 @@ static void physical_order(void){
  while(n<127){
   sprintf(name,"joint_%u",serial++);
   assert(serial<200000);
-  if(C1DT_NameHash(name)!=C1DT_NAME_SLOTS-1)continue;
+  if(C1ASC14_Key(name,(unsigned)strlen(name))!=C1DT_NAME_SLOTS-1)continue;
   strcpy(model.part[n/64].skeleton.boneName[n%64],name);
   strcpy(clip.bone[n].name,name);
   ++n;
@@ -148,7 +148,32 @@ static void physical_order(void){
  assert(!C1ASC14_Map(&resource,&clip,map)&&!memcmp(map,saved,sizeof(map)));
  memset(&model,0,sizeof(model));memset(&clip,0,sizeof(clip));
 }
+static void boundaries(void){
+ unsigned i,n=sizeof(clip.bone[0].name);
+ unsigned char result[128];
+ if(n>C1MR_NAME_MAX)n=C1MR_NAME_MAX;
+ reset();part(0,32);clip.bones=16;
+ for(i=0;i<clip.bones;i++){
+  sprintf(clip.bone[i].name,"joint%u",i);
+  strcpy(model.part[0].skeleton.boneName[i],clip.bone[i].name);
+ }
+ /* Extra unnamed physical bones are legal. Exercise both short key
+  * lengths and the longest terminated clip name on the indexed path. */
+ strcpy(clip.bone[0].name,"A");strcpy(model.part[0].skeleton.boneName[0],"a");
+ strcpy(clip.bone[1].name,"BB");strcpy(model.part[0].skeleton.boneName[1],"bb");
+ memset(clip.bone[2].name,'X',n-1);clip.bone[2].name[n-1]=0;
+ memset(model.part[0].skeleton.boneName[2],'x',n-1);
+ model.part[0].skeleton.boneName[2][n-1]=0;
+ compare(&clip,C1ASC14_FULL);
+ model.part[0].skeleton.boneName[2][1]='z';
+ compare(&clip,C1ASC14_PARTIAL);
+ assert(C1ASC14_Map(&resource,&clip,result)==C1ASC14_PARTIAL&&result[2]==127);
+ model.part[0].skeleton.boneName[2][1]='x';
+ compare(&clip,C1ASC14_FULL);
+ memset(&model,0,sizeof(model));memset(&clip,0,sizeof(clip));
+}
 int main(int argc,char **argv){
+ boundaries();
  cache();
  physical_order();
  unsigned i,j,k;
