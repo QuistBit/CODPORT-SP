@@ -78,11 +78,26 @@ static int ActorMapInitialBranches(const C1FActorTagCall*c,const c1XAnimTree_t*t
     !count||count>C1AST14_NODES||tree->live!=count||bank->count)return 0;
  if(m->currentSource||m->selectionSerial){
   const cod1ActorRecord_t*a=&c->actorBefore;
-  if(c->sourcePose!=3||m->selectionSerial!=1||m->currentSource<1||m->currentSource>3||
+  if(c->sourcePose!=3||m->selectionSerial!=1||m->currentSource<1||
+     (m->currentSource>3&&m->currentSource!=GSC_MAP_COMBAT)||
      m->currentSource!=a->mapPath.source||!m->lastSelectionFrame||
      m->lastSelectionFrame!=a->mapPath.frame||m->lastSelectionFrame!=cod1FaceFrames[c->lease.actorIndex].frame||
      r->tick!=c->now||m->initTask!=a->mapPath.directInit||a->mapPath.directTree!=c->treeOwnerIdentity||
      !ActorMapDirectInitOwner(a,&c->lease,cod1GenericMapOwner.program))return 0;
+  /* The first open-combat MAIN can query a tag after setting branch
+   * weights but before selecting its first leaf. SELECT published the
+   * same direct INIT receipt as for stop/run/walk. Accept only the live
+   * stationary combat order with the matching body, class and category.
+   * The local projection and both provider fences still own this read. */
+  if(m->currentSource==GSC_MAP_COMBAT){
+   if(c->current!=ActorLookFence||!a->dobj.present||a->dobj.busy||
+      !ActorRefEqual(&a->owner,&c->lease.entity)||!ActorLeaseValid(&c->lease)||
+      m->nativeClass268!=a->mapPath.kind||m->lastCategory258!=a->mapPath.category||
+      a->defaults.allocation.cell025c!=a->mapPath.category||a->pathPlanning||
+      !a->goalGraphReceipt||a->combat.receipt!=a->goalGraphReceipt||
+      a->mapPath.goal!=a->goal.assignment||a->pathGraphReceipt||
+      !ActorMapCombatStationary(a))return 0;
+  }
  }
  for(i=0;i<count;i++)if(nodes[i].leaf!=-1)return 0;
  return C1AST14_Node(bank,nodes,count,0,1,out,1,1,0);

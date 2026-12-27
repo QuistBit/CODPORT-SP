@@ -16,9 +16,10 @@ FIXTURE = r"""
 #include "src/qcommon/cod1_actor_prone_pose_apply14.h"
 #include "src/qcommon/cod1_actor_sparse_tree14.h"
 #include "src/game/gsc_host/g_cod1_actor_tag_matrix584.h"
+#include "src/game/cod1_gsc/gsc_map_ordinary_source.h"
 
 enum {MAX_GENTITIES=2,COD1_ACTOR_CAPACITY=1,COD1_ACTOR_LEASE_ACTOR=1};
-typedef struct {unsigned slot;} GscEntityRef;
+typedef struct {unsigned slot,generation;uint64_t epoch;} GscEntityRef;
 typedef struct {unsigned actorIndex,sentientIndex,kind;uint64_t serial;GscEntityRef entity;} cod1ActorLease_t;
 typedef struct {uint64_t serial;unsigned nameCount;} Notify;
 typedef struct {int used,revision,tick,runtime,catalog;Notify*notify;void*nodes;} C1GARecord;
@@ -26,14 +27,22 @@ typedef struct {int selected,open,poisoned,count,nextNote,tick;uint64_t frame;un
 @SIGHT_CLOCK@
 typedef struct {
     int initialized,entered,invalid,initTask,revision,currentSource,selectionSerial,entered_ms,runtime,catalog;
+    int nativeClass268,lastCategory258;
     uint64_t actorSerial,lastSelectionFrame;
 } cod1ActorScriptedController_t;
 typedef struct {
     int alive,initialized,dataInitialized,nativeDataInitialized,modelBusy,modelMethodBusy;
-    struct {int busy;} spatial,dobj;
+    struct {int busy,present;} spatial,dobj;
     uint64_t serial;
     unsigned sentientIndex;
-    struct {uint64_t directInit,directTree,frame;int source;} mapPath;
+    struct {uint64_t directInit,directTree,frame,goal;int source,kind,category;} mapPath;
+    struct {uint64_t operation,program,serial,runtime,catalog;} spawnCompletion;
+    struct {uint64_t receipt;int active;} combat;
+    struct {uint64_t assignment;} goal;
+    struct {struct {int cell0120,cell025c;}allocation;unsigned char pathWords[0x384];} defaults;
+    int positionPostinit,targetAttempted,dynamicTargetApplied,placedTargetApplied,pathPlanning;
+    uint64_t goalGraphReceipt,pathGraphReceipt;
+    GscEntityRef owner;
     cod1ActorScriptedController_t scriptedController;
 } cod1ActorRecord_t;
 typedef struct {int revision,high,live,capacity;void*rows;} Tree;
@@ -53,7 +62,10 @@ typedef struct {
 } C1ActorSight;
 static cod1ActorRecord_t cod1Actors[1];
 static int cod1ActorByEntity[2]={0,1};
-static int ActorLeaseValid(const cod1ActorLease_t*l){return l->serial==16&&l->entity.slot==1;}
+static int ActorLeaseValid(const cod1ActorLease_t*l){
+    return l->serial==16&&l->entity.slot==1&&
+        !memcmp(&l->entity,&cod1Actors[0].owner,sizeof(l->entity));
+}
 static int G_Cod1EntitySameAllocation(const GscEntityRef*ref){return ref->slot==1;}
 static int ActorDeathLifetime(const cod1ActorRecord_t*a){return 0;}
 @CLOCK@
@@ -75,6 +87,7 @@ typedef struct {
     cod1ActorRecord_t actorBefore;
     cod1ActorLease_t lease;
     int now,jumper;
+    int (*current)(void*);
 } C1FActorTagCall;
 static int owner=1,fence=1;
 static int ActorSightTagOwned(const C1FActorTagCall*c,uint64_t*rev){return owner;}
@@ -83,10 +96,21 @@ static float control[6];
 static int ActorPronePosePacket(const cod1ActorRecord_t*a,int time,float*v){memcpy(v,control,sizeof(control));return time==50;}
 @TAG@
 typedef Tree c1XAnimTree_t;
-static struct {uint64_t program;} cod1GenericMapOwner={7};
-static int ActorMapDirectInitOwner(const cod1ActorRecord_t*a,const cod1ActorLease_t*l,uint64_t program){
-    return program==7&&a->serial&&l->serial==a->serial;
+static struct {uint64_t program,epoch;} cod1GenericMapOwner={7,31};
+static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){
+    return a->slot==b->slot&&a->epoch==b->epoch&&a->generation==b->generation;
 }
+static int FreshBootstrapTarget(const cod1ActorLease_t*l){return 0;}
+static int ActorMapCoverQueued(const cod1ActorRecord_t*a){return 0;}
+static int ActorLookFence(void*p){assert(0);return 0;}
+static unsigned C1PFWord(const unsigned char*p,unsigned off){
+    unsigned v;memcpy(&v,p+off,sizeof(v));return v;
+}
+static short C1PFShort(const unsigned char*p,unsigned off){
+    short v;memcpy(&v,p+off,sizeof(v));return v;
+}
+@INIT_OWNER@
+@COMBAT@
 @BRANCHES@
 static c1aw14Skeleton_t body,head;
 static c1at14Resource_t model;
@@ -99,14 +123,16 @@ static int readNew(C1FActorTagCall*c,const Tree*tree,c1ab14Accumulator_t*out,uns
 @BRANCH@
     return 0;
 }
-static void prepare(void){
+static void prepare(int weapon){
     c1dtModelInput_t in[2];
     int i,j;
+    memset(&model,0,sizeof(model));memset(&assembly,0,sizeof(assembly));
+    memset(&body,0,sizeof(body));memset(&head,0,sizeof(head));
     for(i=0;i<2;++i){
         c1mrResource_t*r=model.part+i;
         c1aw14Skeleton_t*s=i?&head:&body;
         s->magic=C1AW14_MAGIC;
-        strcpy(r->modelName,i?"face":"frame");strcpy(r->partsName,"parts");
+        strcpy(r->modelName,i?(weapon?"rifle":"face"):"frame");strcpy(r->partsName,"parts");
         r->skeleton.rootCount=1;r->skeleton.boneCount=i?2:3;
         for(j=0;j<(int)r->skeleton.boneCount;++j){
             s->bindQ[j][3]=1;r->skeleton.parent[j]=j-1;
@@ -115,13 +141,14 @@ static void prepare(void){
     }
     strcpy(model.part[0].skeleton.boneName[0],"tag_origin");
     strcpy(model.part[0].skeleton.boneName[1],"neck");
-    strcpy(model.part[0].skeleton.boneName[2],"bip01 head");
-    strcpy(model.part[1].skeleton.boneName[0],"bip01 head");
-    strcpy(model.part[1].skeleton.boneName[1],"marker");
+    strcpy(model.part[0].skeleton.boneName[2],weapon?"tag_weapon":"bip01 head");
+    strcpy(model.part[1].skeleton.boneName[0],weapon?"tag_weapon":"bip01 head");
+    strcpy(model.part[1].skeleton.boneName[1],weapon?"tag_flash":"marker");
     model.part[0].skeleton.local[1].p[2]=51;
     model.part[0].skeleton.local[2].p[0]=4;
     model.part[0].skeleton.local[2].p[2]=7;
-    model.part[1].skeleton.local[1].p[1]=3;
+    model.part[1].skeleton.local[1].p[0]=weapon?31.0f:0.0f;
+    model.part[1].skeleton.local[1].p[1]=weapon?0.0f:3.0f;
     body.source=model.part[0].skeleton;head.source=model.part[1].skeleton;
     assert(C1DT_Build(in,2,&model.topology)==C1DT_OK);
     model.count=2;model.body=&body;
@@ -202,9 +229,9 @@ static void firstBranches(void){
     c1ast14Bank_t bank={5};
     c1ab14Accumulator_t out[5],empty[5]={0};
     c1aw14Pose_t pose;
-    GscEntityRef ref={1};
+    GscEntityRef ref={1,9,31};
     cod1ActorRecord_t*owner=cod1Actors;
-    memset(owner,0,sizeof(*owner));owner->serial=16;
+    memset(owner,0,sizeof(*owner));owner->serial=16;owner->owner=ref;
     owner->alive=owner->nativeDataInitialized=owner->dataInitialized=1;
     owner->initialized=1;assert(!ActorClockLease(&ref,&c.lease));
     owner->initialized=0;assert(ActorClockLease(&ref,&c.lease));
@@ -236,6 +263,12 @@ static void firstBranches(void){
     m->initTask=c.actorBefore.mapPath.directInit=2717;c.actorBefore.mapPath.directTree=c.treeOwnerIdentity;
     m->lastSelectionFrame=c.actorBefore.mapPath.frame=cod1FaceFrames[0].frame=49;
     c.sourcePose=3;m->selectionSerial=1;
+    c.actorBefore.owner=ref;
+    c.actorBefore.positionPostinit=c.actorBefore.targetAttempted=c.actorBefore.dynamicTargetApplied=1;
+    c.actorBefore.spawnCompletion.operation=1;
+    c.actorBefore.spawnCompletion.program=cod1GenericMapOwner.program;
+    c.actorBefore.spawnCompletion.serial=c.lease.serial;
+    c.actorBefore.spawnCompletion.runtime=m->runtime;c.actorBefore.spawnCompletion.catalog=m->catalog;
     for(int source=1;source<=3;++source){
         m->currentSource=c.actorBefore.mapPath.source=source;
         memset(out,0x55,sizeof(out));assert(SAMPLE&&!memcmp(out,empty,sizeof(out)));
@@ -248,6 +281,70 @@ static void firstBranches(void){
     }
     m->currentSource=c.actorBefore.mapPath.source=4;assert(!SAMPLE);
     puts("PASS head and attachment before direct stop/run/walk clips, 49 stale projections rejected");
+    /* The first muzzle query belongs to the same committed tree. A
+     * synthetic second component is melded at tag_weapon. Resolve its
+     * actual tag and compare the tag transform with full placement. */
+    {
+        float origin[3]={-640,-400,.125f},angles[3]={0},matrix[16];
+        c1aw14Pose_t placed;
+        cod1ActorRecord_t*a=&c.actorBefore;
+        int tag,refused=0;
+        prepare(1);
+        tree.live=3;
+        c.current=ActorLookFence;
+        m->currentSource=a->mapPath.source=GSC_MAP_COMBAT;
+        m->lastCategory258=a->mapPath.category=a->defaults.allocation.cell025c=4;
+        a->defaults.allocation.cell0120=3;
+        a->mapPath.goal=a->goal.assignment=1;
+        a->combat.receipt=a->goalGraphReceipt=9;
+        a->combat.active=a->dobj.present=1;
+#define FLASH ActorMapInitialBranches(&c,&tree,&bank,nodes,3,out)
+        memset(out,0x55,sizeof(out));assert(FLASH&&!memcmp(out,empty,sizeof(out)));
+        assert(C1APP14_Apply(&assembly,control,out,5)&&C1AD14_Build(&assembly,out,5,&pose));
+        tag=C1AT14_Find(&model,"tag_flash");assert(tag==4);
+        assert(C1AT14_Find(&model,"tag_missing")==-1);
+        assert(pose.matrix[tag][12]==35&&pose.matrix[tag][14]==58);
+        for(int j=0;j<4;j++){
+            angles[1]=(float)(j*67);
+            assert(C1AW14_Place(&pose,origin,angles,&placed));
+            assert(C1AW584_TagMatrix(&pose,origin,angles,(unsigned)tag,matrix));
+            assert(!memcmp(matrix,placed.matrix[tag],64));
+        }
+#define STALE(x) do{(x)++;assert(!FLASH);(x)--;++refused;}while(0)
+        STALE(m->selectionSerial);STALE(m->currentSource);STALE(m->lastSelectionFrame);
+        STALE(a->mapPath.source);STALE(a->mapPath.directInit);STALE(a->mapPath.directTree);
+        STALE(a->mapPath.frame);STALE(cod1FaceFrames[0].frame);STALE(c.treeOwnerIdentity);
+        STALE(m->initTask);STALE(c.lease.serial);STALE(c.lease.entity.generation);
+        STALE(a->owner.epoch);STALE(a->owner.slot);STALE(a->serial);STALE(a->dobj.busy);
+        STALE(cod1Actors[0].owner.generation);STALE(cod1Actors[0].owner.epoch);
+        STALE(a->spawnCompletion.program);STALE(a->spawnCompletion.serial);STALE(cod1GenericMapOwner.program);
+        STALE(a->spawnCompletion.runtime);STALE(a->spawnCompletion.catalog);
+        STALE(a->mapPath.goal);STALE(a->combat.receipt);STALE(a->pathGraphReceipt);
+        STALE(a->pathPlanning);STALE(a->mapPath.kind);STALE(m->nativeClass268);
+        STALE(a->mapPath.category);STALE(m->lastCategory258);STALE(a->defaults.allocation.cell025c);
+        STALE(a->defaults.allocation.cell0120);STALE(a->defaults.pathWords[0x380]);
+        STALE(c.now);STALE(c.sourcePose);STALE(c.genericBefore.tick);
+        STALE(notify.serial);STALE(notify.nameCount);STALE(bank.count);
+        STALE(tree.live);STALE(nodes[2].leaf);STALE(nodes[0].leaf);
+        a->dynamicTargetApplied=0;assert(!FLASH);a->dynamicTargetApplied=1;
+        a->spawnCompletion.operation=0;assert(!FLASH);a->spawnCompletion.operation=1;
+        c.current=NULL;assert(!FLASH);c.current=ActorLookFence;
+        a->dobj.present=0;assert(!FLASH);a->dobj.present=1;
+        a->combat.active=0;assert(!FLASH);a->combat.active=1;
+        a->mapPath.kind=m->nativeClass268=1;assert(!FLASH);
+        a->mapPath.kind=m->nativeClass268=0;
+        a->mapPath.category=m->lastCategory258=a->defaults.allocation.cell025c=3;assert(!FLASH);
+        a->mapPath.category=m->lastCategory258=a->defaults.allocation.cell025c=4;
+        for(int i=4;i<=GSC_MAP_PAIN;++i)if(i!=GSC_MAP_COMBAT){
+            a->mapPath.source=m->currentSource=i;assert(!FLASH);
+        }
+        m->currentSource=a->mapPath.source=GSC_MAP_COMBAT;
+        assert(FLASH);
+        printf("PASS first combat tag_flash, four transforms, %d changed fields and unmatched roots\n",refused);
+        prepare(0);
+#undef FLASH
+#undef STALE
+    }
 #undef SAMPLE
 #undef BAD
 #undef LOST
@@ -260,7 +357,7 @@ int main(void){
     float xyz[3],angles[3],matrix[16];
     int i,j;
     unsigned bones=0;
-    prepare();leases();firstBranches();
+    prepare(0);leases();firstBranches();
     c.now=50;c.sourcePose=2;
     assert(C1AT14_Find(&model,"BIP01 HEAD")==2);
     for(j=0;j<2;++j){
@@ -309,6 +406,11 @@ def main():
     goal = (LIVE / "g_cod1_actor_goal.inc").read_text(encoding="utf-8")
     code = code.replace("@CLOCK@", goal[goal.index("static int ActorClockLease("):
                                        goal.index("static int ActorGoalLease(")])
+    selector = (LIVE / "g_cod1_actor_locomotion_select.inc").read_text(encoding="utf-8")
+    for marker, name in (("@INIT_OWNER@", "ActorMapDirectInitOwner"),
+                         ("@COMBAT@", "ActorMapCombatStationary")):
+        start = selector.index("static int " + name + "(")
+        code = code.replace(marker, selector[start:selector.index("\n}", start) + 2])
     code = code.replace("@BRANCHES@", pose[pose.index("static int ActorMapInitialBranches("):
                                            pose.index("static int ActorMapSightPose(")])
     code = code.replace("@BRANCH@", pose[pose.index(" if(!c->genericBefore.used){"):
