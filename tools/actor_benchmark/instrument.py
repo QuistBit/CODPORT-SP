@@ -192,12 +192,14 @@ class Sites:
         return body
 
 
-def instrument(sites, text, spec, trace_memory=True):
+def instrument(sites, text, spec, trace_memory=True, *, hot=False):
     name, group = spec["name"], spec["group"]
     start, at, params, close, brace, end = definition(text, name)
     body = text[brace:end]
     try:
         for metric in spec.get("metrics", ()):
+            if metric.get("hot") and not hot:
+                continue
             body = insert_probe(body, metric)
         body = sites.metrics(body, group)
         if trace_memory:
@@ -261,7 +263,7 @@ def staging(root, points, *, hot=False, trace_memory=True):
         original[path] = hashlib.sha256(data).hexdigest()
         text = data.decode("utf-8").replace("\r\n", "\n")
         for spec in paths[path]:
-            text = instrument(sites, text, spec, trace_memory)
+            text = instrument(sites, text, spec, trace_memory, hot=hot)
         text = boundaries(path, text)
         include = posixpath.relpath("qcommon/c1perf.h", posixpath.dirname(path))
         changes[path] = (f'#include "{include}"\n' + text).encode("utf-8")

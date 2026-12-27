@@ -3,13 +3,64 @@
     "path": "game/cod1_gsc/gsc_vm_results.inc",
     "name": "results_eval_continuation",
     "group": "VM",
-    "actor": "-1"
+    "actor": "-1",
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "int continuationChecked=entryChecked;",
+        "after": " int c1GuardFirst=1;"
+      },
+      {
+        "hot": true,
+        "anchor": "R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,line,&nativeRead))",
+        "before": "((c1GuardFirst?C1PERF_WORK(\"guard_call_eval_entry\",1):C1PERF_WORK(\"guard_call_eval_repeat\",1)),",
+        "after": ")"
+      },
+      {
+        "hot": true,
+        "anchor": "        switch(e->kind) {",
+        "before": "        c1GuardFirst=0; int c1GuardKind=e->kind;\n"
+      },
+      {
+        "hot": true,
+        "anchor": "if(!results_guard(r,task,line))return 0;",
+        "before": "C1PERF_WORK(\"guard_call_thread_start\",1);"
+      },
+      {
+        "hot": true,
+        "anchor": "if(task->status==TASK_DEAD || !results_guard(r,task,line))return 0;",
+        "before": "if(task->status!=TASK_DEAD){C1PERF_WORK(\"guard_call_thread_finish\",1);}"
+      },
+      {
+        "hot": true,
+        "anchor": "if(!parentChecked && !R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,line,&parentChecked)))return 0;",
+        "before": "if(!parentChecked){switch(c1GuardKind){case E_FIELD:C1PERF_WORK(\"guard_call_post_field\",1);break;case E_NATIVE_CALL:C1PERF_WORK(\"guard_call_post_native\",1);break;case E_METHOD_CALL:C1PERF_WORK(\"guard_call_post_method\",1);break;case E_VAR:C1PERF_WORK(\"guard_call_post_variable\",1);break;case E_ANIM_REF:C1PERF_WORK(\"guard_call_post_animation\",1);break;case E_BINARY:C1PERF_WORK(\"guard_call_post_binary\",1);break;case E_CAST:C1PERF_WORK(\"guard_call_post_cast\",1);break;default:C1PERF_WORK(\"guard_call_post_other\",1);break;}}"
+      }
+    ]
   },
   {
     "path": "game/cod1_gsc/gsc_vm_results.inc",
     "name": "results_assign",
     "group": "VM",
-    "actor": "-1"
+    "actor": "-1",
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,line,&entryRead))",
+        "before": "((p->assign_phase==0?C1PERF_WORK(\"guard_call_assign_entry\",1):p->assign_phase==1?C1PERF_WORK(\"guard_call_assign_key\",1):p->assign_phase==3?C1PERF_WORK(\"guard_call_assign_value\",1):C1PERF_WORK(\"guard_call_assign_commit\",1)),",
+        "after": ")"
+      },
+      {
+        "hot": true,
+        "anchor": "if(!results_guard(r,task,line)||!array_key(",
+        "before": "C1PERF_WORK(\"guard_call_assign_key_check\",1);"
+      },
+      {
+        "hot": true,
+        "anchor": "if((op||e->kind==E_INDEX||!results_local_read(r,entryRead))&&",
+        "after": "(C1PERF_WORK(\"guard_call_assign_final\",1),1)&&"
+      }
+    ]
   },
   {
     "path": "game/cod1_gsc/gsc_vm_results.inc",
@@ -21,7 +72,19 @@
     "path": "game/cod1_gsc/gsc_vm_results.inc",
     "name": "results_return",
     "group": "VM",
-    "actor": "-1"
+    "actor": "-1",
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "returned.kind==V_STRING||returned.kind==V_VECTOR);",
+        "after": " if(!local){C1PERF_WORK(\"guard_call_return_in\",1);}"
+      },
+      {
+        "hot": true,
+        "anchor": "if(consumed&&returned.kind==V_LEVEL)return rfail(r,line,\"whole level result is unsupported\");",
+        "after": " if(!local){C1PERF_WORK(\"guard_call_return_out\",1);}"
+      }
+    ]
   },
   {
     "path": "game/cod1_gsc/gsc_fixture.c",
@@ -168,6 +231,13 @@
     "path": "game/cod1_gsc/gsc_vm_state.inc",
     "name": "state_field_value",
     "group": "VM",
-    "actor": "-1"
+    "actor": "-1",
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "    index=state_field_index(r,receiver,name);",
+        "before": "    if(receiver->kind==V_ENTITY){C1PERF_WORK(\"field_dynamic_entity\",1);}\n"
+      }
+    ]
   }
 ]

@@ -75,6 +75,17 @@ class ActorTests(unittest.TestCase):
                          {"anchor": "f();", "after": "h();"}),
                          "if(x) {f();h();} else g();")
 
+    def test_optional_work_metrics(self):
+        text = "static int read_lease(int n){return n && check(n);}"
+        spec = dict(name="read_lease", group="VM", wrap=False, metrics=[
+            dict(anchor="check(n)", before='(C1PERF_WORK("guard_example",1),', after=")", hot=True)])
+        sites = instrument.Sites()
+        self.assertEqual(instrument.instrument(sites, text, spec), text)
+        self.assertEqual(sites.rows, [])
+        self.assertIn("return n && (C1Perf_Work(0,1),check(n));",
+                      instrument.instrument(sites, text, spec, hot=True))
+        self.assertEqual(sites.rows, [("VM", "guard_example", "work")])
+
     def test_vm_suspend_boundary(self):
         directory = Path(__file__).resolve().parent
         specs = json.loads((directory / "points/vm_actor.json").read_text(encoding="utf-8"))

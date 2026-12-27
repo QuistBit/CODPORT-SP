@@ -155,11 +155,15 @@
       },
       {
         "anchor": "for ( i = 0 ; i < entityNumbers.numSnapshotEntities ; i++ ) {",
-        "before": "C1PERF_WORK(\"sv_snapshot_entities\",(entityNumbers.numSnapshotEntities));"
+        "before": "C1PERF_WORK(\"sv_snapshot_entities\",(entityNumbers.numSnapshotEntities));C1PERF_WORK(\"sv_assign_entity_bytes\",entityNumbers.numSnapshotEntities*sizeof(*state));"
       },
       {
         "anchor": "frame->num_entities++;",
         "before": "if(state->cod1TurretActorVersion){C1PERF_WORK(\"sv_snapshot_actor_rows\",(1));}"
+      },
+      {
+        "anchor": "frame->ps = *ps;",
+        "after": "C1PERF_WORK(\"sv_assign_player_bytes\",sizeof(frame->ps));"
       }
     ]
   },
@@ -167,7 +171,13 @@
     "path": "server/sv_snapshot.c",
     "name": "SV_WriteSnapshotToClient",
     "group": "Snapshots",
-    "actor": "-1"
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "MSG_WriteByte( msg, lastframe );",
+        "after": "if(oldframe){C1PERF_WORK(\"sv_delta_distance\",lastframe);}else{C1PERF_WORK(\"sv_full_attempts\",1);}"
+      }
+    ]
   },
   {
     "path": "server/sv_snapshot.c",
@@ -195,6 +205,19 @@
   },
   {
     "path": "client/cl_parse.c",
+    "name": "CL_DeltaEntity",
+    "group": "Snapshots",
+    "actor": "-1",
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "*state = *old;",
+        "after": "C1PERF_WORK(\"cl_assign_unchanged_bytes\",sizeof(*state));"
+      }
+    ]
+  },
+  {
+    "path": "client/cl_parse.c",
     "name": "CL_ParsePacketEntities",
     "group": "Snapshots",
     "actor": "-1"
@@ -208,6 +231,14 @@
       {
         "anchor": "cl.snap = newSnap;",
         "after": "C1PERF_WORK(\"cl_valid_snapshots\",(1));C1PERF_WORK(\"cl_decoded_entities\",(newSnap.numEntities));"
+      },
+      {
+        "anchor": "if ( !newSnap.valid ) {",
+        "after": "C1PERF_WORK(\"cl_rejected_snapshots\",1);"
+      },
+      {
+        "anchor": "cl.snapshots[cl.snap.messageNum & PACKET_MASK] = cl.snap;",
+        "after": "C1PERF_WORK(\"cl_assign_header_bytes\",sizeof(newSnap)+sizeof(cl.snap));if(newSnap.deltaNum>0){C1PERF_WORK(\"cl_delta_distance\",deltaNum);}else{C1PERF_WORK(\"cl_full_snapshots\",1);}"
       }
     ]
   },
@@ -223,7 +254,11 @@
       },
       {
         "anchor": "snapshot->numEntities = count;",
-        "after": "C1PERF_WORK(\"cl_copied_snapshots\",(1));C1PERF_WORK(\"cl_copied_entities\",(count));"
+        "after": "C1PERF_WORK(\"cl_copied_snapshots\",(1));C1PERF_WORK(\"cl_copied_entities\",(count));C1PERF_WORK(\"cl_assign_entity_bytes\",count*sizeof(snapshot->entities[0]));"
+      },
+      {
+        "anchor": "snapshot->ps = clSnap->ps;",
+        "after": "C1PERF_WORK(\"cl_assign_player_bytes\",sizeof(snapshot->ps));"
       }
     ]
   },
@@ -243,7 +278,13 @@
     "path": "cgame/cg_snapshot.c",
     "name": "CG_TransitionSnapshot",
     "group": "Snapshots",
-    "actor": "-1"
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "cg.nextSnap = NULL;",
+        "after": "C1PERF_WORK(\"cg_assign_current_bytes\",i*sizeof(cent->currentState));"
+      }
+    ]
   },
   {
     "path": "cgame/cg_snapshot.c",

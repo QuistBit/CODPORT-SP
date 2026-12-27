@@ -303,6 +303,22 @@
       {
         "anchor": "    else array_task_suspend(r,task);",
         "after": "if(task->status==TASK_SLEEP) C1PERF_WORK(\"results_sleep\",1); if(task->status==TASK_EVENT) C1PERF_WORK(\"results_wait_event\",1);"
+      },
+      {
+        "hot": true,
+        "anchor": "R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,0,&entryRead))",
+        "before": "(C1PERF_WORK(\"guard_call_stmt_start\",1),",
+        "after": ")"
+      },
+      {
+        "hot": true,
+        "anchor": "if(!results_guard(r,task,i->line)||!function_target(",
+        "before": "C1PERF_WORK(\"guard_call_stmt_dynamic\",1);"
+      },
+      {
+        "hot": true,
+        "anchor": "if(!results_local_read(r,entryRead)&&",
+        "after": "(C1PERF_WORK(\"guard_call_stmt_dispatch\",1),1)&&"
       }
     ]
   },
