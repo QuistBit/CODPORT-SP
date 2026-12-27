@@ -361,22 +361,34 @@ static int ActorPlayerContactDamage(C1ActorBulletContact*v,const float dir[3],in
 }
 
 /* The same paired SV result is consumed for a scripted WORLD ray.
- * Only positive progress into a typed Actor can resolve an overlap. */
+ * A muzzle overlap may precede a later Actor or world intersection. */
 static int ActorBulletLocation(const cod1LocationTraceRequest_t*query,const cod1LocationTraceResult_t*hit){
   const trace_t *trace=&hit->trace;
   if(hit->version!=COD1_LOCATION_TRACE_VERSION||hit->bytes!=sizeof(*hit))return 0;
   if(trace->entityNum<0||trace->entityNum>=MAX_GENTITIES||!isfinite(trace->plane.dist)||
      !isfinite(trace->fraction)||trace->fraction<0||trace->fraction>1||
      trace->allsolid||(trace->contents&0x10))return 0;
-  /* SV aggregates startsolid across the visited shapes. A positive
-   * intersection can still name an exact Actor part even when the
-   * muzzle overlaps another box. Require actual progress and the
-   * physical Actor channel, then validate the part and team below. */
+  /* CS_QueryTrace ORs startsolid from losing candidates into the
+   * nearest hit. Keep that hit and its original segment. A retained
+   * world result has no part and an exact V59 point-ray endpoint. */
   if(trace->startsolid){
    double step=0;
-   if(!hit->part.kind||trace->fraction<=0||trace->fraction>=1||
-      (unsigned)trace->contents!=COD1_SPATIAL_ACTOR_CONTENTS||
-      !(query->mask&COD1_SPATIAL_ACTOR_CONTENTS))return 0;
+   if(trace->fraction<=0||trace->fraction>=1)return 0;
+   if(trace->entityNum==ENTITYNUM_WORLD){
+    static const cod1LocationPart_t empty={0};
+    if(memcmp(&hit->part,&empty,sizeof(empty))||
+       !((unsigned)trace->contents&query->mask)||
+       ((unsigned)trace->contents&COD1_SPATIAL_ACTOR_CONTENTS)||
+       (!trace->plane.normal[0]&&!trace->plane.normal[1]&&!trace->plane.normal[2]))return 0;
+    for(unsigned i=0;i<3;i++){
+     /* v59_query_shape rounds delta, product and sum separately. */
+     volatile float delta=query->end[i]-query->start[i];
+     volatile float travel=delta*trace->fraction;
+     volatile float at=query->start[i]+travel;
+     if(at!=trace->endpos[i])return 0;
+    }
+   }else if(!hit->part.kind||(unsigned)trace->contents!=COD1_SPATIAL_ACTOR_CONTENTS||
+            !(query->mask&COD1_SPATIAL_ACTOR_CONTENTS))return 0;
    for(unsigned i=0;i<3;i++)
     step+=((double)trace->endpos[i]-query->start[i])*((double)query->end[i]-query->start[i]);
    if(!isfinite(step)||step<=0)return 0;

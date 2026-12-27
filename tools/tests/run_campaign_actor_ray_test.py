@@ -106,6 +106,35 @@ int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceR
  out->trace.fraction=0.1f;
  out->trace.entityNum=n==0?71:n==1?0:ENTITYNUM_WORLD;
  out->trace.endpos[0]=(float)((n+1)*10);
+ if(mode>=60){
+  assert(!n);segments=0;
+  out->trace.entityNum=ENTITYNUM_WORLD;out->trace.contents=CONTENTS_SOLID;
+  out->trace.startsolid=qtrue;out->trace.plane.normal[0]=-1;
+  out->trace.fraction=0.3460967f;
+  out->trace.endpos[0]=100.f*out->trace.fraction;
+  switch(mode){
+  case 61:out->trace.fraction=0;break;
+  case 62:out->trace.fraction=1;break;
+  case 63:out->trace.allsolid=qtrue;break;
+  case 64:out->trace.entityNum=ENTITYNUM_NONE;break;
+  case 65:out->trace.entityNum=0;break;
+  case 66:out->trace.entityNum=71;break;
+  case 67:out->trace.contents=0;break;
+  case 68:out->trace.contents=CONTENTS_TRIGGER;break;
+  case 69:out->trace.contents=COD1_SPATIAL_ACTOR_CONTENTS;break;
+  case 70:out->trace.endpos[0]=-1;break;
+  case 71:out->trace.endpos[0]=0;break;
+  case 72:out->trace.endpos[2]=1;break;
+  case 73:out->trace.endpos[0]+=0.01f;break;
+  case 74:out->trace.plane.normal[0]=0;break;
+  case 75:out->trace.plane.normal[0]=NAN;break;
+  case 76:out->part.actor.slot=71;break;
+  case 77:out->part.topology=13;break;
+  case 78:out->part.kind=COD1_LOCATION_BOX;break;
+  case 79:out->trace.contents|=0x10;break;
+  }
+  return COD1_SPATIAL_OK;
+ }
  if((mode>=41&&mode<=45&&!n)||(mode==46&&n==2)){
   out->trace.entityNum=166;out->trace.contents=mode==42?0:CONTENTS_SOLID;
   if(mode==43)out->part.actor.slot=71;
@@ -416,7 +445,7 @@ int main(void){
  player.serial=1;player.kind=COD1_ACTOR_LEASE_PLAYER;player.entity.epoch=5;
  g_entities[0].client=&client;g_entities[0].takedamage=qtrue;
  g_entities[0].health=600;client.ps.origin[0]=20;
- for(;rayOwner>=69;rayOwner-=3)for(rifle=0;rifle<=1;rifle++)for(mode=0;mode<=59;mode++){
+ for(;rayOwner>=69;rayOwner-=3)for(rifle=0;rifle<=1;rifle++)for(mode=0;mode<=79;mode++){
   if(mode==21||mode==22||(mode>=40&&mode<47))continue;
   C1ALCall c={0};C1ActorBulletContact v={0};
   cod1LocationTraceRequest_t q;
@@ -452,6 +481,13 @@ int main(void){
    assert(strstr(reason,why)&&strstr(reason,"shooter=72 ")&&
           strstr(reason,calls==2?"depth=1 exclude=71 ":"depth=0 exclude="));
   }
+  if(mode>=60){
+   assert(ok==(mode==60)&&calls==1&&!v.strikes&&!v.allies&&!v.damage&&g_entities[0].health==600);
+   assert(segments==ok&&trace.startsolid);
+   if(ok)assert(incident[0]==125&&trace.entityNum==ENTITYNUM_WORLD&&trace.fraction==0.3460967f&&
+      trace.endpos[0]==100.f*trace.fraction);
+   continue;
+  }
   if(mode==23||mode==24||mode==36){
    assert(!v.allies&&v.strikes==1&&v.struck[0].incident==125&&g_entities[0].health==600);
    if(mode==24&&rifle)assert(!ok&&!ActorBulletContactCurrent(&v)&&calls==2);
@@ -480,6 +516,7 @@ int main(void){
    a->modelBusy=1;assert(!ActorBulletContactCurrent(&v));
   }
  }
+ puts("PASS 4 world endpoints after muzzle overlap, 76 invalid contacts, no extra pass or damage");
  g_gametype.integer=GT_SINGLE_PLAYER;
  rayOwner=72;
  level.num_entities=167;

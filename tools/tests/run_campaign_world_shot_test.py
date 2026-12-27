@@ -318,6 +318,11 @@ int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceR
  t->fraction=.1f;t->entityNum=ENTITYNUM_WORLD;
  t->endpos[0]=2+passes*3;t->endpos[1]=3+passes*4;t->endpos[2]=4;
  if(scenario==1||scenario==6){t->fraction=1;t->entityNum=ENTITYNUM_NONE;memcpy(t->endpos,q->end,12);}
+ else if(scenario==9){
+  t->fraction=.5f;t->startsolid=qtrue;t->contents=CONTENTS_SOLID;
+  t->plane.normal[0]=-1;
+  for(unsigned k=0;k<3;++k)t->endpos[k]=q->start[k]+(q->end[k]-q->start[k])*t->fraction;
+ }
  else if(scenario==2)t->entityNum=143;
  else if(scenario==8){t->entityNum=141;t->contents=CONTENTS_SOLID;}
  else if((scenario==3||scenario==4)&&passes==1)t->entityNum=0;
@@ -584,6 +589,10 @@ void setup_world(GscSession*s){
   assert(cancelled==(n==32)&&events==cancelled);
  }
  puts("PASS WORLD brush rotation, collision removal and relink during dispatch");
+ reset(9,0);
+ assert(run("bar",1,0,err)&&passes==1&&triggered==1&&!targets&&shotNotes==1&&events==2&&links==2);
+ assert(used==4&&progress[0]==TRACE&&progress[1]==BRUSH&&progress[2]==IMPACT&&progress[3]==SHOT);
+ puts("PASS WORLD overlap retains one trigger segment, wall impact and fire event");
  for(int m=1;m<=8;m++){
   reset(m,0);
   assert(run(m==5?"range_only":m==7?"mp40":"bar",1,m==6,err));
