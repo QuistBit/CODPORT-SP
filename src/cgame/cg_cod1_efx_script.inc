@@ -31,6 +31,7 @@ void CG_Cod1EfxScriptClear(void) {
 
 /* Changing the test clock must not reset weapon effects, cached resources,
  * live tag attachments or the scene/cache generations. */
+static int ceRangeSeeking;
 void CG_Cod1EfxRangeClear(void) {
     int i;
     if(!cgs.cod1MapEntities || cgs.gametype!=GT_SINGLE_PLAYER || !cgs.localServer ||
@@ -42,6 +43,7 @@ void CG_Cod1EfxRangeClear(void) {
            ceScriptLiveCurrent(l,l->scriptCacheGeneration,l->scriptSceneGeneration,l->scriptSerial))
             l->used=0;
     }
+    if(ceRangeSeeking)ceRangeSeeking=-1;
     CG_Cod1RenderTestClearMarks();
 }
 
@@ -233,7 +235,8 @@ static int ceSampleRange(int id,const vec3_t origin,const vec3_t basis[3],
     for(i=0;i<def->count;i++) {
         const cePrimitive *p=&def->prim[i];
         if(p->type==CE_SOUND)continue; /* Exact visual sampling is silent. */
-        if(p->type==CE_RUNNER || p->type==CE_EMITTER || p->deathCount || (p->flags&CE_PHYSICS))
+        if(p->type==CE_RUNNER || p->type==CE_EMITTER || p->type==CE_DECAL ||
+           p->deathCount || (p->flags&CE_PHYSICS))
             return ceRangeReplay(id,origin,basis,ms,lease);
         if(p->modelCount ||
            p->playCount || p->emitCount || p->impactCount || p->deathCount ||
@@ -257,16 +260,12 @@ static int ceSampleRange(int id,const vec3_t origin,const vec3_t basis[3],
         if(!ceScriptCurrent(lease) || scene!=ceScriptSceneGeneration) { visible=-2;break; }
         l->start-=ms;l->end-=ms;l->last-=ms;l->emitTick-=ms;
         if(now<l->start || now>=l->end)continue;
-        if(l->type==CE_DECAL) {
-            ceDecalMode(l,qtrue);
-        } else {
-            /* Live particles share the effect's update boundaries. A start
-             * delay reduces the first step, it does not shift every tick. */
-            for(at=now-ms+50.0;at<now;at+=50.0)
-                if(at>l->last && !ceMove(l,at))break;
-            if(at<now || !ceMove(l,now))continue;
-            ceDrawAt(l,(unsigned)ms);
-        }
+        /* Live particles share the effect's update boundaries. A start
+         * delay reduces the first step, it does not shift every tick. */
+        for(at=now-ms+50.0;at<now;at+=50.0)
+            if(at>l->last && !ceMove(l,at))break;
+        if(at<now || !ceMove(l,now))continue;
+        ceDrawAt(l,(unsigned)ms);
         ++visible;
     }
     free(sample.rows);

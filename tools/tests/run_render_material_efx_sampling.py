@@ -61,7 +61,16 @@ def main(args):
     data = b"".join(len(content).to_bytes(4, "little") + content for content in inputs(args))
     with tempfile.TemporaryDirectory(prefix="render_material_clock_") as name:
         work = stage(Path(name))
-        (work / "sample.c").write_text(C_SRC, encoding="utf-8")
+        # This clock-only fixture has no solid entities. The mark seek test
+        # separately checks the actual CG_BuildSolidList and mark projector.
+        sample = C_SRC.replace("int CG_Cod1RenderTestSolidCount(void){return -1;}",
+                               "int CG_Cod1RenderTestSolidCount(void){return 0;}")
+        sample = sample.replace("int CG_Cod1RenderTestInG(void){return 0;}",
+                                "int CG_Cod1RenderTestInG(void){return 1;}")
+        sample = sample.replace("cod1RangeMarkSink_t sink,void *user){abort();return 0;}",
+                                "cod1RangeMarkSink_t sink,void *user){++projections;return 1;}")
+        sample = sample.replace("t->fraction=0.25f;", "t->entityNum=ENTITYNUM_WORLD;t->fraction=0.25f;")
+        (work / "sample.c").write_text(sample, encoding="utf-8")
         cmd = ["cl", "/nologo", "/std:c11", "/MT", "/W3", "/DNDEBUG", "/DWIN32",
                "/D_WINDOWS", "/DCGAMEDLL", "/D_CRT_SECURE_NO_WARNINGS", "/Gy",
                "/I.", "/I../game", "/I../renderer", "/I../qcommon"]
@@ -103,6 +112,11 @@ void CG_SpawnTracer(int n,vec3_t a,vec3_t b){abort();}
 sfxHandle_t trap_S_RegisterSound(const char*s){abort();return 0;}
 void trap_Cod1StartAliasSound(vec3_t o,int n,int c,sfxHandle_t s,float g,float p,float a,float b){abort();}
 
+static int projections;
+vmCvar_t cg_markTime;
+int CG_Cod1RenderTestInG(void){return 0;}
+int CG_Cod1RangeProject(qhandle_t h,const vec3_t o,const vec3_t n,float a,float r,float g,float b,float alpha,float z,int born,int d,cod1RangeMarkSink_t sink,void *user){abort();return 0;}
+int CG_Cod1RangeDrawMark(markPoly_t *m,int now){abort();return 0;}
 void CG_Cod1RenderTestClearMarks(void){abort();}
 void CG_Cod1ScriptImpactMark(qhandle_t h,const vec3_t o,const vec3_t n,float a,float r,float g,float b,float alpha,qboolean f,float z,qboolean t,int d){CG_ImpactMark(h,o,n,a,r,g,b,alpha,f,z,t,d);}
 int CG_Cod1RenderTestSolidCount(void){return -1;}
@@ -139,11 +153,11 @@ static int sample(int id,int age) {
     return CG_Cod1EfxRangeSample(id,origin,id==4,direction,allow,NULL,age);
 }
 int main(void){
-    int observedMarks=0;
+    static snapshot_t first;
     int i,j,k,n,live;char error[256];unsigned hash;
     static const int times[]={0,50,850,4500,86400000};
     _setmode(_fileno(stdin),_O_BINARY);
-    cg.time=1000;
+    cg.time=1000;cg.snap=&first;cg_markTime.integer=10000;
     cgs.localServer=1;cgs.gametype=GT_SINGLE_PLAYER;cgs.cod1MapEntities=1;
     strcpy(cgs.mapname,"maps/render_test.bsp");
     AxisClear(cg.refdef.viewaxis);
@@ -152,7 +166,7 @@ int main(void){
         ceCached *c=ceState.cache+i;
         CHECK(fread(&n,4,1,stdin)==1&&n>0&&n<=CEFX_FILE_LIMIT);
         CHECK(fread(buffer,n,1,stdin)==1);buffer[n]=0;
-        c->state=2;c->mode=6;c->def=calloc(1,sizeof(ceDefinition));
+        c->scriptTicket=i+1;c->state=2;c->mode=6;c->def=calloc(1,sizeof(ceDefinition));
         CHECK(c->def!=NULL);
         if(!ceParseMode(buffer,n,c->def,error,6)){printf("failed parse %d %s\n",i,error);return 1;}
         for(j=0;j<c->def->count;j++)for(k=0;k<c->def->prim[j].shaderCount;k++)c->shaders[j][k]=k+1;
@@ -163,7 +177,6 @@ int main(void){
             live=sample(i+1,times[j]);hash=sampleHash;
             printf(" %d:%d/%d",times[j],live,polygons+marks+refs+lights);
             CHECK(live>=0);
-            observedMarks+=marks;
             cg.time+=831;
             CHECK(live==sample(i+1,times[j]));
             CHECK(hash==sampleHash);
@@ -174,7 +187,7 @@ int main(void){
     }
     /* Compare the ordinary scheduler in a campaign against the same seed,
        origin, basis and elapsed ticks on render_test. Persistent campaign
-       marks are not resubmitted each frame. Check temporary marks separately. */
+       mark polygons are checked in run_render_material_efx_mark_seek.py. */
     {
         int f,m,bad=0;
         int ms[]={0,50,451,850,4500};
@@ -226,7 +239,7 @@ int main(void){
     stopOnDraw=1;CHECK(sample(1,50)==-2&&!stopOnDraw);
     ceState.cache[0].def->prim[0].type=CE_EMITTER;CHECK(sample(1,50)==-1);
     for(j=0;j<CE_LIVE;j++)CHECK(!ceState.live[j].used);
-    CHECK(!leaks && observedMarks>0);
+    CHECK(!leaks && projections>0);
     for(j=0;j<5;j++)free(ceState.cache[j].def);
     printf("world samples deterministic; no leaks; negative controls passed\n");
     return 0;

@@ -27,6 +27,11 @@ int CG_Cod1RenderTestInG(void);
 void CG_Cod1EfxRangeClear(void);
 void CG_Cod1RenderTestShiftMarks(int delta);
 void CG_Cod1RenderTestClearMarks(void);
+struct markPoly_s;
+typedef int (*cod1RangeMarkSink_t)(void *user,const struct markPoly_s *mark);
+int CG_Cod1RangeProject(qhandle_t shader,const vec3_t origin,const vec3_t normal,float angle,
+    float r,float g,float b,float alpha,float radius,int born,int duration,cod1RangeMarkSink_t sink,void *user);
+int CG_Cod1RangeDrawMark(struct markPoly_s *mark,int now);
 void CG_Cod1ScriptImpactMark(qhandle_t h,const vec3_t o,const vec3_t n,float a,
     float r,float g,float b,float alpha,qboolean fade,float radius,qboolean temporary,int duration);
 /* Render-test batch only. Returns live sample count, -1 for live-only

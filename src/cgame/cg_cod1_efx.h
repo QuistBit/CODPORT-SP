@@ -263,6 +263,7 @@ typedef struct {
     unsigned *draw;
 } ceRangeBatch;
 static int ceRangeTrace(ceRangeBatch *q,trace_t *hit,const vec3_t start,const vec3_t end);
+static void ceRangeProject(ceRangeBatch *q,const ceLive *copy,const trace_t *trace,int life);
 static ceLive *ceFrameSlot(ceRangeBatch *q,int i) {
     return q?q->pages[i/CE_RANGE_PAGE]+i%CE_RANGE_PAGE:ceState.live+i;
 }
@@ -561,24 +562,28 @@ static void ceExpire(ceLive *l,ceRangeBatch *q) {
     }
     l->used=0;
 }
-static void ceDecalMode(ceLive *l,qboolean temporary) {
+static void ceDecalScheduled(ceLive *l,ceRangeBatch *q) {
     vec3_t a,b;trace_t trace;
     if(l->script) {
         ceLive copy=*l;
         int life;
         if(!ceScriptLiveCurrent(l,copy.scriptCacheGeneration,copy.scriptSceneGeneration,copy.scriptSerial))return;
         VectorMA(copy.base,8,copy.axis[0],a);VectorMA(copy.base,-32,copy.axis[0],b);
-        CG_Trace(&trace,a,NULL,NULL,b,ENTITYNUM_NONE,MASK_SOLID);
+        if(q) {
+            if(!ceRangeTrace(q,&trace,a,b))return;
+        } else CG_Trace(&trace,a,NULL,NULL,b,ENTITYNUM_NONE,MASK_SOLID);
         if(!ceScriptLiveCurrent(l,copy.scriptCacheGeneration,copy.scriptSceneGeneration,copy.scriptSerial))return;
-        life=(int)(copy.end-(double)cg.time);
+        life=(int)(copy.end-(q?q->now:(double)cg.time));
         /* Retire before the external mark submission; a callback can reuse
          * this slot, and the old owner must not clear its replacement. */
         l->used=0;
         if(!trace.startsolid&&!trace.allsolid&&trace.fraction<1 &&
-           !(trace.surfaceFlags&(SURF_SKY|SURF_NOIMPACT|SURF_NOMARKS)) && copy.size0>0 && life>0)
-            CG_Cod1ScriptImpactMark(copy.shader,trace.endpos,trace.plane.normal,copy.rotation,
+           !(trace.surfaceFlags&(SURF_SKY|SURF_NOIMPACT|SURF_NOMARKS)) && copy.size0>0 && life>0) {
+            if(q)ceRangeProject(q,&copy,&trace,life);
+            else CG_Cod1ScriptImpactMark(copy.shader,trace.endpos,trace.plane.normal,copy.rotation,
                 ceClamp(copy.rgb0[0],0,1),ceClamp(copy.rgb0[1],0,1),ceClamp(copy.rgb0[2],0,1),
-                ceClamp(copy.alpha0,0,1),qtrue,ceClamp(copy.size0,0,8192),temporary,life);
+                ceClamp(copy.alpha0,0,1),qtrue,ceClamp(copy.size0,0,8192),qfalse,life);
+        }
         return;
     }
     if(l->impact) {
@@ -601,7 +606,6 @@ static void ceDecalMode(ceLive *l,qboolean temporary) {
     }
     l->used=0;
 }
-static void ceDecal(ceLive *l) { ceDecalMode(l,qfalse); }
 static void ceTickEmitter(ceLive *l,double now,ceRangeBatch *q) {
     const cePrimitive *p=&ceState.cache[l->defId-1].def->prim[l->primId];
     int ticks=0,j;double end=fmin(now,l->end);
@@ -781,7 +785,7 @@ static void ceScheduleFrame(double now,ceRangeBatch *q) {
         ceLive *l=ceFrameSlot(q,i);
         if(!l->used || l->muzzle || now<l->start || (l->type==CE_EMITTER && !l->model))continue;
         if(now>=l->end)ceExpire(l,q);
-        else if(l->type==CE_DECAL)ceDecal(l);
+        else if(l->type==CE_DECAL)ceDecalScheduled(l,q);
         else if(ceMoveScheduled(l,now,&ceMuzzle.view,q)) {
             if(!q)ceDraw(l);
             else if(q->draw)q->draw[i/32]|=1u<<(i%32);

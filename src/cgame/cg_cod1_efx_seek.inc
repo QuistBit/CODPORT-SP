@@ -1,6 +1,5 @@
 /* Admit all alternatives before replay. A death callback may allocate in
  * the just-freed slot. Only rows visited by the true final pass are drawn. */
-static int ceRangeSeeking;
 static int ceRangeGraph(int id,int depth,unsigned char height[CE_CACHE],int *physical) {
     const ceCached *c;
     int i,j,h=1;
@@ -14,7 +13,18 @@ static int ceRangeGraph(int id,int depth,unsigned char height[CE_CACHE],int *phy
         const int *children;
         int n;
         if(p->soundCount)return 0;
-        if(p->flags&CE_PHYSICS)*physical=1;
+        if(p->flags&CE_PHYSICS)*physical|=1;
+        if(p->type==CE_DECAL) {
+            if(p->flags || p->playCount || p->emitCount || p->modelCount || p->impactCount ||
+               p->deathCount || p->shaderCount<=0 || p->shaderCount>CEFX_MEDIA)return 0;
+            for(j=0;j<p->shaderCount;j++) {
+                qhandle_t h=c->shaders[i][j];
+                /* These two legacy shaders retain frame-dependent colours. */
+                if(!h || h==cgs.media.energyMarkShader || h==cgs.media.zombieSpiritWallShader)return 0;
+            }
+            *physical|=2;
+            continue;
+        }
         if(p->type==CE_RUNNER) {
             if(p->flags || p->emitCount || p->shaderCount || p->modelCount ||
                p->impactCount || p->deathCount)return 0;
@@ -61,7 +71,7 @@ static int ceRangeGraph(int id,int depth,unsigned char height[CE_CACHE],int *phy
     return 1;
 }
 static int ceRangeCurrent(const ceScriptLease *lease,uint64_t scene) {
-    return scene==ceScriptSceneGeneration && ceScriptCurrent(lease) &&
+    return scene==ceScriptSceneGeneration && ceScriptCurrent(lease) && ceRangeSeeking>0 &&
            scene==ceScriptSceneGeneration && cgs.cod1MapEntities &&
            cgs.gametype==GT_SINGLE_PLAYER && cgs.localServer &&
            !Q_stricmp(cgs.mapname,"maps/render_test.bsp");
@@ -77,9 +87,12 @@ struct ceRangeTrace_s {
     vec3_t eye,axis[3];
     unsigned hostRandom;
     int remaining;
+    int decals,markTime,age,fragments;
+    markPoly_t *marks;
 };
 static int ceRangeTraceCurrent(const struct ceRangeTrace_s *t) {
     return ceRangeCurrent(t->lease,t->scene) &&
+        (!t->decals || (t->markTime==cg_markTime.integer && CG_Cod1RenderTestInG())) &&
         t->current==cg.snap && t->next==cg.nextSnap &&
         t->currentTime==cg.snap->serverTime &&
         (!cg.nextSnap || t->nextTime==cg.nextSnap->serverTime) &&
@@ -112,6 +125,38 @@ static int ceRangeTrace(ceRangeBatch *q,trace_t *hit,const vec3_t start,const ve
     if(!ok)q->failed=1;
     return ok;
 }
+static int ceRangeCollectMark(void *user,const markPoly_t *mp) {
+    struct ceRangeTrace_s *t=user;
+    markPoly_t *copy;
+    /* Bound work even for already expired marks. Refuse an oversized
+     * request before drawing rather than replacing gameplay marks. */
+    if(++t->fragments>MAX_MARK_POLYS)return 0;
+    /* CG_AddMarks precedes CE in CG_DrawActiveFrame. A new mark is first
+     * visible at the next sample. The usual final zero-alpha frame counts. */
+    if(t->age<=mp->time || t->age>mp->time+mp->duration)return 1;
+    copy=(markPoly_t *)malloc(sizeof(*copy));
+    if(!copy)return 0;
+    *copy=*mp;
+    copy->nextMark=t->marks;
+    t->marks=copy;
+    return 1;
+}
+static void ceRangeProject(ceRangeBatch *q,const ceLive *copy,const trace_t *trace,int life) {
+    struct ceRangeTrace_s *t=q->trace;
+    unsigned local=ceState.random;
+    int ok;
+    if(!t || !t->decals) { q->failed=1;return; }
+    ceState.random=t->hostRandom;
+    ok=ceRangeTraceCurrent(t) &&
+       CG_Cod1RangeProject(copy->shader,trace->endpos,trace->plane.normal,copy->rotation,
+           ceClamp(copy->rgb0[0],0,1),ceClamp(copy->rgb0[1],0,1),ceClamp(copy->rgb0[2],0,1),
+           ceClamp(copy->alpha0,0,1),ceClamp(copy->size0,0,8192),(int)q->now,life,
+           ceRangeCollectMark,t) &&
+       ceRangeTraceCurrent(t);
+    t->hostRandom=ceState.random;
+    ceState.random=local;
+    if(!ok)q->failed=1;
+}
 static int ceRangeReplay(int id,const vec3_t origin,const vec3_t basis[3],
                          int ms,const ceScriptLease *lease) {
     unsigned char height[CE_CACHE]={0};
@@ -125,6 +170,9 @@ static int ceRangeReplay(int id,const vec3_t origin,const vec3_t basis[3],
     if(!ceRangeGraph(id,0,height,&physical))return -1;
     if(physical) {
         if(!cg.snap || CG_Cod1RenderTestSolidCount()!=0)return -1;
+        t.decals=physical&2;
+        if(t.decals && !CG_Cod1RenderTestInG())return -1;
+        t.age=ms;t.markTime=cg_markTime.integer;
         t.lease=lease;t.scene=scene;
         t.current=cg.snap;t.next=cg.nextSnap;
         t.currentTime=cg.snap->serverTime;
@@ -166,7 +214,18 @@ static int ceRangeReplay(int id,const vec3_t origin,const vec3_t basis[3],
     }
     ceState.random=t.hostRandom;
     if(q.failed || !(physical?ceRangeTraceCurrent(&t):ceRangeCurrent(lease,scene)))visible=-2;
-    else for(i=0;i<q.count;i++) {
+    /* Match CG_AllocMark's newest-first order and draw marks ahead of
+     * the final CE rows. Discard all private fragments on every failure. */
+    while(t.marks) {
+        markPoly_t *mp=t.marks;
+        t.marks=mp->nextMark;
+        if(visible>=0) {
+            if(CG_Cod1RangeDrawMark(mp,ms) && ceRangeTraceCurrent(&t))++visible;
+            else visible=-2;
+        }
+        free(mp);
+    }
+    if(visible>=0)for(i=0;i<q.count;i++) {
         ceLive *l=ceFrameSlot(&q,i);
         if(!(drawn[i/32]&(1u<<(i%32))))continue;
         /* ceDrawAt expects absolute start/end for interpolation, and the

@@ -87,6 +87,8 @@ void QDECL CG_Error(const char *msg,...){abort();}
 static int zone=1,markPass,expectedAlpha,projected;
 static int legacy,denied,fragments,drawnFrames;
 static vec3_t origin={2048,2048,16},up={0,0,1},floorPoint={2048,2048,0};
+static snapshot_t first;
+int CG_Cod1RenderTestSolidCount(void){return 0;}
 int CG_Cod1RenderTestInG(void){return zone;}
 void CG_Trace(trace_t *t,const vec3_t a,const vec3_t mins,const vec3_t maxs,const vec3_t b,int sk,int mask){
     int i;
@@ -170,7 +172,11 @@ static int boundaries(void){
     reset(1);zone=0;CHECK(!ordinary(0)&&!active());zone=1;
     id=CG_Cod1EfxScriptRegister(files[0].path,allow,NULL);CHECK(id);
     expectedAlpha=255;markPass=1;projected=0;
-    CHECK(CG_Cod1EfxRangeSample(id,origin,1,up,allow,NULL,100)==1);
+    cg.snap=NULL;
+    CHECK(CG_Cod1EfxRangeSample(id,origin,1,up,allow,NULL,100)==-1&&!projected);
+    cg.snap=&first;
+    CHECK(CG_Cod1EfxRangeSample(id,origin,1,up,allow,NULL,0)==0&&!projected);
+    CHECK(CG_Cod1EfxRangeSample(id,origin,1,up,allow,NULL,100)==2);
     CHECK(projected==2&&!active());markPass=0;
     CG_Cod1ImpactMark(7,floorPoint,up,0,1,1,1,1,qtrue,16,qfalse,400);
     CHECK(active()==2&&!ordinary(0)&&active()==4&&!ordinary(1));
@@ -246,7 +252,8 @@ int main(void){
 def source():
     head = impact.source().split(impact.MAIN)[0]
     head = "\n".join(line for line in head.splitlines() if not line.startswith((
-        "void CG_Cod1RenderTestClearMarks(", "void CG_Cod1ScriptImpactMark(",
+        "int CG_Cod1RenderTestSolidCount(", "vmCvar_t cg_markTime;", "int CG_Cod1RenderTestInG(", "int CG_Cod1RangeProject(",
+        "int CG_Cod1RangeDrawMark(", "void CG_Cod1RenderTestClearMarks(", "void CG_Cod1ScriptImpactMark(",
         "void trap_R_AddPolyToScene("))) + "\n"
     return head[:head.index("void CG_Trace(")] + MARKS + head[head.index("static int check("):] + MAIN
 
