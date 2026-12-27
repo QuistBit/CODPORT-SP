@@ -400,6 +400,9 @@ static int ActorMapTakeCover(C1MapEngagement*c,int queueChange){
  a->combat.coverRoot=c->coverRoot;
  a->nativeThreatCount7c8=0;
  if(queueChange)ActorStateQueueCommit(a,&queue);
+#ifdef C1_ACTOR_BENCH_EVENTS
+ if(c1ab.active)C1AB_Cover(a,n->index,C1AB_CLAIM);
+#endif
  if(g_debugMove.integer>1)
   G_Printf("[combat claim] owner=%u tick=%d node=%u queued=%d path=%d\n",
    c->owner->entity.slot,c->now,n->index,queueChange,C1PFShort((const unsigned char*)a->defaults.pathWords,0x380));
@@ -417,6 +420,9 @@ static int ActorMapCoverArrive(cod1ActorRecord_t*a,const C1AC14Node*n,int now){
  a->defaults.allocation.cell0120=1;
  a->nativeData.orientation.pitch=0;
  a->nativeData.orientation.yaw=a->nativeData.orientation.yawCopy=yaw;
+#ifdef C1_ACTOR_BENCH_EVENTS
+ if(c1ab.active)C1AB_Cover(a,n->index,C1AB_ARRIVE);
+#endif
  return 1;
 }
 enum { C1_COVER_REENTER=2, C1_COVER_SEARCH=3, C1_COVER_EXPOSED=4 };
@@ -455,6 +461,9 @@ static int ActorMapCoverHold(C1MapEngagement*c,const C1AC14Node*n,const float*en
  a->mapPath.category=a->nativeMode264?a->nativeMode264:3;
  a->mapPath.source=source;a->mapPath.kind=1;
  a->defaults.allocation.cell0120=1;
+#ifdef C1_ACTOR_BENCH_EVENTS
+ if(c1ab.active)C1AB_Cover(a,n->index,C1AB_HOLD);
+#endif
  return 1;
 }
 static int ActorMapCoverEnter(void*ctx,int phase,int state,int related,int*out){

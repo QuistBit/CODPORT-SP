@@ -634,9 +634,16 @@ static int ActorShoot(C1ALCall*c,const GscActorLookRequest*q,GscActorLookReply*o
   if(contact.hull.after<=0&&!G_Cod1VehicleAfterDeath(&contact.hull.owner))goto done;
  }
  ok=1;
+#ifdef C1_ACTOR_BENCH_EVENTS
+ if(c1ab.active)++c1ab.shots;
+#endif
  if(G_Cod1EntitySameAllocation(&events[0])&&G_Cod1EntitySameAllocation(&c->entity)){
   shotEvent=g_entities+events[0].slot;shotEvent->s.eType=ET_EVENTS+EV_FIRE_WEAPON;shotEvent->s.weapon=weapon;shotEvent->s.eventParm=index+1;
   shotEvent->s.clientNum=c->entity.slot;shotEvent->s.otherEntityNum=c->entity.slot;shotEvent->r.svFlags&=~SVF_NOCLIENT;trap_LinkEntity(shotEvent);
+#ifdef C1_ACTOR_BENCH_EVENTS
+  if(c1ab.active&&G_Cod1EntitySameAllocation(&events[0])&&shotEvent->r.linked&&
+     shotEvent->s.eType==ET_EVENTS+EV_FIRE_WEAPON)++c1ab.fireEvents;
+#endif
  }
  if(impactEvent&&G_Cod1EntitySameAllocation(&events[1])){
   if(contact.brush.owner.epoch&&!BulletBrushCurrent(&contact.brush)){TurretShotDrop(&events[1]);return ok;}

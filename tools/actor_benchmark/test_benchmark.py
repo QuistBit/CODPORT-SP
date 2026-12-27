@@ -132,12 +132,47 @@ class ActorTests(unittest.TestCase):
         tick = "[GSC_TICK] map=actor_benchmark active=1 time={} step=50 total_us=2500 publish_us=500\n"
         log = ("[ActorBench] begin time=1050 seed=2003\n" + sample.format(0, 1) +
                "".join(tick.format(i) for i in range(1100, 1550, 50)) + sample.format(500, 11) +
-               "[ActorBench] witnesses contact=0 animation=0 playing=0 done=0 hit=0 lastspawn=0\n"
+               "[ActorBench] actions " + " ".join(k + "=0" for k in bench.ACTIONS) + "\n"
+               "[ActorBench] witnesses contact=0 animation=0 playing=0 done=0 hit=0 lastspawn=0 waited=0\n"
                "[ActorBench] end time=1550\n")
         self.assertEqual(bench.inspect(log, "move", 0, 2003, 500, 0)["engine_tick_ms"]["mean"], 2.5)
-        for text, count in [(log, 1), (log[:-7], 0), (log.replace("time=1400", "time=1350"), 0)]:
+        for text, count in [(log, 1), (log[:-7], 0), (log.replace("time=1400", "time=1350"), 0),
+                            (log.replace("actions ", "absent "), 0),
+                            (log.replace("shots=0", "shots=0 shots=0"), 0)]:
             with self.assertRaises(ValueError):
                 bench.inspect(text, "move", count, 2003, 500, 0)
+
+    def test_real_actions(self):
+        def check(case, count=2, **updates):
+            w = dict.fromkeys(bench.WITNESSES, 0)
+            a = dict.fromkeys(bench.ACTIONS, 0)
+            leader = None
+            if case == "follow":
+                leader = dict(steps=140, inputs=90, moved=92, turns=2, state="abc12345")
+            for key, value in updates.items():
+                target = w if key in w else a if key in a else leader
+                self.assertIn(key, target)
+                target[key] = value
+            bench.validate_actions(case, count, dict(born=count), w, a, leader, 7000)
+
+        follow = dict(follow_bound=2, follow_goal=2, follow_route=2, follow_moved=1)
+        cover = dict(cover_claim=3, cover_arrive=3, cover_hold=2, cover_switch=1)
+        check("follow", **follow)
+        check("follow", count=0)
+        check("cover", **cover)
+        check("combat", shots=2, fireevents=1)
+        check("waiting", waited=1)
+        for case, values in [
+            ("follow", dict(follow, follow_route=0)), ("follow", dict(follow, follow_moved=0)),
+            ("follow", dict(follow, turns=1)), ("follow", dict(follow, inputs=89)),
+            ("cover", dict(cover, cover_switch=0)), ("cover", dict(cover, cover_hold=0)),
+            ("combat", dict(shots=5)), ("combat", dict(fireevents=5)),
+            ("waiting", {}), ("waiting", dict(waited=2))
+        ]:
+            with self.assertRaises(ValueError):
+                check(case, **values)
+        with self.assertRaises(ValueError):
+            check("empty", count=0, shots=1)
 
     def test_frames(self):
         record = "[GSC_FRAME] map=actor_benchmark time={} frame={} wall_us=17889.500\n"

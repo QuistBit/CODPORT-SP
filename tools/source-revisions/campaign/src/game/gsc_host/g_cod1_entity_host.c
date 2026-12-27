@@ -174,6 +174,73 @@ static void EntityError( char *error, size_t size, const char *text ) {
 }
 
 #include "g_cod1_actor_registry.inc"
+/* The benchmark observes the real publications in this translation
+ * unit. It owns no gameplay handles, timers, callbacks or random state. */
+#define C1_ACTOR_BENCH_EVENTS 1
+enum { C1AB_CLAIM = 1, C1AB_ARRIVE, C1AB_HOLD };
+typedef struct {
+    uint64_t serial,coverGraph,leaderSerial,chainGraph,assignment;
+    GscEntityRef owner,leader;
+    unsigned cover,stage,lastHeld;
+    unsigned destination,lastDestination,seen;
+    int tick,routed,approached;
+    vec3_t origin,goal;
+} C1AB_Actor;
+static struct {
+    int active;
+    unsigned shots,fireEvents,claims,arrivals,holds,switches;
+    unsigned bound,pending,goals,routes,moved,arrived,changes;
+    C1AB_Actor actor[COD1_ACTOR_CAPACITY];
+} c1ab;
+
+void G_Cod1ActorBenchmarkReset(int active) {
+    if(active||c1ab.active)memset(&c1ab,0,sizeof(c1ab));
+    c1ab.active=active;
+}
+
+static C1AB_Actor *C1AB_Row(const cod1ActorRecord_t *a) {
+    unsigned index;
+    C1AB_Actor *row;
+    if(!a->serial||!G_Cod1EntitySameAllocation(&a->owner))return NULL;
+    index=cod1ActorByEntity[a->owner.slot];
+    if(!index||index>COD1_ACTOR_CAPACITY||cod1Actors+index-1!=a)return NULL;
+    row=c1ab.actor+index-1;
+    if(row->serial!=a->serial||!ActorRefEqual(&row->owner,&a->owner)){
+        memset(row,0,sizeof(*row));
+        row->serial=a->serial;row->owner=a->owner;
+    }
+    return row;
+}
+
+/* A search point also uses +40. Only the successful combat cover
+ * selection can open this sequence. A release in between two different
+ * holds is expected. A new graph or actor starts a separate history. */
+static void C1AB_Cover(const cod1ActorRecord_t *a,unsigned physical,unsigned stage) {
+    C1AB_Actor *row=C1AB_Row(a);
+    const cod1SentientRecord_t *s;
+    if(!row||!a->alive||a->sentientIndex>=COD1_SENTIENT_CAPACITY)return;
+    s=cod1Sentients+a->sentientIndex;
+    if(!s->claimGraph||s->claimGraph!=a->goalGraphReceipt||
+       s->serial!=a->serial||!ActorRefEqual(&s->owner,&a->owner)||
+       !s->rawGoal.node0040||s->rawGoal.node0040!=physical+1)return;
+    if(row->coverGraph!=s->claimGraph){
+        row->coverGraph=s->claimGraph;row->cover=row->stage=row->lastHeld=0;
+    }
+    if(stage==C1AB_CLAIM){
+        if(row->cover!=s->rawGoal.node0040){
+            row->cover=s->rawGoal.node0040;row->stage=stage;++c1ab.claims;
+        }
+    }else if(row->cover==s->rawGoal.node0040&&stage==row->stage+1){
+        row->stage=stage;
+        if(stage==C1AB_ARRIVE)++c1ab.arrivals;
+        else if(stage==C1AB_HOLD){
+            ++c1ab.holds;
+            if(row->lastHeld&&row->lastHeld!=row->cover)++c1ab.switches;
+            row->lastHeld=row->cover;
+        }
+    }
+}
+
 #include "../g_cod1_actor_read_phase.h"
 #include "g_cod1_script_model_thread.inc"
 #include "g_cod1_actor_critical.inc"
@@ -2493,6 +2560,87 @@ static int BodyReleaseDeferred(const C1BodyRelease*input,
 #include "g_cod1_move_delta.inc"
 #include "g_cod1_navigation_actor_input.inc"
 
+static void C1AB_First(C1AB_Actor *row,unsigned bit,unsigned *count) {
+    if(!(row->seen&bit)){row->seen|=bit;++*count;}
+}
+
+/* Sample a closed step with a fresh pose. The unmounted path publishes
+ * that pose after ActorMapGoalFrame updates the range result. Pending
+ * orders can retain a previous position. They prove no route or arrival. */
+static void C1AB_Follow(const cod1ActorRecord_t *a,const cod1SentientRecord_t *s,const gentity_t *e) {
+    const GscEntityRef *ref=&s->rawGoal.entityGoal;
+    const unsigned node=s->rawGoal.node004c;
+    const unsigned char *path=(const unsigned char*)a->defaults.pathWords;
+    const cod1SentientRecord_t *leader;
+    C1AB_Actor *row;
+    unsigned index;
+    int same;
+    if(!a->alive||!a->nativeDataInitialized||!a->spatial.linked||
+       a->goal.assigned||!a->goal.assignment||a->turretMount.mounted||
+       !s->followSerial||!s->chainGraph||s->chainGraph!=a->goalGraphReceipt||
+       s->followTime!=level.time||s->followPending!=(unsigned)!node||
+       !G_Cod1EntitySameAllocation(ref)||!g_entities[ref->slot].client)return;
+    index=cod1SentientByEntity[ref->slot];
+    if(!index||index>COD1_SENTIENT_CAPACITY)return;
+    leader=cod1Sentients+index-1;
+    if(leader->kind!=COD1_ACTOR_LEASE_PLAYER||leader->serial!=s->followSerial||
+       leader->chainGraph!=s->chainGraph||!leader->node0044||leader->anchorTime>level.time||
+       !ActorRefEqual(ref,&leader->owner))return;
+    row=C1AB_Row(a);
+    if(!row)return;
+    C1AB_First(row,1,&c1ab.bound);
+    if(row->chainGraph!=s->chainGraph||row->leaderSerial!=leader->serial||
+       row->assignment!=a->goal.assignment||!ActorRefEqual(&row->leader,ref)){
+        row->chainGraph=s->chainGraph;row->leaderSerial=leader->serial;
+        row->assignment=a->goal.assignment;row->leader=*ref;
+        row->destination=row->lastDestination=0;
+    }
+    if(!node){
+        C1AB_First(row,2,&c1ab.pending);
+        row->destination=0;
+        return;
+    }
+    if(memcmp(s->rawGoal.position,a->goal.position,sizeof(row->goal)))return;
+    C1AB_First(row,4,&c1ab.goals);
+    if(row->lastDestination&&row->lastDestination!=node)++c1ab.changes;
+    row->lastDestination=node;
+    same=row->destination==node&&level.time>=50&&row->tick==level.time-50&&
+         !memcmp(row->goal,a->goal.position,sizeof(row->goal));
+    if(!same)row->routed=row->approached=0;
+    row->destination=node;row->tick=level.time;
+    if(!a->mapPath.frame||a->mapPath.goal!=a->goal.assignment||s->rawGoal.node0040){
+        row->destination=0;
+        return;
+    }
+    if(!row->routed&&a->pathGraphReceipt==s->chainGraph&&C1PFData(path,e->r.currentOrigin)&&
+       C1PFFloat(path,0x38c)==a->goal.position[0]&&C1PFFloat(path,0x390)==a->goal.position[1]&&
+       C1PFFloat(path,0x394)==a->goal.position[2]){
+        C1AB_First(row,8,&c1ab.routes);row->routed=1;
+    }
+    if(same&&row->routed&&!row->approached&&
+       (row->origin[0]!=e->r.currentOrigin[0]||row->origin[1]!=e->r.currentOrigin[1])){
+        double before=0,after=0;
+        for(int i=0;i<3;i++){
+            const double b=(double)row->origin[i]-row->goal[i];
+            const double x=(double)e->r.currentOrigin[i]-row->goal[i];
+            before+=b*b;after+=x*x;
+        }
+        if(after<before){C1AB_First(row,16,&c1ab.moved);row->approached=1;}
+    }
+    if(row->approached&&a->rawGoalCell078f==1)C1AB_First(row,32,&c1ab.arrived);
+    VectorCopy(a->goal.position,row->goal);
+    VectorCopy(e->r.currentOrigin,row->origin);
+}
+
+static void C1AB_Finish(void) {
+    if(!c1ab.active)return;
+    c1ab.active=0;
+    G_Printf("[ActorBench] actions shots=%u fireevents=%u cover_claim=%u cover_arrive=%u cover_hold=%u cover_switch=%u "
+             "follow_bound=%u follow_pending=%u follow_goal=%u follow_route=%u follow_moved=%u follow_arrive=%u follow_switch=%u\n",
+             c1ab.shots,c1ab.fireEvents,c1ab.claims,c1ab.arrivals,c1ab.holds,c1ab.switches,
+             c1ab.bound,c1ab.pending,c1ab.goals,c1ab.routes,c1ab.moved,c1ab.arrived,c1ab.changes);
+}
+
 /* Read-only check of the population actually reached by the benchmark.
  * No per-entity scans in ordinary levels. No VM reads, plays or pose calls.
  * The rolling signature covers logical simulation fields, never addresses,
@@ -2525,6 +2673,7 @@ void G_Cod1ActorBenchmarkSample(int elapsed,int last) {
          * not snapshot admission (that is measured separately in SERVER). */
         if(e->r.linked&&e->s.cod1TurretActorVersion&&e->s.cod1TurretActorTick==level.time){
             visible++;run.poses++;
+            if(c1ab.active&&s->rawGoal.entityGoal.epoch)C1AB_Follow(a,s,e);
         }
         if(s->enemyKnown&&s->enemy.epoch){enemy=s->enemy.slot+1;enemies++;}
         if(run.prior[i].serial!=a->serial){
@@ -2560,6 +2709,7 @@ void G_Cod1ActorBenchmarkSample(int elapsed,int last) {
         G_Printf("[ActorBench] sample ms=%d steps=%u actors=%u live=%u wire=%u moving=%u enemies=%u peak=%u born=%u moved=%u hurt=%u died=%u acquired=%u poses=%u state=%08x\n",
             elapsed,run.steps,population,live,visible,moving,enemies,run.peak,run.born,
             run.moved,run.hurt,run.died,run.acquired,run.poses,run.hash);
+    if(last)C1AB_Finish();
 }
 
 #else

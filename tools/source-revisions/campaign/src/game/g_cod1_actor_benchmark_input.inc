@@ -1,0 +1,54 @@
+/* Input playback for the automated follow case. The runner explicitly
+ * enables synchronous user commands in its own fresh process. Only the
+ * local player's command is supplied here. ClientThink_real, movement,
+ * collision and all AI see the normal player and the normal 50 ms tick. */
+static struct {
+    int enabled, direction;
+    unsigned steps, inputs, moved, turns, hash;
+} abLeader;
+
+static void ActorBenchmarkLeaderInit(const char *mode) {
+    memset(&abLeader,0,sizeof(abLeader));
+    if(mode&&!strcmp(mode,"follow")&&
+       trap_Cvar_VariableIntegerValue("ab_batch")==1&&
+       trap_Cvar_VariableIntegerValue("ab_exit")==1&&
+       trap_Cvar_VariableIntegerValue("g_syncronousClients")==1){
+        abLeader.enabled=1;
+        abLeader.hash=2166136261u;
+    }
+}
+
+static void ActorBenchmarkRunLeader(gentity_t *ent) {
+    const unsigned elapsed=(unsigned)level.time-(unsigned)g_actorBenchmarkStart;
+    usercmd_t input={0};
+    gclient_t *cl=ent->client;
+    const unsigned char *p;
+    const float x=cl->ps.origin[0];
+    unsigned i;
+    int direction;
+    /* The anchor chain runs along X. Let the initial orders settle,
+     * walk towards the group, reverse, then approach once more. */
+    if(elapsed>500&&elapsed<=5000)
+        input.forwardmove=elapsed<=2000||elapsed>3500?127:-127;
+    input.weapon=cl->ps.weapon;
+    cl->pers.cmd=input;
+    G_RunClient(ent);
+    ++abLeader.steps;
+    if(input.forwardmove)++abLeader.inputs;
+    direction=(cl->ps.origin[0]>x)-(cl->ps.origin[0]<x);
+    if(direction){
+        ++abLeader.moved;
+        if(abLeader.direction&&abLeader.direction!=direction)++abLeader.turns;
+        abLeader.direction=direction;
+    }
+    abLeader.hash=(abLeader.hash^(unsigned char)input.forwardmove)*16777619u;
+    p=(const unsigned char *)cl->ps.origin;
+    for(i=0;i<sizeof(cl->ps.origin);++i)
+        abLeader.hash=(abLeader.hash^p[i])*16777619u;
+}
+
+static void ActorBenchmarkLeaderReport(void) {
+    if(abLeader.enabled)
+        G_Printf("[ActorBench] leader steps=%u inputs=%u moved=%u turns=%u state=%08x\n",
+            abLeader.steps,abLeader.inputs,abLeader.moved,abLeader.turns,abLeader.hash);
+}

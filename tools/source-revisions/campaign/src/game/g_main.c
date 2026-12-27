@@ -59,6 +59,9 @@ level_locals_t level;
 static qboolean g_actorBenchmarkActive;
 static unsigned g_actorBenchmarkSeed;
 static int g_actorBenchmarkStart, g_actorBenchmarkDuration;
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+#include "g_cod1_actor_benchmark_input.inc"
+#endif
 #define C1_ACTOR_BENCHMARK_SEED (g_actorBenchmarkActive ? g_actorBenchmarkSeed : 0u)
 
 /* One source-owned GAME RNG state; no standalone object. */
@@ -1569,12 +1572,17 @@ void G_InitGame( int levelTime, int randomSeed, int restart, int coldBotRestart 
 			return;
 		}
 		g_actorBenchmarkActive = qtrue;
+		ActorBenchmarkLeaderInit(mode);
 		g_actorBenchmarkSeed = seed > 0 ? (unsigned)seed : 2003u;
 		randomSeed = (int)g_actorBenchmarkSeed;
 		g_actorBenchmarkStart = -1;
 		g_actorBenchmarkDuration = duration >= 500 && duration <= 600000 ? duration : 12000;
 		trap_Cvar_Set("ab_phase", "0");
 		G_Printf("[ActorBench] init seed=%u duration=%d\n", g_actorBenchmarkSeed, g_actorBenchmarkDuration);
+	}
+	{
+		extern void G_Cod1ActorBenchmarkReset(int active);
+		G_Cod1ActorBenchmarkReset(g_actorBenchmarkActive);
 	}
 #endif
 	srand( randomSeed );
@@ -3042,6 +3050,13 @@ static void G_RunFrameEntity(int i, gentity_t *ent) {
 	}
 
 	if ( i < MAX_CLIENTS ) {
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+		if (g_actorBenchmarkActive && abLeader.enabled && i == 0 &&
+		    g_actorBenchmarkStart >= 0 && g_syncronousClients.integer && ent->client) {
+			ActorBenchmarkRunLeader(ent);
+			return;
+		}
+#endif
 		G_RunClient( ent );
 		return;
 	}
@@ -3218,10 +3233,14 @@ static int G_RunFrameSliceImpl(int levelTime,int budgetMs) {
         if (g_actorBenchmarkStart >= 0 &&
             (unsigned)levelTime-(unsigned)g_actorBenchmarkStart >= (unsigned)g_actorBenchmarkDuration) {
             g_actorBenchmarkStart = -2;
-            G_Printf("[ActorBench] witnesses contact=%d animation=%d playing=%d done=%d hit=%d lastspawn=%d\n",
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+            ActorBenchmarkLeaderReport();
+#endif
+            G_Printf("[ActorBench] witnesses contact=%d animation=%d playing=%d done=%d hit=%d lastspawn=%d waited=%d\n",
                 trap_Cvar_VariableIntegerValue("ab_contact"),trap_Cvar_VariableIntegerValue("ab_anim_request"),
                 trap_Cvar_VariableIntegerValue("ab_anim_playing"),trap_Cvar_VariableIntegerValue("ab_anim_done"),
-                trap_Cvar_VariableIntegerValue("ab_damage_hit"),trap_Cvar_VariableIntegerValue("ab_last_spawn"));
+                trap_Cvar_VariableIntegerValue("ab_damage_hit"),trap_Cvar_VariableIntegerValue("ab_last_spawn"),
+                trap_Cvar_VariableIntegerValue("ab_wait_done"));
             G_Printf("[ActorBench] end time=%d\n",levelTime);
             if (trap_Cvar_VariableIntegerValue("ab_exit")==1)
                 trap_SendConsoleCommand(EXEC_APPEND,"quit\n");

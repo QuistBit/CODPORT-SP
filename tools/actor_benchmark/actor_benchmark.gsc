@@ -24,6 +24,7 @@ main()
     setcvar("ab_anim_done", "0");
     setcvar("ab_damage_hit", "0");
     setcvar("ab_last_spawn", "0");
+    setcvar("ab_wait_done", "0");
     contact = mode == "combat" || mode == "detect" || mode == "cover";
     setcvar("ab_phase", "1");
     if (mode == "follow")
@@ -74,6 +75,11 @@ action(mode, slot)
     self endon("death");
     if (mode == "waiting")
     {
+        wait 0.2;
+        if (!isalive(self))
+            return;
+        if (slot == 0)
+            setcvar("ab_wait_done", "1");
         while (1)
         {
             wait 0.2;
@@ -95,10 +101,21 @@ action(mode, slot)
     if (mode == "cover")
     {
         if (self.origin[0] < 0)
-            self setgoalpos(self.origin + (160,0,0));
+            firstGoal = self.origin + (160,0,0);
         else
-            self setgoalpos(self.origin - (160,0,0));
+            firstGoal = self.origin - (160,0,0);
+        self setgoalpos(firstGoal);
         self.goalradius = 120;
+        // The second order has a disjoint set of eligible nodes. A goal
+        // notification alone does not count as a physical change of cover.
+        self waittill("goal");
+        wait 1;
+        if (!isalive(self))
+            return;
+        if (firstGoal[1] < 0)
+            self setgoalpos(firstGoal - (0,320,0));
+        else
+            self setgoalpos(firstGoal + (0,320,0));
     }
     if (mode == "damage")
     {

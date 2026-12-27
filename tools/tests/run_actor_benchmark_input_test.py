@@ -1,0 +1,98 @@
+"""Verify the benchmark user-command source independently of the real map runs."""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+GAME = Path(__file__).resolve().parents[2] / "tools/source-revisions/campaign/src/game"
+
+CHECK = r"""
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+#include <stdarg.h>
+typedef struct {
+    int serverTime,buttons,wbuttons,weapon,angles[3],cld;
+    signed char forwardmove,rightmove,upmove;
+} usercmd_t;
+typedef struct {struct {usercmd_t cmd;} pers;struct {float origin[3];int weapon;} ps;} gclient_t;
+typedef struct {gclient_t *client;} gentity_t;
+static struct {int time;} level;
+static int g_actorBenchmarkStart,batch,stop,sync,block,calls,logged;
+static int trap_Cvar_VariableIntegerValue(const char *k){
+    if(!strcmp(k,"ab_batch"))return batch;
+    if(!strcmp(k,"ab_exit"))return stop;
+    assert(!strcmp(k,"g_syncronousClients"));
+    return sync;
+}
+static void G_Printf(const char *fmt,...){
+    assert(strstr(fmt,"[ActorBench] leader "));
+    ++logged;
+}
+/* Only a command consumer for the unit test. The real map additionally
+ * has to prove movement using ps.origin and the acquired follower path. */
+static void G_RunClient(gentity_t *e){
+    usercmd_t *c=&e->client->pers.cmd;
+    int tick=++calls;
+    assert(c->weapon==5&&!c->rightmove&&!c->upmove&&!c->buttons&&!c->wbuttons);
+    assert(c->forwardmove==((tick<=10||tick>100)?0:tick<=40||tick>70?127:-127));
+    if(!block)e->client->ps.origin[0]+=(float)c->forwardmove;
+}
+#include "g_cod1_actor_benchmark_input.inc"
+static unsigned play(int blocked,int epoch){
+    gclient_t cl={0};
+    gentity_t e={&cl};
+    int i;
+    calls=logged=0;block=blocked;g_actorBenchmarkStart=epoch;
+    cl.ps.weapon=5;
+    ActorBenchmarkLeaderInit("follow");
+    for(i=1;i<=140;i++){
+        memset(&cl.pers.cmd,0x6a,sizeof(cl.pers.cmd));
+        level.time=epoch+i*50;
+        ActorBenchmarkRunLeader(&e);
+    }
+    assert(calls==140&&abLeader.steps==140&&abLeader.inputs==90);
+    assert(abLeader.moved==(block?0:90)&&abLeader.turns==(block?0:2));
+    ActorBenchmarkLeaderReport();
+    assert(logged==1);
+    return abLeader.hash;
+}
+int main(void){
+    int i,j;
+    for(i=0;i<8;i++){
+        batch=i&1;stop=(i>>1)&1;sync=(i>>2)&1;
+        for(j=0;j<3;j++){
+            ActorBenchmarkLeaderInit(j==0?NULL:j==1?"move":"follow");
+            assert(abLeader.enabled==(i==7&&j==2));
+        }
+    }
+    {
+        unsigned normal=play(0,1050);
+        unsigned repeated=play(0,201050);
+        unsigned blocked=play(1,1050);
+        assert(normal==repeated&&normal!=blocked);
+    }
+    ActorBenchmarkLeaderInit("standing");
+    assert(!abLeader.enabled&&!abLeader.steps&&!abLeader.hash);
+    puts("PASS 24 playback admission cases and 420 commands with movement and obstruction");
+    return 0;
+}
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    args = parser.parse_args()
+    flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
+    with tempfile.TemporaryDirectory() as temp:
+        path = Path(temp)
+        (path / "play.c").write_text(CHECK, encoding="utf-8")
+        subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3", "/fp:strict",
+                        "/I" + str(GAME), *flags, "play.c", "/link", "/incremental:no"],
+                       cwd=path, check=True)
+        subprocess.run([path / "play.exe"], cwd=path, check=True)
+
+
+if __name__ == "__main__":
+    main()

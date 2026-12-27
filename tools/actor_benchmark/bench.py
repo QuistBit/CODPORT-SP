@@ -25,7 +25,10 @@ from run import MODULES, assets, resolution, store
 ERROR = re.compile(rb"^(?:ERROR:|\[GSC R77\].*failed|Campaign GSC.*failed|Com_Error|"
                    rb"\[ActorBench\] pregame Start unavailable|Campaign Actor.*failed|Actor controller failed|drop:|\*+ ERROR:)", re.M)
 FIELDS = "ms steps actors live wire moving enemies peak born moved hurt died acquired poses state".split()
-WITNESSES = "contact animation playing done hit lastspawn".split()
+WITNESSES = "contact animation playing done hit lastspawn waited".split()
+ACTIONS = ("shots fireevents cover_claim cover_arrive cover_hold cover_switch follow_bound "
+           "follow_pending follow_goal follow_route follow_moved follow_arrive follow_switch").split()
+LEADER = "steps inputs moved turns state".split()
 BEGIN = 1050
 
 
@@ -83,6 +86,34 @@ def frame_times(text, start, stop):
     return stats(series, .001)
 
 
+def validate_actions(case, count, last, w, a, leader, length):
+    require(all(v in (0, 1) for v in w.values()), "invalid script evidence")
+    require(a["fireevents"] <= a["shots"], "weapon event without a shot")
+    require(a["cover_switch"] <= a["cover_hold"] <= a["cover_arrive"] <= a["cover_claim"],
+            "inconsistent cover history")
+    require(a["follow_arrive"] <= a["follow_moved"] <= a["follow_route"] <=
+            a["follow_goal"] <= a["follow_bound"] <= last["born"] and
+            a["follow_pending"] <= a["follow_bound"], "inconsistent follow history")
+    if not count:
+        require(not any(a.values()) and not any(w.values()), "events on an empty control")
+    if case == "waiting" and count:
+        require(w["waited"], "the waiting thread did not resume")
+    if case == "combat" and count >= 2:
+        require(a["fireevents"], "no published NPC weapon fire")
+    if case == "cover" and count >= 2:
+        require(a["cover_switch"], "no actor reached and held two distinct cover nodes")
+    if case == "follow":
+        require(leader and leader["steps"] == length // 50 and
+                leader["inputs"] == max(0, min(length, 5000) - 500) // 50,
+                "leader did not receive the prescribed commands")
+        require(leader["moved"] and (length < 4500 or leader["turns"] >= 2),
+                "leader did not follow the prescribed route")
+        if count:
+            require(a["follow_moved"], "no assigned follower advanced along a route")
+    else:
+        require(leader is None, "unexpected player input playback")
+
+
 def inspect(text, case, count, seed, length, warmup):
     start = re.findall(r"^\[ActorBench\] begin time=(\d+) seed=(\d+)", text, re.M)
     end = re.findall(r"^\[ActorBench\] end time=(\d+)", text, re.M)
@@ -97,6 +128,11 @@ def inspect(text, case, count, seed, length, warmup):
             all(r["steps"] * 50 == r["ms"] + 50 for r in rows), "non-monotone simulation clock")
     w = events[0]
     last = rows[-1]
+    actions = [fields(x, ACTIONS) for x in re.findall(r"^\[ActorBench\] actions (.*)", text, re.M)]
+    leaders = [fields(x, LEADER) for x in re.findall(r"^\[ActorBench\] leader (.*)", text, re.M)]
+    require(len(actions) == 1 and len(leaders) <= 1, "missing or duplicated action data")
+    leader = leaders[0] if leaders else None
+    validate_actions(case, count, last, w, actions[0], leader, length)
     require(last["peak"] == count and last["born"] == count, "actor creation count mismatch")
     if count:
         require(last["poses"] and any(r["wire"] for r in rows), "no live pose / publication witness")
@@ -125,19 +161,23 @@ def inspect(text, case, count, seed, length, warmup):
             totals.append(float(tick["total_us"]))
     require(times == list(range(lo + 50, hi, 50)), "incomplete tick series")
     # publish_us is part of total_us. 'all' from com_speeds omits early frame waits.
-    return dict(samples=rows, witnesses=w, runtime=environment(text),
+    return dict(samples=rows, witnesses=w, actions=actions[0], leader=leader, runtime=environment(text),
                 engine_tick_ms=stats(totals, .001), window=[lo+50, hi])
 
 
 def command(args, folder, case, count):
     width, height = args.resolution
-    cfg = dict(fs_basepath=args.port, fs_homepath=folder, fs_cdpath=args.game, logfile=1,
+    # execute() pins the working directory to the verified port. A relative
+    # base keeps room for the profiling and playback options on Windows.
+    cfg = dict(fs_basepath=".", fs_homepath=folder, fs_cdpath=args.game, logfile=1,
                com_introplayed=1, com_recommendedSet=1, r_fullscreen=0, r_mode=-1,
                r_customwidth=width, r_customheight=height, r_ignorehwgamma=1,
                r_picmip=1, r_cod1NativeXModel=3, sv_fps=20, com_maxfps=args.cap,
                sv_gscTickProfile=1, g_skill=1, ab_batch=1,
                ab_case=case, ab_count=count, ab_seed=args.seed, ab_exit=1,
                ab_duration=args.warmup + args.duration)
+    if case == "follow":
+        cfg.update(g_syncronousClients=1)  # Spelling in the engine's cvar table.
     if args.software:
         cfg.update(r_allowSoftwareGL=1, r_glDriver=args.port/"opengl32.dll")
     if args.profile:

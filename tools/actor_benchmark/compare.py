@@ -10,7 +10,7 @@ from report import require
 
 STATISTICS = ("mean", "p50", "p95", "p99", "p999", "max")
 IDENTITY = ("case", "count", "repeat", "maps", "runtime", "samples", "witnesses",
-            "instrumentation", "window")
+            "instrumentation", "window", "actions", "leader")
 
 
 def difference(old, new):
@@ -35,7 +35,7 @@ def checks(a, b):
         pair = grouped.setdefault(scenario, ([], []))
         for series, run in zip(pair, (x, y)):
             if series:
-                for field in ("samples", "witnesses", "runtime", "instrumentation", "maps"):
+                for field in ("samples", "witnesses", "runtime", "instrumentation", "maps", "actions", "leader"):
                     require(series[0].get(field) == run.get(field), f"{key} repeat mismatch in {field}")
             series.append(run)
     return grouped
