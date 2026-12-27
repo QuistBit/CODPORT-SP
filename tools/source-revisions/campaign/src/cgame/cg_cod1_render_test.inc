@@ -113,6 +113,20 @@ void CG_RenderTestControls(void) {
         RTC_PrintHelp();
     }
 }
+static int RTC_PlanOrigin(const RTC_Sample *s) {
+    int i;
+    /* Installed maps publish source coordinates, not range-grid positions.
+     * Match RT_BspReadPose and the B mover's 90-unit sweep on X only. */
+    if (rtc.installedBsp &&
+        (((s->zone==0 || s->zone==1) && !strcmp(s->kind,"inline") &&
+          !strcmp(s->mode,s->zone ? "script_brushmodel" : "inline")) ||
+         (s->zone==8 && !strcmp(s->kind,"bsp") && !strcmp(s->mode,"world")))) {
+        for (i=0;i<3;i++)
+            if (!(fabs(s->origin[i])<=(s->zone==1 && i==0 ? 1000090 : 1000000))) return 0;
+        return 1;
+    }
+    return fabs(s->origin[0])<8192 && fabs(s->origin[1])<8192 && fabs(s->origin[2])<8192;
+}
 static void RTC_Plan(int serial) {
     RTC_Sample prev[RT_MAX_ROWS];
     int i,j,n=RTC_Read("rt_count",0,RT_MAX_ROWS,0);
@@ -131,7 +145,7 @@ static void RTC_Plan(int serial) {
                    s->origin,s->origin+1,s->origin+2,s->name)!=11 ||
             s->zone<0 || s->zone>=RT_ZONES || s->slot<0 || s->slot>=RT_SLOTS ||
             s->id< -1 || s->id>=MAX_GENTITIES || !RT_SafeName(s->name,sizeof(s->name)-1) ||
-            !(fabs(s->origin[0])<8192 && fabs(s->origin[1])<8192 && fabs(s->origin[2])<8192)) {
+            !RTC_PlanOrigin(s)) {
             CG_Printf("[render_test] stage=plan reason=invalid-handoff row=%d\n",i);
             memset(s,0,sizeof(*s)); continue;
         }
