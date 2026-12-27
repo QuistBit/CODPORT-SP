@@ -24,7 +24,19 @@ static int ActorScriptClassify(void *user,const GscEntityRef *ref,const char *na
     if(!ref||!name||!EntityValidate(NULL,ref)){EntityError(error,size,"native field namespace requires current ready-map identity");return -1;}
     if(!Q_stricmp(name,"grenade")||!Q_stricmp(name,"enemy"))return GSC_ENTITY_FIELD_REFERENCE;
     /* origin/angles/target/targetname retain their existing checked providers. */
-    for(n=0;n<sizeof(nativeNames)/sizeof(nativeNames[0]);++n)if(!Q_stricmp(name,nativeNames[n]))return 1;
+    /* Q_stricmp folds only ASCII a-z. Reject impossible prefixes locally,
+     * including no field state in the key. Always check actual candidates:
+     * punctuation can share a folded prefix with another byte. */
+    if(name[0]){
+        const unsigned mask='a'^'A';
+        const unsigned first=(unsigned char)name[0]|mask;
+        const unsigned second=(unsigned char)name[1]|mask;
+        for(n=0;n<sizeof(nativeNames)/sizeof(nativeNames[0]);++n){
+            const char *entry=nativeNames[n];
+            if(entry[0] && ((unsigned char)entry[0]|mask)==first &&
+               ((unsigned char)entry[1]|mask)==second && !Q_stricmp(name,entry))return 1;
+        }
+    }
     return 0;
 }
 /* The direct Actor float fields require an exact integer conversion.
