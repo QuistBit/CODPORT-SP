@@ -5,6 +5,7 @@
 #include "g_cod1_player_lifetime.h"
 #include "g_cod1_r200_collision.h"
 #include "g_cod1_native_grenade.h"
+#include "g_cod1_rocket_navigation.h"
 #include "bg_cod1_grenade_terminal.h"
 int G_Cod1TurretNavigationMask(const GscEntityRef*,unsigned*);
 uint64_t G_Cod1LoopFxNavigation(const GscEntityRef*);
@@ -63,7 +64,7 @@ static int Cod1NavigationTriggerMask(const GscEntityRef*ref,unsigned mask,unsign
  * discriminator has an accompanying C1CWItem snapshot. */
 int G_Cod1MapDroppedWeapon(const GscEntityRef*);
 uint64_t G_Cod1MapBodyPhysical(const GscEntityRef*);
-enum { C1NW_TRIGGER=13, C1CW_IMMEDIATE_ITEM, C1NW_EVENT, C1NW_GRENADE, C1NW_DROPPED, C1NW_CORPSE, C1NW_VEHICLE, C1NW_VEHICLE_SOUND, C1NW_SCRIPT_ITEM, C1NW_LOOP_FX };
+enum { C1NW_TRIGGER=13, C1CW_IMMEDIATE_ITEM, C1NW_EVENT, C1NW_GRENADE, C1NW_DROPPED, C1NW_CORPSE, C1NW_VEHICLE, C1NW_VEHICLE_SOUND, C1NW_SCRIPT_ITEM, C1NW_LOOP_FX, C1NW_ROCKET=40 };
 /* Free-standing event entities stay linked while snapshots deliver
  * them. Their lifetime is owned by G_RunEntity. They have no movement
  * channels. Keep the allocation, event state and shape in the same
@@ -137,6 +138,11 @@ static int Cod1NavigationObserve(unsigned slot,unsigned mask,C1NWRow*out,const C
  }
  else if(Cod1NavigationEvent(e))v.kind=C1NW_EVENT;
  else if(Cod1NavigationGrenade(e,&v.ref))v.kind=C1NW_GRENADE;
+ else if((e->s.eType==ET_MISSILE||(e->s.eType==ET_GENERAL&&e->freeAfterEvent))&&
+         e->classname&&!strcmp(e->classname,"rocket")){
+  if(!G_Cod1RocketNavigation(&v.ref))return 0;
+  v.kind=C1NW_ROCKET;
+ }
  else if(e->s.eType==ET_ITEM&&e->cod1DroppedAmmo&&G_Cod1MapDroppedWeapon(&v.ref)){
   if((unsigned)e->r.contents&mask)return 0;
   v.kind=C1NW_DROPPED;v.nativeContents=(unsigned)e->r.contents;

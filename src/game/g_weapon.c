@@ -48,6 +48,7 @@ If you have questions concerning this license or the applicable additional terms
 #define COD1_PLAYER_LOCATION_SHOTS 1
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
 #include "g_cod1_native_grenade.h"
+#include "g_cod1_rocket_navigation.h"
 #endif
 #endif
 #endif
@@ -1764,6 +1765,9 @@ static qboolean G_Cod1FireWeapon( gentity_t *ent, int shotWeapon, int emitted ) 
         vec3_t velocity, start, end;
         trace_t launchTrace;
         int grenade = !strcmp( type, "grenade" );
+#ifdef G_COD1_NATIVE_GRENADE_H
+        GscEntityRef rocketOwner = {0};
+#endif
 
         VectorCopy( muzzleTrace, start );
         if ( !grenade ) {
@@ -1792,6 +1796,10 @@ static qboolean G_Cod1FireWeapon( gentity_t *ent, int shotWeapon, int emitted ) 
             ent->client->ps.grenadeTimeLeft = (int)CW_Number( d, "fuseTime" );
             m = fire_grenade( ent, start, velocity, WP_GRENADE_PINEAPPLE );
         } else {
+#ifdef G_COD1_NATIVE_GRENADE_H
+            if (ent == g_entities && shotWeapon == WP_PANZERFAUST && G_Cod1MapEntities())
+                G_Cod1EntityCapture(ent, &rocketOwner);
+#endif
             m = fire_rocket( ent, start, forward );
         }
         m->s.weapon = shotWeapon;
@@ -1806,6 +1814,10 @@ static qboolean G_Cod1FireWeapon( gentity_t *ent, int shotWeapon, int emitted ) 
         if ( grenade ) {
             m->s.pos.trTime = level.time;
         }
+#ifdef G_COD1_NATIVE_GRENADE_H
+        if (rocketOwner.epoch)
+            G_Cod1PlayerRocketBorn(&rocketOwner, m, CW_Find(d->name));
+#endif
         trap_LinkEntity( m );
         if ( !grenade ) {
             AICast_RecordWeaponFire( ent );

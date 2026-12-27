@@ -33,6 +33,7 @@ static gitem_t bg_itemlist[3];
 #define SVF_BOT 8
 #define SVF_CASTAI 16
 #define ET_ITEM 2
+#define ET_MISSILE 3
 #define PM_DEAD 3
 #define CONTENTS_SOLID 1
 #define ET_MOVER 4
@@ -44,7 +45,7 @@ typedef struct {entityState_t embedded;int linked,bmodel,contents,svFlags;float 
 typedef struct {struct {int clientNum,pm_type;} ps;struct {int connected;}pers;} gclient_t;
 typedef struct {entityState_t s;entityShared_t r;int inuse,spawnflags,health,cod1DroppedAmmo;float wait,random;
  gclient_t*client;const char *classname,*model,*target;int nextthink;void(*touch)(void),(*use)(void),(*think)(void),(*die)(void);
- int neverFree,aiCharacter,takedamage;gitem_t *item;void *tagParent;const char *targetname;
+ int neverFree,freeAfterEvent,aiCharacter,takedamage;gitem_t *item;void *tagParent;const char *targetname;
  struct {int scriptEventIndex;} scriptStatus,scriptStatusCurrent;
  int numScriptEvents;void *scriptEvents;} gentity_t;
 typedef struct {unsigned slot,generation,epoch;} GscEntityRef;
@@ -283,6 +284,7 @@ static int role;
 #define G_Cod1BodyReserveCurrent(q) (role==1 && g_entities[(q)->slot].neverFree)
 #define Cod1NavigationEvent(e) 0
 #define Cod1NavigationGrenade(e,q) 0
+#define G_Cod1RocketNavigation(q) 0
 #define G_Cod1MapDroppedWeapon(q) 0
 #define G_Cod1MapBodyPhysical(q) 0
 #define G_Cod1DeadPlayer(e) 0
