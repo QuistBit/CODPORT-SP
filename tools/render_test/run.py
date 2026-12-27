@@ -79,7 +79,7 @@ def command(args, folder, size, bsp=None, *, scenario=None):
                 fs_game="main", vm_game=0, vm_cgame=0, vm_ui=0,
                 logfile=2, com_introplayed=1, r_fullscreen=0, r_mode=-1,
                 r_customwidth=size[0], r_customheight=size[1], r_ignorehwgamma=1, r_picmip=0,
-                sv_fps=20, ui_e0337ClickPregame=1, con_notifytime=0,
+                sv_fps=20, con_notifytime=0,
                 rt_trace=1, rt_batch=1, rt_exit=1)
     if scenario:
         if bsp or scenario[0] not in (1, 2):

@@ -691,29 +691,50 @@ void UI_DrawCenteredPic( qhandle_t image, int w, int h ) {
 int frameCount = 0;
 int startTime;
 
-/* Only tools/actor_benchmark/bench.py requests both flags. Enter still
- * runs Menu_HandleKey, Item_Action and the menu's own playerstart script.
- * Never set g_playerstart, cl_paused, cg_norender or the input catcher here. */
-static qboolean ui_actorBenchPending;
+/* Only explicit, local diagnostic batches can arm Enter. The menu
+ * still owns playerstart, pause and the input catcher. Keep the route
+ * selected on entry until the visible item and server are checked again. */
+static int ui_benchPending;
 extern qboolean Item_EnableShowViaCvar(itemDef_t *item, int flag);
 extern qboolean g_waitingForKey, g_editingField;
+enum { UI_BATCH_NONE, UI_BATCH_ACTOR, UI_BATCH_RANGE, UI_BATCH_SCENARIO, UI_BATCH_BSP };
 
-static qboolean UI_ActorBenchBatch(void) {
+static int UI_BenchValue(const char *name, const char *exact) {
     char value[MAX_QPATH];
-    trap_Cvar_VariableStringBuffer("ab_batch", value, sizeof(value));
-    if (strcmp(value, "1")) return qfalse;
-    trap_Cvar_VariableStringBuffer("ab_exit", value, sizeof(value));
-    if (strcmp(value, "1")) return qfalse;
-    trap_Cvar_VariableStringBuffer("mapname", value, sizeof(value));
-    return !strcmp(value, "actor_benchmark") &&
-           trap_Cvar_VariableValue("sv_running") == 1 &&
-           trap_Cvar_VariableValue("g_gametype") == GT_SINGLE_PLAYER &&
-           !trap_Cvar_VariableValue("savegame_loading");
+    trap_Cvar_VariableStringBuffer(name, value, sizeof(value));
+    return !strcmp(value, exact);
+}
+
+static int UI_BenchBatch(void) {
+    char map[MAX_QPATH], crc[MAX_QPATH];
+    if (trap_Cvar_VariableValue("sv_running") != 1 ||
+        trap_Cvar_VariableValue("g_gametype") != GT_SINGLE_PLAYER ||
+        trap_Cvar_VariableValue("savegame_loading")) return UI_BATCH_NONE;
+    trap_Cvar_VariableStringBuffer("mapname", map, sizeof(map));
+    if (!strcmp(map, "actor_benchmark"))
+        return UI_BenchValue("ab_batch", "1") && UI_BenchValue("ab_exit", "1") ?
+               UI_BATCH_ACTOR : UI_BATCH_NONE;
+    if (!map[0] || !UI_BenchValue("rt_exit", "1")) return UI_BATCH_NONE;
+    if (!strcmp(map, "render_test")) {
+        if (UI_BenchValue("rt_trace", "1") && UI_BenchValue("rt_batch", "1"))
+            return UI_BATCH_RANGE;
+        if (UI_BenchValue("rt_trace", "2") &&
+            (UI_BenchValue("rt_scenario", "1") || UI_BenchValue("rt_scenario", "2")))
+            return UI_BATCH_SCENARIO;
+        return UI_BATCH_NONE;
+    }
+    /* These ROM values are bound only by SV_RenderBspAdmit + sprtmap.
+     * An ordinary campaign launch clears them before spawning the map. */
+    if (!UI_BenchValue("rt_trace", "1") || !UI_BenchValue("rt_batch", "1") ||
+        !UI_BenchValue("sv_rtMap", map)) return UI_BATCH_NONE;
+    trap_Cvar_VariableStringBuffer("sv_rtCrc", crc, sizeof(crc));
+    return strlen(crc) == 8 && strspn(crc, "0123456789abcdef") == 8 ?
+           UI_BATCH_BSP : UI_BATCH_NONE;
 }
 
 /* PC_Script_Parse quotes multi-character tokens. Match the complete
  * uiScript command, regardless of caption, language or menu geometry. */
-static qboolean UI_ActorBenchStartAction(const char *action) {
+static qboolean UI_BenchStartAction(const char *action) {
     char copy[1026] = {0}, *p = copy;
     const char *token;
     int first = 1, start = 0;
@@ -740,14 +761,15 @@ static qboolean UI_ActorBenchStartAction(const char *action) {
     return start == 1;
 }
 
-static void UI_ActorBenchStart(void) {
+static void UI_BenchStart(void) {
     uiClientState_t client;
     menuDef_t *menu;
     itemDef_t *start = NULL;
     int i;
     rectDef_t bounds;
-    if (_UI_GetActiveMenu() != UIMENU_PREGAME || !UI_ActorBenchBatch()) {
-        ui_actorBenchPending = qfalse;
+    const int route = ui_benchPending;
+    if (!route || _UI_GetActiveMenu() != UIMENU_PREGAME || UI_BenchBatch() != route) {
+        ui_benchPending = qfalse;
         return;
     }
     trap_GetClientState(&client);
@@ -756,7 +778,7 @@ static void UI_ActorBenchStart(void) {
         trap_Cvar_VariableValue("g_playerstart")) return;
     menu = Menu_GetFocused();
     if (!menu || !menu->window.name || Q_stricmp(menu->window.name, "pregame")) return;
-    ui_actorBenchPending = qfalse;
+    ui_benchPending = qfalse;
     if (menu->onKey[K_ENTER] || g_waitingForKey || g_editingField ||
         menu->itemCount <= 0 || menu->itemCount > (int)(sizeof(menu->items)/sizeof(menu->items[0])))
         goto unavailable;
@@ -766,7 +788,7 @@ static void UI_ActorBenchStart(void) {
         if (!(item->window.flags & WINDOW_VISIBLE) ||
             (item->type != ITEM_TYPE_BUTTON && item->type != ITEM_TYPE_TEXT) ||
             (item->window.flags & (WINDOW_DECORATION | WINDOW_FADINGOUT)) ||
-            !UI_ActorBenchStartAction(item->action)) continue;
+            !UI_BenchStartAction(item->action)) continue;
         if ((item->cvarFlags & (CVAR_ENABLE | CVAR_DISABLE)) &&
             !Item_EnableShowViaCvar(item, CVAR_ENABLE)) continue;
         if ((item->cvarFlags & (CVAR_SHOW | CVAR_HIDE)) &&
@@ -788,19 +810,22 @@ static void UI_ActorBenchStart(void) {
     if (Menu_GetFocused() != menu || !(start->window.flags & WINDOW_HASFOCUS) ||
         menu->itemCount <= 0 || menu->itemCount > (int)(sizeof(menu->items)/sizeof(menu->items[0])) ||
         menu->onKey[K_ENTER] || g_waitingForKey || g_editingField ||
-        trap_Key_GetCatcher() != KEYCATCH_UI || !UI_ActorBenchBatch() ||
-        !UI_ActorBenchStartAction(start->action)) goto unavailable;
+        trap_Key_GetCatcher() != KEYCATCH_UI || UI_BenchBatch() != route ||
+        !UI_BenchStartAction(start->action)) goto unavailable;
     for (i = 0; i < menu->itemCount; ++i)
         if (!menu->items[i] || (menu->items[i] != start && (menu->items[i]->window.flags & WINDOW_HASFOCUS)))
             goto unavailable;
     _UI_KeyEvent(K_ENTER, qtrue);
     _UI_KeyEvent(K_ENTER, qfalse);
-    trap_Print(va("[ActorBench] pregame start=%d pause=%d catcher=%d\n",
+    trap_Print(va(route == UI_BATCH_ACTOR ?
+                  "[ActorBench] pregame start=%d pause=%d catcher=%d\n" :
+                  "[RenderTest] pregame start=%d pause=%d catcher=%d\n",
                   (int)trap_Cvar_VariableValue("g_playerstart"),
                   (int)trap_Cvar_VariableValue("cl_paused"), trap_Key_GetCatcher()));
     return;
 unavailable:
-    trap_Print("[ActorBench] pregame Start unavailable or ambiguous\n");
+    trap_Print(route == UI_BATCH_ACTOR ? "[ActorBench] pregame Start unavailable or ambiguous\n" :
+               "[RenderTest] pregame Start unavailable or ambiguous\n");
 }
 
 #define UI_FPS_FRAMES   4
@@ -843,7 +868,7 @@ void _UI_Refresh( int realtime ) {
         }
 		// paint all the menus
 		Menu_PaintAll();
-		if ( ui_actorBenchPending ) UI_ActorBenchStart();
+		if ( ui_benchPending ) UI_BenchStart();
 		// refresh server browser list
 		UI_DoServerRefresh();
 		// refresh server status
@@ -6980,7 +7005,7 @@ void _UI_SetActiveMenu( uiMenuCommand_t menu ) {
 			return;
 		}
 
-		ui_actorBenchPending = (menu == UIMENU_PREGAME && UI_ActorBenchBatch());
+		ui_benchPending = menu == UIMENU_PREGAME ? UI_BenchBatch() : UI_BATCH_NONE;
 		menutype = menu;    //----(SA)	added
 
 		switch ( menu ) {

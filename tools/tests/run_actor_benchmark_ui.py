@@ -1,4 +1,4 @@
-"""Exercise the actor-benchmark diary through the UI handlers, with no game or assets."""
+"""Exercise the diagnostic diary through the UI handlers, with no game or assets."""
 import argparse
 from pathlib import Path
 import subprocess
@@ -16,12 +16,12 @@ def function(text, signature):
 def source(ui, shared, common):
     # The fixture supplies virtual cvars, focus events and a synthetic menu.
     # Button dispatch, menu key handling, playerstart and key release are live C.
-    assert "ui_actorBenchPending = (menu == UIMENU_PREGAME && UI_ActorBenchBatch());" in ui
-    assert "if ( ui_actorBenchPending ) UI_ActorBenchStart();" in ui
+    assert "ui_benchPending = menu == UIMENU_PREGAME ? UI_BenchBatch() : UI_BATCH_NONE;" in ui
+    assert "if ( ui_benchPending ) UI_BenchStart();" in ui
     marker = 'Q_stricmp( name, "playerstart" ) == 0 ) {'
     a = ui.index(marker) + len(marker)
     action = ui[a:ui.index('\n\t\t} else if', a)]
-    a = ui.index("static qboolean ui_actorBenchPending;")
+    a = ui.index("static int ui_benchPending;")
     helpers = ui[a:ui.index("#define UI_FPS_FRAMES", a)]
     assert "trap_Cvar_Set(" not in helpers and "trap_Key_SetCatcher(" not in helpers
     return (ENV + function(common, "char *SkipWhitespace( char *data, qboolean *hasNewLines ) {") +
@@ -69,12 +69,18 @@ static uiClientState_t client;
 int g_waitingForKey,g_editingField;
 static int debugMode,mode,catcher,paused,started,hidden,loading,game,server,enabled;
 static int actionCount,prints,cmds,clears,lostFocus;
-static const char *batch,*exitFlag,*map;
+static const char *batch,*exitFlag,*map,*rtBatch,*rtExit,*trace,*scenario,*bsp,*crc;
 static char printText[256];
 static void trap_Cvar_VariableStringBuffer(const char *k,char *v,int n){
     if (!strcmp(k,"ab_batch")) Q_strncpyz(v,batch,n);
     else if (!strcmp(k,"ab_exit")) Q_strncpyz(v,exitFlag,n);
     else if (!strcmp(k,"mapname")) Q_strncpyz(v,map,n);
+    else if (!strcmp(k,"rt_batch")) Q_strncpyz(v,rtBatch,n);
+    else if (!strcmp(k,"rt_exit")) Q_strncpyz(v,rtExit,n);
+    else if (!strcmp(k,"rt_trace")) Q_strncpyz(v,trace,n);
+    else if (!strcmp(k,"rt_scenario")) Q_strncpyz(v,scenario,n);
+    else if (!strcmp(k,"sv_rtMap")) Q_strncpyz(v,bsp,n);
+    else if (!strcmp(k,"sv_rtCrc")) Q_strncpyz(v,crc,n);
     else assert(0);
 }
 static int trap_Cvar_VariableValue(const char *k){
@@ -134,12 +140,13 @@ static int Item_SetFocus(itemDef_t*i,float x,float y){
     return 1;
 }
 static void Item_RunScript(itemDef_t*item,const char*script) {
-    assert(item==&b && script==b.action && UI_ActorBenchStartAction(script));
+    assert(item==&b && script==b.action && UI_BenchStartAction(script));
     ++actionCount;
 '''
 
 TEST = r'''
 static void setup(void){
+    rtBatch=rtExit=trace=scenario=bsp=crc="";
     batch=exitFlag="1";map="actor_benchmark";mode=UIMENU_PREGAME;
     client.connState=CA_ACTIVE;client.clientNum=0;
     catcher=KEYCATCH_UI;paused=hidden=server=enabled=1;game=GT_SINGLE_PLAYER;
@@ -152,8 +159,8 @@ static void setup(void){
     b.action="\"uiScript\" \"playerstart\" ; ";b.type=ITEM_TYPE_BUTTON;
     other=b;menu.items[1]=&other;
 }
-static void arm(void){ui_actorBenchPending=mode==UIMENU_PREGAME&&UI_ActorBenchBatch();}
-static void refresh(void){if(ui_actorBenchPending)UI_ActorBenchStart();}
+static void arm(void){ui_benchPending=mode==UIMENU_PREGAME?UI_BenchBatch():UI_BATCH_NONE;}
+static void refresh(void){if(ui_benchPending)UI_BenchStart();}
 static void negative(void){
     arm();refresh();refresh();
     assert(!actionCount&&!cmds&&!clears&&hidden&&prints<=1);
@@ -179,7 +186,27 @@ int main(void){
     REFUSE(b.action="\"uiScript\" \"playerstart\" ; \"uiScript\" \"playerstart\" ;");
     REFUSE(lostFocus=1); REFUSE(lostFocus=2);
     REFUSE(menu.itemCount=2;other.action="exec";other.window.flags|=WINDOW_HASFOCUS);
-    setup();arm();batch="0";refresh();assert(!actionCount&&!prints&&!ui_actorBenchPending);
+    setup();arm();batch="0";refresh();assert(!actionCount&&!prints&&!ui_benchPending);
+    REFUSE(map="render_test";rtExit="1";trace="1");
+    REFUSE(map="render_test";rtBatch="1";trace="1");
+    REFUSE(map="render_test";rtBatch=rtExit="1";trace="2";scenario="3");
+    REFUSE(map="training";rtBatch=rtExit=trace="1");
+    REFUSE(map="training";bsp="pathfinder";crc="1234abcd";rtBatch=rtExit=trace="1");
+    REFUSE(map=bsp="training";crc="00000z00";rtBatch=rtExit=trace="1");
+    REFUSE(map=bsp="training";crc="000";rtBatch=rtExit=trace="1");
+    REFUSE(map="";rtBatch=rtExit=trace="1";crc="1234abcd");
+    REFUSE(map="actor_benchmark";batch="0";rtBatch=rtExit=trace="1");
+    setup();arm();map="render_test";rtBatch=rtExit=trace="1";refresh();
+    assert(!actionCount&&!prints&&!ui_benchPending);
+    for(int n=0;n<4;n++){
+        setup();
+        batch=exitFlag="";map="render_test";rtExit="1";
+        if(n==1||n==2){trace="2";scenario=n==1?"1":"2";}
+        else {rtBatch=trace="1";if(n==3){map=bsp="training";crc="1234abcd";}}
+        arm();refresh();refresh();
+        assert(actionCount==1&&cmds==1&&started&&hidden&&!paused&&!catcher&&clears==2);
+        assert(prints==1&&!strcmp(printText,"[RenderTest] pregame start=1 pause=0 catcher=0\n"));
+    }
     for(int n=0;n<3;n++) {
         setup();
         if(n==1)b.type=ITEM_TYPE_TEXT;
@@ -188,7 +215,7 @@ int main(void){
         assert(actionCount==1&&cmds==1&&started&&hidden&&!paused&&!catcher&&clears==2);
         assert(prints==1&&!strcmp(printText,"[ActorBench] pregame start=1 pause=0 catcher=0\n"));
     }
-    printf("PASS button/text/action and %d refusals\n", rejected+1);return 0;
+    printf("PASS button/text/action and %d refusals\n", rejected+2);return 0;
 }
 '''
 
