@@ -843,6 +843,9 @@ static int cod1MapModelReading;
 static int Cod1MapModelPrivate(const void *p,size_t n){
     return n&&(!p||n>UINTPTR_MAX-(uintptr_t)p||
         Cod1AiOverlap(p,n,&cod1MapModelReading,sizeof(cod1MapModelReading))||
+        Cod1AiOverlap(p,n,cod1HealthMasks,sizeof(cod1HealthMasks))||
+        Cod1AiOverlap(p,n,&cod1HealthReadBusy,sizeof(cod1HealthReadBusy))||
+        (bg_numItems>0&&bg_numItems<=MAX_ITEMS&&Cod1AiOverlap(p,n,bg_itemlist,(size_t)bg_numItems*sizeof(*bg_itemlist)))||
         Cod1PathEntityOverlap(p,n)||Cod1ActorPrefixPrivate(p,n)||Cod1AiPrivate(p,n)||G_Cod1EntityStorageProtected(p,n));
 }
 /* A trigger is an inline volume, not a script_brushmodel. Only its
@@ -851,7 +854,7 @@ static int Cod1MapModelPrivate(const void *p,size_t n){
  * its own non-Actor allocation. Read the live integer, including bits
  * other than the factory selector, while its intake is still current. */
 enum { C1_FIELD_MODEL_NAME, C1_FIELD_BRUSH_NAME, C1_FIELD_BRUSH_FLAGS, C1_FIELD_TRIGGER_FLAGS,
-       C1_FIELD_SPAWNER_FLAGS, C1_FIELD_MODEL_FLAGS, C1_FIELD_HEALTH_FLAGS };
+       C1_FIELD_SPAWNER_FLAGS, C1_FIELD_MODEL_FLAGS, C1_FIELD_HEALTH_FLAGS, C1_FIELD_HEALTH_NAME };
 static int Cod1MapFlagKind(const GscEntityRef *ref,const char *classname){
     if(G_Cod1SpawnerIntakeIdentity(ref))return C1_FIELD_SPAWNER_FLAGS;
     if(!strcmp(classname,"script_model"))return C1_FIELD_MODEL_FLAGS;
@@ -864,10 +867,17 @@ static int Cod1MapFlagKind(const GscEntityRef *ref,const char *classname){
 /* Shared exploders also hold placed aid kits. Check the completed BSP
  * item record and descriptor on both sides without registering a model
  * or confusing a weapon, a dropped item or a reused slot with that kit. */
-static int Cod1MapHealthFlagsCurrent(const GscEntityRef *ref,const gentity_t *e){
+static int Cod1MapHealthCurrent(const GscEntityRef *ref,const gentity_t *e,int model){
     const C1PathEntityRecord *r=cod1PathEntities+ref->slot;
     const C1HealthMask *h=cod1HealthMasks+ref->slot;
-    return r->kind==8&&r->birth==3&&r->present&&e->inuse&&
+    /* GAME 1C5A0 registers the health model before the delayed drop.
+     * Field 2 (41C42) uses that model. After FinishSpawningItem the
+     * port's primary index is the item row. The second keeps the model. */
+    if(model&&(cod1HealthReadBusy||r->nativeContents!=0x407c0108u||
+       e->s.modelindex2!=h->modelIndex||
+       (h->phase==4&&(!e->r.linked||e->s.modelindex!=h->itemIndex))))return 0;
+    return r->kind==8&&r->birth==3&&r->present&&r->entity.slot==ref->slot&&e->inuse&&
+        h->itemIndex>0&&Cod1HealthItemIndex(e->item)==h->itemIndex&&
         ((h->phase==2&&e->s.eType==ET_GENERAL)||(h->phase==4&&e->s.eType==ET_ITEM))&&
         G_Cod1PathHealthDataCurrent(ref)&&Cod1HealthSnapshotMatches(e,h);
 }
@@ -881,7 +891,8 @@ static int Cod1MapModelCurrent(GscMapExecutionCertificate *map,const GscEntityRe
         !memcmp(e,snapshot,sizeof(*e))&&e->classname&&
         (kind==C1_FIELD_SPAWNER_FLAGS?Cod1PathEntitySpawnerCurrent(ref):
          kind==C1_FIELD_TRIGGER_FLAGS?G_Cod1PathTriggerMultipleCurrent(ref):
-         kind==C1_FIELD_HEALTH_FLAGS?Cod1MapHealthFlagsCurrent(ref,e):
+         (kind==C1_FIELD_HEALTH_FLAGS||kind==C1_FIELD_HEALTH_NAME)?
+             Cod1MapHealthCurrent(ref,e,kind==C1_FIELD_HEALTH_NAME):
          /* An exploder may delete a script_model using the same utility
           * as an inline brush. The flags belong to the live entity, even
           * when it has no model index. No model lookup or brush receipt. */
@@ -907,9 +918,11 @@ static int Cod1MapModelRead(const GscEntityRef *input,GscStringCastValue *out,ch
        Cod1AiOverlap(error,size,input,sizeof(*input))||Cod1AiOverlap(error,size,out,sizeof(*out))||
        !G_Cod1EntitySameAllocation(input))return 0;
     ref=*input;snapshot=g_entities[ref.slot];cod1MapModelReading=1;
+    if(kind==C1_FIELD_HEALTH_NAME)value.type=1;
     ok=Cod1MapModelCurrent(&map,input,&ref,&snapshot,now,kind)&&
-        (kind!=C1_FIELD_MODEL_NAME?Cod1CampaignModelValue(g_entities+ref.slot,flags,&value):
-         G_Cod1EntityReadModelField(input,&value,error,size))&&
+        (kind==C1_FIELD_HEALTH_NAME?Cod1HealthReadResource(&ref,value.string,sizeof(value.string)):
+         kind==C1_FIELD_MODEL_NAME?G_Cod1EntityReadModelField(input,&value,error,size):
+         Cod1CampaignModelValue(g_entities+ref.slot,flags,&value))&&
         Cod1MapModelCurrent(&map,input,&ref,&snapshot,now,kind)&&value.type==(flags?5u:1u);
     cod1MapModelReading=0;
     if(ok)*out=value;
@@ -979,6 +992,8 @@ static int Cod1CampaignFieldRead(void *user,const GscEntityRef *ref,const char *
             if(!Q_stricmp(name,"maxhealth"))return Cod1CampaignVehicleField(ref,C1_VEH_MAXHEALTH,out,NULL);
             if(!Q_stricmp(name,"speed"))return Cod1CampaignVehicleField(ref,C1_VEH_SPEED,out,NULL);
         }
+        if(!Q_stricmp(name,"model")&&Cod1HealthModel(classname))
+            return Cod1MapModelRead(ref,out,error,size,C1_FIELD_HEALTH_NAME);
         if(classname&&!Q_stricmp(name,"model")&&(brush||!strcmp(classname,"script_model")))
             return Cod1MapModelRead(ref,out,error,size,brush?C1_FIELD_BRUSH_NAME:C1_FIELD_MODEL_NAME);
         if(classname&&!Q_stricmp(name,"spawnflags")){

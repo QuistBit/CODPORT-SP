@@ -55,17 +55,28 @@ static int Cod1HealthItemIndex(const gitem_t*item){
     p-b>=(size_t)bg_numItems*sizeof(*item)||(p-b)%sizeof(*item))return -1;
  return (int)((p-b)/sizeof(*item));
 }
-static int Cod1HealthResource(const GscEntityRef*ref){
+/* Share the registration check with the script model getter. Only the
+ * engine reply is a string result. A cached path alone cannot supply it. */
+static int Cod1HealthReadResource(const GscEntityRef*ref,char*out,size_t size){
  gentity_t before;char path[MAX_STRING_CHARS];const char*expected;
- C1HealthMask*h;C1PathEntityRecord*r;int phase;
+ C1HealthMask*h;C1PathEntityRecord*r;int phase,index;
  if(cod1HealthReadBusy||!G_Cod1PathHealthDataCurrent(ref))return 0;
  h=cod1HealthMasks+ref->slot;r=cod1PathEntities+ref->slot;before=g_entities[ref->slot];phase=h->phase;
- expected=h->modelText;
+ expected=h->modelText;index=h->modelIndex;
  if((r->kind==9&&!Cod1WeaponMaskCurrent(ref->slot))||!*expected||!before.model||strcmp(before.model,expected)||h->modelIndex<=0||h->modelIndex>=MAX_MODELS)return 0;
- memset(path,0xff,sizeof(path));cod1HealthReadBusy=1;trap_GetConfigstring(CS_MODELS+h->modelIndex,path,sizeof(path));cod1HealthReadBusy=0;
- return G_Cod1PathHealthDataCurrent(ref)&&r->entity.epoch==ref->epoch&&
+ memset(path,0xff,sizeof(path));cod1HealthReadBusy=1;trap_GetConfigstring(CS_MODELS+index,path,sizeof(path));cod1HealthReadBusy=0;
+ if(!(G_Cod1PathHealthDataCurrent(ref)&&h->modelIndex==index&&r->entity.epoch==ref->epoch&&
   r->entity.generation==ref->generation&&(r->kind==8||r->kind==9)&&h->phase==phase&&(r->kind!=9||Cod1WeaponMaskCurrent(ref->slot))&&
-  !memcmp(&before,g_entities+ref->slot,sizeof(before))&&memchr(path,0,sizeof(path))&&!strcmp(path,expected);
+  !memcmp(&before,g_entities+ref->slot,sizeof(before))&&memchr(path,0,sizeof(path))&&!strcmp(path,expected)))return 0;
+ if(out){
+  size_t n=strlen(path);
+  if(n>=size)return 0;
+  memcpy(out,path,n+1);
+ }
+ return 1;
+}
+static int Cod1HealthResource(const GscEntityRef*ref){
+ return Cod1HealthReadResource(ref,NULL,0);
 }
 int G_Cod1PathHealthStart(gentity_t*e,gitem_t*item,GscEntityRef*out){
  GscEntityRef ref;C1PathEntityRecord*r;C1HealthMask*h;const char*model;int index;

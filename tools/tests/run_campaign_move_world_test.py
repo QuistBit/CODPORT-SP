@@ -17,6 +17,9 @@ FIXTURE = r"""
 #define MAX_CLIENTS 2
 #define MAX_QPATH 64
 #define IT_HEALTH 5
+#define MAX_ITEMS 3
+#define MAX_MODELS 256
+#define bg_numItems 3
 #define IT_WEAPON 1
 typedef struct {int giType;const char *classname;} gitem_t;
 static gitem_t bg_itemlist[3];
@@ -35,7 +38,7 @@ static gitem_t bg_itemlist[3];
 #define SVF_NOCLIENT 1
 
 typedef struct {int linked,bmodel,contents,svFlags;float mins[3],maxs[3];} entityShared_t;
-typedef struct {int number,eType,modelindex,cod1TurretTick,density,eFlags,solid;} entityState_t;
+typedef struct {int number,eType,modelindex,modelindex2,cod1TurretTick,density,eFlags,solid;} entityState_t;
 typedef struct {struct {int clientNum,pm_type;} ps;struct {int connected;}pers;} gclient_t;
 typedef struct {int inuse,spawnflags,health,cod1DroppedAmmo;entityShared_t r;entityState_t s;float wait,random;
  gclient_t*client;const char *classname,*model,*target;int nextthink;void(*touch)(void),(*use)(void),(*think)(void),(*die)(void);
@@ -482,7 +485,7 @@ def main():
             registry[registry.index("static int Cod1MultipleBound("):registry.index("void G_Cod1PathTriggerMultipleBorn(")])
     host = (GAME / "gsc_host/g_cod1_actor_bootstrap_host.inc").read_text(encoding="utf-8")
     health = (GAME / "g_cod1_health_mask.inc").read_text(encoding="utf-8")
-    fields = (health[health.index("typedef struct {"):health.index("static int Cod1HealthItemIndex(")] +
+    fields = (health[health.index("typedef struct {"):health.index("static int Cod1HealthResource(")] +
               registry[registry.index("static int Cod1PathEntitySpawnerCurrent("):registry.index("static int Cod1PathEntityBrushBorn(")] +
               host[host.index("static int Cod1CampaignModelValue("):host.index('#include "../g_cod1_vehicle.h"', host.index("static int Cod1MapModelRead("))])
     row = (src[src.index("typedef struct {int active,kind;"):src.index("static struct {uint64_t serial")] +
