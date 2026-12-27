@@ -151,7 +151,6 @@ static int compare(int index) {
             step=t/50;stageMode=6;offset=0;
             n=CG_Cod1EfxRangeSample(c,origin,0,dir,allow,NULL,t);
             stageMode=0;CHECK(ceState.random==saved);
-            if(index>=6 && index<=8) { CHECK(n==-1); continue; }
             CHECK(offset==sizes[step]);
             submitted=polygons+refs;
             CHECK(n>=0 && submitted==early[t/50].polygons+early[t/50].refs);
@@ -187,6 +186,7 @@ int main(void) {
     CHECK(id && CG_Cod1EfxScriptPlay(id,origin,0,dir,allow,NULL));
     cg.time=550;polygons=0;CG_Cod1EfxAdd();
     CHECK(traces==1 && polygons==0);
+    CHECK(!scriptRejected && rangeChecks==(count==13?42:7));
     printf("rejected=%d physicalTraces=%d untouched=%d flags=%d campaignFrames=%d quads=%d parity=%d sample=%d bytes=%d\n",
            scriptRejected,traces,negatives,liveFlags,frames,draws,parity,rangeChecks,compared);
     CG_Cod1EfxShutdown();

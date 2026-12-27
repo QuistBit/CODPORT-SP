@@ -200,6 +200,8 @@ int CG_Cod1EfxScriptRegister(const char *path,cod1ScriptFxAdmission_t admission,
     return ceScriptRegister(path,0,&lease);
 }
 
+#include "cg_cod1_efx_seek.inc"
+
 /* Range-only, single-shot samples. The script lease and normal registration
  * still own all resources. Live-only definitions must not pretend to support
  * an exact seek. The 50 ms integration cadence is the diagnostic policy. */
@@ -215,11 +217,14 @@ static int ceSampleRange(int id,const vec3_t origin,const vec3_t basis[3],
     for(i=0;i<def->count;i++) {
         const cePrimitive *p=&def->prim[i];
         if(p->type==CE_SOUND)continue; /* Exact visual sampling is silent. */
-        if(p->type==CE_RUNNER || p->type==CE_EMITTER || p->modelCount ||
+        if(p->type==CE_RUNNER || p->type==CE_EMITTER)
+            return ceRangeReplay(id,origin,basis,ms,lease);
+        if(p->modelCount ||
            p->playCount || p->emitCount || p->impactCount || p->deathCount ||
            ((p->flags&~(CE_ALPHA|CE_SHADER_TIME)) && !ceStandaloneImpactParticle(p)))return -1;
         sample.capacity+=(int)floorf(fmaxf(p->count.a,p->count.b)+0.5f);
     }
+    ceCheckClock();scene=ceScriptSceneGeneration;
     if(!sample.capacity)return 0;
     if(sample.capacity>CE_LIVE || sample.capacity>ceState.budget)return -2;
     sample.rows=(ceLive *)calloc((size_t)sample.capacity,sizeof(*sample.rows));
@@ -258,6 +263,7 @@ static int ceScriptPlay(int id,const float origin[3],int directed,
     vec3_t copiedOrigin,copiedDirection,basis[3];
     uint64_t scene=ceScriptSceneGeneration;
     int i;
+    if(sampleMs>=0 && ceRangeSeeking)return -2;
     lease.admission=admission;lease.user=user;lease.generation=ceScriptCacheGeneration;lease.time=cg.time;
     if(!ceScriptCurrent(&lease) || !origin || (directed!=0 && directed!=1) ||
        id<=0 || id>ceState.cacheCount || ceState.cache[id-1].mode!=6 ||
@@ -289,8 +295,8 @@ static int ceScriptPlay(int id,const float origin[3],int directed,
     if(!ceScriptCurrent(&lease) || id>ceState.cacheCount ||
        ceState.cache[id-1].state!=2 || !ceSoundReady(ceState.cache+id-1) ||
        (ceState.cache[id-1].sound && scene!=ceScriptSceneGeneration))return 0;
-    ceCheckClock();
     if(sampleMs>=0)return ceSampleRange(id,copiedOrigin,basis,sampleMs,&lease);
+    ceCheckClock();
     ceSpawn(id,copiedOrigin,basis,cg.time,0);
     ++ceState.played;
     ceSoundDispatch(ceState.cache+id-1,copiedOrigin);
