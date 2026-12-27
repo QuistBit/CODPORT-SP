@@ -61,6 +61,7 @@ static int task_reserve_next(GscRuntime *r,int line){
     GSC_RUNTIME_FREE(r->extra_tasks);r->extra_tasks=directory;r->extra_capacity=count;
     return 1;
 }
+static void *results_reclaim_prefix(const GscRuntime *,const Task *,size_t *,size_t *);
 static Task *task_acquire(GscRuntime *r,int line) {
     Task *task=NULL;int n=0;
     if(!r->lifetime_enabled) {
@@ -103,14 +104,21 @@ static Task *task_acquire(GscRuntime *r,int line) {
          * field. DEAD task memory cannot deliver a prior wait into a new birth. */
         /* At physical reuse even a cancelled continuation may be discarded.
          * The selection above excludes live, executing, pinned and retained
-         * tasks. Do not rely on write prefixes from an interrupted run. */
+         * tasks. An interrupted or unverified run needs the full reset. */
         if(task->results && !r->results_spare && r->expand_map_tasks && !r->error[0] &&
            task->status==TASK_DEAD && !task->stack && !task->wait_archive &&
            !task->initial_thread_result && !task->r237_enqueued && !task->delivery_next &&
            task!=r->array_dispatch_root && task!=r->map_model_start_root) {
             ResultsTask *released=task->results;
+            size_t head,tail;
+            void *pending=results_reclaim_prefix(r,task,&head,&tail);
             task->results=NULL;
-            memset(released,0,results_task_bytes());
+            if(pending){
+                memset(released,0,head);
+                memset(pending,0,tail);
+            }else{
+                memset(released,0,results_task_bytes());
+            }
             r->results_spare=released;
         }
         task_results_clear(task);

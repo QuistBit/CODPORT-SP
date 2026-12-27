@@ -44,11 +44,54 @@ struct ResultsTask {
     /* Counts of the longest prefixes ever entered during this ownership.
      * Popping a node or yielding a frame never shortens either prefix. */
     unsigned char written_nodes, written_frames;
+    /* Set only on a completed, inactive map suspension. The next
+     * interpreter entry consumes both fields before any guard can run. */
+    unsigned char suspended_nodes, suspended_frames;
     ResultsNode nodes[RESULTS_EXPR_CAPACITY];
     ResultsPending pending[MAX_FRAMES];
 };
 
 static size_t results_task_bytes(void) {return sizeof(ResultsTask);}
+
+/* A clean wait has no borrowed expression or pending statement. Growth
+ * of either prefix is recorded before its first write in results_node_push
+ * and run_task_results. While suspended, GC can rewrite only live nodes
+ * and active statements. Event payloads update Frame locals, not this block.
+ * A resumed interpreter always revokes the suspension first. */
+static int results_inactive_prefix(const GscRuntime *r,const Task *task,int depth) {
+    const ResultsTask *s=task->results;
+    int i;
+    if(!s||!map_continuation_storage(r)||r->native_readonly_scan!=1||
+       !r->map_actor_animations_enabled||r->r55_breakdown_scope||r->placed_cohort||
+       r->stack_program.words||r->error[0]||task->stack||task->wait_archive||
+       !task->serial||depth<=0||depth>s->written_frames||s->written_frames>MAX_FRAMES||
+       task->frame_sequence<s->written_frames||s->written_nodes>RESULTS_EXPR_CAPACITY||
+       s->node_count)return 0;
+    for(i=0;i<MAX_FRAMES;i++)if(s->active[i])return 0;
+    return 1;
+}
+static void results_mark_suspension(const GscRuntime *r,Task *task) {
+    ResultsTask *s=task->results;
+    if(r->executing_task!=task||task->context_retired||
+       (task->status!=TASK_SLEEP&&task->status!=TASK_EVENT)||
+       !results_inactive_prefix(r,task,task->depth))return;
+    s->suspended_nodes=s->written_nodes;
+    s->suspended_frames=s->written_frames;
+}
+/* Only task_acquire may transfer a detached, unpinned and unreferenced
+ * block. Recheck both high-water marks and inactivity before exposing the
+ * same zero-initialized storage to the next owner. */
+static void *results_reclaim_prefix(const GscRuntime *r,const Task *task,
+                                    size_t *head,size_t *tail) {
+    ResultsTask *s=task->results;
+    if(task->depth||!task->context_retired||
+       !results_inactive_prefix(r,task,task->retired_depth)||
+       s->suspended_frames!=s->written_frames||s->suspended_nodes!=s->written_nodes)
+        return NULL;
+    *head=offsetof(ResultsTask,nodes)+(size_t)s->written_nodes*sizeof(*s->nodes);
+    *tail=(size_t)s->written_frames*sizeof(*s->pending);
+    return s->pending;
+}
 
 /* One zeroed block per map VM. Only the same terminal safe points which
  * previously freed this storage can donate it. No pending task, wait or
@@ -1223,6 +1266,7 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
         controller_owners_extend(&r->task_owners,task->results,sizeof(*task->results));
     }
     state=task->results;
+    state->suspended_frames=state->suspended_nodes=0;
     while(task->status==TASK_READY&&task->depth) {
         int entryRead=0,statementFrame;
         if(!flow_budget(r,budget,0)||!R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,0,&entryRead)))return 0;
@@ -1467,5 +1511,6 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
     }
     if(!task->depth)task->status=TASK_DEAD;
     else array_task_suspend(r,task);
+    results_mark_suspension(r,task);
     return 1;
 }

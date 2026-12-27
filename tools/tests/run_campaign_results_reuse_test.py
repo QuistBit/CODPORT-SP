@@ -201,6 +201,98 @@ static void reclaim_check(void) {
     puts("PASS physical slot reuse, pins, references, nested consumption, dirty cancellation, directory growth");
 }
 
+
+/* Simulate a previous high-water mark with all nodes popped, all statements
+ * complete and every byte in the two visited ranges dirty. */
+static void suspended_slot(Task *slot,int nodes,int frames) {
+    ResultsTask *s;
+    acquire(slot);s=slot->results;
+    assert(!memcmp(s,&clean,block));
+    slot->serial=vm->next_serial++;
+    slot->status=nodes&1?TASK_SLEEP:TASK_EVENT;
+    slot->depth=1;slot->frame_sequence=frames+4;
+    s->written_nodes=(unsigned char)nodes;s->written_frames=(unsigned char)frames;
+    memset(s->nodes,0x33,nodes*sizeof(s->nodes[0]));
+    memset(s->pending,0x55,frames*sizeof(s->pending[0]));
+    vm->executing_task=slot;
+    results_mark_suspension(vm,slot);
+    vm->executing_task=NULL;
+    assert(s->suspended_nodes==nodes&&s->suspended_frames==frames);
+    slot->status=TASK_DEAD;
+    task_retire_frames(slot);
+    slot->context_retired=1;
+}
+static void suspension_check(void) {
+    typedef struct {
+        int count;
+        unsigned char active[MAX_FRAMES],nodes,frames;
+        ResultsNode first;
+    } OriginalHeader;
+    Task *slot;ResultsTask *s;int n,f,i;size_t first,last;
+    _Static_assert(offsetof(OriginalHeader,first)==offsetof(ResultsTask,nodes),"same node offset");
+    vm=calloc(1,sizeof(*vm));assert(vm);
+    vm->program=&program;
+    vm->lifetime_enabled=vm->expand_map_tasks=vm->results_enabled=1;
+    vm->r237_frame_buckets_enabled=vm->r243_thread_start_enabled=vm->r238_array_value_cow_enabled=1;
+    vm->native_readonly_scan=vm->map_actor_animations_enabled=1;vm->next_serial=1;
+    slot=task_acquire(vm,0);assert(slot);
+    for(n=0;n<=RESULTS_EXPR_CAPACITY;++n)for(f=1;f<=MAX_FRAMES;++f){
+        suspended_slot(slot,n,f);s=slot->results;
+        assert(results_reclaim_prefix(vm,slot,&first,&last)==s->pending);
+        assert(first==offsetof(ResultsTask,nodes)+n*sizeof(s->nodes[0]));
+        assert(last==f*sizeof(s->pending[0]));
+        assert(task_acquire(vm,0)==slot&&vm->results_spare==s);
+        assert(!memcmp(s,&clean,block));
+    }
+    for(i=0;i<16;++i){
+        suspended_slot(slot,4,2);s=slot->results;
+        switch(i){
+            case 0:s->suspended_frames=0;break;
+            case 1:s->suspended_nodes++;break;
+            case 2:s->written_frames++;break;
+            case 3:s->node_count=1;break;
+            case 4:s->active[MAX_FRAMES-1]=1;break;
+            case 5:vm->native_readonly_scan=0;break;
+            case 6:slot->retired_depth=0;break;
+            case 7:slot->depth=1;break;
+            case 8:slot->context_retired=0;break;
+            case 9:vm->map_actor_animations_enabled=0;break;
+            case 10:slot->serial=0;break;
+            case 11:slot->frame_sequence=1;break;
+            case 12:s->written_nodes=s->suspended_nodes=RESULTS_EXPR_CAPACITY+1;break;
+            case 13:s->written_frames=s->suspended_frames=MAX_FRAMES+1;break;
+            case 14:vm->r237_frame_buckets_enabled=0;break;
+            case 15:
+                /* A fresh entry must revoke its old suspension before using
+                 * its first frame, even when the frame has already gone. */
+                slot->status=TASK_READY;slot->context_retired=0;
+                assert(run_task_results(vm,slot,&budget));
+                assert(!s->suspended_nodes&&!s->suspended_frames);
+                slot->context_retired=1;break;
+        }
+        ((unsigned char*)s)[block-1]=0x7d;
+        assert(!results_reclaim_prefix(vm,slot,&first,&last));
+        assert(task_acquire(vm,0)==slot&&vm->results_spare==s);
+        assert(!memcmp(s,&clean,block));
+        vm->native_readonly_scan=vm->map_actor_animations_enabled=vm->r237_frame_buckets_enabled=1;
+    }
+    /* A yield inside a script expression, or a suspended loop condition,
+     * must not issue a receipt in the first place. */
+    acquire(slot);s=slot->results;slot->frame_sequence=2;slot->depth=1;slot->serial=vm->next_serial++;
+    s->written_nodes=1;s->written_frames=1;
+    slot->status=TASK_EVENT;vm->executing_task=slot;
+    s->node_count=1;results_mark_suspension(vm,slot);assert(!s->suspended_frames);
+    s->node_count=0;s->active[0]=1;results_mark_suspension(vm,slot);assert(!s->suspended_frames);
+    s->active[0]=0;slot->status=TASK_READY;results_mark_suspension(vm,slot);assert(!s->suspended_frames);
+    slot->status=TASK_SLEEP;vm->executing_task=NULL;
+    results_mark_suspension(vm,slot);assert(!s->suspended_frames);
+    slot->status=TASK_DEAD;task_retire_frames(slot);slot->context_retired=1;
+    assert(task_acquire(vm,0)==slot&&vm->results_spare==s);
+    assert(!memcmp(s,&clean,block));
+    gsc_runtime_free(vm);
+    puts("PASS interrupted vs completed suspension, all high-water marks and final bytes");
+}
+
 static void bench(int reuse) {
     LARGE_INTEGER hz, start, end;
     int i;
@@ -228,6 +320,7 @@ int main(void) {
     int i;
     check();
     reclaim_check();
+    suspension_check();
     puts("PASS map continuation ownership, dirty frames, nested tasks, refused teardown, allocation failure");
 #ifndef __SANITIZE_ADDRESS__
     for(i=0;i<7;i++){bench(i&1);bench(!(i&1));}
