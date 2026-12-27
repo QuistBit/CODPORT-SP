@@ -112,6 +112,13 @@ static int DropActorInvoke(const GscEntityRef*input,const char*name,const char*h
  if(!Q_stricmp(cod1ActorDrop.name,"none")){*out=ref;ok=1;goto done;}
  if(!DropActorString(hand,1,cod1ActorDrop.hand,&cod1ActorDrop.handBytes,out,error,cap)||!isfinite(speed)||fabsf(speed)>1000000)goto done;cod1ActorDrop.handSource=hand;
  stage="existing weapon lookup";i=CW_Find(cod1ActorDrop.name);def=CW_Get(i);if(i<0||!def)goto done;stage="dropped weapon queue coverage";cod1ActorDrop.cwIndex=i;cod1ActorDrop.definitionHash=def->hash;if(!DropActorFence(NULL))goto done;
+ /* Hand-space placement, its bone lookup and the subsequent capsule trace
+  * must all observe the same pose. Publish before queue eviction or RNG. */
+ if(cod1ActorDrop.record.teleportLinkCount){
+  stage="pending teleport before weapon drop";
+  if(!ActorTeleportBeforeDObj(&lease,&cod1ActorDrop.record,&cod1ActorDrop.body)||
+     !DropActorFence(NULL))goto done;
+ }
  memset(&q,0,sizeof(q));q.cwIndex=i;memcpy(q.origin,cod1ActorDrop.body.r.currentOrigin,12);q.origin[2]=(float)(((double)cod1ActorDrop.body.r.maxs[2]-cod1ActorDrop.body.r.mins[2])*0.5+q.origin[2]);
  yaw=(float)((double)cod1ActorDrop.body.r.currentAngles[1]*0.01745329238474369f);q.velocity[0]=(float)((double)(float)cos(yaw)*150.0);q.velocity[1]=(float)((double)(float)sin(yaw)*150.0);
  if(!DropActorDraw(NULL,&draw))goto done;q.velocity[2]=(float)(((double)draw/32768.0*2.0-1.0)*50.0+200.0);

@@ -242,3 +242,35 @@ static int ActorTeleportPublish(const GscEntityRef *owner){
     actor->teleportLinkCount=0;
     return 1;
 }
+
+/* A script may teleport and use a DObj before the actor/entity tail.
+ * Publish that pending transform under its own lease. A superseding motion
+ * link consumes the marker without linking again. The caller supplies its
+ * private pre-call images; only the pose publication delta may be adopted.
+ * The subsequent model operation still has relink=0 for attachments. */
+static int ActorTeleportBeforeDObj(const cod1ActorLease_t*l,
+                                   cod1ActorRecord_t*before,gentity_t*body){
+    int i,pending;
+    if(!ActorLeaseValid(l)||!before||!body)return 0;
+    pending=before->teleportLinkCount;
+    if(pending<=0||!before->spatial.linked||before->spatial.busy||
+       before->modelBusy||before->modelMethodBusy||before->dobj.busy||
+       !body->r.linked||body->r.linkcount<pending||
+       memcmp(before,cod1Actors+l->actorIndex,sizeof(*before))||
+       memcmp(body,g_entities+l->entity.slot,sizeof(*body)))return 0;
+    if(!ActorTeleportPublish(&l->entity)||!ActorLeaseValid(l))return 0;
+    before->teleportLinkCount=0;
+    if(body->r.linkcount==pending){
+        if(pending==INT_MAX)return 0;
+        ++body->r.linkcount;
+        for(i=0;i<3;i++){
+            float low=body->r.currentOrigin[i]+body->r.mins[i];
+            float high=body->r.currentOrigin[i]+body->r.maxs[i];
+            if(!(low<=high))return 0;
+            body->r.absmin[i]=low-1;
+            body->r.absmax[i]=high+1;
+        }
+    }
+    return !memcmp(before,cod1Actors+l->actorIndex,sizeof(*before))&&
+           !memcmp(body,g_entities+l->entity.slot,sizeof(*body));
+}

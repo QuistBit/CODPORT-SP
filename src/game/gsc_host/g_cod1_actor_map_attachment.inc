@@ -130,17 +130,34 @@ static int ActorMapAttachmentInvoke(const cod1ActorLease_t*l,const GscEntityRef*
  C1MapMethodWake*w=m->wake;
  C1MapMethodBefore*p;
  const cod1ActorRecord_t*a;
- int disposition,ok;
- if(!o->busy||!m->mapped||!ActorRefEqual(ref,&o->q.entity))
-    return G_Cod1ActorInvokeTypedModelMethod(l,native,values,argc,result,error,cap);
- if(!w||w->before||memcmp(l,&o->lease,sizeof(*l))||!ActorMapMethodFrame(o,w)||
-    !ActorMapMethodSame(w,cod1Actors+l->actorIndex)||
-    !G_Cod1MapAttachment(&m->frame.binding.bank,&cod1ControllerHost,o->input,o->borrowed,
-        o->current,o->context,0,l,m->owner.identity,m->selection,ref,method,args,argc))
-    return ActorControllerAnimationDeny();
- p=malloc(sizeof(*p));if(!p)return ActorControllerAnimationDeny();
+ int disposition,ok,controlled=o->busy&&m->mapped&&ActorRefEqual(ref,&o->q.entity);
+ int consumed=native==COD1_ACTOR_METHOD_DETACH_ALL?0:(argc>2?2:argc);
+ if(!ActorLeaseValid(l)||!ActorRefEqual(ref,&l->entity))return 0;
  a=cod1Actors+l->actorIndex;
+ if(!controlled&&!a->teleportLinkCount)
+    return G_Cod1ActorInvokeTypedModelMethod(l,native,values,argc,result,error,cap);
+ if(controlled&&(!w||w->before||memcmp(l,&o->lease,sizeof(*l))||!ActorMapMethodFrame(o,w)||
+    !ActorMapMethodSame(w,a)||
+    !G_Cod1MapAttachment(&m->frame.binding.bank,&cod1ControllerHost,o->input,o->borrowed,
+        o->current,o->context,0,l,m->owner.identity,m->selection,ref,method,args,argc)))
+    return ActorControllerAnimationDeny();
+ p=malloc(sizeof(*p));if(!p)return controlled?ActorControllerAnimationDeny():0;
  memcpy(&p->actor,a,sizeof(*a));memcpy(&p->entity,&g_entities[l->entity.slot],sizeof(p->entity));
+ /* The wake checks the model delta independently of an earlier teleport.
+  * Capture the exact expected link result before starting the method. */
+ if(p->actor.teleportLinkCount){
+    if(!ActorTeleportBeforeDObj(l,&p->actor,&p->entity)||!ActorRefEqual(ref,&l->entity)||
+       (consumed&&memcmp(args,values,(size_t)consumed*sizeof(*args)))||
+       (controlled&&(m->wake!=w||w->before||memcmp(l,&o->lease,sizeof(*l))||
+           !ActorMapMethodFrame(o,w)||!ActorMapMethodSame(w,a)))){
+        free(p);EntityError(error,cap,"actor attachment lost its pending teleport owner");
+        return controlled?ActorControllerAnimationDeny():0;
+    }
+ }
+ if(!controlled){
+    free(p);
+    return G_Cod1ActorInvokeTypedModelMethod(l,native,values,argc,result,error,cap);
+ }
  w->before=p;
  disposition=G_Cod1ActorInvokeTypedModelMethod(l,native,values,argc,result,error,cap);
  ok=disposition==COD1_ACTOR_METHOD_VOID&&w->before==p&&ActorMapMethodFrame(o,w)&&
