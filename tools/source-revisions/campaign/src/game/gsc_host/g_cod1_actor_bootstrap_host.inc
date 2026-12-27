@@ -851,14 +851,25 @@ static int Cod1MapModelPrivate(const void *p,size_t n){
  * its own non-Actor allocation. Read the live integer, including bits
  * other than the factory selector, while its intake is still current. */
 enum { C1_FIELD_MODEL_NAME, C1_FIELD_BRUSH_NAME, C1_FIELD_BRUSH_FLAGS, C1_FIELD_TRIGGER_FLAGS,
-       C1_FIELD_SPAWNER_FLAGS, C1_FIELD_MODEL_FLAGS };
+       C1_FIELD_SPAWNER_FLAGS, C1_FIELD_MODEL_FLAGS, C1_FIELD_HEALTH_FLAGS };
 static int Cod1MapFlagKind(const GscEntityRef *ref,const char *classname){
     if(G_Cod1SpawnerIntakeIdentity(ref))return C1_FIELD_SPAWNER_FLAGS;
     if(!strcmp(classname,"script_model"))return C1_FIELD_MODEL_FLAGS;
+    if(Cod1HealthModel(classname))return C1_FIELD_HEALTH_FLAGS;
     if(!strcmp(classname,"script_brushmodel"))return C1_FIELD_BRUSH_FLAGS;
     if(!strcmp(classname,"trigger_multiple")||!strcmp(classname,"trigger_once")||
        !strcmp(classname,"trigger_friendlychain"))return C1_FIELD_TRIGGER_FLAGS;
     return -1;
+}
+/* Shared exploders also hold placed aid kits. Check the completed BSP
+ * item record and descriptor on both sides without registering a model
+ * or confusing a weapon, a dropped item or a reused slot with that kit. */
+static int Cod1MapHealthFlagsCurrent(const GscEntityRef *ref,const gentity_t *e){
+    const C1PathEntityRecord *r=cod1PathEntities+ref->slot;
+    const C1HealthMask *h=cod1HealthMasks+ref->slot;
+    return r->kind==8&&r->birth==3&&r->present&&e->inuse&&
+        ((h->phase==2&&e->s.eType==ET_GENERAL)||(h->phase==4&&e->s.eType==ET_ITEM))&&
+        G_Cod1PathHealthDataCurrent(ref)&&Cod1HealthSnapshotMatches(e,h);
 }
 static int Cod1MapModelCurrent(GscMapExecutionCertificate *map,const GscEntityRef *input,
     const GscEntityRef *ref,const gentity_t *snapshot,int now,int kind){
@@ -870,6 +881,7 @@ static int Cod1MapModelCurrent(GscMapExecutionCertificate *map,const GscEntityRe
         !memcmp(e,snapshot,sizeof(*e))&&e->classname&&
         (kind==C1_FIELD_SPAWNER_FLAGS?Cod1PathEntitySpawnerCurrent(ref):
          kind==C1_FIELD_TRIGGER_FLAGS?G_Cod1PathTriggerMultipleCurrent(ref):
+         kind==C1_FIELD_HEALTH_FLAGS?Cod1MapHealthFlagsCurrent(ref,e):
          /* An exploder may delete a script_model using the same utility
           * as an inline brush. The flags belong to the live entity, even
           * when it has no model index. No model lookup or brush receipt. */
@@ -882,7 +894,7 @@ static int Cod1MapModelCurrent(GscMapExecutionCertificate *map,const GscEntityRe
         G_Cod1ScriptBlastNonActor(e);
 }
 static int Cod1MapModelRead(const GscEntityRef *input,GscStringCastValue *out,char *error,size_t size,int kind){
-    int flags=kind==C1_FIELD_MODEL_FLAGS||kind==C1_FIELD_BRUSH_FLAGS||
+    int flags=kind==C1_FIELD_MODEL_FLAGS||kind==C1_FIELD_HEALTH_FLAGS||kind==C1_FIELD_BRUSH_FLAGS||
         kind==C1_FIELD_TRIGGER_FLAGS||kind==C1_FIELD_SPAWNER_FLAGS;
     GscMapExecutionCertificate map=cod1ActorPrefixHost.map_certificate;
     GscEntityRef ref;

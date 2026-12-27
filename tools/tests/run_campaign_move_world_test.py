@@ -13,7 +13,14 @@ FIXTURE = r"""
 #include <stdio.h>
 #include <stddef.h>
 #include "bg_cod1_script_entity.h"
+#define MAX_GENTITIES 2
 #define MAX_CLIENTS 2
+#define MAX_QPATH 64
+#define IT_HEALTH 5
+#define IT_WEAPON 1
+typedef struct {int giType;const char *classname;} gitem_t;
+static gitem_t bg_itemlist[3];
+#define Cod1WeaponMaskCurrent(slot) 0
 #define CON_CONNECTED 1
 #define CONTENTS_BODY 0x02000000
 #define CONTENTS_CORPSE 0x04000000
@@ -32,8 +39,8 @@ typedef struct {int number,eType,modelindex,cod1TurretTick,density,eFlags,solid;
 typedef struct {struct {int clientNum,pm_type;} ps;struct {int connected;}pers;} gclient_t;
 typedef struct {int inuse,spawnflags,health,cod1DroppedAmmo;entityShared_t r;entityState_t s;float wait,random;
  gclient_t*client;const char *classname,*model,*target;int nextthink;void(*touch)(void),(*use)(void),(*think)(void),(*die)(void);
- int neverFree,aiCharacter,takedamage;void *item,*tagParent;
- struct {int scriptEventIndex;} scriptStatus;
+ int neverFree,aiCharacter,takedamage;gitem_t *item;void *tagParent;const char *targetname;
+ struct {int scriptEventIndex;} scriptStatus,scriptStatusCurrent;
  int numScriptEvents;void *scriptEvents;} gentity_t;
 typedef struct {unsigned slot,generation,epoch;} GscEntityRef;
 typedef struct {int linked;unsigned contents,flags;} cod1ActorPathView_t;
@@ -128,6 +135,37 @@ static void modelFields(void){
  assert(!Cod1MapModelRead(&ref,(GscStringCastValue*)e,NULL,0,kind));
  puts("PASS script_model spawnflags, 257 values, class dispatch, live identity and independent model index");
 }
+static void healthFields(void){
+ static const char *names[]={"item_health_small","item_health","item_health_large"};
+ C1PathEntityRecord*r=cod1PathEntities+1;
+ C1HealthMask*h=cod1HealthMasks+1;
+ gentity_t*e=g_entities+1;
+ int i,j,kind;
+ current=1;intake=0;memset(r,0,sizeof(*r));
+ r->entity=(GscEntityRef){1,2,3};r->present=1;r->birth=3;r->kind=8;
+ for(i=0;i<3;i++)for(j=0;j<2;j++){
+  memset(e,0,sizeof(*e));memset(h,0,sizeof(*h));
+  e->inuse=1;e->s.eType=j?ET_ITEM:ET_GENERAL;e->spawnflags=j;
+  e->classname=names[i];e->model=Cod1HealthModel(e->classname);e->item=bg_itemlist+1;
+  e->item->giType=IT_HEALTH;e->item->classname=e->classname;
+  h->phase=j?4:2;h->itemIndex=1;h->item=*e->item;h->snapshot=*e;
+  memcpy(h->classText,e->classname,strlen(e->classname)+1);
+  memcpy(h->modelText,e->model,strlen(e->model)+1);
+  kind=Cod1MapFlagKind(&r->entity,e->classname);
+  assert(kind==C1_FIELD_HEALTH_FLAGS);fieldValue(kind,1);
+  r->kind=9;fieldValue(kind,0);r->kind=8;
+  --r->birth;fieldValue(kind,0);++r->birth;
+  r->present=0;fieldValue(kind,0);r->present=1;
+  ++r->entity.generation;fieldValue(kind,0);--r->entity.generation;
+  ++h->phase;fieldValue(kind,0);--h->phase;
+  e->item->giType=IT_WEAPON;fieldValue(kind,0);e->item->giType=IT_HEALTH;
+  ++e->spawnflags;fieldValue(kind,0);--e->spawnflags;
+  e->item=bg_itemlist+2;fieldValue(kind,0);e->item=bg_itemlist+1;
+  fault=2;fieldValue(kind,0);fault=0;--r->entity.generation;
+  fieldValue(kind,1);
+ }
+ puts("PASS BSP aid kit flags, 3 sizes, pending and spawned, 54 invalid owners or snapshots");
+}
 static void spawnerFields(void){
  C1PathEntityRecord*r=cod1PathEntities+1;
  gentity_t*e=g_entities+1;
@@ -192,7 +230,6 @@ static int G_Cod1PathEntityRead(const GscEntityRef*q,unsigned*out){
 #define Cod1NavigationModelMask(q,m,out) 0
 #define G_Cod1ScriptBrushNonsolidOwned(q) 0
 #define Cod1PathProjectionRecord(q) 0
-#define MAX_GENTITIES 2
 #define qtrue 1
 #define qfalse 0
 typedef struct { unsigned map_epoch,incarnation; } GscTestFxScene;
@@ -426,6 +463,7 @@ int main(void){
  assert(fields==128);
  spawnerFields();assert(fields==128+257);
  modelFields();assert(fields==128+257+257);
+ healthFields();assert(fields==128+257+257+12);
  printf("PASS world rows=%d refused=%d flags=%d\n",passed,rejected,fields);
  return 0;
 }
@@ -443,7 +481,9 @@ def main():
     body = (trigger[trigger.index("uint32_t G_Cod1TriggerMultipleContents(int f)"):].split("\n}", 1)[0] + "\n}\n" +
             registry[registry.index("static int Cod1MultipleBound("):registry.index("void G_Cod1PathTriggerMultipleBorn(")])
     host = (GAME / "gsc_host/g_cod1_actor_bootstrap_host.inc").read_text(encoding="utf-8")
-    fields = (registry[registry.index("static int Cod1PathEntitySpawnerCurrent("):registry.index("static int Cod1PathEntityBrushBorn(")] +
+    health = (GAME / "g_cod1_health_mask.inc").read_text(encoding="utf-8")
+    fields = (health[health.index("typedef struct {"):health.index("static int Cod1HealthItemIndex(")] +
+              registry[registry.index("static int Cod1PathEntitySpawnerCurrent("):registry.index("static int Cod1PathEntityBrushBorn(")] +
               host[host.index("static int Cod1CampaignModelValue("):host.index('#include "../g_cod1_vehicle.h"', host.index("static int Cod1MapModelRead("))])
     row = (src[src.index("typedef struct {int active,kind;"):src.index("static struct {uint64_t serial")] +
            src[src.index("enum { C1NW_TRIGGER="):].split(";", 1)[0] + ";\n" +
