@@ -217,7 +217,7 @@ static int ceSampleRange(int id,const vec3_t origin,const vec3_t basis[3],
     for(i=0;i<def->count;i++) {
         const cePrimitive *p=&def->prim[i];
         if(p->type==CE_SOUND)continue; /* Exact visual sampling is silent. */
-        if(p->type==CE_RUNNER || p->type==CE_EMITTER)
+        if(p->type==CE_RUNNER || p->type==CE_EMITTER || p->deathCount || (p->flags&CE_PHYSICS))
             return ceRangeReplay(id,origin,basis,ms,lease);
         if(p->modelCount ||
            p->playCount || p->emitCount || p->impactCount || p->deathCount ||

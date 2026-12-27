@@ -65,7 +65,7 @@ def inputs(paths):
         "fx/test/block.efx": LEAF.replace(b"useAlpha setShaderTime", b"usePhysics impactKills"),
         "fx/test/decal.efx": b"Decal\n{\nlife 400\nshaders [ gfx/test/mark ]\n}\n",
         "fx/test/model.efx": b"Emitter\n{\nlife 400\nflags useModel usePhysics\nmodels [ xmodel/fixture ]\n}\n",
-        "fx/test/death.efx": LEAF.replace(b"useAlpha setShaderTime", b"deathFx\ndeathfx [ test/brief ]"),
+        "fx/test/death.efx": LEAF.replace(b"useAlpha setShaderTime", b"deathFx\ndeathfx [ test/decal ]"),
     })
     for name in ("block", "decal", "model", "death"):
         checks.append((len(rows), 0))

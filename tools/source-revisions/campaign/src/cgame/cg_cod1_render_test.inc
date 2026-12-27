@@ -363,6 +363,10 @@ static void RTC_Effect(RTC_Sample *s) {
         live=CG_Cod1EfxRangeSample(s->asset,s->origin,!strncmp(s->name,"impacts/",8),
                                   up,RTC_FxAllowed,&serial,age);
         if (!RTC_FxAllowed(&serial)) return;
+        if (rtc.trace && s->zone==6 && !s->noted)
+            CG_Printf("[render_test] stage=efx-solids zone=G serial=%d page=%d slot=%d solids=%d snap=%d next=%d message=%d\n",
+                      serial,s->page,s->slot,CG_Cod1RenderTestSolidCount(),cg.snap->serverTime,
+                      cg.nextSnap ? cg.nextSnap->serverTime : -1,cgs.processedSnapshotNum);
         if (!s->noted)
             CG_Printf("[render_test] stage=efx-clock serial=%d page=%d slot=%d age=%d live=%d name=%s\n",
                       serial,s->page,s->slot,age,live,s->name);

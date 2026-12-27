@@ -76,6 +76,7 @@ static void capture(const void *p,size_t n){
 }
 cg_t cg;
 cgs_t cgs;
+int CG_Cod1RenderTestSolidCount(void){abort();return -1;}
 vmCvar_t cg_tracerChance;
 void BG_EvaluateTrajectory(const trajectory_t*t,int n,vec3_t v){abort();}
 void BG_EvaluateTrajectoryDelta(const trajectory_t*t,int n,vec3_t v){abort();}

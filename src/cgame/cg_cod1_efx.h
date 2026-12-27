@@ -259,7 +259,10 @@ typedef struct {
     int failed,cursor,budget,work;
     double now;
     uint64_t serial;
+    struct ceRangeTrace_s *trace;
+    unsigned *draw;
 } ceRangeBatch;
+static int ceRangeTrace(ceRangeBatch *q,trace_t *hit,const vec3_t start,const vec3_t end);
 static ceLive *ceFrameSlot(ceRangeBatch *q,int i) {
     return q?q->pages[i/CE_RANGE_PAGE]+i%CE_RANGE_PAGE:ceState.live+i;
 }
@@ -448,7 +451,7 @@ static void cePosition(const ceLive *l,double at,vec3_t out) {
     for(i=0;i<3;++i) out[i]=(float)(l->base[i]+l->vel[i]*t+0.5*l->acc[i]*t*t);
 }
 /* Swept cosmetic collisions only. No damage, grenade entities or pmove data. */
-static int ceMoveInView(ceLive *l,double at,const ceViewAttachment *view) {
+static int ceMoveScheduled(ceLive *l,double at,const ceViewAttachment *view,ceRangeBatch *q) {
     vec3_t end;trace_t trace;int i;
     uint64_t cache=l->script?l->scriptCacheGeneration:0;
     uint64_t scene=l->script?l->scriptSceneGeneration:0;
@@ -497,7 +500,9 @@ static int ceMoveInView(ceLive *l,double at,const ceViewAttachment *view) {
     if((l->flags&CE_PHYSICS) && at>l->last) {
         if(l->script) {
             vec3_t start;VectorCopy(l->pos,start);
-            CG_Trace(&trace,start,NULL,NULL,end,ENTITYNUM_NONE,MASK_SOLID);
+            if(q) {
+                if(!ceRangeTrace(q,&trace,start,end))return 0;
+            } else CG_Trace(&trace,start,NULL,NULL,end,ENTITYNUM_NONE,MASK_SOLID);
         } else CG_Trace(&trace,l->pos,NULL,NULL,end,ENTITYNUM_NONE,MASK_SOLID);
         if(!ceScriptLiveCurrent(l,cache,scene,serial))return 0;
         if((l->rocket || l->script) && l->model) {
@@ -509,8 +514,10 @@ static int ceMoveInView(ceLive *l,double at,const ceViewAttachment *view) {
             if(trace.fraction<1.0f) {
                 const cePrimitive *p=&ceState.cache[l->defId-1].def->prim[l->primId];
                 vec3_t hitBasis[3];float dot;int k;
-                ++ceState.collided;ceBasis(trace.plane.normal,hitBasis);
-                if((l->flags&CE_IMPACTFX) && l->impactFx)ceSpawn(l->impactFx,trace.endpos,hitBasis,at,l->depth+1);
+                if(!q)++ceState.collided;
+                ceBasis(trace.plane.normal,hitBasis);
+                if((l->flags&CE_IMPACTFX) && l->impactFx)
+                    ceSpawnInto(l->impactFx,trace.endpos,hitBasis,at,l->depth+1,q);
                 if(l->flags&CE_IMPACT_KILLS) { l->used=0;return 0; }
                 dot=DotProduct(l->vel,trace.plane.normal);
                 for(k=0;k<3;k++)l->vel[k]=(l->vel[k]-2.0f*dot*trace.plane.normal[k])*l->bounce;
@@ -521,7 +528,7 @@ static int ceMoveInView(ceLive *l,double at,const ceViewAttachment *view) {
                 l->last=at;return 1;
             }
         } else if(trace.startsolid||trace.allsolid||trace.fraction<1.0f) {
-            l->used=0;++ceState.collided;return 0;
+            l->used=0;if(!q)++ceState.collided;return 0;
         }
     }
     /* CoDSP 0x483a20: frame delta in ms, x0.01 rotation and x0.00065
@@ -534,18 +541,21 @@ static int ceMoveInView(ceLive *l,double at,const ceViewAttachment *view) {
     }
     VectorCopy(end,l->pos);l->last=at;return 1;
 }
+static int ceMoveInView(ceLive *l,double at,const ceViewAttachment *view) {
+    return ceMoveScheduled(l,at,view,NULL);
+}
 static int ceMove(ceLive *l,double at) { return ceMoveInView(l,at,&ceMuzzle.view); }
-static void ceExpire(ceLive *l) {
+static void ceExpire(ceLive *l,ceRangeBatch *q) {
     if((l->flags&CE_DEATHFX) && l->deathFx) {
         int child=l->deathFx,depth=l->depth+1,previous=ceImpactNoMarks;
         vec3_t pos,basis[3];double when=l->end;
         /* The supported particle is nonphysical. Evaluate its natural
          * end position at the exact death timestamp, then launch deathFx. */
-        if(l->last<when && !ceMove(l,when)) { l->used=0;return; }
+        if(l->last<when && !ceMoveScheduled(l,when,&ceMuzzle.view,q)) { l->used=0;return; }
         VectorCopy(l->pos,pos);memcpy(basis,l->axis,sizeof(basis));
         l->used=0;
         if(l->impact)ceImpactNoMarks=l->noMarks;
-        ceSpawn(child,pos,basis,when,depth);
+        ceSpawnInto(child,pos,basis,when,depth,q);
         ceImpactNoMarks=previous;
         return;
     }
@@ -600,7 +610,7 @@ static void ceTickEmitter(ceLive *l,double now,ceRangeBatch *q) {
     while(l->emitTick+8<=end && ticks++<128) {
         double t=l->emitTick+8;vec3_t delta;
         if(q && !ceRangeCharge(q,1))return;
-        if(!ceMove(l,t))return;
+        if(!ceMoveScheduled(l,t,&ceMuzzle.view,q))return;
         l->emitTick=t;VectorSubtract(l->pos,l->emitOrigin,delta);
         if(VectorLengthSquared(delta)>=l->emitDistance*l->emitDistance) {
             j=(int)(ceRandom()%(unsigned)p->emitCount);
@@ -754,7 +764,7 @@ static void ceDrawAt(const ceLive *l,unsigned clock) { ceDrawInView(l,clock,&ceM
 static void ceDraw(const ceLive *l) { ceDrawAt(l,(unsigned)cg.time); }
 /* Both clocks use the same slot order. During a range replay the private
  * array grows in place, and the final pass submits only the requested age.
- * Its validated graph cannot invoke callbacks while simulation is running. */
+ * Only the pinned static-world trace may call out during replay. */
 static void ceScheduleFrame(double now,ceRangeBatch *q) {
     int i,end=q?q->count:CE_LIVE;
     for(i=0;i<end;++i) {
@@ -770,9 +780,18 @@ static void ceScheduleFrame(double now,ceRangeBatch *q) {
     for(i=0;i<end;++i) {
         ceLive *l=ceFrameSlot(q,i);
         if(!l->used || l->muzzle || now<l->start || (l->type==CE_EMITTER && !l->model))continue;
-        if(now>=l->end) { ceExpire(l);continue; }
-        if(l->type==CE_DECAL) { ceDecal(l);continue; }
-        if(ceMove(l,now) && !q)ceDraw(l);
+        if(now>=l->end)ceExpire(l,q);
+        else if(l->type==CE_DECAL)ceDecal(l);
+        else if(ceMoveScheduled(l,now,&ceMuzzle.view,q)) {
+            if(!q)ceDraw(l);
+            else if(q->draw)q->draw[i/32]|=1u<<(i%32);
+        }
+        /* Children appended by deathFx/impactFx above this slot run now.
+         * A reused lower slot waits until the next live scheduler pass. */
+        if(q) {
+            if(q->failed)return;
+            end=q->count;
+        }
     }
 }
 void CG_Cod1EfxAdd(void) {

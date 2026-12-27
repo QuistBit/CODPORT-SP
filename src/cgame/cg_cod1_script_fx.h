@@ -22,6 +22,7 @@ int CG_Cod1EfxScriptPlay(int cache_id, const float origin[3], int directed,
  * Disabled FX consumes the request; successful scheduling is not GPU draw. */
 int CG_Cod1EfxScriptPlayBasis(int cache_id, const float origin[3],
     const float basis[3][3], cod1ScriptFxAdmission_t admission, void *user);
+int CG_Cod1RenderTestSolidCount(void);
 /* Render-test batch only. Returns live sample count, -1 for live-only
  * compositions, -2 for cancelled or over-budget samples. */
 int CG_Cod1EfxRangeSample(int id,const float origin[3],int directed,

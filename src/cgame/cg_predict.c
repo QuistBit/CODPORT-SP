@@ -43,6 +43,10 @@ static pmove_t cg_pmove;
 #endif
 
 static int cg_numSolidEntities;
+
+/* Read the same collision list used by CG_ClipMoveToEntities. No extra
+ * work or changes to prediction when the range is not being sampled. */
+int CG_Cod1RenderTestSolidCount(void) { return cg_numSolidEntities; }
 static centity_t   *cg_solidEntities[MAX_ENTITIES_IN_SNAPSHOT];
 static int cg_numTriggerEntities;
 static centity_t   *cg_triggerEntities[MAX_ENTITIES_IN_SNAPSHOT];
