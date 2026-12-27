@@ -250,6 +250,47 @@ void Cmd_Fogswitch_f( void ) {
 
 //----(SA)	end
 
+static int G_Cod1GiveUsesDefinitions(const playerState_t *ps) {
+	return !ps->aiChar && g_gametype.integer == GT_SINGLE_PLAYER && G_Cod1MapEntities();
+}
+
+static void G_GiveAmmoPools(gentity_t *ent, int amount) {
+	playerState_t *ps = &ent->client->ps;
+	int i, native = G_Cod1GiveUsesDefinitions(ps);
+	byte added[2][MAX_WEAPONS] = { { 0 } };
+	for ( i = 1 ; i < WP_NUM_WEAPONS ; i++ ) {
+		const cwDef_t *def = CW_WeaponDef( i );
+		if ( native ) {
+			int clipOnly, cell;
+			if ( !def ) continue;
+			/* One increment per physical pool, even for an unowned
+			 * variant. A clip-only pool is separate from a reserve. */
+			clipOnly = CW_Number( def, "clipOnly" ) != 0;
+			cell = clipOnly ? BG_FindClipForWeapon( i ) : BG_PlayerAmmoIndex( ps, i );
+			if ( cell <= 0 || cell >= MAX_WEAPONS || added[clipOnly][cell] ) continue;
+			added[clipOnly][cell] = 1;
+		} else if ( i >= WP_MONSTER_ATTACK1 && !def ) {
+			continue;
+		}
+		Add_Ammo( ent, i, amount, qtrue );
+	}
+}
+
+static void G_GiveWeaponSet(playerState_t *ps) {
+	int i;
+	if ( G_Cod1GiveUsesDefinitions(ps) ) {
+		for ( i = 1 ; i < WP_NUM_WEAPONS ; i++ ) {
+			if ( CW_WeaponDef(i) ) COM_BitSet(ps->weapons,i);
+		}
+		CW_SyncSlots(ps);
+		return;
+	}
+	for ( i = 0 ; i <= WP_DYNAMITE ; i++ ) COM_BitSet(ps->weapons,i);
+	for ( i = WP_MP44 ; i < WP_NUM_WEAPONS ; i++ ) {
+		if ( CW_WeaponDef(i) ) COM_BitSet(ps->weapons,i);
+	}
+}
+
 /*
 ==================
 Cmd_Give_f
@@ -315,24 +356,7 @@ void Cmd_Give_f( gentity_t *ent ) {
 	}
 
 	if ( give_all || Q_stricmp( name, "weapons" ) == 0 ) {
-		//ent->client->ps.weapons[0] = (1 << (WP_MONSTER_ATTACK1)) - 1 - (1<<WP_NONE);	//----(SA)	gives the cross now as well
-
-		//(SA) we really don't want to give anything beyond WP_DYNAMITE
-		for ( i = 0; i <= WP_DYNAMITE; i++ )
-			COM_BitSet( ent->client->ps.weapons, i );
-        for(i=WP_MP44;i<WP_NUM_WEAPONS;i++)if(CW_WeaponDef(i))COM_BitSet(ent->client->ps.weapons,i);
-
-//		for (i=0; i<WP_NUM_WEAPONS; i++) {
-//			switch (i) {
-//			case WP_MONSTER_ATTACK1:
-//			case WP_MONSTER_ATTACK2:
-//			case WP_MONSTER_ATTACK3:
-//			case WP_NONE:
-//				break;
-//			default:
-//				COM_BitSet( ent->client->ps.weapons, i );
-//			}
-//		}
+		G_GiveWeaponSet(&ent->client->ps);
 		if ( !give_all ) {
 			return;
 		}
@@ -351,13 +375,12 @@ void Cmd_Give_f( gentity_t *ent ) {
 
 	if ( give_all || Q_stricmpn( name, "ammo", 4 ) == 0 ) {
 		if ( amount ) {
-			if ( ent->client->ps.weapon ) {
+			if ( ent->client->ps.weapon &&
+			     (!G_Cod1GiveUsesDefinitions(&ent->client->ps) || CW_WeaponDef(ent->client->ps.weapon)) ) {
 				Add_Ammo( ent, ent->client->ps.weapon, amount, qtrue );
 			}
 		} else {
-			for ( i = 1 ; i < WP_NUM_WEAPONS ; i++ )
-                if(i<WP_MONSTER_ATTACK1 || CW_WeaponDef(i))
-				Add_Ammo( ent, i, 999, qtrue );
+			G_GiveAmmoPools(ent, 999);
 		}
 
 		if ( !give_all ) {
@@ -368,9 +391,7 @@ void Cmd_Give_f( gentity_t *ent ) {
 	//	"give allammo <n>" allows you to give a specific amount of ammo to /all/ weapons while
 	//	allowing "give ammo <n>" to only give to the selected weap.
 	if ( Q_stricmpn( name, "allammo", 7 ) == 0 && amount ) {
-		for ( i = 1 ; i < WP_NUM_WEAPONS ; i++ )
-                if(i<WP_MONSTER_ATTACK1 || CW_WeaponDef(i))
-			Add_Ammo( ent, i, amount, qtrue );
+		G_GiveAmmoPools(ent, amount);
 
 		if ( !give_all ) {
 			return;
@@ -403,7 +424,10 @@ void Cmd_Give_f( gentity_t *ent ) {
 	// spawn a specific item right on the player
 	if ( !give_all ) {
 		it = BG_FindItem( name );
-		if ( !it ) {
+		/* The exact WeaponDef lookup above owns CoD weapon names. A
+		 * donor pickup label must not create another weapon or ammo box. */
+		if ( !it || (G_Cod1GiveUsesDefinitions(&ent->client->ps) &&
+		              (it->giType == IT_WEAPON || it->giType == IT_AMMO)) ) {
 			return;
 		}
 

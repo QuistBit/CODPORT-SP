@@ -50,7 +50,12 @@ def main(args, override=None, directory=None):
         return override[key] if override and key in override else (ROOT / key).read_text("utf-8")
     bg = source("bg_misc.c")
     item = source("g_items.c")
+    command = (ROOT / "src/game/g_cmds.c").read_text("utf-8")
+    branch = command[command.index('if ( Q_stricmpn( name, "allammo", 7 )'):
+                     command.index('if ( give_all || Q_stricmpn( name, "armor", 5 )')]
     payload = b"".join(len(d).to_bytes(4,"little")+d for d in inputs(args))
+    grants = command[command.index("static int G_Cod1GiveUsesDefinitions("):
+                     command.index("/*\n==================\nCmd_Give_f")]
     fields = bg.index("ammotable_t ammoTable[WP_NUM_WEAPONS]")
     data = "\n".join([
         bg[bg.index("#define MAX_AMMO_45"):bg.index("\n};",fields)+3],
@@ -61,7 +66,7 @@ def main(args, override=None, directory=None):
         function(bg,"qboolean isClipOnly("),
         function(bg,"qboolean    BG_CanItemBeGrabbed("),
         item[item.index("void Fill_Clip("):item.index("//====",item.index("int Pickup_Ammo("))],
-        function(item,"static int G_Cod1PickupWeapon(")
+        function(item,"static int G_Cod1PickupWeapon("), grants
     ])
     with tempfile.TemporaryDirectory(prefix="teamhud_capacity_",dir=directory) as tmp:
         work = stage(Path(tmp))
@@ -74,6 +79,7 @@ def main(args, override=None, directory=None):
         native = source("gsc_host/g_cod1_player_natives.inc")
         test = test.replace("/*give*/",native[native.index("case GSC_PLAYER_GIVE_WEAPON:"):
                                              native.index("case GSC_PLAYER_TAKE_WEAPON:")])
+        test = test.replace("/*allammo*/",branch)
         (work / "test.c").write_text(test,encoding="utf-8")
         cmd = ["cl","/nologo","/std:c11","/MT","/W3","/DNDEBUG","/DWIN32","/D_WINDOWS",
                "/D_CRT_SECURE_NO_WARNINGS","/Gy","/I.","/I../game","/I../renderer"]
@@ -146,6 +152,11 @@ static void check(int expected){
     int actual=BG_CanItemBeGrabbed(&pickup.s,&client.ps);
     if(actual!=expected)mismatch++;
     cases++;if(!actual)denied++;
+}
+static void grantEach(gentity_t *ent,int amount) {
+    int give_all=0;
+    const char *name="allammo";
+    /*allammo*/
 }
 static int give(int w) {
     playerState_t before=client.ps,after=before;
@@ -247,6 +258,24 @@ int main(void){
         cwCount++;
         if(!CW_WeaponDef(tags[i]))abort();
     }
+    memset(&client,0,sizeof(client));player.client=&client;
+    G_GiveWeaponSet(ps);
+    for(i=0;i<WP_NUM_WEAPONS;i++)
+        REQUIRE(!!COM_BitCheck(ps->weapons,i) == !!CW_WeaponDef(i));
+    REQUIRE(!COM_BitCheck(ps->weapons,WP_NONE));
+    grantEach(&player,1);
+    for(i=5;i<13;i+=2){
+        int ac=BG_PlayerAmmoIndex(ps,tags[i]),cc=BG_FindClipForWeapon(tags[i]);
+        if(ps->ammo[ac]+ps->ammoclip[cc]!=1)printf("allammo 1 cell=%d stock=%d clip=%d\n",ac,ps->ammo[ac],ps->ammoclip[cc]);
+        REQUIRE(ps->ammo[ac]+ps->ammoclip[cc]==1);
+    }
+    memset(&client,0,sizeof(client));
+    nativeMap=0;G_GiveWeaponSet(ps);grantEach(&player,1);nativeMap=1;
+    REQUIRE(COM_BitCheck(ps->weapons,WP_NONE));
+    REQUIRE(ps->ammoclip[WP_BAR]==2);
+    memset(&client,0,sizeof(client));
+    g_gametype.integer=GT_WOLF;grantEach(&player,1);g_gametype.integer=GT_SINGLE_PLAYER;
+    REQUIRE(ps->ammoclip[WP_BAR]==2);
     for(i=0;i<5;i++){
         int wp=tags[i],cap=i==4?1:10;
         REQUIRE(CW_MaxClip(ps,wp)==cap && CW_Number(CW_WeaponDef(wp),"clipOnly")==1);
