@@ -471,9 +471,12 @@ static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_
  C1AF14WriteTail(path,&step);
  if(path==candidate)memcpy(a->defaults.pathWords,candidate,sizeof(candidate));
  if(step.store774)a->defaults.cell0774=step.deadline;
- /* +11D0 can extend +770 for a tick while a valid pair survives. */
+ /* 53545 renews +770 from +11D0 on every travel path. The contact
+  * can clear at 4E187 before state 8 releases its selected stop or
+  * walk. Keep the unpaired delay with that choice, including combat.
+  * A surviving +778 pair still owns its own deadline. */
  if(step.store770||v.now>=v.timeout)a->mapPath.singleWait=!step.links[v.owner].driver&&
-   (step.opposing||step.peerDelay||(!a->combat.active&&v.nonzero11d0&&step.store770));
+   (step.opposing||step.peerDelay||(v.nonzero11d0&&step.store770));
  if(g_debugMove.integer&&step.opposing)
   G_Printf("[map oncoming] owner=%u tick=%d until=%d count=%d tail=%d retry=%d\n",
    l->entity.slot,now,step.timeout,C1PFShort(path,0x380),step.tail,step.deadline);

@@ -41,7 +41,7 @@ typedef struct {
  unsigned sentientIndex;
  struct {int currentStack[6],currentTop;} turretMount;
  struct {struct {unsigned nativeServerFlags,cell01a4;}entity;} nativeData;
- struct {int timer28,timer2c,timer34,currentSource,initTask,base_entered_ms;uint64_t selectionSerial,lastSelectionFrame;} scriptedController;
+ struct {int timer28,timer2c,timer34,currentSource,requestedCategory260,initTask,base_entered_ms;uint64_t selectionSerial,lastSelectionFrame;} scriptedController;
  struct {uint64_t assignment;struct {unsigned index;}node;} goal;
  struct {uint64_t goal,frame;int source,category,kind,timeout,singleWait;cod1ActorLease_t contact;} mapPath;
  struct {
@@ -362,13 +362,40 @@ static void combat(void){
   assert(!memcmp(p,saved.defaults.pathWords,C1PF_BYTES)&&a->pathGraphReceipt==9);
   assert(!memcmp(&a->mapPath.contact,&saved.mapPath.contact,sizeof(a->mapPath.contact)));
   assert(a->mapPath.frame==75&&a->mapPath.source==(moving?3:1)&&a->mapPath.category==7);
-  assert(!a->mapPath.singleWait&&a->mapPath.timeout==level.time+50);
+  assert(a->mapPath.timeout==level.time+50);
   a->scriptedController.timer28=215;
-  assert(ActorMapContactHeld(&owner,a));
+  a->scriptedController.currentSource=a->mapPath.source;
+  a->scriptedController.lastSelectionFrame=a->mapPath.frame;
+  a->scriptedController.selectionSerial=16;
+  a->turretMount.currentTop=1;a->turretMount.currentStack[1]=COD1_CRITICAL_STATE;
+  /* Retain a Sentient plane across the walk/stop blend. The physical
+     plane is independent of the contact that expires during state 8. */
+  int plane=(age&2)?2047:(human?0:81),far=age&1;
+  C1PFSetShort(p,0x38a,plane);
+  g_entities[human?0:81].r.currentOrigin[0]=far?-48.f:-32.f;
+  int deadline=a->mapPath.timeout;
+  level.time+=150;
+  assert(ActorMapContactHeld(&owner,a)&&ActorMapCombatStopped(a));
+  assert(ActorMapContactDispatch(&owner,a,level.time)&&!a->mapPath.contact.serial);
+  assert(a->scriptedController.requestedCategory260==!far);
+  assert(ActorMapCombatStopped(a));
+  assert(!ActorMapYieldState(a)&&a->mapPath.singleWait==1&&a->mapPath.timeout==deadline);
+  ++a->mapPath.frame;
+  assert(ActorMapCombatStopped(a)&&C1PFShort(p,0x38a)==plane);
+  if(plane!=2047){
+   cod1ActorRecord_t bad=*a;
+   ++bad.mapPath.frame;assert(!ActorMapCombatStopped(&bad));
+   bad=*a;bad.turretMount.currentTop=0;assert(!ActorMapCombatStopped(&bad));
+   bad=*a;bad.mapPath.singleWait=0;assert(!ActorMapCombatStopped(&bad));
+   bad=*a;bad.scriptedController.currentSource=2;assert(!ActorMapCombatStopped(&bad));
+   bad=*a;bad.goal.assignment++;assert(!ActorMapCombatStopped(&bad));
+   bad=*a;C1PFSetShort(bad.defaults.pathWords,0x38a,2046);assert(!ActorMapCombatStopped(&bad));
+  }
+  level.time-=150;
   *a=saved;a->scriptedController.timer2c--;saved=*a;
   assert(!choose()&&!memcmp(&saved,a,sizeof(saved)));
  }
- puts("PASS 256 real 214 to 215 contact holds, both velocities and peer types, 256 rejected clocks");
+ puts("PASS 256 real 214 to 215 contact holds, state 8 resume/release after deadline, 256 rejected clocks");
  for(int k=0;k<4;k++)for(int fresh=0;fresh<2;fresh++){
   int action=actions[k];
   for(int j=0;j<12;j++){
@@ -668,6 +695,8 @@ def main():
         + detour[detour.index("static int ActorMapDetourTrace("):]
         + route[route.index("static int ActorMapCombatGait("):route.index('#include "g_cod1_actor_detour.inc"')]
         + route[route.index("static int ActorMapCombatYield("):route.index("extern uint64_t G_Cod1PositionGoalGraph(")]
+        + contact(route, "ActorMapContactDispatch") + contact(select, "ActorMapStopShape")
+        + contact(select, "ActorMapRetainedStop") + contact(select, "ActorMapCombatStopped")
         + combat[combat.index("static int ActorMapCoverWait("):combat.index("static int ActorMapCoverThink(")]
     )
     with tempfile.TemporaryDirectory() as temp:
