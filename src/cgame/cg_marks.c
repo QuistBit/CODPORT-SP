@@ -49,6 +49,10 @@ markPoly_t cg_markPolys[MAX_MARK_POLYS];
  * so drop ownership on every free, including eviction of an older batch. */
 static unsigned cg_rangeMarkBits[(MAX_MARK_POLYS+31)/32];
 static int cg_rangeMarkCount;
+/* A decal created by CE after CG_AddMarks first appears on the next
+ * moving frame. Holding that first frame must not advance the decal. */
+static unsigned cg_rangeMarkPending[(MAX_MARK_POLYS+31)/32];
+static int cg_rangeMarkHold,cg_rangeMarkTick;
 static int CG_IsScriptRange(void) {
     return cgs.cod1MapEntities && cgs.gametype==GT_SINGLE_PLAYER && cgs.localServer &&
            !Q_stricmp(cgs.mapname,"maps/render_test.bsp");
@@ -66,6 +70,7 @@ void    CG_InitMarkPolys( void ) {
 	markPoly_t *trav, *lasttrav;
 
     memset(cg_rangeMarkBits,0,sizeof(cg_rangeMarkBits));cg_rangeMarkCount=0;
+    memset(cg_rangeMarkPending,0,sizeof(cg_rangeMarkPending));cg_rangeMarkHold=0;
 	memset( cg_markPolys, 0, sizeof( cg_markPolys ) );
 
 	cg_activeMarkPolys.nextMark = &cg_activeMarkPolys;
@@ -92,6 +97,7 @@ void CG_FreeMarkPoly( markPoly_t *le ) {
         unsigned i=(unsigned)(le-cg_markPolys);
         if(cg_rangeMarkBits[i/32]&(1u<<(i%32))) {
             cg_rangeMarkBits[i/32]&=~(1u<<(i%32));
+            cg_rangeMarkPending[i/32]&=~(1u<<(i%32));
             --cg_rangeMarkCount;
         }
     }
@@ -108,7 +114,9 @@ void CG_FreeMarkPoly( markPoly_t *le ) {
 void CG_Cod1RenderTestShiftMarks(int delta) {
     int i;
     int64_t previous;
-    if(delta<=0 || !cg_rangeMarkCount || !CG_IsScriptRange())return;
+    if(delta<0 || !cg_rangeMarkCount || !CG_IsScriptRange())return;
+    cg_rangeMarkHold=1;cg_rangeMarkTick=cg.time;
+    if(!delta)return;
     previous=(int64_t)cg.time-delta;
     for(i=0;i<MAX_MARK_POLYS;i++) {
         markPoly_t *mp;
@@ -313,6 +321,7 @@ static void CG_ImpactMarkEx( qhandle_t markShader, const vec3_t origin, const ve
             if(rangeOwner) {
                 unsigned index=(unsigned)(mark-cg_markPolys);
                 cg_rangeMarkBits[index/32]|=1u<<(index%32);
+                cg_rangeMarkPending[index/32]|=1u<<(index%32);
                 ++cg_rangeMarkCount;
             }
             mark->time=cg.time;
@@ -439,6 +448,9 @@ CG_AddMarks
 
 void CG_AddMarks( void ) {
 	markPoly_t  *mp, *next;
+    int held=cg_rangeMarkHold && cg_rangeMarkTick==cg.time && (cg.refdef.rdflags&RDF_COD1_RANGE_CLOCK);
+    cg_rangeMarkHold=0;
+    if(cg_rangeMarkCount && !held)memset(cg_rangeMarkPending,0,sizeof(cg_rangeMarkPending));
 
 	if ( !cg_markTime.integer ) {
 		return;
@@ -456,6 +468,10 @@ void CG_AddMarks( void ) {
 			continue;
 		}
 
+        if(held) {
+            unsigned i=(unsigned)(mp-cg_markPolys);
+            if(cg_rangeMarkPending[i/32]&(1u<<(i%32)))continue;
+        }
 		CG_DrawMarkAt( mp, cg.time );
 	}
 }

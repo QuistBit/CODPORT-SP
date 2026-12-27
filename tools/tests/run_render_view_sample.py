@@ -76,7 +76,7 @@ def sources(work):
         rtc[rtc.index("qboolean cg_renderTestActive;"):rtc.index('#include "cg_cod1_render_batch.inc"')],
         batch[:batch.index("static void RTC_PlanBegin(")],
         batch[batch.index("static void RTC_Set("):batch.index("static void RTC_PlanFinish(")],
-        rtc[rtc.index("static int RTC_PlanOrigin("):rtc.index("static int RTC_FxAllowed(")],
+        rtc[rtc.index("static int RTC_PlanOrigin("):rtc.index("/* A clocked seek constructs")],
         camera[begin:end],
         TEST,
     ))

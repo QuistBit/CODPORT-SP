@@ -26,6 +26,7 @@ int CG_Cod1RenderTestSolidCount(void);
 int CG_Cod1RenderTestInG(void);
 int CG_Cod1EfxRangeGrounded(int cache_id);
 void CG_Cod1EfxRangeClear(void);
+void CG_Cod1EfxRangeHold(int delta,int elapsed,int noiseClock);
 void CG_Cod1RenderTestShiftMarks(int delta);
 void CG_Cod1RenderTestClearMarks(void);
 struct markPoly_s;

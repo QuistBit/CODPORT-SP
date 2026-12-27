@@ -345,7 +345,7 @@ def source(predictor):
     head = head.replace(trace.TRAPS[trace.TRAPS.index("void CG_ImpactMark("):], "")
     head = "\n".join(line for line in head.splitlines() if not line.startswith((
         "vmCvar_t cg_markTime;", "int CG_Cod1RenderTestInG(", "int CG_Cod1RangeProject(",
-        "int CG_Cod1RangeDrawMark(", "void CG_Cod1RenderTestClearMarks(", "void CG_Cod1ScriptImpactMark(")))
+        "int CG_Cod1RangeDrawMark(", "void CG_Cod1RenderTestClearMarks(", "void CG_Cod1RenderTestShiftMarks(", "void CG_Cod1ScriptImpactMark(")))
     head = head.replace("collision==1?.25f:1", "(collision==1||collision==4)&&a[2]>0&&b[2]<=0?a[2]/(a[2]-b[2]):1")
     head = head.replace("#define STEPS 16", "#define STEPS 24")
     head = head.replace("polygons++;capture(&h,", "polygons++;capture(&n,4);capture(&h,")
@@ -353,7 +353,7 @@ def source(predictor):
 
 
 
-def probe(payload, asan, overrides=None, compile_units=False):
+def probe(payload, asan, overrides=None, compile_units=False, transform=None):
     with tempfile.TemporaryDirectory(prefix="render_fx_mark_seek_") as tmp:
         work = stage(Path(tmp))
         decal.stage_marks(work)
@@ -367,7 +367,8 @@ def probe(payload, asan, overrides=None, compile_units=False):
         (work / "cg_predict.c").write_bytes(predictor.read_bytes())
         for filename, text in (overrides or {}).items():
             (work / Path(filename).name).write_text(text, encoding="utf-8")
-        (work / "probe.c").write_text(source((work / "cg_predict.c").read_text("utf-8")), encoding="utf-8")
+        core = source((work / "cg_predict.c").read_text("utf-8"))
+        (work / "probe.c").write_text(transform(work, core) if transform else core, encoding="utf-8")
         cmd = ["cl", "/nologo", "/std:c11", "/MT", "/W3", "/DNDEBUG", "/DWIN32", "/D_WINDOWS",
                "/DCGAMEDLL", "/D_CRT_SECURE_NO_WARNINGS", "/Gy", "/I.", "/I../game",
                "/I../renderer", "/I../qcommon"]

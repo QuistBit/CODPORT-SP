@@ -81,6 +81,7 @@ int CG_Cod1RenderTestInG(void){return 0;}
 int CG_Cod1RangeProject(qhandle_t h,const vec3_t o,const vec3_t n,float a,float r,float g,float b,float alpha,float z,int born,int d,cod1RangeMarkSink_t sink,void *user){abort();return 0;}
 int CG_Cod1RangeDrawMark(markPoly_t *m,int now){abort();return 0;}
 void CG_Cod1RenderTestClearMarks(void){abort();}
+void CG_Cod1RenderTestShiftMarks(int delta){abort();}
 void CG_Cod1ScriptImpactMark(qhandle_t h,const vec3_t o,const vec3_t n,float a,float r,float g,float b,float alpha,qboolean f,float z,qboolean t,int d){CG_ImpactMark(h,o,n,a,r,g,b,alpha,f,z,t,d);}
 int CG_Cod1RenderTestSolidCount(void){abort();return -1;}
 vmCvar_t cg_tracerChance;

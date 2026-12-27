@@ -11,6 +11,7 @@ typedef struct {
 } cgRenderTestView_t;
 enum { CG_RENDER_TEST_ADS_FIRE = 3 };
 void CG_RenderTestView(void);
+void CG_RenderTestFxFrame(void);
 const cgRenderTestView_t *CG_RenderTestCurrentView(void);
 void CG_RenderTestCamera(void);
 qboolean CG_RenderTestClock(int *time,int *shot);

@@ -19,6 +19,7 @@ static int ceScriptCurrent(const ceScriptLease *lease) {
 
 void CG_Cod1EfxScriptClear(void) {
     int i;
+    ceState.held=0;
     ceScriptAdvance(&ceScriptSceneGeneration);
     for(i=0;i<CE_LIVE;++i)
         if(ceState.live[i].used && ceState.live[i].script)ceState.live[i].used=0;
@@ -32,16 +33,32 @@ void CG_Cod1EfxScriptClear(void) {
 /* Changing the test clock must not reset weapon effects, cached resources,
  * live tag attachments or the scene/cache generations. */
 static int ceRangeSeeking;
-void CG_Cod1EfxRangeClear(void) {
+static int ceRangeMap(void) {
+    return cgs.cod1MapEntities && cgs.gametype==GT_SINGLE_PLAYER && cgs.localServer &&
+           !Q_stricmp(cgs.mapname,"maps/render_test.bsp");
+}
+/* Move only private range clocks, before CG_AddMarks. The ordinary
+ * simulation remains live, including muzzle effects and tag owners. */
+void CG_Cod1EfxRangeHold(int delta,int elapsed,int noiseClock) {
     int i;
-    if(!cgs.cod1MapEntities || cgs.gametype!=GT_SINGLE_PLAYER || !cgs.localServer ||
-       Q_stricmp(cgs.mapname,"maps/render_test.bsp"))return;
+    if(delta<0 || elapsed<0 || elapsed>86400000 || ceRangeSeeking || !ceRangeMap())return;
+    ceState.held=1;ceState.holdTime=cg.time;
+    ceState.holdAge=elapsed;ceState.holdNoise=noiseClock;
+    CG_Cod1RenderTestShiftMarks(delta);
+    if(!delta)return;
     for(i=0;i<CE_LIVE;i++) {
         ceLive *l=ceState.live+i;
-        if(l->used && l->script && !l->muzzle && l->defId>0 && l->defId<=ceState.cacheCount &&
-           ceState.cache[l->defId-1].mode==6 &&
-           ceScriptLiveCurrent(l,l->scriptCacheGeneration,l->scriptSceneGeneration,l->scriptSerial))
-            l->used=0;
+        if(!ceRangeLive(l))continue;
+        l->start+=delta;l->end+=delta;l->last+=delta;l->emitTick+=delta;
+    }
+}
+void CG_Cod1EfxRangeClear(void) {
+    int i;
+    if(!ceRangeMap())return;
+    ceState.held=0;
+    for(i=0;i<CE_LIVE;i++) {
+        ceLive *l=ceState.live+i;
+        if(ceRangeLive(l))l->used=0;
     }
     if(ceRangeSeeking)ceRangeSeeking=-1;
     CG_Cod1RenderTestClearMarks();

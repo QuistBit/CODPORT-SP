@@ -6,7 +6,8 @@ typedef struct {
     int id,zone,page,slot,rejected,grounded;
     char kind[20],mode[24],name[MAX_QPATH];
     vec3_t origin,observedOrigin,observedAngles;
-    int seen,submitted,handle,asset,next,noted;
+    int seen,submitted,handle,asset,noted;
+    double next;
     const char *path;
 } RTC_Sample;
 static struct {
@@ -15,6 +16,7 @@ static struct {
     int serial,count,zone,page,slot,cam,elapsed,trace,previousLog,ready;
     int drawingHud,hudSample,installedBsp;
     int fixedClock,clockShot;
+    int fxChanged,fxMode,fxAge,fxNoise,fxValid,fxTick,fxWaiting,fxRequest,fxAxis;
     cgRenderTestView_t view;
 } rtc;
 static int RTC_Read(const char *key,int low,int high,int def) {
@@ -181,7 +183,8 @@ static int RTC_PlanOrigin(const RTC_Sample *s) {
 static void RTC_Plan(int serial) {
     RTC_Sample prev[RT_MAX_ROWS];
     int i,j,n=RTC_Read("rt_count",0,RT_MAX_ROWS,0);
-    int prior=rtc.count;
+    int prior=rtc.count,oldFx=0,sameFx=0,newFx=0;
+    for (i=0;i<prior;i++) if (rtc.sample[i].zone==6 && !strcmp(rtc.sample[i].kind,"fx")) oldFx++;
     memcpy(prev,rtc.sample,sizeof(prev));
     memset(rtc.rowForEntity,0,sizeof(rtc.rowForEntity));
     memset(rtc.sample,0,sizeof(rtc.sample));
@@ -201,11 +204,14 @@ static void RTC_Plan(int serial) {
             memset(s,0,sizeof(*s)); continue;
         }
         if (s->id>=0) rtc.rowForEntity[s->id]=rtc.count+1;
+        if (s->zone==6 && !strcmp(s->kind,"fx")) newFx++;
         for (j=0;j<prior;j++) {
             RTC_Sample *o=prev+j;
             if (o->slot==s->slot && o->zone==s->zone && o->page==s->page &&
                 !strcmp(o->name,s->name) && !strcmp(o->kind,s->kind)) {
                 s->asset=o->asset;
+                if (s->zone==6 && !strcmp(s->kind,"fx") &&
+                    !memcmp(s->origin,o->origin,sizeof(s->origin))) sameFx++;
                 s->grounded=o->grounded;
                 /* Every shot needs its own client receipt, even when two
                  * consecutive shots reference exactly the same material. */
@@ -215,6 +221,7 @@ static void RTC_Plan(int serial) {
         }
         rtc.count++;
     }
+    if (sameFx!=oldFx || sameFx!=newFx) rtc.fxChanged=1;
 }
 static void CG_RenderTestObserved(const centity_t *cent,const char *stage,int handle,int submitted) {
     int id=cent->currentState.number;
@@ -271,6 +278,7 @@ void CG_RenderTestView(void) {
     rtc.cam=RTC_Read("rt_cam",0,5,0);
     rtc.elapsed=RTC_Read("rt_clock",0,86400000,-1);
     seek=RTC_Read("rt_time",-1,86400000,-1);
+    rtc.fxRequest=seek;
     if (rtc.elapsed<0) rtc.elapsed=0;
     else if (!rtc.installedBsp && (rtcBatch.state<2 || rtc.serial!=rtcBatch.serial)) {
         if (seek>=0 && seek==rtc.elapsed) {
@@ -337,6 +345,53 @@ void CG_RenderTestCamera(void) {
 int CG_Cod1RenderTestInG(void) {
     return cg_renderTestActive && rtc.zone==6;
 }
+/* A clocked seek constructs one reproducible shot. Pause without a
+ * seek instead holds the live particles, including the latest emission
+ * and its random choices. The render clock never replaces cg.time. */
+void CG_RenderTestFxFrame(void) {
+    int i,delta=0,mode,reset,axis;
+    if (!cg_renderTestActive || rtc.installedBsp || rtcBatch.state ||
+        !rtc.serial || !cg.snap) return;
+    if (rtc.fxValid && cg.time>=rtc.fxTick && rtc.fxTick>=0)
+        delta=cg.time-rtc.fxTick;
+    /* During a pending seek GAME still owns the previous clock. Do not
+     * stamp that previous value as the requested frame. */
+    rtc.fxWaiting=rtc.fxRequest>=0 && (!rtc.fixedClock || !rtc.clockShot);
+    if (rtc.fxWaiting) {
+        if (rtc.fxValid) CG_Cod1EfxRangeClear();
+        rtc.fxValid=0;
+        return;
+    }
+    axis=RTC_Read("rt_fxaxis",0,2,0);
+    reset=axis!=rtc.fxAxis || rtc.fxChanged || !rtc.fxValid || cg.time<rtc.fxTick;
+    mode=0;
+    if (rtc.fixedClock) {
+        if (rtc.clockShot || reset || rtc.fxMode==2) mode=2;
+        else mode=1;
+    }
+    if (reset || (mode==2)!=(rtc.fxMode==2)) {
+        if (rtc.fxValid) CG_Cod1EfxRangeClear();
+        for (i=0;i<rtc.count;i++) {
+            RTC_Sample *s=rtc.sample+i;
+            if (s->zone==6 && !strcmp(s->kind,"fx")) s->next=s->noted=0;
+        }
+    }
+    if (mode==1) {
+        if (rtc.fxMode!=1) rtc.fxNoise=rtc.fxTick;
+        CG_Cod1EfxRangeHold(delta,rtc.elapsed,rtc.fxNoise);
+        for (i=0;i<rtc.count;i++) {
+            RTC_Sample *s=rtc.sample+i;
+            if (s->zone==6 && !strcmp(s->kind,"fx") && s->next)
+                s->next+=delta;
+        }
+    }
+    if (mode==2 && (rtc.fxMode!=mode || rtc.fxAge!=rtc.elapsed)) {
+        for (i=0;i<rtc.count;i++) if (rtc.sample[i].zone==6 &&
+            !strcmp(rtc.sample[i].kind,"fx")) rtc.sample[i].noted=0;
+    }
+    rtc.fxAxis=axis;rtc.fxMode=mode;rtc.fxAge=rtc.elapsed;
+    rtc.fxChanged=0;rtc.fxTick=cg.time;rtc.fxValid=1;
+}
 static int RTC_FxAllowed(void *user) {
     return cg_renderTestActive && cg.snap && user && *(const int *)user==rtc.serial;
 }
@@ -364,10 +419,11 @@ static void RTC_Effect(RTC_Sample *s) {
     if (s->asset<0) { RTC_Info(s,"efx-register",0); return; }
     axis=RTC_Read("rt_fxaxis",0,2,0);
     directed=axis==1 || (!axis && s->grounded);
-    if (rtcBatch.state) {
-        int live,age=RTC_Read("rt_time",-1,86400000,-1);
-        if (rtcBatch.state<2 || rtc.serial==rtcBatch.serial || age<0 ||
-            age!=rtc.elapsed || rtc.zone!=s->zone || rtc.page!=s->page) return;
+    if (!rtcBatch.state && (rtc.fxWaiting || rtc.fxMode==1)) return;
+    if (rtcBatch.state || rtc.fxMode==2) {
+        int live,age=rtcBatch.state?RTC_Read("rt_time",-1,86400000,-1):rtc.elapsed;
+        if (rtcBatch.state && (rtcBatch.state<2 || rtc.serial==rtcBatch.serial || age<0 ||
+            age!=rtc.elapsed || rtc.zone!=s->zone || rtc.page!=s->page)) return;
         live=CG_Cod1EfxRangeSample(s->asset,s->origin,directed,
                                   up,RTC_FxAllowed,&serial,age);
         if (!RTC_FxAllowed(&serial)) return;
@@ -384,7 +440,7 @@ static void RTC_Effect(RTC_Sample *s) {
     }
     if (!s->next || cg.time>=s->next) {
         int ok=CG_Cod1EfxScriptPlay(s->asset,s->origin,directed,up,RTC_FxAllowed,&serial);
-        s->next=cg.time+RTC_Read("rt_fx",500,60000,4800);
+        s->next=(double)cg.time+RTC_Read("rt_fx",500,60000,4800);
         RTC_Info(s,ok?"efx":"efx-play",ok);
     }
 }

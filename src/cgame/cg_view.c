@@ -1719,7 +1719,10 @@ static void CG_DrawActiveFrameUntracedR241( int serverTime, stereoFrame_t stereo
 	// build cg.refdef
     {
         frameTraceToken_t trace = CG_FrameTraceEnter(FRAME_PHASE_CAMERA);
-        if (cg_renderTestActive) CG_RenderTestView();
+        if (cg_renderTestActive) {
+            CG_RenderTestView();
+            CG_RenderTestFxFrame();
+        }
         inwater = CG_CalcViewValues();
         CG_CalcShakeCamera();
         if (cg_renderTestActive) CG_RenderTestCamera();

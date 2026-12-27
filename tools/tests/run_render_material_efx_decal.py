@@ -253,7 +253,7 @@ def source():
     head = impact.source().split(impact.MAIN)[0]
     head = "\n".join(line for line in head.splitlines() if not line.startswith((
         "int CG_Cod1RenderTestSolidCount(", "vmCvar_t cg_markTime;", "int CG_Cod1RenderTestInG(", "int CG_Cod1RangeProject(",
-        "int CG_Cod1RangeDrawMark(", "void CG_Cod1RenderTestClearMarks(", "void CG_Cod1ScriptImpactMark(",
+        "int CG_Cod1RangeDrawMark(", "void CG_Cod1RenderTestClearMarks(", "void CG_Cod1RenderTestShiftMarks(", "void CG_Cod1ScriptImpactMark(",
         "void trap_R_AddPolyToScene("))) + "\n"
     return head[:head.index("void CG_Trace(")] + MARKS + head[head.index("static int check("):] + MAIN
 
