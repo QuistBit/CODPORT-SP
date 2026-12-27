@@ -3541,6 +3541,11 @@ void CG_PlaySwitchSound( int lastweap, int newweap ) {
 		}
 	}
 
+	/* A missing RTCW selector is not a request to stop weapon audio.
+	 * The mixer accepts handle zero on CHAN_WEAPON and allocates its
+	 * default sample. Preserve valid cues and explicit stop events. */
+	if (!switchsound && cgs.cod1MapEntities && cgs.gametype==GT_SINGLE_PLAYER &&
+	    !cg.snap->ps.aiChar && CW_WeaponDef(newweap)) return;
 	trap_S_StartSound( NULL, cg.snap->ps.clientNum, CHAN_WEAPON, switchsound );
 }
 
