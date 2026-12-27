@@ -223,7 +223,12 @@ static Cod1SSResourceStatus Cod1ScriptSoundParseTableIndexed56(const char *data,
       !values[SUBTITLE][9] || !Cod1SS_Token(values[SUBTITLE],sizeof(v.subtitle)))
     return Cod1SS_Fail(diag,COD1_SS_REASON_UNSUPPORTED,line);
    strcpy(v.subtitle,values[SUBTITLE]);
-  }else if(v.streamed && !(allowVoice==COD1_SS_CAMPAIGN_VOICE_PROFILE&&!loopMode&&Cod1SS_Equal(values[CHANNEL],"voice")) && (!loopMode || Cod1SS_LoopChannel(values[CHANNEL])<0)){
+  }else if(v.streamed && (loopMode?Cod1SS_LoopChannel(values[CHANNEL])<0:
+    (allowVoice!=COD1_SS_CAMPAIGN_VOICE_PROFILE||
+     (!Cod1SS_Equal(values[CHANNEL],"voice")&&
+      (Cod1SS_LoopChannel(values[CHANNEL])!=0||values[MASTER][0]))))){
+   /* The default channel is auto even for a streamed one-shot.
+    * Only explicit voice can carry a subtitle or master/slave mix. */
    return Cod1SS_Fail(diag,COD1_SS_REASON_UNSUPPORTED,line);
   }
   /* Native 42B9D0 distinguishes master from numeric slave. The loaded
