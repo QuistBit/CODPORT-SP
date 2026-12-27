@@ -2492,6 +2492,76 @@ static int BodyReleaseDeferred(const C1BodyRelease*input,
 #include "g_cod1_entity_delete_factory_actor.inc"
 #include "g_cod1_move_delta.inc"
 #include "g_cod1_navigation_actor_input.inc"
+
+/* Read-only check of the population actually reached by the benchmark.
+ * No per-entity scans in ordinary levels. No VM reads, plays or pose calls.
+ * The rolling signature covers logical simulation fields, never addresses,
+ * struct padding, QPC or the varying number of draws between GAME ticks. */
+void G_Cod1ActorBenchmarkSample(int elapsed,int last) {
+    static struct {
+        unsigned hash,steps,peak,born,moved,hurt,died,acquired,poses;
+        struct {uint64_t serial; vec3_t pos; int hp,alive,enemy;} prior[COD1_ACTOR_CAPACITY];
+    } run;
+    unsigned i,k,population=0,live=0,visible=0,moving=0,enemies=0;
+    if(!elapsed){
+        memset(&run,0,sizeof(run));
+        run.hash=2166136261u;
+    }
+    run.steps++;
+    for(i=0;i<COD1_ACTOR_CAPACITY;i++){
+        const cod1ActorRecord_t *a=cod1Actors+i;
+        const cod1SentientRecord_t *s;
+        const gentity_t *e;
+        unsigned slot=a->owner.slot,enemy=0;
+        uint32_t fields[15];
+        if(!a->serial||slot>=(unsigned)level.num_entities||cod1ActorByEntity[slot]!=i+1||
+           a->sentientIndex>=COD1_SENTIENT_CAPACITY)continue;
+        s=cod1Sentients+a->sentientIndex;
+        e=g_entities+slot;
+        if(!e->inuse||s->serial!=a->serial||!ActorRefEqual(&s->owner,&a->owner))continue;
+        population++;
+        if(a->alive&&a->nativeDataInitialized&&a->spatial.linked)live++;
+        /* The spatial owner stays NOCLIENT. Count GAME's owned pose packet,
+         * not snapshot admission (that is measured separately in SERVER). */
+        if(e->r.linked&&e->s.cod1TurretActorVersion&&e->s.cod1TurretActorTick==level.time){
+            visible++;run.poses++;
+        }
+        if(s->enemyKnown&&s->enemy.epoch){enemy=s->enemy.slot+1;enemies++;}
+        if(run.prior[i].serial!=a->serial){
+            run.born++;
+            if(enemy)run.acquired++;
+        }else{
+            if(e->r.currentOrigin[0]!=run.prior[i].pos[0]||
+               e->r.currentOrigin[1]!=run.prior[i].pos[1]){
+                moving++;run.moved++;
+            }
+            if(e->health<run.prior[i].hp)run.hurt++;
+            if(!a->alive&&run.prior[i].alive)run.died++;
+            if(enemy&&enemy!=run.prior[i].enemy)run.acquired++;
+        }
+        run.prior[i].serial=a->serial;
+        VectorCopy(e->r.currentOrigin,run.prior[i].pos);
+        run.prior[i].hp=e->health;run.prior[i].alive=a->alive;run.prior[i].enemy=enemy;
+        fields[0]=slot;fields[1]=i;fields[2]=e->health;fields[3]=a->alive;
+        fields[4]=enemy;fields[5]=a->nativeDataInitialized;fields[6]=a->goal.assigned;
+        fields[7]=(uint32_t)a->scriptedController.selectionSerial;
+        fields[8]=a->dobj.summary.modelCount;
+        memcpy(fields+9,e->r.currentOrigin,12);memcpy(fields+12,e->r.currentAngles,12);
+        for(k=0;k<15;k++)run.hash=(run.hash^fields[k])*16777619u;
+        if(e->s.cod1TurretActorTick==level.time&&e->s.cod1TurretActorVersion){
+            const unsigned char *p=(const unsigned char *)e->s.cod1TurretActorGenericCurrent;
+            for(k=0;k<sizeof(e->s.cod1TurretActorGenericCurrent);k++)
+                run.hash=(run.hash^p[k])*16777619u;
+        }
+    }
+    run.hash=(run.hash^population)*16777619u;
+    if(population>run.peak)run.peak=population;
+    if(last||!(elapsed%1000))
+        G_Printf("[ActorBench] sample ms=%d steps=%u actors=%u live=%u wire=%u moving=%u enemies=%u peak=%u born=%u moved=%u hurt=%u died=%u acquired=%u poses=%u state=%08x\n",
+            elapsed,run.steps,population,live,visible,moving,enemies,run.peak,run.born,
+            run.moved,run.hurt,run.died,run.acquired,run.poses,run.hash);
+}
+
 #else
 typedef int cod1_entity_host_disabled_translation_unit;
 #endif

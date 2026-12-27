@@ -19,6 +19,9 @@ int SV_RenderBspActive(void) {
 static int SV_RenderBatchBlocksLoad(void) {
     if (!com_sv_running || !com_sv_running->integer) return 0;
     if (SV_RenderBspActive()) return 1;
+    if (sv_mapname && !Q_stricmp(sv_mapname->string,"actor_benchmark") &&
+        sv_gametype && sv_gametype->integer==GT_SINGLE_PLAYER &&
+        Cvar_VariableIntegerValue("ab_exit")==1) return 1;
     return sv_mapname && !Q_stricmp(sv_mapname->string,"render_test") &&
            sv_gametype && sv_gametype->integer==GT_SINGLE_PLAYER &&
            Cvar_VariableIntegerValue("rt_batch")==1 && Cvar_VariableIntegerValue("rt_exit")==1;
@@ -31,7 +34,7 @@ static int SV_RenderBspAdmit(const char *name,const char *crc) {
     FILE *marker;
     size_t n;
     if (Cmd_Argc()!=3 || !*name || strlen(name)>48 || strspn(name,allowed)!=strlen(name) ||
-        !strcmp(name,"render_test") || strlen(crc)!=8 || strspn(crc,"0123456789abcdef")!=8 ||
+        !strcmp(name,"render_test") || !strcmp(name,"actor_benchmark") || strlen(crc)!=8 || strspn(crc,"0123456789abcdef")!=8 ||
         com_dedicated->integer || com_sv_running->integer || svs.initialized ||
         Cvar_VariableIntegerValue("com_buildScript") || Cvar_VariableIntegerValue("savegame_loading") ||
         Cvar_VariableIntegerValue("rt_batch")!=1 || Cvar_VariableIntegerValue("rt_exit")!=1 ||

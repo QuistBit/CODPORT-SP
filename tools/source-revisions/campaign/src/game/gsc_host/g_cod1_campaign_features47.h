@@ -76,6 +76,7 @@ typedef enum {
 #define C1CP47_PROFILE(id,name,startup) C1CP47_PROFILE_##id,
  C1CP47_CAMPAIGN_ENTRIES(C1CP47_PROFILE)
 #undef C1CP47_PROFILE
+ C1CP47_PROFILE_ACTOR_BENCHMARK,
  C1CP47_PROFILE_COUNT
 } c1cp47Profile;
 enum { C1CP47_COURSE, C1CP47_BRIEFING, C1CP47_WORLD, C1CP47_STARTUPS };
@@ -84,6 +85,7 @@ static const unsigned char c1cp47Startups[C1CP47_PROFILE_COUNT]={
 #define C1CP47_STARTUP(id,name,startup) C1CP47_##startup,
  C1CP47_CAMPAIGN_ENTRIES(C1CP47_STARTUP)
 #undef C1CP47_STARTUP
+ C1CP47_WORLD,
 };
 typedef struct {const char *name;int values[C1CP47_STARTUPS];} c1cp47FeatureSpec;
 static const c1cp47FeatureSpec c1cp47Features[C1CP47_F_COUNT]={

@@ -53,6 +53,13 @@ extern int G_Cod1CampaignTransfer(int phase,cod1CampaignTransfer_t *record);
 
 level_locals_t level;
 
+/* Diagnostic worlds keep the original simulation. Seed both GAME streams at
+ * map admission, before the first consumer. Never reseed a live session. */
+static qboolean g_actorBenchmarkActive;
+static unsigned g_actorBenchmarkSeed;
+static int g_actorBenchmarkStart, g_actorBenchmarkDuration;
+#define C1_ACTOR_BENCHMARK_SEED (g_actorBenchmarkActive ? g_actorBenchmarkSeed : 0u)
+
 /* One source-owned GAME RNG state; no standalone object. */
 #include "g_cod1_rng_owner.inc"
 
@@ -314,7 +321,7 @@ void G_InitGame( int levelTime, int randomSeed, int restart, int coldBotRestart 
 #include "g_cod1_render_save.h"
 static qboolean g_renderTestActive;
 qboolean G_RenderTestBlocksSaves(void) {
-    return g_renderTestActive;
+    return g_renderTestActive || g_actorBenchmarkActive;
 }
 static void G_RenderTestBegin(void);
 static void G_RenderTestFrame(void);
@@ -1528,6 +1535,42 @@ void G_InitGame( int levelTime, int randomSeed, int restart, int coldBotRestart 
 		G_Printf( "gamedate: %s\n", __DATE__ );
 	}
 
+	g_actorBenchmarkActive = qfalse;
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+	trap_Cvar_VariableStringBuffer("mapname", map, sizeof(map));
+	if (!restart && !strcmp(map, "actor_benchmark") &&
+	    trap_Cvar_VariableIntegerValue("g_gametype") == GT_SINGLE_PLAYER &&
+	    !trap_Cvar_VariableIntegerValue("savegame_loading")) {
+		int seed = trap_Cvar_VariableIntegerValue("ab_seed");
+		int duration = trap_Cvar_VariableIntegerValue("ab_duration");
+		char mode[MAX_QPATH], amount[MAX_QPATH];
+		static const char *const modes[] = {
+			"empty", "standing", "waiting", "move", "follow", "opposing",
+			"detect", "combat", "cover", "animation", "damage", "spawn", NULL
+		};
+		trap_Cvar_VariableStringBuffer("ab_case", mode, sizeof(mode));
+		trap_Cvar_VariableStringBuffer("ab_count", amount, sizeof(amount));
+		if (mode[0]) {
+			for (i = 0; modes[i] && strcmp(modes[i], mode); ++i) {}
+			if (!modes[i]) {
+				G_Error("[ActorBench] unknown ab_case");
+				return;
+			}
+		}
+		if (amount[0] && (strlen(amount) > 2 || strspn(amount, "0123456789") != strlen(amount) ||
+		                  atoi(amount) > 32)) {
+			G_Error("[ActorBench] ab_count must be in 0..32");
+			return;
+		}
+		g_actorBenchmarkActive = qtrue;
+		g_actorBenchmarkSeed = seed > 0 ? (unsigned)seed : 2003u;
+		randomSeed = (int)g_actorBenchmarkSeed;
+		g_actorBenchmarkStart = -1;
+		g_actorBenchmarkDuration = duration >= 500 && duration <= 600000 ? duration : 12000;
+		trap_Cvar_Set("ab_phase", "0");
+		G_Printf("[ActorBench] init seed=%u duration=%d\n", g_actorBenchmarkSeed, g_actorBenchmarkDuration);
+	}
+#endif
 	srand( randomSeed );
 
 	G_RegisterCvars();
@@ -3153,6 +3196,31 @@ static int G_RunFrameSliceImpl(int levelTime,int budgetMs) {
 
     if (!G_ReserveBoundary()) return COD1_FRAME_MORE;
     g_frameSliceStage = G_FRAME_CLOSED;
+    if (g_actorBenchmarkActive && g_actorBenchmarkStart != -2) {
+        /* ab_phase is set by the benchmark GSC only after map startup. */
+        if (g_actorBenchmarkStart == -1 && trap_Cvar_VariableIntegerValue("ab_phase")==1) {
+            g_actorBenchmarkStart = levelTime;
+            G_Printf("[ActorBench] begin time=%d seed=%u\n",levelTime,g_actorBenchmarkSeed);
+        }
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+        if (g_actorBenchmarkStart >= 0) {
+            extern void G_Cod1ActorBenchmarkSample(int,int);
+            unsigned elapsed=(unsigned)levelTime-(unsigned)g_actorBenchmarkStart;
+            G_Cod1ActorBenchmarkSample((int)elapsed,elapsed>=(unsigned)g_actorBenchmarkDuration);
+        }
+#endif
+        if (g_actorBenchmarkStart >= 0 &&
+            (unsigned)levelTime-(unsigned)g_actorBenchmarkStart >= (unsigned)g_actorBenchmarkDuration) {
+            g_actorBenchmarkStart = -2;
+            G_Printf("[ActorBench] witnesses contact=%d animation=%d playing=%d done=%d hit=%d lastspawn=%d\n",
+                trap_Cvar_VariableIntegerValue("ab_contact"),trap_Cvar_VariableIntegerValue("ab_anim_request"),
+                trap_Cvar_VariableIntegerValue("ab_anim_playing"),trap_Cvar_VariableIntegerValue("ab_anim_done"),
+                trap_Cvar_VariableIntegerValue("ab_damage_hit"),trap_Cvar_VariableIntegerValue("ab_last_spawn"));
+            G_Printf("[ActorBench] end time=%d\n",levelTime);
+            if (trap_Cvar_VariableIntegerValue("ab_exit")==1)
+                trap_SendConsoleCommand(EXEC_APPEND,"quit\n");
+        }
+    }
     C1FP35_End(C1FP35_GAME_POST,profilePart,1);
     return COD1_FRAME_DONE;
 }

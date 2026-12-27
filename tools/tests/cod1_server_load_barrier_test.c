@@ -8,14 +8,14 @@
 typedef int qboolean;
 typedef unsigned char byte;
 typedef int fileHandle_t;
-enum { qfalse=0, qtrue=1, MAX_QPATH=64, SAVE_VERSION=18, SAVE_INFOSTRING_LENGTH=1024,
+enum { qfalse=0, qtrue=1, MAX_QPATH=64, MAX_OSPATH=256, SAVE_VERSION=18, SAVE_INFOSTRING_LENGTH=1024,
        SS_GAME=1, SS_LOADING, GT_SINGLE_PLAYER, GT_FFA, RELOAD_NEXTMAP,
        CVAR_SERVERINFO=1, CVAR_USERINFO=2, CVAR_LATCH=4, SNAPFLAG_SERVERCOUNT=1,
        CS_WARMUP, CS_CONNECTED, CS_ACTIVE, NA_BOT, GAME_RUN_FRAME, GAME_CLIENT_CONNECT, EXEC_APPEND };
 typedef struct { int integer, modified; char string[MAX_QPATH]; } cvar_t;
 typedef struct { int state,lastUsercmd; struct {struct {int type;} remoteAddress;} netchan; } client_t;
 static struct {int restartTime,serverId,restartedServerId,state,restarting;} sv;
-static struct {int time,snapFlagServerBit;client_t *clients;} svs;
+static struct {int time,snapFlagServerBit,initialized;client_t *clients;} svs;
 static cvar_t reloading, running, gametype, maxclients, mapCvar;
 static cvar_t *sv_reloading=&reloading, *com_sv_running=&running, *sv_gametype=&gametype,
               *sv_maxclients=&maxclients, *sv_mapname=&mapCvar;
@@ -25,7 +25,7 @@ static int bsp,loading,cheats,spawnTime,killBotsSeen;
 static byte save[320], current[320];
 static char args[2][MAX_QPATH], recordedSave[MAX_QPATH], spawned[MAX_QPATH], queued[170];
 static cvar_t dedicated,*com_dedicated=&dedicated;
-static int buildMode, requestedGame;
+static int buildMode, requestedGame, benchExit;
 static char extraBsp[MAX_QPATH];
 
 static void Q_strncpyz(char *to,const char *from,int size) {snprintf(to,size,"%s",from);}
@@ -52,6 +52,7 @@ static int Cvar_VariableIntegerValue(const char *name) {
     if(!strcmp(name,"com_buildScript"))return buildMode;
     if(!strcmp(name,"savegame_loading"))return loading;
     if(!strcmp(name,"sv_cheats")) return cheats;
+    if(!strcmp(name,"ab_exit")) return benchExit;
     return 0;
 }
 #define Cvar_VariableValue Cvar_VariableIntegerValue
@@ -68,6 +69,9 @@ static void Cvar_SetValue(const char *n,int v){Cvar_Set(n,va("%d",v));}
 static void Cvar_Get(const char *n,const char *v,int flags){(void)n;(void)v;(void)flags;}
 static void Cbuf_ExecuteText(int mode,const char *line){assert(mode==EXEC_APPEND);Q_strncpyz(queued,line,sizeof(queued));}
 
+static int FS_FileIsInPAK(const char *file,void *checksum){
+    (void)file;(void)checksum;assert(0 && "unexpected private map path");return 0;
+}
 static int FS_ReadFile(const char *file,void **out) {
     const byte *image;
     if(strstr(file,"maps/")==file) {
@@ -116,7 +120,7 @@ static void init(const char *command,const char *arg) {
     running.integer=1;maxclients.integer=maxclients.modified=0;gametype.integer=GT_SINGLE_PLAYER;
     bsp=held=1;drains=mutations=spawns=restarts=owned=freed=writeCount=failCopy=loading=cheats=0;
     *spawned=*recordedSave=*queued=*extraBsp=0;
-    dedicated.integer=buildMode=requestedGame=0;
+    dedicated.integer=buildMode=requestedGame=benchExit=0;
 }
 static void unchanged(void) {
     assert(held && svs.time==1950 && sv.state==SS_GAME && !sv.restarting && !sv.restartTime);
@@ -139,6 +143,22 @@ int main(void) {
         static const char *commands[]={"map","devmap","spmap","spdevmap"};
         unsigned i,j,pass,checks=0;
         assert(sizeof(c1cp47Routes)/sizeof(c1cp47Routes[0])==33);
+        assert(C1CP47_FindMap("actor_benchmark")==&c1cp47Benchmark);
+        assert(C1CP47_FindProfile(c1cp47Benchmark.profile)==&c1cp47Benchmark);
+        assert(C1CP47_IsRoot(c1cp47Benchmark.id, "maps/actor_benchmark.gsc"));
+        assert(!C1CP47_FindMap("actor_benchmark_extra"));
+        init("spmap","Actor_Benchmark");
+        strcpy(extraBsp,"maps/actor_benchmark.bsp");SV_Map_f();
+        assert(spawns==1 && drains==1 && !strcmp(spawned,"actor_benchmark"));
+        assert(requestedGame==GT_SINGLE_PLAYER && !cheats && !writeCount && !owned);
+        init("loadgame","slot");strcpy(mapCvar.string,"actor_benchmark");benchExit=1;
+        SV_LoadGame_f();unchanged();
+        init("loadgame","slot");strcpy((char*)save+4,"AcTor_Benchmark");strcpy(extraBsp,"maps/AcTor_Benchmark.bsp");
+        SV_LoadGame_f();unchanged();
+        init("spmap","slot.svg");strcpy((char*)save+4,"actor_benchmark");strcpy(extraBsp,"maps/actor_benchmark.bsp");
+        SV_Map_f();unchanged();
+        init("map_restart","0");strcpy(mapCvar.string,"actor_benchmark");strcpy(extraBsp,"maps/actor_benchmark.bsp");
+        SV_MapRestart_f();unchanged();
         for(i=0;i<33;i++)for(j=0;j<4;j++)for(pass=0;pass<2;pass++){
             const char *name=c1cp47Routes[i].map;
             init(commands[j],name);

@@ -34,7 +34,9 @@ static int GscCarryCapture(const GscChangeLevel *p){
     uint32_t id;
     if(!GscCarryCurrent()||gscCarry.pending||gscCarry.departed||!p||!p->persistent||
        p->id!=gscCarry.session||p->map!=gscCarry.epoch||p->session!=gscTestSession||
-       !C1CP47_FindMap(p->target)||!G_Cod1PlayerLifetimeRead(&p->player,&life))return 0;
+       gscCampaignOwner47.profile==C1CP47_PROFILE_ACTOR_BENCHMARK||
+       !C1CP47_FindMap(p->target)||!strcmp(p->target,c1cp47Benchmark.map)||
+       !G_Cod1PlayerLifetimeRead(&p->player,&life))return 0;
     id=(uint32_t)trap_Milliseconds()+((uint32_t)rand()&65535u);
     if(!GscCarryCurrent()||!G_Cod1CampaignPlayerCapture(&life,p->target,id,&gscCarry.data.player))return 0;
     gscCarry.data.id=id;gscCarry.player=life;
@@ -57,7 +59,7 @@ static int GscCarryTake(cod1CampaignTransfer_t *p){
 static int GscCarryArrive(const cod1CampaignTransfer_t *p){
     const c1cp47Route *route=C1CP47_FindProfile(gscCampaignOwner47.profile);
     GscSessionTiming t;
-    if(!route||!GscCarryCurrent()||gscCarry.accepted||gscCarry.departed||
+    if(!route||route==&c1cp47Benchmark||!GscCarryCurrent()||gscCarry.accepted||gscCarry.departed||
        gscTestClientStartup.phase!=1||gscTestClientStartup.ready||gscTestClientStartup.cancelled||
        gscTestClientStartup.epoch!=gscCarry.epoch||gscTestClientStartup.id!=gscCarry.session||
        gscTestClientStartup.session!=gscTestSession||strcmp(route->root,gscTestClientStartup.path)||

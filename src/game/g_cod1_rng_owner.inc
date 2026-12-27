@@ -86,6 +86,9 @@ void G_Cod1RngOwnerBegin(int restart) {
     /* Map semantic clock service, not the port G_INIT randomSeed argument or
      * a session clock. The unsigned cast retains the timer's complete DWORD. */
     seed=(uint32_t)trap_Milliseconds();
+#ifdef C1_ACTOR_BENCHMARK_SEED
+    if(C1_ACTOR_BENCHMARK_SEED)seed=C1_ACTOR_BENCHMARK_SEED;
+#endif
     if(!G_Cod1RngBeginSame(epoch,hostTime)) {
         G_Cod1RngBeginRefused(epoch);return;
     }

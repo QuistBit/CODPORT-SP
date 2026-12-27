@@ -165,6 +165,11 @@ static qboolean SV_ReadSaveGameHeader( const char *filename, const byte *buffer,
 		Com_Printf( "Invalid map name in savegame %s\n", filename );
 		return qfalse;
 	}
+	/* Diagnostic sims never own save slots, including imported checkpoints. */
+	if ( !Q_stricmp( savedMap, "actor_benchmark" ) ) {
+		Com_Printf( "[ActorBench] a saved game cannot select this world\n" );
+		return qfalse;
+	}
 	if ( mapname ) {
 		Q_strncpyz( mapname, savedMap, MAX_QPATH );
 	}
@@ -245,6 +250,12 @@ static qboolean SV_CopyCurrentSave( const char *save, const byte *buffer, int si
  * and GAME so the map, profile and script root agree. */
 static qboolean SV_Cod1CampaignMap( char *mapname ) {
 	unsigned i;
+#ifdef C1CP47_HAS_BENCHMARK
+	if ( !Q_stricmp( mapname, c1cp47Benchmark.map ) ) {
+		Q_strncpyz( mapname, c1cp47Benchmark.map, MAX_QPATH );
+		return qtrue;
+	}
+#endif
 	for ( i = 0; i < sizeof( c1cp47Routes ) / sizeof( c1cp47Routes[0] ); i++ ) {
 		if ( !Q_stricmp( mapname, c1cp47Routes[i].map ) ) {
 			Q_strncpyz( mapname, c1cp47Routes[i].map, MAX_QPATH );
@@ -523,6 +534,10 @@ static void SV_MapRestart_f( void ) {
 		}
 	}
 	Q_strncpyz( activeMap, Cvar_VariableString( "mapname" ), sizeof( activeMap ) );
+	if ( sv_gametype->integer == GT_SINGLE_PLAYER && !Q_stricmp( activeMap, "actor_benchmark" ) ) {
+		Com_Printf( "[ActorBench] use spmap actor_benchmark for a fresh run\n" );
+		return;
+	}
 	if ( Cvar_VariableIntegerValue( "savegame_loading" ) ) {
 		const char *save = "save/current.svg";
 		byte *buffer;

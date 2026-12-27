@@ -16,6 +16,7 @@ end = source.index("//================================================", source.
 with tempfile.TemporaryDirectory(prefix="cod1-load-barrier-") as temp:
     directory = Path(temp)
     (directory / "server_load_functions.inc").write_text(source[start:end], encoding="utf-8")
+    shutil.copyfile(root / "src/server/sv_cod1_render_bsp.inc", directory / "sv_cod1_render_bsp.inc")
     test = Path(__file__).with_name("cod1_server_load_barrier_test.c")
     exe = directory / ("test.exe" if os.name == "nt" else "test")
     if os.name == "nt":
