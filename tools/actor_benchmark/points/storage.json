@@ -22,5 +22,22 @@
         "after": "C1PERF_WORK(\"results_reused\",1);"
       }
     ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_lifetime.inc",
+    "name": "task_acquire",
+    "group": "VM",
+    "actor": "-1",
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "            r->results_spare=released;",
+        "after": "C1PERF_WORK(\"results_reclaimed\",1);C1PERF_WORK(\"results_reclaim_bytes\",results_task_bytes());"
+      },
+      {
+        "anchor": "        task_results_clear(task);",
+        "before": "if(task->results){C1PERF_WORK(\"results_reclaim_skipped\",1);}"
+      }
+    ]
   }
 ]

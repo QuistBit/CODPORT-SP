@@ -123,6 +123,84 @@ static void check(void) {
     gsc_runtime_free(vm);
 }
 
+static void reclaim_check(void) {
+    Task *slot,*next,*owner;
+    ResultsTask *p,*spare;
+    Value output={0};
+    int i,old,prior;
+    vm=calloc(1,sizeof(*vm));assert(vm);
+    vm->program=&program;
+    vm->lifetime_enabled=vm->expand_map_tasks=vm->results_enabled=1;
+    vm->next_serial=1;
+    slot=task_acquire(vm,0);assert(slot);
+    acquire(slot);slot->context_retired=1;
+    tracked=p=slot->results;
+    memset(p,0x55,block);
+    p->written_nodes=p->written_frames=0;
+    /* Nested spawns must skip all non-exclusive slots, even if marked DEAD. */
+    for(i=0;i<5;i++){
+        slot->host_entry_pins=i==0;
+        slot->retained_owner_refs=i==1;
+        slot->retained_archive_refs=i==2;
+        vm->executing_task=i==3?slot:NULL;
+        slot->status=i==4?TASK_EVENT:TASK_DEAD;
+        next=task_acquire(vm,0);
+        assert(next && next!=slot && !vm->results_spare && slot->results==tracked);
+        assert(((unsigned char*)p)[block-1]==0x55);
+        next->status=TASK_DEAD;
+    }
+    slot->status=TASK_DEAD;
+    old=frees;prior=allocs;
+    assert(task_acquire(vm,0)==slot);
+    assert(!slot->results && p==vm->results_spare && tracked==p && frees==old);
+    assert(!memcmp(p,&clean,block));
+    assert(runtime_private_overlap(vm,p,1));
+    assert(runtime_private_overlap(vm,(char*)p+block-1,1));
+    slot->status=TASK_READY;
+    owner=task_acquire(vm,0);assert(owner && owner!=slot);
+    reject=1;
+    acquire(owner);reject=0;
+    assert(owner->results==p && !vm->results_spare && allocs==prior);
+    owner->results->active[0]=1;owner->status=TASK_EVENT;
+    acquire(slot);
+    assert(slot->results!=p && owner->results->active[0]==1);
+    /* At ineligible releases preserve normal frees and any prior spare. */
+    for(i=0;i<8;i++){
+        tracked=slot->results;old=frees;
+        vm->expand_map_tasks=i!=0;
+        if(i==1)vm->error[0]='e';
+        slot->initial_thread_result=i==2?&output:NULL;
+        slot->r237_enqueued=i==3;
+        slot->delivery_next=i==4?owner:NULL;
+        vm->array_dispatch_root=i==5?slot:NULL;
+        vm->map_model_start_root=i==6?slot:NULL;
+        spare=vm->results_spare=i==7?calloc(1,block):NULL;
+        assert(i!=7 || spare);
+        assert(task_acquire(vm,0)==slot);
+        assert(!tracked && old+1==frees && !slot->results && vm->results_spare==spare);
+        vm->error[0]=0;vm->expand_map_tasks=1;
+        vm->array_dispatch_root=vm->map_model_start_root=NULL;
+        acquire(slot);
+        if(spare)assert(slot->results==spare);
+    }
+    /* Exercise the secondary directory and runtime teardown with a spare. */
+    slot->status=TASK_READY;
+    for(i=2;i<=GSC_LIFETIME_TASK_CAPACITY;i++) {
+        slot=task_acquire(vm,0);assert(slot);
+        slot->status=TASK_READY;
+    }
+    assert(vm->extra_tasks && slot==vm->extra_tasks[0]);
+    acquire(slot);
+    tracked=p=slot->results;old=frees;
+    memset(p,0xa5,block);
+    slot->context_retired=1;
+    assert(task_acquire(vm,0)==slot && vm->results_spare==p);
+    assert(!memcmp(p,&clean,block) && owner->results->active[0]==1);
+    gsc_runtime_free(vm);
+    assert(!tracked && old+1==frees);
+    puts("PASS physical slot reuse, pins, references, nested consumption, dirty cancellation, directory growth");
+}
+
 static void bench(int reuse) {
     LARGE_INTEGER hz, start, end;
     int i;
@@ -149,6 +227,7 @@ static void bench(int reuse) {
 int main(void) {
     int i;
     check();
+    reclaim_check();
     puts("PASS map continuation ownership, dirty frames, nested tasks, refused teardown, allocation failure");
 #ifndef __SANITIZE_ADDRESS__
     for(i=0;i<7;i++){bench(i&1);bench(!(i&1));}

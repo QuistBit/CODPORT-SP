@@ -101,6 +101,18 @@ static Task *task_acquire(GscRuntime *r,int line) {
         }
         /* Clear ResultsTask first, then every owner/payload/frame/self/flow
          * field. DEAD task memory cannot deliver a prior wait into a new birth. */
+        /* At physical reuse even a cancelled continuation may be discarded.
+         * The selection above excludes live, executing, pinned and retained
+         * tasks. Do not rely on write prefixes from an interrupted run. */
+        if(task->results && !r->results_spare && r->expand_map_tasks && !r->error[0] &&
+           task->status==TASK_DEAD && !task->stack && !task->wait_archive &&
+           !task->initial_thread_result && !task->r237_enqueued && !task->delivery_next &&
+           task!=r->array_dispatch_root && task!=r->map_model_start_root) {
+            ResultsTask *released=task->results;
+            task->results=NULL;
+            memset(released,0,results_task_bytes());
+            r->results_spare=released;
+        }
         task_results_clear(task);
     }
     r54_dirty_mark_task(r,task);
