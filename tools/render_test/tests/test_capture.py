@@ -161,6 +161,52 @@ class CaptureTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             reports.summarize(self.run)
 
+    def test_inspection_requires_current_files(self):
+        import viewer
+        self.commit()
+        message = "clip </script><script>unexpected</script> & текст"
+        reports.record_review(self.run, self.code, "PARTIAL", message, "test")
+        path, count, pairs = viewer.build(self.run)
+        self.assertEqual((count, pairs), (1, 0))
+        page = path.read_text(encoding="utf-8")
+        self.assertNotIn("<script>unexpected", page)
+        rows = json.loads(page.split('id="data">', 1)[1].split('</script>', 1)[0])
+        self.assertEqual(rows[0]["review"]["reason"], message)
+        self.assertEqual(rows[0]["status"], "PARTIAL")
+        self.assertNotIn("before", rows[0])
+        self.assertFalse((self.run/"results.jsonl.gz").exists())
+        self.console.write_bytes(b"modified")
+        with self.assertRaises(ValueError):
+            viewer.build(self.run)
+
+    def test_inspection_compares_only_matching_frames(self):
+        import shutil
+        import viewer
+        self.commit()
+        other = self.root/"old profile"
+        spec = run.load(self.run/"run.json")
+        spec.update(settings={}, archives=[], compare=str(other))
+        run.store(self.run/"run.json", spec)
+        shutil.copytree(self.run, other)
+        prior = other/"2x1/0000-001/main"
+        (self.home/"screenshots/test.tga").write_bytes(pixels(31))
+        result = evidence.evidence(self.home, self.pages, baseline=prior)
+        result["key"] = self.key
+        run.store(self.home.parent/"evidence.json", result)
+        row, = viewer.collect(self.run, other)
+        self.assertTrue(row["before"].startswith("../old%20profile/"))
+        self.assertEqual(row["comparison"]["max_error"], 1)
+        self.assertEqual(row["status"], "NOT_TESTED")
+        spec["settings"]["rt_fog"] = 1
+        run.store(other/"run.json", spec)
+        with self.assertRaises(ValueError):
+            viewer.collect(self.run, other)
+        spec["settings"].clear()
+        run.store(other/"run.json", spec)
+        (prior/"screenshots/test.tga").write_bytes(pixels(32))
+        with self.assertRaises(ValueError):
+            viewer.collect(self.run, other)
+
     def test_incomplete(self):
         for old, new in ((b"serial=7 time", b"serial=8 time"), (b"ok=1", b"ok=0"),
                          (b"w=2", b"w=640"), (b"test.tga", b"wrong.tga")):
