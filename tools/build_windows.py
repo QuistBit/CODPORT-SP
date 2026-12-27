@@ -102,8 +102,8 @@ def main():
     if campaign is not None:
         shutil.copytree(campaign / "src", inputs / "src", dirs_exist_ok=True)
 
-        # Player contacts and the map actor host share the live campaign
-        # headers. The older 609A group remains isolated on both profiles.
+        # Player contacts and the map actor host must compile together,
+        # including any per-object changes to private headers.
         groups = targets["game"]["compile"]
         player = "src/game/g_active.c"
         legacy = next(group for group in groups if player in group["sources"])
@@ -130,6 +130,14 @@ def main():
             return campaign / path
         return ROOT / path
 
+    # All TUs that index the SP command rings must agree on their size
+    # and on the offset of client_t.reliableCommands. Snapshot and VM
+    # structures also travel across DLLs. A captured pre-campaign header
+    # must never override the selected campaign ABI.
+    shared = {"src/server/server.h", "src/client/client.h", "src/qcommon/qcommon.h"}
+    if campaign is not None:
+        shared.update(path.relative_to(campaign).as_posix()
+                      for path in (campaign / "src").rglob("*.h"))
     active_headers = {}
     products = {}
     for name, target in targets.items():
@@ -138,7 +146,8 @@ def main():
         dependencies = objdir / "dependencies"
         dependencies.mkdir()
         for index, group in enumerate(target["compile"]):
-            headers = header_sets[group["headers"]] if "headers" in group else {}
+            captured = header_sets[group["headers"]] if "headers" in group else {}
+            headers = {k: v for k, v in captured.items() if k not in shared}
             for header in active_headers.keys() | headers.keys():
                 revision = headers.get(header, header)
                 if revision != active_headers.get(header, header):
