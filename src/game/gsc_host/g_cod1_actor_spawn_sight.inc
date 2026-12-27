@@ -253,16 +253,26 @@ static int ActorSightSame(const C1ActorSight*o){
     (o->targetBody.client==level.clients&&level.clients&&o->targetBody.client->pers.connected==CON_CONNECTED&&
      R242ExactATRBytesEqual(&o->targetBody.client->ps,&o->ps,sizeof(o->ps))));
 }
+static int ActorSightLocalPath(const C1ActorSight*o){
+ const C1MapPerception*p=o->update;
+ return !o->cancelled&&!o->script&&!o->initial&&p&&!p->owner&&p->path&&!p->path->interrupt&&!p->path->cover&&
+   !o->actor.avoidance77c.serial&&!cod1TurretWatches[0].base&&!cod1TurretWatches[1].base;
+}
 static int ActorSightCurrent(void*ctx){
  C1ActorSight*o=ctx;
  int ok;
  if(!o||o!=cod1Sight)return 0;
  if(o->checking){o->cancelled=1;return 0;}
  o->checking=1;
- /* Both ActorSightSame calls include the perception snapshot.
-  * ActorControllerCurrent checks the live controller immediately before
-  * and after invoking its provider. No controller exists on a path. */
- ok=ActorSightSame(o)&&(o->script?ActorLookFence(o->script):
+ /* ActorSightSame already checks the full path snapshot through
+  * ActorMapPerceptionSnapshot. On the synchronous local path the middle
+  * check is that same read with no provider. Keep both fences for every
+  * callback, including interrupt/cover paths, and for observable reads
+  * of a player obstruction or a writable catalog under WriteWatch.
+  * Classify before the first read. A callback can change the route. */
+ int local=ActorSightLocalPath(o);
+ ok=ActorSightSame(o);
+ if(ok&&!local)ok=(o->script?ActorLookFence(o->script):
     o->initial?ActorTargetScanCurrent(o->initial,&o->observer):
     o->update?(o->update->path?ActorMapPerceptionCurrent(o->update):
                ActorControllerCurrent(o->update->owner)):

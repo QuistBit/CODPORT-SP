@@ -16,9 +16,11 @@ typedef struct {
  int checking,cancelled,initial,observer;
  C1MapPerception*update;
  Pair*pair;
+ struct {struct {int serial;} avoidance77c;} actor;
  int*script;
 } C1ActorSight;
 static C1ActorSight*cod1Sight;
+static struct {int base;} cod1TurretWatches[2];
 static int cod1SpawnControllerScope;
 static int ready,moving,snapshot,scans,reads,providers,behavior,scopes,valid;
 static int ActorSightCurrent(void*);
@@ -40,7 +42,11 @@ static int ActorControllerCurrent(int owner){
  ok=provider();return ActorControllerScope(owner)&&ok;
 }
 static int ActorMapPerceptionSnapshot(const C1MapPerception*p){
- ++scans;return (p->path?!p->owner:!!p->owner)&&ready;
+ ++scans;
+ if(behavior==7&&p->path&&(p->path->interrupt||p->path->cover)){
+  p->path->interrupt=p->path->cover=0;ready=0;return 1;
+ }
+ return (p->path?!p->owner:!!p->owner)&&ready;
 }
 static int ActorSightSame(const C1ActorSight*o){
  ++reads;
@@ -66,7 +72,8 @@ int main(void){
   assert(!o.checking);
   assert(providers==(source<=3&&mutate<4&&callback));
   if(!source&&mutate<4){
-   assert(reads==2&&scans==3);
+   if(path.interrupt||path.cover)assert(reads==2&&scans==3);
+   else assert(reads==1&&scans==1);
   }
   if(source==1&&mutate<4){
    assert(reads==(mutate==1?1:2)&&scans==(mutate?1:2));
@@ -77,6 +84,28 @@ int main(void){
   assert(!ActorSightCurrent(&o)&&!o.checking);
   o.checking=1;assert(!ActorSightCurrent(&o)&&o.cancelled);o.checking=0;
   cod1Sight=NULL;assert(!ActorSightCurrent(&o)&&!ActorSightCurrent(NULL));++count;
+ }
+ /* A provider that drops its path role is still fenced on return. */
+ for(int i=0;i<2;i++){
+  Path path={i,!i};
+  C1MapPerception p={0,&path};
+  C1ActorSight o={0};
+  o.update=&p;cod1Sight=&o;reads=scans=moving=snapshot=0;ready=1;behavior=7;
+  assert(!ActorSightCurrent(&o)&&!o.checking&&reads==1&&scans==2);
+ }
+ behavior=0;
+ for(int i=0;i<4;i++){
+  Path path={0};
+  C1MapPerception p={0,&path};
+  C1ActorSight o={0};
+  o.update=&p;cod1Sight=&o;reads=scans=providers=moving=snapshot=0;ready=valid=1;
+  if(i<2)cod1TurretWatches[i].base=1;
+  o.actor.avoidance77c.serial=i==2;
+  assert(ActorSightCurrent(&o)&&!o.checking&&!providers);
+  assert(i==3?(reads==1&&scans==1):(reads==2&&scans==3));
+  ++moving;
+  assert(!ActorSightCurrent(&o)&&!o.checking);
+  cod1TurretWatches[0].base=cod1TurretWatches[1].base=0;
  }
  for(int edit=0;edit<7;edit++){
   C1ActorSight o={0};int query=12;
@@ -128,7 +157,8 @@ def main():
     assert "ActorControllerScope(o)" in before and "ActorControllerScope(o)" in after
     assert "ActorMapPerceptionSnapshot(o->update)" in function(sight, "ActorSightSame")
     code = "\n".join((function(sense, "ActorMapPerceptionSame"),
-                      function(sense, "ActorMapPerceptionCurrent"), function(sight, "ActorSightCurrent")))
+                      function(sense, "ActorMapPerceptionCurrent"),
+                      function(sight, "ActorSightLocalPath"), function(sight, "ActorSightCurrent")))
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "owner.c").write_text(CHECK.replace("/* production */", code), encoding="utf-8")
