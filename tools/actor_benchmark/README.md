@@ -6,7 +6,7 @@
 
 ## Осмотр
 
-Для уже собранного порта положите два файла карты в `main/maps` его профиля. Из исходников их создаёт команда
+При сборке с `--campaign` файлы создаются автоматически. Запустите `Play-Actor-Benchmark.cmd` в каталоге сборки или `ActorBenchmark.cmd` в версии Lite. Для отдельной установки двух файлов карты в `main/maps` профиля используйте команду
 
 ```powershell
 python -B tools/actor_benchmark/build.py --out build/lab/profile-native/main
@@ -31,6 +31,9 @@ spmap actor_benchmark
 python -B tools/build_windows.py --campaign --output build/lab
 python -B tools/build_windows.py --campaign --actor-profile --output build/profiled
 python -B tools/actor_benchmark/test_benchmark.py
+python -B tools/actor_benchmark/test_cover.py
+python -B tools/tests/run_actor_benchmark_input_test.py
+python -B tools/tests/run_actor_benchmark_actions_test.py
 python -B tools/tests/run_actor_benchmark_ui.py
 python -B tools/tests/run_actor_benchmark_ui.py --asan
 ```
@@ -52,14 +55,16 @@ python -B tools/actor_benchmark/bench.py --port build/profiled/bin --game "$game
 | `standing` | Неподвижная группа, проверка отсутствия перемещения |
 | `waiting` | Ожидание с пробуждением GSC раз в 0,2 с |
 | `move` | Общий старт на маршруте длиной 960 единиц |
-| `follow` | Цель на игроке, в исходной серии игрок стоит |
+| `follow` | В пакетной серии игрок получает 90 команд движения с двумя разворотами. Вручную перемещайте игрока сами |
 | `opposing` | Встречные цели групп |
 | `detect` | Пассивные противники, cansee и выбор цели |
-| `combat` | Противники с разрешённым боем, контроль контакта и выбора цели |
-| `cover` | Подход к узлам укрытия. Первая версия проверяет перемещение и контакт, захват второго укрытия требует отдельной проверки |
+| `combat` | Противники с разрешённым боем. Для пары и больших групп требуется опубликованный выстрел |
+| `cover` | Для пары и больших групп требуется фактическое удержание двух разных узлов одним бойцом |
 | `animation` | Вызов animscripted, рост времени клипа и уведомление о завершении |
-| `damage` | Урон, проверка ранения и смерти |
+| `damage` | После защиты при загрузке первая атака ранит группу, вторая проверяет гибель |
 | `spawn` | Последовательная регистрация по одному NPC за шаг через stalingradspawn |
+
+Если действие не состоялось, попытка получает статус `INVALID`. Для режимов следования, ранений и смены укрытий оставьте как минимум стандартное время наблюдения и проверьте строки `[ActorBench] actions`, `leader` и `witnesses`. Открытые расхождения перечислены в [отчёте по GSC](../../docs/optimization/actor-performance/2026-12-27-gsc/README.md).
 
 Каждая попытка получает собственный `fs_homepath` и процесс. В пакетном режиме `ab_batch 1` вместе с `ab_exit 1` разрешают штатному UI однократно нажать Enter на видимом действии `playerstart` только на локальном `actor_benchmark`. Активный savegame, неоднозначное действие, неверная карта или чужой ввод блокируют автозапуск. Первый шаг управления фиксируется в журнале. Изменения файлов и исход запуска проверяются даже при частичном результате. `--visible` показывает окно. `--hash-pk3` включает полное хеширование архивов. `--software` требует собственную совместимую x86-библиотеку OpenGL в каталоге порта и отдельную серию для программного рендерера.
 
