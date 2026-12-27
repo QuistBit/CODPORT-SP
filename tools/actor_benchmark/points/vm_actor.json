@@ -749,6 +749,10 @@
       {
         "anchor": "    GscEntityExecutionCertificate copy;int current;uint64_t time_root;",
         "before": "C1PERF_WORK(\"entity_cert\",1);"
+      },
+      {
+        "anchor": "    if(r->anim_data_enabled&&!checkedProgram&&!anim_data_current(r,task))return 0;",
+        "before": "C1PERF_WORK(\"program_pair_hit\",checkedProgram);"
       }
     ]
   },

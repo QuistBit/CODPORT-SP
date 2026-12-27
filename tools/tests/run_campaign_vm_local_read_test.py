@@ -634,8 +634,92 @@ static void receiver_cases(void){
     }
     puts("PASS receiver task reads, fresh method targets, stale peer and classifier retirement");
 }
+static int compositeReads,developerReads,programLive;
+static int paired_animation(uint64_t receipt){
+    ++compositeReads;
+    return receipt==51&&programLive;
+}
+static int paired_developer(uint64_t receipt){
+    ++developerReads;
+    return receipt==7&&paired_animation(51);
+}
+static int inactive(void){return 0;}
+static Task *setup_pair(void){
+    Task *t;
+    memset(&runtime,0,sizeof(runtime));
+    memset(&program,0,sizeof(program));
+    t=bind_task(1);
+    runtime.anim_data.current=paired_animation;
+    runtime.animation_namespace.map_certificate=runtime.anim_data;
+    runtime.readonly_context.animation=runtime.anim_data;
+    runtime.readonly_context.developer_program=runtime.anim_data;
+    program.developer.certificate.current=paired_developer;
+    runtime.readonly_context.developer=program.developer.certificate;
+    developerReads=compositeReads=number_effect=0;
+    programLive=1;
+    return t;
+}
+static void composite_program_cases(void){
+    Task *t;
+    GscRuntime *r=&runtime;
+    GscReadOnlyContext *scan=&r->readonly_context;
+    int i;
+    for(i=0;i<4;i++){
+        int n;
+        t=setup_pair();
+        if(i==1)t->map_certificate=runtime.anim_data;
+        if(i==2)t->map_certificate.receipt=0;
+        if(i==3)t->certificate.serial=0;
+        for(n=1;n<=12;n++){
+            assert(entity_certificate_current(r,t));
+            assert(developerReads==n&&compositeReads==n);
+            assert(owners==((i==1||i==2)?0:n));
+            assert(actors==(i==3?0:n));
+        }
+        /* The next certificate must observe an immediate live change.
+         * A direct animation read is never covered by the developer. */
+        assert(anim_data_current(r,t)&&compositeReads==13);
+        programLive=0;
+        assert(!entity_certificate_current(r,t)&&compositeReads==14);
+        assert(developerReads==13&&r->error[0]);
+    }
+    for(i=1;i<=13;i++){
+        t=setup_pair();
+        switch(i){
+        case 1:r->native_readonly_scan=0;break;
+        case 2:r->map_actor_animations_enabled=0;break;
+        case 3:scan->developer_program.receipt++;break;
+        case 4:scan->developer_program.current=animation;break;
+        case 5:program.map_developer_selected=0;break;
+        case 6:scan->developer.current=developer;break;
+        case 7:scan->developer.receipt++;break;
+        case 8:scan->animation.receipt++;break;
+        case 9:scan->animation.current=animation;break;
+        case 10:scan->frame_active=NULL;break;
+        case 11:scan->frame_active=inactive;break;
+        case 12:r->readonly_entity_user=r;break;
+        case 13:r->readonly_entity_validate=NULL;break;
+        }
+        assert(entity_certificate_current(r,t));
+        assert(developerReads==1&&compositeReads==2&&owners==1&&actors==1);
+    }
+    t=setup_pair();program.developer_selected=0;
+    assert(entity_certificate_current(r,t)&&!developerReads&&compositeReads==1);
+    t=setup_pair();r->animation_namespace.identity=0;
+    assert(!entity_certificate_current(r,t)&&r->error[0]&&compositeReads==1&&!owners);
+    t=setup_pair();r->animation_namespace.map_certificate.receipt=52;
+    assert(!entity_certificate_current(r,t)&&r->error[0]&&compositeReads==1&&!owners);
+    t=setup_pair();live=0;
+    assert(!entity_certificate_current(r,t)&&t->status==TASK_DEAD&&actors==1);
+    t=setup_pair();number_effect=7;
+    assert(!entity_certificate_current(r,t)&&t->status==TASK_DEAD&&owners==1&&!actors);
+    memset(&runtime,0,sizeof(runtime));
+    memset(&program,0,sizeof(program));
+    puts("PASS paired developer program, 13 independent fallback cases and immediate owner retirement");
+}
 int main(void){
     int m,one=0;
+    composite_program_cases();
     actor_bound_cases();
     numeric_cases();
     numeric_refreshes();

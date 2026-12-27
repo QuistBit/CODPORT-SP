@@ -116,6 +116,15 @@ int trap_Cod1ProgramControls(const char *developer,const char *save,const char *
  }
 }
 #include "handoff.inc"
+static int moduleReads,settingReads;
+static int GscTestModuleReadCurrent(void){
+ assert(bulkReads==moduleReads+1);++moduleReads;return 1;
+}
+static int trap_Cvar_VariableIntegerValue(const char *name){
+ assert(!strcmp(name,"developer_script")&&moduleReads==settingReads+1);
+ ++settingReads;return 1;
+}
+#include "developer.inc"
 static void mutate_seal(void){
  assert(flipAt<sizeof(gscNativeProgram.image));
  gscNativeProgram.image[flipAt]^=1;
@@ -237,6 +246,17 @@ int main(void){
  int n,m,cases=0;
  check_map_owner();
  check_live_match();
+ /* Exercise the actual GAME developer callback that vouches for the
+  * animation program. Check order, cancellation and repeated reads. */
+ reset(0);controlsMode=1;bulkReads=moduleReads=settingReads=0;
+ gscMapDeveloper.token=19;gscMapDeveloper.session=gscTestSession;
+ gscMapDeveloper.enabled=1;gscMapDeveloper.epoch=epoch;
+ for(n=0;n<10;n++)assert(GscMapDeveloperCurrent(19));
+ assert(bulkReads==10&&moduleReads==10&&settingReads==10&&!reads);
+ assert(!GscMapDeveloperCurrent(20)&&bulkReads==10);
+ controlsMode=2;
+ assert(!GscMapDeveloperCurrent(19)&&bulkReads==11&&moduleReads==10&&settingReads==10);
+ controlsMode=0;GscMapDeveloperReset();
  /* Even a matching reply does not authorize an expired map or changed
   * declaration, and a legacy provider still sees every ordered callback. */
  controlsMode=1;bulkReads=0;reset(0);bulkReads=0;
@@ -339,6 +359,9 @@ def main():
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
         (path / "handoff.inc").write_text(keep, encoding="utf-8")
+        developer = (HOST / "g_cod1_map_developer.inc").read_text(encoding="utf-8")
+        (path / "developer.inc").write_text(developer[:developer.index("static int GscMapDeveloperSelect(")],
+                                             encoding="utf-8")
         (path / "program.c").write_text(PRELUDE, encoding="utf-8")
         (path / "map.c").write_text(vehicle_probe(), encoding="utf-8")
         subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3", "/fp:strict",

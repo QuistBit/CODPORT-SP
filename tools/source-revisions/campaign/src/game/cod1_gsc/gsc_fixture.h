@@ -1605,6 +1605,9 @@ typedef struct {
     int (*damage_trigger_current)(const GscEntityRef *,uint64_t);
     int (*script_model_current)(const GscEntityRef *,uint64_t);
     int (*spawner_current)(const GscEntityRef *,uint64_t);
+    /* Native campaign only. A successful developer check invokes this
+     * exact program validator. A zero receipt declares no such guarantee. */
+    GscMapExecutionCertificate developer_program;
 } GscReadOnlyContext;
 void gsc_runtime_bind_readonly_context(GscRuntime *, const GscReadOnlyContext *,
     void *, int (*validate)(void *, const GscEntityRef *));

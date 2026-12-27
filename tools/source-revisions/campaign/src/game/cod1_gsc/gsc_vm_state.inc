@@ -37,17 +37,37 @@ static int entity_certificate_current(GscRuntime *r,Task *task) {
     if(!r237_owner_current(r,time_root))return rfail(r,0,"Task has no current time-root allocation");
     if(!developer_runtime_current(r))return 0;
     if(!r237_owner_current(r,time_root))return rfail(r,0,"time-root changed during developer validation");
-    /* Only the exact bound GAME map validator is pure. It reads the same
-     * receipt below in actor animation threads. Do not retain its result
-     * across any script step, host call, scheduler decision or return. */
-    int checkedAnimationMap=r->anim_data_enabled && r->animation_namespace_enabled &&
-        !r->animation_refs_enabled && r->readonly_context.frame_active &&
-        r->readonly_entity_user==r->entities.user && r->readonly_entity_validate==r->entities.validate &&
-        r->anim_data.receipt && r->anim_data.receipt==task->map_certificate.receipt &&
-        r->anim_data.current==task->map_certificate.current &&
-        r->anim_data.receipt==r->readonly_context.animation.receipt &&
-        r->anim_data.current==r->readonly_context.animation.current && r->readonly_context.frame_active();
-    if(r->anim_data_enabled&&!anim_data_current(r,task))return 0;
+    /* GscMapDeveloperCurrent checks the live campaign program before its
+     * final synchronous cvar reads. Only GAME's matching native binding
+     * declares this relationship. It is valid in this invocation alone.
+     * Keep validation of the namespace, Task, map and entity independent. */
+    const GscReadOnlyContext *scan=&r->readonly_context;
+    int checkedAnimationMap=0,checkedProgram=0;
+    if(r->anim_data_enabled && r->animation_namespace_enabled &&
+       !r->animation_refs_enabled && scan->frame_active &&
+       r->readonly_entity_user==r->entities.user && r->readonly_entity_validate==r->entities.validate &&
+       r->anim_data.receipt && r->anim_data.receipt==scan->animation.receipt &&
+       r->anim_data.current==scan->animation.current){
+        const GscProgram *g=r->program;
+        int sameMap=task->map_certificate.receipt==r->anim_data.receipt &&
+                    task->map_certificate.current==r->anim_data.current;
+        int shared=r->native_readonly_scan==1 && r->map_actor_animations_enabled &&
+            scan->developer_program.receipt==r->anim_data.receipt &&
+            scan->developer_program.current==r->anim_data.current &&
+            g->developer_selected && g->map_developer_selected &&
+            !g->developer_value_only && !r->developer_admitted &&
+            g->developer.certificate.receipt==scan->developer.receipt &&
+            g->developer.certificate.current==scan->developer.current;
+        if((sameMap||shared)&&scan->frame_active()){
+            checkedAnimationMap=sameMap;
+            /* No reference provider or other callback can intervene here.
+             * Fall through to the regular validator for all errors. */
+            checkedProgram=shared && task->status!=TASK_DEAD &&
+                !r->entity_prepare_busy && !r->entity_certificate_busy &&
+                animation_namespace_scope(r);
+        }
+    }
+    if(r->anim_data_enabled&&!checkedProgram&&!anim_data_current(r,task))return 0;
     if(!r237_owner_current(r,time_root))return rfail(r,0,"time-root changed during animation validation");
     if(task->map_certificate.receipt) {
         GscMapExecutionCertificate map=task->map_certificate;
