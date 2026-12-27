@@ -4,10 +4,33 @@
 #include "../game/bg_cod1_voice_stream.h"
 #include "snd_cod1_stream_wav.h"
 #include <limits.h>
-typedef struct {int active,draining,primed,effectiveRate,lastClock,outputRate;fileHandle_t file;cod1VoiceRequest request;} SCVTrack;
+typedef struct {int active,draining,primed,effectiveRate,lastClock,outputRate,resultIndex;fileHandle_t file;cod1VoiceRequest request;} SCVTrack;
 static SCVTrack scvTracks[MAX_STREAMING_SOUNDS];
 typedef struct {C1NIdentity identity;int status;} SCVResult;
-static SCVResult scvResults[1024];
+static SCVResult scvResults[C1V_ENTITY_TRACKS+C1V_AUTO_TRACKS];
+static C1VAutoStreams scvAuto;
+/* A physical stream can be reused before CGAME polls the drain. Keep
+ * independent results for auto events even on a single entity. */
+static int SCV_ResultIndex(const C1NPacket *packet,int open){
+ C1NIdentity id=C1N_PacketIdentity(packet);
+ int i;
+ if(packet->sound.channel)return (int)id.entity;
+ i=open?C1V_AutoOpen(&scvAuto,&id):C1V_AutoFind(&scvAuto,&id);
+ return i<0?-1:C1V_ENTITY_TRACKS+i;
+}
+static void SCV_ResetResults(void){
+ memset(scvResults,0,sizeof(scvResults));
+ memset(&scvAuto,0,sizeof(scvAuto));
+}
+static int SCV_Status(const C1NPacket *packet){
+ int i=SCV_ResultIndex(packet,0);
+ C1NIdentity id=C1N_PacketIdentity(packet);
+ int status;
+ if(i<0||memcmp(&id,&scvResults[i].identity,sizeof(id)))return -1;
+ status=scvResults[i].status;
+ if(!packet->sound.channel&&status<=0)C1V_AutoClose(&scvAuto,&id);
+ return status;
+}
 static uint64_t scvRevision=1,scvIncarnation,scvEpoch,scvSequence;
 static uint32_t scvModule;
 /* GSC effects have their own scene epoch (often2); it is not the high32
@@ -23,34 +46,53 @@ static int SCV_Current(void *u){SCVLease *l=u;return l&&l->revision==scvRevision
  * original RIFF chunks through bounded sequential reads; only rewind at zero. */
 static int SCV_Position(SCVLease *l,uint32_t at){unsigned char discard[8192];uint32_t n;if(!SCV_Current(l)||at>INT_MAX)return 0;if(at<l->position){if(FS_Seek(l->file,0,FS_SEEK_SET)<0||!SCV_Current(l))return 0;l->position=0;}while(l->position<at){n=at-l->position;if(n>sizeof(discard))n=sizeof(discard);if(FS_Read(discard,(int)n,l->file)!=(int)n||!SCV_Current(l))return 0;l->position+=n;}return 1;}
 static int SCV_ReadAt(void *u,uint32_t at,void *out,size_t n){SCVLease *l=u;if(n>INT_MAX||!SCV_Position(l,at))return 0;if(FS_Read(out,(int)n,l->file)!=(int)n||!SCV_Current(l))return 0;l->position+=(uint32_t)n;return 1;}
-static int SCV_Close(int i){fileHandle_t f;streamingSound_t *ss;uint64_t retired;if(!SCV_Reserved(i))return 1;ss=&streamingSounds[i];f=scvTracks[i].file;{SCVResult *result=&scvResults[scvTracks[i].request.packet.sound.entity];result->identity=C1N_PacketIdentity(&scvTracks[i].request.packet);result->status=-1;}memset(&scvTracks[i],0,sizeof(scvTracks[i]));SCV_Advance();retired=scvRevision;if(ss->file==f){ALab_ResetStream(i);memset(ss,0,sizeof(*ss));s_rawend[i]=s_rawpainted[i]=0;memset(&s_rawVolume[i],0,sizeof(s_rawVolume[i]));if(f&&numStreamingSounds>0)--numStreamingSounds;}if(f){Sys_EndStreamedFile(f);FS_FCloseFile(f);}return retired==scvRevision&&retired!=UINT64_MAX;}
+static int SCV_Close(int i){fileHandle_t f;streamingSound_t *ss;uint64_t retired;if(!SCV_Reserved(i))return 1;ss=&streamingSounds[i];f=scvTracks[i].file;scvResults[scvTracks[i].resultIndex].status=-1;memset(&scvTracks[i],0,sizeof(scvTracks[i]));SCV_Advance();retired=scvRevision;if(ss->file==f){ALab_ResetStream(i);memset(ss,0,sizeof(*ss));s_rawend[i]=s_rawpainted[i]=0;memset(&s_rawVolume[i],0,sizeof(s_rawVolume[i]));if(f&&numStreamingSounds>0)--numStreamingSounds;}if(f){Sys_EndStreamedFile(f);FS_FCloseFile(f);}return retired==scvRevision&&retired!=UINT64_MAX;}
 static int SCV_ClearOwned(void){int i;SCV_Advance();for(i=1;i<MAX_STREAMING_SOUNDS;i++)if(!SCV_Close(i))return 0;return scvRevision!=UINT64_MAX;}
 static void S_Cod1VoiceClear(void){int old=scvBusy;scvBusy=1;SCV_ClearOwned();scvBusy=old;}
-void S_Cod1VoiceModuleReset(void){void *lock=crit;int old=scvBusy;uint64_t operation;scvBusy=1;SCV_Advance();operation=scvRevision;if(lock)Sys_EnterCriticalSection(lock);if(operation==scvRevision&&SCV_ClearOwned()){scvIncarnation=scvEpoch=scvSequence=0;scvModule=0;memset(scvResults,0,sizeof(scvResults));}if(lock)Sys_LeaveCriticalSection(lock);scvBusy=old;}
+void S_Cod1VoiceModuleReset(void){void *lock=crit;int old=scvBusy;uint64_t operation;scvBusy=1;SCV_Advance();operation=scvRevision;if(lock)Sys_EnterCriticalSection(lock);if(operation==scvRevision&&SCV_ClearOwned()){scvIncarnation=scvEpoch=scvSequence=0;scvModule=0;SCV_ResetResults();}if(lock)Sys_LeaveCriticalSection(lock);scvBusy=old;}
 static int SCL_DisplaceLoop(const cod1VoiceRequest *r);
 int S_Cod1VoiceStream(const struct cod1VoiceRequest_s *input){
- cod1VoiceRequest r;SCVLease lease;C1VFile io;C1VPCM pcm;streamingSound_t pending;fileHandle_t file=0;int i,index=0,replace=0,length,duration=-1,rate;uint64_t after;void *lock;
+ cod1VoiceRequest r;SCVLease lease;C1VFile io;C1VPCM pcm;streamingSound_t pending;fileHandle_t file=0;int i,index=0,replace=0,length,duration=-1,rate,resultIndex;uint64_t after;void *lock;
  if(!input)return -1;r=*input;if(!C1V_RequestValid(&r)||!crit||!snd.s_soundStarted||cls.state!=CA_ACTIVE||!CL_Cod1AmbientAuthorityReady())return -1;
  if(r.operation!=C1V_STREAM_RESET&&(r.incarnation!=scvIncarnation||r.packet.sound.epoch!=scvEpoch||(r.packet.sound.epoch!=SCV_EffectsEpoch()||scvModule!=CL_Cod1AmbientServerId())))return -1;
- if(r.operation==C1V_STREAM_RESET){int previous=scvBusy;uint64_t operation;if(r.incarnation<=scvIncarnation||r.packet.sound.epoch!=SCV_EffectsEpoch())return -1;lock=crit;scvBusy=1;SCV_Advance();operation=scvRevision;Sys_EnterCriticalSection(lock);if(operation==scvRevision&&SCV_ClearOwned()){scvIncarnation=r.incarnation;scvEpoch=r.packet.sound.epoch;scvModule=CL_Cod1AmbientServerId();scvSequence=0;memset(scvResults,0,sizeof(scvResults));duration=0;}operation=scvRevision;Sys_LeaveCriticalSection(lock);if(operation!=scvRevision)duration=-1;scvBusy=previous;return duration;}
- if(r.operation==C1V_STREAM_STATUS){C1NIdentity id=C1N_PacketIdentity(&r.packet);SCVResult result=scvResults[id.entity];return !memcmp(&id,&result.identity,sizeof(id))?result.status:-1;}
+ if(r.operation==C1V_STREAM_RESET){int previous=scvBusy;uint64_t operation;if(r.incarnation<=scvIncarnation||r.packet.sound.epoch!=SCV_EffectsEpoch())return -1;lock=crit;scvBusy=1;SCV_Advance();operation=scvRevision;Sys_EnterCriticalSection(lock);if(operation==scvRevision&&SCV_ClearOwned()){scvIncarnation=r.incarnation;scvEpoch=r.packet.sound.epoch;scvModule=CL_Cod1AmbientServerId();scvSequence=0;SCV_ResetResults();duration=0;}operation=scvRevision;Sys_LeaveCriticalSection(lock);if(operation!=scvRevision)duration=-1;scvBusy=previous;return duration;}
  if(scvBusy||(r.operation==C1V_STREAM_PLAY&&(snd.s_soundMute||dma.speed<=0)))return -1;
  scvBusy=1;lock=crit;lease=SCV_Lease();Sys_EnterCriticalSection(lock);if(!SCV_Current(&lease))goto done;
- for(i=1;i<MAX_STREAMING_SOUNDS;i++)if(SCV_Reserved(i)&&scvTracks[i].request.packet.sound.entity==r.packet.sound.entity){replace=i;break;}
- if(r.operation==C1V_STREAM_STOP){if(!replace||memcmp(&scvTracks[replace].request.packet,&r.packet,sizeof(r.packet)))goto done;SCV_Close(replace);duration=0;goto done;}
+ if(r.operation==C1V_STREAM_STATUS){
+  duration=SCV_Status(&r.packet);
+  goto done;
+ }
+ if(r.operation==C1V_STREAM_STOP){
+  for(i=1;i<MAX_STREAMING_SOUNDS;i++)if(SCV_Reserved(i)&&
+      !memcmp(&scvTracks[i].request.packet,&r.packet,sizeof(r.packet))){
+   if(SCV_Close(i))duration=0;
+   break;
+  }
+  /* A stop may arrive between drain and the next status query. */
+  if(!r.packet.sound.channel)SCV_Status(&r.packet);
+  goto done;
+ }
+ if(r.packet.sound.channel==3){
+  for(i=1;i<MAX_STREAMING_SOUNDS;i++)if(SCV_Reserved(i)&&
+      scvTracks[i].request.packet.sound.channel==3&&
+      scvTracks[i].request.packet.sound.entity==r.packet.sound.entity){replace=i;break;}
+ }
  if(r.packet.sound.sequence<=scvSequence)goto done;
- if(!SCL_DisplaceLoop(&r)||!SCV_Current(&lease))goto done;
+ if(r.packet.sound.channel==3&&(!SCL_DisplaceLoop(&r)||!SCV_Current(&lease)))goto done;
  index=replace;for(i=MAX_STREAMING_SOUNDS-1;!index&&i>0;i--)if(!SCA_Reserved(i)&&!SCV_Reserved(i)&&!SCL_Reserved(i)&&!streamingSounds[i].file)index=i;
  if(!index)goto done;
  length=FS_FOpenFileRead(r.packet.sound.path,&file,qtrue);lease.file=file;if(!file||length<44||!SCV_Current(&lease))goto done;
  io.user=&lease;io.current=SCV_Current;io.read_at=SCV_ReadAt;if(!C1V_Inspect(&io,(uint32_t)length,&pcm)||!SCV_Current(&lease))goto done;
  rate=(int)((double)pcm.rate*r.packet.sound.pitch+0.5);duration=C1V_Duration(&pcm,rate);if(duration<=0||duration>C1N_MAX_DURATION_MS){duration=-1;goto done;}
  if(!SCV_Position(&lease,pcm.offset)||!SCV_Current(&lease)){duration=-1;goto done;}
- memset(&pending,0,sizeof(pending));pending.file=file;pending.info.format=1;pending.info.channels=pcm.channels;pending.info.width=pcm.width;pending.info.rate=pcm.rate;pending.info.samples=pcm.frames;pending.samples=pcm.frames;pending.entnum=r.packet.sound.entity;pending.channel=CHAN_VOICE;Q_strncpyz(pending.name,r.packet.sound.path,sizeof(pending.name));
+ memset(&pending,0,sizeof(pending));pending.file=file;pending.info.format=1;pending.info.channels=pcm.channels;pending.info.width=pcm.width;pending.info.rate=pcm.rate;pending.info.samples=pcm.frames;pending.samples=pcm.frames;pending.entnum=r.packet.sound.entity;pending.channel=r.packet.sound.channel?CHAN_VOICE:CHAN_AUTO;Q_strncpyz(pending.name,r.packet.sound.path,sizeof(pending.name));
  Sys_BeginStreamedFile(file,0x10000);if(!SCV_Current(&lease)){Sys_EndStreamedFile(file);duration=-1;goto done;}
  if(replace){after=scvRevision;SCV_Close(replace);if(scvRevision!=after+1){Sys_EndStreamedFile(file);duration=-1;goto done;}lease.revision=scvRevision;}
  if(!SCV_Current(&lease)){Sys_EndStreamedFile(file);duration=-1;goto done;}
- streamingSounds[index]=pending;s_rawend[index]=s_soundtime;s_rawpainted[index]=0;scvTracks[index].active=1;scvTracks[index].file=file;scvTracks[index].request=r;scvTracks[index].effectiveRate=rate;scvTracks[index].lastClock=s_soundtime;scvTracks[index].outputRate=dma.speed;scvSequence=r.packet.sound.sequence;file=0;++numStreamingSounds;scvResults[r.packet.sound.entity].identity=C1N_PacketIdentity(&r.packet);scvResults[r.packet.sound.entity].status=1;
+ resultIndex=SCV_ResultIndex(&r.packet,1);
+ if(resultIndex<0){Sys_EndStreamedFile(file);duration=-1;goto done;}
+ scvTracks[index].resultIndex=resultIndex;
+  streamingSounds[index]=pending;s_rawend[index]=s_soundtime;s_rawpainted[index]=0;scvTracks[index].active=1;scvTracks[index].file=file;scvTracks[index].request=r;scvTracks[index].effectiveRate=rate;scvTracks[index].lastClock=s_soundtime;scvTracks[index].outputRate=dma.speed;scvSequence=r.packet.sound.sequence;file=0;++numStreamingSounds;scvResults[resultIndex].identity=C1N_PacketIdentity(&r.packet);scvResults[resultIndex].status=1;
  done:if(file)FS_FCloseFile(file);after=scvRevision;Sys_LeaveCriticalSection(lock);if(after!=scvRevision)duration=-1;scvBusy=0;return duration;
 }
 /* Native444B30 scans active/paused voices for alias master35; native444DCD
@@ -104,7 +146,13 @@ static int SCV_Tick(int i){
   t->primed=1;
  }
  t->lastClock=s_soundtime;SCV_Gains(t,&lv,&rv);s_rawVolume[i].left=(int)(256*lv);s_rawVolume[i].right=(int)(256*rv);
- if(t->draining){if(s_rawend[i]<=s_soundtime){C1NIdentity id=C1N_PacketIdentity(&t->request.packet);if(SCV_Close(i))scvResults[id.entity].status=0;}return 1;}
+ if(t->draining){
+  if(s_rawend[i]<=s_soundtime){
+   int resultIndex=t->resultIndex;
+   if(SCV_Close(i))scvResults[resultIndex].status=0;
+  }
+  return 1;
+ }
  scvBusy=1;lease=SCV_Lease();p=&t->request.packet.sound;if(s_rawend[i]<s_soundtime)s_rawend[i]=s_soundtime;
  while(ss->samples>0&&s_rawend[i]<s_soundtime+MAX_RAW_SAMPLES){
   frames=(int)(((int64_t)(MAX_RAW_SAMPLES-(s_rawend[i]-s_soundtime))*t->effectiveRate)/dma.speed);if(frames<=0)break;
