@@ -4,6 +4,14 @@
 
 Записи идут от новых к старым. Изменения в п.п. рассчитываются только для двух доступных общих оценок. Изменения критериев при N/A сохраняются отдельно.
 
+## 0732 · [E0734](native-game-runtime/evidence/iteration-0732/README.md)
+
+В проверке E0734 на Windows GSC запустился без аргументов у EXE на 950 мс. Отдельно проверено приземление при сервере -1966357119. В GAME восстановлен возврат из сценарной анимации в бой. Оценки сохранены.
+
+Затронуты в технической работе — [ENGINE · запуск Windows x86 и цикл приложения](ENGINE_SYSTEMS_READINESS.md#s-engine), [Серверный кадр и планировщик GAME](ENGINE_SYSTEMS_READINESS.md#s-server), [Клиент ENGINE · подключение и смена состояния](ENGINE_SYSTEMS_READINESS.md#s-client), [Windows, клавиатура, мышь и usercmd](ENGINE_SYSTEMS_READINESS.md#s-input), [GSC · встроенные методы и поля объектов](ENGINE_SYSTEMS_READINESS.md#s-natives), [GAME · сущности и жизненный цикл уровня](ENGINE_SYSTEMS_READINESS.md#s-game), [Actor · создание, привязка и INIT](ENGINE_SYSTEMS_READINESS.md#s-actor), [Сценарная анимация · animscripted и MAIN](ENGINE_SYSTEMS_READINESS.md#s-scripted), [NPC AI · Think и порядок обработки](ENGINE_SYSTEMS_READINESS.md#s-think), [Навигация · поиск пути и цель](ENGINE_SYSTEMS_READINESS.md#s-route), [NPC · атака, стрельба и укрытия](ENGINE_SYSTEMS_READINESS.md#s-npc-combat).
+
+Критерии и оценки не изменились.
+
 ## 0731 · [E0733](native-game-runtime/evidence/iteration-0731/README.md)
 
 E0733. Исправлен отказ getKeyBinding при отрицательном идентификаторе сервера. Проверена загрузка и высадка на Windows с точным номером из журнала DroidDeck. Исправлен обход погибшего бойца. Оценки сохранены.

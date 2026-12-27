@@ -146,11 +146,11 @@
     "period": 10,
     "source": "../deferred-research/readiness.py"
   },
-  "iteration": 731,
-  "experiment": "E0733",
-  "development_count": 667,
+  "iteration": 732,
+  "experiment": "E0734",
+  "development_count": 668,
   "inventory_complete": false,
-  "src_tree": "30028249dcb3103716310db8177638cae7d1f023",
+  "src_tree": "f28b540898ce3d9d497a2e440aca2f080739fd16",
   "evidence": {
     "exe": "native-game-runtime/EXECUTABLE_STATUS.md",
     "E0607": "native-game-runtime/evidence/iteration-0605/README.md",
@@ -416,7 +416,8 @@
     "E0730": "native-game-runtime/evidence/iteration-0728/README.md",
     "E0731": "native-game-runtime/evidence/iteration-0729/README.md",
     "E0732": "native-game-runtime/evidence/iteration-0730/README.md",
-    "E0733": "native-game-runtime/evidence/iteration-0731/README.md"
+    "E0733": "native-game-runtime/evidence/iteration-0731/README.md",
+    "E0734": "native-game-runtime/evidence/iteration-0732/README.md"
   },
   "groups": {
     "server": {
@@ -1613,7 +1614,7 @@
         "fs",
         "config"
       ],
-      "implemented": "WolfSP запускает отдельную SP-сессию и удерживает процесс при смене карт.",
+      "implemented": "WolfSP запускает отдельную SP-сессию и удерживает процесс при смене карт. E0734. В проверке E0734 на Windows GSC запустился без аргументов у EXE на 950 мс. Отдельно проверено приземление при сервере -1966357119. В GAME восстановлен возврат из сценарной анимации в бой.",
       "remaining": "Проверить перезапуск, восстановление после ошибки и все варианты завершения.",
       "blockers": "Приёмка нескольких модулей пока зависит от согласованного комплекта.",
       "sources": [
@@ -1627,7 +1628,8 @@
         "E0724",
         "E0725",
         "E0726",
-        "E0733"
+        "E0733",
+        "E0734"
       ],
       "gates": {
         "F": "++--",
@@ -1663,7 +1665,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 731,
+      "last_review": 732,
       "scores": {
         "F": 50,
         "A": 25,
@@ -1849,7 +1851,8 @@
         "E0724",
         "E0725",
         "E0726",
-        "E0733"
+        "E0733",
+        "E0734"
       ],
       "gates": {
         "F": "++--",
@@ -1891,7 +1894,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 731,
+      "last_review": 732,
       "scores": {
         "F": 50,
         "A": 50,
@@ -2006,7 +2009,8 @@
         "E0730",
         "E0731",
         "E0732",
-        "E0733"
+        "E0733",
+        "E0734"
       ],
       "gates": {
         "F": "++--",
@@ -2053,7 +2057,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 731,
+      "last_review": 732,
       "scores": {
         "F": 50,
         "A": 25,
@@ -2699,7 +2703,8 @@
         "E0724",
         "E0725",
         "E0728",
-        "E0733"
+        "E0733",
+        "E0734"
       ],
       "gates": {
         "F": "++--",
@@ -2740,7 +2745,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 731,
+      "last_review": 732,
       "scores": {
         "F": 50,
         "A": 25,
@@ -3001,7 +3006,8 @@
         "E0674",
         "E0725",
         "E0728",
-        "E0733"
+        "E0733",
+        "E0734"
       ],
       "gates": {
         "F": "++--",
@@ -3041,7 +3047,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 731,
+      "last_review": 732,
       "scores": {
         "F": 50,
         "A": 25,
@@ -3497,7 +3503,8 @@
         "E0730",
         "E0731",
         "E0732",
-        "E0733"
+        "E0733",
+        "E0734"
       ],
       "gates": {
         "F": "++--",
@@ -3545,7 +3552,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 731,
+      "last_review": 732,
       "scores": {
         "F": 50,
         "A": 50,
@@ -3768,7 +3775,8 @@
         "E0730",
         "E0731",
         "E0732",
-        "E0733"
+        "E0733",
+        "E0734"
       ],
       "gates": {
         "F": "+---",
@@ -3814,7 +3822,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 731,
+      "last_review": 732,
       "scores": {
         "F": 20,
         "A": 25,
@@ -4429,7 +4437,8 @@
         "E0728",
         "E0729",
         "E0730",
-        "E0731"
+        "E0731",
+        "E0734"
       ],
       "gates": {
         "F": "+---",
@@ -4470,7 +4479,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 729,
+      "last_review": 732,
       "scores": {
         "F": 20,
         "A": 25,
@@ -4714,7 +4723,8 @@
         "E0730",
         "E0731",
         "E0732",
-        "E0733"
+        "E0733",
+        "E0734"
       ],
       "gates": {
         "F": "+---",
@@ -4745,7 +4755,7 @@
         ]
       },
       "last_assessment": 632,
-      "last_review": 731,
+      "last_review": 732,
       "scores": {
         "F": 20,
         "A": null,
@@ -5509,7 +5519,8 @@
         "E0730",
         "E0731",
         "E0732",
-        "E0733"
+        "E0733",
+        "E0734"
       ],
       "gates": {
         "F": "++--",
@@ -5561,7 +5572,7 @@
         ]
       },
       "last_assessment": 646,
-      "last_review": 731,
+      "last_review": 732,
       "scores": {
         "F": 50,
         "A": 50,
@@ -6108,7 +6119,8 @@
         "E0730",
         "E0731",
         "E0732",
-        "E0733"
+        "E0733",
+        "E0734"
       ],
       "gates": {
         "F": "++--",
@@ -6161,7 +6173,7 @@
         ]
       },
       "last_assessment": 633,
-      "last_review": 731,
+      "last_review": 732,
       "scores": {
         "F": 50,
         "A": 50,
@@ -12791,6 +12803,25 @@
         "bootstrap"
       ],
       "reason": "E0733. Исправлен отказ getKeyBinding при отрицательном идентификаторе сервера. Проверена загрузка и высадка на Windows с точным номером из журнала DroidDeck. Исправлен обход погибшего бойца. Оценки сохранены.",
+      "changes": {}
+    },
+    {
+      "iteration": 732,
+      "experiment": "E0734",
+      "affected": [
+        "engine",
+        "server",
+        "client",
+        "input",
+        "natives",
+        "game",
+        "actor",
+        "scripted",
+        "think",
+        "route",
+        "npc-combat"
+      ],
+      "reason": "В проверке E0734 на Windows GSC запустился без аргументов у EXE на 950 мс. Отдельно проверено приземление при сервере -1966357119. В GAME восстановлен возврат из сценарной анимации в бой. Оценки сохранены.",
       "changes": {}
     }
   ],
