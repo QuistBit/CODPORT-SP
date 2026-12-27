@@ -398,8 +398,15 @@ static int ActorMapRootDelay(const cod1ActorRecord_t*a){
  pair=ActorMapYieldState(a);
  if(pair<0||(pair?a->mapPath.singleWait!=0:a->mapPath.singleWait!=1))return 0;
  if(!count)return !a->pathGraphReceipt&&!C1PFWord(p,0x380);
- return a->pathGraphReceipt==a->goalGraphReceipt&&C1PFData(p,a->nativeData.entity.origin)&&
-    (tail==2047||(pair==2?(tail>0&&tail<2046):pair==1&&tail==(int)a->avoidance77c.owner.slot));
+ if(a->pathGraphReceipt!=a->goalGraphReceipt||!C1PFData(p,a->nativeData.entity.origin))return 0;
+ /* 53460 can drop +778/+77C in another Actor's scan. Neither that
+  * pass nor 5FA70 resets +6FE. While +770 is active, 53500 returns
+  * before using the path cursor or looking up that slot. Only an
+  * actual pair above requires a matching live owner. */
+ if(tail==2047)return 1;
+ if((unsigned)tail>=2046u)return 0;
+ if(!pair)return 1;
+ return pair==2?tail>0:pair==1&&tail==(int)a->avoidance77c.owner.slot;
 }
 static int ActorMapStopDelay(const cod1ActorRecord_t*a,int now){
  return now>=0&&a->mapPath.timeout>now&&a->mapPath.timeout-now<=500&&

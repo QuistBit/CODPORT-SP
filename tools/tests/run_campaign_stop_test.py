@@ -943,10 +943,23 @@ static void validateStop(void){
    REFUSE_ROOT_WAIT(bad.alive=0);
    REFUSE_ROOT_WAIT(C1PFSetShort(bad.defaults.pathWords,0x382,1));
    REFUSE_ROOT_WAIT(C1PFSetShort(bad.defaults.pathWords,0x386,2));
-   REFUSE_ROOT_WAIT(C1PFSetShort(bad.defaults.pathWords,0x38a,22));
+   REFUSE_ROOT_WAIT(C1PFSetShort(bad.defaults.pathWords,0x38a,-1));
+   REFUSE_ROOT_WAIT(C1PFSetShort(bad.defaults.pathWords,0x38a,2046));
+   REFUSE_ROOT_WAIT(C1PFSetShort(bad.defaults.pathWords,0x38a,2048));
+   if(paired)REFUSE_ROOT_WAIT(C1PFSetShort(bad.defaults.pathWords,0x38a,22));
 #undef REFUSE_ROOT_WAIT
-   C1PFSetShort(next.defaults.pathWords,0x38a,21);
-   assert(ActorMapStopDelay(&next,now)==paired);
+   /* A scan can drop +778/+77C while the Actor is searching. The
+    * next sidestep inherits a numeric +6FE without an active pair.
+    * It must not probe that slot or edit the waiting route. */
+   for(int idx=0;idx<5;idx++){
+    const int tails[5]={21,22,0,880,2047};
+    const int tail=tails[idx],ok=!paired||tail==21||tail==2047;
+    cod1ActorRecord_t held=next,before;
+    C1PFSetShort(held.defaults.pathWords,0x38a,tail);before=held;
+    assert(ActorMapStopDelay(&held,now)==ok);
+    assert(ActorMapStepObstacles(NULL,&held,now,0,1,0)==ok);
+    assert(!memcmp(&held,&before,sizeof(held)));
+   }
    next=prior;next.defaults.allocation.cell0120=4;
    next.mapPath.category=1;next.mapPath.source=2;
    assert(ActorMapCombatMoving(&next)&&!ActorMapStopDelay(&next,now));

@@ -1203,6 +1203,17 @@ fail:
   C1APU(life,0x3c),C1APU(life,0x48),ActorPredictionMask(life),
   !memcmp(e->r.currentOrigin,position,12),stage?ActorMapMovementCurrent(&c):0,
   C1APS(life,0x18),s.ground,hit,t->root.q2[0],t->root.q2[1],plan.step,C1PFFloat(c.path,0x3ac));
+ if(!stage&&g_debugMove.integer){
+  const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
+  G_Printf("[map step] selection owner=%u tick=%d base=%d action=%d path=%d/%d/%d "
+           "heading=%d combat=%d moving=%d held=%d search=%d aim=%d stop=%d "
+           "driver=%u blocker=%u single=%d tail=%d cursor=%d count=%d total=%d lower=%d\n",
+           l->entity.slot,q->now,(int)a->turretMount.currentStack[0],(int)m->timer28,
+           a->mapPath.source,a->mapPath.category,a->mapPath.kind,searchHeading,combat,moving,
+           held,searching,aiming,stopped,a->avoidance778.serial?(unsigned)a->avoidance778.owner.slot:2047u,
+           a->avoidance77c.serial?(unsigned)a->avoidance77c.owner.slot:2047u,a->mapPath.singleWait,
+           C1PFShort(p,0x38a),C1PFShort(p,0x384),C1PFShort(p,0x380),C1PFShort(p,0x382),C1PFShort(p,0x386));
+ }
  return ActorMapMotionFailure(l,stage,error,cap);
 }
 

@@ -255,6 +255,50 @@ static void enter(int action,int newPath){
  cod1Sentients[0].rawGoal.position[0]=320;
  op.firstInit=0;stopped=0;
 }
+/* Compare the route, not a dereference of an unpaired +6FE. GAME
+ * 53460 can also clear another Actor's pair during the travel scan. */
+static void waitDuringSearch(void){
+ const int categories[]={1,2,3,4,7},waits[]={1,50,100,150,200,250,300,350,400,450,499,500};
+ const int tails[]={0,81,880,2047},cursors[]={0,1,-1};
+ cod1ActorRecord_t*a=cod1Actors,*b=a+1;
+ unsigned char*p=a->defaults.pathWords;
+ FILE*rows=NULL;assert(!fopen_s(&rows,"wait-search.bin","wb")&&rows);
+ for(int k=0;k<5;k++)for(int pair=0;pair<=1;pair++)for(int j=0;j<12;j++)
+ for(int n=0;n<4;n++)for(int c=0;c<3;c++){
+  if(pair&&n!=1&&n!=3)continue;
+  enter(211,0);
+  level.time=208600-waits[j];a->mapPath.timeout=208600;
+  a->defaults.allocation.cell025c=categories[k];a->defaults.cell0774=level.time-150;
+  if(!pair){
+   a->avoidance778=a->avoidance77c=(Cod1ObservationTarget){0};
+   a->mapPath.singleWait=1;
+  }
+  C1PFSetShort(p,0x38a,tails[n]);C1PFSetShort(p,0x384,cursors[c]);
+  assert(choose()&&stopped==1&&a->mapPath.category==7&&C1PFShort(p,0x380)==3);
+  assert(ActorMapRetainedStop(a));
+  int data[]={a->mapPath.source,a->mapPath.timeout,a->defaults.cell0774,
+    ActorMapYieldState(a),C1PFShort(p,0x384),C1PFShort(p,0x38a),legs};
+  assert(fwrite(data,sizeof(data),1,rows)==1);
+ }
+ assert(!fclose(rows));
+ assert(!fopen_s(&rows,"wait-peer.bin","wb")&&rows);
+ for(int k=0;k<5;k++)for(int t=208150;t<=208550;t+=50)for(int range=0;range<2;range++){
+  enter(211,0);level.time=t;a->mapPath.timeout=t;a->defaults.cell0774=t-150;
+  a->defaults.allocation.cell025c=1;C1PFSetFloat(p,0x3ac,32);
+  a->avoidance778=a->avoidance77c=(Cod1ObservationTarget){0};
+  b->defaults.allocation.cell025c=categories[k];b->mapPath.timeout=t+350;
+  b->rawGoalCell078f=range;b->nativeData.entity.cell01a4=t;
+  b->avoidance778=(Cod1ObservationTarget){ally.serial,ally.entity};
+  b->avoidance77c=(Cod1ObservationTarget){owner.serial,owner.entity};
+  C1PFSetShort(b->defaults.pathWords,0x38a,80);
+  policy=0;
+  assert(choose());
+  int data[]={!!b->avoidance778.serial,!!b->avoidance77c.serial,b->mapPath.timeout,
+    C1PFShort(b->defaults.pathWords,0x38a)==80};
+  assert(b->mapPath.singleWait==!data[0]&&fwrite(data,sizeof(data),1,rows)==1);
+ }
+ assert(!fclose(rows));
+}
 static void relay(void){
  cod1ActorRecord_t*a=cod1Actors,*b=a+1;
  unsigned char*p=a->defaults.pathWords;
@@ -735,6 +779,7 @@ int main(void){
   }
  }
  puts("PASS first touching neighbour, independent target, two moving gaits and five stale reads");
+ waitDuringSearch();
  relay();
  blockedBend();
  combat();
@@ -786,6 +831,13 @@ def main():
                         "/I" + str(ROOT / "src/game"), "/I" + str(ROOT / "src/qcommon"),
                         *flags, "owner.c", "/link", "/incremental:no"], cwd=path, check=True)
         subprocess.run([path / "owner.exe"], cwd=path, check=True)
+        for key, count, size, expected in (
+                ("wait-search", 1080, 28, "099834ea4f1d7f1e98cdf6d782df4dfe2132ef091502b6ba51d5d5748569c1fc"),
+                ("wait-peer", 90, 16, "b42a5af98377ddbf0e77b5d7f5a9497750fe2422880e59e72f0ed7372c86ce69")):
+            rows = (path / (key + ".bin")).read_bytes()
+            digest = hashlib.sha256(rows).hexdigest()
+            assert len(rows) == count * size and digest == expected, (key, digest)
+            print("PASS", count, "GAME", key, digest)
         rows = (path / "peer-progress.bin").read_bytes()
         digest = hashlib.sha256(rows).hexdigest()
         assert len(rows) == 1536 * 28 and digest == "37ebf871af16f02b619e6b039b96730d13e26c0d5cc0c904f222d258fd981cd9", digest
