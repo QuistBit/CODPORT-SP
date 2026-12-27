@@ -142,6 +142,7 @@ void CG_RenderTestView(void) {
     char zone[8];
     vec3_t center,angles,forward;
     int serial=RTC_Read("rt_serial",0,1000000000,0),i,dist,height,yaw;
+    int hands=0;
     if (!serial || !cg.snap) return;
     if (serial!=rtc.serial) RTC_Plan(serial);
     trap_Cvar_VariableStringBuffer("rt_zone",zone,sizeof(zone));
@@ -162,16 +163,20 @@ void CG_RenderTestView(void) {
     if (rtc.slot>=0) for (i=0;i<rtc.count;i++) {
         RTC_Sample *s=rtc.sample+i;
         if (s->zone==rtc.zone && s->slot==rtc.slot) {
-            VectorCopy(s->origin,center); break;
+            VectorCopy(s->origin,center);
+            hands=!strcmp(s->mode,"rig") && !Q_stricmpn(s->name,"viewmodel_",10);
+            break;
         }
     }
     height=rtc.zone==4?(rtc.slot>=0?55:132):rtc.zone==6?90:42;
     if (rtc.zone==5 && rtc.page<0 && rtc.slot<0) height=249;
+    if (hands) height=0;
     center[2]+=RTC_Read("rt_height",-800,1400,height);
     dist=rtc.zone==4?850:rtc.zone==1?710:rtc.zone==6?720:rtc.zone==8?850:470;
     if (rtc.zone==5) dist=810;
     if (rtc.page>=0) dist=rtc.zone==4?1000:685;
     if (rtc.slot>=0) dist=rtc.zone==4?350:rtc.zone==3?90:155;
+    if (hands) dist=74;
     dist=RTC_Read("rt_distance",64,2800,dist);
     yaw=rtc.cam==2?90:rtc.cam==3?180:rtc.cam==4?-45:0;
     VectorSet(angles,rtc.cam==5?65:rtc.cam==4?22:5,RTC_Read("rt_angle",-360,360,yaw),0);
@@ -205,6 +210,20 @@ static void RTC_Effect(RTC_Sample *s) {
         }
     }
     if (s->asset<0) { RTC_Info(s,"efx-register",0); return; }
+    if (rtcBatch.state) {
+        int live,age=RTC_Read("rt_time",-1,86400000,-1);
+        if (rtcBatch.state<2 || rtc.serial==rtcBatch.serial || age<0 ||
+            age!=rtc.elapsed || rtc.zone!=s->zone || rtc.page!=s->page) return;
+        live=CG_Cod1EfxRangeSample(s->asset,s->origin,!strncmp(s->name,"impacts/",8),
+                                  up,RTC_FxAllowed,&serial,age);
+        if (!RTC_FxAllowed(&serial)) return;
+        if (!s->noted)
+            CG_Printf("[render_test] stage=efx-clock serial=%d page=%d slot=%d age=%d live=%d name=%s\n",
+                      serial,s->page,s->slot,age,live,s->name);
+        RTC_Info(s,live>0?"efx-clock":live==0?"efx-inactive":
+                   live==-1?"efx-live-only":"efx-cancel",live>0);
+        return;
+    }
     if (!s->next || cg.time>=s->next) {
         int ok=CG_Cod1EfxScriptPlay(s->asset,s->origin,!strncmp(s->name,"impacts/",8),up,RTC_FxAllowed,&serial);
         s->next=cg.time+RTC_Read("rt_fx",500,60000,4800);

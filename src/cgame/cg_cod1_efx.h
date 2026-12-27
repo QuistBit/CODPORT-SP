@@ -261,8 +261,12 @@ static float ceEmitterStep(const cePrimitive *p) {
     return fmaxf(0.25f,fabsf(ceSample(p->density)+(2*ceUnit()-1)*ceSample(p->variance)));
 }
 static void ceSpawn(int id,const vec3_t origin,const vec3_t basis[3],double at,int depth);
-static void ceMake(int id,int primId,const vec3_t origin,const vec3_t basis[3],double at,int depth,
-    const ceViewAttachment *attach) {
+typedef struct {
+    ceLive *rows;
+    int count,capacity;
+} ceRangeBatch;
+static void ceMakeInto(int id,int primId,const vec3_t origin,const vec3_t basis[3],double at,int depth,
+    const ceViewAttachment *attach,ceRangeBatch *range) {
     ceCached *c=&ceState.cache[id-1];const cePrimitive *p=&c->def->prim[primId];
     ceLive *l;vec3_t axis[3],offset,raw,pos,shape;float a,b,r,h,life,linked;int i,j;
     float cull=fabsf(ceSample(p->cull));
@@ -304,7 +308,14 @@ static void ceMake(int id,int primId,const vec3_t origin,const vec3_t basis[3],d
     }
     life=ceSample(p->life);
     if(at+(double)life<=(double)cg.time) return;
-    l=ceAlloc();if(!l)return;
+    if(range) {
+        if(range->count>=range->capacity || ceState.budget<=0)return;
+        --ceState.budget;
+        l=range->rows+range->count++;
+        l->used=1;
+    } else {
+        l=ceAlloc();if(!l)return;
+    }
     l->type=p->type;l->defId=id;l->primId=primId;l->flags=p->flags;l->depth=depth;
     l->start=at;l->end=at+life;l->last=at;l->emitTick=at;
     l->muzzle=attach!=NULL;l->relative=attach && (p->flags&CE_RELATIVE);
@@ -355,7 +366,11 @@ static void ceMake(int id,int primId,const vec3_t origin,const vec3_t basis[3],d
         l->length0=ceSample(p->length.start[0]);l->length1=ceSample(p->length.end[0]);l->lengthLinear=p->length.linear;
     }
 }
-static void ceSpawn(int id,const vec3_t origin,const vec3_t basis[3],double at,int depth) {
+static void ceMake(int id,int primId,const vec3_t origin,const vec3_t basis[3],double at,int depth,
+                   const ceViewAttachment *attach) {
+    ceMakeInto(id,primId,origin,basis,at,depth,attach,NULL);
+}
+static void ceSpawnInto(int id,const vec3_t origin,const vec3_t basis[3],double at,int depth,ceRangeBatch *range) {
     ceCached *c;int i,j,count;float delay;
     if(id<=0||id>ceState.cacheCount||depth>CE_DEPTH) { ++ceState.dropped;return; }
     c=&ceState.cache[id-1];if(c->state!=2) return;
@@ -365,9 +380,12 @@ static void ceSpawn(int id,const vec3_t origin,const vec3_t basis[3],double at,i
         for(j=0;j<count;++j) {
             if(p->spawn&CE_EVEN) delay=fminf(p->delay.a,p->delay.b)+fabsf(p->delay.b-p->delay.a)*j/count;
             else delay=ceSample(p->delay);
-            ceMake(id,i,origin,basis,at+delay,depth,NULL);
+            ceMakeInto(id,i,origin,basis,at+delay,depth,NULL,range);
         }
     }
+}
+static void ceSpawn(int id,const vec3_t origin,const vec3_t basis[3],double at,int depth) {
+    ceSpawnInto(id,origin,basis,at,depth,NULL);
 }
 static void cePosition(const ceLive *l,double at,vec3_t out) {
     double t=(at-l->start)*0.001;int i;
@@ -476,7 +494,7 @@ static void ceExpire(ceLive *l) {
     }
     l->used=0;
 }
-static void ceDecal(ceLive *l) {
+static void ceDecalMode(ceLive *l,qboolean temporary) {
     vec3_t a,b;trace_t trace;
     if(l->script) {
         ceLive copy=*l;
@@ -493,7 +511,7 @@ static void ceDecal(ceLive *l) {
            !(trace.surfaceFlags&(SURF_SKY|SURF_NOIMPACT|SURF_NOMARKS)) && copy.size0>0 && life>0)
             CG_ImpactMark(copy.shader,trace.endpos,trace.plane.normal,copy.rotation,
                 ceClamp(copy.rgb0[0],0,1),ceClamp(copy.rgb0[1],0,1),ceClamp(copy.rgb0[2],0,1),
-                ceClamp(copy.alpha0,0,1),qtrue,ceClamp(copy.size0,0,8192),qfalse,life);
+                ceClamp(copy.alpha0,0,1),qtrue,ceClamp(copy.size0,0,8192),temporary,life);
         return;
     }
     if(l->impact) {
@@ -516,6 +534,7 @@ static void ceDecal(ceLive *l) {
     }
     l->used=0;
 }
+static void ceDecal(ceLive *l) { ceDecalMode(l,qfalse); }
 static void ceTickEmitter(ceLive *l,double now) {
     const cePrimitive *p=&ceState.cache[l->defId-1].def->prim[l->primId];
     int ticks=0,j;double end=fmin(now,l->end);
@@ -541,14 +560,14 @@ static void ceTickEmitter(ceLive *l,double now) {
 }
 /* RGB/size/length random flags multiply the start blend weight. The
  * arithmetic is checked against CoDSP instructions; RNG order remains ours. */
-static float ceCurveBias(const ceLive *l,const ceCurve *curve,float t,unsigned salt) {
+static float ceCurveBias(const ceLive *l,const ceCurve *curve,float t,unsigned salt,unsigned clock) {
     /* R200 explicit PORT interpolation policy, not a recovered CoDSP formula.
      * The original fire_emitter1 size supplies end=133 and no parm/start.
      * Preserve sampled endpoint values and use a bounded smooth transition.
      * Parser admission limits this to mode6 Particle.size without mixed flags. */
     if(l->script&&curve->nonlinear){t=ceClamp(t,0.0f,1.0f);return t*t*(3.0f-2.0f*t);}
     return ceMuzzleCurveBias(curve->linear,curve->random,t,
-        ceMuzzleRandomUnit(l->noise,(unsigned)cg.time,salt));
+        ceMuzzleRandomUnit(l->noise,clock,salt));
 }
 static void ceSubmitQuad(const ceLive *l,const vec3_t center,const vec3_t left,const vec3_t up,const byte color[4]) {
     if(l->script && !ceScriptLiveCurrent(l,l->scriptCacheGeneration,l->scriptSceneGeneration,l->scriptSerial))return;
@@ -582,7 +601,7 @@ static void ceSubmitQuad(const ceLive *l,const vec3_t center,const vec3_t left,c
         trap_R_AddPolyToScene(l->shader,4,v);
     }
 }
-static void ceDraw(const ceLive *l) {
+static void ceDrawAt(const ceLive *l,unsigned clock) {
     if(l->script && !ceScriptLiveCurrent(l,l->scriptCacheGeneration,l->scriptSceneGeneration,l->scriptSerial))return;
     float t=(float)(((double)cg.time-l->start)/(l->end-l->start));
     float size=ceMix(l->size0,l->size1,l->sizeLinear?t:0);
@@ -591,12 +610,12 @@ static void ceDraw(const ceLive *l) {
     const cePrimitive *p=&ceState.cache[l->defId-1].def->prim[l->primId];
     vec3_t rgb;int i;
     if(l->muzzle||l->impact||l->script) {
-        size=ceMix(l->size0,l->size1,ceCurveBias(l,&p->size,t,1));
-        size2=l->nonUniform?ceMix(l->size20,l->size21,ceCurveBias(l,&p->size2,t,2)):size;
+        size=ceMix(l->size0,l->size1,ceCurveBias(l,&p->size,t,1,clock));
+        size2=l->nonUniform?ceMix(l->size20,l->size21,ceCurveBias(l,&p->size2,t,2,clock)):size;
         alpha=ceMuzzleAlpha(l->alpha0,l->alpha1,p->alpha.linear,p->alpha.random,t,
-            ceMuzzleRandomUnit(l->noise,(unsigned)cg.time,3));
+            ceMuzzleRandomUnit(l->noise,clock,3));
     }
-    for(i=0;i<3;++i)rgb[i]=ceClamp(ceMix(l->rgb0[i],l->rgb1[i],(l->muzzle||l->impact||l->script)?ceCurveBias(l,&p->rgb,t,4):(l->rgbLinear?t:0)),0,1);
+    for(i=0;i<3;++i)rgb[i]=ceClamp(ceMix(l->rgb0[i],l->rgb1[i],(l->muzzle||l->impact||l->script)?ceCurveBias(l,&p->rgb,t,4,clock):(l->rgbLinear?t:0)),0,1);
     size=ceClamp(size,0,8192);size2=ceClamp(size2,0,8192);
     if(l->model && size>0) {
         refEntity_t e;memset(&e,0,sizeof(e));e.reType=RT_MODEL;e.hModel=l->model;e.nonNormalizedAxes=qtrue;
@@ -620,7 +639,7 @@ static void ceDraw(const ceLive *l) {
         if(VectorNormalize(direction)<0.0001f) {
             if(l->worldOwner)VectorCopy(l->worldBasis[0],direction);else if(l->relative)VectorCopy(ceMuzzle.view.tag.axis[0],direction);else VectorCopy(l->axis[0],direction);
         }
-        length=ceClamp(ceMix(l->length0,l->length1,ceCurveBias(l,&p->length,t,5)),0,8192);
+        length=ceClamp(ceMix(l->length0,l->length1,ceCurveBias(l,&p->length,t,5,clock)),0,8192);
         if(length<=0)return;
         VectorMA(l->pos,-0.5f*length,direction,center);
         VectorSubtract(cg.refdef.vieworg,center,eye);CrossProduct(direction,eye,side);
@@ -663,6 +682,7 @@ static void ceDraw(const ceLive *l) {
         ceSubmitQuad(l,l->pos,left,up,color);
     }
 }
+static void ceDraw(const ceLive *l) { ceDrawAt(l,(unsigned)cg.time); }
 void CG_Cod1EfxAdd(void) {
     int i;double now=(double)cg.time;
     trap_Cvar_Update(&ceEnabled);ceCheckClock();

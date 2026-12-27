@@ -173,8 +173,58 @@ int CG_Cod1EfxScriptRegister(const char *path,cod1ScriptFxAdmission_t admission,
     return ceScriptRegister(path,0,&lease);
 }
 
-int CG_Cod1EfxScriptPlay(int id,const float origin[3],int directed,
-    const float direction[3],cod1ScriptFxAdmission_t admission,void *user) {
+/* Range-only, single-shot samples. The script lease and normal registration
+ * still own all resources. Live-only definitions must not pretend to support
+ * an exact seek. The 50 ms integration cadence is the diagnostic policy. */
+static int ceSampleRange(int id,const vec3_t origin,const vec3_t basis[3],
+                         int ms,const ceScriptLease *lease) {
+    ceRangeBatch sample={0};
+    int i,visible=0;
+    unsigned saved;
+    uint64_t scene=ceScriptSceneGeneration;
+    const ceDefinition *def=ceState.cache[id-1].def;
+    if(ms<0 || ms>86400000 || !cgs.cod1MapEntities || cgs.gametype!=GT_SINGLE_PLAYER ||
+       !cgs.localServer || Q_stricmp(cgs.mapname,"maps/render_test.bsp"))return 0;
+    for(i=0;i<def->count;i++) {
+        const cePrimitive *p=&def->prim[i];
+        if(p->type==CE_RUNNER || p->type==CE_EMITTER || p->modelCount ||
+           p->playCount || p->emitCount || (p->flags&~(CE_ALPHA|CE_SHADER_TIME)))return -1;
+        sample.capacity+=(int)floorf(fmaxf(p->count.a,p->count.b)+0.5f);
+    }
+    if(!sample.capacity)return 0;
+    if(sample.capacity>CE_LIVE || sample.capacity>ceState.budget)return -2;
+    sample.rows=(ceLive *)calloc((size_t)sample.capacity,sizeof(*sample.rows));
+    if(!sample.rows)return -2;
+    /* No trap or callback during ceSpawnInto. Use identical input for the
+     * dark and light plates, restore gameplay RNG before the first trap. */
+    saved=ceState.random;
+    ceState.random=0xa61579b3U;
+    ceSpawnInto(id,origin,basis,lease->time,0,&sample);
+    ceState.random=saved;
+    for(i=0;i<sample.count;i++) {
+        ceLive *l=sample.rows+i;
+        double now=lease->time,at;
+        if(!ceScriptCurrent(lease) || scene!=ceScriptSceneGeneration) { visible=-2;break; }
+        l->start-=ms;l->end-=ms;l->last-=ms;l->emitTick-=ms;
+        if(now<l->start || now>=l->end)continue;
+        if(l->type==CE_DECAL) {
+            ceDecalMode(l,qtrue);
+        } else {
+            /* Live particles share the effect's update boundaries. A start
+             * delay reduces the first step, it does not shift every tick. */
+            for(at=now-ms+50.0;at<now;at+=50.0)
+                if(at>l->last && !ceMove(l,at))break;
+            if(at<now || !ceMove(l,now))continue;
+            ceDrawAt(l,(unsigned)ms);
+        }
+        ++visible;
+    }
+    free(sample.rows);
+    if(!ceScriptCurrent(lease) || scene!=ceScriptSceneGeneration)return -2;
+    return visible;
+}
+static int ceScriptPlay(int id,const float origin[3],int directed,
+    const float direction[3],cod1ScriptFxAdmission_t admission,void *user,int sampleMs) {
     ceScriptLease lease;
     vec3_t copiedOrigin,copiedDirection,basis[3];
     int i;
@@ -191,7 +241,7 @@ int CG_Cod1EfxScriptPlay(int id,const float origin[3],int directed,
     if(!ceScriptCurrent(&lease))return 0;
     /* A disabled visual channel consumes the already admitted command and
      * does not queue an effect to replay when it is enabled later. */
-    if(!ceEnabled.integer)return 1;
+    if(!ceEnabled.integer)return sampleMs<0?1:0;
     if(!ceScriptRendererReady(&lease))return 0;
     if(id>ceState.cacheCount || ceState.cache[id-1].mode!=6 || ceState.cache[id-1].state!=2)return 0;
     /* Original snapshots reconstruct bytedirs*length. The directional basis
@@ -208,8 +258,18 @@ int CG_Cod1EfxScriptPlay(int id,const float origin[3],int directed,
     } else AxisClear(basis);
     if(!ceScriptCurrent(&lease))return 0;
     ceCheckClock();
+    if(sampleMs>=0)return ceSampleRange(id,copiedOrigin,basis,sampleMs,&lease);
     ceSpawn(id,copiedOrigin,basis,cg.time,0);
     ++ceState.played;return 1;
+}
+int CG_Cod1EfxScriptPlay(int id,const float origin[3],int directed,
+    const float direction[3],cod1ScriptFxAdmission_t admission,void *user) {
+    return ceScriptPlay(id,origin,directed,direction,admission,user,-1);
+}
+int CG_Cod1EfxRangeSample(int id,const float origin[3],int directed,
+    const float direction[3],cod1ScriptFxAdmission_t admission,void *user,int ms) {
+    if(ms<0 || ms>86400000)return -2;
+    return ceScriptPlay(id,origin,directed,direction,admission,user,ms);
 }
 
 /* A full tag frame contains roll which cannot be reconstructed from its

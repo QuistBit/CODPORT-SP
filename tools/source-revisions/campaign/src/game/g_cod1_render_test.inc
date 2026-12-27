@@ -246,6 +246,9 @@ static void RT_Plan(const RT_Choice *choice) {
                 name=link.model; kind="xmodel"; mode=link.route;
                 if (strcmp(link.clip,"-")) anim=link.clip;
                 if (!strcmp(mode,"suggested_rig")) mode="rig";
+                /* A viewmodel's reference frame is at eye level. Keeping
+                 * its origin on the pad would clip the hands at z=0. */
+                if (!strcmp(mode,"rig") && !Q_stricmpn(name,"viewmodel_",10)) z=80;
                 if (choice->slot<0 || choice->slot==i || !choice->solo)
                     G_Printf("[render_test] stage=binding zone=%c page=%d slot=%d source=%s route=%s model=%s anim=%s\n",
                              'A'+zone,page,i,r->name,link.route,name,link.clip);
