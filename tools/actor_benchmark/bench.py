@@ -104,9 +104,9 @@ def validate_actions(case, count, last, w, a, leader, length):
         require(a["cover_switch"], "no actor reached and held two distinct cover nodes")
     if case == "follow":
         require(leader and leader["steps"] == length // 50 and
-                leader["inputs"] == max(0, min(length, 5000) - 500) // 50,
+                leader["inputs"] == max(0, min(length, 6000) - 1500) // 50,
                 "leader did not receive the prescribed commands")
-        require(leader["moved"] and (length < 4500 or leader["turns"] >= 2),
+        require(leader["moved"] and (length < 5500 or leader["turns"] >= 2),
                 "leader did not follow the prescribed route")
         if count:
             require(a["follow_moved"], "no assigned follower advanced along a route")
@@ -145,7 +145,9 @@ def inspect(text, case, count, seed, length, warmup):
         if case in ("detect", "combat", "cover") and count >= 2:
             require(w["contact"] and last["acquired"], "contact was not established")
         if case == "damage":
-            require(w["hit"] and last["hurt"] >= count and last["died"] >= count, "damage/death not observed")
+            require(w["hit"] and any(r["live"] == count and r["hurt"] >= count and not r["died"]
+                                     for r in rows), "nonlethal damage not observed")
+            require(last["hurt"] >= 2*count and last["died"] == count, "damage/death not observed")
         if case == "animation":
             require(w["animation"] and w["playing"] and w["done"], "incomplete scripted animation")
     lo, hi = epoch + warmup, epoch + length

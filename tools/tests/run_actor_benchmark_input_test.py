@@ -11,6 +11,7 @@ CHECK = r"""
 #include <stdio.h>
 #include <string.h>
 #include <stdarg.h>
+#include "bg_cod1_stance.h"
 typedef struct {
     int serverTime,buttons,wbuttons,weapon,angles[3],cld;
     signed char forwardmove,rightmove,upmove;
@@ -34,8 +35,8 @@ static void G_Printf(const char *fmt,...){
 static void G_RunClient(gentity_t *e){
     usercmd_t *c=&e->client->pers.cmd;
     int tick=++calls;
-    assert(c->weapon==5&&!c->rightmove&&!c->upmove&&!c->buttons&&!c->wbuttons);
-    assert(c->forwardmove==((tick<=10||tick>100)?0:tick<=40||tick>70?127:-127));
+    assert(c->weapon==5&&!c->rightmove&&!c->upmove&&!c->buttons&&c->wbuttons==WBUTTON_COD1_STANCE);
+    assert(c->forwardmove==((tick<=30||tick>120)?0:tick<=60||tick>90?127:-127));
     if(!block)e->client->ps.origin[0]+=(float)c->forwardmove;
 }
 #include "g_cod1_actor_benchmark_input.inc"
@@ -89,7 +90,7 @@ def main():
         path = Path(temp)
         (path / "play.c").write_text(CHECK, encoding="utf-8")
         subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3", "/fp:strict",
-                        "/I" + str(GAME), *flags, "play.c", "/link", "/incremental:no"],
+                        "/I" + str(GAME), "/I" + str(GAME.parents[4]/"src/game"), *flags, "play.c", "/link", "/incremental:no"],
                        cwd=path, check=True)
         subprocess.run([path / "play.exe"], cwd=path, check=True)
 

@@ -2,6 +2,8 @@
  * enables synchronous user commands in its own fresh process. Only the
  * local player's command is supplied here. ClientThink_real, movement,
  * collision and all AI see the normal player and the normal 50 ms tick. */
+#include "bg_cod1_stance.h"
+
 static struct {
     int enabled, direction;
     unsigned steps, inputs, moved, turns, hash;
@@ -28,8 +30,12 @@ static void ActorBenchmarkRunLeader(gentity_t *ent) {
     int direction;
     /* The anchor chain runs along X. Let the initial orders settle,
      * walk towards the group, reverse, then approach once more. */
-    if(elapsed>500&&elapsed<=5000)
-        input.forwardmove=elapsed<=2000||elapsed>3500?127:-127;
+    if(elapsed>1500&&elapsed<=6000)
+        input.forwardmove=elapsed<=3000||elapsed>4500?127:-127;
+    /* CL_Cod1StanceMove also marks a neutral standing command. Without
+     * that bit Pmove clears the eye target and takes the legacy movement
+     * path even when every axis is zero. */
+    input.wbuttons=WBUTTON_COD1_STANCE;
     input.weapon=cl->ps.weapon;
     cl->pers.cmd=input;
     G_RunClient(ent);

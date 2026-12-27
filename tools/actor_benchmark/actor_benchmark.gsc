@@ -119,8 +119,9 @@ action(mode, slot)
     }
     if (mode == "damage")
     {
-        // Separate the non-lethal hit and death on the simulation clock.
-        wait 0.5;
+        // GAME ignores hits during the fresh-load pause (1100 ms).
+        // Keep both the non-lethal and lethal hit outside that window.
+        wait 1.5;
         before = self.health;
         if (before > 5)
         {
