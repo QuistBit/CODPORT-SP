@@ -407,14 +407,33 @@ static int ActorMapInitialClaim(const C1ActorMapCommand*m,int take){
 }
 /* Registration is read-only here. No CS read, model rebuild, bone sample
  * or renderer call is part of registering three script animation nodes. */
+static int ActorMapRegistrationName(const char a[MAX_QPATH],const char b[MAX_QPATH]){
+ unsigned i=0;
+#if C1EXACT242_VECTOR_PATH
+ /* Compare both bounded names up to and including the first terminator.
+  * Bytes after that position are not part of either name. */
+ for(;i+16<=MAX_QPATH;i+=16){
+  __m128i x=_mm_loadu_si128((const __m128i*)(a+i));
+  __m128i y=_mm_loadu_si128((const __m128i*)(b+i));
+  unsigned stop=(unsigned)_mm_movemask_epi8(_mm_cmpeq_epi8(x,_mm_setzero_si128()));
+  unsigned diff=(unsigned)_mm_movemask_epi8(_mm_cmpeq_epi8(x,y))^0xffffu;
+  if(stop)return !(diff&(stop^(stop-1)));
+  if(diff)return 0;
+ }
+#endif
+ for(;i<MAX_QPATH;i++){
+  if(a[i]!=b[i])return 0;
+  if(!a[i])return 1;
+ }
+ return 0;
+}
 static int ActorMapLookRegistration(const cod1ActorLease_t*l,const cod1ActorModelRegistration_t*model){
  const cod1ActorRegisteredModel_t*saved;
  if(!model->modelIndex||model->modelIndex>=MAX_MODELS||model->reserved||
-    memcmp(l,&model->lease,sizeof(*l))||!model->nativeName[0]||
-    !memchr(model->nativeName,0,sizeof(model->nativeName)))return 0;
+    memcmp(l,&model->lease,sizeof(*l))||!model->nativeName[0])return 0;
  saved=cod1ActorRegisteredModels+model->modelIndex;
- return saved->epoch==l->entity.epoch&&memchr(saved->name,0,sizeof(saved->name))&&
-  !strcmp(saved->name,model->nativeName)&&!memcmp(&saved->resource,&model->resource,sizeof(model->resource));
+ return saved->epoch==l->entity.epoch&&ActorMapRegistrationName(model->nativeName,saved->name)&&
+  R242ExactATRBytesEqual(&saved->resource,&model->resource,sizeof(model->resource));
 }
 static int ActorMapLookModel(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
  unsigned i,count=a->modelComposition.descriptorCount;
