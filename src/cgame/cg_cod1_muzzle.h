@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
- * MUZZLE_R3: inspected local-view muzzle definitions, including heavy_view. Included by cg_cod1_efx.h.
+ * MUZZLE_R3: inspected local-view muzzle definitions, including Panzerfaust. Included by cg_cod1_efx.h.
  * Inspected local-view resources only; unsupported definitions stay disabled.
  * World flashes, brass, impact FX and missing tags are NOT approximated.
  */
@@ -20,12 +20,13 @@ int CG_Cod1EfxRegisterMuzzle(const char *path) {
         "fx/muzzleflashes/german_mg_view.efx",
         "fx/muzzleflashes/russian_mg_view.efx",
         "fx/muzzleflashes/standardflashview.efx",
-        "fx/muzzleflashes/heavy_view.efx"
+        "fx/muzzleflashes/heavy_view.efx",
+        "fx/muzzleflashes/panzerfaust.efx"
     };
     char canonical[CEFX_PATH];unsigned i;
     if(!path || !*path || !cePath(path,canonical,1))return 0;
     /* Follow the actual WeaponDef resource, not a guessed weapon name.
-     * Only these five fully parsed definitions are enabled, not arbitrary mods. */
+     * Only these six fully parsed definitions are enabled, not arbitrary mods. */
     for(i=0;i<sizeof(resources)/sizeof(resources[0]);++i)
         if(!strcmp(canonical,resources[i]))break;
     if(i==sizeof(resources)/sizeof(resources[0]))return 0;
@@ -117,7 +118,7 @@ void CG_Cod1MuzzleInfo_f(void) {
     CG_Printf("CoD1 MUZZLE_R3: enabled=%d native=%d renderer=%s key=%d model=%d tag=%d generation=%u events=%u played=%u discarded=%u missingTags=%u\n",
         ceMuzzleEnabled.integer,ceEnabled.integer,renderer,ceMuzzle.view.key,ceMuzzle.view.model,
         ceMuzzle.view.valid,ceMuzzle.view.generation,ceMuzzle.events,ceMuzzle.played,ceMuzzle.discarded,ceMuzzle.missingTags);
-    CG_Printf("  resources: thompson_view, german_mg_view, russian_mg_view, standardflashview, heavy_view (Line/origin2)\n");
+    CG_Printf("  resources: thompson_view, german_mg_view, russian_mg_view, standardflashview, heavy_view (Line/origin2), panzerfaust\n");
     if(ceMuzzle.view.valid)CG_Printf("  tag_flash world: %.3f %.3f %.3f\n",ceMuzzle.view.tag.origin[0],ceMuzzle.view.tag.origin[1],ceMuzzle.view.tag.origin[2]);
 }
 #endif

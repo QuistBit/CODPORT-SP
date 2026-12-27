@@ -162,6 +162,12 @@ static void checkProfile(cwDef_t *d,const cwViewProfile *profile,model_t *model,
         n=readFile(clip,&bytes);
         CHECK(CW_ViewAnimInfo(bytes,n,&info));
     }
+    if(*CW_String(d,"viewFlashEffect")){
+        int tag;
+        for(tag=0;tag<model->cod1Native->numTags;tag++)
+            if(!strcmp(model->cod1Native->tags[tag].name,"tag_flash"))break;
+        CHECK(tag<model->cod1Native->numTags);
+    }
     CHECK(R_LoadCod1NativeAnimated(model,key));
     state.version=COD1_NATIVE_STATE_VERSION;state.size=sizeof(state);
     for(i=1;i<COD1_NATIVE_LEAVES;i++){
