@@ -432,7 +432,7 @@ CG_ItemPickup
 A new item was picked up this frame
 ================
 */
-static void CG_ItemPickup( int itemNum ) {
+static void CG_ItemPickup( int itemNum, int event ) {
 	int itemid;
 	int wpbank_cur, wpbank_pickup;
 	qboolean selectIt;
@@ -442,6 +442,14 @@ static void CG_ItemPickup( int itemNum ) {
 	cg.itemPickup           = itemNum;
 	cg.itemPickupTime       = cg.time;
 	cg.itemPickupBlendTime  = cg.time;
+	cg.cod1WeaponAmmoPickup = event == EV_COD1_WEAPON_AMMO_PICKUP &&
+	                          bg_itemlist[itemNum].giType == IT_WEAPON;
+
+	/* GAME classified an owned weapon as ammunition before applying
+	 * the pickup. Keep its notice and sound without changing selection. */
+	if ( cg.cod1WeaponAmmoPickup ) {
+		return;
+	}
 
 	// see if it should be the grabbed weapon
 	if ( bg_itemlist[itemNum].giType == IT_WEAPON ) {
@@ -1970,7 +1978,7 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 
 			// show icon and name on status bar
 			if ( es->number == cg.snap->ps.clientNum ) {
-				CG_ItemPickup( index );
+				CG_ItemPickup( index, event );
 			}
 
 //----(SA)	draw the HUD items for a sec since this is a special item
@@ -2000,7 +2008,7 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 
 			// show icon and name on status bar
 			if ( es->number == cg.snap->ps.clientNum ) {
-				CG_ItemPickup( index );
+				CG_ItemPickup( index, event );
 			}
 		}
 		break;

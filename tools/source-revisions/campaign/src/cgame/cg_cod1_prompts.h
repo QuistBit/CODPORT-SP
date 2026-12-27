@@ -271,12 +271,20 @@ static void CG_Cod1DrawPickupNotice(void) {
     } else {
         const char *name;
         const gitem_t *item;
+        const cwDef_t *weapon;
         if (index<=0 || index>=bg_numItems) return;
         alpha=CG_Cod1PromptFade(cg.itemPickupTime,COD1_PROMPT_PICKUP_MSEC);
         if (!alpha) return;
         item=&bg_itemlist[index];
-        name=CG_Cod1PromptItemName(index);
-        if (item->giType==IT_HEALTH)
+        weapon=item->giType==IT_WEAPON?CW_WeaponDef(item->giTag):NULL;
+        name=weapon?CG_Cod1PromptWeaponName(item->giTag):CG_Cod1PromptItemName(index);
+        if (item->giType==IT_WEAPON && cg.cod1WeaponAmmoPickup) {
+            /* Match the string-parameter form used by GAME's gm commands. */
+            char key[MAX_STRING_CHARS];
+            Com_sprintf(key,sizeof(key),"%s%c%s",CW_Number(weapon,"clipOnly")?
+                        "GAME_PICKUP_CLIPONLY_AMMO":"GAME_PICKUP_AMMO",20,name);
+            Q_strncpyz(line,CG_Cod1PromptLocalize(key),sizeof(line));
+        } else if (item->giType==IT_HEALTH)
             Com_sprintf(line,sizeof(line),"Health: %s",name);
         else if (item->giType==IT_AMMO)
             Com_sprintf(line,sizeof(line),"Ammunition: %s",name);

@@ -1021,6 +1021,8 @@ typedef struct {
 
 	float rumbleScale;          //RUMBLE FX using new shakeCamera code
 
+	/* EV_COD1_WEAPON_AMMO_PICKUP uses the weapon item index. */
+	qboolean cod1WeaponAmmoPickup;
 } cg_t;
 
 #define NUM_FUNNEL_SPRITES  21
