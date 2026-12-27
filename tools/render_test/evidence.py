@@ -6,6 +6,7 @@ import re
 import struct
 
 from plans import decode
+import static_pages
 
 
 def digest(data):
@@ -219,7 +220,7 @@ def case_evidence(shot, slot, entry, section):
     return rec
 
 
-def evidence(home, pages, baseline=None, requested_size=None):
+def evidence(home, pages, baseline=None, requested_size=None, *, static=False):
     """Analyze the private profile/main directory of a single run."""
     home = Path(home)
     plan = decode((home/"render_test.plan").read_bytes(), pages)
@@ -227,6 +228,7 @@ def evidence(home, pages, baseline=None, requested_size=None):
     text = log.decode("latin1")
     parsed = list(events(text))
     selected = [i for i, e in enumerate(parsed) if e["stage"] == "select"]
+    loads = [e for e in parsed[:selected[0]] if e["stage"] == "static_load"] if static and selected else []
     complete = [e for e in parsed if e["stage"] == "complete"]
     errors = [e for e in parsed if e["stage"] in ("batch", "catalog", "page") and "reason" in e]
     warnings = [s[:360] for s in text.splitlines()
@@ -289,8 +291,11 @@ def evidence(home, pages, baseline=None, requested_size=None):
                             and e.get("slot", "").isdigit() and 0 <= int(e["slot"]) <= 7})
         if not slots:
             errors.append(dict(shot=s.label, reason="no-subjects"))
-        rows = [case_evidence(s, slot, pages[(s.zone, s.page)][slot] if s.page >= 0 else None,
-                              section) for slot in slots]
+        if static:
+            rows = static_pages.observations(s, pages, loads, section, save.get("serial"), errors)
+        else:
+            rows = [case_evidence(s, slot, pages[(s.zone, s.page)][slot] if s.page >= 0 else None,
+                                  section) for slot in slots]
         sample = dict(shot=asdict(s), path=cap["path"], image=image, camera=frames[-1],
                       select_line=start["line"], saved_line=save["line"], cases=rows)
         if baseline:

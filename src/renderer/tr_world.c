@@ -730,6 +730,9 @@ void R_AddWorldSurfaces( void ) {
 		tr.refdef.num_dlights == 32 ? ~0u : ( 1u << tr.refdef.num_dlights ) - 1u,
 		R_Cod1FarPlane( &farPlane ) ? &farPlane : NULL );
 
+	if ( r_renderTestTrace && r_renderTestTrace->integer && tr.world->isCod1 && !tr.viewParms.isPortal )
+		R_RenderTestStaticWorld( firstDrawSurfs );
+
 	/* One compact line per second while enabled. Count draw references after
 	 * RTCW frustum/PVS culling, then report the native BSP59 camera cell. */
 	if ( tr.world->isCod1 && !tr.viewParms.isPortal ) {

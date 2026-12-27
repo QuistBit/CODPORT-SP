@@ -9,6 +9,7 @@ import sys
 
 from catalog import CATALOG, STATES, lines, read_catalog
 from evidence import digest, measure
+import static_pages
 
 
 def load(path):
@@ -43,6 +44,11 @@ def observations(root):
         if (spec["chunks"][int(chunk)] != digest(plan) or
                 spec["resolutions"].count(list(map(int, size.split("x")))) != 1):
             raise ValueError(f"capture plan or display mode changed at {key}")
+        maps = spec.get("settings", {}).get("static_maps")
+        expected = maps[int(chunk)] if maps is not None else None
+        if (meta.get("static_map") != expected or
+                not static_pages.current(folder/"main", expected, meta.get("static_archive"))):
+            raise ValueError(f"private range map changed at {key}")
         if meta.get("console_sha256") and (digest((folder/"main/console.log").read_bytes())
                                             != meta["console_sha256"]):
             raise ValueError(f"log changed at {key}")
@@ -91,7 +97,7 @@ def summarize(root):
         flags.update(row["flags"])
         totals[row["outcome"]] += 1
         route = row.get("client") or {}
-        routes[route.get("route", "unobserved")] += 1
+        routes[route.get("route", row.get("route", "unobserved"))] += 1
         if row.get("comparison"):
             changes[row["comparison"]["difference"]] += 1
         entries[row["case"]].append((row["code"], row["status"]))
@@ -147,6 +153,8 @@ def validate_review(root, row, review):
     if row["sha256"] != review["sha256"] or row["code"] != review["code"]:
         raise ValueError("review was recorded for a different frame")
     if status in ("PASS", "VERIFIED"):
+        if row.get("route") == "misc_model":
+            raise ValueError("the world path records LOD0 only, keep this case partial")
         if (row["outcome"] == "unavailable" or not row["batch_complete"]
                 or "unobserved" in row["flags"]):
             raise ValueError("an absent subject or incomplete batch cannot pass")

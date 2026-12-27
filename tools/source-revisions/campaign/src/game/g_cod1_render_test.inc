@@ -96,7 +96,7 @@ typedef struct {
     RT_Catalog *db;
     RT_Choice choice;
     RT_Object objects[RT_MAX_ROWS];
-    int total,serial,now,prev,seek,spin,angle,trace,lastTrace;
+    int total,serial,now,prev,seek,spin,angle,trace,lastTrace,staticPage;
     uint64_t dropEpoch;
 } RT_Run;
 static RT_Run rt;
@@ -287,6 +287,7 @@ static void RT_Define(int zone,int slot,int page,const char *kind,const char *mo
 static void RT_Plan(const RT_Choice *choice) {
     RT_Row row[RT_SLOTS];
     int i,n=0,slot[RT_ZONES]={0},zone=choice->zone,page=choice->page;
+    rt.staticPage=RT_Get("rt_batch",0,1,0) && RT_Get("rt_static",0,1,0);
     RT_ReleaseDrops();
     for (i=0;i<rt.total;i++) RT_FreeObject(rt.objects+i);
     memset(rt.objects,0,sizeof(rt.objects));
@@ -312,7 +313,7 @@ static void RT_Plan(const RT_Choice *choice) {
     for (i=0;i<(int)(sizeof(rtShow)/sizeof(rtShow[0]));i++) {
         const RT_Case *a=rtShow+i;
         int pad=RT_Zone(a->zone);
-        if (pad==zone && page>=0) continue;
+        if (rt.staticPage || (pad==zone && page>=0)) continue;
         RT_Define(pad,slot[pad]++,-1,a->kind,a->mode,a->name,a->anim,a->x,a->y,a->z,a->yaw);
     }
     if (page>=0) {
@@ -324,7 +325,14 @@ static void RT_Plan(const RT_Choice *choice) {
             int y=(3-2*(i%4))*(zone==4?162:88);
             int z=!strcmp(r->kind,"fx")?36:zone==3?42:0;
             const char *kind=r->kind,*name=r->name,*mode=r->mode,*anim="";
-            if (choice->drop && !strcmp(r->kind,"weapon")) {
+            if (rt.staticPage) {
+                /* The world already owns this mesh. Keep its camera target and
+                 * catalogue identity, without creating a second script_model. */
+                if (!choice->solo || *choice->anim || choice->drop ||
+                    strcmp(kind,"xmodel") || !((zone==0 && !strcmp(mode,"static")) ||
+                    (zone==8 && !strcmp(mode,"lod")))) continue;
+                mode="misc_model";
+            } else if (choice->drop && !strcmp(r->kind,"weapon")) {
                 mode="drop"; z=64;
             } else if (RT_FindLink(rt.db,r,&link) && strcmp(link.route,"unsupported")) {
                 name=link.model; kind="xmodel"; mode=link.route;
@@ -435,6 +443,11 @@ static int RT_Update(RT_Object *o,int log) {
     gentity_t *e;
     vec3_t xyz,angles;
     if (o->reason) return 0;
+    if (rt.staticPage && !strcmp(mode,"misc_model")) {
+        if (log) G_Printf("[render_test] stage=static_plan zone=%c page=%d slot=%d xyz=%.0f,%.0f,%.0f yaw=%d name=%s\n",
+            'A'+o->spec.zone,o->spec.page,o->spec.slot,o->origin[0],o->origin[1],o->origin[2],o->yaw,o->spec.name);
+        return 0;
+    }
     if (!strcmp(mode,"drop")) return RT_WeaponDrop(o,log);
     if (!strcmp(mode,"spawn") && variant) {
         RT_FreeObject(o);

@@ -78,7 +78,7 @@ class Range:
                     r, z = y + 27 - k * 18, 123 - j * 18
                     self.face((x - .5, r - 18, z - 18), (x, r, z), 0, -1, 3)
 
-    def world(self):
+    def world(self, include_demo=True):
         # One real RGB lightmap. The I pad samples the lower half, a ramp.
         self.parts[1].extend(bytes((110, 117, 124)) * (512 * 256))
         ramp = b"".join(bytes((v,) * 3) for v in (16 + 207 * i // 511 for i in range(512)))
@@ -128,6 +128,8 @@ class Range:
                               b'"ambient" "65"\n"gridsize" "128 128 256"\n}\n'
                               b'{\n"classname" "info_player_start"\n"origin" "-728 0 24"\n'
                               b'"angles" "0 0 0"\n}\n\0')
+        if not include_demo:
+            return self
         # World-authored XModels use the renderer's native misc_model loader.
         for model, x, y, angle in (
             ("tree_pine_mid", -1740, 2620, 12), ("sandbags_long", -1700, 2380, 0),

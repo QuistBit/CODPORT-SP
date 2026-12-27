@@ -14,6 +14,7 @@ import time
 from catalog import CATALOG, read_catalog
 from evidence import digest, evidence
 from plans import by_page, encode, segments, selection
+import static_pages
 
 MODULES = ("WolfSP.exe", "cgamex86.dll", "qagamex86.dll", "uix86.dll")
 MATRIX = [(800, 600), (960, 540), (960, 600), (1008, 432)]
@@ -84,6 +85,8 @@ def command(args, folder, size):
         opts.update(r_allowSoftwareGL=1, r_glDriver=port/"opengl32.dll")
     if args.native_view:
         opts["r_cod1NativeXModel"] = 3
+    if args.static:
+        opts["rt_static"] = 1
     if args.drop:
         opts["rt_drop"] = 1
     if args.tga:
@@ -105,13 +108,17 @@ def command(args, folder, size):
     return cmd
 
 
-def run_batch(args, folder, size, plan, pages, key, reference):
+def run_batch(args, folder, size, plan, pages, key, reference, packet=None, static_sha=None):
     home = folder/"main"
     home.mkdir(parents=True)
     (home/"wolfconfig.cfg").write_bytes(b"// private render_test profile\r\n")
     (home/"render_test.plan").write_bytes(encode(plan, pages))
     cmd = command(args, folder, size)
-    store(folder/"launch.json", dict(key=key, command=cmd, resolution=size))
+    launch = dict(key=key, command=cmd, resolution=size)
+    if args.static:
+        launch["static_archive"] = static_pages.install(home, packet, static_sha)
+        launch["static_map"] = static_sha
+    store(folder/"launch.json", launch)
     env = os.environ.copy()
     if args.software:
         env["GALLIUM_DRIVER"] = "llvmpipe"
@@ -143,23 +150,31 @@ def run_batch(args, folder, size, plan, pages, key, reference):
                 seconds=round(time.monotonic()-start, 3))
     store(folder/"process.json", meta)
     try:
-        record = evidence(home, pages, reference, size)
+        record = evidence(home, pages, reference, size, static=args.static)
     except (OSError, UnicodeError, KeyError, ValueError) as exc:
         record = dict(schema="render_test_evidence_v1", complete=False, shots=[],
                       errors=[dict(reason="capture-error", detail=str(exc))])
     if meta["exit_code"] or timed_out:
         record["complete"] = False
         record["errors"].append(dict(reason="process-failed", **meta))
+    if args.static:
+        record["static_archive"] = launch["static_archive"]
+        record["static_map"] = static_sha
+        if not static_pages.current(home, static_sha, record["static_archive"]):
+            record["complete"] = False
+            record["errors"].append(dict(reason="static-archive-changed"))
     record["key"] = key
     store(folder/"evidence.json", record)
     return record
 
 
-def is_current(folder, key, data):
+def is_current(folder, key, data, static_sha=None):
     try:
         record = load(folder/"evidence.json")
         home = folder/"main"
         return (record["key"] == key and record["complete"] and
+                record.get("static_map") == static_sha and
+                static_pages.current(home, static_sha, record.get("static_archive")) and
                 record["console_sha256"] == digest((home/"console.log").read_bytes()) and
                 (home/"render_test.plan").read_bytes() == data and
                 all(digest((home/"screenshots"/(x["shot"]["label"]+Path(x["path"]).suffix)).read_bytes())
@@ -178,10 +193,11 @@ def execute(args):
         raise ValueError("--software needs the tester's local opengl32.dll in --port")
     cases = read_catalog(port/"main")
     pages = by_page(cases)
-    shots = selection(pages, args)
+    shots = static_pages.static_selection(pages, args) if args.static else selection(pages, args)
     args.native_view = any(s.anim.lower().startswith("view/") for s in shots)
     sizes = MATRIX if args.aspects else args.resolution
-    chunks = list(segments(shots, args.batch, args.pages_per_batch))
+    split = static_pages.static_segments if args.static else segments
+    chunks = list(split(shots, args.batch, args.pages_per_batch))
     if args.settle is not None and not 350 <= args.settle <= 6000:
         raise ValueError("--settle 350..6000 ms")
     if args.timeout is not None and args.timeout <= 0:
@@ -191,6 +207,8 @@ def execute(args):
     inputs = identify(port)
     original = assets(game, args.hash_pk3)
     settings = dict(hud=args.hud, drop=args.drop, settle=args.settle, software=args.software, tga=args.tga)
+    if args.static:
+        settings["static_maps"] = [digest(static_pages.page_bsp(rows, pages)) for rows in chunks]
     if args.native_view:
         settings["r_cod1NativeXModel"] = 3
     if args.software:
@@ -236,13 +254,18 @@ def execute(args):
             directory = out/fmt
             directory.mkdir(exist_ok=True)
             data = encode(plan)
+            static_sha = settings["static_maps"][i] if args.static else None
             previous = sorted(directory.glob(f"{i:04d}-*"))
-            valid = next((p for p in reversed(previous) if is_current(p, key, data)), None)
+            valid = next((p for p in reversed(previous) if is_current(p, key, data, static_sha)), None)
             if args.resume and valid:
                 folder = valid
                 print(key, "retaining verified captures")
             else:
                 required = len(plan)*size[0]*size[1]*(3 if args.tga else 1)
+                packet = None
+                if args.static:
+                    packet = static_pages.pack(static_pages.page_bsp(plan, pages))
+                    required += len(packet)
                 if shutil.disk_usage(out).free < required + 64*1024*1024:
                     raise RuntimeError(f"insufficient disk space before {key}. Resume with --resume.")
                 attempt = max((int(d.name.split("-")[-1]) for d in previous), default=0)+1
@@ -259,10 +282,10 @@ def execute(args):
                     if not prior:
                         raise ValueError(f"baseline lacks {key}")
                     old = load(ref.parent/"evidence.json")
-                    if not old["complete"] or not is_current(ref.parent, key, data):
+                    if not old["complete"] or not is_current(ref.parent, key, data, static_sha):
                         raise ValueError(f"baseline incomplete or modified at {key}")
                 print(key, len(plan), "shots", flush=True)
-                record = run_batch(args, folder, size, plan, pages, key, ref)
+                record = run_batch(args, folder, size, plan, pages, key, ref, packet, static_sha)
                 if not record["complete"]:
                     print("INCOMPLETE", key, record["errors"][:2], flush=True)
                     failures += 1
@@ -284,6 +307,8 @@ def parser():
     for key in ("port", "game", "out"):
         p.add_argument("--"+key, type=Path, required=True)
     p.add_argument("--plan", type=Path, help="custom render_test.plan, 1..256 unique rows")
+    p.add_argument("--static", action="store_true",
+                   help="capture A or I XModels as world misc_model, one layout per process (LOD0 only)")
     p.add_argument("--zone", type=str.upper, help="one or more zone letters, e.g. DE")
     which = p.add_mutually_exclusive_group()
     which.add_argument("--page", type=int)

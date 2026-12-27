@@ -9,10 +9,12 @@
 
 typedef struct {
     vec3_t origin, angles, scale, light;
-    char model[MAX_QPATH];
+    char model[MAX_QPATH],rangeTag[8];
     int misc, valid;
     int sourceIndex, hasPrecalc; /* R46: diagnostics only; no protocol fields. */
 } cod1StaticEntity;
+
+#include "tr_cod1_range_static.h"
 
 static int R_Cod1StaticPath(char *out,const char *prefix,const char *name) {
     size_t a=strlen(prefix),b=strlen(name);
@@ -30,6 +32,7 @@ static int R_Cod1StaticEntity(char **text,cod1StaticEntity *e) {
         if(!t[0])return 0;Q_strncpyz(key,t,sizeof(key));
         t=COM_ParseExt(text,qtrue);if(!t[0] || !strcmp(t,"}"))return 0;Q_strncpyz(value,t,sizeof(value));
         if(!Q_stricmp(key,"classname"))e->misc=!Q_stricmp(value,"misc_model");
+        else if(!Q_stricmp(key,"_rt_static") && strlen(value)==7)memcpy(e->rangeTag,value,8);
         else if(!Q_stricmp(key,"model")){
             if(Q_stricmpn(value,"xmodel/",7) || !R_Cod1StaticPath(e->model,"xmodel/",value+7))e->valid=0;
         }else if(!Q_stricmp(key,"origin"))e->valid&=sscanf(value,"%f %f %f",&e->origin[0],&e->origin[1],&e->origin[2])==3;
@@ -254,6 +257,7 @@ static void R_LoadCod1StaticTrees(const cod1Bsp_t *bsp,vec3_t bounds[2]) {
     shader_t *skins[XM14_SURFS];vec3_t localBounds[2];char path[MAX_QPATH];const char *stage;
     cvar_t *enabled=ri.Cvar_Get("r_cod1StaticModels","1",CVAR_ARCHIVE);
     cvar_t *trees=ri.Cvar_Get("r_cod1StaticTrees","1",CVAR_ARCHIVE);
+    R_RenderTestStaticBegin();
     R_Cod1LightingInit(bsp);if(!enabled->integer){R_Cod1LightingFinish();return;}
     ent=COD1_BSP_LumpData(bsp,COD1_BSP_LUMP_ENTITIES,&len);if(!ent || len<1 || ent[len-1]){R_Cod1LightingFinish();return;}
     copy=(char*)malloc(len);if(!copy){R_Cod1LightingFinish();ri.Error(ERR_DROP,"CoD1 static models: entity allocation failed");return;}
@@ -277,6 +281,7 @@ static void R_LoadCod1StaticTrees(const cod1Bsp_t *bsp,vec3_t bounds[2]) {
         for(end=i+1;end<n && !Q_stricmp(entities[i].model,entities[end].model);end++);count=end-i;
         if(!R_Cod1StaticMesh(entities[i].model,model,&mesh,&posed,&stage)){
             ri.Printf(PRINT_WARNING,"CoD1 static model: %s unavailable/unsupported at %s; skipped %d instances\n",entities[i].model,stage,count);
+            if(rtStatic.serial)for(j=i;j<end;j++)R_RenderTestStaticLoad(entities+j,0,0,NULL,stage);
             missing+=count;failed++;continue;
         }
         if(mesh.ns>(INT_MAX-ns)/count || old>INT_MAX-ns-count*mesh.ns ||
@@ -293,7 +298,11 @@ static void R_LoadCod1StaticTrees(const cod1Bsp_t *bsp,vec3_t bounds[2]) {
             R_Cod1StaticReportSkin(entities[i].model,j,skins[j]);
             for(k=0;k<mesh.s[j].nv;k++)AddPointToBounds(mesh.s[j].v[k].xyz,localBounds[0],localBounds[1]);
         }
-        for(j=i;j<end;j++){R_Cod1StaticBake(&entities[j],&mesh,skins,localBounds,pending+ns,bounds);ns+=mesh.ns;}
+        for(j=i;j<end;j++){
+            R_Cod1StaticBake(&entities[j],&mesh,skins,localBounds,pending+ns,bounds);
+            if(rtStatic.serial)R_RenderTestStaticLoad(entities+j,old+ns,mesh.ns,skins,NULL);
+            ns+=mesh.ns;
+        }
         ri.Printf(PRINT_ALL,"CoD1 static model: %s: %d instances, %d surfaces (%s, LOD0, visual only)\n",
                   entities[i].model,count,count*mesh.ns,posed?"bind pose":"rigid");
         added+=count;types++;XM14_Free(&mesh);
