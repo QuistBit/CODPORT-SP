@@ -76,6 +76,8 @@ static void capture(const void *p,size_t n){
 }
 cg_t cg;
 cgs_t cgs;
+void CG_Cod1RenderTestClearMarks(void){abort();}
+void CG_Cod1ScriptImpactMark(qhandle_t h,const vec3_t o,const vec3_t n,float a,float r,float g,float b,float alpha,qboolean f,float z,qboolean t,int d){CG_ImpactMark(h,o,n,a,r,g,b,alpha,f,z,t,d);}
 int CG_Cod1RenderTestSolidCount(void){abort();return -1;}
 vmCvar_t cg_tracerChance;
 void BG_EvaluateTrajectory(const trajectory_t*t,int n,vec3_t v){abort();}

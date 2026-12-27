@@ -332,6 +332,9 @@ void CG_RenderTestCamera(void) {
     AnglesToAxis(angles,cg.refdef.viewaxis);
 }
 
+int CG_Cod1RenderTestInG(void) {
+    return cg_renderTestActive && rtc.zone==6;
+}
 static int RTC_FxAllowed(void *user) {
     return cg_renderTestActive && cg.snap && user && *(const int *)user==rtc.serial;
 }

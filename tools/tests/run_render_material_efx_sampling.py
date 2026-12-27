@@ -103,6 +103,8 @@ void CG_SpawnTracer(int n,vec3_t a,vec3_t b){abort();}
 sfxHandle_t trap_S_RegisterSound(const char*s){abort();return 0;}
 void trap_Cod1StartAliasSound(vec3_t o,int n,int c,sfxHandle_t s,float g,float p,float a,float b){abort();}
 
+void CG_Cod1RenderTestClearMarks(void){abort();}
+void CG_Cod1ScriptImpactMark(qhandle_t h,const vec3_t o,const vec3_t n,float a,float r,float g,float b,float alpha,qboolean f,float z,qboolean t,int d){CG_ImpactMark(h,o,n,a,r,g,b,alpha,f,z,t,d);}
 int CG_Cod1RenderTestSolidCount(void){return -1;}
 static int enabled=1,admitted=1,stopOnDraw;
 static int polygons,marks,refs,lights,leaks,ignoreMarks;

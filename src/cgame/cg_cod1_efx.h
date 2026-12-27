@@ -576,7 +576,7 @@ static void ceDecalMode(ceLive *l,qboolean temporary) {
         l->used=0;
         if(!trace.startsolid&&!trace.allsolid&&trace.fraction<1 &&
            !(trace.surfaceFlags&(SURF_SKY|SURF_NOIMPACT|SURF_NOMARKS)) && copy.size0>0 && life>0)
-            CG_ImpactMark(copy.shader,trace.endpos,trace.plane.normal,copy.rotation,
+            CG_Cod1ScriptImpactMark(copy.shader,trace.endpos,trace.plane.normal,copy.rotation,
                 ceClamp(copy.rgb0[0],0,1),ceClamp(copy.rgb0[1],0,1),ceClamp(copy.rgb0[2],0,1),
                 ceClamp(copy.alpha0,0,1),qtrue,ceClamp(copy.size0,0,8192),temporary,life);
         return;

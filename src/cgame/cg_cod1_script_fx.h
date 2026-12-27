@@ -23,6 +23,12 @@ int CG_Cod1EfxScriptPlay(int cache_id, const float origin[3], int directed,
 int CG_Cod1EfxScriptPlayBasis(int cache_id, const float origin[3],
     const float basis[3][3], cod1ScriptFxAdmission_t admission, void *user);
 int CG_Cod1RenderTestSolidCount(void);
+int CG_Cod1RenderTestInG(void);
+void CG_Cod1EfxRangeClear(void);
+void CG_Cod1RenderTestShiftMarks(int delta);
+void CG_Cod1RenderTestClearMarks(void);
+void CG_Cod1ScriptImpactMark(qhandle_t h,const vec3_t o,const vec3_t n,float a,
+    float r,float g,float b,float alpha,qboolean fade,float radius,qboolean temporary,int duration);
 /* Render-test batch only. Returns live sample count, -1 for live-only
  * compositions, -2 for cancelled or over-budget samples. */
 int CG_Cod1EfxRangeSample(int id,const float origin[3],int directed,

@@ -29,6 +29,22 @@ void CG_Cod1EfxScriptClear(void) {
             ceState.cache[i].state=0;
 }
 
+/* Changing the test clock must not reset weapon effects, cached resources,
+ * live tag attachments or the scene/cache generations. */
+void CG_Cod1EfxRangeClear(void) {
+    int i;
+    if(!cgs.cod1MapEntities || cgs.gametype!=GT_SINGLE_PLAYER || !cgs.localServer ||
+       Q_stricmp(cgs.mapname,"maps/render_test.bsp"))return;
+    for(i=0;i<CE_LIVE;i++) {
+        ceLive *l=ceState.live+i;
+        if(l->used && l->script && !l->muzzle && l->defId>0 && l->defId<=ceState.cacheCount &&
+           ceState.cache[l->defId-1].mode==6 &&
+           ceScriptLiveCurrent(l,l->scriptCacheGeneration,l->scriptSceneGeneration,l->scriptSerial))
+            l->used=0;
+    }
+    CG_Cod1RenderTestClearMarks();
+}
+
 static int ceScriptRendererReady(const ceScriptLease *lease) {
     char value[32];
     if(!ceScriptCurrent(lease))return 0;
