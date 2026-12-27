@@ -338,11 +338,12 @@ uint64_t G_Cod1MapBodyPhysical(const GscEntityRef*ref){
  const C1GARecord*r;
  const C1BodyPose*p;
  const gentity_t*e;
- C1BodyPoseKey k={0};
+ C1BodyPoseKey k;
  unsigned j;
  if(!ref||ref->slot<MAX_CLIENTS||ref->slot>=ENTITYNUM_MAX_NORMAL||
     (j=cod1MapTrees.bodyByEntity[ref->slot]-1)>=C1MAP_BODY_COUNT||
     !BodyMemberAt(j,ref)||cod1MapTrees.poseBusy)return 0;
+ memset(&k,0,sizeof(k));
  m=cod1MapTrees.models+j;r=cod1MapTrees.body+j;p=cod1MapTrees.pose+j;
  k.bank=cod1GenericMapOwner;k.entity=*ref;k.slot=j;k.generation=cod1MapTrees.generation;
  k.identity=m->tree;k.tree=cod1MapTrees.other[j+1].revision;k.record=r->revision;

@@ -2,6 +2,7 @@
  * set of constructors. A missing BSP trigger must not prove an empty
  * area merely because it was not inserted into the server sectors. */
 #include "g_cod1_contact_world.h"
+#include "../qcommon/cod1_exact_bytes_r242.h"
 typedef struct {
  uint64_t epoch,revision;
  unsigned records,matched;
@@ -151,22 +152,27 @@ static int Cod1ContactWorldSame(const C1CWWorld*w){
   g_gametype.integer==GT_SINGLE_PLAYER&&!cod1PathWorldPhase&&
   level.num_entities==w->count&&level.time==w->now&&level.framenum==w->frame;
 }
+/* Inspect the binary32 exponent without converting a NaN. Both ends
+ * of every axis must be finite even after a separating axis was found. */
+static int Cod1ContactAxis(const float *lo,const float *hi){
+ uint32_t a,b;
+ memcpy(&a,lo,sizeof(a));memcpy(&b,hi,sizeof(b));
+ return (a&0x7f800000u)!=0x7f800000u&&(b&0x7f800000u)!=0x7f800000u&&*lo<=*hi;
+}
 static int Cod1ContactSweep(C1CWWorld*w,int prepare){
- int i,j,n=0,self=0;
+ int i,n=0,self=0;
  if(!Cod1ContactWorldSame(w))return 0;
  for(i=0;i<w->count;i++){
   const gentity_t*e=g_entities+i;
   C1NWRow v;
   C1CWItem item;
-  int touches=1;
   if(!e->r.linked)continue;
   if(!e->inuse||e->s.number!=i)return 0;
-  for(j=0;j<3;j++){
-   const float lo=e->r.absmin[j],hi=e->r.absmax[j];
-   if(!isfinite(lo)||!isfinite(hi)||lo>hi)return 0;
-   if(lo>w->box.maxs[j]||hi<w->box.mins[j])touches=0;
-  }
-  if(!touches)continue;
+  const float *lo=e->r.absmin,*hi=e->r.absmax;
+  if(!Cod1ContactAxis(lo,hi)||!Cod1ContactAxis(lo+1,hi+1)||!Cod1ContactAxis(lo+2,hi+2))return 0;
+  if(lo[0]>w->box.maxs[0]||hi[0]<w->box.mins[0]||
+     lo[1]>w->box.maxs[1]||hi[1]<w->box.mins[1]||
+     lo[2]>w->box.maxs[2]||hi[2]<w->box.mins[2])continue;
   if(!Cod1ContactRow(i,w->teamMask|0x800000u,&v,&item)){
    if(g_debugMove.integer>1)G_Printf("[contact row] refused owner=%u tick=%d slot=%d type=%d drop=%d\n",
     w->lease.entity.slot,level.time,i,e->s.eType,e->cod1DroppedAmmo);
@@ -174,13 +180,13 @@ static int Cod1ContactSweep(C1CWWorld*w,int prepare){
   }
   if(v.kind==C1CW_IMMEDIATE_ITEM){
    if(prepare)w->items[n]=item;
-   else if(n>=w->used||w->rows[n].kind!=v.kind||memcmp(w->items+n,&item,sizeof(item)))return 0;
+   else if(n>=w->used||w->rows[n].kind!=v.kind||!R242ExactATRBytesEqual(w->items+n,&item,sizeof(item)))return 0;
   }
   if(i==(int)w->lease.entity.slot){
    if(self++||v.kind!=4||!v.actor.linked||memcmp(&v.actor.lease,&w->lease,sizeof(w->lease)))return 0;
   }
   if(prepare)w->rows[n]=v;
-  else if(n>=w->used||memcmp(&w->rows[n],&v,sizeof(v)))return 0;
+  else if(n>=w->used||!R242ExactATRBytesEqual(&w->rows[n],&v,sizeof(v)))return 0;
   ++n;
  }
  if(prepare)w->used=n;

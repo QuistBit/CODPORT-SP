@@ -218,21 +218,22 @@ static int G_Cod1PathEntityRead(const GscEntityRef*q,unsigned*out){
  if(r->kind==2||r->kind==14)return Cod1MultipleBound(r,g_entities+q->slot);
  return (r->kind==12||r->kind==13)&&reciprocal;
 }
-#define G_Cod1BodyReserveCurrent(q) 0
+static int role;
+#define G_Cod1BodyReserveCurrent(q) (role==1 && g_entities[(q)->slot].neverFree)
 #define Cod1NavigationEvent(e) 0
 #define Cod1NavigationGrenade(e,q) 0
 #define G_Cod1MapDroppedWeapon(q) 0
 #define G_Cod1MapBodyPhysical(q) 0
 #define G_Cod1DeadPlayer(e) 0
-#define G_Cod1ScriptHelperCurrent(q) 0
-#define G_Cod1TeleportEffectCurrent(q) 0
+#define G_Cod1ScriptHelperCurrent(q) (role==2 && !g_entities[(q)->slot].r.linked && !g_entities[(q)->slot].r.contents)
+#define G_Cod1TeleportEffectCurrent(q) (role==3)
 #define G_Cod1ActorPathRead(q,v) 0
 #define G_Cod1PlayerLifetimeRead(q,p) 0
 #define G_Cod1PlayerLifetimeSameCompleted(p) 0
-#define Cod1PathEntityTurretCurrent(q) 0
+#define Cod1PathEntityTurretCurrent(q) (role==6 && cod1PathEntities[(q)->slot].kind==10)
 #define Cod1NavigationTriggerMask(q,m,out) 0
 #define Cod1NavigationModelMask(q,m,out) 0
-#define G_Cod1ScriptBrushNonsolidOwned(q) 0
+#define G_Cod1ScriptBrushNonsolidOwned(q) (role==11 && !g_entities[(q)->slot].r.contents)
 #define Cod1PathProjectionRecord(q) 0
 #define qtrue 1
 #define qfalse 0
@@ -454,6 +455,32 @@ int main(void){
   }
   loop=0;memset(m,0,sizeof(*m));
   printf("PASS 4096 turret misses, live and stale masks, script origin, model and sound_blend storage\n");
+ }
+ {
+  /* A row is fully deterministic even over a nonzero destination.
+   * Shape alone must never replace a positive ownership check. */
+  static const int roles[]={1,2,3,6,11};
+  unsigned n;
+  for(n=0;n<sizeof(roles)/sizeof(*roles);++n) {
+   C1NWRow row,want={0},before;
+   memset(e,0,sizeof(*e));memset(r,0,sizeof(*r));
+   e->inuse=1;current=1;loop=1;
+   role=roles[n];e->neverFree=role==1;
+   if(role==6)r->kind=10;
+   e->r.mins[0]=-17.f;e->s.modelindex=role;
+   want.active=1;want.kind=role;want.shape=e->r;want.state=e->s;
+   assert(G_Cod1EntityCapture(e,&want.ref));
+   memset(&row,0xa5,sizeof(row));
+   assert(Cod1NavigationWorldRow(1,0x820011u,&row));
+   assert(!memcmp(&row,&want,sizeof(row)));
+   checkBytes(0x820011u,&row);
+   before=row;current=0;
+   assert(!Cod1NavigationWorldRow(1,0x820011u,&row));
+   assert(!memcmp(&row,&before,sizeof(row)));
+   current=1;role=0;
+   assert(!Cod1NavigationInspect(1,0x820011u,NULL,&row));
+  }
+  loop=0;
  }
  {
   C1NWRow inactive;

@@ -25,11 +25,11 @@ static int Cod1NavigationModelMask(const GscEntityRef*ref,unsigned mask,unsigned
  * Keep the construction projection untouched: this grants excluded-mask
  * filtering only and still pins the complete current shape in the ticket. */
 static int Cod1NavigationTriggerMask(const GscEntityRef*ref,unsigned mask,unsigned*out){
- C1PathEntityRecord*r=cod1PathEntities+ref->slot;gentity_t*e=g_entities+ref->slot;entityShared_t shape=e->r;unsigned i;
+ C1PathEntityRecord*r=cod1PathEntities+ref->slot;gentity_t*e=g_entities+ref->slot;entityShared_t shape;unsigned i;
  if(!r->present||r->birth!=3||!r->projected||(r->kind!=3&&r->kind!=4)||memcmp(&r->entity,ref,sizeof(*ref))||
   r->nativeContents!=(r->kind==3?0x200000u:0x20000000u)||((r->nativeContents|(unsigned)e->r.contents)&mask)||
   e->client||!e->classname||strcmp(e->classname,r->kind==3?"trigger_use":"trigger_lookat")||e->r.contents!=r->shape.contents)return 0;
- shape.linkcount=r->shape.linkcount;
+ shape=e->r;shape.linkcount=r->shape.linkcount;
  /* Original maps/_utility::triggerOff moves the same trigger by -10000 Z.
   * A mask that excludes its native and port contents does not consult its
   * translated bounds. No collision geometry is admitted by this capability. */
@@ -82,16 +82,21 @@ static int Cod1NavigationGrenade(const gentity_t*e,const GscEntityRef*ref){
 static int Cod1NavigationInspect(unsigned slot,unsigned mask,C1NWRow*out,const C1NWRow*expected){
  static const C1NWRow empty={0};
  C1NWRow v;gentity_t*e=g_entities+slot;C1PathEntityRecord*r=cod1PathEntities+slot;unsigned contents;
+ const size_t middle=offsetof(C1NWRow,shape)+sizeof(v.shape);
+ const size_t end=offsetof(C1NWRow,state)+sizeof(v.state);
  int scriptContents;
  if(!e->inuse){
   if(expected)return R242ExactATRBytesEqual(expected,&empty,sizeof(empty));
   memset(out,0,sizeof(*out));return 1;
  }
- memset(&v,0,expected?offsetof(C1NWRow,shape):sizeof(v));v.active=1;
+ memset(&v,0,offsetof(C1NWRow,shape));v.active=1;
  if(!G_Cod1EntityCapture(e,&v.ref))return 0;
- if(G_Cod1BodyReserveCurrent(&v.ref))v.kind=1;
- else if(G_Cod1ScriptHelperCurrent(&v.ref))v.kind=2;
- else if(G_Cod1TeleportEffectCurrent(&v.ref)&&!e->r.contents&&!e->r.bmodel)v.kind=3;
+ /* Reject impossible classes before their sidecar probes. The reserve
+  * and camera compare the complete constructor body. A class match is
+  * never enough to grant a row without the original owner checks. */
+ if(e->neverFree&&G_Cod1BodyReserveCurrent(&v.ref))v.kind=1;
+ else if(!e->r.linked&&!e->r.contents&&G_Cod1ScriptHelperCurrent(&v.ref))v.kind=2;
+ else if(!e->r.contents&&!e->r.bmodel&&G_Cod1TeleportEffectCurrent(&v.ref))v.kind=3;
  else if(e->classname && (!strcmp(e->classname,"script_vehicle") || !strcmp(e->classname,"sound_blend"))){
   int kind=Cod1PathVehicle(&v.ref);
   if (!kind || ((unsigned)e->r.contents&mask)) return 0;
@@ -142,15 +147,16 @@ static int Cod1NavigationInspect(unsigned slot,unsigned mask,C1NWRow*out,const C
    v.nativeContents=0x4000000;
   }
   v.kind=5;
- }else if(Cod1PathEntityTurretCurrent(&v.ref)){
+ }else if(r->kind==10&&Cod1PathEntityTurretCurrent(&v.ref)){
   if((r->nativeContents|(unsigned)e->r.contents)&mask)return 0;v.kind=6;v.nativeContents=r->nativeContents;
- }else if(Cod1PathEntitySpawnerCurrent(&v.ref))v.kind=7;
- else if(G_Cod1TurretNavigationMask(&v.ref,&contents)){
+ }else if(r->kind==11&&Cod1PathEntitySpawnerCurrent(&v.ref))v.kind=7;
+ else if(e->r.linked&&!e->r.contents&&!e->r.bmodel&&e->s.eType==ET_GENERAL&&
+         G_Cod1TurretNavigationMask(&v.ref,&contents)){
   if((contents|(unsigned)e->r.contents)&mask)return 0;v.kind=12;v.nativeContents=contents;
  }
  else if(Cod1NavigationTriggerMask(&v.ref,mask,&contents)){v.kind=C1NW_TRIGGER;v.nativeContents=contents;}
  else if(Cod1NavigationModelMask(&v.ref,mask,&contents)){v.kind=8;v.nativeContents=contents;}
- else if(G_Cod1ScriptBrushNonsolidOwned(&v.ref)){v.kind=11;v.nativeContents=0;}
+ else if(!e->r.contents&&G_Cod1ScriptBrushNonsolidOwned(&v.ref)){v.kind=11;v.nativeContents=0;}
  else if((scriptContents=G_Cod1RuntimeScriptContents(&v.ref))>=0){
   contents=(unsigned)scriptContents;
   if((contents|(unsigned)e->r.contents)&mask)return 0;v.kind=9;v.nativeContents=contents;
@@ -183,8 +189,6 @@ static int Cod1NavigationInspect(unsigned slot,unsigned mask,C1NWRow*out,const C
   else {if(e->r.contents!=CONTENTS_SOLID||!e->r.bmodel||e->s.eType!=ET_MOVER)return 0;v.nativeContents=1;}
  }
  if(expected){
-  const size_t middle=offsetof(C1NWRow,shape)+sizeof(v.shape);
-  const size_t end=offsetof(C1NWRow,state)+sizeof(v.state);
   const unsigned char*p=(const unsigned char*)expected,*z=(const unsigned char*)&empty;
   int same=!memcmp(expected,&v,offsetof(C1NWRow,shape))&&
       R242ExactATRBytesEqual(&expected->shape,&e->r,sizeof(v.shape))&&
@@ -193,7 +197,16 @@ static int Cod1NavigationInspect(unsigned slot,unsigned mask,C1NWRow*out,const C
       !memcmp(p+end,z+end,sizeof(v)-end);
   return G_Cod1EntitySameAllocation(&v.ref)&&same;
  }
- v.shape=e->r;v.state=e->s;if(!G_Cod1EntitySameAllocation(&v.ref))return 0;*out=v;return 1;
+ if(!G_Cod1EntitySameAllocation(&v.ref))return 0;
+ /* The allocation test above is a read of the same slot. Publish only
+  * after it succeeds, with one full copy of each live body and no
+  * uninitialized gap or trailing byte in the retained row. */
+ memcpy(out,&v,offsetof(C1NWRow,shape));
+ memcpy(&out->shape,&e->r,sizeof(v.shape));
+ if(middle<offsetof(C1NWRow,state))memset((unsigned char*)out+middle,0,offsetof(C1NWRow,state)-middle);
+ memcpy(&out->state,&e->s,sizeof(v.state));
+ if(end<sizeof(v))memset((unsigned char*)out+end,0,sizeof(v)-end);
+ return 1;
 }
 static int Cod1NavigationWorldRow(unsigned slot,unsigned mask,C1NWRow*out){
  return Cod1NavigationInspect(slot,mask,out,NULL);
