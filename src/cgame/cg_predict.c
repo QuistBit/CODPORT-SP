@@ -526,6 +526,33 @@ static qboolean CG_ReadPredictionCommands( int cmdNum, usercmd_t *cmd, usercmd_t
 }
 
 
+/* Native weapon pickups are never guessed by CG_TouchItem. A newly
+ * acknowledged command can carry a pickup even when no unacknowledged
+ * movement remains. Only a new event in this local player's lifetime
+ * can admit that transition. Leave rollbacks and corrections alone. */
+static qboolean CG_Cod1NewWeaponPickup(const playerState_t *ps,const playerState_t *old) {
+    int i,slot,event;
+    if (!cgs.cod1MapEntities || cgs.gametype != GT_SINGLE_PLAYER || cg.mapRestart ||
+        ps->clientNum != cg.clientNum || old->clientNum != ps->clientNum ||
+        old->persistant[PERS_SPAWN_COUNT] != ps->persistant[PERS_SPAWN_COUNT] ||
+        old->aiChar || ps->aiChar || (ps->pm_flags & PMF_FOLLOW) ||
+        ps->pm_type == PM_INTERMISSION || ps->persistant[PERS_TEAM] == TEAM_SPECTATOR ||
+        old->stats[STAT_HEALTH] <= 0 || ps->stats[STAT_HEALTH] <= 0 ||
+        ps->commandTime < old->commandTime || old->eventSequence < 0 ||
+        ps->eventSequence <= old->eventSequence) return qfalse;
+    i = ps->eventSequence - MAX_EVENTS;
+    if (i < old->eventSequence) i = old->eventSequence;
+    for (; i < ps->eventSequence; ++i) {
+        slot = i & (MAX_EVENTS - 1);
+        event = ps->events[slot];
+        if ((event == EV_ITEM_PICKUP || event == EV_ITEM_PICKUP_QUIET ||
+             event == EV_COD1_WEAPON_AMMO_PICKUP || event == EV_COD1_WEAPON_AMMO_PICKUP_QUIET) &&
+            CG_Cod1WeaponPickupItem(ps->eventParms[slot])) return qtrue;
+    }
+    return qfalse;
+}
+
+
 /*
 =================
 CG_PredictPlayerState
@@ -820,6 +847,10 @@ void CG_PredictPlayerState( void ) {
 	}
 
 	if ( !moved ) {
+		/* The next frame takes its old state from this prediction.
+		 * Deliver the ordered event list now, without another Pmove. */
+		if (CG_Cod1NewWeaponPickup(&cg.predictedPlayerState,&oldPlayerState))
+			CG_TransitionPlayerState(&cg.predictedPlayerState,&oldPlayerState);
 		if ( cg_showmiss.integer ) {
 			CG_Printf( "not moved\n" );
 		}
