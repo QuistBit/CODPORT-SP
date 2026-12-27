@@ -11,6 +11,7 @@ typedef struct {
 struct ceScriptSound_s {
     char map[128];
     unsigned count;
+    int deviceOff;
     float total;
     ceSoundVariant variants[COD1_SS_VARIANTS];
 };
@@ -114,7 +115,21 @@ static int ceSoundResolve(ceCached *candidate,int id,const char *alias,const ceS
     for(i=0;i<sound->count;++i) {
         if(!ceSoundCurrent(&scope))goto done;
         sound->variants[i].handle=trap_S_RegisterSound(plan->variants[i].path);
-        if(!ceSoundCurrent(&scope) || !sound->variants[i].handle)goto done;
+        if(!ceSoundCurrent(&scope))goto done;
+        if(!sound->variants[i].handle) {
+            char device[8]={0};
+            /* The resolver has admitted every file, row and map. Only an
+             * explicitly inactive device may suppress the whole audio
+             * branch. Never accept a partially registered variant set. */
+            if(i)goto done;
+            trap_Cvar_VariableStringBuffer("s_cod1DeviceActive",device,sizeof(device));
+            if(!ceSoundCurrent(&scope) || device[0]!='0' || device[1])goto done;
+            CG_Printf("CoD1 SCRIPT_FX_R115: device inactive, silent alias %s in %s\n",
+                      alias,candidate->path);
+            if(!ceSoundCurrent(&scope))goto done;
+            sound->deviceOff=1;
+            break;
+        }
     }
     candidate->sound=sound;sound=NULL;ok=1;
 done:
@@ -137,7 +152,7 @@ static void ceSoundDispatch(const ceCached *c,vec3_t origin) {
     const ceSoundVariant *v;
     unsigned i,pick=0;
     float gain,pitch,draw;
-    if(!sound)return;
+    if(!sound || sound->deviceOff)return;
     draw=ceSoundUnit()*sound->total;
     for(i=0;i<sound->count;i++) {
         if(sound->variants[i].probability>0)pick=i;

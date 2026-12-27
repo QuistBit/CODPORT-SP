@@ -184,6 +184,11 @@ void S_Init( void ) {
 	s_mute = Cvar_Get( "s_mute", "0", CVAR_TEMP ); //----(SA)	added
 	s_volume = Cvar_Get( "s_volume", "0.8", CVAR_ARCHIVE );
 	s_musicVolume = Cvar_Get( "s_musicvolume", "0.25", CVAR_ARCHIVE );
+	/* Registration returns zero both for a bad asset and for an absent
+	 * mixer. Let the client distinguish the device state after an error.
+	 * snd_restart reinitializes CGAME with the new sound registrations. */
+	Cvar_Get( "s_cod1DeviceActive", "0", CVAR_ROM );
+	Cvar_Set( "s_cod1DeviceActive", "0" );
 	s_currentMusic = Cvar_Get( "s_currentMusic", "", CVAR_ROM );
 	s_separation = Cvar_Get( "s_separation", "0.5", CVAR_ARCHIVE );
 	s_doppler = Cvar_Get( "s_doppler", "1", CVAR_ARCHIVE );
@@ -229,6 +234,7 @@ void S_Init( void ) {
 //		Com_Memset(snd.sfxHash, 0, sizeof(sfx_t *)*LOOP_HASH);
 
 		snd.s_soundStarted = 1;
+		Cvar_Set( "s_cod1DeviceActive", "1" );
 		snd.s_soundMute = 1;
 //		snd.s_numSfx = 0;
 //		snd.volTarget = 1.0f;	// full volume
@@ -331,6 +337,7 @@ void S_Shutdown( void ) {
 	SNDDMA_Shutdown();
 
 	snd.s_soundStarted = 0;
+	Cvar_Set( "s_cod1DeviceActive", "0" );
 	snd.s_soundMute = 1;
 
 	Cmd_RemoveCommand( "play" );

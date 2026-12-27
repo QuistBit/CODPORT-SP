@@ -86,6 +86,20 @@ MAIN = r"""
 static vec3_t origin={30,50,100},dir={0,0,1};
 static int listed,registered,sounded,negative,roots,legacy,frames,mode;
 static int regAction,mixAction,mixId,mixCheck,listedAction,heard[512];
+static int deviceState,checkedDevice,forceSecond,mutedFrames;
+void trap_Cvar_VariableStringBuffer(const char *name,char *b,int n){
+    const char *state="1";
+    if(!strcmp(name,"s_cod1DeviceActive")){
+        ++checkedDevice;
+        if(deviceState==1 || deviceState==5)state="0";
+        if(deviceState==2)state="";
+        if(deviceState==3)state="00";
+        if(deviceState==4)state="2";
+        if(deviceState==5)CG_Cod1EfxScriptClear();
+    }
+    if(n<=(int)strlen(state))abort();
+    strcpy(b,state);
+}
 static unsigned savedRandom[STEPS];
 static unsigned referenceHash,soundHash;
 static int lookup(const char*path){
@@ -118,6 +132,7 @@ sfxHandle_t trap_S_RegisterSound(const char*s){
     if(mode==1 && Q_stricmpn(s,"sound/explosions/explo_distant",30))abort();
     if(mode==2 && Q_stricmpn(s,"sound/explosions/explo_rock",27))abort();
     ++registered;
+    if(forceSecond && !--forceSecond)return 0;
     if(regAction){int f=regAction;regAction=0;
         if(f==1)CG_Cod1EfxScriptClear();
         else if(f==2)CG_Cod1EfxShutdown();
@@ -168,7 +183,8 @@ static int framesFor(int id,int kind,unsigned seed){
         stageMode=0;
         commands+=polygons+refs+lights;
     }
-    CHECK(commands>0 && sounded==before+(kind!=0));
+    CHECK(commands>0 && sounded==before+(kind!=0 && !deviceState));
+    if(kind && deviceState)mutedFrames+=STEPS;
     return 0;
 }
 static int root(int index){
@@ -220,6 +236,25 @@ static int root(int index){
     id=CG_Cod1EfxScriptRegister(path,allow,NULL);
     CHECK(!!id==(mode!=2));
     CHECK(sounded==before+132);
+    /* Replay both play paths with a valid alias and no mixer. The last
+     * independent control above recorded the visual stream for seed 372. */
+    reset("maps/pathfinder.bsp");deviceState=1;regAction=4;
+    r=registered;n=checkedDevice;
+    id=CG_Cod1EfxScriptRegister(path,allow,NULL);
+    CHECK(id && registered==r+1 && checkedDevice==n+1 && !regAction);
+    CHECK(CG_Cod1EfxScriptRegister(path,allow,NULL)==id && registered==r+1);
+    CHECK(!framesFor(id,1,372) && !framesFor(id,2,372));
+    CHECK(sounded==before+132);
+    if(variants>1){
+        reset("maps/pathfinder.bsp");forceSecond=2;r=registered;
+        CHECK(!CG_Cod1EfxScriptRegister(path,allow,NULL) && !forceSecond && registered==r+2);
+        ++negative;
+        reset(mode==1?"maps/render_test.bsp":"maps/burnville.bsp");
+        r=registered;
+        CHECK(!CG_Cod1EfxScriptRegister(path,allow,NULL) && registered==r);
+        ++negative;
+    }
+    deviceState=0;
     return 0;
 }
 static int boundaries(void) {
@@ -242,6 +277,14 @@ static int boundaries(void) {
         CHECK(!!id==(i!=4&&i!=8));++negative;
     }
     reset("maps/pathfinder.bsp");
+    for(i=2;i<=5;i++){
+        reset("maps/pathfinder.bsp");deviceState=i;regAction=4;
+        reg=checkedDevice;
+        CHECK(!CG_Cod1EfxScriptRegister(path,allow,NULL));
+        CHECK(!regAction && checkedDevice==reg+1 && !opened);
+        ++negative;
+    }
+    deviceState=0;reset("maps/pathfinder.bsp");
     id=CG_Cod1EfxScriptRegister(path,allow,NULL);CHECK(id);
     admitted=0;
     CHECK(!CG_Cod1EfxScriptPlay(id,origin,0,dir,allow,NULL));
@@ -287,6 +330,7 @@ int main(void){
     CG_Cod1EfxShutdown();
     CHECK(!opened&&closes>=reads);
     for(i=0;i<count;i++)free(files[i].raw);
+    printf("mutedFrames=%d deviceChecks=%d ",mutedFrames,checkedDevice);
     printf("roots=%d rejected=%d negatives=%d files=%u frames=%d bytes=%d lists=%d registrations=%d sounds=%d\n",
            roots,legacy,negative,count,frames,compared,listed,registered,sounded);
     return 0;
@@ -298,7 +342,7 @@ def source():
     head = impact.source().split(impact.MAIN)[0]
     head = "\n".join(line for line in head.splitlines() if not line.startswith((
         "int trap_Cod1FS_GetFileList(", "sfxHandle_t trap_S_RegisterSound(",
-        "void trap_Cod1StartAliasSound("))) + "\n"
+        "void trap_Cod1StartAliasSound(", "void trap_Cvar_VariableStringBuffer("))) + "\n"
     head = head.replace("static File files[16];", "static File files[512];")
     head = head.replace("[STEPS][8192]", "[STEPS][131072]").replace("offset>8192-bytes", "offset>131072-bytes")
     head = head.replace("lights++;capture(", "lights++;capture(&r,4);capture(&g,4);capture(&b,4);capture(")
