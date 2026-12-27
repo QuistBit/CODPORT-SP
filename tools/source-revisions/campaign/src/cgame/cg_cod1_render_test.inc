@@ -59,6 +59,7 @@ static void RTC_PrintHelp(void) {
     CG_Printf("rt zone A..I | page -1..N | next | prev | slot -1..7 | solo 0/1 | pick <name>\n");
     CG_Printf("rt cam 0..5 (0 walk) | distance 64..2800 | spin -360..360 | yaw -360..360 | turret 0/1 | drop 0/1 | fog 0/1\n");
     CG_Printf("rt anim <clip|off> | pause 0/1 | time <ms|-1> | overlay 0/1 | trace 0..2 | reset\n");
+    CG_Printf("rt link 0/1/2   E truck and crate: off, tag offset, keep world pose. Unlink at 3000 ms\n");
     CG_Printf("rt hud 0/1/2   H showcase slot 0 compass, 1..3 BAR, 4 frag, 5 arc, 6 FG42, 7 Springfield\n");
     CG_Printf("rt view <weapon|off>   F showcase slots 0 idle, 1 fire, 2 reload, 3 ADS fire, 4 bolt, 5 empty, 6 raise, 7 drop\n");
 }
@@ -74,8 +75,24 @@ void CG_RenderTestControls(void) {
     trap_Argv(2,value,sizeof(value));
     if (!Q_stricmp(action,"zone") || !Q_stricmp(action,"reset") ||
         !Q_stricmp(action,"anim") || !Q_stricmp(action,"pick") ||
-        !Q_stricmp(action,"next") || !Q_stricmp(action,"prev") || !Q_stricmp(action,"page"))
+        !Q_stricmp(action,"next") || !Q_stricmp(action,"prev") || !Q_stricmp(action,"page")) {
         trap_Cvar_Set("rt_view","");
+        trap_Cvar_Set("rt_link","0");
+    }
+    if (!Q_stricmp(action,"link")) {
+        int mode=RT_Decimal(value,0,2,-1);
+        if (mode<0 || rtc.installedBsp) { CG_Printf("rt link 0/1/2 on render_test only\n"); return; }
+        if (mode) {
+            trap_Cvar_Set("rt_zone","E"); trap_Cvar_Set("rt_page","-1");
+            trap_Cvar_Set("rt_slot","-1"); trap_Cvar_Set("rt_solo","1");
+            trap_Cvar_Set("rt_pick",""); trap_Cvar_Set("rt_anim","");
+            trap_Cvar_Set("rt_view",""); trap_Cvar_Set("rt_cam","1");
+        }
+        trap_Cvar_Set("rt_link",va("%d",mode));
+        trap_Cvar_Set("rt_reset",va("%d",RTC_Read("rt_reset",0,99000000,0)+1));
+        return;
+    }
+    if (!Q_stricmp(action,"slot") || !Q_stricmp(action,"view")) trap_Cvar_Set("rt_link","0");
     if (!Q_stricmp(action,"view") && RT_BaseName(value)) {
         if (Q_stricmp(value,"off")) {
             trap_Cvar_Set("rt_anim","");

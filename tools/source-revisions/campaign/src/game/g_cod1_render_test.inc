@@ -89,7 +89,7 @@ typedef struct {
     int yaw,active,retired,reason,variant;
 } RT_Object;
 typedef struct {
-    int zone,page,slot,solo,drop,reset;
+    int zone,page,slot,solo,drop,reset,link;
     char anim[MAX_QPATH*2],pick[MAX_QPATH],view[RT_LABEL_MAX];
 } RT_Choice;
 typedef struct {
@@ -100,6 +100,7 @@ typedef struct {
     uint64_t dropEpoch;
 } RT_Run;
 static RT_Run rt;
+static int RT_LinkReset(void);
 
 static int RT_Get(const char *key,int low,int high,int def) {
     char text[48];
@@ -121,6 +122,9 @@ static void RT_ReadControl(RT_Choice *c) {
     trap_Cvar_VariableStringBuffer("rt_pick",c->pick,sizeof(c->pick));
     if (!RT_SafeName(c->anim,sizeof(c->anim)-1)) *c->anim=0;
     if (!RT_SafeName(c->pick,sizeof(c->pick)-1)) *c->pick=0;
+    if (c->zone=='E'-'A' && c->page==-1 && c->slot==-1 && !*c->pick && !*c->anim &&
+        !rtBsp.active && !(RT_Get("rt_batch",0,1,0) && RT_Get("rt_static",0,1,0)))
+        c->link=RT_Get("rt_link",0,2,0);
     /* In solo mode the first-person selection owns the F slot. A mannequin
      * behind the gun would make the two poses hard to distinguish. */
     if (c->solo && c->zone=='F'-'A' && c->page==-1 && c->slot>=0 && !*c->pick) {
@@ -213,6 +217,7 @@ static void RT_FreeObject(RT_Object *o) {
     o->active=0;
 }
 static void G_RenderTestEnd(void) {
+    RT_LinkReset();
     RT_ReleaseDrops();
     G_RenderTestRigsReset();
     if (rt.db) { free(rt.db->links); free(rt.db->text); free(rt.db); }
@@ -298,6 +303,11 @@ static void RT_Plan(const RT_Choice *choice) {
     for (i=0;i<rt.total;i++) RT_FreeObject(rt.objects+i);
     memset(rt.objects,0,sizeof(rt.objects));
     rt.total=0; rt.choice=*choice; rt.now=0; rt.seek=-1;
+    if (choice->link) {
+        RT_Define(zone,0,-1,"xmodel","script_model","vehicle_german_truck","",0,0,0,0);
+        RT_Define(zone,1,-1,"xmodel","script_model","crate_misc1","",0,0,94,0);
+        goto publish_plan;
+    }
     if (*choice->pick) {
         int p,s,which,found=0;
         for (i=0;rt.db && i<RT_ZONES && !found;i++) {
@@ -354,6 +364,7 @@ static void RT_Plan(const RT_Choice *choice) {
             RT_Define(zone,i,page,kind,mode,name,anim,(i/4)*540-115,y,z,145);
         }
     }
+publish_plan:
     trap_Cvar_Set("rt_pages",va("%d",rt.db?rt.db->pages[zone]:0));
     G_Printf("[render_test] stage=plan zone=%c page=%d slot=%d solo=%d rows=%d\n",
              'A'+zone,page,rt.choice.slot,rt.choice.solo,rt.total);
@@ -435,7 +446,7 @@ static int RT_Mount(RT_Object *o,vec3_t xyz,vec3_t angles,int *parent,const char
 static const char *RT_Reason(int n) {
     static const char *const text[]={"ok","invalid-name","requires-adapter","allocation",
         "owner-changed","model-registration","actor-pose","rig-pose","parent-tag",
-        "weapon-definition","drop-owner","drop-spawn","multiplayer-definition","inventory-slot"};
+        "weapon-definition","drop-owner","drop-spawn","multiplayer-definition","inventory-slot","entity-link"};
     return n>=0 && n<(int)(sizeof(text)/sizeof(text[0]))?text[n]:"unknown";
 }
 static int RT_Update(RT_Object *o,int log) {
@@ -521,6 +532,7 @@ static void RT_Publish(void) {
     trap_Cvar_Set("rt_count",va("%d",rt.total));
     trap_Cvar_Set("rt_serial",va("%d",++rt.serial));
 }
+#include "g_cod1_render_link.inc"
 #include "g_cod1_render_bsp.inc"
 
 /* Exercise GAME's retained and live CoD fog routes. Only the diagnostic
@@ -543,6 +555,7 @@ static void G_RenderTestFrame(void) {
     if (rtBsp.active) { RT_BspFrame(&desired); return; }
     RT_Fog();
     changed=!rt.serial || memcmp(&rt.choice,&desired,sizeof(desired))!=0;
+    if (changed && !RT_LinkReset()) return;
     if (changed) RT_Plan(&desired);
     rt.spin=RT_Get("rt_spin",-360,360,0);
     rt.angle=RT_Get("rt_yaw",-360,360,0);
@@ -554,7 +567,12 @@ static void G_RenderTestFrame(void) {
     }
     log=rt.trace && (changed || level.time>=rt.lastTrace+1000);
     if (log) rt.lastTrace=level.time;
-    for (i=0;i<rt.total;i++) changed|=RT_Update(rt.objects+i,log);
-    if (changed) RT_Publish();
+    if (rt.choice.link) {
+        rtLink.verbose=log || seek!=rt.seek;
+        rt.seek=seek;
+    } else {
+        for (i=0;i<rt.total;i++) changed|=RT_Update(rt.objects+i,log);
+        if (changed) RT_Publish();
+    }
     trap_Cvar_Set("rt_clock",va("%d",rt.now));
 }

@@ -319,6 +319,8 @@ qboolean G_RenderTestBlocksSaves(void) {
 static void G_RenderTestBegin(void);
 static void G_RenderTestFrame(void);
 static void G_RenderTestEnd(void);
+static void G_RenderTestLinkScript(void);
+static void G_RenderTestLinkVisit(int);
 int G_RunFrame( int levelTime );
 static int G_OpenFrame(int levelTime);
 static int G_RunFrameSlice(int levelTime,int budgetMs);
@@ -381,6 +383,7 @@ static int G_RunScriptSlice(int now,int (*expired)(void)) {
     g_scriptSliceEntered=1;
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
     done=G_Cod1GameScriptSlice(now,expired,report,sizeof(report));
+    if (done>0 && g_renderTestActive) G_RenderTestLinkScript();
 #else
     done=G_Cod1GscTestRunFrameSlice(now,expired);
 #endif
@@ -3011,6 +3014,7 @@ static void G_RunFrameEntity(int i, gentity_t *ent) {
 static void G_RunFrameOwner(int slot,gentity_t *ent) {
     g_frameSliceEntity=slot;
     G_RunFrameEntity(slot,ent);
+    if (g_renderTestActive) G_RenderTestLinkVisit(slot);
     g_frameSliceEntity=-1;
 }
 #endif

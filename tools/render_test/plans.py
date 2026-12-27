@@ -42,6 +42,10 @@ class Shot:
                 self.zone != "F" or self.page != -1 or self.slot < 0
                 or not re.fullmatch(r"[a-zA-Z0-9_-]{1,47}", self.anim[5:])):
             raise ValueError("use view/<weapon> on F demo slots 0..7")
+        if self.anim.lower().startswith("link/") and (
+                self.zone != "E" or self.page != -1 or self.slot != -1
+                or self.anim[5:] not in ("1", "2")):
+            raise ValueError("use link/1 or link/2 for the E demo with slot -1")
         if pages is not None and self.page != -1:
             entries = pages.get((self.zone, self.page))
             if not entries or self.slot >= len(entries):

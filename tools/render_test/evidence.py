@@ -8,6 +8,7 @@ import struct
 from plans import decode
 import static_pages
 import bsp_pages
+import link_check
 
 
 def digest(data):
@@ -311,6 +312,8 @@ def evidence(home, pages, baseline=None, requested_size=None, *, static=False, b
         else:
             rows = [case_evidence(s, slot, pages[(s.zone, s.page)][slot] if s.page >= 0 else None,
                                   section) for slot in slots]
+        if s.anim.lower().startswith("link/"):
+            link_check.observe(s, section, rows, errors)
         sample = dict(shot=asdict(s), path=cap["path"], image=image, camera=frames[-1],
                       select_line=start["line"], saved_line=save["line"], cases=rows)
         if baseline:
