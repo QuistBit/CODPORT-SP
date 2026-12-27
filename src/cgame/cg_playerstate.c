@@ -48,51 +48,27 @@ If the ammo has gone low enough to generate the warning, play a sound
 ==============
 */
 void CG_CheckAmmo( void ) {
-	int i;
-	int total;
-	int weapons[MAX_WEAPONS / ( sizeof( int ) * 8 )];
+	const playerState_t *ps = &cg.snap->ps;
+	qboolean counted[MAX_WEAPONS] = { qfalse };
+	int i, total = 0;
 
-	// see about how many seconds of ammo we have remaining
-	memcpy( weapons, cg.snap->ps.weapons, sizeof( weapons ) );
-
-	if ( !weapons[0] && !weapons[1] ) { // (SA) we start out with no weapons, so don't make a click on startup
+	if ( !ps->weapons[0] && !ps->weapons[1] ) { // no click on startup
 		return;
 	}
 
-	total = 0;
-
-	// first weap now WP_LUGER
-	for ( i = WP_FIRST ; i < WP_NUM_WEAPONS ; i++ )
-	{
-		if ( !( weapons[0] & ( 1 << i ) ) ) {
+	for ( i = WP_FIRST ; i < WP_NUM_WEAPONS ; i++ ) {
+		int reserve;
+		if ( !COM_BitCheck( ps->weapons, i ) ) {
 			continue;
 		}
-		switch ( i )
-		{
-		case WP_PANZERFAUST:
-		case WP_GRENADE_LAUNCHER:
-		case WP_GRENADE_PINEAPPLE:
-		case WP_LUGER:
-		case WP_COLT:
-		case WP_AKIMBO:
-		case WP_SILENCER:
-		case WP_FG42:
-		case WP_FG42SCOPE:
-		case WP_MP40:
-		case WP_THOMPSON:
-		case WP_STEN:
-		case WP_VENOM:
-		case WP_TESLA:
-		case WP_MAUSER:
-		case WP_GARAND:
-		default:
-			total += cg.snap->ps.ammo[BG_FindAmmoForWeapon( i )] * 1000;
-//				break;
-//			default:
-//				total += cg.snap->ps.ammo[BG_FindAmmoForWeapon(i)] * 200;
-//				break;
+		/* Match the reserve used by GAME and the CoD HUD. A variant
+		 * sharing that reserve does not add another supply of rounds. */
+		reserve = BG_PlayerAmmoIndex( ps, i );
+		if ( counted[reserve] && !ps->aiChar && CW_WeaponDef( i ) ) {
+			continue;
 		}
-
+		counted[reserve] = qtrue;
+		total += ps->ammo[reserve] * 1000;
 		if ( total >= 5000 ) {
 			cg.lowAmmoWarning = 0;
 			return;
