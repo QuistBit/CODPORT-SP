@@ -282,6 +282,11 @@
       {
         "anchor": "  if(chosen->status!=TASK_DEAD){",
         "after": "C1PERF_WORK(\"queue_dispatch_live\",1);"
+      },
+      {
+        "hot": true,
+        "anchor": "chosen->status=TASK_READY;",
+        "after": "\n{\nconst GscProgram *abG=r->program;\nconst Task *abT=chosen;\nint abI=abT&&abT->depth>0&&abT->depth<=MAX_FRAMES?abT->frames[abT->depth-1].fn:-1;\nconst Func *abF=abG&&abG->funcs&&abI>=0&&abI<abG->func_count?abG->funcs+abI:NULL;\nconst char *abM=abF&&abG->modules&&abF->module>=0&&abF->module<abG->module_count?abG->modules[abF->module]:\"\";\nif(!strcmp(abM,\"animscripts/run\")&&(!strcmp(abF->name,\"main\"))){C1PERF_WORK(\"gs_wake_main\",1);}else\nif(!strcmp(abM,\"animscripts/run\")&&(!strcmp(abF->name,\"updaterunweights\")||!strcmp(abF->name,\"UpdateRunWeights\"))){C1PERF_WORK(\"gs_wake_weights\",1);}else\n{C1PERF_WORK(\"gs_wake_other\",1);}\n}\n"
       }
     ]
   },
@@ -319,6 +324,36 @@
         "hot": true,
         "anchor": "if(!results_local_read(r,entryRead)&&",
         "after": "(C1PERF_WORK(\"guard_call_stmt_dispatch\",1),1)&&"
+      },
+      {
+        "hot": true,
+        "anchor": "        f=&task->frames[statementFrame];fun=&g->funcs[f->fn];p=&state->pending[statementFrame];",
+        "after": "\n{\nconst GscProgram *abG=g;const Func *abF=fun;\nconst char *abM=abF&&abG->modules&&abF->module>=0&&abF->module<abG->module_count?abG->modules[abF->module]:\"\";\nif(!strcmp(abM,\"animscripts/run\")&&(!strcmp(abF->name,\"main\"))){C1PERF_WORK(\"gs_stmt_main\",1);}else\nif(!strcmp(abM,\"animscripts/run\")&&(!strcmp(abF->name,\"updaterunweights\")||!strcmp(abF->name,\"UpdateRunWeights\"))){C1PERF_WORK(\"gs_stmt_weights\",1);}else\nif(!strcmp(abM,\"animscripts/run\")&&(!strcmp(abF->name,\"chooseanim\")||!strcmp(abF->name,\"chooseAnim\"))){C1PERF_WORK(\"gs_stmt_pick\",1);}else\nif(!strcmp(abM,\"animscripts/face\")){C1PERF_WORK(\"gs_stmt_face\",1);}else\nif(!strcmp(abM,\"animscripts/shared\")){C1PERF_WORK(\"gs_stmt_shared\",1);}else\nif(!strcmp(abM,\"animscripts/utility\")&&(!strcmp(abF->name,\"quadrantanimweights\")||!strcmp(abF->name,\"QuadrantAnimWeights\"))){C1PERF_WORK(\"gs_stmt_quad\",1);}else\nif(!strcmp(abM,\"animscripts/utility\")){C1PERF_WORK(\"gs_stmt_util\",1);}else\nif(!strcmp(abM,\"animscripts/walk\")){C1PERF_WORK(\"gs_stmt_walk\",1);}else\n{C1PERF_WORK(\"gs_stmt_other\",1);}\n}\nif(state->active[statementFrame]){C1PERF_WORK(\"gs_step_resume\",1);}\n"
+      },
+      {
+        "hot": true,
+        "anchor": "state->active[statementFrame]=1;p->boundary=1;p->instruction=f->classic->loops[f->loop_count-1].owner;",
+        "before": "C1PERF_WORK(\"gs_step_loop\",1);"
+      },
+      {
+        "hot": true,
+        "anchor": "if(!results_return(r,task,&undefined,0,entryRead))return 0;",
+        "before": "C1PERF_WORK(\"gs_step_return\",1);"
+      },
+      {
+        "hot": true,
+        "anchor": "f->pc=next_pc;continue;",
+        "before": "C1PERF_WORK(\"gs_step_skip\",1);"
+      },
+      {
+        "hot": true,
+        "anchor": "state->active[statementFrame]=1;p->instruction=f->pc++;",
+        "before": "C1PERF_WORK(\"gs_step_fetch\",1);"
+      },
+      {
+        "hot": true,
+        "anchor": "        i=&g->code[p->instruction];status=1;",
+        "after": "\n{\n if(!p->boundary){\n  if(i->kind==I_SET){C1PERF_WORK(\"gs_op_set\",1);}\n  else if(i->kind==I_JZ){C1PERF_WORK(\"gs_op_jz\",1);}\n  else if(i->kind==I_JUMP||i->kind==I_EMPTY||i->kind==I_CONTINUE||i->kind==I_BREAK){C1PERF_WORK(\"gs_op_ctl\",1);}\n  if((i->kind==I_SET||i->kind==I_JZ)&&entryRead&&r->native_readonly_scan==1&&!r->r55_breakdown_scope&&\n     !p->expression_active&&i->expr>=0&&i->expr<g->expr_count){\n   const Expr *abE=g->expr+i->expr;if(abE->kind==E_NUMBER||abE->kind==E_STRING||abE->kind==E_LOCALIZED_STRING||(abE->kind==E_VAR&&(!r->anim_data_enabled||strcmp(abE->name,\"anim\"))&&(!r->game_array_enabled||strcmp(abE->name,\"game\")))){C1PERF_WORK(\"gs_op_atom\",1);}\n  }\n }\n}\n"
       }
     ]
   },
@@ -621,7 +656,14 @@
     "path": "game/cod1_gsc/gsc_vm_r232_actor_animations.inc",
     "name": "actor_animation_invoke",
     "group": "VM",
-    "actor": "(receiver && receiver->kind == V_ENTITY ? (int)receiver->entity.slot : -1)"
+    "actor": "(receiver && receiver->kind == V_ENTITY ? (int)receiver->entity.slot : -1)",
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "if(r->map_actor_animations_enabled&&!r->r243_source_step_active&&entity_goal_kind(kind)){",
+        "before": "\n{\nconst GscProgram *abG=r->program;\nconst Task *abT=r->executing_task;\nint abI=abT&&abT->depth>0&&abT->depth<=MAX_FRAMES?abT->frames[abT->depth-1].fn:-1;\nconst Func *abF=abG&&abG->funcs&&abI>=0&&abI<abG->func_count?abG->funcs+abI:NULL;\nconst char *abM=abF&&abG->modules&&abF->module>=0&&abF->module<abG->module_count?abG->modules[abF->module]:\"\";\nif(!strcmp(abM,\"animscripts/run\")&&(!strcmp(abF->name,\"main\"))){C1PERF_WORK(\"gs_anim_main\",1);}else\nif(!strcmp(abM,\"animscripts/run\")&&(!strcmp(abF->name,\"updaterunweights\")||!strcmp(abF->name,\"UpdateRunWeights\"))){C1PERF_WORK(\"gs_anim_weights\",1);}else\nif(!strcmp(abM,\"animscripts/face\")){C1PERF_WORK(\"gs_anim_face\",1);}else\n{C1PERF_WORK(\"gs_anim_other\",1);}\n}\n"
+      }
+    ]
   },
   {
     "path": "game/cod1_gsc/gsc_vm_r232_actor_look.inc",
@@ -817,6 +859,21 @@
         "anchor": "if(task->results)GSC_RUNTIME_FREE(task->results);",
         "before": "C1PERF_BEGIN(\"VM\",\"result_free\",-1);",
         "after": "C1PERF_END();"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_r237_queue_admission.inc",
+    "name": "r237_queue_offer",
+    "group": "VM",
+    "actor": "-1",
+    "wrap": false,
+    "hot": true,
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "t->wake_ms=key;t->r237_insertion=insertion;t->r243_time_root_incarnation=v.stamp;t->r237_enqueued=1;",
+        "after": "if((int64_t)key-(int64_t)v.bucket==200)\n{\nconst GscProgram *abG=r->program;\nconst Task *abT=t;\nint abI=abT&&abT->depth>0&&abT->depth<=MAX_FRAMES?abT->frames[abT->depth-1].fn:-1;\nconst Func *abF=abG&&abG->funcs&&abI>=0&&abI<abG->func_count?abG->funcs+abI:NULL;\nconst char *abM=abF&&abG->modules&&abF->module>=0&&abF->module<abG->module_count?abG->modules[abF->module]:\"\";\nif(!strcmp(abM,\"animscripts/run\")&&(!strcmp(abF->name,\"main\"))){C1PERF_WORK(\"gs_q200_main\",1);}else\nif(!strcmp(abM,\"animscripts/run\")&&(!strcmp(abF->name,\"updaterunweights\")||!strcmp(abF->name,\"UpdateRunWeights\"))){C1PERF_WORK(\"gs_q200_weights\",1);}else\n{C1PERF_WORK(\"gs_q200_other\",1);}\n}\n"
       }
     ]
   }

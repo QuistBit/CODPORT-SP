@@ -12,6 +12,11 @@
       {
         "anchor": " child->initial_thread_result=NULL;",
         "before": "C1PERF_WORK(\"thread_child_run\",1);"
+      },
+      {
+        "hot": true,
+        "anchor": "ran=1;ok=run_selected_task(r,child,r->execution_budget);",
+        "before": "\n{\nconst GscProgram *abG=r->program;\nint abI=fn;\nconst Func *abF=abG&&abG->funcs&&abI>=0&&abI<abG->func_count?abG->funcs+abI:NULL;\nconst char *abM=abF&&abG->modules&&abF->module>=0&&abF->module<abG->module_count?abG->modules[abF->module]:\"\";\nif(!strcmp(abM,\"animscripts/run\")&&(!strcmp(abF->name,\"updaterunweights\")||!strcmp(abF->name,\"UpdateRunWeights\"))){C1PERF_WORK(\"gs_child_weights\",1);}else\nif(!strcmp(abM,\"animscripts/shared\")&&(!strcmp(abF->name,\"donotetracksforever\")||!strcmp(abF->name,\"DoNoteTracksForever\"))){C1PERF_WORK(\"gs_child_notes\",1);}else\nif(!strcmp(abM,\"animscripts/face\")){C1PERF_WORK(\"gs_child_face\",1);}else\n{C1PERF_WORK(\"gs_child_other\",1);}\n}\n"
       }
     ]
   },
