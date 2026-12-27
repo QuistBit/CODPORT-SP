@@ -13,6 +13,7 @@ FIXTURE = r"""
 #include <stdio.h>
 #include <stddef.h>
 #include "bg_cod1_script_entity.h"
+#include "../qcommon/cod1_exact_bytes_r242.h"
 #define MAX_GENTITIES 2
 #define MAX_CLIENTS 2
 #define MAX_QPATH 64
