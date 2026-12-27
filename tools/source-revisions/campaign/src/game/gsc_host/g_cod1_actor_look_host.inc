@@ -73,7 +73,9 @@ static int ActorMapEyeRead(const cod1ActorLease_t*l,int now,C1MapEyeRead*out,int
    p.record==out->record&&p.bank==out->bank&&p.tick==out->tick&&p.gameFrame==out->gameFrame;
  *out=p;return 1;
 }
-typedef struct {GscEntityRef entity;cod1ActorLease_t lease;uint64_t epoch,serial;int now,sourceOwned,mapEye;C1MapEyeRead eye;const void*source;size_t bytes;const void*copy;int(*current)(void*);void*ctx;const C1ActorPoseRead*poseRead;C1ActorMapCommand*mapCommand,*aimCommand;} C1ALCall;
+typedef struct {GscEntityRef entity;cod1ActorLease_t lease;uint64_t epoch,serial;int now,sourceOwned,mapEye;C1MapEyeRead eye;const void*source;size_t bytes;const void*copy;int(*current)(void*);void*ctx;const C1ActorPoseRead*poseRead;C1ActorMapCommand*mapCommand,*aimCommand;
+ cod1ActorBankOwner_t lookBank;uint64_t lookPeer;
+} C1ALCall;
 static int ActorMapLookFrameCurrent(void*);
 extern int MapSessionLookCaller(int(*)(void*));
 static int ActorDeathTagRead(const C1ALCall*c){
@@ -204,7 +206,9 @@ static int ActorLookScope(C1ALCall*c){cod1ActorLease_t lease;
   (c->mapCommand?(!c->poseRead&&c->bytes==sizeof(GscActorAnimationRequest)&&
    ActorMapCommandCurrent(c->mapCommand,c->source,&c->lease,c->current,c->ctx)):
    c->mapEye?ActorMapEyeRead(&c->lease,c->now,&c->eye,1):
-   TurretAnimationMapCurrent(cod1TurretAnimationReceipt))&&
+   c->lookBank.program?(c->lookBank.id&&c->lookBank.epoch==c->entity.epoch&&
+     c->lookPeer==cod1GenericMapPeer&&G_Cod1ActorPlacedMapDataCurrent(&c->lookBank,C1GA_COUNT-1)):
+   !cod1GenericMapOwner.program&&TurretAnimationMapCurrent(cod1TurretAnimationReceipt))&&
   ActorGoalBuffers(c->source,c->bytes,NULL,0,NULL,0)&&!ActorLookPrivate(c->source,c->bytes)&&!memcmp(c->source,c->copy,c->bytes)&&ActorLookAllocation(c,&lease)&&!memcmp(&lease,&c->lease,sizeof(lease))&&(!c->poseRead||ActorPoseReadAllowed(cod1GenericActors+lease.actorIndex,c->now,c->poseRead));
 }
 static int ActorLookFence(void*context){C1ALCall*c=context;return ActorLookScope(c)&&c->current(c->ctx)==1&&ActorLookScope(c);}
@@ -315,6 +319,10 @@ static int ActorLookBeginScope(C1ALCall*c,const GscEntityRef*entity,int now,cons
  if(!entity||!source||!bytes||!copy||!current||now!=level.time||cod1ActorLookOperation.serial==UINT64_MAX||!ActorGoalBuffers(source,bytes,NULL,0,NULL,0)||ActorLookPrivate(source,bytes))return 0;
  memset(c,0,sizeof(*c));c->mapCommand=mapCommand;c->entity=*entity;c->source=source;c->bytes=bytes;c->copy=copy;c->now=now;c->epoch=cod1EntityEpoch;c->current=current;c->ctx=ctx;
  if((eye==1||eye==2||eye==5)&&cod1GenericMapOwner.program)c->mapEye=eye;
+ /* The ordinary receiver validation and non-pose queries borrow the
+  * placed map bank. Pin its owner across callbacks, including the optional
+  * turret peer. A map with no turret has a valid zero peer. */
+ if(!mapCommand&&!eye){c->lookBank=cod1GenericMapOwner;c->lookPeer=cod1GenericMapPeer;}
  if(!ActorLookAllocation(c,&c->lease))return 0;
  if(eye&&cod1GenericMapOwner.program){
   if(mapCommand||eye<1||eye>5||bytes!=(eye==1?sizeof(GscSpatialNativeRequest):

@@ -15,6 +15,7 @@ FIXTURE = r"""
 #include <string.h>
 #define COD1_ACTOR_CAPACITY 2
 typedef struct { uint64_t epoch; unsigned slot,generation; } GscEntityRef;
+typedef struct { uint64_t epoch,early,id,program; } cod1ActorBankOwner_t;
 typedef struct { GscEntityRef entity; unsigned actorIndex,serial; } cod1ActorLease_t;
 typedef struct {
  uint64_t frame,identity,runtime,catalog;
