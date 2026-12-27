@@ -27,14 +27,15 @@ typedef struct {
 typedef struct {
     int alive,pathPlanning;
     cod1ActorScriptedController_t scriptedController;
-    struct {uint64_t frame,goal; unsigned source; int category,kind;} mapPath;
+    struct {uint64_t frame,goal; unsigned source; int category,kind,timeout,singleWait; struct{uint64_t serial;} contact;} mapPath;
     struct {uint64_t assignment; int assigned;} goal;
     struct {int record,link,prefix;} scriptedAux;
     struct {int coverRoot,active; uint64_t receipt;} combat;
     struct {int busy,active;} motion;
     struct {int currentStack[2],currentTop,claimedNode40;} turretMount;
     struct {int top,stack[2],command_count; struct { int operation,state; } commands[2];} critical;
-    struct {unsigned char pathWords[912];} defaults;
+    struct {unsigned char pathWords[912]; struct {int cell0120;} allocation; int cell0774;} defaults;
+ struct {uint64_t serial; struct {unsigned slot;} owner;} avoidance778,avoidance77c;
     uint64_t pathGraphReceipt,goalGraphReceipt;
 } cod1ActorRecord_t;
 static struct { int time; } level={225900};
@@ -97,13 +98,18 @@ int main(void){
         a->scriptedController.nativeClass268=!(i&256);
         a->scriptedController.resumed4=!!(i&512);
         a->scriptedAux.prefix=!!(i&1024);
-        snapshot=*a;calls=logs=0;
+        a->mapPath.timeout=225850;a->defaults.cell0774=226000;a->defaults.allocation.cell0120=4;
+  a->defaults.pathWords[0x380]=19;a->defaults.pathWords[0x382]=21;a->defaults.pathWords[0x38a]=91;
+  a->avoidance778.serial=51;a->avoidance77c.serial=76;a->avoidance77c.owner.slot=91;
+  a->mapPath.contact.serial=44;
+  snapshot=*a;calls=logs=0;
         target=expected(a);sequence=calls;calls=0;
         actual=ActorMapRunningPath(&r,20);
         assert(actual==target && calls==sequence && logs==(target<0));
         assert(!memcmp(a,&snapshot,sizeof(*a)));
         if(logs){
             assert(strstr(why,"owner=595 tick=225900 reason="));
+   assert(strstr(why,"route=19/21 tail=91 orient=4 wait=225850 single=0 pair=51/76 peer=91 contact=44 retry=226000"));
             for(j=0;j<sizeof(reasons)/sizeof(reasons[0]);j++){
                 char key[64];sprintf(key,"reason=%s ",reasons[j]);
                 if(strstr(why,key))seen|=1u<<j;

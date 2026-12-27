@@ -313,13 +313,24 @@ static int ActorMapYieldCurrent(const cod1ActorLease_t*rows,const C1AF14Frame*v,
  }
  return 1;
 }
+/* A second Actor can release our pair in 53460, even on the first
+ * visit after +770 expires. State 8 retains the selected stop through
+ * that visit. Keep the unpaired provenance just as when the pair is
+ * cleared one tick earlier. This does not renew +770 or own +6FE. */
+static void ActorMapReleaseYield(cod1ActorRecord_t*a,int now){
+ if(a->mapPath.timeout>now||
+    (a->mapPath.timeout>0&&a->avoidance778.serial&&a->avoidance77c.serial&&
+     ActorMapCriticalStopOwner(a)))a->mapPath.singleWait=1;
+ memset(&a->avoidance778,0,sizeof(a->avoidance778));
+ memset(&a->avoidance77c,0,sizeof(a->avoidance77c));
+}
 static void ActorMapPublishYield(const cod1ActorLease_t*rows,cod1ActorRecord_t*a,C1AF14Link q,int now){
  Cod1ObservationTarget driver={0},blocker={0};
  if(q.driver){
   driver.owner=rows[q.driver-1].entity;driver.serial=rows[q.driver-1].serial;
   blocker.owner=rows[q.blocker-1].entity;blocker.serial=rows[q.blocker-1].serial;
- }else if(a->mapPath.timeout>now)a->mapPath.singleWait=1;
- a->avoidance778=driver;a->avoidance77c=blocker;
+  a->avoidance778=driver;a->avoidance77c=blocker;
+ }else ActorMapReleaseYield(a,now);
 }
 static int ActorMapChoosePath(C1MapPathOperation*operation,const cod1ActorLease_t*l,cod1ActorRecord_t*a,int now,uint64_t frame){
  C1AF14Frame v={0};

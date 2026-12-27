@@ -254,10 +254,14 @@ typedef struct {
 typedef struct {
     int fn, pc, local_count, loop_count;
     uint64_t allocation;
-    Value self;
     ClassicFrameStorage *classic;
     StackLocalFrame *compact;
+    /* Zero means inspect every slot. Only explicit non-array stores can
+     * exclude a cold local from a root walk. Never cache a handle or ID. */
+    uint32_t classic_nonarrays;
+    Value self;
 } Frame;
+_Static_assert(MAX_LOCALS<=32,"classic array root mask width");
 #include "gsc_vm_local_lookup55.inc"
 #include "gsc_stack_locals.inc"
 enum { TASK_READY, TASK_SLEEP, TASK_EVENT, TASK_DEAD };
@@ -535,7 +539,9 @@ static int array_container_limit(const GscRuntime *r) {
         ? GSC_ARRAY_CONTAINER_STORAGE : GSC_ARRAY_CONTAINER_CAPACITY;
 }
 #include "gsc_stack_value.inc"
+#define GSC_FRAME_ARRAY_ROOTS 1
 #include "gsc_vm_frame_storage.inc"
+#undef GSC_FRAME_ARRAY_ROOTS
 static void configured_precache_close(GscRuntime*);
 static int Cod1ModelStringOverlap(const void *,size_t,const void *,size_t);
 static int entity_ref_equal(const GscEntityRef *,const GscEntityRef *);

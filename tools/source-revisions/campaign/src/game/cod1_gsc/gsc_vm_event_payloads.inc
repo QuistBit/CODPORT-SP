@@ -179,7 +179,7 @@ static int payload_deliver_source(GscRuntime *r,const VmEventSource *source,cons
                 /* A missing actual is a zero (undefined) cell. */
                 stack_value_copy(&r->stack_strings,&frame->compact->values[slot],&cells[k]);
             } else {
-                frame->classic->locals[slot].value=k<count?values[k]:undefined;
+                frame_classic_value_store(frame,slot,k<count?values+k:&undefined);
             }
         }
         if(r->frame_cadence_enabled){task->wake_ms=r->cadence_drain_ms;task->cadence_event_resume=1;}

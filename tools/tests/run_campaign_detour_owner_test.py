@@ -263,6 +263,45 @@ static void enter(int action,int newPath){
 }
 /* Compare the route, not a dereference of an unpaired +6FE. GAME
  * 53460 can also clear another Actor's pair during the travel scan. */
+static void releaseDuringTransition(void){
+ cod1ActorRecord_t*a=cod1Actors;
+ const int actions[]={100,211,215};
+ const int delays[]={-50,0,50,100,500,950};
+ int n=0;
+ for(int k=0;k<3;k++)for(int source=1;source<=3;source+=2)for(int path=0;path<=1;path++)
+ for(int d=0;d<6;d++)for(int phase=0;phase<8;phase++){
+  enter(actions[k],path);
+  a->mapPath.source=a->scriptedController.currentSource=source;
+  a->scriptedController.selectionSerial=17;
+  a->scriptedController.lastSelectionFrame=a->mapPath.frame;
+  a->defaults.allocation.cell0120=4;
+  a->turretMount.currentTop=1;a->turretMount.currentStack[1]=COD1_CRITICAL_STATE;
+  level.time=a->mapPath.timeout+delays[d];
+  switch(phase){
+  case 1: a->mapPath.frame++;break;
+  case 2: a->turretMount.currentTop=0;break;
+  case 3: a->turretMount.currentStack[1]=7;break;
+  case 4: a->mapPath.frame+=2;break;
+  case 5: a->scriptedController.currentSource=2;break;
+  case 6: a->scriptedController.selectionSerial=0;break;
+  case 7: a->mapPath.timeout=0;break;
+  }
+  int keep=(d==0&&phase!=7)||phase<2;
+  cod1ActorRecord_t expected=*a;
+  expected.avoidance778=expected.avoidance77c=(Cod1ObservationTarget){0};
+  expected.mapPath.singleWait=keep;
+  assert(ActorMapYieldState(a)==1);
+  ActorMapPublishYield(NULL,a,(C1AF14Link){0},level.time);
+  assert(!memcmp(a,&expected,sizeof(expected))&&ActorMapYieldState(a)==0);
+  if(phase<=1)assert(ActorMapRetainedStop(a));
+  if(!phase&&delays[d]>0&&!path){
+   a->turretMount.currentTop=0;
+   assert(!ActorMapRetainedStop(a));
+  }
+  n++;
+ }
+ printf("PASS %d yield releases at, before and after the selected stop delay, no cursor or timer changes\n",n);
+}
 static void waitDuringSearch(void){
  const int categories[]={1,2,3,4,7},waits[]={1,50,100,150,200,250,300,350,400,450,499,500};
  const int tails[]={0,81,880,2047},cursors[]={0,1,-1};
@@ -894,6 +933,7 @@ int main(void){
   }
  }
  puts("PASS first touching neighbour, independent target, two moving gaits and five stale reads");
+ releaseDuringTransition();
  waitDuringSearch();
  crossing();
  relay();
