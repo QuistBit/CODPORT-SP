@@ -225,6 +225,7 @@ enum { GSC_ACTOR_ANIMATION_SET=2,GSC_ACTOR_ANIMATION_CLEAR=1,GSC_ACTOR_INTERRUPT
 typedef struct { unsigned method,scalar_bits[3];char notify[64]; } GscActorAnimationRequest;
 typedef struct {
  int criticalEnteredMs,painEnteredMs,force250,timer28,entered,invalid,currentSource,nativeClass268;
+ uint16_t painHeldNode;
  uint64_t lastSelectionFrame,selectionSerial,actorSerial;
 } cod1ActorScriptedController_t;
 typedef struct {

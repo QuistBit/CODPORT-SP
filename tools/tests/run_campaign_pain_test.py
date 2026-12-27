@@ -27,6 +27,7 @@ typedef struct { unsigned slot; uint64_t epoch; } GscEntityRef;
 typedef struct { unsigned actorIndex,sentientIndex; uint64_t serial; GscEntityRef entity; } cod1ActorLease_t;
 typedef struct {
  int timer28,timer2c,timer34,base_entered_ms,painEnteredMs,criticalEnteredMs;
+ uint16_t painHeldNode;
  int requestedCategory260,requestedClass269,force250,currentSource,resumed4;
  uint64_t selectionSerial,revision,lastSelectionFrame;
 } cod1ActorScriptedController_t;
@@ -37,7 +38,7 @@ typedef struct {
  struct {int active,coverRoot,attempt;uint64_t receipt;GscEntityRef enemy;}combat;
  struct {cod1ActorLease_t contact;uint64_t frame,goal;int kind,category,source,timeout,singleWait;}mapPath;
  struct {int assigned,changed;uint64_t assignment;}goal;
- int pathPlanning,alive,pair;
+ int pathPlanning,alive,pair;unsigned sentientIndex;
  uint64_t serial;
  struct {cod1NegotiationPair_t edge;uint64_t serial,goal,frame,ending;int replacedCritical;}mapTraverse;
  struct {struct {float origin[3];unsigned nativeEntityFlags;} entity;
@@ -76,14 +77,17 @@ static void ActorInheritedCertificate(void){}
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return a->epoch==b->epoch&&a->slot==b->slot;}
 static int ActorLeaseValid(const cod1ActorLease_t*l){return l&&l->serial==43&&!l->actorIndex;}
 static int ActorMapPathOwner(C1MapPathOperation*p){return p==&operation&&p->frame.request.now==level.time;}
-static int ActorCoverBinding(const cod1ActorRecord_t*a){return a->turretMount.claimedNode40&&cod1Sentients->rawGoal.node0040!=0;}
+static int ActorCoverBinding(const cod1ActorRecord_t*a){
+ return !a->sentientIndex&&a->turretMount.claimedNode40&&cod1Sentients->rawGoal.node0040!=0&&
+        cod1Sentients->claimGraph==a->goalGraphReceipt;
+}
 static int ActorImpactAudience(const cod1ActorLease_t*l,int n,int value,C1ImpactNotice*p){
  assert(ActorLeaseValid(l)&&value==1&&n==level.time);
  p->count=1;return fail!=2;
 }
 static void ActorImpactRelay(const C1ImpactNotice*p){assert(p->count==1);++notice;}
 static int ActorClaimRead(const cod1ActorLease_t*l,int n,C1AC14Node*out){
- assert(ActorLeaseValid(l)&&cod1Sentients->rawGoal.node0040==142&&n==level.time);return 1;
+ assert(ActorLeaseValid(l)&&cod1Sentients->rawGoal.node0040==142&&n==level.time);return fail!=5;
 }
 static int ActorClaimChange(const cod1ActorLease_t*l,int n,const C1AC14Node*node){
  assert(node==NULL&&cod1Sentients->rawGoal.node0040==142);
@@ -425,9 +429,41 @@ static void traverseTest(void){
  }
  printf("PASS %d traversal entries, two movement checks each, live mode updates and replans before POP, 9 stale owners\n",n);
 }
+static void replaceCritical(void){
+ cod1ActorRecord_t*a=cod1Actors;
+ cod1ActorScriptedController_t*m=&a->scriptedController;
+ cod1SentientRecord_t*t=cod1Sentients;
+ int i;
+ for(i=0;i<32;i++){
+  int now=17000;
+  setup(1,0);coverResult=0;
+  a->turretMount.currentTop=a->critical.top=1;
+  a->turretMount.currentStack[1]=a->critical.stack[1]=8;
+  assert(ActorMapOrdinaryStack(a)&&Cod1ActorPlanPush(&a->critical,7)==1);
+  assert(a->critical.command_count==1&&a->critical.commands[0].operation==1);
+  if(i==0){fail=5;assert(step(now)==-1&&!claim&&!m->painHeldNode&&!pain&&!sight);continue;}
+  assert(step(now)==1&&m->painHeldNode==142&&!claim&&t->rawGoal.node0040==142);
+  ++t->rawGoal.node0040;assert(!ActorMapOrdinaryStack(a));--t->rawGoal.node0040;
+  ++t->claimGraph;assert(!ActorMapOrdinaryStack(a));--t->claimGraph;
+  a->turretMount.claimedNode40=0;assert(!ActorMapOrdinaryStack(a));a->turretMount.claimedNode40=1;
+  ++m->painHeldNode;assert(!ActorMapOrdinaryStack(a));--m->painHeldNode;
+  assert(ActorMapOrdinaryStack(a));
+  for(int j=0;j<i%5;j++){
+   now+=50;assert(Cod1ActorPlanPush(&a->critical,7)==1&&step(now)==1&&!claim);
+   assert(m->painHeldNode==142&&t->rawGoal.node0040==142);
+  }
+  now+=50;assert(step(now)==1&&!claim);
+  live=GSC_MAP_PAIN_ENDED;
+  if(i==1){fail=4;assert(step(now+50)==-1&&!claim&&m->painHeldNode==142&&!attempt);continue;}
+  if(i&1)coverResult=2;
+  assert(step(now+50)==0&&claim==1&&attempt==1&&!m->painHeldNode);
+  assert(t->rawGoal.node0040==((i&1)?0:190)&&!a->turretMount.currentTop);
+ }
+ puts("PASS 32 REPLACE(8,7) cases, repeated injury, node identity and one release before re-entry");
+}
 int main(void){
- traverseTest();
- dispatches=0;
+ traverseTest();replaceCritical();
+ coverResult=dispatches=0;
  cod1ActorRecord_t*a=cod1Actors;
  cod1ActorScriptedController_t*m=&a->scriptedController;
  for(int base=1;base<=2;base++)for(int fault=0;fault<=15;fault++)lost(base,fault);

@@ -362,7 +362,14 @@ static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){
  const cod1ActorStateCommand_t*command=a->critical.commands;
  const int base=a->combat.active?(a->turretMount.currentStack[0]==1?1:2):4;
  if(ActorMapCoverQueued(a)||ActorMapCoverExitQueued(a))return 1;
- if(base==1&&(ActorMapPainCurrent(a)?a->turretMount.claimedNode40:!ActorCoverBinding(a)))return 0;
+ /* PUSH suspends the base and drops its claim. REPLACE does neither.
+  * Only the recorded old node on the same live graph may survive. */
+ if(ActorMapPainCurrent(a)){
+  if(a->scriptedController.painHeldNode){
+   if(base==4||!ActorCoverBinding(a)||
+      cod1Sentients[a->sentientIndex].rawGoal.node0040!=a->scriptedController.painHeldNode)return 0;
+  }else if(a->turretMount.claimedNode40)return 0;
+ }else if(a->scriptedController.painHeldNode||(base==1&&!ActorCoverBinding(a)))return 0;
  if(a->turretMount.currentStack[0]!=base||a->critical.stack[0]!=base||
     (a->combat.active&&(!a->combat.receipt||a->combat.receipt!=a->goalGraphReceipt)))return 0;
  if((current==1&&a->turretMount.currentStack[1]==7)||(planned==1&&a->critical.stack[1]==7))

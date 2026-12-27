@@ -26,6 +26,7 @@ enum { C1PER14_SLOTS=2, COD1_ACTOR_CAPACITY=2, GSC_ACTOR_CONTROLLER_RESUMED4_THI
 typedef struct { uint64_t epoch; unsigned slot,generation; } GscEntityRef;
 typedef struct { GscEntityRef entity; unsigned actorIndex,sentientIndex; uint64_t serial; } cod1ActorLease_t;
 typedef struct { int currentSource,resumed4,base_entered_ms,force250,timer28,timer2c,timer34,painEnteredMs,requestedCategory260,requestedClass269;
+ uint16_t painHeldNode;
  uint64_t revision,selectionSerial,lastSelectionFrame,initTask; } cod1ActorScriptedController_t;
 @MOUNT@
 typedef struct {

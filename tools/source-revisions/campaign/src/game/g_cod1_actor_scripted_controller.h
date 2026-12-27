@@ -11,6 +11,9 @@ typedef struct {
  int force250,currentSource,resumed4;
  uint32_t lastCategory258,requestedCategory260;
  int painEnteredMs,criticalEnteredMs;unsigned char nativeClass268,requestedClass269;
+ /* Physical node+1, only while REPLACE(8,7) retains the base claim.
+  * Occupies the two tail bytes after the two animation classes. */
+ uint16_t painHeldNode;
 } cod1ActorScriptedController_t;
 enum {C1CP_NONE=0,C1CP_CLOCK_SELECT=1,C1CP_RECORD_UPDATE=2,C1CP_FRAME_ENTER=3};
 /* Internal prototypes must precede provider implementations. */

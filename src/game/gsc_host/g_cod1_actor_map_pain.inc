@@ -104,7 +104,22 @@ static int ActorMapOverlayTransition(void*ctx,int phase,int state,int related,in
  *out=0;
  if(state==7){
   if(phase==COD1_ACTOR_STATE_EXIT)return ActorPainRelay(l,c->now);
-  if(phase!=COD1_ACTOR_STATE_ENTER||!ActorMapClearPath(a,origin))return 0;
+  if(phase!=COD1_ACTOR_STATE_ENTER)return 0;
+  /* PUSH first runs SUSPEND on the base. REPLACE(8,7) goes directly
+   * from EXIT8 to ENTER7, keeping the base node just like REPLACE(8,11).
+   * A second injury may replace the active overlay, not its claim. */
+  if(a->turretMount.currentStack[0]!=3){
+   const unsigned node=t->rawGoal.node0040;
+   if(node){
+    C1AC14Node held;
+    if(!a->combat.active||a->turretMount.currentTop!=1||
+       a->turretMount.currentStack[1]!=related||node>UINT16_MAX||
+       (related==8?m->painHeldNode!=0:(related!=7||m->painHeldNode!=node))||
+       !ActorClaimRead(l,c->now,&held))return 0;
+   }else if(m->painHeldNode||a->turretMount.claimedNode40||t->claimGraph)return 0;
+   if(!ActorMapClearPath(a,origin))return 0;
+   m->painHeldNode=(uint16_t)node;
+  }else if(!ActorMapClearPath(a,origin))return 0;
   m->painEnteredMs=c->now;m->requestedCategory260=4;m->requestedClass269=0;m->force250=1;
   return 1;
  }
@@ -130,9 +145,11 @@ static int ActorMapOverlayTransition(void*ctx,int phase,int state,int related,in
  }
  if(phase!=COD1_ACTOR_STATE_RESUME||
     (related!=7&&related!=11&&!(state==2&&related==9&&c->operation->returned)))return 0;
- /* REPLACE(8,11) skips the base SUSPEND. Retire that still-owned
-  * claim on re-entry before searching for cover again. */
- if(t->rawGoal.node0040&&(related!=11||!ActorMapReleaseClaim(c)))return 0;
+ /* Re-entry, not EXIT7, retires the base claim. EXIT7 can be
+  * immediately followed by ENTER7 after another hit. */
+ if(related==7&&m->painHeldNode!=t->rawGoal.node0040)return 0;
+ if(t->rawGoal.node0040&&((related!=11&&related!=7)||!ActorMapReleaseClaim(c)))return 0;
+ if(related==7)m->painHeldNode=0;
  if(!t->enemy.epoch&&!ActorMapPathObserve(c->operation,p->error,p->cap))return 0;
  if(!t->enemyKnown)return 0;
  if(!t->enemy.epoch){*out=4;return 1;}
