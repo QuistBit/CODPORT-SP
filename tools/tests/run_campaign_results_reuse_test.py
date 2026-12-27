@@ -293,6 +293,106 @@ static void suspension_check(void) {
     puts("PASS interrupted vs completed suspension, all high-water marks and final bytes");
 }
 
+static void queue_cancelled_slot(Task *slot,int wake) {
+    ResultsTask *s;
+    acquire(slot);s=slot->results;
+    assert(!memcmp(s,&clean,block));
+    slot->serial=vm->next_serial++;
+    slot->status=TASK_SLEEP;slot->depth=1;slot->frame_sequence=4;
+    s->written_nodes=3;s->written_frames=2;
+    memset(s->nodes,0x33,3*sizeof(s->nodes[0]));
+    memset(s->pending,0x55,2*sizeof(s->pending[0]));
+    vm->executing_task=slot;
+    results_mark_suspension(vm,slot);
+    vm->executing_task=NULL;
+    assert(s->suspended_nodes==3&&s->suspended_frames==2);
+    assert(r237_queue_offer(vm,slot,wake,0));
+    entity_task_retire(slot);
+    assert(slot->status==TASK_DEAD&&slot->context_retired&&slot->retired_depth==1);
+    assert(slot->r237_enqueued&&slot->r237_insertion&&slot->r243_time_root_incarnation);
+}
+static void queue_check(void) {
+    Task *slot,*peer,*nested;
+    int i,old,prior,next;
+    uint64_t stamp,insertion;
+    vm=calloc(1,sizeof(*vm));assert(vm);
+    vm->program=&program;program.linked=1;
+    vm->lifetime_enabled=vm->expand_map_tasks=vm->results_enabled=1;
+    vm->r237_frame_buckets_enabled=vm->r243_thread_start_enabled=vm->r238_array_value_cow_enabled=1;
+    vm->native_readonly_scan=vm->map_actor_animations_enabled=vm->r243_controller_enabled=1;
+    vm->next_serial=1;vm->entity_sequence_busy=vm->advancing=1;
+    assert(r243_time_root_construct(vm));
+    vm->entity_sequence_busy=vm->advancing=0;
+    stamp=r237_owner_stamp(vm);assert(stamp);
+    slot=task_acquire(vm,0);assert(slot);
+    peer=task_acquire(vm,0);assert(peer&&peer!=slot);
+    peer->serial=vm->next_serial++;
+    peer->status=TASK_SLEEP;
+    assert(r237_queue_offer(vm,peer,123,0));
+    insertion=peer->r237_insertion;
+    for(i=0;i<24;i++){
+        ResultsTask *released,*occupied=NULL;
+        uint64_t previous,issued;
+        queue_cancelled_slot(slot,i==0?0:i==1?0xffffff:41);
+        previous=slot->serial;issued=slot->r237_insertion;
+        released=tracked=slot->results;old=frees;
+        next=-1;
+        assert(r237_drain_bucket_core54(vm,&budget,NULL,&next,NULL)&&next==123);
+        switch(i){
+            case 0:case 1:case 2:break; /* current, latest and future key */
+            case 3:slot->r237_enqueued=2;break;
+            case 4:slot->serial=0;break;
+            case 5:slot->serial=vm->next_serial;break;
+            case 6:slot->r237_insertion=0;break;
+            case 7:slot->r237_insertion=r237_insertion_next(vm);break;
+            case 8:slot->r243_time_root_incarnation=0;break;
+            case 9:slot->r243_time_root_incarnation++;break;
+            case 10:vm->r243_time_root->closing=1;break;
+            case 11:vm->r243_time_root->bucket=42;break;
+            case 12:slot->wake_ms=-1;break;
+            case 13:slot->wake_ms=0x1000000;break;
+            case 14:released->suspended_frames=0;break;
+            case 15:released->suspended_nodes++;break;
+            case 16:released->active[0]=1;break;
+            case 17:slot->delivery_next=peer;break;
+            case 18:vm->array_dispatch_root=slot;break;
+            case 19:vm->map_model_start_root=slot;break;
+            case 20:vm->native_readonly_scan=0;break;
+            case 21:slot->context_retired=0;break;
+            case 22:vm->r243_thread_start_enabled=0;break;
+            case 23:occupied=vm->results_spare=calloc(1,block);assert(occupied);break;
+        }
+        assert(task_acquire(vm,0)==slot);
+        assert(!slot->results&&!slot->serial&&!slot->r237_enqueued&&
+               !slot->r237_insertion&&!slot->r243_time_root_incarnation);
+        vm->r243_time_root->closing=vm->r243_time_root->bucket=0;
+        vm->array_dispatch_root=vm->map_model_start_root=NULL;
+        vm->native_readonly_scan=vm->r243_thread_start_enabled=1;
+        if(i<3){
+            assert(tracked==released&&frees==old&&vm->results_spare==released);
+            assert(!memcmp(released,&clean,block));
+        }else assert(!tracked&&frees==old+1&&vm->results_spare==occupied);
+        /* Its new birth takes a different deadline. The live peer must
+         * retain its own queue identity across both the old and new birth. */
+        slot->status=TASK_SLEEP;slot->serial=vm->next_serial++;
+        assert(slot->serial!=previous&&r237_queue_offer(vm,slot,109,0));
+        assert(slot->r237_insertion>issued&&slot->r243_time_root_incarnation==stamp);
+        next=-1;
+        assert(r237_drain_bucket_core54(vm,&budget,NULL,&next,NULL)&&next==109);
+        assert(peer->r237_insertion==insertion&&peer->r237_enqueued&&peer->wake_ms==123);
+        if(i<3){
+            nested=task_acquire(vm,0);assert(nested&&nested!=slot&&nested!=peer);
+            prior=allocs;reject=1;acquire(nested);reject=0;
+            assert(nested->results==released&&allocs==prior&&!vm->results_spare&&!slot->results);
+            task_results_clear(nested);assert(!tracked&&frees==old+1);
+        }
+        entity_task_retire(slot);assert(task_acquire(vm,0)==slot);
+    }
+    assert(!vm->error[0]);
+    gsc_runtime_free(vm);program.linked=0;
+    puts("PASS cancelled queue, 3 transfers, 21 refusals, live peer and new birth");
+}
+
 static void bench(int reuse) {
     LARGE_INTEGER hz, start, end;
     int i;
@@ -321,6 +421,7 @@ int main(void) {
     check();
     reclaim_check();
     suspension_check();
+    queue_check();
     puts("PASS map continuation ownership, dirty frames, nested tasks, refused teardown, allocation failure");
 #ifndef __SANITIZE_ADDRESS__
     for(i=0;i<7;i++){bench(i&1);bench(!(i&1));}

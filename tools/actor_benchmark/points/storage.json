@@ -31,7 +31,7 @@
     "wrap": false,
     "metrics": [
       {
-        "anchor": "            r->results_spare=released;",
+        "anchor": "                task->results=NULL;",
         "after": "C1PERF_WORK(\"results_reclaimed\",1);C1PERF_WORK(\"results_reclaim_bytes\",results_task_bytes());C1PERF_WORK(\"rs_prefix_claim\",pending!=NULL);C1PERF_WORK(\"rs_reset_bytes\",pending?head+tail:results_task_bytes());"
       },
       {
@@ -40,13 +40,18 @@
       },
       {
         "hot": true,
-        "anchor": "            task->results=NULL;",
+        "anchor": "                task->results=NULL;",
         "before": "{\n /* Sample by the outgoing serial. No counter, address or key survives. */\n if(task->serial&&task->serial%37u==0){\n  const unsigned char *rsData=(const unsigned char *)released;\n  size_t rsAt=0,rsLast=0,rsDirty=0,rsTotal=results_task_bytes();\n  while(rsAt<rsTotal){\n   size_t rsEnd=rsAt+64<rsTotal?rsAt+64:rsTotal,rsStart=rsAt;\n   for(;rsAt<rsEnd;rsAt++)if(rsData[rsAt])rsLast=rsAt+1;\n   if(rsLast>rsStart)rsDirty+=rsEnd-rsStart;\n  }\n  C1PERF_WORK(\"rs_sample_bytes\",rsTotal);\n  C1PERF_WORK(\"rs_dirty_chunks\",rsDirty);\n  C1PERF_WORK(\"rs_zero_tail\",rsTotal-rsLast);\n  C1PERF_WORK(\"rs_zero_block\",rsLast==0);\n }\n}\n"
       },
       {
         "hot": true,
-        "anchor": "        if(task->results && !r->results_spare && r->expand_map_tasks && !r->error[0] &&",
-        "before": "        /* Each refusal has one reason. Units also count occupied spare slots. */\n        if(task->results) {\n            int occupied=r->results_spare!=NULL;\n            if(!r->expand_map_tasks||r->error[0]||task->status!=TASK_DEAD){\n                C1PERF_WORK(\"rs_skip_state\",occupied);\n            }else if(task->stack||task->wait_archive){\n                C1PERF_WORK(\"rs_skip_archive\",occupied);\n            }else if(task->initial_thread_result){\n                C1PERF_WORK(\"rs_skip_initial\",occupied);\n            }else if(task->r237_enqueued){\n                C1PERF_WORK(\"rs_skip_queue\",occupied);\n                if(!occupied && !task->delivery_next && task!=r->array_dispatch_root &&\n                   task!=r->map_model_start_root && task!=r->executing_task &&\n                   !task->host_entry_pins && !task->retained_owner_refs && !task->retained_archive_refs) {\n                    int owned=task->r237_enqueued==1 && task->r237_insertion &&\n                        task->serial && task->serial<r->next_serial &&\n                        task->r243_time_root_incarnation &&\n                        r237_owner_current(r,task->r243_time_root_incarnation) &&\n                        task->r237_insertion<r237_insertion_next(r) &&\n                        task->wake_ms>=r237_bucket(r) && task->wake_ms<=0xffffff;\n                    C1PERF_WORK(\"rs_queue_detached\",owned);\n                    if(owned) {\n                        size_t head,tail;\n                        int stamped=results_reclaim_prefix(r,task,&head,&tail)!=NULL;\n                        C1PERF_WORK(\"rs_queue_stamp\",stamped);\n                    }\n                }\n            }else if(task->delivery_next){\n                C1PERF_WORK(\"rs_skip_delivery\",occupied);\n            }else if(task==r->array_dispatch_root||task==r->map_model_start_root){\n                C1PERF_WORK(\"rs_skip_roots\",occupied);\n            }else if(occupied){\n                C1PERF_WORK(\"rs_skip_occupied\",1);\n            }\n        }\n"
+        "anchor": "        task_results_clear(task);\n    }",
+        "before": "        /* Each refusal has one reason. Units also count occupied spare slots. */\n        if(task->results) {\n            int occupied=r->results_spare!=NULL;\n            if(!r->expand_map_tasks||r->error[0]||task->status!=TASK_DEAD){\n                C1PERF_WORK(\"rs_skip_state\",occupied);\n            }else if(task->stack||task->wait_archive){\n                C1PERF_WORK(\"rs_skip_archive\",occupied);\n            }else if(task->initial_thread_result){\n                C1PERF_WORK(\"rs_skip_initial\",occupied);\n            }else if(task->r237_enqueued){\n                C1PERF_WORK(\"rs_skip_queue\",occupied);\n            }else if(task->delivery_next){\n                C1PERF_WORK(\"rs_skip_delivery\",occupied);\n            }else if(task==r->array_dispatch_root||task==r->map_model_start_root){\n                C1PERF_WORK(\"rs_skip_roots\",occupied);\n            }else if(occupied){\n                C1PERF_WORK(\"rs_skip_occupied\",1);\n            }\n        }\n"
+      },
+      {
+        "hot": true,
+        "anchor": "            if(!queued||pending){",
+        "before": "            if(queued) {\n                C1PERF_WORK(\"rs_queue_detached\",detached);\n                if(detached) {\n                    C1PERF_WORK(\"rs_queue_stamp\",pending!=NULL);\n                }\n            }\n"
       }
     ]
   }

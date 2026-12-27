@@ -77,8 +77,25 @@ static int task_reserve_next(GscRuntime *r,int line){
     return 1;
 }
 static void *results_reclaim_prefix(const GscRuntime *,const Task *,size_t *,size_t *);
+/* A sleeping task may be cancelled before its turn. The queue visits
+ * READY/SLEEP only. Its journal records a physical slot and birth key,
+ * never a ResultsTask pointer. Check even the obsolete key against the
+ * active root before accepting storage from the selected DEAD slot. */
+static int task_cancelled_queue_key(const GscRuntime *r,const Task *task) {
+    int bucket;
+    if(task->r237_enqueued!=1||!task->r237_insertion||
+       !task->serial||task->serial>=r->next_serial||
+       task==r->executing_task||task->host_entry_pins||
+       task->retained_owner_refs||task->retained_archive_refs||
+       !task->r243_time_root_incarnation||
+       !r237_owner_current(r,task->r243_time_root_incarnation)||
+       task->r237_insertion>=r237_insertion_next(r))return 0;
+    bucket=r237_bucket(r);
+    return bucket>=0&&task->wake_ms>=bucket&&task->wake_ms<=INT32_C(0xffffff);
+}
 static Task *task_acquire(GscRuntime *r,int line) {
     Task *task=NULL;int n=0;
+    ResultsTask *cancelled=NULL;
     if(!r->lifetime_enabled) {
         if(r->task_count>=MAX_THREADS) {rfail(r,line,"task limit");return NULL;}
         task=&r->tasks[r->task_count++];
@@ -122,24 +139,34 @@ static Task *task_acquire(GscRuntime *r,int line) {
          * tasks. An interrupted or unverified run needs the full reset. */
         if(task->results && !r->results_spare && r->expand_map_tasks && !r->error[0] &&
            task->status==TASK_DEAD && !task->stack && !task->wait_archive &&
-           !task->initial_thread_result && !task->r237_enqueued && !task->delivery_next &&
+           !task->initial_thread_result && !task->delivery_next &&
            task!=r->array_dispatch_root && task!=r->map_model_start_root) {
             ResultsTask *released=task->results;
             size_t head,tail;
-            void *pending=results_reclaim_prefix(r,task,&head,&tail);
-            task->results=NULL;
-            if(pending){
-                memset(released,0,head);
-                memset(pending,0,tail);
-            }else{
-                memset(released,0,results_task_bytes());
+            int queued=task->r237_enqueued;
+            int detached=queued&&task_cancelled_queue_key(r,task);
+            void *pending=(!queued||detached)?results_reclaim_prefix(r,task,&head,&tail):NULL;
+            /* An unproven queue or suspension keeps the original free.
+             * Nonqueued slots retain their ordinary full reset fallback. */
+            if(!queued||pending){
+                task->results=NULL;
+                if(pending){
+                    memset(released,0,head);
+                    memset(pending,0,tail);
+                }else{
+                    memset(released,0,results_task_bytes());
+                }
+                if(queued)cancelled=released;
+                else r->results_spare=released;
             }
-            r->results_spare=released;
         }
         task_results_clear(task);
     }
     r54_dirty_mark_task(r,task);
     memset(task,0,sizeof(*task));
+    /* Publish only after the old frames, queue metadata and serial are gone.
+     * No script, provider or queue dispatch intervenes. */
+    if(cancelled)r->results_spare=cancelled;
     if(r->lifetime_enabled&&r->expand_map_tasks&&n<NOTIFY_SLOTS) {
         unsigned i;
         /* Reuse is possible only for an unpinned dead slot. */
