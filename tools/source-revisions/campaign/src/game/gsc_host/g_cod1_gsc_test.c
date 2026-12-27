@@ -1325,7 +1325,7 @@ static int GscCampaignScanActive(void){
 /* This explicit WIP policy is selected once on an idle Session. It does not
  * assert the original ENGINE's ambient FP policy or upgrade a running VM. */
 typedef struct {
- unsigned char early[sizeof(gscTestEarlyProgram)];GscSession*session;uint64_t epoch,id;
+ GscEarlySeal early;GscSession*session;uint64_t epoch,id;
  int mode,preparing,spawning,restarted,now,count,gametype;
 } GscFloat32SelectionSeal;
 static int GscTestFloat32RandomFloatScope(const GscFloat32SelectionSeal *seal){
@@ -1333,7 +1333,7 @@ static int GscTestFloat32RandomFloatScope(const GscFloat32SelectionSeal *seal){
   seal->id==gscTestId&&seal->session==gscTestSession&&seal->mode==gscTestEntityMode&&
   seal->preparing==gscTestPreparingEarly&&seal->spawning==level.spawning&&seal->restarted==level.restarted&&
   seal->now==level.time&&seal->count==level.num_entities&&seal->gametype==g_gametype.integer&&!gscTestStopRequested&&
-  !memcmp(seal->early,&gscTestEarlyProgram,sizeof(seal->early));
+  GscEarlySealed(&seal->early);
 }
 static int GscTestFloat32RandomFloatRead(const GscFloat32SelectionSeal *seal,char value[MAX_CVAR_VALUE_STRING]){
  unsigned i;
@@ -1345,7 +1345,7 @@ static int GscTestFloat32RandomFloatRead(const GscFloat32SelectionSeal *seal,cha
     C1CP47_Float32RandomFloatValue(value)<0)return 0;
  if(seal->preparing){
   for(i=0;i<sizeof(gscEarlyKeys)/sizeof(gscEarlyKeys[0]);i++)
-   if(gscEarlyKeys[i]==C1CP47_K_FLOAT32_RANDOMFLOAT)return !strcmp(value,gscTestEarlyProgram.values[i]);
+   if(gscEarlyKeys[i]==C1CP47_K_FLOAT32_RANDOMFLOAT)return !strcmp(value,GscEarlyValue(i));
   return 0;
  }
  return 1;
@@ -1353,7 +1353,7 @@ static int GscTestFloat32RandomFloatRead(const GscFloat32SelectionSeal *seal,cha
 static int GscTestSelectFloat32RandomFloat(char *error,size_t capacity){
  GscFloat32SelectionSeal seal;char before[MAX_CVAR_VALUE_STRING],after[MAX_CVAR_VALUE_STRING];
  const GscModuleFloatArithmeticProfile profile={53,GSC_FLOAT_ROUND_NEAREST};int selected,accepted;
- memcpy(seal.early,&gscTestEarlyProgram,sizeof(seal.early));seal.session=gscTestSession;seal.id=gscTestId;
+ GscEarlySealCapture(&seal.early);seal.session=gscTestSession;seal.id=gscTestId;
  seal.epoch=G_Cod1EntityMapEpoch();seal.mode=gscTestEntityMode;seal.preparing=gscTestPreparingEarly;
  seal.spawning=level.spawning;seal.restarted=level.restarted;seal.gametype=g_gametype.integer;
  seal.now=level.time;seal.count=level.num_entities;
@@ -1690,8 +1690,8 @@ static int C1CP47_ProgramPair(const char*map,const char*path){
 static const char*GscProgramOption(unsigned key){
  unsigned i;
  for(i=0;i<sizeof(gscEarlyKeys)/sizeof(gscEarlyKeys[0]);i++){
-  const char*v=gscTestEarlyProgram.values[i];
-  if(gscEarlyKeys[i]==key)return memchr(v,0,sizeof(gscTestEarlyProgram.values[i]))?v:NULL;
+  const char*v=GscEarlyValue(i);
+  if(gscEarlyKeys[i]==key)return memchr(v,0,GscEarlyCapacity(i))?v:NULL;
  }
  return NULL;
 }
@@ -1911,7 +1911,7 @@ static void GscTestInitPhase( int levelTime,int early ) {
 #endif
     }
     if((gscTestEntityMode==30 || (gscTestEntityMode==31 || (gscTestEntityMode==32 || (gscTestEntityMode==33 || (gscTestEntityMode==34 || gscTestEntityMode==35 || gscTestEntityMode==36 || gscTestEntityMode==37 || gscTestEntityMode==38 || gscTestEntityMode==39 || (gscTestEntityMode==40||(gscTestEntityMode==41||(gscTestEntityMode==42||gscTestEntityMode==43)))))))))gscTestMapEpoch=G_Cod1EntityMapEpoch();
-    if(early&&(!GscTestEarlyCurrent()||strcmp(path,gscTestEarlyProgram.values[16]))){GscTestDrop();GscTestLeave();return;}
+    if(early&&(!GscTestEarlyCurrent()||strcmp(path,GscEarlyValue(16)))){GscTestDrop();GscTestLeave();return;}
     if(gscTestEntityMode==47) {
         gscTestMapEpoch=G_Cod1EntityMapEpoch();gscTestNamespaceStartOriginQueries=0;
         gscTestSession=GscTestCreateMode40(&host,0,error,sizeof(error));
@@ -2493,8 +2493,8 @@ static void GscTestInitPhase( int levelTime,int early ) {
         GscSessionScriptRootsPlan roots;memset(&roots,0,sizeof(roots));
         roots.epoch=gscTestEarlyProgram.epoch;roots.receipt=gscTestEarlyProgram.receipt;
         roots.user=&gscTestEarlyProgram;roots.current=GscTestScriptRootsCurrent;
-        if(strlen(gscTestEarlyProgram.values[15])>=sizeof(roots.mapname)){GscTestDrop();GscTestLeave();return;}
-        strcpy(roots.mapname,gscTestEarlyProgram.values[15]);
+        if(strlen(GscEarlyValue(15))>=sizeof(roots.mapname)){GscTestDrop();GscTestLeave();return;}
+        strcpy(roots.mapname,GscEarlyValue(15));
         if(!gsc_session_select_script_roots(gscTestSession,&roots,error,sizeof(error))){G_Printf("[GSC R78] global/map program selection failed: %s\n",error);GscTestDrop();GscTestLeave();return;}
     }
     if(!GscTestSelectFloat32RandomFloat(error,sizeof(error))){
@@ -2766,6 +2766,7 @@ int G_Cod1GscTestPrepareBeforeBsp(int levelTime){
     if(!level.spawning||level.restarted)return 0;
     plan=G_Cod1ActorProgramPlan();if(!plan||!plan->current)return 0;
     memset(&gscTestEarlyProgram,0,sizeof(gscTestEarlyProgram));
+    memset(gscEarlyLegacyFeatures,0,sizeof(gscEarlyLegacyFeatures));
     gscTestEarlyProgram.epoch=plan->epoch;gscTestEarlyProgram.receipt=plan->receipt;gscTestEarlyProgram.current=plan->current;gscTestEarlyProgram.user=plan->user;
     gscTestEarlyProgram.attempted=1;
     GscTestInitPhase(levelTime,1);gscTestPreparingEarly=0;

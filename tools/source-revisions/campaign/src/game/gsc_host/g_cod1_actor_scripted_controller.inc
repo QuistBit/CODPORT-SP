@@ -553,18 +553,15 @@ static int ActorMapCombatMoving(const cod1ActorRecord_t*);
 static int ActorMapCombatStopped(const cod1ActorRecord_t*);
 static int ActorMapClearPath(cod1ActorRecord_t*,const float*);
 static int ActorMapDirectInitOwner(const cod1ActorRecord_t*,const cod1ActorLease_t*,uint64_t);
-/* 36E05 can queue a PUSH over a movement visit. A completed
- * scripted POP is not required. Validate the outgoing MAIN and the
- * intermediate post-ENTER actor separately, on each VM service fence. */
-static int ActorMapRouteScript(const C1ControllerOperation*o,const cod1ActorRecord_t*a){
- const cod1ActorLease_t*l=&o->lease;
+/* A motion MAIN still owns its instructions between the animscripted PUSH
+ * and the controller service which sends killanimscript. Check the same
+ * movement, planned stack, graph and tree at both boundaries. Only SELECT
+ * has a saved input for ENTER and may observe the post-ENTER witness. */
+static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
+ const cod1ActorRecord_t*before,uint64_t frame,uint64_t tree,uint64_t program){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
- const uint64_t frame=o->q.step.frame_generation;
  const C1GARecord*r;
- if(o->kind!=C1CTRL_SELECT||!o->map.bank.program||o->map.bank.epoch!=o->epoch||
-    l->entity.epoch!=o->epoch||l->actorIndex>=COD1_ACTOR_CAPACITY||!frame||
-    o->q.step.locomotion_source||o->map.queued.selection||o->replacing9||!o->before||
-    o->recordPointerBefore||cod1NormalRecords[l->actorIndex]||!o->treeOwnerIdentity||
+ if(l->actorIndex>=COD1_ACTOR_CAPACITY||!frame||!tree||!program||cod1NormalRecords[l->actorIndex]||
     !l->serial||a->serial!=l->serial||!ActorRefEqual(&a->owner,&l->entity)||
     !m->entered||!m->initialized||!m->initTask||m->invalid||m->force250||m->resumed4||
     m->actorSerial!=l->serial||!m->selectionSerial||m->selectionSerial==UINT64_MAX||
@@ -572,18 +569,18 @@ static int ActorMapRouteScript(const C1ControllerOperation*o,const cod1ActorReco
     !ActorControllerMobileBase(a)||!ActorMapScriptedBase(l,a)||
     a->stationaryGoal||a->pathPlanning||a->motion.busy||a->motion.model||
     a->mapPath.contact.serial||cod1ActorGoalBusy||!a->goal.assignment||!a->goalGraphReceipt||
-    a->goalGraphReceipt!=o->before->goalGraphReceipt||
-    a->initialGoalAssignment!=o->before->initialGoalAssignment||
-    memcmp(&a->goal,&o->before->goal,sizeof(a->goal))||!ActorMapStoredGoal(l,a)||
+    (before&&(a->goalGraphReceipt!=before->goalGraphReceipt||
+      a->initialGoalAssignment!=before->initialGoalAssignment||
+      memcmp(&a->goal,&before->goal,sizeof(a->goal))))||!ActorMapStoredGoal(l,a)||
     a->scriptedAux.actorSerial!=l->serial||a->scriptedAux.admitted!=1||
     a->scriptedAux.prefix!=FRESH_PREFIX_QUEUE_COMMITTED||a->scriptedAux.record!=FRESH_AUX_EMPTY||
     !EntityLinkScripted(a)||a->critical.top!=1||a->critical.stack[1]!=9)return 0;
  r=cod1GenericActors+l->actorIndex;
- if(!r->notify||r->notify->ownerIdentity!=o->treeOwnerIdentity||r->notify->serial==UINT64_MAX||
+ if(!r->notify||r->notify->ownerIdentity!=tree||r->notify->serial==UINT64_MAX||
     r->runtime!=m->runtime||r->catalog!=m->catalog||memcmp(&r->lease,l,sizeof(*l)))return 0;
  if(a->mapPath.push.selection)
-  return a->mapPath.push.selection==m->selectionSerial&&a->mapPath.push.frame==frame&&
-     a->mapPath.push.tree==o->treeOwnerIdentity&&a->mapPath.push.registration==r->notify->serial&&
+  return before&&a->mapPath.push.selection==m->selectionSerial&&a->mapPath.push.frame==frame&&
+     a->mapPath.push.tree==tree&&a->mapPath.push.registration==r->notify->serial&&
      a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==9&&!a->critical.command_count&&
      !a->mapPath.frame&&!a->mapPath.goal&&!a->mapPath.source&&!a->pathGraphReceipt&&ActorControllerUnrouted(a);
  if(a->turretMount.currentTop||a->critical.command_count!=1||a->critical.commands[0].operation!=2||
@@ -596,14 +593,33 @@ static int ActorMapRouteScript(const C1ControllerOperation*o,const cod1ActorReco
     (a->pathGraphReceipt&&!C1PFData((const unsigned char*)a->defaults.pathWords,
       g_entities[l->entity.slot].r.currentOrigin)))return 0;
  if(a->mapPath.directInit||a->mapPath.directTree)
-  return a->mapPath.directInit==m->initTask&&a->mapPath.directTree==o->treeOwnerIdentity&&
+  return a->mapPath.directInit==m->initTask&&a->mapPath.directTree==tree&&
      !a->mapPath.releasedFrame&&!a->mapPath.releasedSelection&&!a->mapPath.releasedSerial&&
      !a->mapPath.releasedLeaf&&!a->mapPath.releasedSlot&&!a->mapPath.releasedTree&&
-     ActorMapDirectInitOwner(a,l,o->map.bank.program);
+     ActorMapDirectInitOwner(a,l,program);
  return a->mapPath.releasedFrame&&a->mapPath.releasedFrame<=m->lastSelectionFrame&&
     a->mapPath.releasedSelection&&a->mapPath.releasedSelection<m->selectionSerial&&
-    a->mapPath.releasedTree==o->treeOwnerIdentity&&a->mapPath.releasedSlot&&a->mapPath.releasedLeaf&&
+    a->mapPath.releasedTree==tree&&a->mapPath.releasedSlot&&a->mapPath.releasedLeaf&&
     a->mapPath.releasedSerial&&a->mapPath.releasedSerial<=r->notify->serial;
+}
+static int ActorMapMovementBeforePush(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
+ uint64_t frame,uint64_t tree,uint64_t program){
+ const uint64_t selected=a->scriptedController.lastSelectionFrame;
+ return a->scriptedAux.prefix==FRESH_PREFIX_QUEUE_COMMITTED&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
+        a->combat.active&&a->turretMount.currentStack[0]==2&&selected&&frame>selected&&frame-selected==1&&
+        ActorMapRouteScriptOwner(l,a,NULL,frame,tree,program);
+}
+/* 36E05 can queue a PUSH over a movement visit. A completed
+ * scripted POP is not required. Validate the outgoing MAIN and the
+ * intermediate post-ENTER actor separately, on each VM service fence. */
+static int ActorMapRouteScript(const C1ControllerOperation*o,const cod1ActorRecord_t*a){
+ const cod1ActorLease_t*l=&o->lease;
+ const uint64_t frame=o->q.step.frame_generation;
+ if(o->kind!=C1CTRL_SELECT||!o->map.bank.program||o->map.bank.epoch!=o->epoch||
+    l->entity.epoch!=o->epoch||l->actorIndex>=COD1_ACTOR_CAPACITY||!frame||
+    o->q.step.locomotion_source||o->map.queued.selection||o->replacing9||!o->before||
+    o->recordPointerBefore)return 0;
+ return ActorMapRouteScriptOwner(l,a,o->before,frame,o->treeOwnerIdentity,o->map.bank.program);
 }
 /* Work on the private state consumer copy. 5F2E0 carries the traversed
  * area before 52A30 clears the route count. The destination survives. */

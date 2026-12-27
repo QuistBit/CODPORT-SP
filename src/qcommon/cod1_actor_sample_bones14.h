@@ -87,7 +87,8 @@ static int C1AST14_RequestedNode(const c1ast14Requested_t*,unsigned,float,c1ab14
  * forward their inherited weight and reuse the output without a scratch pose. */
 static C1AB14_NOINLINE int C1AST14_RequestedBlend(const c1ast14Requested_t *s,unsigned first,
                                   float weight,c1ab14Accumulator_t *dst,int clear,int top){
-    c1ab14Accumulator_t local[128];
+    /* SampleBonesInner admits count <= bank->bones < 128. */
+    c1ab14Accumulator_t local[127];
     unsigned child;
     for(child=first;child;child=s->sibling[child])
         if(!C1AST14_RequestedNode(s,child,s->node[child].currentWeight,local,child==first,0))return 0;

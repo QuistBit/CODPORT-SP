@@ -29,9 +29,39 @@ static const unsigned gscEarlyKeys[]={
 static struct {
  uint64_t epoch,receipt,id;void*user;int(*current)(void*,uint64_t,uint64_t);
  int attempted,prepared,consumed,nodeSelected,busy,cancelled;
- char values[sizeof(gscEarlyKeys)/sizeof(gscEarlyKeys[0])][MAX_CVAR_VALUE_STRING],path[MAX_CVAR_VALUE_STRING];
+ /* LaneString generates only "0", "1", "43" or "" for native features.
+  * Each engine-owned setting and the root retain the full input width. */
+ int legacy;
+ char features[C1CP47_F_COUNT][3];
+ char options[C1CP47_K_DECLARATION_TREES-C1CP47_K_ROOT][MAX_CVAR_VALUE_STRING];
+ char path[MAX_CVAR_VALUE_STRING];
  char declarationTrees[C1DT45_READ_CAPACITY];
 } gscTestEarlyProgram;
+/* Legacy features can hold arbitrary live strings. Only the legacy
+ * declaration owns this additional storage. Never bind a legacy image to
+ * the native reader. Every seal covers the full active representation. */
+static char gscEarlyLegacyFeatures[C1CP47_F_COUNT][MAX_CVAR_VALUE_STRING];
+typedef struct {
+ unsigned char program[sizeof(gscTestEarlyProgram)];
+ unsigned char features[sizeof(gscEarlyLegacyFeatures)];
+} GscEarlySeal;
+static void GscEarlySealCapture(GscEarlySeal *out){
+ memcpy(out->program,&gscTestEarlyProgram,sizeof(out->program));
+ if(gscTestEarlyProgram.legacy)memcpy(out->features,gscEarlyLegacyFeatures,sizeof(out->features));
+}
+static int GscEarlySealed(const GscEarlySeal *seal){
+ return !memcmp(seal->program,&gscTestEarlyProgram,sizeof(seal->program))&&
+        (!gscTestEarlyProgram.legacy||!memcmp(seal->features,gscEarlyLegacyFeatures,sizeof(seal->features)));
+}
+static char *GscEarlyValue(unsigned i){
+ const unsigned key=gscEarlyKeys[i];
+ if(key>=C1CP47_K_ROOT)return gscTestEarlyProgram.options[key-C1CP47_K_ROOT];
+ return gscTestEarlyProgram.legacy?gscEarlyLegacyFeatures[key]:gscTestEarlyProgram.features[key];
+}
+static size_t GscEarlyCapacity(unsigned i){
+ return gscEarlyKeys[i]<C1CP47_K_ROOT&&!gscTestEarlyProgram.legacy?
+    sizeof(gscTestEarlyProgram.features[0]):MAX_CVAR_VALUE_STRING;
+}
 static int GscTestEarlySelected(void){
  return G_Cod1GscFeature47(C1CP47_F_ENABLE)==1&&
   GscTestEntityModeValue()==43&&G_Cod1GscFeature47(C1CP47_F_ACTOR_PREFIX)==1;
@@ -49,7 +79,7 @@ static int GscTestEarlyCurrent(void){
  for(i=0;i<sizeof(gscEarlyKeys)/sizeof(gscEarlyKeys[0]);i++){
   if(gscEarlyKeys[i]==C1CP47_K_FLOAT32_RANDOMFLOAT&&!GscTestEarlyOwner()){ok=0;break;}
   memset(value,0,sizeof(value));GscConfigString47(gscEarlyKeys[i],value,sizeof(value));
-  if(!memchr(value,0,sizeof(value))||strcmp(value,gscTestEarlyProgram.values[i])||
+  if(!memchr(value,0,sizeof(value))||!memchr(GscEarlyValue(i),0,GscEarlyCapacity(i))||strcmp(value,GscEarlyValue(i))||
      (gscEarlyKeys[i]==C1CP47_K_FLOAT32_RANDOMFLOAT&&C1CP47_Float32RandomFloatValue(value)<0)||!GscTestEarlyOwner()){ok=0;break;}
  }
  if(ok){
@@ -65,14 +95,23 @@ static int GscTestEarlyCurrent(void){
 static int GscTestEarlyCapture(void){
  unsigned i;GscMapAnimationNames declarationNames;
  if(!GscTestEarlyOwner()||gscTestEarlyProgram.busy)return 0;
+ gscTestEarlyProgram.legacy=GscCampaignLane47()!=1;
  gscTestEarlyProgram.busy=1;
  for(i=0;i<sizeof(gscEarlyKeys)/sizeof(gscEarlyKeys[0]);i++){
   if(gscEarlyKeys[i]==C1CP47_K_FLOAT32_RANDOMFLOAT&&!GscTestEarlyOwner()){
    gscTestEarlyProgram.cancelled=1;gscTestEarlyProgram.busy=0;return 0;
   }
-  GscConfigString47(gscEarlyKeys[i],gscTestEarlyProgram.values[i],sizeof(gscTestEarlyProgram.values[i]));
-  if(!memchr(gscTestEarlyProgram.values[i],0,sizeof(gscTestEarlyProgram.values[i]))||
-     (gscEarlyKeys[i]==C1CP47_K_FLOAT32_RANDOMFLOAT&&C1CP47_Float32RandomFloatValue(gscTestEarlyProgram.values[i])<0)||!GscTestEarlyOwner()){
+  /* Read the original width before accepting a compact feature. No
+   * truncation can turn an unsupported value into a valid setting. */
+  char compact[MAX_CVAR_VALUE_STRING]={0};
+  const size_t capacity=GscEarlyCapacity(i);
+  char *slot=GscEarlyValue(i),*value=capacity==sizeof(compact)?slot:compact;
+  GscConfigString47(gscEarlyKeys[i],value,sizeof(compact));
+  if(!memchr(value,0,capacity)){
+   gscTestEarlyProgram.cancelled=1;gscTestEarlyProgram.busy=0;return 0;
+  }
+  if(value==compact)memcpy(slot,value,capacity);
+  if((gscEarlyKeys[i]==C1CP47_K_FLOAT32_RANDOMFLOAT&&C1CP47_Float32RandomFloatValue(value)<0)||!GscTestEarlyOwner()){
    gscTestEarlyProgram.cancelled=1;gscTestEarlyProgram.busy=0;return 0;
   }
  }
@@ -103,7 +142,7 @@ static struct {
 static void GscNativeProgramBind(void){
  unsigned i;
  memset(&gscNativeProgram,0,sizeof(gscNativeProgram));
- if(GscCampaignLane47()!=1||!gscTestSession||!gscTestId||gscTestEarlyProgram.id!=gscTestId||
+ if(gscTestEarlyProgram.legacy||GscCampaignLane47()!=1||!gscTestSession||!gscTestId||gscTestEarlyProgram.id!=gscTestId||
     !G_Cod1NativeProgramReader(gscTestEarlyProgram.current,gscTestEarlyProgram.user))return;
  for(i=0;i<sizeof(gscEarlyKeys)/sizeof(*gscEarlyKeys);i++)
   if(!C1CP47_MapOwnedKey(gscEarlyKeys[i]))gscNativeProgram.live[gscNativeProgram.count++]=i;
@@ -135,7 +174,7 @@ static int GscNativeProgramCurrent(uint64_t epoch){
  for(n=0;n<gscNativeProgram.count;n++){
   unsigned i=gscNativeProgram.live[n],key=gscEarlyKeys[i];
   memset(value,0,sizeof(value));GscConfigString47(key,value,sizeof(value));
-  if(!memchr(value,0,sizeof(value))||strcmp(value,gscTestEarlyProgram.values[i])||
+  if(!memchr(value,0,sizeof(value))||strcmp(value,gscTestEarlyProgram.options[key-C1CP47_K_ROOT])||
      (key==C1CP47_K_FLOAT32_RANDOMFLOAT&&C1CP47_Float32RandomFloatValue(value)<0)||
      !GscTestEarlyOwner()){ok=0;break;}
  }
@@ -183,13 +222,13 @@ static int GscTestScriptRootsCurrent(void*user,uint64_t epoch,uint64_t receipt){
  * BSP construction the program has been prepared but not consumed; afterward
  * both the early receipt and the ready physical world remain mandatory. */
 typedef struct {
- unsigned char early[sizeof(gscTestEarlyProgram)];GscSession*session;uint64_t epoch,id;
+ GscEarlySeal early;GscSession*session;uint64_t epoch,id;
  int preparing,spawning,now,count;
 } GscCampaignProgramSeal;
 static int GscCampaignProgramSealed(const GscCampaignProgramSeal*c){
  return c->epoch==G_Cod1EntityMapEpoch()&&g_gametype.integer==GT_SINGLE_PLAYER&&!level.restarted&&!gscTestStopRequested&&
   c->preparing==gscTestPreparingEarly&&c->spawning==level.spawning&&c->now==level.time&&c->count==level.num_entities&&c->session==gscTestSession&&c->id==gscTestId&&
-  !memcmp(c->early,&gscTestEarlyProgram,sizeof(c->early));
+  GscEarlySealed(&c->early);
 }
 static int GscCampaignProgramCurrent(uint64_t epoch){
  GscCampaignProgramSeal seal;int ok=0;
@@ -198,7 +237,7 @@ static int GscCampaignProgramCurrent(uint64_t epoch){
  if(gscNativeProgram.epoch==epoch&&!level.spawning&&!gscTestPreparingEarly)
   return GscNativeProgramCurrent(epoch);
 #endif
- memcpy(seal.early,&gscTestEarlyProgram,sizeof(seal.early));seal.session=gscTestSession;seal.id=gscTestId;seal.epoch=epoch;
+ GscEarlySealCapture(&seal.early);seal.session=gscTestSession;seal.id=gscTestId;seal.epoch=epoch;
  seal.preparing=gscTestPreparingEarly;seal.spawning=level.spawning;seal.now=level.time;seal.count=level.num_entities;
  if(gscTestEarlyProgram.attempted){
   /* A retired declaration cannot fall back to an unrelated ordinary map. */
