@@ -132,7 +132,9 @@ static int ActorMapDeathSightLease(const GscEntityRef*ref,cod1ActorLease_t*l){
 /* The death MAIN starts a blend on self whose child clears it after
  * wait 0.05. SET 6 has already replaced the outgoing combat owner.
  * Borrow only its last completed frame, before detach. The pose reader
- * checks the exact frame transition and MapSessionPathCommand the task. */
+ * checks the exact frame transition. MapSessionPathCommand binds
+ * body commands to the MAIN. The independent face reader validates
+ * its own trigger, leaf, command and registration on both sides. */
 static int ActorMapDeathBlendLease(const GscEntityRef*ref,cod1ActorLease_t*l){
  const cod1ActorRecord_t*a;
  const cod1ActorScriptedController_t*m;

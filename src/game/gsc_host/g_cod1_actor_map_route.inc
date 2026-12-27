@@ -1267,6 +1267,20 @@ static int ActorMapFacialPose(const GscActorAnimationRequest*q){
  end=memchr(q->notify,0,sizeof(q->notify));
  return end&&end!=q->notify&&(size_t)(end-q->notify)<sizeof(((C1ActorXAnimCommand*)0)->name);
 }
+/* An independent gaze waiter can wake on killanimscript after SET 6.
+ * It fades the direct facial leaves to zero before stopLookAt. Use
+ * the selected death owner's last closed frame, just like CLEAR.
+ * A new expression, a parent blend or a restart cannot borrow it. */
+static int ActorMapPriorBlendMode(const cod1ActorRecord_t*a,const GscActorAnimationRequest*q,int facial){
+ if(a->alive)return 0;
+ if(a->turretMount.currentStack[0]!=6)return 1;
+ if(!facial)return q->method==GSC_ACTOR_ANIMATION_CLEAR?C1_POSE_DEATH_BLEND:1;
+ if(q->method==GSC_ACTOR_ANIMATION_SET&&ActorMapFacialPose(q)&&
+    !cod1GenericDefinitions[q->animation[0].ordinal].children&&!q->animation[1].ordinal&&
+    !(q->scalar_bits[0]&0x7fffffffu)&&q->scalar_bits[1]<0x7f800000u&&
+    q->scalar_bits[2]==0x3f800000u)return C1_POSE_DEATH_BLEND;
+ return 1;
+}
 static int ActorMapFacialCurrent(C1ActorMapCommand*m,C1MapClipRead*saved,int finish){
  const unsigned i=m->lease.actorIndex,n=m->q->animation[0].ordinal;
  const int named=m->q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART;
@@ -1346,11 +1360,7 @@ static int ActorMapBlendCommand(C1ActorMapCommand*m,int facial){
     ((q->method==GSC_ACTOR_ANIMATION_SET&&!q->notify[0]&&
       (facial?ActorMapFacialPose(q):cod1Actors[i].mapPath.frame!=0))||
      (facial?ActorMapTriggerFaceEdit(m,r):ActorMapTriggerPathEdit(m,r)))){
-  /* The outgoing MAIN and the newly selected death MAIN have
-   * different owners, even if they clear the same animation. */
-  int mode=!cod1Actors[i].alive;
-  if(mode&&!facial&&q->method==GSC_ACTOR_ANIMATION_CLEAR&&
-     cod1Actors[i].turretMount.currentStack[0]==6)mode=C1_POSE_DEATH_BLEND;
+  const int mode=ActorMapPriorBlendMode(cod1Actors+i,q,facial);
   if(!ActorPoseReadBeginMode(&m->lease.entity,m->now,&prior,mode)){
    stage=-2;goto done;
   }

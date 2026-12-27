@@ -46,14 +46,16 @@ static C1MapClipRead clip;
 static c1XAnimRow_t row;
 static const char*name="";
 static int live=1,selected=1;
-typedef struct { int current,alive;struct {int frame;} mapPath; } cod1ActorRecord_t;
+typedef struct { int current,alive;struct {int frame;} mapPath;
+ struct {int currentStack[2];} turretMount; } cod1ActorRecord_t;
+enum { C1_POSE_DEATH_BLEND=3 };
 typedef struct {int count,nextNote,done,open,frame,tick,gameFrame,identity;} C1FaceFrame;
 static cod1ActorRecord_t cod1Actors[1];
 static C1FaceFrame cod1FaceFrames[1]={{0,0,1,0,5,500,10,7}};
 static struct {int time,framenum;} level={500,10};
 static int wave,valid;
 static int ActorMapFaceBound(unsigned i){return !i&&live;}
-/* This fixture supplies live dialogue and trigger commands only. */
+/* No manually suppressed clock in this fixture. */
 static int ActorMapSuppressedDeath(const cod1ActorRecord_t*a,const C1FaceFrame*f){return 0;}
 static int G_Cod1GscMapPathPartial(const Lease*l,int id,int f){return 0;}
 int G_Cod1GscMapTriggerPhase(const cod1ActorReadPhase_t*p){return wave;}
@@ -194,6 +196,42 @@ int main(void){
   q.method=GSC_ACTOR_ANIMATION_FLAGGED_RESTART;q.animation[0].ordinal=n;
   strcpy(q.notify,"animscript faceanim");
   strcpy(cod1GenericNames[4].name,"facial");
+  {
+   /* A gaze thread wakes on killanimscript after SET 6, before the next
+    * Actor clock. Its four direct leaves return to zero independently. */
+   const GscActorAnimationRequest named=q;
+   cod1ActorRecord_t*owner=cod1Actors;
+   q.method=GSC_ACTOR_ANIMATION_SET;q.notify[0]=0;
+   q.scalar_bits[0]=0;q.scalar_bits[1]=0x3dcccccdu;q.scalar_bits[2]=0x3f800000u;
+   owner->turretMount.currentStack[0]=6;owner->mapPath.frame=f->frame;
+   for(unsigned leaf=6;leaf<=9;leaf++){
+    q.animation[0].ordinal=leaf;cod1GenericDefinitions[leaf].parent=4;
+    assert(ActorMapPriorBlendMode(owner,&q,1)==C1_POSE_DEATH_BLEND);
+    assert(ActorMapBlendClock(&m)&&!ActorMapTriggerPathEdit(&m,cod1GenericActors));
+    cod1GenericDefinitions[leaf].parent=0;
+   }
+   cod1GenericDefinitions[n].parent=4;
+   clip.frames=1;clipAvailable=1;row.flag.cursor=-1;
+   assert(ActorMapFacialCurrent(&m,&save,0)&&ActorMapFacialCurrent(&m,&save,1));
+   assert(f->tick==450&&cod1GenericActors->tick==450);
+   assert(ActorMapPriorBlendMode(owner,&q,0)!=C1_POSE_DEATH_BLEND);
+#define WRONG(x,bad) do{unsigned char b[sizeof(x)];memcpy(b,&(x),sizeof(x));(x)=(bad);assert(ActorMapPriorBlendMode(owner,&q,1)!=C1_POSE_DEATH_BLEND);memcpy(&(x),b,sizeof(x));}while(0)
+   WRONG(owner->alive,1);WRONG(owner->turretMount.currentStack[0],1);
+   WRONG(q.method,GSC_ACTOR_ANIMATION_CLEAR);WRONG(q.method,GSC_ACTOR_ANIMATION_FLAGGED_RESTART);
+   WRONG(q.animation[0].ordinal,0);WRONG(q.animation[0].ordinal,C1GA_COUNT);
+   WRONG(q.animation[1].ordinal,1);WRONG(q.notify[0],'x');
+   WRONG(q.scalar_bits[0],1);WRONG(q.scalar_bits[1],0x7f800000u);WRONG(q.scalar_bits[1],0xbf800000u);
+   WRONG(q.scalar_bits[2],0);WRONG(cod1GenericDefinitions[n].children,1);
+   WRONG(cod1GenericDefinitions[n].parent,3);
+#undef WRONG
+   BAD(wave,0);BAD(valid,0);BAD(f->open,1);BAD(f->done,0);BAD(f->count,1);BAD(f->nextNote,1);
+   q.method=GSC_ACTOR_ANIMATION_CLEAR;
+   assert(ActorMapPriorBlendMode(owner,&q,0)==C1_POSE_DEATH_BLEND);
+   owner->alive=1;assert(ActorMapPriorBlendMode(owner,&q,0)==0);
+   owner->alive=0;owner->turretMount.currentStack[0]=1;assert(ActorMapPriorBlendMode(owner,&q,0)==1);
+   *owner=(cod1ActorRecord_t){0};q=named;clip=(C1MapClipRead){0};row.flag.cursor=0;
+   puts("PASS four gaze resets on the closed death frame, unchanged live and pending clocks");
+  }
   cod1GenericDefinitions[5].parent=4;cod1GenericDefinitions[5].children=1;
   strcpy(cod1GenericNames[5].name,"eyes_straight");
   cod1GenericDefinitions[n].parent=5;
