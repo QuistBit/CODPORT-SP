@@ -546,6 +546,7 @@ static void ActorRetireSentient( uint32_t index ) {
 static int ActorMapTreeReserve(const cod1ActorLease_t*);
 static int ActorMapTreeStorage(const void*,size_t);
 static void ActorMapTreeUnbind(unsigned,uint64_t,const GscEntityRef*);
+static void ActorReleaseRoutePeers(uint32_t);
 static void ActorRetireActor( uint32_t index ) {
     cod1ActorRecord_t *a = &cod1Actors[index];
     G_Cod1NativeGrenadeForgetSecondary(&a->grenade1164,&a->owner);
@@ -554,6 +555,7 @@ static void ActorRetireActor( uint32_t index ) {
     ActorMapTreeUnbind(index,a->serial,&a->owner);
     ActorGenericRetire(index,&a->owner);
     TurretMountRetire(&a->owner);
+    ActorReleaseRoutePeers(index);
     if ( a->owner.slot < MAX_GENTITIES &&
          cod1ActorByEntity[a->owner.slot] == index + 1 )
         cod1ActorByEntity[a->owner.slot] = 0;
@@ -728,6 +730,37 @@ static int ActorLeaseRecordsValid( const cod1ActorLease_t *lease ) {
 static int ActorLeaseValid( const cod1ActorLease_t *lease ) {
     return lease && ActorMapAvailable() && G_Cod1EntitySameAllocation(&lease->entity) &&
            ActorLeaseRecordsValid(lease);
+}
+/* 4C5FE..4C649. A +6FE path tail contains only the entity number.
+ * Consume it before removing either allocation index. Death affiliation
+ * changes and expiry of the +11D0 contact do not release an Actor. */
+static int ActorRouteRecord(uint32_t index){
+ const cod1ActorRecord_t*a=cod1Actors+index;
+ cod1ActorLease_t l;
+ if(a->activation<0||!a->owner.epoch||!a->owner.generation||a->owner.slot>=MAX_GENTITIES)return 0;
+ l.kind=COD1_ACTOR_LEASE_ACTOR;l.entity=a->owner;l.serial=a->serial;
+ l.actorIndex=index;l.sentientIndex=a->sentientIndex;
+ return ActorLeaseRecordsValid(&l);
+}
+static void ActorReleaseRoutePeers(uint32_t index){
+ const cod1ActorRecord_t*old=cod1Actors+index;
+ const unsigned slot=old->owner.slot;
+ unsigned i;
+ if(!ActorRouteRecord(index))return;
+ for(i=0;i<COD1_ACTOR_CAPACITY;i++){
+  cod1ActorRecord_t*a=cod1Actors+i;
+  uint32_t*tail,*hit;
+  if(i==index||a->activation<0||a->owner.epoch!=old->owner.epoch)continue;
+  tail=a->defaults.pathWords+(0x6fc-0x374)/4;
+  hit=a->defaults.lifeWords+(0x35c-0x26c)/4;
+  if(((*tail>>16)!=slot&&*hit!=slot)||!ActorRouteRecord(i))continue;
+  if((*tail>>16)==slot)*tail=(*tail&UINT32_C(0xffff))|UINT32_C(0x07ff0000);
+  if(*hit==slot&&a->contacts.hit.actorSerial==old->serial&&
+     ActorRefEqual(&a->contacts.hit.ref,&old->owner)){
+   *hit=2047;
+   memset(&a->contacts.hit,0,sizeof(a->contacts.hit));
+  }
+ }
 }
 /* +40 is an owned physical node. The scripted goal and the chain
  * reference have independent lifetimes and must survive a release. */

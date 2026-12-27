@@ -42,6 +42,8 @@ typedef struct {
  c1per14Memory_t observations;
  Cod1ObservationTarget observationTargets[C1PER14_SLOTS],avoidance778,avoidance77c;
  struct {cod1ActorLease_t contact;int timeout,singleWait;} mapPath;
+ struct {uint32_t pathWords[244],lifeWords[65];} defaults;
+ struct {struct {GscEntityRef ref;uint64_t actorSerial;} hit,ground;} contacts;
  Cod1ActorSuppressionPlane suppressionPlanes[4];
  cod1ActorScriptedController_t scriptedController;
 } cod1ActorRecord_t;
@@ -315,8 +317,56 @@ static void formation(unsigned player,unsigned pending,unsigned why,unsigned dir
          !o->rawGoal.node004c&&!o->followPending&&o->node0044==14);
  }
 }
+static void retirementPath(void){
+ enum {TAIL=(0x6fc-0x374)/4,HIT=(0x35c-0x26c)/4};
+ for(unsigned k=0;k<16;k++)for(unsigned low=0;low<4;low++){
+  const unsigned masks[]={0,1,0x8000,0xffff};
+  reset();
+  cod1ActorLease_t old=spawn(k==1?COD1_ACTOR_NO_INDEX:0,0,585,3,2);
+  cod1ActorLease_t other=spawn(31,35,581,2,2);
+  cod1ActorRecord_t*a=cod1Actors+31;
+  a->defaults.pathWords[TAIL-1]=0x12345678;
+  a->defaults.pathWords[TAIL]=((k==2?586u:585u)<<16)|masks[low];
+  a->defaults.pathWords[TAIL+1]=0x87654321;
+  a->defaults.lifeWords[HIT]=k==3?586:585;
+  a->contacts.hit.ref=old.entity;a->contacts.hit.actorSerial=old.serial;
+  a->contacts.ground=a->contacts.hit;
+  if(k==4)a->contacts.hit.ref.epoch++;
+  if(k==5)a->contacts.hit.ref.slot++;
+  if(k==6)a->contacts.hit.ref.generation++;
+  if(k==7)a->contacts.hit.actorSerial++;
+  if(k==8)a->alive=0;
+  if(k==9)a->contacts.hit.actorSerial=0;
+  ActorDetachSentientRelations(0,0);
+  assert(a->defaults.pathWords[TAIL]>>16==(k==2?586:585));
+  assert(a->defaults.lifeWords[HIT]==(k==3?586:585));
+  if(k==10)cod1SentientByEntity[581]=1;
+  if(k==11)cod1ActorByEntity[581]=1;
+  if(k==12)a->serial++;
+  if(k==13)a->owner.generation++;
+  if(k==14)a->activation=-1;
+  if(k==15)a->owner.epoch++;
+  cod1ActorRecord_t saved=*a;
+  retire(&old);
+  if(k!=1&&k!=2&&k<10)saved.defaults.pathWords[TAIL]=0x07ff0000|masks[low];
+  if(k==0||k==2||k==8){
+   saved.defaults.lifeWords[HIT]=2047;
+   memset(&saved.contacts.hit,0,sizeof(saved.contacts.hit));
+  }
+  assert(!memcmp(&saved.defaults,&a->defaults,sizeof(a->defaults)));
+  assert(!memcmp(&saved.contacts,&a->contacts,sizeof(a->contacts)));
+  if(k==0){
+   cod1ActorLease_t fresh=spawn(0,0,585,4,2);
+   assert(ActorLeaseValid(&other)&&fresh.serial!=old.serial);
+   assert(ActorLeaseValid(&fresh)&&a->defaults.pathWords[TAIL]>>16==2047);
+   assert(a->defaults.lifeWords[HIT]==2047&&!a->contacts.hit.actorSerial);
+  }
+ }
+ puts("PASS 64 route releases, detach versus free, high half only, hit provenance and pool reuse");
+}
 int main(void){
  unsigned j,team,cases=0;
+ retirementPath();
  for(unsigned p=0;p<2;p++)for(unsigned d=0;d<2;d++)
   for(unsigned w=0;w<12;w++)for(unsigned freeNow=0;freeNow<2;freeNow++)
    formation(p,d,w,freeNow);
