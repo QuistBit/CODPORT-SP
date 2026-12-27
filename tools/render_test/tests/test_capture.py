@@ -25,6 +25,36 @@ def lines(*items):
 
 
 class ViewTests(unittest.TestCase):
+    def test_delivery_matches_published_scene(self):
+        shot = plans.Shot("truck", "E", slot=0)
+        frame = {"serial": "8", "traceVersion": "2"}
+        game = "game zone=E page=-1 slot=0 ent=80 type=6 model=22"
+        snap = "snapshot ent=80 type=6 model=22"
+        client = "client zone=E page=-1 slot=0 ent=80 received=1 submitted=1 handle=16"
+        surface = "renderer ent=80 handle=16 route=skeleton"
+        for stale in (" serial=7", ""):
+            events = list(evidence.events(lines(
+                game, snap+stale, client+stale, surface+" material=22 shader=stale"+stale,
+                game, snap+" serial=8", client+" serial=8",
+                surface+" serial=8 material=3 shader=chassis levels=1,0",
+                surface+" serial=8 material=4 shader=cab levels=1,0",
+                surface+" material=9 shader=other default=1"+stale).decode()))
+            current = list(evidence.same_scene(events, frame))
+            case = evidence.case_evidence(shot, 0, None, current)
+            self.assertEqual(len(current), 6)
+            self.assertEqual(case["flags"], [])
+            self.assertEqual(case["status"], "NOT_TESTED")
+            self.assertEqual(case["materials"], [("3", "chassis"), ("4", "cab")])
+            self.assertEqual(case["renderer_samples"][1]["levels"], "1,0")
+            current[-1]["default"] = "1"
+            self.assertEqual(evidence.case_evidence(shot, 0, None, current)["flags"],
+                             ["renderer/default-shader"])
+            old = list(evidence.same_scene(events[:4], frame))
+            self.assertEqual(evidence.case_evidence(shot, 0, None, old)["flags"],
+                             ["snapshot-unobserved", "client-unobserved"])
+            legacy = list(evidence.same_scene(events[:4], {"serial": "8"}))
+            self.assertEqual(len(legacy), 1 if stale else 4)
+
     def test_isolated_view_muzzle(self):
         shot = plans.Shot("test", "F", slot=1, ms=50, anim="view/mp40")
         for active, tag, expect in [("3", "0", []), ("0", "0", []),

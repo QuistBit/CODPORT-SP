@@ -5,7 +5,7 @@ qboolean cg_renderTestActive;
 typedef struct {
     int id,zone,page,slot,rejected;
     char kind[20],mode[24],name[MAX_QPATH];
-    vec3_t origin;
+    vec3_t origin,observedOrigin,observedAngles;
     int seen,submitted,handle,asset,next,noted;
     const char *path;
 } RTC_Sample;
@@ -196,6 +196,8 @@ static void CG_RenderTestObserved(const centity_t *cent,const char *stage,int ha
     if (id<0 || id>=MAX_GENTITIES || !rtc.rowForEntity[id]) return;
     s=rtc.sample+rtc.rowForEntity[id]-1;
     s->seen=1;
+    VectorCopy(cent->lerpOrigin,s->observedOrigin);
+    VectorCopy(cent->lerpAngles,s->observedAngles);
     s->path=stage;
     s->handle=handle;
     s->submitted=submitted;
@@ -387,9 +389,12 @@ void CG_RenderTestScene(void) {
             if (!log) continue;
             for (j=0;j<cg.snap->numEntities;j++)
                 if (cg.snap->entities[j].number==s->id) { snapshot=1; break; }
-            CG_Printf("[render_test] stage=client zone=%c page=%d slot=%d ent=%d tick=%d snapshot=%d received=%d route=%s handle=%d submitted=%d name=%s\n",
+            CG_Printf("[render_test] stage=client zone=%c page=%d slot=%d ent=%d tick=%d snapshot=%d received=%d route=%s handle=%d submitted=%d name=%s "
+                      "serial=%d xyz=%.3f,%.3f,%.3f angles=%.3f,%.3f,%.3f\n",
                       'A'+s->zone,s->page,s->slot,s->id,cg.snap->serverTime,snapshot,s->seen,
-                      s->path?s->path:snapshot?"filtered":"absent",s->handle,s->submitted,s->name);
+                      s->path?s->path:snapshot?"filtered":"absent",s->handle,s->submitted,s->name,rtc.serial,
+                      s->observedOrigin[0],s->observedOrigin[1],s->observedOrigin[2],
+                      s->observedAngles[0],s->observedAngles[1],s->observedAngles[2]);
             continue;
         }
         if (!strcmp(s->kind,"light")) {
@@ -409,7 +414,7 @@ void CG_RenderTestScene(void) {
 #if defined(COD1_DIRECT_FOG_WIP) && COD1_DIRECT_FOG_WIP
         fog=CG_Cod1DirectFogActive() && RTC_Read("r_wolffog",0,1,0);
 #endif
-        CG_Printf("[render_test] stage=frame serial=%d tick=%d time=%d expected=%d seen=%d submitted=%d camera=%d fog=%d origin=%.1f,%.1f,%.1f angles=%.1f,%.1f,%.1f shaderClock=%d\n",
+        CG_Printf("[render_test] stage=frame serial=%d tick=%d time=%d expected=%d seen=%d submitted=%d camera=%d fog=%d origin=%.1f,%.1f,%.1f angles=%.1f,%.1f,%.1f shaderClock=%d traceVersion=2\n",
                   rtc.serial,cg.snap->serverTime,rtc.elapsed,expected,seen,draw,rtc.cam,fog,
                   cg.refdef.vieworg[0],cg.refdef.vieworg[1],cg.refdef.vieworg[2],
                   cg.refdefViewAngles[0],cg.refdefViewAngles[1],cg.refdefViewAngles[2],

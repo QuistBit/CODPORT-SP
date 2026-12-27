@@ -120,7 +120,7 @@ void R_AddCod1TurretActorSurfaces(trRefEntity_t *ent) {
         R_CullLocalBox(snapshot->bounds) == CULL_OUT) {
 #ifdef TR_COD1_RANGE_TRACE_H
         if (r_renderTestTrace && r_renderTestTrace->integer)
-            R_RenderTestSurface(snapshot->state.ownerNum,ent->e.hModel,-1,-1,"frustum");
+            R_RenderTestSurface(ent,snapshot->state.ownerNum,-1,NULL,-1,"frustum");
 #endif
         return;
     }
@@ -135,7 +135,7 @@ void R_AddCod1TurretActorSurfaces(trRefEntity_t *ent) {
             if (!snapshot || R_CullLocalBox(snapshot->bounds) == CULL_OUT) {
 #ifdef TR_COD1_RANGE_TRACE_H
                 if (r_renderTestTrace && r_renderTestTrace->integer)
-                    R_RenderTestSurface(ent->cod1TurretActorSubmission->state.ownerNum,ent->e.hModel,-1,-1,
+                    R_RenderTestSurface(ent,ent->cod1TurretActorSubmission->state.ownerNum,-1,NULL,-1,
                                         snapshot?"frustum":"lod-unavailable");
 #endif
                 return;
@@ -158,9 +158,18 @@ void R_AddCod1TurretActorSurfaces(trRefEntity_t *ent) {
         R_AddDrawSurf(surface, snapshot->shader[i], 0, qfalse, qfalse);
     }
 #ifdef TR_COD1_RANGE_TRACE_H
-    if (r_renderTestTrace && r_renderTestTrace->integer)
-        R_RenderTestSurface(snapshot->state.ownerNum,ent->e.hModel,snapshot->levels[0],
-                            snapshot->shader[0]?snapshot->shader[0]->index:-1,"skeleton");
+    if (r_renderTestTrace && r_renderTestTrace->integer) {
+        const cod1TurretActorModel_t *model=tr.currentModel->cod1TurretActor;
+        char levels[4*C1AA14_PARTS+1]={0};
+        unsigned n=model && model->resource?model->resource->partCount:0;
+        for (i=0;i<n && i<C1AA14_PARTS;i++) {
+            int length=(int)strlen(levels);
+            Com_sprintf(levels+length,sizeof(levels)-length,"%s%d",i?",":"",snapshot->levels[i]);
+        }
+        for (i=0;i<snapshot->surfaces;i++)
+            R_RenderTestSurface(ent,snapshot->state.ownerNum,snapshot->levels[0],*levels?levels:NULL,
+                                snapshot->shader[i]?snapshot->shader[i]->index:-1,"skeleton");
+    }
 #endif
     if (!tr.viewParms.isPortal) CL_FrameTraceActor(snapshot->state.ownerNum);
 }

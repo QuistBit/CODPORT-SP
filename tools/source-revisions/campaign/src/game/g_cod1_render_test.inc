@@ -217,6 +217,7 @@ static void RT_FreeObject(RT_Object *o) {
     o->active=0;
 }
 static void G_RenderTestEnd(void) {
+    if (g_renderTestActive) trap_Cvar_Set("rt_serial","0");
     RT_LinkReset();
     RT_ReleaseDrops();
     G_RenderTestRigsReset();

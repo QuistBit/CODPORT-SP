@@ -411,11 +411,8 @@ void R_AddBrushModelSurfaces( trRefEntity_t *ent ) {
 	bmodel = pModel->bmodel;
 
 	clip = R_CullLocalBox( bmodel->bounds );
-	if (r_renderTestTrace && r_renderTestTrace->integer) {
-		const shader_t *sh=bmodel->numSurfaces?bmodel->firstSurface->shader:NULL;
-		R_RenderTestModel(ent,0,sh?sh->index:-1,clip==CULL_OUT?"frustum":sh?"brush":"no-surfaces");
-	}
 	if ( clip == CULL_OUT ) {
+		if (r_renderTestTrace && r_renderTestTrace->integer) R_RenderTestModel(ent,0,-1,"frustum");
 		return;
 	}
 
@@ -430,7 +427,20 @@ void R_AddBrushModelSurfaces( trRefEntity_t *ent ) {
 		( bmodel->firstSurface + i )->fogIndex = fognum;
 		R_AddWorldSurface( bmodel->firstSurface + i, tr.currentEntity->needDlights );
 	}
-	if (r_renderTestTrace && r_renderTestTrace->integer) R_RenderTestInline(first,ent,pModel);
+	if (r_renderTestTrace && r_renderTestTrace->integer) {
+		/* Read only this brush's queued range. The first face in the
+		 * lump may have been culled or replaced with a different shader. */
+		int end=tr.refdef.numDrawSurfs;
+		if (first==end) R_RenderTestModel(ent,0,-1,bmodel->numSurfaces?"brush-culled":"no-surfaces");
+		else if (first<0 || end<first || end-first>MAX_DRAWSURFS) R_RenderTestModel(ent,0,-1,"draw-overflow");
+		else for (i=first;i<end;i++) {
+			int owner,fog,dl,tess;
+			shader_t *sh;
+			R_DecomposeSort(tr.refdef.drawSurfs[i&DRAWSURF_MASK].sort,&owner,&sh,&fog,&dl,&tess);
+			R_RenderTestModel(ent,0,sh?sh->index:-1,"brush");
+		}
+		R_RenderTestInline(first,ent,pModel);
+	}
 //----(SA) end
 }
 

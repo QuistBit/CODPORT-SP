@@ -126,6 +126,21 @@ def same(e, s):
     return e.get("zone") == s.zone and e.get("page") == str(s.page)
 
 
+def same_scene(events, frame):
+    """Keep earlier GAME/VM steps, exclude delivery samples from another handoff.
+
+    Late tag release and chassis settlement publish a second serial. The
+    original assignment and its matrices still describe the same experiment.
+    Old logs have no serial on delivery events. Require it from v2 onwards.
+    """
+    for e in events:
+        if e["stage"] in ("snapshot", "renderer") or (e["stage"] == "client" and "ent" in e):
+            if ("serial" in e or frame.get("traceVersion") == "2") and (
+                    not frame.get("serial") or e.get("serial") != frame["serial"]):
+                continue
+        yield e
+
+
 def case_evidence(shot, slot, entry, section):
     """Associate by current GAME owner plus model, then by CGAME renderer handle."""
     address = f"{shot.zone}/{shot.page}/{slot}"
@@ -208,6 +223,9 @@ def case_evidence(shot, slot, entry, section):
                 rec["renderer"] = last
                 rec["materials"] = sorted({(x.get("material", "-"), x.get("shader", "-"))
                                            for x in submissions if x.get("material", "-1") != "-1"})
+                rec["renderer_samples"] = submissions
+                if any(x.get("default") == "1" for x in submissions):
+                    rec["flags"].append("renderer/default-shader")
                 if last.get("material") == "-1":
                     rec["flags"].append("renderer/" + last.get("route", "no-surface"))
             elif c.get("submitted") == "1":
@@ -283,6 +301,7 @@ def evidence(home, pages, baseline=None, requested_size=None, *, static=False, b
         # the new selection precede plan, GAME rows and client layers follow it.
         section = [e for e in before if e["stage"] == "binding"
                    or e["line"] > bindings[0]["line"]]
+        section = list(same_scene(section, frames[-1]))
         path = home / cap["path"]
         try:
             image = measure(path)

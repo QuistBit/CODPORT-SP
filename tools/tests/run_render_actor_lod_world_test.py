@@ -17,9 +17,10 @@ CHECK = r"""
 /* Keep the optional range callback isolated from UI/report delivery. */
 #define TR_COD1_RANGE_TRACE_H
 static cvar_t traceCvar, *r_renderTestTrace=&traceCvar;
-static int traceCount,traceLevel,traceMaterial;
+static int traceCount,traceLevel,traceMaterial,queuedMaterial;
 static const char *traceStage;
 static void R_RenderTestModel(const trRefEntity_t *ent,int lod,int material,const char *stage){
+    if(!strcmp(stage,"surface")&&material!=queuedMaterial)exit(2);
     ++traceCount;traceLevel=lod;traceMaterial=material;traceStage=stage;
 }
 #include "tr_mesh.c"
@@ -98,6 +99,7 @@ void R_AddDrawSurf(surfaceType_t *surface,shader_t *shader,int fog,int dlight,in
     }
     CHECK(shader&&selected>=0&&draws<meta.ns[selected]);
     CHECK(!strcmp(shader->name+6,meta.skin[selected][draws]));
+    queuedMaterial=shader->index;
     ++draws;
 }
 static unsigned packedShort,packedFloat,packedFaces,legacyControls;
@@ -163,7 +165,7 @@ static void checkPlainMD3(model_t *model){
     tr.currentModel=&legacy;high.value=1;forced.value=2;
     draws=traceCount=selected=0;
     R_AddMD3Surfaces(&e);
-    CHECK(draws==meta.ns[0]&&traceCount==1&&traceLevel==0&&!strcmp(traceStage,"surface"));
+    CHECK(draws==meta.ns[0]&&draws>0&&traceCount==draws&&traceLevel==0&&!strcmp(traceStage,"surface"));
     high.value=-1;forced.value=0;tr.currentModel=model;
     ++legacyControls;free(h);
 }
@@ -180,7 +182,7 @@ static void distances(model_t *model){
         draws=0;selected=i;traceCount=0;
         e.e.origin[0]=.5f*(low+high)/scale;
         R_AddMD3Surfaces(&e);
-        CHECK(traceCount==1&&traceLevel==i&&traceMaterial>0&&!strcmp(traceStage,"surface"));
+        CHECK(draws>0&&traceCount==draws&&traceLevel==i&&traceMaterial>0&&!strcmp(traceStage,"surface"));
         if(draws!=meta.ns[i])++incorrect;
         ++allSamples;
         if(verbose)printf(" model=%s physical_distance=%.3f level=%d surfaces=%d\n",

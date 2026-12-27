@@ -352,7 +352,7 @@ void R_AddMD3Surfaces( trRefEntity_t *ent ) {
 	int fogNum;
 	qboolean personalModel;
 #ifdef TR_COD1_RANGE_TRACE_H
-	qboolean rangeReported = qfalse;
+	const int rangeTrace = r_renderTestTrace && r_renderTestTrace->integer;
 #endif
 
 	// don't add third_person objects if not in a portal
@@ -506,10 +506,8 @@ void R_AddMD3Surfaces( trRefEntity_t *ent ) {
 // GR - tessellate according to model capabilities
 			R_AddDrawSurf( payload, shader, fogNum, qfalse, tr.currentModel->ATI_tess );
 #ifdef TR_COD1_RANGE_TRACE_H
-			if ( !rangeReported && r_renderTestTrace && r_renderTestTrace->integer ) {
+			if ( rangeTrace )
 				R_RenderTestModel( ent, lod, shader ? shader->index : -1, "surface" );
-				rangeReported = qtrue;
-			}
 #endif
 		}
 
