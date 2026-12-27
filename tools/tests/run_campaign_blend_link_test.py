@@ -36,7 +36,10 @@ static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n)
  const char*text=NULL;
  static const char *entry[]={
   "main(){e=spawn(\"sound_blend\",(0,0,0)); e.origin=(2,3,7);"
-  "e thread maps\\mixer::fade(\"b\");wait 0.05;e notify(\"go\");e waittill(\"death\");r=spawn(\"script_origin\",(2,7,9));}",
+  "e thread maps\\mixer::listen();level thread maps\\mixer::awaitspawn(e);"
+  "level thread maps\\mixer::after(e);e thread maps\\mixer::fade(\"b\");wait 0.05;"
+  "e notify(\"go\");e waittill(\"death\");level notify(\"after\");level waittill(\"stillhere\");"
+  "r=spawn(\"script_origin\",(2,7,9));}",
   "main(){e=spawn(\"sound_blend\",(2,3,7));e thread maps\\mixer::fade(\"d\");wait 0.05;e notify(\"go\");e waittill(\"death\");r=spawn(\"script_origin\",(2,7,9));}",
   "main(){e=spawn(\"sound_blend\",(0,0,0));e setSoundBlend(\"b_low\",\"b\",-0.1);}",
   "main(){e=spawn(\"sound_blend\",(0,0,0));e setSoundBlend(\"b_low\",\"b\",1.01);}",
@@ -51,7 +54,10 @@ static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n)
  if(!strcmp(path,"maps/leaving.gsc"))text=entry[scenario];
  if(!strcmp(path,"maps/mixer.gsc"))
   text="fade(name){self endon(\"death\");a=name+\"_low\";self setSoundBlend(a,name,0);self waittill(\"go\");"
-       "self setSoundBlend(a,name,0.25,99);wait 0.05;self setSoundBlend(a,name,1);wait 0.05;self delete();}";
+       "self setSoundBlend(a,name,0.25,99);wait 0.05;self setSoundBlend(a,name,1);wait 0.05;self delete();}"
+  "listen(){level waittill(\"unrelated\");self setSoundBlend(\"late\",\"call\",1);}"
+  "awaitspawn(e){e waittill(\"spawned\");e setSoundBlend(\"late\",\"call\",1);}"
+  "after(e){level waittill(\"after\");level notify(\"stillhere\");}";
  if(!text)return 0;
  src->data=text;src->size=strlen(text);src->token=NULL;return 1;
 }
@@ -123,7 +129,11 @@ static void trial(int stack,int bad){
   }
   MUST(g_entities[SLOT].classname&&!strcmp(g_entities[SLOT].classname,"script_origin"));
   MUST(g_entities[SLOT].s.origin[1]==7&&g_entities[SLOT].s.number==SLOT&&last.generation<cod1EntityGeneration[SLOT]);
-  MUST(events==4&&reads==2&&releases==2&&freed==1&&deathNotifies==1&&g_entities[SLOT].inuse&&threadOwners==1);
+  MUST(events==4&&reads==2&&releases==2&&freed==1&&deathNotifies==1&&g_entities[SLOT].inuse&&threadOwners==(bad?1:2));
+  GscSessionSnapshot view;
+  MUST(gsc_session_snapshot(s,&view));
+  if(view.active_threads)fprintf(stderr,"leftover waiters: %d\n",view.active_threads);
+  MUST(!view.active_threads);
  }else{
   MUST(!ok&&error[0]&&!gscLoopSounds[SLOT].present&&!gscSoundIndices[1][0]);
   if(bad==11)MUST(!g_entities[SLOT].r.linked);
@@ -134,6 +144,7 @@ static void trial(int stack,int bad){
 }
 int main(void){
  int i,j;for(i=0;i<2;i++)for(j=0;j<12;j++)trial(i,j);
+ puts("PASS 2 VM lanes cancel event owner and suspended self, retain death and unrelated observers");
  puts("PASS 2 VM lanes, 4 linked GSC fades with notify, wait, endon, death, slot reuse and 20 refusals");
  return 0;
 }

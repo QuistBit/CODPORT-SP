@@ -117,6 +117,28 @@ static int delete_transaction_release_main(GscRuntime *r,const GscEntityRef *ent
     }
     return 1;
 }
+/* Queue selection only revisits READY and SLEEP tasks. A different
+ * notification on a freed entity, or an event awaited by its suspended
+ * receiver, can never run another ownership check. Cancel those waits
+ * at the successful free boundary, after death observers left TASK_EVENT.
+ * Local variables containing an entity reference do not own a thread. */
+static void delete_transaction_retire_waiters(GscRuntime *r,const GscEntityRef *owner){
+    int n,k;
+    for(n=0;n<r->task_count;n++){
+        Task *t=task_at(r,n);
+        if(t->status!=TASK_EVENT)continue;
+        if(!(t->event_scope==EVENT_ENTITY&&entity_ref_equal(&t->event_owner,owner))&&
+           !(t->initial_self.kind==V_ENTITY&&entity_ref_equal(&t->initial_self.entity,owner))){
+            for(k=0;k<t->depth;k++)
+                if(t->frames[k].self.kind==V_ENTITY&&entity_ref_equal(&t->frames[k].self.entity,owner))break;
+            if(k==t->depth)continue;
+        }
+        r54_dirty_mark_task(r,t);
+        entity_task_retire(t);
+        clear_wait_owner(t);t->blast_wait_serial=0;
+        memset(t->endon,0,sizeof(t->endon));t->endon_count=0;
+    }
+}
 /* A successful conversion has already delivered death and uncached this
  * script reference. Unlike deletion it leaves a physical allocation alive.
  * Only the invoking task can receive a proof, never a waiting observer. */
@@ -183,7 +205,10 @@ static int delete_transaction_call(GscRuntime *r,const Value *receiver,int line,
     if(vehicle){
         ok=delete_transaction_returning(&lease);
         if(!ok){rfail(r,line,"vehicle script object handoff missing");goto done;}
-    }else ok=delete_transaction_release_main(r,&lease.owner,line);
+    }else{
+        ok=delete_transaction_release_main(r,&lease.owner,line);
+        if(ok)delete_transaction_retire_waiters(r,&lease.owner);
+    }
     /* Host/death/current/absence proofs and owner-thread retirement finished.
      * No borrowed host state or provider call crosses this field-root commit. */
     if(ok)state_fields_retire_entity(r,&lease.owner);
