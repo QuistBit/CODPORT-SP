@@ -83,6 +83,10 @@
     "actor": "-1",
     "metrics": [
       {
+        "anchor": "if(t)for(i=0;i<COD1_SS56_KEYS;++i){",
+        "before": "if(t){C1PERF_WORK(\"snd_verified_image_bytes\",size);}"
+      },
+      {
         "anchor": "return COD1_SS_RESOURCE_NONE;",
         "before": "C1PERF_WORK(\"snd_cache_absent\",1);"
       },
@@ -104,7 +108,7 @@
     "metrics": [
       {
         "anchor": "if(index&&index->ready!=1)index=NULL;",
-        "after": "if(index)C1PERF_WORK(\"snd_indexed\",1);else C1PERF_WORK(\"snd_fullscan\",1);"
+        "after": "if(index){C1PERF_WORK(\"snd_indexed\",1);C1PERF_WORK(\"snd_reused_no_nul_bytes\",size);}else C1PERF_WORK(\"snd_fullscan\",1);"
       }
     ]
   },

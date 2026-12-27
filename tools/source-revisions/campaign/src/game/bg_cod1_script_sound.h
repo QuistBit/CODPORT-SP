@@ -171,9 +171,13 @@ static Cod1SSResourceStatus Cod1ScriptSoundParseTableIndexed56(const char *data,
  const char *p,*end,*le,*next;int idx[NFIELDS],field[64],header=0,col,bad,k,selected;unsigned line=0,j;
  char cell[256],values[NFIELDS][256];Cod1SSPlan plan;Cod1SSVariant v;size_t aliaslen;
  uint32_t hash=0,slot=0;
+ /* Only ParseCached56 can supply this private index. Admission follows
+  * a complete parse including the NUL check. Its offsets and the absence
+  * of embedded NULs are reusable only on an equal length and every byte
+  * matching the owned table. Ordinary and changed inputs still scan. */
  if(index&&index->ready!=1)index=NULL;
  if(diag){diag->reason=COD1_SS_REASON_NONE;diag->line=0;}
- if(!data||!size||size>COD1_SS_TABLE_BYTES||!out||!Cod1SS_Length(alias,COD1_SS_TEXT_BYTES,&aliaslen)||!aliaslen||!Cod1SS_Token(alias,COD1_SS_TEXT_BYTES)||Cod1SS_Loadspec("",map)<0||memchr(data,0,size))return Cod1SS_Fail(diag,COD1_SS_REASON_INPUT,0);
+ if(!data||!size||size>COD1_SS_TABLE_BYTES||!out||!Cod1SS_Length(alias,COD1_SS_TEXT_BYTES,&aliaslen)||!aliaslen||!Cod1SS_Token(alias,COD1_SS_TEXT_BYTES)||Cod1SS_Loadspec("",map)<0||(!index&&memchr(data,0,size)))return Cod1SS_Fail(diag,COD1_SS_REASON_INPUT,0);
  memset(&plan,0,sizeof(plan));memcpy(plan.alias,alias,aliaslen+1);for(k=0;k<NFIELDS;++k)idx[k]=-1;
  p=data;end=p+size;if(size>=3&&(unsigned char)p[0]==239&&(unsigned char)p[1]==187&&(unsigned char)p[2]==191)p+=3;
  if(index){hash=Cod1SS_RowHash56(alias);slot=index->head[hash%COD1_SS56_BUCKETS];}
@@ -286,7 +290,9 @@ static int Cod1SS_Basename(const char *s) {
  for(i=0;i<n;++i){unsigned c=(unsigned char)s[i];if(!((c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='_'||c=='-'||c=='.'))return 0;}
  return s[0]!='.'&&strstr(s,"..")==NULL;
 }
+#define COD1_SS56_EXACT_TABLE_IMAGE 1
 #include "bg_cod1_sound_absence56.inc"
+#undef COD1_SS56_EXACT_TABLE_IMAGE
 /* Full table scan, fail-closed on cross-table ambiguity. Original table merge/
  * override order has NOT been recovered. All eligible variants must exist;
  * there is no first-four truncation, direct-file shortcut, or RTCW fallback. */
