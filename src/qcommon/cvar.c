@@ -192,6 +192,23 @@ void Cvar_VariableStringBuffer( const char *var_name, char *buffer, int bufsize 
 	if ( !var ) {
 		*buffer = 0;
 	} else {
+		/* GAME reads short live settings into large buffers on every VM
+		 * ownership check. Q_strncpyz zero-fills all remaining bytes.
+		 * Keep that behavior, including the final terminator, without
+		 * asking strncpy to pad the tail one byte at a time. */
+		if ( var->string && bufsize >= 64 ) {
+			int length = 0;
+			while ( length < 32 && var->string[length] ) {
+				++length;
+			}
+			if ( length < 32 ) {
+				if ( length ) {
+					memmove( buffer, var->string, length );
+				}
+				memset( buffer + length, 0, bufsize - length );
+				return;
+			}
+		}
 		Q_strncpyz( buffer, var->string, bufsize );
 	}
 }
