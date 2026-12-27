@@ -164,6 +164,22 @@ static int GscNativeProgramSame(uint64_t epoch){
     GscCampaignLane47()==1&&GscVehicleMapCurrent(epoch)&&
     GscProgramImageEqual(&gscTestEarlyProgram,gscNativeProgram.image,sizeof(gscTestEarlyProgram));
 }
+/* Require equal live bytes through the first terminator within the
+ * engine-provided capacity, including the empty value. Compare against
+ * the current owner after the read, without retaining its old length. */
+static int GscNativeTextEqual(const char *live,const char *owner,size_t capacity){
+ size_t i;
+ const char *end;
+ /* Common map and control settings fit the short loop. Bound longer
+  * comparisons by the terminator in the returned span as well. */
+ for(i=0;i<capacity&&i<16;i++){
+  if(live[i]!=owner[i])return 0;
+  if(!live[i])return 1;
+ }
+ if(i==capacity)return 0;
+ end=memchr(live+i,0,capacity-i);
+ return end&&!memcmp(live+i,owner+i,(size_t)(end-(live+i))+1);
+}
 static int GscNativeProgramCurrent(uint64_t epoch){
  char value[MAX_CVAR_VALUE_STRING],trees[C1DT45_READ_CAPACITY];
  unsigned n;
@@ -174,13 +190,13 @@ static int GscNativeProgramCurrent(uint64_t epoch){
  for(n=0;n<gscNativeProgram.count;n++){
   unsigned i=gscNativeProgram.live[n],key=gscEarlyKeys[i];
   memset(value,0,sizeof(value));GscConfigString47(key,value,sizeof(value));
-  if(!memchr(value,0,sizeof(value))||strcmp(value,gscTestEarlyProgram.options[key-C1CP47_K_ROOT])||
+  if(!GscNativeTextEqual(value,gscTestEarlyProgram.options[key-C1CP47_K_ROOT],sizeof(value))||
      (key==C1CP47_K_FLOAT32_RANDOMFLOAT&&C1CP47_Float32RandomFloatValue(value)<0)||
      !GscTestEarlyOwner()){ok=0;break;}
  }
  if(ok){
   memset(trees,0xff,sizeof(trees));GscConfigString47(C1CP47_K_DECLARATION_TREES,trees,sizeof(trees));
-  ok=memchr(trees,0,sizeof(trees))&&!strcmp(trees,gscTestEarlyProgram.declarationTrees)&&GscTestEarlyOwner();
+  ok=GscNativeTextEqual(trees,gscTestEarlyProgram.declarationTrees,sizeof(trees))&&GscTestEarlyOwner();
  }
  if(!ok)gscTestEarlyProgram.cancelled=1;
  gscTestEarlyProgram.busy=0;

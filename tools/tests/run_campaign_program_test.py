@@ -184,8 +184,32 @@ static void check_layout(void){
  legacyCapture=0;reset(0);
  assert(!gscTestEarlyProgram.legacy&&GscCampaignProgramCurrent(epoch));
 }
+/* Every possible first terminator, missing terminators, unequal
+ * prefixes and differing bytes on the unused side of that boundary. */
+static void check_live_match(void){
+ char live[C1DT45_READ_CAPACITY],owner[C1DT45_READ_CAPACITY];
+ size_t cap,n;unsigned comparisons=0;
+ for(cap=0;cap<=sizeof(live);cap++){
+  memset(live,'x',sizeof(live));memset(owner,'x',sizeof(owner));
+  if(cap<sizeof(live))live[cap]=owner[cap]=0;
+  assert(!GscNativeTextEqual(live,owner,cap));comparisons++;
+  for(n=0;n<cap;n++){
+   live[n]=owner[n]=0;
+   assert(GscNativeTextEqual(live,owner,cap));comparisons++;
+   if(n+1<cap){
+    owner[n+1]^=1;assert(GscNativeTextEqual(live,owner,cap));comparisons++;
+    owner[n+1]^=1;
+   }
+   owner[n]='x';assert(!GscNativeTextEqual(live,owner,cap));comparisons++;
+   owner[n]=0;live[n]='x';assert(!GscNativeTextEqual(live,owner,cap));comparisons++;
+   owner[n]='x';
+  }
+ }
+ printf("PASS program bounded live values %u comparisons\n",comparisons);
+}
 int main(void){
  int n,m,cases=0;
+ check_live_match();
  check_layout();
  compare_image();reset(0);
  for(n=0;n<10;n++){
