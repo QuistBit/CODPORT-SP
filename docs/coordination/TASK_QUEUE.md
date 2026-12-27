@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0730](../optimization/native-game-runtime/evidence/iteration-0728/README.md)** Сопоставить истечение ожидания и переход 4E187 с выбранной анимацией и чтением наблюдений. Проверить освобождение точек появления в бою. Продолжить до двери и выхода с карты.
+
 **[E0729](../optimization/native-game-runtime/evidence/iteration-0727/README.md)** Разделить причины отказа GAME и Session в GetClosestEnemySqDist, восстановить подтверждённое чтение в бою. Проверить завершение взрыва, движение к дому и открытие двери по исходным уведомлениям GSC.
 
 **[E0728](../optimization/native-game-runtime/evidence/iteration-0726/README.md)** Проверить передачу состояния от ходьбы к смерти, включая контакт и ожидание движения. После исправления продолжить атаку у усадьбы.

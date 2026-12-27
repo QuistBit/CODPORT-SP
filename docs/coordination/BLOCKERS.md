@@ -10,6 +10,8 @@
 
 <!-- deferred-research:end -->
 
+**[E0730](../optimization/native-game-runtime/evidence/iteration-0728/README.md)** Pathfinder после активации маяка · отказ наблюдения при снятии контакта бойца 561, управление на FEX ещё не подтверждено
+
 **[E0729](../optimization/native-game-runtime/evidence/iteration-0727/README.md)** В Pathfinder после второго взаимодействия и удаления группы точек 1 остановился GetClosestEnemySqDist на строке 80 animscripts/combat. Нет подтверждения открытия двери и перехода к следующему уровню.
 
 **[E0728](../optimization/native-game-runtime/evidence/iteration-0726/README.md)** Pathfinder · отказ первого шага движения после смены MAIN на death, боец 561, 208600 мс. Загрузка на DroidDeck с FEX после E0724 ещё не проверена.
