@@ -18,6 +18,8 @@ CHECK = r"""
 #include "g_cod1_dynamic_path_core.h"
 #include "g_cod1_node_sort_data.h"
 #include "bg_cod1_path_follow.h"
+#include "gsc_map_ordinary_source.h"
+#include "g_cod1_actor_critical_core.h"
 
 typedef struct {
  unsigned count,linkCount,ownerCount;
@@ -47,11 +49,17 @@ static int Cod1GraphTargetPrivate(const void*p,size_t n){return privateOutput;}
 @PAIR@
 typedef struct {
  unsigned pathWords[C1PF_BYTES/4];
- struct {unsigned cell024c;} allocation;
+ struct {unsigned cell024c,cell0120;} allocation;
 } cod1ActorLocalDefaults_t;
 typedef struct {
  cod1ActorLocalDefaults_t defaults;
- int pathPlanning;
+ int pathPlanning,alive;
+ uint64_t serial;
+ struct {int currentTop,currentStack[6],mounted,claimedNode40;}turretMount;
+ cod1ActorCriticalState_t critical;
+ struct {int active;uint64_t receipt;}combat;
+ struct {uint64_t frame,goal;int kind,category,source;}mapPath;
+ struct {uint64_t serial,frame,goal;cod1NegotiationPair_t edge;}mapTraverse;
  struct {uint64_t assignment;} goal;
  uint64_t pathGraphReceipt,goalGraphReceipt;
  struct {struct {float origin[3];}entity;}nativeData;
@@ -130,7 +138,96 @@ static int query(float xyz[3]){
  assert(!*error&&reads==2&&result.kind==GSC_ACTOR_LOOK_RESULT_VECTOR);
  memcpy(xyz,result.vector_bits,12);return 1;
 }
+static struct {uint64_t id;} cod1GenericMapOwner={9};
+static int ActorCoverBinding(const cod1ActorRecord_t*a){return a->turretMount.claimedNode40;}
+static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){
+ return a->critical.stack[0]==a->turretMount.currentStack[0]&&
+        (!a->combat.active||a->combat.receipt==a->goalGraphReceipt)&&
+        (a->critical.stack[0]!=1||ActorCoverBinding(a));
+}
+static float ActorFloatFromBits(unsigned u){float f;memcpy(&f,&u,4);return f;}
+static cod1ActorCriticalState_t ActorStateQueueKernel(const cod1ActorRecord_t*a){return a->critical;}
+static void ActorStateQueueCommit(cod1ActorRecord_t*a,const cod1ActorCriticalState_t*s){a->critical=*s;}
+@ARRIVE@
+static void startVisit(int base,int upper){
+ cod1ActorRecord_t*a=cod1Actors;
+ setup(6,5);
+ a->serial=7;a->alive=1;
+ a->mapPath.frame=23;a->mapPath.goal=8;a->mapPath.category=1;a->mapPath.source=2;
+ a->critical.stack[0]=a->turretMount.currentStack[0]=base;
+ a->critical.native_cell02a4=1;
+ if(base!=4){a->combat.active=1;a->combat.receipt=11;}
+ if(base==1)a->turretMount.claimedNode40=1;
+ if(upper){
+  a->turretMount.currentTop=a->critical.top=1;
+  a->turretMount.currentStack[1]=a->critical.stack[1]=8;
+ }
+ C1PFSetWord(path,0x3b8,0x51);
+}
+static void traversal(void){
+ cod1ActorRecord_t*a=cod1Actors,prior;
+ C1MapTraverseArrival v,saved;
+ int total=0,bad=0;
+ for(int base=1;base<=4;base*=2)for(int upper=0;upper<2;upper++)
+ for(int order=0;order<3;order++)for(int entry=1;entry<=32;entry++)for(int mode=1;mode<=3;mode++){
+  startVisit(base,upper);
+  if(order==1){
+   if(upper){
+    assert(Cod1ActorCriticalAppend(&a->critical,3,0));--a->critical.top;
+   }else assert(Cod1ActorPlanPush(&a->critical,8)==1);
+  }
+  scripts[auth].entry=entry;
+  prior=*a;
+  assert(ActorMapPlanTraverse(a,path,5,&v)&&!memcmp(a,&prior,sizeof(prior)));
+  assert(v.yaw==90&&v.edge.script.entry==entry&&ActorMapTraverseUnchanged(a,path,&v));
+  ActorMapCommitTraverse(a,&v);
+  assert(ActorMapTraverseOwned(a)&&ActorMapTraverseStack(a)&&!ActorMapTraverseActive(a));
+  assert(a->critical.commands[0].operation==(upper?1:2)&&a->critical.commands[0].state==11);
+  if(order==2){
+   ++a->goal.assignment;C1PFSetWord(path,0x380,0);a->pathGraphReceipt=0;
+   assert(ActorMapTraverseStack(a));
+  }
+  a->turretMount.currentTop=1;a->turretMount.currentStack[1]=11;a->critical.command_count=0;
+  a->turretMount.claimedNode40=0;a->defaults.allocation.cell024c=2;
+  assert(ActorMapTraverseActive(a)&&ActorMapTraverseStack(a)&&!ActorMapTraverseSource(a));
+  a->mapPath.frame++;a->mapPath.source=63+entry;a->mapPath.goal=a->goal.assignment;
+  a->mapPath.category=ActorMapTraverseCategory(2);a->mapPath.kind=1;
+  a->defaults.allocation.cell024c=mode;
+  assert(a->mapPath.category==6&&ActorMapTraverseSource(a));
+  a->mapPath.frame++;a->mapPath.category=ActorMapTraverseCategory(mode);
+  assert(a->mapPath.category==(mode==1?4:mode==2?6:5)&&ActorMapTraverseSource(a));
+  prior=*a;
+#define BAD(x) do{x;assert(!ActorMapTraverseSource(a));*a=prior;bad++;}while(0)
+  BAD(a->mapTraverse.serial++);BAD(a->mapTraverse.goal=a->goal.assignment+1);
+  BAD(a->mapTraverse.edge.receipt++);BAD(a->mapTraverse.edge.sessionId++);
+  BAD(a->mapTraverse.edge.script.entry++);BAD(a->mapTraverse.edge.script.cache=0);
+  BAD(a->mapPath.kind=0);BAD(a->mapPath.category=1);BAD(a->mapPath.frame=23);
+  BAD(a->critical.command_count=1);BAD(a->critical.stack[1]=8);BAD(a->turretMount.claimedNode40=1);
+  BAD(a->pathGraphReceipt++);BAD(a->defaults.allocation.cell024c=0);
+  BAD(a->turretMount.currentTop=0);BAD(a->alive=0);BAD(a->pathPlanning=1);
+  if(order!=2){BAD(C1PFSetShort(path,0x386,0));BAD(C1PFSetWord(path,28*4+24,0));}
+#undef BAD
+  ++total;
+ }
+ for(int j=0;j<12;j++){
+  startVisit(4,0);assert(ActorMapPlanTraverse(a,path,5,&v));
+  switch(j){
+   case 0:a->alive=0;break;case 1:a->serial++;break;case 2:a->goal.assignment++;break;
+   case 3:a->mapPath.frame++;break;case 4:a->critical.stack[0]=2;break;
+   case 5:a->pathGraphReceipt++;break;case 6:links[0].blockers=1;break;
+   case 7:scripts[auth].cache++;break;case 8:C1PFSetShort(path,0x386,1);break;
+   case 9:C1PFSetShort(path,0x380,0);break;case 10:prepared.sessionId++;break;
+   case 11:C1PFSetWord(path,28*5+24,0);break;
+  }
+  prior=*a;saved=v;
+  assert(!ActorMapTraverseUnchanged(a,path,&v)&&!memcmp(&prior,a,sizeof(prior))&&!memcmp(&saved,&v,sizeof(v)));
+  ++bad;
+ }
+ assert(total==1728);
+ printf("PASS %d queued and live transitions, %d rejected changes\n",total,bad);
+}
 int main(void){
+ traversal();
  float xyz[3];int bad=0;
  FILE*f=fopen("vectors.bin","wb");assert(f);
  for(int n=0;n<=32;n++)for(int k=0;k<(n?n:32);k++){
@@ -181,6 +278,17 @@ def main():
     args = parser.parse_args()
     pair = (SRC / "g_cod1_node_negotiation_pair.inc").read_text(encoding="utf-8")
     code = CHECK.replace("@PAIR@", pair[:pair.index("int G_Cod1NodeGraphNegotiationPair(")])
+    def part(key, begin, end):
+        folder = GAME if key != "path_step" else SRC
+        text = (folder / f"gsc_host/g_cod1_actor_{key}.inc").read_text(encoding="utf-8")
+        i = text.index(begin)
+        return text[i:text.index(end, i)]
+    checks = [
+        part("registry", "static int ActorQuantizeAngle(", "int G_Cod1ActorInitializeNativeData("),
+        part("locomotion_select", "static int ActorMapTraverseOwned(", "static int ActorMapControllerStack("),
+        part("path_step", "/* 52BE2, 61500.", "static int ActorMapMotionStep("),
+    ]
+    code = code.replace("@ARRIVE@", "\n".join(checks))
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "endpoint.c").write_text(code, encoding="utf-8")

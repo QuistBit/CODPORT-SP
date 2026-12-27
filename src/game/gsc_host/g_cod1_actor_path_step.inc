@@ -836,6 +836,60 @@ static int ActorMapPrepareTravel(C1MapMovement*,C1PathStep*,const float*,const f
 static int ActorMapSeparationDraw(void*ctx){
  return ActorMapMovementCurrent(ctx)?rand():-1;
 }
+/* 52BE2, 61500. Resolve the physical path node before touching
+ * the state queue. Physics, contact and navigation callbacks can still
+ * reject the move. Publish +244, +248, +120 and the queue together. */
+typedef struct {
+ cod1NegotiationPair_t edge;
+ cod1ActorCriticalState_t before,after;
+ uint64_t serial,goal,frame;
+ int lower;
+ float yaw;
+} C1MapTraverseArrival;
+static int ActorMapPlanTraverse(const cod1ActorRecord_t*a,const unsigned char*path,
+ int lower,C1MapTraverseArrival*out){
+ C1MapTraverseArrival v={0};
+ const int top=a->turretMount.currentTop,base=a->turretMount.currentStack[0];
+ const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
+ if(!a->alive||!a->serial||!a->mapPath.frame||!a->mapPath.goal||
+    a->mapPath.goal!=a->goal.assignment||a->mapPath.category!=1||a->mapPath.kind||
+    a->mapPath.source<1||a->mapPath.source>3||a->pathPlanning||
+    (top!=0&&(top!=1||a->turretMount.currentStack[1]!=8))||
+    a->turretMount.mounted||ActorMapTraverseOwned(a)||!ActorMapOrdinaryStack(a)||
+    (a->combat.active?(base!=1&&base!=2):base!=4)||
+    !a->goalGraphReceipt||a->pathGraphReceipt!=a->goalGraphReceipt||
+    lower<=0||lower>=32||lower>=C1PFShort(path,0x380)||lower!=C1PFShort(path,0x386)||
+    lower!=C1PFShort(p,0x386)||!(path[0x3b8]&0x40)||
+    memcmp(path+28*(lower-1),p+28*(lower-1),56))return 0;
+ v.serial=a->serial;v.goal=a->goal.assignment;v.frame=a->mapPath.frame;v.lower=lower;
+ v.before=ActorStateQueueKernel(a);v.after=v.before;
+ if(!v.before.native_cell02a4||Cod1ActorPlanPush(&v.after,11)!=1||
+    v.after.top!=1||v.after.stack[0]!=base||v.after.stack[1]!=11||
+    v.after.command_count!=1||v.after.commands[0].operation!=(top?1:2)||v.after.commands[0].state!=11||
+    !G_Cod1NodeGraphNegotiationPath(a->pathGraphReceipt,C1PFWord(path,28*lower+24),
+      C1PFWord(path,28*(lower-1)+24),&v.edge)||v.edge.sessionId!=cod1GenericMapOwner.id||
+    !GscMapTraverseKey(v.edge.script.entry)||!ActorQuantizeAngle(v.edge.yaw,&v.yaw))return 0;
+ *out=v;
+ return 1;
+}
+static int ActorMapTraverseUnchanged(const cod1ActorRecord_t*a,const unsigned char*p,
+ const C1MapTraverseArrival*v){
+ cod1ActorCriticalState_t live=ActorStateQueueKernel(a);
+ const int lower=v->lower;
+ return lower>0&&lower<32&&lower==C1PFShort(p,0x386)&&lower<C1PFShort(p,0x380)&&
+  a->alive&&a->serial==v->serial&&!ActorMapTraverseOwned(a)&&
+  a->mapPath.frame==v->frame&&a->mapPath.goal==v->goal&&a->goal.assignment==v->goal&&
+  a->pathGraphReceipt==v->edge.receipt&&a->goalGraphReceipt==v->edge.receipt&&
+  v->edge.sessionId==cod1GenericMapOwner.id&&C1PFWord(p,28*lower+24)==v->edge.beginPhysical&&
+  C1PFWord(p,28*(lower-1)+24)==v->edge.endPhysical&&
+  !memcmp(&live,&v->before,sizeof(live))&&G_Cod1NodeGraphNegotiationCurrent(&v->edge);
+}
+static void ActorMapCommitTraverse(cod1ActorRecord_t*a,const C1MapTraverseArrival*v){
+ ActorStateQueueCommit(a,&v->after);
+ a->mapTraverse.serial=v->serial;a->mapTraverse.goal=v->goal;a->mapTraverse.frame=v->frame;
+ a->mapTraverse.edge=v->edge;
+ a->defaults.allocation.cell0120=1;
+}
 static int ActorMapMotionStep(C1MapPoseCall*owner){
  const C1MCRequest*q=owner->clock.q;
  const cod1ActorLease_t*l=&owner->clock.owner.lease;

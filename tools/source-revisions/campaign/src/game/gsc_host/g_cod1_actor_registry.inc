@@ -3,6 +3,7 @@
  * or borrowed strings are retained. Pure pool operations have no callbacks;
  * public release performs the separate R103 checked spatial cleanup first. */
 #include "../g_cod1_actor.h"
+#include "../g_cod1_node_host.h"
 #include "../g_cod1_actor_critical_core.h"
 #include "../g_cod1_actor_scripted_prefix.h"
 #include "../g_cod1_actor_script_state.h"
@@ -125,6 +126,12 @@ typedef struct {
     /* GAME 6D0C7 selects the weapon MAIN. Preserve the selection until
      * state 3 leaves, independently of physical StopUseTurret. */
     struct {GscEntityRef gun;uint64_t program;int source;} mapTurret;
+    /* +244/+248 belong to the script selected at the approach.
+     * Retain its identity across goal reassignment, until EXIT 11. */
+    struct {
+        cod1NegotiationPair_t edge;
+        uint64_t serial,goal,frame;
+    } mapTraverse;
     /* Actor allocation lifetime. Field 899F4 is signed type0. 4E84B
      * sets the second word even if health is already one. */
     int32_t allowDeathCC,deathPendingD0;

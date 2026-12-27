@@ -69,6 +69,10 @@ static int ActorMapFaceBound(unsigned i){return bound;}
 static int ActorControllerMobileBase(const cod1ActorRecord_t*a){return unrouted;}
 @UNROUTED@
 static int ActorMapPainStack(const cod1ActorRecord_t*a){return 0;}
+static int ActorMapTraverseOwned(const cod1ActorRecord_t*a){return 0;}
+static int ActorMapTraverseActive(const cod1ActorRecord_t*a){return 0;}
+static int ActorMapTraverseStack(const cod1ActorRecord_t*a){return 0;}
+static int ActorMapTraverseSource(const cod1ActorRecord_t*a){return 0;}
 static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){return ordinary;}
 
 static int ActorMapRawGoalCurrent(const cod1ActorLease_t*l,const float*goal){

@@ -57,10 +57,64 @@ static int ActorMapGunnerDeath(const cod1ActorRecord_t*a){
    (t->mounted?(ActorRefEqual(&t->occupiedGun,&a->mapTurret.gun)&&
      ActorRefEqual(&t->requestedGun,&t->occupiedGun)):!t->occupiedGun.epoch);
 }
+/* 52BE2 records a PUSH or replaces a pending interrupt. The first
+ * Think consumes it on the next visit. Keep that one phase separate
+ * from the running MAIN, whose source is a map node script. */
+static int ActorMapTraverseOwned(const cod1ActorRecord_t*a){
+ return a->mapTraverse.serial||
+  (a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==11)||
+  (a->critical.top==1&&a->critical.stack[1]==11);
+}
+static int ActorMapTraverseActive(const cod1ActorRecord_t*a){
+ return a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==11;
+}
+/* 65100 installs no gravity. 65120 translates the mode at the start
+ * of the visit, before the GSC thread can set the next mode. */
+static int ActorMapTraverseCategory(unsigned mode){
+ return mode==1?4:mode==2?6:mode==3?5:0;
+}
+static int ActorMapTraverseStack(const cod1ActorRecord_t*a){
+ const cod1NegotiationPair_t*edge=&a->mapTraverse.edge;
+ const cod1ActorStateCommand_t*command=a->critical.commands;
+ const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
+ const int count=C1PFShort(p,0x380),lower=C1PFShort(p,0x386);
+ const int base=a->turretMount.currentStack[0],top=a->turretMount.currentTop;
+ const int key=GscMapTraverseKey(edge->script.entry);
+ if(!a->alive||!a->serial||a->serial!=a->mapTraverse.serial||
+    !a->mapTraverse.goal||a->mapTraverse.goal>a->goal.assignment||
+    !a->mapTraverse.frame||a->mapTraverse.frame>a->mapPath.frame||
+    !edge->sessionId||edge->sessionId!=cod1GenericMapOwner.id||
+    !edge->receipt||edge->receipt!=a->goalGraphReceipt||!edge->script.cache||!key||
+    edge->beginPhysical>=2048||edge->endPhysical>=2048||edge->beginPhysical==edge->endPhysical||
+    a->pathPlanning||a->turretMount.mounted||a->defaults.allocation.cell0120!=1||
+    a->critical.stack[0]!=base||a->critical.top!=1||a->critical.stack[1]!=11||
+    (a->combat.active?((base!=1&&base!=2)||a->combat.receipt!=edge->receipt):base!=4))return 0;
+ if(count){
+  if(count<2||count>32||lower<=0||lower>=count||a->pathGraphReceipt!=edge->receipt||
+     C1PFWord(p,28*lower+24)!=edge->beginPhysical||
+     C1PFWord(p,28*(lower-1)+24)!=edge->endPhysical)return 0;
+ }else if(a->pathGraphReceipt||C1PFWord(p,0x380)||a->mapTraverse.goal==a->goal.assignment)return 0;
+ if(ActorMapTraverseActive(a))
+  return !a->critical.command_count&&!a->turretMount.claimedNode40&&
+         ActorMapTraverseCategory(a->defaults.allocation.cell024c)!=0;
+ return a->mapPath.frame==a->mapTraverse.frame&&a->mapPath.goal==a->mapTraverse.goal&&
+  a->mapPath.category==1&&!a->mapPath.kind&&a->mapPath.source>=1&&a->mapPath.source<=3&&
+  (base!=1||ActorCoverBinding(a))&&a->critical.command_count==1&&command->state==11&&
+  (top==0?command->operation==2:top==1&&a->turretMount.currentStack[1]==8&&command->operation==1);
+}
+static int ActorMapTraverseSource(const cod1ActorRecord_t*a){
+ return ActorMapTraverseActive(a)&&ActorMapTraverseStack(a)&&
+  a->mapPath.source==GscMapTraverseKey(a->mapTraverse.edge.script.entry)&&
+  a->mapPath.frame>a->mapTraverse.frame&&a->mapPath.goal==a->goal.assignment&&
+  a->mapPath.category>=4&&a->mapPath.category<=6&&a->mapPath.kind==1;
+}
 static int ActorMapControllerStack(const cod1ActorRecord_t*a){
+ if(ActorMapTraverseOwned(a))return ActorMapTraverseStack(a);
  return a->turretMount.currentStack[0]==3?ActorMapTurretStack(a):ActorMapOrdinaryStack(a);
 }
 static int ActorMapControllerPath(const cod1ActorRecord_t*a){
+ if(ActorMapTraverseOwned(a))return ActorMapTraverseActive(a)?ActorMapTraverseSource(a):
+  ActorMapTraverseStack(a)&&a->mapPath.goal==a->goal.assignment;
  return a->turretMount.currentStack[0]==3?
     ActorMapTurretStack(a)&&a->mapPath.goal==a->goal.assignment:ActorMapSelectedPath(a);
 }
@@ -477,6 +531,7 @@ static int ActorMapRouteDomain(const C1ControllerOperation*o,const cod1ActorReco
   q->frame_generation==a->mapPath.frame&&a->mapPath.goal==a->goal.assignment&&
   (q->locomotion_source==GSC_MAP_DEATH?ActorMapDeathSource(a):
    q->locomotion_source==GSC_MAP_PAIN?ActorMapPainSource(a):
+   GscMapTraverseSource(q->locomotion_source)?ActorMapTraverseSource(a):
    GscMapTurretSource(q->locomotion_source)?
       (!a->critical.top&&!a->critical.command_count&&a->turretMount.mounted&&
        ActorMapTurretStack(a)&&ActorMapMountedPhysical(l)):
@@ -532,7 +587,8 @@ static int ActorLocomotionSourceCurrent(const cod1ActorRecord_t*a,uint64_t seria
  return a->dataInitialized&&a->nativeDataInitialized&&m->entered&&!m->invalid&&
   m->actorSerial==serial&&!a->motion.busy&&
   (a->turretMount.currentStack[0]==3?ActorMapTurretStack(a):
-   !a->turretMount.mounted&&(!a->alive?ActorMapDeathSource(a):(a->combat.active||ActorMapPainCurrent(a))?ActorMapOrdinaryStack(a):
+   !a->turretMount.mounted&&(!a->alive?ActorMapDeathSource(a):ActorMapTraverseOwned(a)?ActorMapTraverseStack(a):
+   (a->combat.active||ActorMapPainCurrent(a))?ActorMapOrdinaryStack(a):
    (a->turretMount.currentStack[0]==4&&(a->turretMount.currentTop==0||
     (a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==8)))))&&
   a->scriptedAux.link==FRESH_LINK_UNATTACHED;
@@ -634,7 +690,8 @@ static int ActorLocomotionSelect(const GscActorControllerRequest*input,GscActorC
  if(!Cod1ActorStateConsume(&actual,&queue,o->now,&cb)||actual.stack[0]!=(input->locomotion_source==GSC_MAP_DEATH?6:
     (GscMapTurretSource(input->locomotion_source)||
      (input->locomotion_source==GSC_MAP_PAIN&&a->turretMount.currentStack[0]==3))?3:a->combat.active?(a->turretMount.currentStack[0]==1?1:2):4)||
-    (input->locomotion_source==GSC_MAP_PAIN?(actual.top!=1||actual.stack[1]!=7):
+    (GscMapTraverseSource(input->locomotion_source)?(actual.top!=1||actual.stack[1]!=11):
+     input->locomotion_source==GSC_MAP_PAIN?(actual.top!=1||actual.stack[1]!=7):
       (actual.top!=0&&(actual.top!=1||actual.stack[1]!=8))))goto done;
  ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
  stage="source category";
