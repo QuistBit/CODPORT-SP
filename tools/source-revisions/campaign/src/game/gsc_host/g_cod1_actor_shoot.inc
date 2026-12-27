@@ -361,7 +361,7 @@ static int ActorPlayerContactDamage(C1ActorBulletContact*v,const float dir[3],in
 }
 
 /* The same paired SV result is consumed for a scripted WORLD ray.
- * A muzzle overlap may precede a later Actor or world intersection. */
+ * The first overlap need not be the object that stopped the ray. */
 static int ActorBulletLocation(const cod1LocationTraceRequest_t*query,const cod1LocationTraceResult_t*hit){
   const trace_t *trace=&hit->trace;
   if(hit->version!=COD1_LOCATION_TRACE_VERSION||hit->bytes!=sizeof(*hit))return 0;
@@ -369,19 +369,22 @@ static int ActorBulletLocation(const cod1LocationTraceRequest_t*query,const cod1
      !isfinite(trace->fraction)||trace->fraction<0||trace->fraction>1||
      trace->allsolid||(trace->contents&0x10))return 0;
   /* CS_QueryTrace ORs startsolid from losing candidates into the
-   * nearest hit. Keep that hit and its original segment. A retained
-   * world result has no part and an exact V59 point-ray endpoint. */
+   * nearest hit. World and player capsule contacts have no DObj part.
+   * A player still goes through the lease, width and team checks. */
   if(trace->startsolid){
    double step=0;
    if(trace->fraction<=0||trace->fraction>=1)return 0;
-   if(trace->entityNum==ENTITYNUM_WORLD){
+   if(trace->entityNum==ENTITYNUM_WORLD||trace->entityNum==0){
     static const cod1LocationPart_t empty={0};
+    if(trace->entityNum==0){
+     if(query->owner==0||query->suppressedEntity==0||trace->contents!=CONTENTS_BODY)return 0;
+    }else if(trace->contents&CONTENTS_BODY)return 0;
     if(memcmp(&hit->part,&empty,sizeof(empty))||
        !((unsigned)trace->contents&query->mask)||
        ((unsigned)trace->contents&COD1_SPATIAL_ACTOR_CONTENTS)||
        (!trace->plane.normal[0]&&!trace->plane.normal[1]&&!trace->plane.normal[2]))return 0;
     for(unsigned i=0;i<3;i++){
-     /* v59_query_shape rounds delta, product and sum separately. */
+     /* Both v59_query_shape and C1PC_MovingBoxTrace use float steps. */
      volatile float delta=query->end[i]-query->start[i];
      volatile float travel=delta*trace->fraction;
      volatile float at=query->start[i]+travel;
