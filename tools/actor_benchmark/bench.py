@@ -19,6 +19,7 @@ import time
 
 from build import CASES, COUNTS, MAX_ACTORS, install
 from report import Profile, require, stats
+from bench_progress import Progress, batches
 # build.py adds the existing diagnostic tools directory to the import path.
 from run import MODULES, assets, resolution, store
 
@@ -209,7 +210,7 @@ def execute(args, folder, cmd):
     start = time.monotonic()
     console = folder/"main/console.log"
     why = None
-    position = 0
+    progress = Progress()
     with (folder/"stdout.txt").open("xb") as f:
         proc = subprocess.Popen(cmd, cwd=args.port, env=env, stdin=subprocess.DEVNULL,
                                 stdout=f, stderr=subprocess.STDOUT, startupinfo=startup)
@@ -218,18 +219,15 @@ def execute(args, folder, cmd):
                 try:
                     proc.wait(1)
                 except subprocess.TimeoutExpired:
-                    if time.monotonic()-start > args.timeout:
+                    elapsed = time.monotonic() - start
+                    if elapsed > args.timeout:
                         why = "timeout"
                         break
-                    if console.is_file():
-                        with console.open("rb") as log:
-                            log.seek(max(0, position-512))
-                            tail = log.read()
-                            position = log.tell()
-                        problem = ERROR.search(tail)
-                        if problem:
-                            why = tail[problem.start():].splitlines()[0][:256].decode("latin1")
-                            break
+                    tail = progress.read(console, elapsed)
+                    problem = ERROR.search(tail)
+                    if problem:
+                        why = tail[problem.start():].splitlines()[0][:256].decode("latin1")
+                        break
         finally:
             if proc.poll() is None:
                 proc.terminate()
@@ -238,8 +236,15 @@ def execute(args, folder, cmd):
                 except subprocess.TimeoutExpired:
                     proc.kill()
                     proc.wait()
+            elapsed = time.monotonic() - start
+            # Include final flushed rows on success and failures between polls.
+            # An unreadable final file must not replace the original exit reason.
+            try:
+                progress.read(console, elapsed)
+            except OSError:
+                pass
             store(folder/"process.json", dict(pid=proc.pid, exit_code=proc.returncode, aborted=why,
-                                               seconds=round(time.monotonic()-start, 3)))
+                                              seconds=round(elapsed, 3), progress=progress.snapshot(elapsed)))
     require(why is None and proc.returncode == 0, why or f"exit {proc.returncode}")
     text = console.read_bytes()
     require(not ERROR.search(text), "engine error")
@@ -280,6 +285,7 @@ def trial(args, folder, case, count, repeat):
                                               "over_2_ms", "over_60hz", "over_90hz")}
             rec[key]["top"] = [{"name": f["name"], "calls": f["calls"], "self_ms": f["self_ms"]}
                                for f in row["functions"][:10]]
+    rec["batches"] = batches(text, *rec["window"])
     return rec
 
 
