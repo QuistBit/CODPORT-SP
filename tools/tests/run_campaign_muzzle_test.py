@@ -266,6 +266,15 @@ int main(void){
     cod1ActorLease_t checked;
     pending=0;death=1;
     assert(!ActorMapPendingEyeRead(&getter,&checked));
+    sight=1;
+    assert(ActorMapPendingEyeRead(&getter,&checked)==C1_POSE_DEATH_SIGHT);
+    assert(PREPARE()&&read.pendingMuzzle==C1_POSE_DEATH_SIGHT&&CURRENT());
+    FAIL(getter.source,&copy,PREPARE());FAIL(getter.ctx,&copy,PREPARE());
+    FAIL(copy.receiver.generation,5,PREPARE());FAIL(getter.lease.serial,34,PREPARE());
+    FAIL(phase.previousTime,550,PREPARE());FAIL(f->gameFrame,11,PREPARE());
+    FAIL(sight,0,CURRENT());FAIL(eye.other.slot,1,PREPARE());
+    sight=0;assert(!CURRENT()&&!PREPARE());
+    puts("PASS Session GetEye holds prior head through attached death and rejects detach or changed owner");
     getter.current=ActorBlastEyeCurrent;
     assert(ActorMapPendingEyeRead(&getter,&checked)&&checked.serial==33);
     FAIL(death,0,ActorMapPendingEyeRead(&getter,&checked));

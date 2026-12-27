@@ -102,28 +102,33 @@ static int ActorMapPendingMuzzle(const C1ALCall*c,cod1ActorLease_t*l){
  return ActorMapPendingTagLease(&c->entity,l);
 }
 extern int MapSessionEyeReceiver(const GscSpatialNativeRequest*,int,int(*)(void*),void*);
-/* The outgoing combat task can still ask for its eye-to-muzzle offset.
- * Match the exact GetEye request owned by the Session. */
+/* The outgoing combat task may query its own muzzle offset. An
+ * opponent also remains visible while its selected death is attached
+ * (action 400). Carry the narrower head-only mode to the prior pose
+ * reader. No script eye query can borrow a detached body or a blast. */
 static int ActorBlastEyeCurrent(void*);
 static int ActorMapPendingEye(const GscSpatialNativeRequest*q,int now,int(*current)(void*),
  void*ctx,cod1ActorLease_t*l){
- return q&&q->kind==GSC_SPATIAL_GET_EYE&&q->now_ms==now&&
-    !q->other.epoch&&!q->other.slot&&!q->other.generation&&
-    (current==ActorBlastEyeCurrent?
-      (ActorMapPendingTagLease(&q->receiver,l)||ActorMapDeathPoseLease(&q->receiver,l)):
-      MapSessionEyeReceiver(q,now,current,ctx)&&ActorMapPendingTagLease(&q->receiver,l));
+ if(!q||q->kind!=GSC_SPATIAL_GET_EYE||q->now_ms!=now||
+    q->other.epoch||q->other.slot||q->other.generation)return 0;
+ if(current==ActorBlastEyeCurrent)
+  return ActorMapPendingTagLease(&q->receiver,l)||ActorMapDeathPoseLease(&q->receiver,l);
+ if(!MapSessionEyeReceiver(q,now,current,ctx))return 0;
+ if(ActorMapPendingTagLease(&q->receiver,l))return 1;
+ return ActorMapDeathSightLease(&q->receiver,l)?C1_POSE_DEATH_SIGHT:0;
 }
 static int ActorMapPendingEyeRead(const C1ALCall*c,cod1ActorLease_t*l){
  const GscSpatialNativeRequest*q;
- return c->mapEye==1&&!c->mapCommand&&c->bytes==sizeof(*q)&&(q=c->source)!=NULL&&
-    c->copy&&!memcmp(q,c->copy,sizeof(*q))&&ActorRefEqual(&q->receiver,&c->entity)&&
-    ActorMapPendingEye(q,c->now,c->current,c->ctx,l);
+ if(c->mapEye!=1||c->mapCommand||c->bytes!=sizeof(*q)||!(q=c->source)||
+    !c->copy||memcmp(q,c->copy,sizeof(*q))||!ActorRefEqual(&q->receiver,&c->entity))return 0;
+ return ActorMapPendingEye(q,c->now,c->current,c->ctx,l);
 }
 /* ActorMapTagRead takes the paired VM and Session view before preparing
  * the pose. Use the same committed muzzle as the subsequent CanShoot. */
 static int ActorMapPendingQuery(const C1ALCall*c,cod1ActorLease_t*l){
  const GscActorLookRequest*q;
- if(ActorMapPendingMuzzle(c,l)||ActorMapPendingEyeRead(c,l))return 1;
+ if(c->mapEye==1)return ActorMapPendingEyeRead(c,l);
+ if(ActorMapPendingMuzzle(c,l))return 1;
  return c->mapEye==2&&c->bytes==sizeof(*q)&&(q=c->copy)!=NULL&&c->source&&
     q->method==GSC_ACTOR_LOOK_TAG_ORIGIN&&q->now_ms==c->now&&
     !memcmp(q->tag,"tag_flash",sizeof("tag_flash"))&&!memcmp(c->source,q,sizeof(*q))&&
@@ -214,8 +219,9 @@ static int ActorLookPrepareQuery(C1ALCall*c,C1ActorPoseRead*read){
   cod1ActorLookOperation.readStage=read;cod1ActorLookOperation.readBytes=sizeof(*read);
   if(!cod1Actors[c->lease.actorIndex].alive){
    cod1ActorLease_t owner;
-   if(!ActorMapPendingQuery(c,&owner)||memcmp(&owner,&c->lease,sizeof(owner))||
-      !ActorPoseReadBeginMode(&c->entity,c->now,read,1))return 0;
+   int mode=ActorMapPendingQuery(c,&owner);
+   if(!mode||memcmp(&owner,&c->lease,sizeof(owner))||
+      !ActorPoseReadBeginMode(&c->entity,c->now,read,mode))return 0;
   }else if(!ActorPoseReadBegin(&c->entity,c->now,read))return 0;
   c->poseRead=read;return 1;
  }
@@ -659,7 +665,11 @@ static int ActorEyeInvoke(void*unused,const GscSpatialNativeRequest*input,GscSpa
  if(q.kind!=GSC_SPATIAL_GET_EYE||(!ActorGoalLease(&q.receiver,&lease)&&
     !(cod1GenericMapOwner.program&&ActorMapPendingEye(input,level.time,current,ctx,&lease)))){
   const GscSpatialNativeHost*host=G_Cod1SpatialNativeHost();
-  return host&&host->invoke&&host->invoke(host->user,input,out,error,cap,current,ctx)==1;
+  int accepted=host&&host->invoke&&host->invoke(host->user,input,out,error,cap,current,ctx)==1;
+  if(!accepted&&q.kind==GSC_SPATIAL_GET_EYE&&g_debugMove.integer)
+   G_Printf("[map eye] refused owner=%u/%u tick=%d no active actor or player eye\n",
+            q.receiver.slot,q.receiver.generation,q.now_ms);
+  return accepted;
  }
  if(q.other.epoch||q.other.slot||q.other.generation||q.now_ms!=level.time)return 0;
  s=malloc(sizeof(*s));if(!s)return 0;memcpy(&s->actor,cod1Actors+lease.actorIndex,sizeof(s->actor));memcpy(&s->body,g_entities+q.receiver.slot,sizeof(s->body));
