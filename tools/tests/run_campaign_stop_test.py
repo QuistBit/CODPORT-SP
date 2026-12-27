@@ -1251,6 +1251,40 @@ static void validateStop(void){
     cod1Actors[0]=saved;cod1Sentients[0].rawGoal.node0040=12;
     assert(Cod1ActorCriticalBegin(&arrived.critical,0)==COD1_CRITICAL_READ_LABEL);
     assert(ActorMapConsumeState(&arrived,600,0)&&ActorMapInterruptRow(&arrived)==8);
+    /* A position order changes during the held transition. It must not
+     * make this old selection usable by motion or fire. */
+    {
+     cod1ActorRecord_t next=arrived,broken;
+     next.scriptedController.currentSource=next.mapPath.source;
+     next.goal.changed=1;next.goal.assigned=0;
+     next.positionAssignment=++next.goal.assignment;
+     assert(ActorMapOrdinaryStack(&next));
+     assert(!ActorMapCoverFiring(&next)&&!ActorMapCombatShape(&next)&&!ActorMapSelectedPath(&next));
+#define REJECT_COVER_ORDER(edit) do{broken=next;edit;assert(!ActorMapRetainedCombatShape(&broken));}while(0)
+     REJECT_COVER_ORDER(broken.alive=0);
+     REJECT_COVER_ORDER(broken.goal.changed=0);
+     REJECT_COVER_ORDER(broken.goal.assigned=1);
+     REJECT_COVER_ORDER(broken.positionAssignment--);
+     REJECT_COVER_ORDER(broken.mapPath.goal=0);
+     REJECT_COVER_ORDER(broken.mapPath.goal=broken.goal.assignment+1);
+     REJECT_COVER_ORDER(broken.mapPath.frame=0);
+     REJECT_COVER_ORDER(broken.mapPath.source++);
+     REJECT_COVER_ORDER(broken.scriptedController.currentSource++);
+     REJECT_COVER_ORDER(broken.scriptedController.timer28=100);
+     REJECT_COVER_ORDER(broken.combat.receipt++);
+     REJECT_COVER_ORDER(broken.turretMount.currentTop=0);
+     REJECT_COVER_ORDER(broken.turretMount.currentStack[1]=7);
+     REJECT_COVER_ORDER(broken.turretMount.claimedNode40=0);
+     REJECT_COVER_ORDER(broken.critical.top=0);
+     REJECT_COVER_ORDER(broken.critical.stack[0]=2);
+     REJECT_COVER_ORDER(broken.critical.stack[1]=7);
+     REJECT_COVER_ORDER(broken.critical.command_count=1);
+     REJECT_COVER_ORDER(broken.pathGraphReceipt=broken.goalGraphReceipt);
+     REJECT_COVER_ORDER(C1PFSetShort((unsigned char*)broken.defaults.pathWords,0x380,1));
+#undef REJECT_COVER_ORDER
+     next.mapPath.goal=next.goal.assignment;
+     assert(ActorMapCoverFiring(&next)&&ActorMapSelectedPath(&next));
+    }
     assert(Cod1ActorCriticalEnd(&arrived.critical,0)==COD1_CRITICAL_LEFT);
     assert(ActorMapConsumeState(&arrived,650,0)&&ActorMapInterruptRow(&arrived)==1);
    }

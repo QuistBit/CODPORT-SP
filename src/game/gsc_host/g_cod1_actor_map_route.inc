@@ -981,7 +981,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
    * Planning against the new goal resumes with the underlying state. */
   stage=18;
   if(!ActorMapOrdinaryStack(a)||m->currentSource!=a->mapPath.source||
-     !(a->combat.active?ActorMapCombatShape(a):ActorMapCriticalRoute(a))||
+     !(a->combat.active?ActorMapRetainedCombatShape(a):ActorMapCriticalRoute(a))||
      a->defaults.allocation.cell025c!=a->mapPath.category||m->nativeClass268!=a->mapPath.kind)goto done;
   a->mapPath.goal=a->goal.assignment;a->mapPath.frame=q->generation;
   goto selected;

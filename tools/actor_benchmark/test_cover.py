@@ -57,9 +57,10 @@ class CoverOrders(unittest.TestCase):
         self.assertIn('if (slot > 1 || getcvarint("ab_count") == 1)', script)
         self.assertIn('while (distancesquared(self.origin, firstGoal) >= 9)', script)
         self.assertEqual(script.count('self waittill("goal");'), 2)
-        self.assertLess(script.index("self.goalradius"), script.index("self setgoalpos(firstGoal)"))
-        self.assertLess(script.index("wait 1;"), script.index("self setgoalpos(firstGoal +"))
-        radius = int(re.search(r"self\.goalradius\s*=\s*(\d+);", script)[1])
+        self.assertLess(script.index("self.script_radius"), script.index("self setgoalpos(firstGoal)"))
+        self.assertNotIn("self.goalradius", script)
+        self.assertLess(script.index("wait 2.5;"), script.index("self setgoalpos(firstGoal +"))
+        radius = int(re.search(r"self\.script_radius\s*=\s*(\d+);", script)[1])
         self.assertEqual(radius, 4)
         offsets = re.findall(r"(?:self\.origin|firstGoal) ([+-]) \((\d+),(\d+),(\d+)\)", script)
         self.assertEqual(offsets, [("+", "160", "0", "0"), ("-", "160", "0", "0"),
@@ -90,6 +91,10 @@ class CoverOrders(unittest.TestCase):
                     self.assertEqual(point(nodes[other]), b)
                     self.assertEqual(links[ident].get(other), 160)
                     self.assertEqual(links[other].get(ident), 160)
+                    # The prior claim must fall outside the new order. The
+                    # default spawn radius of 512 would retain it.
+                    self.assertNotIn(ident, dest)
+                    self.assertIn(ident, eligible(nodes, b, 512))
                     second.append(other)
                 self.assertEqual(len(set(first)), count)
                 self.assertEqual(len(second), 2 if count >= 2 else 0)

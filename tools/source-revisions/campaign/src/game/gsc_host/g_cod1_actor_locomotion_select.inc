@@ -305,20 +305,37 @@ static int ActorMapCombatSearching(const cod1ActorRecord_t*a){
  return ((action>=203&&action<=206)||action==208||action==210)&&
    !a->pathGraphReceipt&&!C1PFWord(p,0x380);
 }
-static int ActorMapCoverFiring(const cod1ActorRecord_t*a){
+static int ActorMapCoverOwner(const cod1ActorRecord_t*a){
  const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
  const int source=GscMapCoverSource(a->combat.coverRoot);
  return source&&a->combat.active&&a->turretMount.currentStack[0]==1&&
    a->scriptedController.timer28==101&&ActorCoverBinding(a)&&
-   a->mapPath.frame&&a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&
+   a->mapPath.frame&&a->mapPath.goal&&
    a->mapPath.source==source&&a->mapPath.kind==1&&
    a->mapPath.category>=2&&a->mapPath.category<=7&&a->defaults.allocation.cell0120==1&&
    (C1PFShort(p,0x380)>0?a->pathGraphReceipt==a->goalGraphReceipt:
     (!C1PFShort(p,0x380)&&!a->pathGraphReceipt));
 }
+static int ActorMapCoverFiring(const cod1ActorRecord_t*a){
+ return a->mapPath.goal==a->goal.assignment&&ActorMapCoverOwner(a);
+}
 static int ActorMapCombatShape(const cod1ActorRecord_t*a){
  return ActorMapCombatStationary(a)||ActorMapCombatMoving(a)||ActorMapCombatStopped(a)||
    ActorMapCombatSearching(a)||ActorMapCoverFiring(a);
+}
+/* 593BE retains the active source while state 8 owns the clock. A
+ * changed setgoalpos has already retired the route. Keep the existing
+ * claim only through the owner's checks and SELECT. Neither movement
+ * nor firing may use that selection until SELECT binds the new order. */
+static int ActorMapRetainedCombatShape(const cod1ActorRecord_t*a){
+ if(ActorMapCombatShape(a))return 1;
+ return a->alive&&a->mapPath.goal<a->goal.assignment&&
+   !a->goal.assigned&&a->goal.changed==1&&a->positionAssignment==a->goal.assignment&&
+   a->combat.receipt==a->goalGraphReceipt&&!a->pathGraphReceipt&&
+   a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==COD1_CRITICAL_STATE&&
+   a->critical.top==1&&a->critical.stack[0]==1&&a->critical.stack[1]==COD1_CRITICAL_STATE&&
+   !a->critical.command_count&&a->scriptedController.currentSource==a->mapPath.source&&
+   ActorMapCoverOwner(a);
 }
 /* Damage can replace the active overlay while the previous MAIN still
  * owns its selection. Keep the two stacks distinct until 4DC40 consumes
@@ -375,7 +392,7 @@ static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){
  if((current==1&&a->turretMount.currentStack[1]==7)||(planned==1&&a->critical.stack[1]==7))
   return ActorMapPainStack(a);
  if(!current&&!planned&&!a->critical.command_count)return 1;
- if(!(a->combat.active?ActorMapCombatShape(a):ActorMapCriticalRoute(a))||(unsigned)current>1u||(unsigned)planned>1u||
+ if(!(a->combat.active?ActorMapRetainedCombatShape(a):ActorMapCriticalRoute(a))||(unsigned)current>1u||(unsigned)planned>1u||
     (current&&a->turretMount.currentStack[1]!=COD1_CRITICAL_STATE)||
     (planned&&a->critical.stack[1]!=COD1_CRITICAL_STATE))return 0;
  /* Leave followed by Enter before the next visit reduces POP+PUSH

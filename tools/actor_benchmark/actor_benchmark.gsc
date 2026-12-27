@@ -109,7 +109,8 @@ action(mode, slot)
             firstGoal = firstGoal - (0,80,0);
         else
             firstGoal = firstGoal + (0,80,0);
-        self.goalradius = 4;
+        // spawn_think publishes its script_radius on the next AI tick.
+        self.script_radius = 4;
         self setgoalpos(firstGoal);
         // Keep the remaining ranks in place. The front pair can each move
         // into a free central slot without waiting on someone else's claim.
@@ -118,7 +119,8 @@ action(mode, slot)
         self waittill("goal");
         while (distancesquared(self.origin, firstGoal) >= 9)
             self waittill("goal");
-        wait 1;
+        // The last step into range precedes the stop and crouch.
+        wait 2.5;
         if (isalive(self))
             self setgoalpos(firstGoal + (0,160,0));
     }
