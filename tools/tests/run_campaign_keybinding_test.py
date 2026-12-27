@@ -309,6 +309,10 @@ int main(void){
  assert(request("+speed",1,"KEY_MOUSE2",""));
  ads=1;cg.time++;
  assert(request("toggle cl_run",1,"KEY_MOUSE2",""));
+ keys['m'].binding="+cod1mode";keys['q'].binding="WeApAlT";cg.time++;
+ assert(request("weapalt",2,"M","Q"));
+ keys['q'].binding="exec weapalt";cg.time++;
+ assert(request("weapalt",1,"M",""));
  setup(CA_LOADING,1,1);assert(!BEACON());
  setup(CA_PRIMED,0,0);assert(!BEACON());
  setup(CA_PRIMED,1,0);client.challenge++;assert(!BEACON());

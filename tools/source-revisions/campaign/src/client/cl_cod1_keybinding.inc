@@ -324,6 +324,7 @@ qboolean CL_Cod1KeyBindingContext(cod1KeyBindingQuery_t *query) {
 /* GSC queries use the action names from the CoD controls menu. */
 static const char *CL_Cod1ScriptBinding(const char *binding) {
     if (!binding) return NULL;
+    if (!Q_stricmp(binding,"+cod1mode")) return "weapalt";
     if (!Q_stricmp(binding,"+cod1adstoggle")) return "toggle cl_run";
     if (!Q_stricmp(binding,"+cod1adshold") || !Q_stricmp(binding,"+attack2")) return "+speed";
     if (!Q_stricmp(binding,"+cod1ads"))

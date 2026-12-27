@@ -1,5 +1,6 @@
 #ifndef CL_COD1_COMBAT_H
 #define CL_COD1_COMBAT_H
+#include "cl_cod1_mode.h"
 static kbutton_t cod1AdsKey,cod1AdsHoldKey,cod1AdsToggleKey,cod1ModeKey;
 static int cod1CombatBinds;
 static int cod1ObjectiveHudChecked,cod1ObjectiveHudAvailable;
@@ -39,8 +40,122 @@ static void IN_Cod1AdsToggleDown(void){
     if(!wasActive && cod1AdsToggleKey.active)cod1AdsMenuLatched=!cod1AdsMenuLatched;
 }
 static void IN_Cod1AdsToggleUp(void){IN_KeyUp(&cod1AdsToggleKey);}
-static void IN_Cod1ModeDown(void){IN_KeyDown(&cod1ModeKey);}
-static void IN_Cod1ModeUp(void){IN_KeyUp(&cod1ModeKey);}
+/* weapalt in the original SP config selects a mode in the same weapon.
+ * Keep both bindings and console commands on the normal usercmd edge. */
+static struct { unsigned serial; int server,spawn,time; } cod1ModeOwner;
+static unsigned cod1ModeSerial;
+
+qboolean CL_Cod1ModeMap(void) {
+    const char *info;
+    if(!CM_HasV59())return qfalse;
+    info=cl.gameState.stringData+cl.gameState.stringOffsets[CS_SERVERINFO];
+    return atoi(Info_ValueForKey(info,"g_gametype"))==GT_SINGLE_PLAYER;
+}
+
+void CL_Cod1ModeStop(void) {
+    if(cod1ModeOwner.serial)memset(&cod1ModeKey,0,sizeof(cod1ModeKey));
+    cod1ModeOwner.serial=0;
+}
+
+static qboolean CL_Cod1ModeReady(void) {
+    const playerState_t *ps=&cl.snap.ps;
+    return cls.state==CA_ACTIVE && cls.cgameStarted && !clc.demoplaying &&
+        !cls.keyCatchers && !cl.cameraMode && cl.snap.valid && cl.serverId!=0 &&
+        !ps->aiChar && ps->stats[STAT_HEALTH]>0 && ps->pm_type==PM_NORMAL &&
+        !(ps->pm_flags&PMF_FOLLOW) && !(ps->eFlags&EF_MG42_ACTIVE);
+}
+
+static qboolean CL_Cod1ModeSame(void) {
+    return cod1ModeOwner.server==cl.serverId &&
+        cod1ModeOwner.spawn==cl.snap.ps.persistant[PERS_SPAWN_COUNT] &&
+        cod1ModeOwner.time<=cl.snap.serverTime;
+}
+
+static qboolean CL_Cod1ModeArm(void) {
+    if(!CL_Cod1ModeReady()){CL_Cod1ModeStop();return qfalse;}
+    if(!cod1ModeOwner.serial || !CL_Cod1ModeSame()) {
+        memset(&cod1ModeKey,0,sizeof(cod1ModeKey));
+        if(!++cod1ModeSerial)++cod1ModeSerial;
+        cod1ModeOwner.serial=cod1ModeSerial;
+    }
+    cod1ModeOwner.server=cl.serverId;
+    cod1ModeOwner.spawn=cl.snap.ps.persistant[PERS_SPAWN_COUNT];
+    cod1ModeOwner.time=cl.snap.serverTime;
+    return qtrue;
+}
+
+/* Text commands have no key-up event. A one-command tap must never release
+ * a physical key or use the manual IN_KeyUp path which clears both keys. */
+qboolean CL_Cod1ModePulse(void) {
+    if(!CL_Cod1ModeMap())return qfalse;
+    if(CL_Cod1ModeArm() && !cod1ModeKey.active)cod1ModeKey.wasPressed=qtrue;
+    return qtrue;
+}
+
+/* Keep normal command-buffer ordering, including wait. A queued press
+ * belongs to the player who produced it, even when the map or the binding
+ * changes before Cbuf_Execute. Matching releases also survive a rebind. */
+qboolean CL_Cod1ModeButton(int key,qboolean down,unsigned time,const char *binding) {
+    static unsigned held[MAX_KEYS];
+    unsigned owner;
+    char cmd[96];
+    if(down) {
+        if(held[key])return qtrue;
+        if(!binding || (Q_stricmp(binding,"weapalt") && Q_stricmp(binding,"+cod1mode")) ||
+           !CL_Cod1ModeMap())return qfalse;
+        if(keys[key].repeats!=1 || !CL_Cod1ModeArm())return qtrue;
+        held[key]=owner=cod1ModeOwner.serial;
+    } else {
+        owner=held[key];
+        if(!owner)return qfalse;
+        held[key]=0;
+        if(owner!=cod1ModeOwner.serial)return qtrue;
+        if(cls.keyCatchers){CL_Cod1ModeStop();return qtrue;}
+    }
+    Com_sprintf(cmd,sizeof(cmd),"%ccod1mode %d %d %u\n",down?'+':'-',key,(int)time,owner);
+    Cbuf_AddText(cmd);
+    return qtrue;
+}
+
+static qboolean CL_Cod1ModeQueued(void) {
+    const char *tag=Cmd_Argv(3);
+    if(!*tag)return qtrue;  /* plain console +cod1mode / -cod1mode */
+    if(!cod1ModeOwner.serial || strtoul(tag,NULL,10)!=cod1ModeOwner.serial)return qfalse;
+    if(CL_Cod1ModeMap() && CL_Cod1ModeReady() && CL_Cod1ModeSame())return qtrue;
+    CL_Cod1ModeStop();
+    return qfalse;
+}
+
+static void IN_Cod1ModeDown(void) {
+    if(!CL_Cod1ModeQueued())return;
+    if(CL_Cod1ModeMap()) {
+        if(!CL_Cod1ModeArm())return;
+    } else CL_Cod1ModeStop();
+    IN_KeyDown(&cod1ModeKey);
+}
+static void IN_Cod1ModeUp(void) {
+    if(!CL_Cod1ModeQueued())return;
+    if(cls.keyCatchers)CL_Cod1ModeStop();
+    IN_KeyUp(&cod1ModeKey);
+}
+
+static void CL_Cod1ModeMove(usercmd_t *cmd) {
+    if(cod1ModeOwner.serial) {
+        if(!CL_Cod1ModeReady() || !CL_Cod1ModeSame()) {
+            CL_Cod1ModeStop();
+            return;
+        }
+        cod1ModeOwner.time=cl.snap.serverTime;
+    }
+    if(!cod1ModeKey.active && !cod1ModeKey.wasPressed)return;
+    if(!!cod1ModeOwner.serial != !!CL_Cod1ModeMap()) {
+        /* Neither direction may inherit a gesture from a different game. */
+        memset(&cod1ModeKey,0,sizeof(cod1ModeKey));
+        cod1ModeOwner.serial=0;
+        return;
+    }
+    cmd->buttons|=BUTTON_GESTURE;
+}
 static void CL_Cod1CombatCommands(void) {
     cl_cod1AdsToggle=Cvar_Get("cl_cod1AdsToggle","1",CVAR_ARCHIVE);
     Cmd_AddCommand("+cod1ads",IN_Cod1AdsDown);Cmd_AddCommand("-cod1ads",IN_Cod1AdsUp);
@@ -90,7 +205,7 @@ static void CL_Cod1CombatMove(usercmd_t *cmd) {
     if(cod1AdsMenuLatched || cod1AdsHoldKey.active || cod1AdsHoldKey.wasPressed ||
        (cod1AdsMode?cod1AdsLatched:(cod1AdsKey.active || cod1AdsKey.wasPressed)))
         cmd->wbuttons|=WBUTTON_ATTACK2;
-    if(cod1ModeKey.active || cod1ModeKey.wasPressed)cmd->buttons|=BUTTON_GESTURE;
+    CL_Cod1ModeMove(cmd);
     cod1AdsKey.wasPressed=cod1AdsHoldKey.wasPressed=cod1AdsToggleKey.wasPressed=cod1ModeKey.wasPressed=qfalse;
 }
 #endif

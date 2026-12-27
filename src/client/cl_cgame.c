@@ -29,6 +29,7 @@ If you have questions concerning this license or the applicable additional terms
 // cl_cgame.c  -- client system interaction with client game
 
 #include "client.h"
+#include "cl_cod1_mode.h"
 #include "../qcommon/cod1_client_frame_scopes.h"
 #include "../qcommon/cod1_shared_dobj.h"
 #include "../qcommon/cod1_load_profile.h"
@@ -443,6 +444,7 @@ void CL_ShutdownCGame( void ) {
     S_Cod1ReverbReset();
     RE_Cod1SetCullDist( 0.0f );
     CL_R241TraceMapReset();
+    CL_Cod1ModeStop();
     CL_Cod1KeyBindingStop();
 	cls.keyCatchers &= ~KEYCATCH_CGAME;
 	cls.cgameStarted = qfalse;
@@ -1076,6 +1078,7 @@ void CL_InitCGame( void ) {
 
 	Cod1LoadProfileBegin( &loadProfile );
     CL_R241TraceMapReset();
+    CL_Cod1ModeStop();
     CL_Cod1KeyBindingStop();
     S_Cod1AmbientModuleReset();
     S_Cod1VoiceModuleReset();
@@ -1162,6 +1165,7 @@ qboolean CL_GameCommand( void ) {
 		return qfalse;
 	}
 
+	if ( !Q_stricmp( Cmd_Argv(0), "weapalt" ) && CL_Cod1ModePulse() ) return qtrue;
 	return VM_Call( cgvm, CG_CONSOLE_COMMAND );
 }
 
