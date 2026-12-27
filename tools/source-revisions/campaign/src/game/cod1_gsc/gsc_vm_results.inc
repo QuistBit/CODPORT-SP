@@ -323,6 +323,18 @@ static int thread_expression_bound(const GscProgram *g,const Expr *e){
 static int results_local_read(const GscRuntime *r,int checked) {
     return checked && r->native_readonly_scan==1 && !r->r55_breakdown_scope;
 }
+/* Classify before evaluating. Selected floating-point arithmetic
+ * validates the execution context and can call a provider. Comparisons
+ * in the source arithmetic profile use only the two numeric payloads. */
+static int results_binary_data(const GscRuntime *r,const Expr *e,const Value *a,const Value *b,int nativeRead){
+    if(e->kind==E_INDEX)return 1;
+    if(a->kind!=V_NUMBER||b->kind!=V_NUMBER)return 0;
+    if(a->integer&&b->integer)return 1;
+    if(!results_local_read(r,nativeRead))return 0;
+    if(!r->scalar_switch_enabled||!e->float_arithmetic)return 1;
+    return e->float_arithmetic==2&&(e->op==T_EQ||e->op==T_NE||e->op=='<'||e->op=='>'||
+        e->op==T_LE||e->op==T_GE);
+}
 static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expression,Value *out,int line,int *budget,int entryChecked,int *exitRead) {
     ResultsTask *state=task->results;int frame=task->depth-1,k,target,argc,script;
     ResultsPending *pending=&state->pending[frame];
@@ -400,12 +412,9 @@ static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expre
                 continuationChecked=nativeRead;continue;
             }
             memset(&value,0,sizeof(value));
+            localOnly=results_binary_data(r,e,&node->a,&node->b,nativeRead);
             if(!(e->kind==E_INDEX?array_index_read(r,&node->a,&node->b,line,&value):
                 results_binary56(r,e,&node->a,&node->b,line,&value)))return 0;
-            /* Index lookup reads the VM's own values. Both int32 operands
-             * select the in-process integer lane of the scalar evaluator. */
-            localOnly=e->kind==E_INDEX || (node->a.kind==V_NUMBER && node->a.integer &&
-                node->b.kind==V_NUMBER && node->b.integer);
             done=1;break;
           case E_THREAD_CALL:
             if(!r->r243_thread_start_enabled || !thread_expression_bound(r->program,e))
@@ -471,7 +480,10 @@ script_call:
             /* Native method/vector argument order retains its older bounded
              * policy. R122 changes only selected script call evaluation. */
             if(!script&&e->kind==E_METHOD_CALL&&node->phase==0) {
-                node->phase=1;if(!results_node_push(r,task,frame,e->a,-3,line))return 0;continue;
+                /* Neither the initial receiver expression nor its empty
+                 * stack slot has captured the receiver yet. */
+                node->phase=1;if(!results_node_push(r,task,frame,e->a,-3,line))return 0;
+                continuationChecked=results_local_read(r,nativeRead);continue;
             }
             if(!script&&e->kind==E_METHOD_CALL&&!node->receiver_guard) {
                 /* New native arguments still evaluate before a nonentity
@@ -484,17 +496,20 @@ script_call:
                     if(!state_receiver(r,&node->receiver,line))return 0;
                     node->receiver_guard=1;
                 }
+                /* Never carry an entry read across this capture or a
+                 * deferred attempt, even midway through the arguments. */
+                nativeRead=0;
             }
             argc=e->kind==E_ISDEFINED?1:e->argc;
             if(argc<0||argc>MAX_PARAMS)return rfail(r,line,"invalid expression arity");
             if(node->argument<argc) {
                 k=script?argc-1-node->argument++:node->argument++;
                 if(!results_node_push(r,task,frame,e->kind==E_ISDEFINED?e->a:e->args[k],k,line))return 0;
-                /* A script method evaluates all arguments before the
-                 * receiver. No receiver guard has yet been acquired.
-                 * Native methods still fence the captured receiver. */
+                /* Script arguments precede their receiver. For a native
+                 * method only a receiver already checked on entry can
+                 * survive the push of an empty argument node. */
                 continuationChecked=nativeRead &&
-                    (e->kind!=E_METHOD_CALL||(script&&results_local_read(r,nativeRead)));
+                    (e->kind!=E_METHOD_CALL||results_local_read(r,nativeRead));
                 continue;
             }
             if(script&&e->kind==E_METHOD_CALL) {
@@ -786,7 +801,10 @@ script_call:
             /* args, a and b do not replace a guarded receiver. A successful
              * read-only carry excludes captured function guards; captured array
              * roots/ancestors are unchanged by these node result stores. */
-            continuationChecked=parentChecked && destination>=-2;
+            /* An unguarded receiver slot can take its first value here.
+             * The next state_receiver still captures it in order. */
+            continuationChecked=parentChecked && (destination>=-2||
+                (destination==-3&&!node->receiver_guard&&results_local_read(r,parentChecked)));
         }
     }
     return rfail(r,line,"lost expression continuation");
@@ -1272,7 +1290,10 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
                 p->argument++;
             }
             if(status!=1)break;
-            if(!results_guard(r,task,i->line))return 0;
+            /* No host call or capture follows the last successful data
+             * read before dispatch. A receiver consumes the proof until a
+             * fresh read covers it, including on the zero-argument path. */
+            if(!results_local_read(r,entryRead)&&!results_guard(r,task,i->line))return 0;
             if(i->kind==I_CALL&&i->target<0) {
                 if(!R55B_CALL(r,R55B_NATIVE_STMT,invoke_builtin_statement(r,-1-i->target,p->args,i->argc,i->line)))return 0;
             } else if(i->kind==I_METHOD&&i->receiver_binding_kind==GSC_RECEIVER_TARGET_HUDELEM_NATIVE) {

@@ -848,13 +848,13 @@ static int Cod1MapModelPrivate(const void *p,size_t n){
         (bg_numItems>0&&bg_numItems<=MAX_ITEMS&&Cod1AiOverlap(p,n,bg_itemlist,(size_t)bg_numItems*sizeof(*bg_itemlist)))||
         Cod1PathEntityOverlap(p,n)||Cod1ActorPrefixPrivate(p,n)||Cod1AiPrivate(p,n)||G_Cod1EntityStorageProtected(p,n));
 }
-/* A trigger is an inline volume, not a script_brushmodel. Only its
- * spawnflags may be read here, against the same registered allocation
- * and channel mask used by trigger dispatch. A typed BSP spawner has
+/* Read trigger flags and timings against the completed brush, allocation
+ * and channel mask used by touch dispatch. A typed BSP spawner has
  * its own non-Actor allocation. Read the live integer, including bits
  * other than the factory selector, while its intake is still current. */
 enum { C1_FIELD_MODEL_NAME, C1_FIELD_BRUSH_NAME, C1_FIELD_BRUSH_FLAGS, C1_FIELD_TRIGGER_FLAGS,
-       C1_FIELD_SPAWNER_FLAGS, C1_FIELD_MODEL_FLAGS, C1_FIELD_HEALTH_FLAGS, C1_FIELD_HEALTH_NAME };
+       C1_FIELD_SPAWNER_FLAGS, C1_FIELD_MODEL_FLAGS, C1_FIELD_HEALTH_FLAGS, C1_FIELD_HEALTH_NAME,
+       C1_FIELD_TRIGGER_WAIT, C1_FIELD_TRIGGER_RANDOM };
 static int Cod1MapFlagKind(const GscEntityRef *ref,const char *classname){
     if(G_Cod1SpawnerIntakeIdentity(ref))return C1_FIELD_SPAWNER_FLAGS;
     if(!strcmp(classname,"script_model"))return C1_FIELD_MODEL_FLAGS;
@@ -890,7 +890,8 @@ static int Cod1MapModelCurrent(GscMapExecutionCertificate *map,const GscEntityRe
         G_Cod1EntitySameAllocation(ref)&&G_Cod1EntityHost()->validate(NULL,ref)==1&&
         !memcmp(e,snapshot,sizeof(*e))&&e->classname&&
         (kind==C1_FIELD_SPAWNER_FLAGS?Cod1PathEntitySpawnerCurrent(ref):
-         kind==C1_FIELD_TRIGGER_FLAGS?G_Cod1PathTriggerMultipleCurrent(ref):
+         (kind==C1_FIELD_TRIGGER_FLAGS||kind==C1_FIELD_TRIGGER_WAIT||kind==C1_FIELD_TRIGGER_RANDOM)?
+       G_Cod1PathTriggerMultipleCurrent(ref):
          (kind==C1_FIELD_HEALTH_FLAGS||kind==C1_FIELD_HEALTH_NAME)?
              Cod1MapHealthCurrent(ref,e,kind==C1_FIELD_HEALTH_NAME):
          /* An exploder may delete a script_model using the same utility
@@ -904,7 +905,17 @@ static int Cod1MapModelCurrent(GscMapExecutionCertificate *map,const GscEntityRe
            !strcmp(e->classname,"script_brushmodel")&&Cod1CampaignInlineOwner(ref,e))&&
         G_Cod1ScriptBlastNonActor(e);
 }
+/* The script reads wait in seconds after the trigger dispatched its
+ * activation. nextthink is in milliseconds and can already be changing.
+ * Read the typed construction values, including the once sentinel. */
+static int Cod1MapTriggerTiming(const gentity_t *e,int kind,GscStringCastValue *out){
+    float seconds=kind==C1_FIELD_TRIGGER_WAIT?e->wait:e->random;
+    if(!isfinite(seconds))return 0;
+    out->type=4;out->number=seconds;
+    return 1;
+}
 static int Cod1MapModelRead(const GscEntityRef *input,GscStringCastValue *out,char *error,size_t size,int kind){
+    int timing=kind==C1_FIELD_TRIGGER_WAIT||kind==C1_FIELD_TRIGGER_RANDOM;
     int flags=kind==C1_FIELD_MODEL_FLAGS||kind==C1_FIELD_HEALTH_FLAGS||kind==C1_FIELD_BRUSH_FLAGS||
         kind==C1_FIELD_TRIGGER_FLAGS||kind==C1_FIELD_SPAWNER_FLAGS;
     GscMapExecutionCertificate map=cod1ActorPrefixHost.map_certificate;
@@ -920,10 +931,11 @@ static int Cod1MapModelRead(const GscEntityRef *input,GscStringCastValue *out,ch
     ref=*input;snapshot=g_entities[ref.slot];cod1MapModelReading=1;
     if(kind==C1_FIELD_HEALTH_NAME)value.type=1;
     ok=Cod1MapModelCurrent(&map,input,&ref,&snapshot,now,kind)&&
-        (kind==C1_FIELD_HEALTH_NAME?Cod1HealthReadResource(&ref,value.string,sizeof(value.string)):
+        (timing?Cod1MapTriggerTiming(&snapshot,kind,&value):
+         kind==C1_FIELD_HEALTH_NAME?Cod1HealthReadResource(&ref,value.string,sizeof(value.string)):
          kind==C1_FIELD_MODEL_NAME?G_Cod1EntityReadModelField(input,&value,error,size):
          Cod1CampaignModelValue(g_entities+ref.slot,flags,&value))&&
-        Cod1MapModelCurrent(&map,input,&ref,&snapshot,now,kind)&&value.type==(flags?5u:1u);
+        Cod1MapModelCurrent(&map,input,&ref,&snapshot,now,kind)&&value.type==(timing?4u:flags?5u:1u);
     cod1MapModelReading=0;
     if(ok)*out=value;
     return ok;
@@ -996,6 +1008,10 @@ static int Cod1CampaignFieldRead(void *user,const GscEntityRef *ref,const char *
             return Cod1MapModelRead(ref,out,error,size,C1_FIELD_HEALTH_NAME);
         if(classname&&!Q_stricmp(name,"model")&&(brush||!strcmp(classname,"script_model")))
             return Cod1MapModelRead(ref,out,error,size,brush?C1_FIELD_BRUSH_NAME:C1_FIELD_MODEL_NAME);
+        if(classname&&(!Q_stricmp(name,"wait")||!Q_stricmp(name,"random"))&&
+           Cod1MapFlagKind(ref,classname)==C1_FIELD_TRIGGER_FLAGS)
+            return Cod1MapModelRead(ref,out,error,size,!Q_stricmp(name,"wait")?
+                                    C1_FIELD_TRIGGER_WAIT:C1_FIELD_TRIGGER_RANDOM);
         if(classname&&!Q_stricmp(name,"spawnflags")){
             int kind=Cod1MapFlagKind(ref,classname);
             if(kind>=0)return Cod1MapModelRead(ref,out,error,size,kind);
