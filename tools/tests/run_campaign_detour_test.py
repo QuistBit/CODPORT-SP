@@ -83,7 +83,7 @@ typedef struct {
  struct { uint64_t goal,frame;int source,category,kind,timeout,singleWait;
   cod1ActorLease_t contact; } mapPath;
  struct { int currentSource,base_entered_ms;uint64_t selectionSerial,lastSelectionFrame; } scriptedController;
- struct { unsigned char pathWords[C1PF_BYTES];int cell0774,lifeWords[32]; } defaults;
+ struct { unsigned char pathWords[C1PF_BYTES];int cell0774,lifeWords[32];struct {int cell025c;}allocation; } defaults;
 } cod1ActorRecord_t;
 enum { COD1_ACTOR_LEASE_PLAYER=1,COD1_ACTOR_LEASE_ACTOR=2,COD1_CRITICAL_STATE=8 };
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){
@@ -92,7 +92,12 @@ static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){
 static cod1ActorLease_t live={2,12,{7,81,3}},player={1,17,{7,0,9}};
 static int client,other,connected=1,reserved=1;
 static struct { int*clients;int time; } level={&client,6500};
-static struct { int inuse,*client;struct {int linked;}r; } g_entities[1]={{1,&client,{1}}};
+typedef struct { int inuse,*client;struct {int linked,contents;}r; } TestEntity;
+static TestEntity g_entities[1024]={{1,&client,{1}}};
+enum {COD1_SENTIENT_CAPACITY=2};
+typedef struct {int activation;GscEntityRef owner;}cod1SentientRecord_t;
+static cod1SentientRecord_t cod1Sentients[COD1_SENTIENT_CAPACITY];
+static unsigned cod1SentientByEntity[1024];
 static int SentientLeaseForEntity(const GscEntityRef*peer,cod1ActorLease_t*lease){
  if(!ActorRefEqual(peer,&player.entity))return 0;
  *lease=player;
@@ -111,13 +116,20 @@ static int ActorLeaseValid(const cod1ActorLease_t*l){
 static int G_Cod1EntitySameAllocation(const GscEntityRef*r){
  return r->slot>=81&&r->slot<=82&&ActorRefEqual(r,&cod1Actors[r->slot-81].owner);
 }
+static int G_Cod1EntityCapture(const TestEntity*e,GscEntityRef*out){
+ if(e!=g_entities+81&&e!=g_entities+82)return 0;
+ *out=cod1Actors[e-g_entities-81].owner;
+ return 1;
+}
 static void peerSetup(void){
  memset(cod1Actors,0,sizeof(cod1Actors));
  for(int i=0;i<2;i++){
   cod1ActorRecord_t*b=cod1Actors+i;
   b->alive=b->nativeDataInitialized=b->dataInitialized=b->spatial.linked=1;
   b->owner=(GscEntityRef){7,81+i,3};b->serial=12+i;b->sentientIndex=i;
-  cod1ActorByEntity[81+i]=i+1;
+  cod1ActorByEntity[81+i]=cod1SentientByEntity[81+i]=i+1;
+  cod1Sentients[i].owner=b->owner;cod1Sentients[i].activation=0;
+  g_entities[81+i].r.contents=0x2000000;
  }
 }
 static int G_Cod1PlayerLifetimeOwnsSentient(const GscEntityRef*r,uint64_t serial){
@@ -165,7 +177,38 @@ static void falling(void){
  }
  puts("PASS 11 pending or falling bases, linked hull, damage owner and lifetime changes");
 }
+static void movementHit(void){
+ int n=0;
+ for(int role=0;role<2;role++)for(int base=1;base<=11;base++){
+  peerSetup();
+  cod1ActorRecord_t*a=cod1Actors,*b=cod1Actors+role;
+  C1MayMoveHit before,after,repeat;
+  a->defaults.allocation.cell025c=7;
+  a->avoidance778=(Cod1ObservationTarget){13,cod1Actors[1].owner};
+  assert(ActorMayMoveHit(81,82,&before)&&before.pass&&before.sentient);
+  b->alive=0;b->nativeData.entity.health=-400;
+  b->damageWorldEpoch=7;b->damageTaken21c=500;b->damageLocation230=2;
+  b->turretMount.currentStack[0]=base;b->critical.stack[0]=6;
+  b->critical.command_count=base!=6;b->critical.commands[0].operation=1;b->critical.commands[0].state=6;
+  assert(ActorMayMoveHit(81,82,&after)&&after.pass&&memcmp(&after,&before,sizeof(after)));
+  assert(after.hitDeathBase==(role?0:base)&&after.chainDeathBase==(role?base:0));
+  assert(ActorMayMoveHit(81,82,&repeat)&&!memcmp(&after,&repeat,sizeof(after)));
+  g_entities[81].r.contents=CONTENTS_CORPSE;
+  assert(ActorMayMoveHit(81,82,&repeat)&&memcmp(&after,&repeat,sizeof(after)));
+  assert(ActorMayMoveHit(81,80,&after)&&!after.pass);
+  b->spatial.linked=0;assert(!ActorMayMoveHit(81,82,&repeat));b->spatial.linked=1;
+  b->damageWorldEpoch++;assert(!ActorMayMoveHit(81,82,&repeat));b->damageWorldEpoch--;
+  a->avoidance778.serial++;assert(!ActorMayMoveHit(81,82,&repeat));
+  a->defaults.allocation.cell025c=1;assert(ActorMayMoveHit(81,80,&after)&&after.pass);
+  cod1Sentients[0].owner.generation++;assert(!ActorMayMoveHit(81,82,&repeat));
+  cod1Sentients[1].owner=a->owner;cod1SentientByEntity[81]=2;
+  assert(!ActorMayMoveHit(81,82,&repeat));n++;
+ }
+ assert(n==22);
+ puts("PASS 22 mayMoveToPoint hit/driver transitions, owner, phase, mask, category and reachability");
+}
 static void fallingWait(void){
+ movementHit();
  cod1ActorRecord_t a={0},*b;
  unsigned char*p=a.defaults.pathWords;
  cod1ActorLease_t result;
@@ -837,8 +880,10 @@ def main():
         leases = goals[goals.index("static int ActorClockLease("):goals.index('#include "../g_cod1_actor_postinit_target.h"')]
         begin = select.index("static int ActorMapRetainedStop(")
         retained = select[begin:select.index("\n}", begin) + 2]
+        may = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_may_move.inc").read_text("utf-8")
+        hit = may[may.index("typedef struct {GscEntityRef"):may.index("/* 67A50")]
         case = FIXTURE.replace("/* YIELD_DECISION */", "\n".join(
-            [player, critical, registry[c:d], leases, motion[start:end], retained, detour[a:b]]))
+            [player, critical, registry[c:d], leases, motion[start:end], retained, detour[a:b], hit]))
         (path / "detour.c").write_text(case, encoding="utf-8")
         subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3", "/fp:precise",
                         "/I" + str(ROOT / "src/game"), "/I" + str(ROOT / "src/qcommon"),

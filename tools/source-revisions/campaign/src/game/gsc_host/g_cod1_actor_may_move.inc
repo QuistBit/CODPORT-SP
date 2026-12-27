@@ -1,7 +1,7 @@
 #include "../../qcommon/cod1_actor_may_move14.h"
 /* Read-only hit projection: no callbacks and no borrowed actor pointers.
  * Compare again after Current, which may retire/reuse or mutate a hit owner. */
-typedef struct {GscEntityRef entity;cod1ActorLease_t actor,chain;Cod1ObservationTarget avoidance;unsigned sentientIndex;int sentient,category,pass;} C1MayMoveHit;
+typedef struct {GscEntityRef entity;cod1ActorLease_t actor,chain;Cod1ObservationTarget avoidance;unsigned sentientIndex;int sentient,category,pass,contents,hitDeathBase,chainDeathBase;} C1MayMoveHit;
 static int ActorMayMoveHit(int slot,int pass,C1MayMoveHit*out){
  C1MayMoveHit v;unsigned si;GscEntityRef empty={0};
  memset(&v,0,sizeof(v));
@@ -12,11 +12,19 @@ static int ActorMayMoveHit(int slot,int pass,C1MayMoveHit*out){
   if(sent->activation<0||memcmp(&sent->owner,&v.entity,sizeof(v.entity)))return 0;
   v.sentient=1;v.sentientIndex=si;
   if(cod1ActorByEntity[slot]){const cod1ActorRecord_t*hit;
-   if(!ActorGoalLease(&v.entity,&v.actor))return 0;hit=cod1Actors+v.actor.actorIndex;
+   /* As in 53500 the trace hit is a physical Actor, not a goal.
+    * Keep the death phase and mask in the before/after comparison. */
+   if(!ActorMapYieldActor(&v.entity,&v.actor)||v.actor.sentientIndex!=si-1)return 0;
+   hit=cod1Actors+v.actor.actorIndex;
+   v.hitDeathBase=hit->alive?0:hit->turretMount.currentStack[0];
+   v.contents=g_entities[slot].r.contents;
    v.category=(int)hit->defaults.allocation.cell025c;v.avoidance=hit->avoidance778;
    if(v.category==1)v.pass=1;
    else if(v.avoidance.serial||memcmp(&v.avoidance.owner,&empty,sizeof(empty))){
-    if(!v.avoidance.serial||!ActorGoalLease(&v.avoidance.owner,&v.chain)||v.chain.serial!=v.avoidance.serial)return 0;
+    const cod1ActorRecord_t*driver;
+    if(!v.avoidance.serial||!ActorMapYieldActor(&v.avoidance.owner,&v.chain)||v.chain.serial!=v.avoidance.serial)return 0;
+    driver=cod1Actors+v.chain.actorIndex;
+    v.chainDeathBase=driver->alive?0:driver->turretMount.currentStack[0];
     v.pass=v.avoidance.owner.slot==(unsigned)pass;
    }
   }
