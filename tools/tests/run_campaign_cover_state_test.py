@@ -368,22 +368,22 @@ int main(int argc,char**argv){
   assert(a->scriptedController.timer28==100&&a->scriptedController.timer2c==1300&&a->scriptedController.timer34==1800);
   {
    cod1ActorRecord_t before=*a;
-   assert(ActorMapPendingCoverMove(&l,a)&&!memcmp(a,&before,sizeof(*a)));
+   assert(ActorMapPendingCoverTransition(&l,a)&&!memcmp(a,&before,sizeof(*a)));
    for(int root=2;root<=11;root++){
     a->mapPath.source=GscMapCoverSource(root);
-    assert(ActorMapPendingCoverMove(&l,a));
+    assert(ActorMapPendingCoverTransition(&l,a));
    }
    *a=before;
-#define STALE(field,bad) do{a->field=(bad);assert(!ActorMapPendingCoverMove(&l,a));*a=before;}while(0)
+#define STALE(field,bad) do{a->field=(bad);assert(!ActorMapPendingCoverTransition(&l,a));*a=before;}while(0)
    STALE(mapPath.source,GSC_MAP_COMBAT);STALE(scriptedController.timer28,101);
    STALE(turretMount.currentTop,1);STALE(mapPath.kind,0);STALE(mapPath.category,1);
    STALE(mapPath.frame,0);STALE(mapPath.goal,6);STALE(pathPlanning,1);
    STALE(defaults.allocation.cell0120,4);STALE(combat.receipt,41);STALE(pathGraphReceipt,43);
    STALE(critical.command_count,1);STALE(turretMount.pendingStand,1);
 #undef STALE
-   C1PFSetShort(p,0x380,0);assert(!ActorMapPendingCoverMove(&l,a));*a=before;
-   p[0x38c]^=1;assert(!ActorMapPendingCoverMove(&l,a));*a=before;
-   s->claimGraph++;assert(!ActorMapPendingCoverMove(&l,a));s->claimGraph--;
+   C1PFSetShort(p,0x380,0);assert(!ActorMapPendingCoverTransition(&l,a));*a=before;
+   p[0x38c]^=1;assert(!ActorMapPendingCoverTransition(&l,a));*a=before;
+   s->claimGraph++;assert(!ActorMapPendingCoverTransition(&l,a));s->claimGraph--;
    puts("PASS prior pose with new physical cover before the next Think");
   }
   pick=3;physical=read;memcpy(p+0x38c,target,12);
@@ -404,8 +404,44 @@ int main(int argc,char**argv){
    puts("PASS controller refresh without a script request, exit and new cover");
   }
   pick=0;g_entities[1].r.currentOrigin[0]=-1001;
+  /* A cover MAIN can call cantAttackFromCover after the controller
+   * selected a stationary shot and before the next readiness test. */
+  a->pathGraphReceipt=0;C1PFSetShort(p,0x380,0);C1PFSetShort(p,0x382,0);
+  assert(ActorMapCoverHold(&c,&read,(float[3]){1001,20,10},1,5602)==1);
+  assert(a->scriptedController.timer28==101&&a->combat.coverRoot);
   assert(FAILED_SHOT&&!answer&&tries==3&&ActorMapCoverExitQueued(a));
+  {
+   cod1ActorRecord_t queued=*a;
+   cod1SentientRecord_t retained=*s;
+   assert(!a->combat.coverRoot&&!ActorMapCoverReceipt(c.now,&l,a));
+   for(int root=2;root<=11;root++)for(int category=2;category<=7;category++){
+    a->mapPath.source=GscMapCoverSource(root);a->mapPath.category=category;
+    cod1ActorRecord_t last=*a;
+    assert(ActorMapPendingCoverTransition(&l,a));
+    assert(!memcmp(&last,a,sizeof(last))&&!memcmp(&retained,s,sizeof(retained)));
+   }
+   *a=queued;
+#define INVALID(field,bad) do{a->field=(bad);assert(!ActorMapPendingCoverTransition(&l,a));*a=queued;}while(0)
+   INVALID(combat.coverRoot,6);INVALID(combat.active,0);INVALID(combat.receipt,41);
+   INVALID(critical.command_count,0);INVALID(critical.command_count,2);INVALID(critical.top,1);
+   INVALID(critical.commands[0].operation,2);INVALID(critical.commands[0].state,1);
+   INVALID(critical.stack[0],1);INVALID(turretMount.currentStack[0],2);INVALID(turretMount.currentTop,1);
+   INVALID(turretMount.claimedNode40,0);INVALID(turretMount.pendingStand,1);
+   INVALID(mapPath.source,GSC_MAP_COMBAT);INVALID(mapPath.kind,0);INVALID(mapPath.category,1);
+   INVALID(mapPath.goal,6);INVALID(mapPath.frame,0);INVALID(scriptedController.timer28,100);
+   INVALID(defaults.allocation.cell0120,4);INVALID(pathGraphReceipt,42);INVALID(pathPlanning,1);
+   INVALID(motion.active,1);INVALID(turretMount.serial,76);
+#undef INVALID
+   for(int j=0;j<4;j++){p[0x380+j]=1;assert(!ActorMapPendingCoverTransition(&l,a));p[0x380+j]=0;}
+   ++s->claimGraph;assert(!ActorMapPendingCoverTransition(&l,a));*s=retained;
+   --s->rawGoal.node0040;assert(!ActorMapPendingCoverTransition(&l,a));*s=retained;
+   ++l.serial;assert(!ActorMapPendingCoverTransition(&l,a));--l.serial;
+   assert(ActorMapPendingCoverTransition(&l,a)&&!memcmp(a,&queued,sizeof(queued)));
+   puts("PASS 60 stationary cover exits and 31 stale or moving controls before EXIT1");
+  }
   assert(ActorMapChangeCover(&c,2)&&!ActorCoverBinding(a)&&a->turretMount.currentStack[0]==2);
+  assert(!ActorMapPendingCoverTransition(&l,a)&&!s->rawGoal.node0040&&!s->claimGraph);
+  a->pathGraphReceipt=42;C1PFSetShort(p,0x380,4);C1PFSetShort(p,0x382,4);
   c.choice=physical;c.coverRoot=6;
   assert(ActorMapTakeCover(&c,1)&&ActorMapConsumeCover(&l,c.now));
   puts("PASS failed shots, fresh list, retained claim, replacement, timers and queued exit");
@@ -542,7 +578,7 @@ def main():
     retire = retire[:retire.index("\n}", retire.index("static int ActorMapClearPath(")) + 2]
     resume = pain[pain.index("static void ActorMapResumeGoal("):]
     resume = resume[:resume.index("\n}") + 2]
-    returned = sight[sight.index("static int ActorMapCoverReceipt("):sight.index("static int ActorMapCombatReturnSame(")]
+    returned = sight[sight.index("static int ActorMapHeldCover("):sight.index("static int ActorMapCombatReturnSame(")]
     timer = combat[combat.index("static void ActorMapCombatTimer(cod1ActorScriptedController_t*m,"):]
     queued = select[select.index("static int ActorMapCoverQueued("):]
     search_point = combat[combat.index("static int ActorMapSearchClaim("):combat.index("static int ActorMapNodeRoute(")]

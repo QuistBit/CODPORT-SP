@@ -223,7 +223,7 @@ static int ActorMapDeathLookLease(const GscEntityRef*ref,cod1ActorLease_t*l){
     ((!f->open&&f->done)||(f->open&&!f->done&&
       G_Cod1GscMapPathPartial(l,f->identity,f->frame)));
 }
-static int ActorMapPendingCoverMove(const cod1ActorLease_t*,const cod1ActorRecord_t*);
+static int ActorMapPendingCoverTransition(const cod1ActorLease_t*,const cod1ActorRecord_t*);
 /* The scheduler already holds a completed, same-frame clock. A pending
  * scripted record owns its own dispatch and always takes priority. */
 static int ActorMapFirstVisit(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
@@ -339,7 +339,7 @@ static int ActorMapRunningPath(const C1MCPrepared*row,uint64_t frame){
  if(a->mapPath.goal!=a->goal.assignment)return ActorMapRunningReject(row,"assignment");
  if(!ActorLocomotionControllerCurrent(a,row->lease.serial))return ActorMapRunningReject(row,"controller");
  if(!ActorMapRouteGoal(&row->lease,a))return ActorMapRunningReject(row,"goal");
- if(!ActorMapControllerPath(a)&&!ActorMapPendingCoverMove(&row->lease,a))
+ if(!ActorMapControllerPath(a)&&!ActorMapPendingCoverTransition(&row->lease,a))
   return ActorMapRunningReject(row,"path");
  return 3;
 }

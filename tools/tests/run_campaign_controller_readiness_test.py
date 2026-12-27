@@ -59,7 +59,7 @@ static int ActorMapFaceBound(unsigned i){return readBit(4);}
 static int ActorLocomotionControllerCurrent(const cod1ActorRecord_t *a,uint64_t n){return readBit(8);}
 static int ActorMapRouteGoal(const cod1ActorLease_t *l,const cod1ActorRecord_t *a){return readBit(16);}
 static int ActorMapControllerPath(const cod1ActorRecord_t *a){return readBit(32);}
-static int ActorMapPendingCoverMove(const cod1ActorLease_t *l,const cod1ActorRecord_t *a){return readBit(64);}
+static int ActorMapPendingCoverTransition(const cod1ActorLease_t *l,const cod1ActorRecord_t *a){return readBit(64);}
 """
 
 CHECK = r"""

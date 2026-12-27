@@ -6,36 +6,48 @@ struct C1MapPerception {
  C1MapPathOperation *path;
  C1ControllerOperation seal;
 };
+/* A held claim survives cantAttackFromCover until EXIT1. Validate the
+ * physical ledger even when the last firing arc has already expired. */
+static int ActorMapHeldCover(int now,const cod1ActorLease_t*l,const cod1ActorRecord_t*a,C1AC14Node*n){
+ const cod1ActorTurretMount_t*t=&a->turretMount;
+ return t->initialized&&t->serial==l->serial&&!t->mounted&&!t->requestedGun.epoch&&
+    !t->occupiedGun.epoch&&!t->pendingOwnerNotify&&!t->pendingStateNotify&&!t->pendingStand&&
+    t->blocker1164Known&&!t->blocker1164&&!a->motion.active&&!a->pathPlanning&&
+    t->currentStack[0]==1&&ActorClaimRead(l,now,n)&&C1AC14Valid(n);
+}
 /* A timed scripted MAIN may return straight into combat. ENTER can
  * also choose a physical cover node before the second sight pass. At
  * that point there is still no previous locomotion MAIN to validate. */
 static int ActorMapCoverReceipt(int now,const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
- const cod1ActorTurretMount_t*t=&a->turretMount;
  const float*origin=g_entities[l->entity.slot].r.currentOrigin;
  const int action=a->scriptedController.timer28;
  C1AC14Node n;
- if(!t->initialized||t->serial!=l->serial||t->mounted||t->requestedGun.epoch||
-    t->occupiedGun.epoch||t->pendingOwnerNotify||t->pendingStateNotify||t->pendingStand||
-    !t->blocker1164Known||t->blocker1164||a->motion.active||a->pathPlanning||
-    t->currentStack[0]!=1||a->critical.top||a->critical.stack[0]!=1||
-    a->critical.command_count||!GscMapCoverSource(a->combat.coverRoot)||
-    !ActorClaimRead(l,now,&n)||!C1AC14Valid(&n))return 0;
+ if(a->critical.top||a->critical.stack[0]!=1||a->critical.command_count||
+    !GscMapCoverSource(a->combat.coverRoot)||!ActorMapHeldCover(now,l,a,&n))return 0;
  if(action==100)return ActorMapCoverPath(a,origin,&n);
  return action==101&&ActorMapAtCover(origin,&n);
 }
-/* cantAttackFromCover can replace the claim from the outgoing MAIN
- * after SELECT. Only the next state-1 Think chooses travel. Validate the
- * newly published path here without changing the prior clip or using it
- * to move the actor. The new cover may require a different animation. */
-static int ActorMapPendingCoverMove(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+/* 58E10 can run from the outgoing MAIN after SELECT. The next state
+ * visit consumes a real SET(2) or evaluates travel to the new claim.
+ * Neither case changes what the previous pose was allowed to do. */
+static int ActorMapPendingCoverTransition(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
  const int source=a->mapPath.source;
- return a->combat.active&&a->combat.receipt==a->goalGraphReceipt&&a->goalGraphReceipt&&
-    !a->turretMount.currentTop&&a->scriptedController.timer28==100&&
-    source>=GSC_MAP_COVER_FIRST&&source<=GSC_MAP_COVER_LAST&&
-    a->mapPath.kind==1&&a->mapPath.category>=2&&a->mapPath.category<=7&&
-    a->defaults.allocation.cell0120==1&&a->mapPath.frame&&a->mapPath.goal&&
-    a->mapPath.goal==a->goal.assignment&&
-    C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)>0&&
+ const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
+ C1AC14Node held;
+ if(!a->combat.active||!a->goalGraphReceipt||a->combat.receipt!=a->goalGraphReceipt||
+    a->turretMount.currentTop||source<GSC_MAP_COVER_FIRST||source>GSC_MAP_COVER_LAST||
+    a->mapPath.kind!=1||a->mapPath.category<2||a->mapPath.category>7||
+    a->defaults.allocation.cell0120!=1||!a->mapPath.frame||!a->mapPath.goal||
+    a->mapPath.goal!=a->goal.assignment)return 0;
+ if(a->scriptedController.timer28==101){
+  /* A failed last shot clears the arc and queues the return to exposed
+   * combat, retaining the physical reservation until the state consumer.
+   * This receipt admits readiness only. It cannot authorize firing,
+   * movement or the second sight pass on a retired cover source. */
+  return !a->combat.coverRoot&&!a->pathGraphReceipt&&!C1PFWord(p,0x380)&&
+     ActorMapCoverExitQueued(a)&&ActorMapHeldCover(level.time,l,a,&held);
+ }
+ return a->scriptedController.timer28==100&&C1PFShort(p,0x380)>0&&
     ActorMapCoverReceipt(level.time,l,a);
 }
 static int ActorMapCombatReturnSame(const C1MapPathOperation*c,const cod1ActorLease_t*l,
