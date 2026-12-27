@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Reject ambiguous, partial or malformed timing windows, without a game install."""
+import unittest
+
+from campaign_log import extract
+
+
+def tick(t, total=1000, name="pathfinder", due=1, n=1):
+    return (f"[GSC_TICK] map={name} active=1 time={t} step=50 n={n} due={due} split=0 "
+            f"total_us={total}.000 publish_us=11.000 idle_us=100.500 idle_n=2 "
+            "segments=1 max_segment_us=1000.000 partial_calls=0\r\n").encode()
+
+
+def frame(t, number):
+    return f"[GSC_FRAME] map=pathfinder time={t} frame={number} wall_us=17500.125\n".encode()
+
+
+def parse(data, **options):
+    return extract(data, "pathfinder", "windows-x86", **options)
+
+
+class ConsoleTimingTests(unittest.TestCase):
+    def test_complete_loops_are_separate(self):
+        observe = parse(tick(1000, 11500) + frame(1000, 1) + frame(1000, 2) +
+                        tick(1050) + frame(1050, 3) + tick(1100, 70000), stop=1100)
+        q = observe["observed"]
+        self.assertEqual(q["engine_tick_ms"]["n"], 2)
+        self.assertEqual(q["engine_tick_ms"]["over_2ms"], 1)
+        self.assertEqual(q["engine_tick_ms"]["mean"], 6.25)
+        self.assertEqual(q["frame_ms"]["n"], 3)
+        self.assertAlmostEqual(q["frame_ms"]["max"], 17.500125)
+        self.assertEqual(q["frame_ms"]["over_60hz"], 3)
+        self.assertEqual(q["engine_tick_ms"]["peak_at_ms"], 1000)
+
+    def test_matched_deployment(self):
+        rows = [b"[CODPORT] WolfSP engine E0737 (campaign)\r\n", b"MODE: -1, 960 x 540 windowed hz:60\n",
+                b"GL_RENDERER: llvmpipe\n"]
+        for t in range(1000, 36000, 50):
+            if t in (16000, 17000):
+                rows.append(b"^5 SWAP PARACHUTES\r\n")
+            rows.append(tick(t, total=13000 if t >= 22250 else 1200))
+        data = b"".join(rows)
+        result = parse(data, deployment=True)
+        self.assertEqual(result["deploy_ticks"], [16000, 17000])
+        self.assertEqual(result["before"]["window_ms"], [2000, 15600])
+        self.assertEqual(result["after"]["window_ms"], [22250, 35850])
+        self.assertEqual(result["before"]["engine_tick_ms"]["n"], 272)
+        self.assertEqual(result["after"]["engine_tick_ms"]["n"], 272)
+        self.assertEqual(result["after"]["engine_tick_ms"]["mean"], 13)
+        self.assertIsNone(result["after"]["frame_ms"])
+        self.assertTrue(result["settings"]["software"])
+        self.assertEqual(result["settings"]["resolution"], [960, 540])
+        self.assertEqual(result["settings"]["build"], "E0737")
+        with self.assertRaises(ValueError):
+            parse(data.replace(tick(24000, 13000), b""), deployment=True)
+        with self.assertRaises(ValueError):
+            parse(data.replace(b"SWAP PARACHUTES", b"no marker"), deployment=True)
+
+    def test_load_selection(self):
+        second = tick(1000, total=7000)
+        data = tick(1000) + tick(1050) + tick(1100, name="training") + second
+        for args in ({}, {"run": 0}, {"run": 3}):
+            with self.assertRaises(ValueError):
+                parse(data, **args)
+        self.assertEqual(parse(data, run=2)["observed"]["engine_tick_ms"]["mean"], 7)
+        self.assertEqual(parse(tick(1000) + second, run=2)["runs"], 2)
+
+    def test_refusals(self):
+        for data in (b"^5 SWAP PARACHUTES\n", tick(50, name="training"),
+                     tick(50) + tick(150), tick(1000, n=2, due=1),
+                     tick(50) + frame(50, 18) + frame(50, 20),
+                     tick(50) + b"[GSC_TICK_INVALID] broken\n",
+                     tick(50).replace(b"total_us=1000", b"total_us=nan"),
+                     tick(50).replace(b"active=1", b"active=0"),
+                     tick(50) + tick(100).replace(b"step=50", b"step=51")):
+            with self.assertRaises(ValueError):
+                parse(data)
+        raw = parse(tick(50) + tick(100)[:-3])
+        self.assertTrue(raw["incomplete_last_line"])
+        self.assertEqual(raw["observed"]["engine_tick_ms"]["n"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
