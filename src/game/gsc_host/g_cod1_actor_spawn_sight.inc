@@ -143,7 +143,7 @@ static int ActorSightPeerCurrent(const C1ActorSight*o){
     (!a->alive&&(!ActorMapDeathSightLease(&t->entity,&dying)||memcmp(&dying,t,sizeof(dying))))||
     !a->dobj.present||!ActorMapFaceBound(j)||!ActorMapLookModel(t,a)||
     cod1MapTrees.deferred[j].used||!p->identity||cod1ActorXAnim[j].identity!=p->identity||
-    memcmp(&r->lease,t,sizeof(*t))||memcmp(f,&p->clock,sizeof(*f))||
+    memcmp(&r->lease,t,sizeof(*t))||!R242ExactATRBytesEqual(f,&p->clock,sizeof(*f))||
     f->tick>o->now||f->count||f->nextNote||
     (f->open&&(!G_Cod1GscMapPathPartial(t,f->identity,f->frame)||f->done))||
     (f->tick==o->now?f->gameFrame!=o->frame:
@@ -151,7 +151,7 @@ static int ActorSightPeerCurrent(const C1ActorSight*o){
     !ActorGenericReadOwnerCurrent(r,&p->graph,p->identity)||
     memcmp(&cod1ActorXAnim[j].tree,&p->tree,sizeof(p->tree))||
     memcmp(cod1ActorEyes+j,&p->cache,sizeof(p->cache))||
-    memcmp(a,&p->actor,sizeof(*a)))return 0;
+    !R242ExactATRBytesEqual(a,&p->actor,sizeof(*a)))return 0;
  return ActorVisibilityBinding(a,&o->observer);
 }
 /* Registered DObj and reserved tree before INIT. No server row, face
@@ -166,7 +166,7 @@ static int ActorTargetPoseCurrent(const C1ActorSight*o){
  return o->initial&&o->initial==cod1TargetScan&&m->initialized&&!m->entered&&
     !m->invalid&&!m->initTask&&m->actorSerial==l->serial&&
     !f->selected&&!f->open&&!f->poisoned&&!f->count&&!f->nextNote&&
-    !memcmp(f,&o->clock,sizeof(*f))&&!r->used&&!r->revision&&!r->notify&&
+    R242ExactATRBytesEqual(f,&o->clock,sizeof(*f))&&!r->used&&!r->revision&&!r->notify&&
     !o->identity&&!x->identity&&ActorGenericReadOwnerCurrent(r,&o->graph,0)&&
     !cod1MapTrees.projection[i].record&&!cod1MapTrees.projection[i].tree&&
     !x->importChecked&&!x->importedRevision&&!x->commandBaseValid&&!x->closureBaseValid&&
@@ -237,7 +237,7 @@ static int ActorSightSame(const C1ActorSight*o){
     m->runtime!=r->runtime||m->catalog!=r->catalog||
     !c->selected||!c->scripted||(c->open&&(!o->script||!o->script->eye.partial))||
     c->tick!=o->now||c->gameFrame!=o->frame||
-    c->identity!=o->identity||memcmp(&c->lease,l,sizeof(*l))||memcmp(c,&o->clock,sizeof(*c))||
+    c->identity!=o->identity||memcmp(&c->lease,l,sizeof(*l))||!R242ExactATRBytesEqual(c,&o->clock,sizeof(*c))||
     !r->used||r->detachedMG||r->tick!=o->now||memcmp(&r->lease,l,sizeof(*l))||
     !ActorGenericReadOwnerCurrent(r,&o->graph,o->identity)||o->identity!=cod1ActorXAnim[i].identity||
     !r->revision||r->revision!=cod1MapTrees.projection[i].record||!ActorReserveProjection(r)||
@@ -246,12 +246,12 @@ static int ActorSightSame(const C1ActorSight*o){
  return !memcmp(cod1ActorEyes+i,&o->cache,sizeof(o->cache))&&
    !memcmp(cod1Sentients+l->sentientIndex,&o->from,sizeof(o->from))&&
    !memcmp(cod1Sentients+t->sentientIndex,&o->to,sizeof(o->to))&&
-   !memcmp(g_entities+l->entity.slot,&o->body,sizeof(o->body))&&
-   !memcmp(g_entities+t->entity.slot,&o->targetBody,sizeof(o->targetBody))&&
-   !memcmp(a,&o->actor,sizeof(*a))&&
+   R242ExactATRBytesEqual(g_entities+l->entity.slot,&o->body,sizeof(o->body))&&
+   R242ExactATRBytesEqual(g_entities+t->entity.slot,&o->targetBody,sizeof(o->targetBody))&&
+   R242ExactATRBytesEqual(a,&o->actor,sizeof(*a))&&
    (o->pair?ActorSightPeerCurrent(o):
     (o->targetBody.client==level.clients&&level.clients&&o->targetBody.client->pers.connected==CON_CONNECTED&&
-     !memcmp(&o->targetBody.client->ps,&o->ps,sizeof(o->ps))));
+     R242ExactATRBytesEqual(&o->targetBody.client->ps,&o->ps,sizeof(o->ps))));
 }
 static int ActorSightCurrent(void*ctx){
  C1ActorSight*o=ctx;

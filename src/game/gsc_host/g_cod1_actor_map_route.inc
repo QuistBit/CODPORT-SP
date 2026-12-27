@@ -42,7 +42,7 @@ static int ActorMapPathPlanning(void*ctx){
  C1MapPathOperation*c=ctx;
  const cod1ActorLease_t*l=c->interrupt?&c->interrupt->lease:&c->frame.clock.owner.lease;
  return ActorMapPathOwner(c)&&!cod1NormalRecords[l->actorIndex]&&
-  !memcmp(cod1Actors+l->actorIndex,&c->actor,sizeof(c->actor))&&
+  R242ExactATRBytesEqual(cod1Actors+l->actorIndex,&c->actor,sizeof(c->actor))&&
   !memcmp(cod1Sentients+l->sentientIndex,&c->sentient,sizeof(c->sentient));
 }
 /* Physical Actor order is independent of the preceding Sentient scan.

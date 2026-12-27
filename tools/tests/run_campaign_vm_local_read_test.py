@@ -18,7 +18,7 @@ static GscRuntime runtime;
 static GscProgram program;
 static ResultsTask continuation;
 static Instr instructions[10];
-static Expr expressions[6];
+static Expr expressions[8];
 static StateField fields[4];
 static Func functions[3];
 static char formals[4][64]={"a","b","c","d"};
@@ -74,14 +74,14 @@ static Task* bind_task(int native){
     t->initial_self.kind=V_ENTITY;t->initial_self.entity=t->certificate.owner;
     return t;
 }
-enum { EMPTY_RETURN, FOUR_ARGUMENTS, ADD_ASSIGN, WAIT_ARGUMENT, FIELD_ARGUMENT, FIELD_STORE };
+enum { EMPTY_RETURN, FOUR_ARGUMENTS, ADD_ASSIGN, WAIT_ARGUMENT, FIELD_ARGUMENT, FIELD_STORE, METHOD_ONE, METHOD_FOUR, VECTOR };
 static void assemble(int mode){
     int i,argc=mode==EMPTY_RETURN?0:4;
     Instr *code=instructions;
     Expr *e=expressions;
     Func *fn=functions;
     memset(code,0,sizeof(instructions));memset(e,0,sizeof(expressions));memset(fn,0,sizeof(functions));
-    program.expr=e;program.expr_count=6;program.code=code;program.code_count=9;
+    program.expr=e;program.expr_count=8;program.code=code;program.code_count=9;
     program.funcs=fn;program.func_count=3;
     e[0].kind=E_NUMBER;e[0].integer=1;e[0].number=1;e[0].integer_value=1;
     e[1].kind=E_VAR;strcpy(e[1].name,"x");
@@ -89,9 +89,14 @@ static void assemble(int mode){
     e[3].kind=E_SCOPED_CALL;e[3].target=2;
     e[4].kind=E_VAR;strcpy(e[4].name,"self");
     e[5].kind=E_FIELD;e[5].a=4;strcpy(e[5].name,"mark");
+    e[6].kind=E_METHOD_CALL;e[6].a=4;e[6].argc=mode==METHOD_ONE?1:4;
+    e[6].receiver_binding_kind=GSC_RECEIVER_TARGET_LOCAL_SCRIPT;e[6].receiver_script_target=1;
+    e[7].kind=E_VECTOR;e[7].argc=3;
     code[0].kind=I_SET;strcpy(code[0].name,"x");code[0].expr=0;
     for(i=1;i<=4;i++){
-        if(mode==FIELD_STORE){
+        if(mode==METHOD_ONE||mode==METHOD_FOUR||mode==VECTOR){
+            code[i].kind=I_SET;strcpy(code[i].name,"x");code[i].expr=mode==VECTOR?7:6;
+        }else if(mode==FIELD_STORE){
             code[i].kind=I_GAME_SET;code[i].dest=5;code[i].expr=0;
         }else if(mode==ADD_ASSIGN){
             code[i].kind=I_MUTATE;code[i].op=GSC_MUT_ADD;code[i].dest=1;code[i].expr=0;
@@ -135,6 +140,8 @@ static Counts check(int mode,int native,int observe,int retire){
     }
     assert(!t->depth&&t->status==TASK_DEAD&&!runtime.error[0]);
     if(retire)assert(t->context_retired&&result.kind==V_UNDEFINED);
+    else if(mode==VECTOR)assert(result.kind==V_VECTOR&&result.vector[0]==1&&
+                                result.vector[1]==1&&result.vector[2]==1);
     else assert(result.kind==V_NUMBER&&result.number==(mode==ADD_ASSIGN?5:1));
     assert(observe?(ticks>0&&!scope.failures):!ticks);
     t->initial_thread_result=NULL;
@@ -142,10 +149,13 @@ static Counts check(int mode,int native,int observe,int retire){
     return (Counts){owners,actors,allocations,8000-budget};
 }
 int main(void){
-    int m;
-    for(m=0;m<=FIELD_STORE;m++){
+    int m,one=0;
+    for(m=0;m<=VECTOR;m++){
         Counts a=check(m,1,0,0),b=check(m,1,1,0),c=check(m,0,0,0),d=check(m,0,1,0);
         printf("case %d steps %d native %d observer %d generic %d\n",m,a.steps,a.maps,b.maps,c.maps);
+        if(m==METHOD_ONE)one=a.maps;
+        if(m==METHOD_FOUR)assert(one==a.maps);
+        if(m==VECTOR)assert(a.maps==6);
         assert(a.steps==b.steps&&a.steps==c.steps&&a.steps==d.steps);
         assert(c.maps==d.maps&&c.certs==d.certs&&c.reads==d.reads);
         assert(a.maps>0&&a.maps<b.maps&&a.certs==a.maps&&a.reads>0);

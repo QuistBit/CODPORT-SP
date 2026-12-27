@@ -436,7 +436,13 @@ script_call:
             script=e->kind==E_SCOPED_CALL||e->call_binding==GSC_EXPR_TARGET_LOCAL_SCRIPT||
                 (e->kind==E_METHOD_CALL&&(e->receiver_binding_kind==GSC_RECEIVER_TARGET_LOCAL_SCRIPT||
                  e->receiver_binding_kind==GSC_RECEIVER_TARGET_QUALIFIED_SCRIPT));
-            if(node->phase==RESULTS_CALL_READY) {memset(&value,0,sizeof(value));value=node->a;done=1;break;}
+            if(node->phase==RESULTS_CALL_READY) {
+                /* The resumed frame took a new entry guard after the
+                 * callee popped. Only the returned Value is copied here. */
+                memset(&value,0,sizeof(value));value=node->a;
+                localOnly=results_local_read(r,nativeRead);
+                done=1;break;
+            }
             if(node->phase==RESULTS_CALL_WAIT)return rfail(r,line,"callee result is unavailable");
             /* Native method/vector argument order retains its older bounded
              * policy. R122 changes only selected script call evaluation. */
@@ -460,11 +466,17 @@ script_call:
             if(node->argument<argc) {
                 k=script?argc-1-node->argument++:node->argument++;
                 if(!results_node_push(r,task,frame,e->kind==E_ISDEFINED?e->a:e->args[k],k,line))return 0;
-                continuationChecked=nativeRead && e->kind!=E_METHOD_CALL;continue;
+                /* A script method evaluates all arguments before the
+                 * receiver. No receiver guard has yet been acquired.
+                 * Native methods still fence the captured receiver. */
+                continuationChecked=nativeRead &&
+                    (e->kind!=E_METHOD_CALL||(script&&results_local_read(r,nativeRead)));
+                continue;
             }
             if(script&&e->kind==E_METHOD_CALL) {
                 if(node->phase==0) {
-                    node->phase=1;if(!results_node_push(r,task,frame,e->a,-3,line))return 0;continue;
+                    node->phase=1;if(!results_node_push(r,task,frame,e->a,-3,line))return 0;
+                    continuationChecked=results_local_read(r,nativeRead);continue;
                 }
                 if(!node->receiver_guard) {
                     if(!state_receiver(r,&node->receiver,line))return 0;
@@ -479,6 +491,7 @@ script_call:
                         return rfail(r,line,"vector component must be a finite number");
                     value.vector[k]=node->args[k].number;
                 }
+                localOnly=results_local_read(r,nativeRead);
             } else if(e->kind==E_METHOD_CALL&&
                       e->receiver_binding_kind==GSC_RECEIVER_TARGET_ENTITY_NATIVE) {
                 if(R243ActorFloatMask(e->receiver_native_target)){
