@@ -18,7 +18,7 @@ static int GscMapControllerFrameCurrent(const C1MCCursor*c){
 }
 extern int G_Cod1MapActorRoute(GscSession*,uint64_t,const C1MCRequest*,const C1MCPrepared*,
  const GscActorControllerPrefixRun*,char*,size_t);
-extern int G_Cod1MapActorPublish(const C1MCRequest*,const C1MCPrepared*);
+extern int G_Cod1MapActorPublish(const C1MCRequest*,const C1MCPrepared*,char*,size_t);
 int G_Cod1GscMapPoseCurrent(const C1MCRequest*q,const C1MCPrepared*row){
  const C1MCCursor*c=&gscFrameCursor.mapClock;
  return q==&c->q&&c->controller<c->count&&c->count<=C1MC_CAPACITY&&
@@ -151,7 +151,8 @@ static int GscMapControllerFrames(int now,int(*expired)(void),char*error,size_t 
    }
   }
   if(ready){
-   if(!G_Cod1MapActorPublish(&c->q,c->owners+cursor)){
+   if(!G_Cod1MapActorPublish(&c->q,c->owners+cursor,error,cap)){
+    if(error&&cap&&!error[0])Com_sprintf(error,cap,"actor %u/%u pose publication",row.lease.entity.slot,row.lease.entity.generation);
     G_Printf("[map pose] refused slot=%u tick=%d\n",row.lease.entity.slot,now);return 0;
    }
   }

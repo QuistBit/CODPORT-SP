@@ -843,6 +843,20 @@ static int ActorMapPrepareTravel(C1MapMovement*,C1PathStep*,const float*,const f
 static int ActorMapSeparationDraw(void*ctx){
  return ActorMapMovementCurrent(ctx)?rand():-1;
 }
+/* Keep the same stage in the in-game error and the diagnostic row.
+ * A script error supplied by the caller has precedence. */
+static int ActorMapMotionFailure(const cod1ActorLease_t*l,int stage,char*error,size_t cap){
+ static const char*const phases[]={
+  "selection or obstacles","movement owner","animation root","movement delta",
+  "heading or navigation","physics or contact","ground or collision","link or ground update",
+  "touch","manual position or wall plan","wall turn","traverse edge","traverse commit"
+ };
+ if(error&&cap&&!error[0]){
+  const char*name=(unsigned)stage<sizeof(phases)/sizeof(phases[0])?phases[stage]:"unknown phase";
+  snprintf(error,cap,"actor %u/%u movement %d: %s",l->entity.slot,l->entity.generation,stage,name);
+ }
+ return 0;
+}
 /* 52BE2, 61500. Resolve the physical path node before touching
  * the state queue. Physics, contact and navigation callbacks can still
  * reject the move. Publish +244, +248, +120 and the queue together. */
@@ -898,7 +912,7 @@ static void ActorMapCommitTraverse(cod1ActorRecord_t*a,const C1MapTraverseArriva
  a->mapTraverse.replacedCritical=v->after.commands[0].operation==1;
  a->defaults.allocation.cell0120=1;
 }
-static int ActorMapMotionStep(C1MapPoseCall*owner){
+static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
  const C1MCRequest*q=owner->clock.q;
  const cod1ActorLease_t*l=&owner->clock.owner.lease;
  const unsigned i=l->actorIndex;
@@ -1189,7 +1203,7 @@ fail:
   C1APU(life,0x3c),C1APU(life,0x48),ActorPredictionMask(life),
   !memcmp(e->r.currentOrigin,position,12),stage?ActorMapMovementCurrent(&c):0,
   C1APS(life,0x18),s.ground,hit,t->root.q2[0],t->root.q2[1],plan.step,C1PFFloat(c.path,0x3ac));
- return 0;
+ return ActorMapMotionFailure(l,stage,error,cap);
 }
 
 /* 4E2D0 on a completed movement frame. 078F tracks range even while

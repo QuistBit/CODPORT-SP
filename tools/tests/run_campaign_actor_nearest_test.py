@@ -55,7 +55,8 @@ static int ActorMapControllerReady(const C1MCPrepared*row,int now,uint64_t gener
 }
 @BEGIN@
 static int ActorMapPublishCurrent(C1MapPoseCall*c){++visits;return c&&change!=2;}
-static int ActorMapMotionStep(C1MapPoseCall*c){
+@FAILURE@
+static int ActorMapMotionStep(C1MapPoseCall*c,char*error,size_t cap){
  ++motion;
  assert(c->clock.owner.lease.actorIndex==1);
  assert(cod1Sentients[2].observation58);
@@ -64,7 +65,7 @@ static int ActorMapMotionStep(C1MapPoseCall*c){
  if(change==7)cod1ActorByEntity[5]=0;
  if(change==8)cod1SentientByEntity[5]=0;
  if(change==9)cod1Sentients[2].owner.generation++;
- return change!=1;
+ return change!=1||ActorMapMotionFailure(&c->clock.owner.lease,1,error,cap);
 }
 @END@
 static int sight(void*p,const float*a,const float*b,const float*c,const float*d,
@@ -126,7 +127,7 @@ static void cases(const C1PNGraph*g,int mode,int before,int scenario){
  int node=(int)s->observation54-1,valid=s->observation58,fallback=s->observation59;
  assert(C1PNSentientNearest(g,where,NULL,NULL,0,sight,NULL,0,&node,&valid,&fallback,&count,&answer));
  assert(!count&&node==0&&valid&&fallback==before);
- assert(ActorMapEndThink(&c,mode?15:0,mode==2));
+ assert(ActorMapEndThink(&c,mode?15:0,mode==2,NULL,0));
  assert(visits==1&&motion==(mode==1)&&!s->observation58&&s->nearestGraphReceipt==41);
  assert(s->observation54==1&&s->observation59==before&&cod1Sentients[1].observation58);
  valid=s->observation58;
@@ -210,12 +211,27 @@ int main(void){
  C1MapPoseCall c;
  for(int i=1;i<=9;i++){
   setup(&c,1,1);change=i;
-  assert(!ActorMapEndThink(&c,1,0)&&cod1Sentients[2].observation58);
+  char message[128]={0};
+  assert(!ActorMapEndThink(&c,1,0,message,sizeof(message))&&cod1Sentients[2].observation58);
+  if(i==1)assert(!strcmp(message,"actor 5/29 movement 1: movement owner"));else assert(!message[0]);
  }
  setup(&c,1,0);
- assert(!ActorMapEndThink(&c,0,0)&&!motion&&cod1Sentients[2].observation58);
+ assert(!ActorMapEndThink(&c,0,0,NULL,0)&&!motion&&cod1Sentients[2].observation58);
  c.clock.owner.lease.kind=COD1_ACTOR_LEASE_PLAYER;
- assert(!ActorMapEndThink(&c,1,0)&&!motion&&cod1Sentients[2].observation58);
+ assert(!ActorMapEndThink(&c,1,0,NULL,0)&&!motion&&cod1Sentients[2].observation58);
+ for(int j=-1;j<=13;j++){
+  char text[96]={0},shortText[5]={0,1,2,3,4};
+  const cod1ActorLease_t*l=&c.clock.owner.lease;
+  assert(!ActorMapMotionFailure(l,j,text,sizeof(text)));
+  assert(strstr(text,"actor 5/29 movement ")==text);
+  assert(!!strstr(text,"unknown phase")==(j<0||j>12));
+  if(j==11)assert(strstr(text,"traverse edge"));
+  memcpy(text,"script reason",14);
+  assert(!ActorMapMotionFailure(l,j,text,sizeof(text))&&!strcmp(text,"script reason"));
+  assert(!ActorMapMotionFailure(l,j,shortText,4)&&!shortText[3]&&shortText[4]==4);
+  assert(!ActorMapMotionFailure(l,j,NULL,0));
+ }
+ puts("PASS 13 motion diagnostics, first error, bounded buffers and end-of-think forwarding");
  C1NTreeFree(tree);
  puts("PASS 24 Actor tails and nearest queries, moved, stationary, fallback, no candidates, 11 refusals");
  return 0;
@@ -241,7 +257,8 @@ def source():
     plane = registry[registry.rindex("typedef struct {", 0, stop):registry.index(";", stop) + 1]
     begin = ready[ready.index("static void ActorMapExpireSuppression("):ready.index("/* This transfer runs between")]
     begin += function(route, "ActorIsSuppressed")
-    return (CHECK.replace("@LEASE@", lease).replace("@END@", function(ready, "ActorMapEndThink"))
+    step = (ROOT / "src/game/gsc_host/g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
+    return (CHECK.replace("@FAILURE@", function(step, "ActorMapMotionFailure")).replace("@LEASE@", lease).replace("@END@", function(ready, "ActorMapEndThink"))
             .replace("@BEGIN@", begin).replace("@PLANE@", plane.replace("vec2_t normal;", "float normal[2];"))
             .replace("@PATH_READ@", view))
 
