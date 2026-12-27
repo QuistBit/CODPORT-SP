@@ -9,6 +9,12 @@ typedef struct {
 } C1ActorFactory;
 static C1ActorFactory cod1ActorFactory;
 static uint64_t cod1ActorFactorySerial;
+/* Count and lastSpawnTime still belong to this source until Finish
+ * releases its ticket, including the interval after the INIT return. */
+static int ActorFactoryBorrowsSpawner(const GscEntityRef *source){
+    const C1ActorFactory *f=&cod1ActorFactory;
+    return (f->busy||f->phase)&&ActorRefEqual(source,&f->request.spawner);
+}
 static int ActorFactoryPrivate(const void*p,size_t n){return
  ActorOverlap(p,n,&cod1ActorFactory,sizeof(cod1ActorFactory))||
  ActorOverlap(p,n,&cod1ActorFactorySerial,sizeof(cod1ActorFactorySerial))||

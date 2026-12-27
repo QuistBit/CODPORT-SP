@@ -25,18 +25,34 @@ static int DeleteTransactionOwnerCurrent(uint64_t epoch,const cod1ActorDeleteOwn
 static struct {
     int active,checking,isActor,hostTime,runtimeActor,stage;
     int scriptItem,trigger;
+    uint64_t spawnerIntake;
     Cod1DeleteItem item;GscEntityRef entity;cod1ActorLease_t lease;
     gentity_t runtimeBody;cod1ActorRecord_t runtimeOwner;
     const GscDeleteTransactionRequest *input;const GscDeleteTransactionServices *services;
     GscDeleteTransactionRequest request;GscDeleteTransactionServices api;
     cod1ActorDeleteOwnerHooks_t owner;
 } cod1DeleteFreeFence;
+/* A hidden BSP spawner is a class-0 script owner. Its registry intake
+ * belongs to this allocation only. Completed factory Actors have their own
+ * leases, and deleting the source must neither visit nor free them. */
+static int ActorFactoryBorrowsSpawner(const GscEntityRef *);
+static int DeleteSpawnerCurrent(const GscEntityRef *ref,uint64_t intake){
+    const gentity_t *e;
+    if(!intake||!EntityDeleteOwnerAllowed(ref)||G_Cod1SpawnerIntakeIdentity(ref)!=intake||
+       ActorFactoryBorrowsSpawner(ref)||G_Cod1ItemLifecycleOwns(ref))return 0;
+    e=g_entities+ref->slot;
+    return !e->item&&!e->takedamage&&!e->think&&!e->nextthink&&!e->touch&&!e->use;
+}
 /* Admission and the death callback require a linked trigger. The server
  * unlinks it before both component release guards. Only that one field may
  * change. Recheck the live allocation, actor ownership and incoming tags,
  * and the original trigger contract including its model and callbacks. */
 static int DeleteTransactionOrdinaryCurrent(const GscEntityRef *entity) {
     gentity_t expected;
+    if(cod1DeleteFreeFence.spawnerIntake)
+        return cod1DeleteFreeFence.stage>=0&&cod1DeleteFreeFence.stage<2&&
+            DeleteSpawnerCurrent(entity,cod1DeleteFreeFence.spawnerIntake)&&
+            !memcmp(&cod1DeleteFreeFence.runtimeBody,&g_entities[entity->slot],sizeof(gentity_t));
     if(!cod1DeleteFreeFence.trigger)return EntityDeleteEligible(entity);
     if(!EntityDeleteOwnerAllowed(entity))return 0;
     memcpy(&expected,&cod1DeleteFreeFence.runtimeBody,sizeof(expected));
@@ -92,7 +108,9 @@ static int DeleteTransactionFreeGuard(const GscEntityRef *entity) {
         ++cod1DeleteFreeFence.stage;
         return 1;
     }
-    return DeleteTransactionOrdinaryCurrent(entity);
+    if(!DeleteTransactionOrdinaryCurrent(entity))return 0;
+    if(cod1DeleteFreeFence.spawnerIntake)++cod1DeleteFreeFence.stage;
+    return 1;
 }
 /* Pure range check shared by all host storage fences; no host callbacks or
  * global storage recursion. These transaction witnesses must remain immutable. */
@@ -190,6 +208,7 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
     cod1ActorLease_t actor;cod1ActorDeleteReceipt_t receipt;
     cod1ActorRecord_t beforeActor;gentity_t before;Cod1DeleteAttempt *attempt;
     Cod1DeleteItem item;int scriptItem=0;
+    uint64_t spawnerIntake;
     const char *failure=NULL;
     cod1ActorDeleteOwnerHooks_t owner;
     int isActor=0,runtimeActor=0,hostTime,admitted=0,ok=0;Cod1RuntimeDeleteCall runtimeCall;
@@ -206,16 +225,19 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
        request.entity.slot<MAX_CLIENTS||request.entity.slot>=ENTITYNUM_MAX_NORMAL)goto refuse;
     attempt=&cod1DeleteAttempts[request.entity.slot];
     if(ActorRefEqual(&attempt->entity,&request.entity)&&attempt->attempted)goto refuse;
-    if(jumperRetireHooks.candidate(&request.entity,&actor))owner=jumperRetireHooks;
-    else if(factoryRetireHooks.candidate(&request.entity,&actor))owner=factoryRetireHooks;
-    if(!EntityDeleteEligible(&request.entity)) {
+    spawnerIntake=G_Cod1SpawnerIntakeIdentity(&request.entity);
+    if(spawnerIntake){
+        if(!DeleteSpawnerCurrent(&request.entity,spawnerIntake)){failure="spawner owner";goto refuse;}
+    }else if(!EntityDeleteEligible(&request.entity)) {
+        if(jumperRetireHooks.candidate(&request.entity,&actor))owner=jumperRetireHooks;
+        else if(factoryRetireHooks.candidate(&request.entity,&actor))owner=factoryRetireHooks;
         if(!owner.candidate||!owner.candidate(&request.entity,&actor)){
             failure="actor candidate";goto refuse;
         }
         if(!DeleteActorEntry(&owner,&request.entity,&actor,&runtimeActor,&failure))goto refuse;
         isActor=1;beforeActor=cod1Actors[actor.actorIndex];
     }
-    if(!isActor&&G_Cod1ItemLifecycleOwns(&request.entity)){
+    if(!isActor&&!spawnerIntake&&G_Cod1ItemLifecycleOwns(&request.entity)){
         if(!DeleteItemCapture(&request.entity,&item))goto refuse;
         scriptItem=1;
     }
@@ -229,7 +251,9 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
            memcmp(&beforeActor,&cod1Actors[actor.actorIndex],sizeof(beforeActor))||
            !owner.admit(&request.entity,&actor,&receipt))goto done;
         admitted=1;
-    } else if(!EntityDeleteEligible(&request.entity))goto done;
+    }else if(spawnerIntake){
+        if(!DeleteSpawnerCurrent(&request.entity,spawnerIntake)){failure="spawner before death";goto done;}
+    }else if(!EntityDeleteEligible(&request.entity))goto done;
     if(scriptItem&&!DeleteItemBefore(&request.entity,&item))goto done;
     memset(attempt,0,sizeof(*attempt));attempt->entity=request.entity;attempt->attempted=1;
     if(isActor&&!owner.notified(&receipt))goto done;
@@ -241,7 +265,9 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
     if(isActor) {
         if(!DeleteTransactionOwnerCurrent(request.entity.epoch,&owner)||!owner.current(&receipt)||!DeleteActorCurrent(&request.entity,&actor,runtimeActor)||
            memcmp(&beforeActor,&cod1Actors[actor.actorIndex],sizeof(beforeActor)))goto done;
-    } else if(!EntityDeleteEligible(&request.entity))goto done;
+    }else if(spawnerIntake){
+        if(!DeleteSpawnerCurrent(&request.entity,spawnerIntake)){failure="spawner after death";goto done;}
+    }else if(!EntityDeleteEligible(&request.entity))goto done;
     if(scriptItem&&!DeleteItemBefore(&request.entity,&item))goto done;
     if(runtimeActor){
         memset(&runtimeCall,0,sizeof(runtimeCall));runtimeCall.input=input;runtimeCall.services=services;
@@ -257,7 +283,10 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
     cod1DeleteFreeFence.input=input;cod1DeleteFreeFence.services=services;
     cod1DeleteFreeFence.request=request;cod1DeleteFreeFence.api=api;
     cod1DeleteFreeFence.owner=owner;
-    if(!isActor&&!scriptItem&&EntityDeleteTriggerEligible(&request.entity,&before)){
+    if(spawnerIntake){
+        cod1DeleteFreeFence.spawnerIntake=spawnerIntake;
+        memcpy(&cod1DeleteFreeFence.runtimeBody,&before,sizeof(before));
+    }else if(!isActor&&!scriptItem&&EntityDeleteTriggerEligible(&request.entity,&before)){
         cod1DeleteFreeFence.trigger=1;
         memcpy(&cod1DeleteFreeFence.runtimeBody,&before,sizeof(before));
     }
@@ -275,6 +304,9 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
         expected->r.linked=qfalse;
     }
     G_FreeEntity(&g_entities[request.entity.slot]);
+    if(spawnerIntake&&(cod1DeleteFreeFence.stage!=2||G_Cod1SpawnerIntakeIdentity(&request.entity))){
+        failure="spawner free";goto done;
+    }
     if((scriptItem||runtimeActor==DELETE_FACTORY_ACTOR)&&cod1DeleteFreeFence.stage!=2)goto done;
     memset(&cod1DeleteFreeFence,0,sizeof(cod1DeleteFreeFence));
     if(cod1EntityDeleteCancelled||G_Cod1EntityMapEpoch()!=request.entity.epoch||
@@ -295,6 +327,8 @@ done:
     if(admitted&&!ok)owner.fail(&receipt);
     cod1EntityDeleteBusy=0;
     if(ok){
+        if(spawnerIntake&&g_debugMove.integer)G_Printf("[spawner retired] owner=%u/%u tick=%d intake=%llu\n",
+            request.entity.slot,request.entity.generation,hostTime,(unsigned long long)spawnerIntake);
         if(runtimeActor>=2 && g_debugMove.integer)G_Printf("[actor retired] owner=%u/%u tick=%d goal=%llu motion=%llu\n",
             request.entity.slot,request.entity.generation,hostTime,(unsigned long long)beforeActor.goal.assignment,
             (unsigned long long)beforeActor.motion.assignment);

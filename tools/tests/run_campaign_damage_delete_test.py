@@ -1,4 +1,4 @@
-"""Generation-owned damage and multiple triggers through script delete and the unlink fence."""
+"""Generation-owned spawners, damage and multiple triggers through script delete and the unlink fence."""
 import argparse
 from pathlib import Path
 import subprocess
@@ -33,11 +33,24 @@ static gentity_t g_entities[MAX_GENTITIES];
 static cod1NativeDamageTrigger_t nativeDamageTriggers[MAX_GENTITIES];
 static int cod1DamageTriggerOwned[MAX_GENTITIES],allowed,live;
 static GscEntityRef cod1DamageTriggerRefs[MAX_GENTITIES];
-static struct { int trigger;gentity_t runtimeBody; } cod1DeleteFreeFence;
+static struct { int trigger,stage;uint64_t spawnerIntake;gentity_t runtimeBody; } cod1DeleteFreeFence;
+enum {ET_GENERAL=0};
+typedef struct {struct {GscEntityRef entity;int team;} snapshot;uint64_t intakeIdentity;} cod1SpawnerRecord_t;
+static cod1SpawnerRecord_t cod1Spawners[MAX_GENTITIES];
+static struct {int first,end;} cod1SpawnerStorage={9,10};
+typedef struct {int phase,busy;struct {GscEntityRef spawner;} request;} C1ActorFactory;
+static C1ActorFactory cod1ActorFactory;
+static unsigned generation=3;
+static int registry=1,item;
+static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){
+ return a->epoch==b->epoch&&a->generation==b->generation&&a->slot==b->slot;
+}
+static int Cod1SpawnerMapCurrent(void){return registry;}
+static int Cod1SpawnerError(char*e,size_t size,const char*why){return 0;}
 static void G_Cod1NativeDamageTriggerThink(gentity_t*e){assert(0);}
 static void foreign(gentity_t*e){assert(0);}
 static int G_Cod1EntitySameAllocation(const GscEntityRef*ref){
- return live&&ref&&ref->epoch==17&&ref->generation==3&&ref->slot==9;
+ return live&&ref&&ref->epoch==17&&ref->generation==generation&&ref->slot==9;
 }
 static int EntityDeleteOwnerAllowed(const GscEntityRef*ref){
  return allowed&&G_Cod1EntitySameAllocation(ref);
@@ -45,7 +58,7 @@ static int EntityDeleteOwnerAllowed(const GscEntityRef*ref){
 static int EntityTriggerOriginEligible(const gentity_t*e){return 0;}
 static int G_Cod1SoundBlendCurrent(const GscEntityRef*r){return 0;}
 static int EntityVisibilityEligible(const gentity_t*e){return 0;}
-static int G_Cod1ItemLifecycleOwns(const GscEntityRef*r){return 0;}
+static int G_Cod1ItemLifecycleOwns(const GscEntityRef*r){return item;}
 static int ScriptItemBody(const GscEntityRef*r){assert(0);return 0;}
 #define G_Cod1TriggerMultipleTouch 41
 typedef struct {
@@ -131,8 +144,64 @@ static void multiple(void){
  assert(passed==160);
  printf("PASS %d multiple/once cases, %d verified unlink transitions and retained timer callbacks\n",f*i,passed);
 }
+static void spawners(void){
+ const GscEntityRef ref={17,9,3};
+ GscEntityRef out;
+ size_t count;
+ gentity_t*e=g_entities+ref.slot;
+ cod1SpawnerRecord_t*s=cod1Spawners+ref.slot;
+ for(int i=0;i<24;i++){
+  memset(e,0,sizeof(*e));
+  memset(&cod1DeleteFreeFence,0,sizeof(cod1DeleteFreeFence));
+  memset(&cod1ActorFactory,0,sizeof(cod1ActorFactory));
+  e->s.number=9;e->s.eType=ET_GENERAL;e->spawnflags=3;e->r.svFlags=SVF_NOCLIENT;
+  e->classname="actor_spawner";live=allowed=registry=1;item=0;
+  generation=3;s->snapshot.entity=ref;s->intakeIdentity=81;
+  cod1DeleteFreeFence.runtimeBody=*e;cod1DeleteFreeFence.spawnerIntake=81;
+  cod1ActorFactory.request.spawner=ref;
+  assert(DeleteSpawnerCurrent(&ref,81)&&!DeleteSpawnerCurrent(&ref,0));
+  assert(G_Cod1SpawnerCollectAll(&out,1,&count,NULL,0)&&count==1&&ActorRefEqual(&out,&ref));
+  switch(i){
+   case 0:break;
+   case 1:cod1ActorFactory.phase=1;cod1ActorFactory.request.spawner.slot++;break;
+   case 2:cod1DeleteFreeFence.stage=1;break;
+   case 3:allowed=0;break;
+   case 4:live=0;break;
+   case 5:registry=0;break;
+   case 6:s->intakeIdentity++;break;
+   case 7:s->snapshot.entity.epoch++;break;
+   case 8:generation++;break;
+   case 9:s->snapshot.entity.generation++;break;
+   case 10:e->r.svFlags=0;break;
+   case 11:e->r.contents=4;break;
+   case 12:e->r.linked=1;break;
+   case 13:e->client=1;break;
+   case 14:e->takedamage=1;break;
+   case 15:e->think=foreign;break;
+   case 16:e->use=1;break;
+   case 17:cod1ActorFactory.phase=2;break;
+   case 18:cod1ActorFactory.busy=1;break;
+   case 19:cod1ActorFactory.phase=4;break;
+   case 20:item=1;break;
+   case 21:s->intakeIdentity=0;break;
+   case 22:cod1DeleteFreeFence.stage=2;break;
+   case 23:cod1DeleteFreeFence.runtimeBody.spawnflags++;break;
+  }
+  assert(DeleteSpawnerCurrent(&ref,81)==(i<3||i>=22));
+  assert(DeleteTransactionOrdinaryCurrent(&ref)==(i<3));
+ }
+ live=0;
+ assert(!G_Cod1SpawnerIntakeIdentity(&ref)&&G_Cod1SpawnerCollectAll(&out,1,&count,NULL,0)&&!count);
+ live=1;generation++;
+ assert(!G_Cod1SpawnerIntakeIdentity(&ref)&&G_Cod1SpawnerCollectAll(&out,1,&count,NULL,0)&&!count);
+ GscEntityRef reused=ref;reused.generation++;
+ assert(!G_Cod1SpawnerIntakeIdentity(&reused)&&!DeleteSpawnerCurrent(&reused,81));
+ generation=3;memset(&cod1DeleteFreeFence,0,sizeof(cod1DeleteFreeFence));
+ puts("PASS 24 typed spawner delete guards, pending and foreign spawn tickets, array removal and slot reuse");
+}
 int main(void){
  int i;
+ spawners();
  for(i=0;i<27;i++){
   GscEntityRef ref={17,9,3};
   gentity_t*e=g_entities+9;
@@ -201,9 +270,17 @@ def main():
         ("g_cod1_trigger_damage.inc", ["static int Cod1DamageTriggerBody", "int G_Cod1DamageTriggerDeleteBody"]),
         ("gsc_host/g_cod1_entity_host.c", ["static int EntityControlInlineModel"]),
         ("gsc_host/g_cod1_entity_delete.inc", ["static int EntityDeleteTriggerEligible", "static int EntityDeleteEligible"]),
-        ("gsc_host/g_cod1_entity_delete_transaction.inc", ["static int DeleteTransactionOrdinaryCurrent"]),
+        ("g_cod1_spawner_registry.inc", ["static int Cod1SpawnerOverlap",
+            "static const cod1SpawnerRecord_t *Cod1SpawnerFind", "uint64_t G_Cod1SpawnerIntakeIdentity",
+            "static int Cod1SpawnerCollect", "int G_Cod1SpawnerCollectAll"]),
+        ("gsc_host/g_cod1_actor_spawn_factory.inc", ["static int ActorFactoryBorrowsSpawner"]),
+        ("gsc_host/g_cod1_entity_delete_transaction.inc", ["static int DeleteSpawnerCurrent",
+            "static int DeleteTransactionOrdinaryCurrent"]),
     ]:
-        source = (GAME / path).read_text(encoding="utf-8")
+        unit = GAME / path
+        if not unit.is_file():
+            unit = ROOT / "src/game" / path
+        source = unit.read_text(encoding="utf-8")
         for name in names:
             start = source.index("\n" + name + "(") + 1
             pieces.append(source[start:source.index("\n}", start) + 2])
