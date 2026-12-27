@@ -814,7 +814,7 @@ static int ActorMapRouteFailure(const cod1ActorLease_t*l,int stage,char*error,si
   "frame or route owner","goal, contact or delay","path publication","gait or stationary scan",
   "animation MAIN","selection confirmation","first goal","bind position","running goal owner",
   "follow update","observation","combat","state queue","death entry","death completion",
-  "pain","turret","contact dispatch","critical overlay","rest at goal","frame allocation","combat exit"
+  "pain","turret","contact dispatch","critical overlay","rest at goal","frame allocation","combat exit","traversal"
  };
  if(error&&cap&&!error[0]){
   const char*phase=(unsigned)stage<sizeof(phases)/sizeof(phases[0])?phases[stage]:"unknown phase";

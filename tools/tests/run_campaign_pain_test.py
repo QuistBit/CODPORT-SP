@@ -15,6 +15,7 @@ CHECK = r"""
 #include <stdio.h>
 #include <string.h>
 #include "bg_cod1_actor_stop14.h"
+typedef struct {unsigned next;float direction[10][2];} C1PathHeading;
 #include "g_cod1_actor_critical_core.h"
 #include "g_cod1_actor_state_consumer_core.h"
 #include "cod1_gsc/gsc_map_ordinary_source.h"
@@ -32,14 +33,17 @@ typedef struct {
 typedef struct {
  struct {int currentTop,currentStack[COD1_CRITICAL_STACK_CAPACITY],claimedNode40,mounted;}turretMount;
  cod1ActorCriticalState_t critical;
- struct {struct {int defaultsightlatency,cell0120,cell024c,cell025c;}allocation;unsigned char pathWords[C1PF_BYTES];int cell0774;}defaults;
+ struct {struct {int defaultsightlatency,cell0120,cell024c,cell025c,cell0134;}allocation;unsigned char pathWords[C1PF_BYTES];int cell0774;}defaults;
  struct {int active,coverRoot,attempt;uint64_t receipt;GscEntityRef enemy;}combat;
- struct {struct {uint64_t serial;}contact;uint64_t frame,goal;int kind,category,source,timeout,singleWait;}mapPath;
+ struct {cod1ActorLease_t contact;uint64_t frame,goal;int kind,category,source,timeout,singleWait;}mapPath;
  struct {int assigned,changed;uint64_t assignment;}goal;
  int pathPlanning,alive,pair;
  uint64_t serial;
  struct {cod1NegotiationPair_t edge;uint64_t serial,goal,frame,ending;int replacedCritical;}mapTraverse;
- struct {struct {float origin[3];} entity;} nativeData;
+ struct {struct {float origin[3];unsigned nativeEntityFlags;} entity;
+  struct {float lookPitch,lookYaw;} orientation;struct {unsigned zeroCells[6];}actor;} nativeData;
+ struct {int active;struct {int turnNext,turnCount;float turnDirections[10][2];}route;}motion;
+ unsigned orientWord130,orientAngles138[3];
  uint64_t pathGraphReceipt,goalGraphReceipt,positionAssignment,damageWorldEpoch,damageReportedEpoch;
  struct {uint64_t serial;GscEntityRef owner;}damageAttacker,avoidance77c;
  cod1ActorScriptedController_t scriptedController;
@@ -56,7 +60,7 @@ typedef struct {int kind;}C1AC14Node;
 typedef struct {unsigned count;}C1ImpactNotice;
 static cod1ActorRecord_t cod1Actors[1];
 static cod1SentientRecord_t cod1Sentients[1];
-static struct {struct {float currentOrigin[3];}r;}g_entities[1];
+static struct {struct {float currentOrigin[3];int linked;}r;}g_entities[2];
 static struct {int time;}level;
 static struct {int integer;}g_debugMove;
 static GscSession scene;
@@ -98,7 +102,7 @@ static cod1ActorCriticalState_t ActorStateQueueKernel(const cod1ActorRecord_t*a)
 static void ActorStateQueueCommit(cod1ActorRecord_t*a,const cod1ActorCriticalState_t*q){a->critical=*q;}
 @ENGAGEMENT@
 static int SentientLeaseForEntity(const GscEntityRef*ref,cod1ActorLease_t*l){
- assert(ref->epoch==5&&ref->slot==1);l->sentientIndex=1;l->entity=*ref;return 1;
+ assert(ref->epoch==5&&ref->slot==1);memset(l,0,sizeof(*l));l->serial=46;l->sentientIndex=1;l->entity=*ref;return 1;
 }
 static int ActorMapCoverAttempt(C1MapEngagement*c,const cod1ActorLease_t*l,int search){
  assert(search&&l->sentientIndex==1);++attempt;return 1;
@@ -275,6 +279,64 @@ static int G_Cod1ActorRoutePublish(GscSession*s,uint64_t id,const cod1ActorRoute
  return 1;
 }
 @TRAVERSE@
+/* The movement fence runs at reservation, root collection and each
+ * trace, not just once on entry to the route dispatcher. Exercise the
+ * real readback with no combat-facing target during traversal. */
+typedef struct {int state;}C1ActorReserveFields;
+typedef struct {cod1ActorLease_t lease;uint64_t runtime,catalog;}C1GARecord;
+typedef struct {uint64_t runtime,catalog;unsigned cell0138,cell013c,cell0140;}C1AIRecord;
+static C1AIRecord cod1ActorImmediate[1];
+static C1GARecord cod1GenericActors[1];
+static int cod1ActorGoalBusy;
+static struct {float value;}g_gravity={800};
+@MOVE_TYPES@
+static int ActorMapDeathSource(const cod1ActorRecord_t*a){return 0;}
+static int ActorMapSelectedPath(const cod1ActorRecord_t*a){return !a->turretMount.currentTop;}
+static int ActorMapPublishCurrent(const C1MapPoseCall*c){return c==&operation.frame;}
+static int ActorMapPositionOnGraph(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,uint64_t graph){return 0;}
+static int ActorMapContactHeld(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){return 0;}
+static int ActorSameSenseOwner(const cod1ActorLease_t*l,const cod1ActorLease_t*k){return 0;}
+static int ActorMapNoticeRead(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,int now,C1MapNotice*o){return 0;}
+static void ActorReserveTransfer(C1ActorReserveFields*f,const C1GARecord*r,int write){
+ assert(r==cod1GenericActors&&!write);f->state=77;
+}
+@MOVE@
+static void checkMotion(cod1ActorRecord_t*a){
+ C1MapMovement m={0};
+ cod1ActorRecord_t prior=*a;
+ m.owner=&operation.frame;m.selection=a->scriptedController.selectionSerial;
+ m.graph=a->goalGraphReceipt;m.pathGraph=a->pathGraphReceipt;m.goal=a->goal.assignment;
+ m.gravity=g_gravity.value;
+ memcpy(m.path,a->defaults.pathWords,sizeof(m.path));
+ cod1GenericActors->lease=operation.frame.clock.owner.lease;
+ g_entities[0].r.linked=1;
+ ActorReserveTransfer(&m.fields,cod1GenericActors,0);
+ assert(ActorMapMovementCurrent(&m));
+ ++m.selection;assert(!ActorMapMovementCurrent(&m));--m.selection;
+ ++m.fields.state;assert(!ActorMapMovementCurrent(&m));--m.fields.state;
+ ++m.path[0];assert(!ActorMapMovementCurrent(&m));--m.path[0];
+ ++m.goal;assert(!ActorMapMovementCurrent(&m));--m.goal;
+ ++a->mapTraverse.serial;assert(!ActorMapMovementCurrent(&m));*a=prior;
+ ++a->mapTraverse.edge.receipt;assert(!ActorMapMovementCurrent(&m));*a=prior;
+ a->mapTraverse.ending=m.selection;assert(!ActorMapMovementCurrent(&m));*a=prior;
+ a->turretMount.currentTop=0;assert(!ActorMapMovementCurrent(&m));*a=prior;
+ ++a->scriptedController.currentSource;assert(!ActorMapMovementCurrent(&m));*a=prior;
+ if(a->combat.active){
+  /* The suspended enemy is not the facing target of this motion.
+   * In regular combat the exact, live target remains mandatory. */
+  assert(SentientLeaseForEntity(&cod1Sentients->enemy,&m.target));
+  assert(!ActorMapMovementCurrent(&m));
+  memset(&a->mapTraverse,0,sizeof(a->mapTraverse));
+  a->turretMount.currentTop=a->critical.top=0;
+  a->mapPath.source=a->scriptedController.currentSource=GSC_MAP_COMBAT;
+  assert(ActorMapMovementCurrent(&m));
+  ++m.target.serial;assert(!ActorMapMovementCurrent(&m));--m.target.serial;
+  ++m.offset130;assert(!ActorMapMovementCurrent(&m));--m.offset130;
+  memset(&m.target,0,sizeof(m.target));assert(!ActorMapMovementCurrent(&m));
+  *a=prior;
+ }
+ assert(ActorMapMovementCurrent(&m)&&!memcmp(a,&prior,sizeof(prior)));
+}
 static void startTraverse(int base,int upper){
  cod1ActorRecord_t*a=cod1Actors;
  unsigned char*p=a->defaults.pathWords;
@@ -319,12 +381,14 @@ static void traverseTest(void){
   assert(a->mapPath.category==6&&a->defaults.allocation.cell024c==2&&!notice&&!pain&&!query);
   assert(claim==(base==1&&!upper));
   a->defaults.allocation.cell024c=mode;
+  checkMotion(a);
   if(change){
    C1PFSetWord(a->defaults.pathWords,0x380,0);
    a->pathGraphReceipt=0;++a->goal.assignment;
   }
   assert(traverseVisit(22)==1&&queries==1&&!routes&&dispatches==2);
   assert(a->mapPath.category==(mode==1?4:mode==2?6:5)&&a->mapPath.goal==1+change);
+  checkMotion(a);
   if(lost)memset(&cod1Sentients->enemy,0,sizeof(cod1Sentients->enemy));
   live=GSC_MAP_OVERLAY_ENDED;
   assert(traverseVisit(23)==0&&queries==2&&routes==1&&dispatches==2);
@@ -347,7 +411,7 @@ static void traverseTest(void){
   if(i==9)++a->mapPath.source;
   assert(traverseVisit(22)==-1&&routes==(i==7)&&a->turretMount.currentTop==1);
  }
- printf("PASS %d traversal entries, live mode updates and replans before POP, 9 stale owners\n",n);
+ printf("PASS %d traversal entries, two movement checks each, live mode updates and replans before POP, 9 stale owners\n",n);
 }
 int main(void){
  traverseTest();
@@ -432,6 +496,15 @@ def main():
     code = code.replace("@OWNER@", selector[start:selector.index("static int ActorMapControllerStack(", start)])
     code = code.replace("@STACK@", function(selector, "ActorMapControllerStack"))
     code = code.replace("@TRAVERSE@", visit[begin:visit.index("/* After the physical range", begin)])
+    step = (HOST / "g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
+    fields = step[step.index("typedef struct C1MapNotice {"):step.index("static int ActorMapSightFraction(")]
+    lo = step.index("typedef struct {\n C1MapPoseCall*owner;")
+    fields += step[lo:step.index("} C1MapMovement;", lo)+len("} C1MapMovement;")]
+    code = code.replace("@MOVE_TYPES@", fields)
+    code = code.replace("@MOVE@", "\n".join((function(selector, "ActorMapControllerPath"),
+                                              function(step, "ActorMapMovementState"),
+                                              function(step, "ActorMapMovementCheck"),
+                                              function(step, "ActorMapMovementCurrent"))))
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "pain.c").write_text(code, encoding="utf-8")

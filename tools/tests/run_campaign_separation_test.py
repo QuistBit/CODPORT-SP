@@ -174,21 +174,22 @@ int main(void){
  }
  {
   char message[128],small[6];
-  for(int n=-1;n<=22;n++){
+  for(int n=-1;n<=23;n++){
    message[0]=0;
    assert(!ActorMapRouteFailure(&self,n,message,sizeof(message)));
    assert(strstr(message,"actor 121/4 route ")==message);
    if(n==3)assert(strstr(message,"gait or stationary scan"));
    if(n==17)assert(strstr(message,"contact dispatch"));
    if(n==21)assert(strstr(message,"combat exit"));
-  if(n<0||n>21)assert(strstr(message,"unknown phase"));else assert(!strstr(message,"unknown phase"));
+   if(n==22)assert(strstr(message,"traversal"));
+   if(n<0||n>22)assert(strstr(message,"unknown phase"));else assert(!strstr(message,"unknown phase"));
    memcpy(message,"script reason",14);
    assert(!ActorMapRouteFailure(&self,n,message,sizeof(message))&&!strcmp(message,"script reason"));
    memset(small,'x',sizeof(small));small[0]=0;
    assert(!ActorMapRouteFailure(&self,n,small,5)&&!small[4]&&small[5]=='x');
    assert(!ActorMapRouteFailure(&self,n,NULL,0));
   }
-  puts("PASS 22 route phases, actor generation, preserved cause and bounded error buffers");
+  puts("PASS 23 route phases, actor generation, preserved cause and bounded error buffers");
   cod1ActorRecord_t saved=*a;
   a->turretMount.currentStack[0]=4;a->combat.active=0;
   a->alive=a->positionPostinit=1;a->pathGraphReceipt=a->goalGraphReceipt=12;

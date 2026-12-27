@@ -285,7 +285,13 @@ static int ActorMapMovementCheck(const C1MapMovement*c,uint64_t interestGraph){
       memcmp(&c->immediate,cod1ActorImmediate+i,sizeof(c->immediate))||
       c->immediate.cell0138!=a->orientAngles138[0]||c->immediate.cell013c!=a->orientAngles138[1]||
       c->immediate.cell0140!=a->orientAngles138[2])))return 0;
- if(c->target.serial){
+ /* A state-11 visit still owns the suspended combat base. Its root
+  * follows the edge yaw, so there is no combat-facing target to
+  * reserve. ActorMapMovementState above checks the live edge, both
+  * stacks, goal, selection source and traversal category on each read. */
+ if(GscMapTraverseSource(a->mapPath.source)){
+  if(c->target.serial||!ActorMapTraverseActive(a))return 0;
+ }else if(c->target.serial){
   cod1ActorLease_t current;
   const cod1SentientRecord_t*t=cod1Sentients+l->sentientIndex;
   if(!a->combat.active||!ActorRefEqual(&a->combat.enemy,&t->enemy)||
