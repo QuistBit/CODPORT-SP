@@ -1,0 +1,282 @@
+"""Verify view, native and composed hand skins using the same local v14 assets."""
+import argparse
+from contextlib import ExitStack
+from pathlib import Path
+import struct
+import zipfile
+
+from run_render_material_common import ROOT, archive_paths, run_probe
+
+
+def pack(data):
+    return struct.pack("<I", len(data)) + data
+
+
+def inputs(args):
+    with ExitStack() as stack:
+        index = {}
+        for path in archive_paths(args):
+            archive = stack.enter_context(zipfile.ZipFile(path))
+            for key in archive.namelist():
+                index[key.lower().replace("\\", "/")] = (archive, key)
+        assets = {}
+
+        def add(key):
+            key = key.lower()
+            if key not in assets:
+                owner, name = index[key]
+                assets[key] = owner.read(name)
+            return assets[key]
+
+        def model(name):
+            metadata = add("xmodel/" + name)
+            lod = metadata[30:metadata.index(0, 30)].decode("ascii")
+            add("xmodelparts/" + lod)
+            add("xmodelsurfs/" + lod)
+
+        for key in sorted(index):
+            if key.startswith("xmodel/viewmodel_hands"):
+                model(key.split("/")[1])
+            if not key.startswith("weapons/sp/") or key.endswith("/"):
+                continue
+            archive, name = index[key]
+            data = archive.read(name).decode("latin1").split("\\")
+            d = dict(zip(data[1::2], data[2::2]))
+            if not d.get("handModel") or not d.get("gunModel"):
+                continue
+            add(key)
+            model(d["handModel"])
+            model(d["gunModel"])
+            for field in ("idleAnim", "adsUpAnim"):
+                if d.get(field):
+                    add("xanim/" + d[field])
+
+        return struct.pack("<I", len(assets)) + b"".join(
+            pack(path.encode("ascii")) + pack(data) for path, data in assets.items())
+
+
+def includes(code):
+    # The inlined loaders normally resolve ../game relative to src/renderer.
+    return code.replace('#include "../game/', '#include "' + (ROOT / "src/game").as_posix() + "/")
+
+
+def math_helpers():
+    source = (ROOT / "src/game/q_math.c").read_text("utf-8")
+    helpers = []
+    for signature in ("void ClearBounds(", "void AddPointToBounds(", "vec_t VectorNormalize("):
+        start = source.index(signature)
+        helpers.append(source[start:source.index("\n}", start) + 2])
+    return "\n".join(helpers)
+
+
+def source():
+    renderer = ROOT / "src/renderer"
+
+    def through(name, signature):
+        text = (renderer / name).read_text("utf-8")
+        return text[:text.index("\n}", text.index(signature)) + 2] + "\n#endif\n"
+
+    return "\n".join((
+        '#include "tr_local.h"',
+        '#include <io.h>',
+        '#include <fcntl.h>',
+        through("tr_cod1_viewmodel.h", "static qboolean R_LoadCod1ViewFrame("),
+        through("tr_cod1_native.h", "static qboolean R_LoadCod1NativeViewWeapon("),
+        (renderer / "tr_cod1_turret_actor_resource.inc").read_text("utf-8"),
+        math_helpers(),
+        TEST,
+    ))
+
+
+TEST = r'''
+#define CHECK(x) do {if(!(x)){fprintf(stderr,"%s line %d failed: %s\n",label,__LINE__,#x);exit(2);}}while(0)
+static const char *label="start";
+static struct {char path[128];int bytes;void *data;} files[512];
+static int fileCount,shaderCount,failView,failNative,failWorld,explicitErrors,weaponErrors;
+static int profiles,nations,surfaceChecks,plainWorld,worldOnly;
+static shader_t shaders[256];
+static model_t slot;
+static cvar_t enabled;
+cvar_t *r_cod1NativeXModel=&enabled;
+trGlobals_t tr;
+refimport_t ri;
+
+static int word(void){
+    int n=0;
+    CHECK(fread(&n,4,1,stdin)==1&&n>0&&n<=16*1024*1024);
+    return n;
+}
+static int readFile(const char *path,void **out){
+    for(int i=0;i<fileCount;i++)if(!_stricmp(path,files[i].path)){
+        *out=files[i].data;
+        return files[i].bytes;
+    }
+    *out=NULL;return -1;
+}
+static void releaseFile(void *data){}
+static void *allocate(int bytes,ha_pref pref){return calloc(1,bytes);}
+static void QDECL message(int level,const char *fmt,...){
+    if(level==PRINT_WARNING){va_list ap;va_start(ap,fmt);vfprintf(stderr,fmt,ap);va_end(ap);}
+}
+static void setCvar(const char *key,const char *value){}
+void QDECL Com_sprintf(char *dst,int n,const char *fmt,...){
+    va_list ap;va_start(ap,fmt);int size=vsnprintf(dst,n,fmt,ap);va_end(ap);CHECK(size>=0&&size<n);
+}
+void Q_strncpyz(char *dst,const char *src,int n){CHECK(strlen(src)<(size_t)n);strcpy(dst,src);}
+int Q_stricmp(const char *a,const char *b){return _stricmp(a,b);}
+int Q_stricmpn(const char *a,const char *b,int n){return _strnicmp(a,b,n);}
+int Q_strncmp(const char *a,const char *b,int n){return strncmp(a,b,n);}
+long myftol(float n){return (long)n;}
+float RadiusFromBounds(const vec3_t a,const vec3_t b){return 1.0f;}
+void R_ClearActorCapturePins(void){}
+model_t *R_AllocModel(void){memset(&slot,0,sizeof(slot));slot.index=1;return &slot;}
+shader_t *R_FindShader(const char *name,int lightmap,qboolean mip){
+    CHECK(!strncmp(name,"skins/",6)&&lightmap==LIGHTMAP_NONE&&mip==qtrue);
+    CHECK(shaderCount<255);
+    shader_t *sh=shaders+(++shaderCount);sh->index=shaderCount;
+    Q_strncpyz(sh->name,name,sizeof(sh->name));return sh;
+}
+
+static void checkMaterial(const char *actual,const xm14Model *meta,int part,int selected,int j,int *bad){
+    const char *leaf=meta->skin[0][j];
+    if(!part&&!selected)leaf=j<2?"viewhands@hand.dds":"viewsleeves_new.tga";
+    CHECK(actual&&!strncmp(actual,"skins/",6));
+    if(strcmp(actual+6,leaf)){
+        if(part)weaponErrors++;
+        else if(selected)explicitErrors++;
+        else (*bad)++;
+    }
+    surfaceChecks++;
+}
+
+static void single(const char *weapon,const char *hands,int bare){
+    static cwDef_t definition;
+    static xm14Model meta[2];
+    cwViewProfile profile;
+    model_t view={0},native={0};
+    cv14BakeFile input[8]={0};
+    int i,j,n,k=0,ready;
+    char path[128],key[128];
+    void *bytes;
+    cod1TurretActorResourceState_t def={0};
+    label=hands[0]?hands:weapon;
+    Com_sprintf(path,sizeof(path),"weapons/sp/%s",weapon);
+    n=readFile(path,&bytes);
+    CHECK(n>0&&CW_Parse(&definition,weapon,bytes,n)>0);
+    ready=CW_ViewProfile(&definition,&profile);
+    if(!ready){
+        /* Missing animation contracts do not prevent world DObj registration. */
+        CHECK(!hands[0]&&!bare);
+        memset(&profile,0,sizeof(profile));
+        CHECK(CW_ViewPath(profile.hands,CW_String(&definition,"handModel"),"xmodel/",1));
+        CHECK(CW_ViewPath(profile.gun,CW_String(&definition,"gunModel"),"xmodel/",1));
+        fprintf(stderr,"world only, no view profile: %s\n",weapon);
+    }
+    CHECK(CW_ViewSelectHands(&profile,hands));
+    Com_sprintf(key,sizeof(key),"%s%s%s",weapon,hands[0]?"@":"",hands);
+    def.version=COD1_TURRET_ACTOR_RESOURCE_VERSION;def.size=sizeof(def);
+    def.partCount=bare?1:2;
+    strcpy(def.model[0],profile.hands);
+    if(!bare){strcpy(def.model[1],profile.gun);strcpy(def.tag[1],"tag_weapon");}
+    for(i=0;i<def.partCount;i++){
+        Com_sprintf(path,sizeof(path),"xmodel/%s",def.model[i]);
+        n=readFile(path,&bytes);
+        CHECK(n>0&&XM14_Model(bytes,n,&meta[i]));
+    }
+    CHECK(meta[0].ns[0]==4);
+    shaderCount=0;
+    CHECK(RE_RegisterCod1TurretActor(&def)==1);
+    CHECK(RE_RegisterCod1TurretActor(&def)==1&&slot.cod1TurretActor);
+    for(i=0;i<def.partCount;i++)for(j=0;j<meta[i].ns[0];j++){
+        shader_t *sh=R_Cod1ActorLodShader(slot.cod1TurretActor,i,0,j);
+        CHECK(sh);
+        checkMaterial(sh->name,&meta[i],i,profile.selectedHands,j,&failWorld);
+    }
+    R_Cod1TurretActorReset();
+    if(bare){plainWorld++;return;}
+    if(!ready){worldOnly++;return;}
+    shaderCount=0;
+    CHECK(R_LoadCod1NativeViewWeapon(&native,key));
+    CHECK(R_LoadCod1ViewFrame(&view,&profile,profile.idle,0,input));
+    md3Header_t *header=view.md3[0];
+    md3Surface_t *surface=(md3Surface_t*)((byte*)header+header->ofsSurfaces);
+    CHECK(header->numSurfaces==meta[0].ns[0]+meta[1].ns[0]);
+    CHECK(native.cod1Native->numSurfaces==header->numSurfaces);
+    for(i=0;i<2;i++)for(j=0;j<meta[i].ns[0];j++,k++){
+        const md3Shader_t *sh=(const md3Shader_t*)((byte*)surface+surface->ofsShaders);
+        checkMaterial(sh->name,&meta[i],i,profile.selectedHands,j,&failView);
+        checkMaterial(native.cod1Native->surfaces[k].shader->name,&meta[i],i,profile.selectedHands,j,&failNative);
+        surface=(md3Surface_t*)((byte*)surface+surface->ofsEnd);
+    }
+    free(header);free(native.cod1Native);
+    for(i=0;i<8;i++)free(input[i].data);
+    if(profile.selectedHands)nations++;else profiles++;
+}
+
+#ifdef COD1_VIEW_HANDS_MATERIAL_H
+static void controls(void){
+    static xm14Model hand;
+    void *bytes;
+    const char *name="viewmodel_hands_new";
+    int n=readFile("xmodel/viewmodel_hands_new",&bytes);
+    CHECK(n>0&&XM14_Model(bytes,n,&hand));
+    for(unsigned j=0;j<4;j++){
+        const char *leaf=hand.skin[0][j];
+        CHECK(C1VM14_Skin0(&hand,name,1,0,j)==leaf);
+        CHECK(C1VM14_Skin0(&hand,name,0,1,j)==leaf);
+        CHECK(C1VM14_Skin0(&hand,"viewmodel_hands",0,0,j)==leaf);
+        CHECK(C1VM14_Skin0(&hand,"viewmodel_hands_sten",0,0,j)==leaf);
+    }
+    CHECK(!C1VM14_Skin0(&hand,name,0,0,4));
+    hand.ns[1]=1;
+    CHECK(C1VM14_Skin0(&hand,name,0,0,0)==hand.skin[0][0]);
+    hand.ns[1]=0;
+    hand.ns[0]=3;
+    CHECK(C1VM14_Skin0(&hand,name,0,0,0)==hand.skin[0][0]);
+    hand.ns[0]=4;
+    strcpy(hand.skin[0][3],"authored.tga");
+    for(unsigned j=0;j<4;j++)CHECK(C1VM14_Skin0(&hand,name,0,0,j)==hand.skin[0][j]);
+}
+#endif
+
+int main(void){
+    _setmode(_fileno(stdin),_O_BINARY);
+    fileCount=word();CHECK(fileCount<=512);
+    for(int i=0;i<fileCount;i++){
+        int n=word();CHECK(n<128&&fread(files[i].path,1,n,stdin)==n);
+        n=word();files[i].bytes=n;files[i].data=calloc(1,n+1);
+        CHECK(files[i].data&&fread(files[i].data,1,n,stdin)==n);
+    }
+#ifdef COD1_VIEW_HANDS_MATERIAL_H
+    controls();
+#endif
+    tr.registered=qtrue;enabled.integer=3;
+    ri.FS_ReadFile=readFile;ri.FS_FreeFile=releaseFile;ri.Hunk_Alloc=allocate;
+    ri.Printf=message;ri.Cvar_Set=setCvar;
+    for(int i=0;i<fileCount;i++){
+        const char *s=files[i].path;
+        if(!strncmp(s,"weapons/sp/",11))single(s+11,"",0);
+        if(!strncmp(s,"xmodel/viewmodel_hands_",23)&&strcmp(s+7,"viewmodel_hands_new")&&
+           strcmp(s+7,"viewmodel_hands_sten"))single("bar",s+7,0);
+    }
+    single("bar","",1);single("sten","",1);
+    CHECK(profiles+worldOnly>=33&&profiles>=32&&nations>=13&&plainWorld==2);
+    for(int i=0;i<fileCount;i++)free(files[i].data);
+    printf("profiles=%d selected=%d bare=%d onlyWorld=%d surfaces=%d view=%d native=%d world=%d explicit=%d guns=%d\n",
+           profiles,nations,plainWorld,worldOnly,surfaceChecks,failView,failNative,failWorld,explicitErrors,weaponErrors);
+    return 0;
+}
+'''
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    source_files = parser.add_mutually_exclusive_group(required=True)
+    source_files.add_argument("--main", type=Path)
+    source_files.add_argument("--manifest", type=Path)
+    parser.add_argument("--asan", action="store_true")
+    args = parser.parse_args()
+    row, = run_probe(includes(source()), "renderer", args.asan, inputs(args))
+    print(row)
+    if not row.endswith("view=0 native=0 world=0 explicit=0 guns=0"):
+        raise SystemExit(1)

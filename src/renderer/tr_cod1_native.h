@@ -12,6 +12,7 @@
  */
 #ifndef TR_COD1_NATIVE_H
 #define TR_COD1_NATIVE_H
+#include "cod1_view_hands_material.h"
 
 #define COD1_NATIVE_MAX_SURFACES (XM14_SURFS * 2)
 #define COD1_NATIVE_MAX_TAGS CV14_WEAPON_TAGS
@@ -174,12 +175,13 @@ static qboolean R_LoadCod1NativeViewWeapon(model_t *mod,const char *resourceName
 
     /* Keep exact accepted adapter material mapping, but do not copy any MD3
      * coordinate clamps or hide/collapse workarounds into native rendering. */
-    knownHands=!profile.selectedHands && (!strcmp(profile.hands,"viewmodel_hands_new") || !strcmp(profile.hands,"viewmodel_hands_sten"));
+    knownHands=C1VM14_DefaultHandLod(profile.hands,profile.selectedHands)!=NULL;
     if(knownHands && mesh[0].ns!=4){stage="native hands material layout";goto done;}
     for(i=0;i<2;i++)for(j=0;j<mesh[i].ns;j++) {
         if(numSurfaces>=COD1_NATIVE_MAX_SURFACES){stage="native surface limit";goto done;}
-        if(!i && knownHands)Q_strncpyz(materialNames[i][j],j<2?"skins/viewhands@hand.dds":"skins/viewsleeves_new.tga",MAX_QPATH);
-        else if(!CW_ViewPath(materialNames[i][j],models[i].skin[0][j],"skins/",0)){stage="native material path";goto done;}
+        if(!CW_ViewPath(materialNames[i][j],C1VM14_Skin0(models+i,profile.hands,profile.selectedHands,i,j),"skins/",0)){
+            stage="native material path";goto done;
+        }
         materials[i][j]=R_FindShader(materialNames[i][j],LIGHTMAP_NONE,qtrue);
         if(materials[i][j]->defaultShader)ri.Printf(PRINT_WARNING,"CoD1 native: missing material %s\n",materialNames[i][j]);
         if(mesh[i].s[j].nv<=0 || mesh[i].s[j].nt<=0){stage="native empty surface";goto done;}

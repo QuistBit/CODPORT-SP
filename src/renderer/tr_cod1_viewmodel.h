@@ -3,6 +3,7 @@
 #ifndef TR_COD1_VIEWMODEL_H
 #define TR_COD1_VIEWMODEL_H
 #include "cod1_viewmodel14.h"
+#include "cod1_view_hands_material.h"
 #include "tr_cod1_viewtags.h"
 #define COD1_WEAPONDEF_IMPLEMENTATION
 #include "../game/bg_cod1_weapondef.h"
@@ -219,7 +220,7 @@ static qboolean R_LoadCod1ViewFrame(model_t *mod,const cwViewProfile *profile,co
     cv14Transform root,attachment;md3Tag_t tags[CV14_WEAPON_TAGS];int numTags;md3Header_t *header;md3Frame_t *frame;md3Surface_t *surf;
     md3Shader_t *material;md3Triangle_t *tri;md3St_t *st;md3XyzNormal_t *xyz;shader_t *shader;
     int size,i,j,k,q,found=0,surfaces=0,verts=0,tris=0;char texture[MAX_QPATH];const char *stage="allocation";
-    qboolean ok=qfalse;int knownHands=!profile->selectedHands && (!strcmp(profile->hands,"viewmodel_hands_new") || !strcmp(profile->hands,"viewmodel_hands_sten"));memset(mesh,0,sizeof(mesh));
+    qboolean ok=qfalse;int knownHands=C1VM14_DefaultHandLod(profile->hands,profile->selectedHands)!=NULL;memset(mesh,0,sizeof(mesh));
     idle=(cv14Pose*)calloc(1,sizeof(*idle));hip=(cv14Pose*)calloc(1,sizeof(*hip));
     sk=(cv14Skeleton*)calloc(1,sizeof(*sk));models=(xm14Model*)calloc(2,sizeof(*models));
     if(!idle || !hip || !sk || !models)goto done;
@@ -246,7 +247,8 @@ static qboolean R_LoadCod1ViewFrame(model_t *mod,const cwViewProfile *profile,co
     if(knownHands && mesh[0].ns!=4)goto done;
     stage="MD3 geometry/material limits";
     for(i=0;i<2;i++)for(j=0;j<mesh[i].ns;j++) {
-        if((i || !knownHands) && !CW_ViewPath(texture,models[i].skin[0][j],"skins/",0))goto done;
+        const char *skin=C1VM14_Skin0(models+i,profile->hands,profile->selectedHands,i,j);
+        if(!CW_ViewPath(texture,skin,"skins/",0))goto done;
         for(k=0;k<mesh[i].s[j].nv;k++)for(q=0;q<3;q++)
             if(!(mesh[i].s[j].v[k].xyz[q]>=-512 && mesh[i].s[j].v[k].xyz[q]<512))goto done;
     }
@@ -270,8 +272,7 @@ static qboolean R_LoadCod1ViewFrame(model_t *mod,const cwViewProfile *profile,co
         surf->ofsTriangles=surf->ofsShaders+sizeof(*material);surf->ofsSt=surf->ofsTriangles+src->nt*sizeof(*tri);
         surf->ofsXyzNormals=surf->ofsSt+src->nv*sizeof(*st);surf->ofsEnd=R_CV14SurfaceSize(src);
         material=(md3Shader_t*)((byte*)surf+surf->ofsShaders);
-        if(!i && knownHands)Q_strncpyz(texture,j<2?"skins/viewhands@hand.dds":"skins/viewsleeves_new.tga",sizeof(texture));
-        else CW_ViewPath(texture,models[i].skin[0][j],"skins/",0);
+        CW_ViewPath(texture,C1VM14_Skin0(models+i,profile->hands,profile->selectedHands,i,j),"skins/",0);
         Q_strncpyz(material->name,texture,sizeof(material->name));shader=R_FindShader(texture,LIGHTMAP_NONE,qtrue);
         material->shaderIndex=shader->defaultShader?0:shader->index;
         if(shader->defaultShader)ri.Printf(PRINT_WARNING,"CoD1 viewmodel: missing material %s\n",texture);

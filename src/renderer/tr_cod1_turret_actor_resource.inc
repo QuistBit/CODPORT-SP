@@ -1,4 +1,5 @@
 #include "tr_cod1_turret_actor.h"
+#include "cod1_view_hands_material.h"
 static cod1TurretActorModel_t *cod1TurretActorResources;
 /* Skinning is synchronous on the renderer front end. Only the final draw
  * vertices and the animated bounds have to survive until backend completion. */
@@ -100,7 +101,9 @@ qhandle_t RE_RegisterCod1TurretActor(const cod1TurretActorResourceState_t*input)
   C1AA575_Build(r->resource,&r->poseBounds);C1AA575_BuildLevels(r->resource,&r->lodBounds,C1AA14_LODS);
  }
  for(i=0;i<(unsigned)def.partCount;i++)for(j=0;j<(unsigned)r->resource->part[i].mesh.numSurfaces;j++){
-  char path[128];if(!R_Cod1TurretActorPath(path,"skins/",r->resource->part[i].model.skin[0][j]))goto done;
+  char path[128];
+  const char *skin=C1VM14_Skin0(&r->resource->part[i].model,def.model[i],0,i,j);
+  if(!R_Cod1TurretActorPath(path,"skins/",skin))goto done;
   r->shader[i][j]=R_FindShader(path,LIGHTMAP_NONE,qtrue);if(!r->shader[i][j]||r->shader[i][j]->defaultShader)goto done;
  }
  model=R_AllocModel();if(!model)goto done;
