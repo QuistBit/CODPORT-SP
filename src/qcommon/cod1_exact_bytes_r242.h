@@ -9,6 +9,27 @@
 __declspec(noinline) static int R242ExactSSEBytesEqual(const void *va,const void *vb,size_t n) {
     const unsigned char *a=(const unsigned char *)va,*b=(const unsigned char *)vb;
     const __m128i zero=_mm_setzero_si128();
+    /* An aligned image can compare directly against memory. Each equal
+     * dword contributes four all-one bytes, so a failed lane stays clear
+     * through the AND reduction. Check the original tail below. */
+    if(n>=1024&&!(((size_t)a|(size_t)b)&15u)) {
+        /* Keep an early mismatch in a large snapshot bounded to one KiB. */
+        do {
+            unsigned blocks=16;
+            __m128i eq0=_mm_set1_epi32(-1),eq1=eq0,eq2=eq0,eq3=eq0;
+            do {
+                const __m128i *left=(const __m128i *)a,*right=(const __m128i *)b;
+                eq0=_mm_and_si128(eq0,_mm_cmpeq_epi32(_mm_load_si128(left),_mm_load_si128(right)));
+                eq1=_mm_and_si128(eq1,_mm_cmpeq_epi32(_mm_load_si128(left+1),_mm_load_si128(right+1)));
+                eq2=_mm_and_si128(eq2,_mm_cmpeq_epi32(_mm_load_si128(left+2),_mm_load_si128(right+2)));
+                eq3=_mm_and_si128(eq3,_mm_cmpeq_epi32(_mm_load_si128(left+3),_mm_load_si128(right+3)));
+                a+=64;b+=64;
+            } while(--blocks);
+            eq0=_mm_and_si128(_mm_and_si128(eq0,eq1),_mm_and_si128(eq2,eq3));
+            if(_mm_movemask_ps(_mm_castsi128_ps(eq0))!=15)return 0;
+            n-=1024;
+        } while(n>=1024);
+    }
     while(n>=64) {
         __m128i d0=_mm_xor_si128(_mm_loadu_si128((const __m128i *)(a)),_mm_loadu_si128((const __m128i *)(b)));
         __m128i d1=_mm_xor_si128(_mm_loadu_si128((const __m128i *)(a+16)),_mm_loadu_si128((const __m128i *)(b+16)));
