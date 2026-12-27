@@ -68,7 +68,7 @@ static int R_Cod1WorldLOD(const trRefEntity_t *ent, const model_t *model) {
     distance = C1LOD_Distance(tr.viewParms.or.origin, ent->e.origin, multiplier,
                               r_lodbias->value, entityScale);
     lod = C1LOD_Select(distance, base->distance, (unsigned)model->numLods,
-                       override[0] >= 0 ? override : NULL, forced->value);
+                       override[0] >= 0 ? override : NULL, C1LOD_ForcedDistance(forced->value));
     /* A missing optional mesh may fall back to a closer complete level.
      * A negative selector result is an authored visibility cutoff. */
     while (lod > 0 && !model->md3[lod]) --lod;

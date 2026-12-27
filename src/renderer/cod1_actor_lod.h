@@ -19,6 +19,12 @@ static inline float C1LOD_Distance(const float eye[3], const float origin[3],
     return entityScale != 0 ? distance / entityScale : distance;
 }
 
+/* The effective r_lodViewDist in recorded SP cvar setup is zero when
+ * the override is disabled. Preserve the cvar itself for console queries. */
+static inline float C1LOD_ForcedDistance(float setting) {
+    return setting > 0.0f ? setting : 0.0f;
+}
+
 static inline int C1LOD_Select(float distance, const float bands[3], unsigned count,
                               const float overrides[3], float forced) {
     if (forced > 0) distance = forced;

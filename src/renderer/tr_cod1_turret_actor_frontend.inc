@@ -52,7 +52,7 @@ static cod1TurretActorSubmission_t *R_ResolveActorLod(trRefEntity_t *ent,
     for (part = 0; part < resource->resource->partCount; ++part) {
         const xm14Model *model = &resource->resource->part[part].model;
         unsigned count = model->lod[2][0] ? 3 : model->lod[1][0] ? 2 : 1;
-        int level = C1LOD_Select(distance, model->distance, count, bands, r_actorViewDist->value);
+        int level = C1LOD_Select(distance, model->distance, count, bands, C1LOD_ForcedDistance(r_actorViewDist->value));
         while (level > 0 && !R_Cod1ActorLodAvailable(resource, part, (unsigned)level)) --level;
         levels[part] = (signed char)level;
         shown += level >= 0;
