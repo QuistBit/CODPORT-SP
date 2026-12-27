@@ -166,7 +166,6 @@ static int ceRangeReplay(int id,const vec3_t origin,const vec3_t basis[3],
     int i,at=0,visible=0,physical=0;
     struct ceRangeTrace_s t={0};
     unsigned drawn[(CE_LIVE+31)/32]={0};
-    if(ceRangeSeeking)return -2;
     if(!ceRangeGraph(id,0,height,&physical))return -1;
     if(physical) {
         if(!cg.snap || CG_Cod1RenderTestSolidCount()!=0)return -1;
@@ -188,7 +187,6 @@ static int ceRangeReplay(int id,const vec3_t origin,const vec3_t basis[3],
      * active slot span, allocation probes, spawn attempts and 8 ms ticks.
      * Failure is reported before submitting any part of an incomplete tree. */
     q.work=CE_LIVE*1024;
-    ceRangeSeeking=1;
     q.pages=pages;q.budget=CE_BUDGET;q.serial=ceScriptSerial;
     t.hostRandom=ceState.random;
     ceState.random=0xa61579b3U;
@@ -237,6 +235,5 @@ static int ceRangeReplay(int id,const vec3_t origin,const vec3_t basis[3],
         ++visible;
     }
     for(i=0;i<q.count;i+=CE_RANGE_PAGE)free(pages[i/CE_RANGE_PAGE]);
-    ceRangeSeeking=0;
     return visible;
 }

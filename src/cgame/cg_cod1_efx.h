@@ -255,8 +255,8 @@ static void ceCheckClock(void) {
 typedef struct {
     ceLive *rows;
     int count,capacity;
-    /* Only the script range scheduler uses these fields. Plain samples
-     * and view attachments retain their sequential, one-shot storage. */
+    /* Script samples own their budget and serial. The scheduler alone
+     * needs pages. View attachments keep their existing shot accounting. */
     ceLive **pages;
     int failed,cursor,budget,work;
     double now;
@@ -359,8 +359,12 @@ static void ceMakeInto(int id,int primId,const vec3_t origin,const vec3_t basis[
     life=ceSample(p->life);
     if(at+(double)life<=(q?q->now:(double)cg.time))return;
     if(range && !q) {
-        if(range->count>=range->capacity || ceState.budget<=0)return;
-        --ceState.budget;
+        int *budget=c->mode==6?&range->budget:&ceState.budget;
+        if(range->count>=range->capacity || *budget<=0) {
+            if(c->mode==6)range->failed=1;
+            return;
+        }
+        --*budget;
         l=range->rows+range->count++;
         l->used=1;
     } else {
@@ -373,7 +377,7 @@ static void ceMakeInto(int id,int primId,const vec3_t origin,const vec3_t basis[
     l->script=c->mode==6||c->mode==7;
     if(c->mode==7&&ceWorldSpawning.owner&&(p->flags&CE_RELATIVE)){l->worldOwner=ceWorldSpawning.owner;l->worldEpoch=ceWorldSpawning.epoch;l->worldGeneration=ceWorldSpawning.generation;VectorCopy(pos,l->worldLocal);}
     if(l->script) {
-        uint64_t *serial=q?&q->serial:&ceScriptSerial;
+        uint64_t *serial=range && c->mode==6?&range->serial:&ceScriptSerial;
         ceScriptAdvance(serial);l->scriptSerial=*serial;
         l->scriptCacheGeneration=ceScriptCacheGeneration;
         l->scriptSceneGeneration=ceScriptSceneGeneration;

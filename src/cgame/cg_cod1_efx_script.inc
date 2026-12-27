@@ -298,9 +298,13 @@ static int ceSampleRange(int id,const vec3_t origin,const vec3_t basis[3],
            ((p->flags&~(CE_ALPHA|CE_SHADER_TIME)) && !ceStandaloneImpactParticle(p)))return -1;
         sample.capacity+=(int)floorf(fmaxf(p->count.a,p->count.b)+0.5f);
     }
-    ceCheckClock();scene=ceScriptSceneGeneration;
+    /* This is a read of a chosen age. In particular a reversed client
+     * clock must not retire gameplay rows, clear shots or advance a scene.
+     * Respect an already depleted tick without charging the live budget. */
     if(!sample.capacity)return 0;
-    if(sample.capacity>CE_LIVE || sample.capacity>ceState.budget)return -2;
+    sample.budget=ceState.budgetTime==cg.time?ceState.budget:CE_BUDGET;
+    sample.serial=ceScriptSerial;
+    if(sample.capacity>CE_LIVE || sample.capacity>sample.budget)return -2;
     sample.rows=(ceLive *)calloc((size_t)sample.capacity,sizeof(*sample.rows));
     if(!sample.rows)return -2;
     /* No trap or callback during ceSpawnInto. Use identical input for the
@@ -309,10 +313,11 @@ static int ceSampleRange(int id,const vec3_t origin,const vec3_t basis[3],
     ceState.random=0xa61579b3U;
     ceSpawnInto(id,origin,basis,lease->time,0,&sample);
     ceState.random=saved;
+    if(sample.failed) { free(sample.rows);return -2; }
     for(i=0;i<sample.count;i++) {
         ceLive *l=sample.rows+i;
         double now=lease->time,at;
-        if(!ceScriptCurrent(lease) || scene!=ceScriptSceneGeneration) { visible=-2;break; }
+        if(!ceRangeCurrent(lease,scene)) { visible=-2;break; }
         l->start-=ms;l->end-=ms;l->last-=ms;l->emitTick-=ms;
         if(now<l->start || now>=l->end)continue;
         /* Live particles share the effect's update boundaries. A start
@@ -324,7 +329,7 @@ static int ceSampleRange(int id,const vec3_t origin,const vec3_t basis[3],
         ++visible;
     }
     free(sample.rows);
-    if(!ceScriptCurrent(lease) || scene!=ceScriptSceneGeneration)return -2;
+    if(!ceRangeCurrent(lease,scene))return -2;
     return visible;
 }
 static int ceScriptPlay(int id,const float origin[3],int directed,
@@ -333,7 +338,6 @@ static int ceScriptPlay(int id,const float origin[3],int directed,
     vec3_t copiedOrigin,copiedDirection,basis[3];
     uint64_t scene=ceScriptSceneGeneration;
     int i;
-    if(sampleMs>=0 && ceRangeSeeking)return -2;
     lease.admission=admission;lease.user=user;lease.generation=ceScriptCacheGeneration;lease.time=cg.time;
     if(!ceScriptCurrent(&lease) || !origin || (directed!=0 && directed!=1) ||
        id<=0 || id>ceState.cacheCount || ceState.cache[id-1].mode!=6 ||
@@ -365,7 +369,8 @@ static int ceScriptPlay(int id,const float origin[3],int directed,
     if(!ceScriptCurrent(&lease) || id>ceState.cacheCount ||
        ceState.cache[id-1].state!=2 || !ceSoundReady(ceState.cache+id-1) ||
        (ceState.cache[id-1].sound && scene!=ceScriptSceneGeneration))return 0;
-    if(sampleMs>=0)return ceSampleRange(id,copiedOrigin,basis,sampleMs,&lease);
+    if(sampleMs>=0)return ceRangeSeeking==1?
+        ceSampleRange(id,copiedOrigin,basis,sampleMs,&lease):-2;
     ceCheckClock();
     ceSpawn(id,copiedOrigin,basis,cg.time,0);
     ++ceState.played;
@@ -378,8 +383,15 @@ int CG_Cod1EfxScriptPlay(int id,const float origin[3],int directed,
 }
 int CG_Cod1EfxRangeSample(int id,const float origin[3],int directed,
     const float direction[3],cod1ScriptFxAdmission_t admission,void *user,int ms) {
-    if(ms<0 || ms>86400000)return -2;
-    return ceScriptPlay(id,origin,directed,direction,admission,user,ms);
+    int result;
+    /* Cover admission callbacks as well as projection and draw callbacks.
+     * Both direct and graph samples can be cancelled by a range reset. */
+    if(ms<0 || ms>86400000 || ceRangeSeeking)return -2;
+    ceRangeSeeking=1;
+    result=ceScriptPlay(id,origin,directed,direction,admission,user,ms);
+    if(ceRangeSeeking<0)result=-2;
+    ceRangeSeeking=0;
+    return result;
 }
 
 /* A full tag frame contains roll which cannot be reconstructed from its

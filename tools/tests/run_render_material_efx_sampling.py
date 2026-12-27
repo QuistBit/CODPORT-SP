@@ -236,7 +236,8 @@ int main(void){
     strcpy(cgs.mapname,"maps/pathfinder.bsp");CHECK(!sample(1,50));
     strcpy(cgs.mapname,"maps/render_test.bsp");
     CHECK(sample(1,-1)==-2&&sample(1,86400001)==-2);
-    ceState.budget=0;CHECK(sample(1,50)==-2);cg.time++;
+    ceState.budgetTime=cg.time;ceState.budget=0;
+    CHECK(sample(1,50)==-2&&!ceState.budget);cg.time++;
     stopOnDraw=1;CHECK(sample(1,50)==-2&&!stopOnDraw);
     ceState.cache[0].def->prim[0].type=CE_EMITTER;CHECK(sample(1,50)==-1);
     for(j=0;j<CE_LIVE;j++)CHECK(!ceState.live[j].used);
