@@ -168,20 +168,27 @@ static void RTC_SelectView(void) {
     rtc.view.slot=rtc.slot;
     Q_strncpyz(rtc.view.name,name,sizeof(rtc.view.name));
 }
+/* The projection and Native-2 submission must use the same shot. A new
+ * plan name can already be visible while its snapshot is still pending. */
+const cgRenderTestView_t *CG_RenderTestCurrentView(void) {
+    if (!cg_renderTestActive || !cg.snap || !rtc.serial || !rtc.view.name[0]) return NULL;
+    if (rtcBatch.state>=2 && rtc.serial==rtcBatch.serial) return NULL;
+    return &rtc.view;
+}
 qboolean CG_RenderTestFirstPerson(void) {
     if (!cg_renderTestActive || !cg.snap || !rtc.serial || !rtc.view.name[0]) return qfalse;
-    /* Never bind the next shot to the previous snapshot, even for
-     * contiguous captures of one model. Keep the live gun out of failures. */
-    if (rtcBatch.state<2 || rtc.serial!=rtcBatch.serial)
-        CG_RenderTestViewPose(&rtc.view,rtc.elapsed);
+    /* Keep the live gun out of pending or failed samples. */
+    if (CG_RenderTestCurrentView()) CG_RenderTestViewPose(&rtc.view,rtc.elapsed);
     return qtrue;
 }
 void CG_RenderTestView(void) {
     char zone[8];
-    vec3_t center,angles,forward;
-    int serial=RTC_Read("rt_serial",0,1000000000,0),i,dist,height,yaw;
-    int hands=0;
-    if (!serial || !cg.snap) return;
+    int serial=RTC_Read("rt_serial",0,1000000000,0),i;
+    if (!serial || !cg.snap) {
+        rtc.cam=0;
+        rtc.view.name[0]=0;
+        return;
+    }
     if (serial!=rtc.serial) RTC_Plan(serial);
     trap_Cvar_VariableStringBuffer("rt_zone",zone,sizeof(zone));
     rtc.zone=RT_Zone(*zone);
@@ -197,6 +204,12 @@ void CG_RenderTestView(void) {
         s->seen=s->submitted=s->handle=0;
         s->path=NULL;
     }
+}
+/* Preserve the authored camera placement after the normal player transform.
+ * The native ADS root is already part of the sampled tag_torso pose. */
+void CG_RenderTestCamera(void) {
+    vec3_t center,angles,forward;
+    int i,dist,height,yaw,hands=0;
     if (!rtc.cam) return;
     RT_Center(rtc.zone,center);
     if (!rtc.view.name[0] && rtc.slot>=0) for (i=0;i<rtc.count;i++) {

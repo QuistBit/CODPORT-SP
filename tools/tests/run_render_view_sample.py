@@ -42,7 +42,8 @@ def payload(args):
                 raise ValueError(f"Expected all local SP weapons. Found {len(weapons)}")
         else:
             weapons = {"bar": (rb"WEAPONFILE\gunModel\gun\handModel\hands\idleAnim\idle\fireAnim\fire"
-                               rb"\dropAnim\idle\raiseAnim\idle\boltAction\1\reloadAnim\idle")}
+                               rb"\dropAnim\idle\raiseAnim\idle\boltAction\1\reloadAnim\idle"
+                            rb"\aimDownSight\1\adsZoomFov\50\adsFireAnim\fire\adsUpAnim\idle\adsDownAnim\idle")}
             headers = {"xanim/"+k: struct.pack("<HHHBH",14,n,1,0,20) for k,n in (("idle",1),("fire",9))}
 
     def word(n):
@@ -58,6 +59,13 @@ def payload(args):
 def sources(work):
     def read(name):
         return (work / name).read_text(encoding="utf-8")
+    camera = read("cg_view.c")
+    begin = camera.index("void CG_Zoom( void ) {")
+    end = camera.index("\n}", camera.index("static int CG_CalcFov( void ) {")) + 2
+    order = [camera.index(call) for call in ("CG_RenderTestView();", "inwater = CG_CalcViewValues();",
+                                              "CG_RenderTestCamera();", "CG_ApplyShakeCamera();")]
+    if sorted(order) != order:
+        raise ValueError("Shot selection must precede projection and camera placement")
     rtc = read("cg_cod1_render_test.inc")
     batch = read("cg_cod1_render_batch.inc")
     native = read("cg_cod1_native_anim.h")
@@ -69,6 +77,7 @@ def sources(work):
         batch[:batch.index("static void RTC_PlanBegin(")],
         batch[batch.index("static void RTC_Set("):batch.index("static void RTC_PlanFinish(")],
         rtc[rtc.index("static void RTC_Plan("):rtc.index("static int RTC_FxAllowed(")],
+        camera[begin:end],
         TEST,
     ))
 
@@ -79,6 +88,8 @@ def main(args, changes=None, directory=None):
         work = stage(Path(tmp))
         for path, content in (changes or {}).items():
             (work / Path(path).name).write_text(content, encoding="utf-8")
+        if not (work / "cg_view.c").exists():
+            shutil.copyfile(ROOT / "src/cgame/cg_view.c", work / "cg_view.c")
         if not (work / "cg_weapons.c").exists():
             shutil.copyfile(ROOT / "tools/source-revisions/campaign/src/cgame/cg_weapons.c",
                             work / "cg_weapons.c")
@@ -88,7 +99,7 @@ def main(args, changes=None, directory=None):
                "/I.", "/I../game", "/I../renderer", "/I../qcommon"]
         cmd += ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
         if args.compile_units:
-            subprocess.run(cmd + ["/c", "cg_weapons.c", "cg_ents.c"], cwd=work, check=True)
+            subprocess.run(cmd + ["/c", "cg_weapons.c", "cg_ents.c", "cg_view.c"], cwd=work, check=True)
         subprocess.run(cmd + ["probe.c", "../game/q_math.c", "../game/q_shared.c",
                               "/link", "/OPT:REF", "/incremental:no"], cwd=work, check=True)
         subprocess.run([work / "probe.exe"],cwd=work,input=data,check=True)
@@ -99,6 +110,9 @@ PREFIX = r'''
 #include "cg_local.h"
 #include "cg_cod1_render_test.h"
 #include "../game/bg_cod1_viewprofile.h"
+#include "../game/bg_cod1_combat.h"
+#include "cg_cod1_wide.h"
+#include "cg_cod1_ads_zoom.h"
 #include "../game/bg_cod1_render_range.h"
 #include <io.h>
 #include <fcntl.h>
@@ -118,6 +132,8 @@ static cod1NativeAnimState_t pose;
 static snapshot_t snap;
 cg_t cg;
 cgs_t cgs;
+vmCvar_t cg_fov,cg_zoomDefaultBinoc,cg_zoomDefaultSnooper,cg_zoomDefaultSniper,cg_zoomDefaultFG;
+int CG_PointContents(const vec3_t p,int pass){return 0;}
 
 void QDECL CG_Printf(const char*fmt,...) {
     char text[512]; va_list va;
@@ -186,6 +202,8 @@ static void load(void){
         CHECK(word()==9 && fread(headers[i],1,9,stdin)==9);
     }
     cg.snap=&snap;cg_renderTestActive=qtrue;
+    cg.time=900;cg_fov.value=90;cg.refdef.width=960;cg.refdef.height=540;
+    cg.predictedPlayerState.weapon=WP_BAR;cg.predictedPlayerState.stats[STAT_HEALTH]=100;
     trap_Cvar_Set("rt_serial","1");trap_Cvar_Set("r_cod1NativeXModel","3");
     CG_RenderTestView();
 }
@@ -196,9 +214,86 @@ static int apply(const char*row){
     RTC_PlanApply(rtcBatch.shot);
     return 1;
 }
+static void cameraFrame(void);
 static void sync(int age){
     trap_Cvar_Set("rt_serial",va("%d",rtc.serial+1));
-    trap_Cvar_Set("rt_clock",va("%d",age));CG_RenderTestView();
+    trap_Cvar_Set("rt_clock",va("%d",age));cameraFrame();
+}
+static int zoomSamples,projectionChecks,projectionErrors,liveConflictErrors;
+static void cameraFrame(void){
+    /* Use the same read / player projection / camera order as CG_DrawActiveFrame. */
+    CG_RenderTestView();
+    CHECK(!CG_CalcFov());
+    CG_RenderTestCamera();
+}
+static int projectionMatches(float virtualFov){
+    double span=fmin(cg.refdef.width,cg.refdef.height*(4.0/3.0));
+    double lens=span*.5/tan(virtualFov*M_PI/360.0);
+    double x=atan2(cg.refdef.width*.5,lens)*360/M_PI;
+    double y=atan2(cg.refdef.height*.5,lens)*360/M_PI;
+    return fabs(cg.refdef.fov_x-x)<.0001 && fabs(cg.refdef.fov_y-y)<.0001;
+}
+static void projection(int index,int slot){
+    static const int dims[][3]={{960,540,90},{640,480,80},{3440,1440,100}};
+    playerState_t saved=cg.predictedPlayerState;
+    const cwDef_t *d=&cwDefs[index];
+    int i,j,ads=slot==3 && CW_Number(d,"aimDownSight");
+    vec3_t center,expected,forward,angles={5,0,0};
+    RT_Center(5,center);center[2]+=249;
+    AngleVectors(angles,forward,NULL,NULL);
+    VectorMA(center,-810,forward,expected);
+    if(ads){
+        CHECK(pose.weight[CN_ADS_UP]==1 && pose.time[CN_ADS_UP]==1 && !pose.weight[CN_ADS_DOWN]);
+        zoomSamples++;
+    }else if(CW_Number(d,"aimDownSight")){
+        CHECK(pose.weight[CN_ADS_DOWN]==1 && pose.time[CN_ADS_DOWN]==1 && !pose.weight[CN_ADS_UP]);
+    }else CHECK(!pose.weight[CN_ADS_UP] && !pose.weight[CN_ADS_DOWN]);
+    for(i=0;i<3;i++)for(j=0;j<2;j++){
+        float virtualFov=ads?(float)CW_Number(d,"adsZoomFov"):(float)dims[i][2];
+        cg.refdef.width=dims[i][0];cg.refdef.height=dims[i][1];cg_fov.value=(float)dims[i][2];
+        cg.predictedPlayerState.stats[STAT_COD1_ADS]=1000*j;
+        cameraFrame();
+        CHECK(Distance(cg.refdef.vieworg,expected)<.001f);
+        CHECK(Distance(cg.refdef.viewaxis[0],forward)<.00001f);
+        CHECK(cg_cod1AdsZoom.valid && cg_cod1AdsZoom.weapon==WP_BAR && cg_cod1AdsZoom.curve.previous==j);
+        CHECK(fabs(cg.zoomSensitivity-(j?CW_Number(CW_PSDef(&saved),"adsZoomFov")/cg_fov.value:1))<.00001);
+        if(!projectionMatches(virtualFov)){
+            if(j)liveConflictErrors++;else projectionErrors++;
+        }
+        projectionChecks++;
+    }
+    cg.predictedPlayerState.stats[STAT_COD1_ADS]=saved.stats[STAT_COD1_ADS];
+    CHECK(!memcmp(&saved,&cg.predictedPlayerState,sizeof(saved)));
+    cg.refdef.width=960;cg.refdef.height=540;cg_fov.value=90;
+    cameraFrame();
+}
+static void cameraControls(void){
+    playerState_t saved=cg.predictedPlayerState;
+    float live=(float)CW_Number(CW_PSDef(&saved),"adsZoomFov");
+    float fov;
+    vec3_t eye={7,19,53};
+    CHECK(apply("F -1 3 1 50 1 0 -361 0 0 -801 view/bar"));
+    cameraFrame();CHECK(projectionMatches(90)); /* stale serial */
+    sync(50);
+    trap_Cvar_Set("rt_slot","2");
+    cameraFrame();CHECK(projectionMatches(90)); /* manual switch, same serial */
+    trap_Cvar_Set("rt_slot","3");trap_Cvar_Set("rt_cam","0");
+    VectorCopy(eye,cg.refdef.vieworg);cameraFrame();
+    CHECK(!memcmp(eye,cg.refdef.vieworg,sizeof(eye)));
+    CHECK(projectionMatches(live));
+    cg.predictedPlayerState.stats[STAT_COD1_ADS]=800;
+    cg_renderTestActive=qfalse;
+    CHECK(!CG_CalcFov());fov=cg.refdef.fov_x;
+    cg_renderTestActive=qtrue;
+    trap_Cvar_Set("rt_zone","H");cameraFrame();
+    CHECK(cg.refdef.fov_x==fov);
+    trap_Cvar_Set("rt_zone","F");trap_Cvar_Set("rt_page","0");cameraFrame();
+    CHECK(cg.refdef.fov_x==fov);
+    trap_Cvar_Set("rt_page","-1");trap_Cvar_Set("rt_view","");cameraFrame();
+    CHECK(cg.refdef.fov_x==fov);
+    cg.predictedPlayerState=saved;
+    trap_Cvar_Set("rt_view","bar");trap_Cvar_Set("rt_serial","0");cameraFrame();
+    CHECK(projectionMatches(90));
 }
 static void checks(void){
     int before;
@@ -238,7 +333,8 @@ int main(void){
         int expected=(j==1 || j==3) && *CW_String(&cwDefs[i],"viewFlashEffect");
         Com_sprintf(row,sizeof(row),"F -1 %d 1 %d 1 0 -361 0 0 -801 view/%s",j,age,cwDefs[i].name);
         CHECK(apply(row) && !*get("rt_anim") && !strcmp(get("rt_view"),cwDefs[i].name));
-        CG_RenderTestView();CHECK(CG_RenderTestFirstPerson() && receipts==before && submitted==calls);
+        cameraFrame();CHECK(projectionMatches(90));
+        CHECK(CG_RenderTestFirstPerson() && receipts==before && submitted==calls);
         sync(age);CHECK(CG_RenderTestFirstPerson() && rtc.view.accepted && rtc.view.handle==100+i);
         CHECK(pose.weight[leaf]==1 && pose.time[leaf]>=0 && pose.time[leaf]<=1);
         CHECK(strstr(last," accepted=1 name=") && strstr(last,cwDefs[i].name));
@@ -247,14 +343,19 @@ int main(void){
             int d=cg_cod1NativeDef[i].duration[leaf];
             if(d>age)CHECK(fabsf(pose.time[leaf]-age/(float)d)<1.e-6f);
         }
+        projection(i,j);
         a=pose;cg.time+=777;cg.clientFrame+=31;
-        CG_RenderTestView();CHECK(CG_RenderTestFirstPerson() && !memcmp(&a,&pose,sizeof(a)));
+        cameraFrame();CHECK(CG_RenderTestFirstPerson() && !memcmp(&a,&pose,sizeof(a)));
         CHECK(receipts==before+1 && registered==models+1 && submitted==calls+2);
         CHECK(flashes==previous+2*expected && (!expected || flashAge==age));
         n++;
     }
     CHECK(!memcmp(&saved,&cg.predictedPlayerState,sizeof(saved)));
     CHECK(cg_cod1NativeSelected==-1);
+    cameraControls();
+    printf("F ADS profiles=%d projection checks=%d mismatches hip=%d live-ADS=%d\n",
+           zoomSamples,projectionChecks,projectionErrors,liveConflictErrors);
+    CHECK(zoomSamples>0 && !projectionErrors && !liveConflictErrors);
     printf("F first-person profiles=%d poses=%d repeated=%d aliases=%d, plan isolation OK\n",cwCount,n,n,alias);
     return 0;
 }

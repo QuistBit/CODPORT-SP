@@ -921,6 +921,8 @@ Fixed fov at intermissions, otherwise account for fov variable and zooms.
 #define WAVE_FREQUENCY  0.4
 
 static int CG_CalcFov( void ) {
+    const cgRenderTestView_t *sample=cg_renderTestActive?CG_RenderTestCurrentView():NULL;
+    float sampleBase=90;
 	static float lastfov = 90;      // for transitions back from zoomed in modes
 	float x;
 	float phase;
@@ -961,6 +963,7 @@ static int CG_CalcFov( void ) {
 			}
 		}
 
+		if (sample) sampleBase=fov_x;
 		// account for zooms
 		if ( cg.zoomval ) {
 			zoomFov = cg.zoomval;   // (SA) use user scrolled amount
@@ -1014,7 +1017,19 @@ static int CG_CalcFov( void ) {
 		fov_x = 55;
 	}
 
-    if(CW_Active(&cg.predictedPlayerState) && cg.predictedPlayerState.stats[STAT_HEALTH]>0 && !cg.predictedPlayerState.persistant[PERS_HWEAPON_USE]) {
+    if (sample) {
+        /* Isolated F pose. Never borrow the live weapon or update its ADS
+         * curve from the sample. Both paths share the normal wide projection. */
+        fov_x=sampleBase;
+        if (sample->slot==CG_RENDER_TEST_ADS_FIRE) {
+            const cwDef_t *d=CW_Get(CW_Find(sample->name));
+            if (d && CW_Number(d,"aimDownSight")) {
+                const CodADSZoom endpoint={1,1};
+                float aimed=CG_Cod1DefinitionFov(d,&endpoint,1,sampleBase);
+                if (aimed>0 && aimed<180) fov_x=aimed;
+            }
+        }
+    } else if(CW_Active(&cg.predictedPlayerState) && cg.predictedPlayerState.stats[STAT_HEALTH]>0 && !cg.predictedPlayerState.persistant[PERS_HWEAPON_USE]) {
         fov_x=CG_Cod1ADSFov(&cg.predictedPlayerState,fov_x);
     }
 	fov_x = CG_Cod1WideFov(fov_x, cg.refdef.width, cg.refdef.height);
@@ -1704,9 +1719,10 @@ static void CG_DrawActiveFrameUntracedR241( int serverTime, stereoFrame_t stereo
 	// build cg.refdef
     {
         frameTraceToken_t trace = CG_FrameTraceEnter(FRAME_PHASE_CAMERA);
+        if (cg_renderTestActive) CG_RenderTestView();
         inwater = CG_CalcViewValues();
         CG_CalcShakeCamera();
-        if (cg_renderTestActive) CG_RenderTestView();
+        if (cg_renderTestActive) CG_RenderTestCamera();
         CG_ApplyShakeCamera();
         CG_Cod1ScriptQuakeApply();
         CG_FrameTraceLeave(trace, FRAME_PHASE_CAMERA);
