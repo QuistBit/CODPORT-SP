@@ -237,6 +237,7 @@ typedef struct {
 	char pakBasename[MAX_OSPATH];               // pak0
 	char pakGamename[MAX_OSPATH];               // baseq3
 	unzFile handle;                             // handle to zip file
+	qboolean sharedZipInUse;                    // one borrower at a time
 	int checksum;                               // regular checksum
 	int pure_checksum;                          // checksum for pure
 	int numfiles;                               // number of files in pk3
@@ -290,6 +291,7 @@ typedef struct qfile_us {
 
 typedef struct {
 	qfile_ut handleFiles;
+	pack_t *borrowedZip;                        // NULL for independently opened archives
 	qboolean handleSync;
 	int baseOffset;
 	int fileSize;
@@ -902,7 +904,9 @@ void FS_FCloseFile( fileHandle_t f ) {
 	}
 	if ( fsh[f].zipFile == qtrue ) {
 		unzCloseCurrentFile( fsh[f].handleFiles.file.z );
-		if ( fsh[f].handleFiles.unique ) {
+		if ( fsh[f].borrowedZip ) {
+			fsh[f].borrowedZip->sharedZipInUse = qfalse;
+		} else {
 			unzClose( fsh[f].handleFiles.file.z );
 		}
 		Com_Memset( &fsh[f], 0, sizeof( fsh[f] ) );
@@ -1284,10 +1288,16 @@ int FS_FOpenFileRead( const char *filename, fileHandle_t *file, qboolean uniqueF
 						pak->referenced |= FS_UI_REF;
 					}
 
-					if ( uniqueFILE ) {
+					/* A shared reader owns the entire unz_s, even when its local
+					 * header fails. Never reposition or copy a borrowed cursor. */
+					if ( uniqueFILE || pak->sharedZipInUse ) {
 						// open a new file on the pakfile
 						fsh[*file].handleFiles.file.z = unzReOpen( pak->pakFilename, pak->handle );
 						if ( fsh[*file].handleFiles.file.z == NULL ) {
+							if ( !uniqueFILE ) {
+								*file = 0;
+								return -1;
+							}
 							Com_Error( ERR_FATAL, "Couldn't reopen %s", pak->pakFilename );
 						}
 					} else {
@@ -1296,14 +1306,30 @@ int FS_FOpenFileRead( const char *filename, fileHandle_t *file, qboolean uniqueF
 					Q_strncpyz( fsh[*file].name, filename, sizeof( fsh[*file].name ) );
 					fsh[*file].zipFile = qtrue;
 					zfi = (unz_s *)fsh[*file].handleFiles.file.z;
-					// in case the file was new
-					temp = zfi->file;
-					// set the file position in the zip file (also sets the current file info)
-					unzSetCurrentFileInfoPosition( pak->handle, pakFile->pos );
-					// copy the file info into the unzip structure
-					Com_Memcpy( zfi, pak->handle, sizeof( unz_s ) );
-					// we copy this back into the structure
-					zfi->file = temp;
+					if ( pak->sharedZipInUse ) {
+						/* unzReOpen detached the previous member. Read this entry
+						 * on the new FILE without touching the live reader. */
+						unzSetCurrentFileInfoPosition( fsh[*file].handleFiles.file.z, pakFile->pos );
+						/* The position API reports the read outcome in current_file_ok.
+						 * A failed new directory read must not expose the copied size. */
+						if ( !zfi->current_file_ok ) {
+							unzClose( fsh[*file].handleFiles.file.z );
+							Com_Memset( &fsh[*file], 0, sizeof( fsh[*file] ) );
+							*file = 0;
+							return -1;
+						}
+					} else {
+						/* Keep the usual central directory source while available. */
+						temp = zfi->file;
+						unzSetCurrentFileInfoPosition( pak->handle, pakFile->pos );
+						if ( uniqueFILE ) {
+							Com_Memcpy( zfi, pak->handle, sizeof( unz_s ) );
+							zfi->file = temp;
+						} else {
+							pak->sharedZipInUse = qtrue;
+							fsh[*file].borrowedZip = pak;
+						}
+					}
 					// open the file in the zip
 					if ( uniqueFILE && ( FS_IsSoundAliasTable( filename ) ||
 					     ( l > 10 && !strncmp( filename, "sound/", 6 ) && !Q_stricmp( filename + l - 4, ".wav" ) ) ) ) {
@@ -1949,6 +1975,7 @@ static pack_t *FS_LoadZipFile( char *zipfile, const char *basename ) {
 	}
 
 	pack->handle = uf;
+	pack->sharedZipInUse = qfalse;
 	pack->numfiles = gi.number_entry;
     pack->aliasFirst = pack->aliasLimit = pack->numfiles;
 	unzGoToFirstFile( uf );
@@ -2907,7 +2934,10 @@ void FS_Shutdown( qboolean closemfp ) {
 	int i;
 
 	for ( i = 0; i < MAX_FILE_HANDLES; i++ ) {
-		if ( fsh[i].fileSize ) {
+		/* Release pack readers, including temporary overflow handles, before
+		 * freeing the mount. Direct unique streams own a separate FILE and
+		 * retain the old fileSize-based lifetime across FS_Restart. */
+		if ( fsh[i].fileSize || ( fsh[i].zipFile && !fsh[i].handleFiles.unique ) ) {
 			FS_FCloseFile( i );
 		}
 	}
