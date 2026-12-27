@@ -1306,6 +1306,43 @@ static void validateStop(void){
   assert(ActorMapInterruptRow(&moving)==COD1_CRITICAL_STATE);
   assert(Cod1ActorCriticalEnd(&moving.critical,0)==COD1_CRITICAL_LEFT);
   mutated=moving;
+  /* Leave queued during the last RUN blend. Replace the position
+   * after the goal notification, before the next state visit. */
+  {
+   cod1ActorRecord_t x=moving,bad,prior;
+   x.scriptedController.currentSource=x.mapPath.source;
+   x.scriptedController.lastSelectionFrame=x.mapPath.frame;
+   x.scriptedController.selectionSerial=9;
+   x.goal.assigned=0;x.goal.changed=1;x.positionAssignment=++x.goal.assignment;
+   x.pathGraphReceipt=0;
+   C1PFSetWord((unsigned char*)x.defaults.pathWords,0x380,0);
+   prior=x;
+   assert(ActorMapOrdinaryStack(&x)&&ActorMapInterruptRow(&x)==COD1_CRITICAL_STATE);
+   assert(!ActorMapSelectedPath(&x)&&!ActorMapCombatShape(&x)&&!ActorMapCombatMoving(&x));
+   assert(!memcmp(&x,&prior,sizeof(x)));
+#define NO_POP(change) do{bad=x;change;assert(!ActorMapTravelPop(&bad));}while(0)
+   NO_POP(bad.turretMount.currentTop=0);NO_POP(bad.turretMount.currentStack[1]=7);
+   NO_POP(bad.turretMount.currentStack[0]=1);NO_POP(bad.critical.stack[0]=4);
+   NO_POP(bad.critical.top=1);NO_POP(bad.critical.command_count=0);
+   NO_POP(bad.critical.commands[0].operation=1);NO_POP(bad.critical.commands[0].state=8);
+   NO_POP(bad.turretMount.claimedNode40=1);NO_POP(bad.combat.coverRoot=2);
+   NO_POP(bad.scriptedController.timer28=211);NO_POP(bad.scriptedController.selectionSerial=0);
+   NO_POP(bad.scriptedController.currentSource++);NO_POP(++bad.scriptedController.lastSelectionFrame);
+   NO_POP(bad.mapPath.category=7);NO_POP(bad.mapPath.kind=1);
+   NO_POP(bad.defaults.allocation.cell0120=3);NO_POP(bad.combat.active=0);
+   NO_POP(bad.alive=0);NO_POP(bad.pathPlanning=1);
+   NO_POP(bad.mapPath.goal=bad.goal.assignment);NO_POP(bad.goal.assigned=1);
+   NO_POP(bad.goal.changed=0);NO_POP(bad.positionAssignment--);
+   NO_POP(bad.combat.receipt++);NO_POP(bad.pathGraphReceipt=bad.goalGraphReceipt);
+   NO_POP(C1PFSetShort((unsigned char*)bad.defaults.pathWords,0x380,1));
+   NO_POP(C1PFSetShort((unsigned char*)bad.defaults.pathWords,0x382,1));
+#undef NO_POP
+   assert(ActorMapConsumeState(&x,level.time,0)&&!x.turretMount.currentTop);
+   assert(!x.critical.command_count&&!ActorMapTravelPop(&x)&&ActorMapOrdinaryStack(&x));
+   assert(ActorMapInterruptRow(&x)==2&&!ActorMapSelectedPath(&x));
+   assert(x.positionAssignment==x.goal.assignment&&x.mapPath.goal<x.goal.assignment);
+   puts("PASS unclaimed combat RUN POP before a replacement position, 28 stale owners");
+  }
   assert(ActorMapInterruptRow(&moving)==COD1_CRITICAL_STATE&&!memcmp(&moving,&mutated,sizeof(moving)));
   mutated.critical.commands[0].state=8;assert(!ActorMapInterruptRow(&mutated));
   mutated=moving;mutated.turretMount.currentStack[1]=2;assert(!ActorMapInterruptRow(&mutated));

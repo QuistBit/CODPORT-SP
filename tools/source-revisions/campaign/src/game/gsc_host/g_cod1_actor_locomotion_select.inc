@@ -250,10 +250,13 @@ static int ActorMapCombatStationary(const cod1ActorRecord_t*a){
     (ActorMapCoverQueued(a)&&a->pathGraphReceipt==a->goalGraphReceipt&&
      C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)>0));
 }
+static int ActorMapCombatGaitSelection(const cod1ActorRecord_t*a){
+ return ActorMapCombatTravel(a)&&a->mapPath.frame&&a->mapPath.goal&&
+   a->mapPath.source>=1&&a->mapPath.source<=3&&a->mapPath.category==1&&
+   !a->mapPath.kind&&a->defaults.allocation.cell0120==4;
+}
 static int ActorMapCombatMoving(const cod1ActorRecord_t*a){
- return ActorMapCombatTravel(a)&&a->mapPath.frame&&
-   a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&a->mapPath.source>=1&&a->mapPath.source<=3&&
-   a->mapPath.category==1&&!a->mapPath.kind&&a->defaults.allocation.cell0120==4&&
+ return ActorMapCombatGaitSelection(a)&&a->mapPath.goal==a->goal.assignment&&
    a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&
    C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)>0;
 }
@@ -374,6 +377,22 @@ static int ActorMapPainStack(const cod1ActorRecord_t*a){
  * consumed this frame's queue. At the next closed visit SELECT consumes
  * the actual queue. A path retained across a combat transition must
  * still match the active goal, graph and travel action. */
+/* setgoalpos retires +6F4 immediately. An unclaimed state-2 travel
+ * MAIN can still own the outgoing critical overlay until 4DC40 consumes
+ * its already queued POP. This is a clock owner only. Neither SELECT nor
+ * movement can use the retired route for the replacement assignment. */
+static int ActorMapTravelPop(const cod1ActorRecord_t*a){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ return a->turretMount.currentStack[0]==2&&a->turretMount.currentTop==1&&
+   a->turretMount.currentStack[1]==COD1_CRITICAL_STATE&&
+   a->critical.stack[0]==2&&!a->critical.top&&a->critical.command_count==1&&
+   a->critical.commands[0].operation==3&&!a->critical.commands[0].state&&
+   !a->turretMount.claimedNode40&&!a->combat.coverRoot&&
+   m->timer28==215&&m->selectionSerial&&m->currentSource==a->mapPath.source&&
+   m->lastSelectionFrame==a->mapPath.frame&&ActorMapCombatGaitSelection(a)&&
+   !a->goal.assigned&&a->goal.changed==1&&a->combat.receipt==a->goalGraphReceipt&&
+   ActorMapGoalReplaced(a);
+}
 static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){
  const int current=a->turretMount.currentTop,planned=a->critical.top;
  const cod1ActorStateCommand_t*command=a->critical.commands;
@@ -392,7 +411,8 @@ static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){
  if((current==1&&a->turretMount.currentStack[1]==7)||(planned==1&&a->critical.stack[1]==7))
   return ActorMapPainStack(a);
  if(!current&&!planned&&!a->critical.command_count)return 1;
- if(!(a->combat.active?ActorMapRetainedCombatShape(a):ActorMapCriticalRoute(a))||(unsigned)current>1u||(unsigned)planned>1u||
+ if(!(a->combat.active?(ActorMapRetainedCombatShape(a)||ActorMapTravelPop(a)):ActorMapCriticalRoute(a))||
+    (unsigned)current>1u||(unsigned)planned>1u||
     (current&&a->turretMount.currentStack[1]!=COD1_CRITICAL_STATE)||
     (planned&&a->critical.stack[1]!=COD1_CRITICAL_STATE))return 0;
  /* Leave followed by Enter before the next visit reduces POP+PUSH
