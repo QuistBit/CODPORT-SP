@@ -130,6 +130,11 @@ int main(void) {
     qglGetTexLevelParameteriv=NULL;
     seen=reads;
     COD1_FX_TRACE_DRAW(&stage,0,1);
+    CHECK(reads>seen && strstr(last,"format=0x0 alphaBits=-1"));
+    R_Cod1FxTraceInit();
+    qglGetTexEnviv=NULL;
+    seen=reads;
+    COD1_FX_TRACE_DRAW(&stage,0,1);
     CHECK(reads==seen);
     puts("PASS FX draw trace: disabled, blend/alpha, sampler binding, animation, HUD, default sprite, cap");
     return 0;

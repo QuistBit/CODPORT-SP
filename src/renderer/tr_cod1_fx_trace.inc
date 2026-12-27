@@ -20,7 +20,7 @@ void R_Cod1FxTraceInit(void) {
 static qboolean Cod1FxTraceName(const char *name) {
     static const char *const prefixes[]={
         "gfx/effects/","gfx/impact/","gfx/hud/","gfx/reticle/",
-        "ui/assets/reticle","hud","smoke","cod1/grenade_feedback/"
+        "ui/assets/reticle","hud","hint","smoke","cod1/grenade_feedback/"
     };
     int i;
     for(i=0;i<(int)(sizeof(prefixes)/sizeof(prefixes[0]));i++)
@@ -34,7 +34,7 @@ static void Cod1FxTraceDraw(const shaderStage_t *stage,int stageIndex,int unit) 
     const image_t *image;
     cod1FxTraceKey_t *key;
     int kind,texture,i,n,frame=0,lo=255,hi=0;
-    GLint binding=0,alphaBits=-1,format=-1,src=0,dst=0,func=0,env=0;
+    GLint binding=0,alphaBits=-1,format=0,src=0,dst=0,func=0,env=0;
     GLint wrapS=0,wrapT=0,minFilter=0,magFilter=0;
     GLfloat ref=0;
     GLboolean writeDepth=0;
@@ -46,7 +46,7 @@ static void Cod1FxTraceDraw(const shaderStage_t *stage,int stageIndex,int unit) 
        !(kind==-1 && tess.shader==tr.defaultShader) &&
        !Cod1FxTraceName(tess.shader->name))return;
     if(!ri.Printf || !qglIsEnabled || !qglGetIntegerv || !qglGetBooleanv ||
-       !qglGetFloatv || !qglGetTexLevelParameteriv || !qglGetTexParameteriv ||
+       !qglGetFloatv || !qglGetTexParameteriv ||
        !qglGetTexEnviv)return;
     texture=glState.currenttextures[unit];
     for(i=0;i<cod1FxTraceCount;i++) {
@@ -66,8 +66,12 @@ static void Cod1FxTraceDraw(const shaderStage_t *stage,int stageIndex,int unit) 
         if(a>hi)hi=a;
     }
     qglGetIntegerv(GL_TEXTURE_BINDING_2D,&binding);
-    qglGetTexLevelParameteriv(GL_TEXTURE_2D,0,GL_TEXTURE_ALPHA_SIZE,&alphaBits);
-    qglGetTexLevelParameteriv(GL_TEXTURE_2D,0,GL_TEXTURE_INTERNAL_FORMAT,&format);
+    /* A missing texture-level query leaves alphaBits unknown. Retain the
+     * independent sampler, binding and blend measurements. */
+    if(qglGetTexLevelParameteriv) {
+        qglGetTexLevelParameteriv(GL_TEXTURE_2D,0,GL_TEXTURE_ALPHA_SIZE,&alphaBits);
+        qglGetTexLevelParameteriv(GL_TEXTURE_2D,0,GL_TEXTURE_INTERNAL_FORMAT,&format);
+    }
     qglGetTexParameteriv(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,&wrapS);
     qglGetTexParameteriv(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,&wrapT);
     qglGetTexParameteriv(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,&minFilter);
