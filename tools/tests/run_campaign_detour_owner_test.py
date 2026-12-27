@@ -66,11 +66,12 @@ static cod1SentientRecord_t cod1Sentients[COD1_SENTIENT_CAPACITY];
 static cod1ActorRecord_t cod1Actors[COD1_ACTOR_CAPACITY];
 static cod1ActorLease_t owner={2,11,{7,80,2},0,0},player={1,17,{7,0,9},6,~0u};
 static cod1ActorLease_t ally={2,37,{7,81,4},1,1};
+static cod1ActorLease_t coming={2,47,{7,79,6},2,2};
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){
  return a->slot==b->slot&&a->epoch==b->epoch&&a->generation==b->generation;
 }
 static int ActorLeaseValid(const cod1ActorLease_t*l){
- return !memcmp(l,l->kind==1?&player:l->actorIndex==1?&ally:&owner,sizeof(*l));
+ return !memcmp(l,l->kind==1?&player:l->actorIndex==2?&coming:l->actorIndex==1?&ally:&owner,sizeof(*l));
 }
 static int G_Cod1PlayerLifetimeOwnsSentient(const GscEntityRef*r,uint64_t serial){
  return connected&&serial==17&&ActorRefEqual(r,&player.entity);
@@ -89,6 +90,7 @@ static int ActorContactCurrent(unsigned hit,const C1ContactOwner*h){
    (hit==0?ActorRefEqual(&h->ref,&player.entity):hit==77&&h->ref.generation==4));
 }
 static int ActorPerceptionMemberLease(const cod1SentientRecord_t*t,cod1ActorLease_t*l){
+ if(t==cod1Sentients+2&&t->activation>=0){*l=coming;return 1;}
  if(t==cod1Sentients+1&&t->activation>=0){*l=ally;return 1;}
  if(t!=cod1Sentients&&t!=cod1Sentients+6)return 0;
  *l=t==cod1Sentients?owner:player;return 1;
@@ -130,6 +132,7 @@ static int ActorMapContactPeer(const cod1ActorLease_t*l,const cod1ActorLease_t*p
  return ActorLeaseValid(l)&&ActorLeaseValid(p)&&l->serial!=p->serial&&p->kind==2;
 }
 static int ActorClockLease(const GscEntityRef*r,cod1ActorLease_t*out){
+ if(ActorRefEqual(r,&coming.entity)&&cod1Actors[2].alive){*out=coming;return 1;}
  if(ActorRefEqual(r,&owner.entity)&&cod1Actors[0].alive){*out=owner;return 1;}
  if(!ActorRefEqual(r,&ally.entity)||!cod1Actors[1].alive)return 0;
  *out=ally;return 1;
@@ -298,6 +301,47 @@ static void waitDuringSearch(void){
   assert(b->mapPath.singleWait==!data[0]&&fwrite(data,sizeof(data),1,rows)==1);
  }
  assert(!fclose(rows));
+}
+/* The inherited driver waits for the player, while a different
+ * Actor crosses the follower. Only the follower acquires +770. */
+static void crossing(void){
+ cod1ActorRecord_t*a=cod1Actors,*b=a+1,*c=a+2;
+ unsigned char*p=a->defaults.pathWords;
+ const float speed=-3.1f;
+ for(int k=0;k<=9;k++){
+  enter(215,0);level.time=38000;
+  b->defaults.allocation.cell025c=7;b->mapPath.timeout=38000;
+  b->nativeData.entity.cell01a4=38000;
+  a->avoidance778=b->avoidance778=(Cod1ObservationTarget){ally.serial,ally.entity};
+  a->avoidance77c=b->avoidance77c=(Cod1ObservationTarget){player.serial,player.entity};
+  g_entities[81].s.pos.trBase[0]=g_entities[81].r.currentOrigin[0]=-400;
+  cod1Sentients[2].activation=0;cod1Sentients[2].defaults.team=2;
+  *c=(cod1ActorRecord_t){0};c->serial=coming.serial;c->owner=coming.entity;c->alive=1;
+  c->sentientIndex=2;c->defaults.allocation.cell025c=1;
+  c->defaults.lifeWords[(0x35c-0x26c)/4]=2047;
+  memcpy(c->defaults.lifeWords+(0x298-0x26c)/4,&speed,4);
+  g_entities[79].r.linked=g_entities[79].inuse=1;
+  g_entities[79].s.pos.trBase[0]=g_entities[79].r.currentOrigin[0]=45;
+  a->defaults.cell0774=37850;
+  cod1ActorRecord_t before=*a,driver=*b,opposite=*c;
+  if(k){
+   fail=k==9?17:21+k;
+   assert(!choose()&&!legs&&stopped==1&&!memcmp(&before,a,sizeof(before)));continue;
+  }
+  assert(choose()&&!legs&&stopped==1&&ActorMapYieldState(a)==2);
+  assert(a->mapPath.timeout==38500&&!a->mapPath.singleWait&&ActorMapRetainedStop(a));
+  assert(!memcmp(&driver,b,sizeof(driver))&&!memcmp(&opposite,c,sizeof(opposite)));
+  assert(a->mapPath.category==7&&a->defaults.cell0774==37850&&C1PFShort(p,0x38a)==81);
+  g_entities[79].s.pos.trBase[0]=g_entities[79].r.currentOrigin[0]=512;
+  level.time+=50;
+  assert(choose()&&a->mapPath.singleWait&&!ActorMapYieldState(a)&&ActorMapRetainedStop(a));
+  assert(a->mapPath.timeout==38500&&!legs&&C1PFShort(p,0x38a)==81);
+  level.time=38500;
+  assert(choose()&&!a->mapPath.singleWait&&C1PFShort(p,0x38a)==2047);
+  level.time+=50;
+  assert(choose()&&a->mapPath.category==1&&C1PFShort(p,0x380)==3&&!legs);
+ }
+ puts("PASS opposing Actor, inherited driver, blocker, expiry and travel with 9 rejected writes");
 }
 static void relay(void){
  cod1ActorRecord_t*a=cod1Actors,*b=a+1;
@@ -780,6 +824,7 @@ int main(void){
  }
  puts("PASS first touching neighbour, independent target, two moving gaits and five stale reads");
  waitDuringSearch();
+ crossing();
  relay();
  blockedBend();
  combat();

@@ -194,9 +194,9 @@ static int C1AF14ActorClear(const unsigned char*p,const C1AF14Frame*v,const C1AF
             if((double)projection+margin<=0)return 1;
             return v->members[v->owner].slot>r->slot && (double)u*a+(double)w*b<margin;
         }
-        /* Opposed movement inside the original interval can pause an
-         * actor already in range. No retry, tail or paired stop is
-         * assigned, even if an earlier detour has a live deadline. */
+        /* Opposed movement can pause an Actor already in range or
+         * one waiting behind another driver. The existing tail,
+         * retry and any inherited pair survive this early return. */
         if((v->inRange||owner.driver)&&peer.blocker!=v->owner+1&&r->team==v->members[v->owner].team)return -1;
         if(v->inRange || owner.driver || (squared<900.f &&
            (double)velocity[0]*velocity[0]+(double)velocity[1]*velocity[1]<1.0))return 0;
@@ -406,10 +406,22 @@ static int C1AF14KeepsPath(const C1AF14Frame*v,const C1AF14Stage*s){
                v->now<=INT32_MAX-1000&&s->deadline==v->now+1000;
     }
     if(s->nearKind || s->nearIndex!=C1AF14_ROWS || s->store774 || s->peerDelay)return 0;
-    if(s->opposing||s->store770)
-        return s->opposing==1&&s->store770==1&&s->clearPairs==1&&!s->store6fe&&
-               v->inRange==1&&v->now>=v->timeout&&v->now<=INT32_MAX-500&&
-               s->timeout==v->now+500&&s->deadline==v->deadline;
+    if(s->opposing||s->store770){
+        if(s->opposing!=1||s->store770!=1||s->clearPairs!=1||s->store6fe||
+           v->now<v->timeout||v->now>INT32_MAX-500||
+           s->timeout!=v->now+500||s->deadline!=v->deadline)return 0;
+        if(v->inRange==1)return 1;
+        /* 53AA0 also tests the inherited +778 after 53460. Recheck
+         * the resolved pair, including the driver's scheduled visit.
+         * A stale tail alone does not grant another half second. */
+        C1AF14Stage first={0};
+        C1AF14Link q;
+        if(v->inRange||v->empty778||(unsigned)v->owner>=C1AF14_ROWS||
+           !C1AF14Begin(v,&first))return 0;
+        q=first.links[v->owner];
+        return q.driver&&q.driver!=v->owner+1&&q.driver==s->links[v->owner].driver&&
+               q.blocker==s->links[v->owner].blocker;
+    }
     if(v->now<v->timeout)return s->clearPairs==1 && !s->store6fe && s->timeout==v->timeout;
     return s->clearPairs==2 && s->store6fe && s->tail==2047 &&
            v->category!=1 && v->now>=v->deadline;

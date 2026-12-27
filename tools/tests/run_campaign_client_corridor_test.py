@@ -1,5 +1,6 @@
 """GAME 53500 allied and opposing client, projection across one segment and a bend."""
 import argparse
+import hashlib
 from pathlib import Path
 import subprocess
 import tempfile
@@ -108,6 +109,56 @@ static void oncoming(void){
  v.now=37500;r->category=7;r->link=(C1AF14Link){2,1};
  assert(C1AF14Scan(path,&v,&step)&&!step.opposing&&step.classified==-1);
  printf("PASS oncoming waits=%d other=%d retained deadline, tail, timeout and overflow\n",kept,passed);
+}
+/* 53500 resolves +778 before deciding that two Actors are moving in
+ * opposite directions. A follower can still owe a wait to a third
+ * Actor when its own timer reaches the current frame. */
+static void opposingRelay(void){
+ static const int ends[]={37450,37451,37500,37501,37550};
+ static const int actions[]={100,211,214,215,500},tails[]={534,536,2047};
+ static const float d[]={33.45f,45,85};
+ unsigned char path[C1PF_BYTES]={0},old[C1PF_BYTES];
+ C1AF14Frame v={0},before;
+ C1AF14Member *r=v.members+1,*root=v.members+2;
+ C1AF14Stage step,saved;
+ int held=0,expired=0;
+ FILE*rows=NULL;
+ assert(!fopen_s(&rows,"opposing-relay.bin","wb")&&rows);
+ for(int i=0;i<C1AF14_ROWS;i++)v.members[i].kind=C1AF14_FREE;
+ v.members[0].kind=C1AF14_ACTOR;v.members[0].slot=537;v.members[0].team=1;
+ r->kind=C1AF14_ACTOR;r->slot=536;r->team=1;r->hit=2047;r->motionKnown=r->goalKnown=1;
+ root->kind=C1AF14_ACTOR;root->slot=534;root->team=1;root->category=7;
+ root->trBase[0]=-400;root->trBase[2]=114;
+ v.members[0].link=root->link=(C1AF14Link){3,2};
+ v.now=v.timeout=37500;v.mask=0x2820011;v.interval=96;v.delta[0]=4;v.velocity[0]=80;
+ C1PFSetShort(path,0x380,5);C1PFSetShort(path,0x382,5);
+ C1PFSetFloat(path,0x398,1);C1PFSetFloat(path,0x3a4,1);
+ C1PFSetFloat(path,0x3ac,5.95f);C1PFSetFloat(path,0x3b0,.001f);
+ C1PFSetWord(path,0x3b8,16);
+ for(int category=1;category<=7;category+=6)for(int due=37500;due<=37550;due+=50)
+ for(int t=0;t<5;t++)for(int j=0;j<5;j++)for(int k=0;k<3;k++)
+ for(int later=0;later<2;later++)for(int i=0;i<3;i++)for(int fast=0;fast<2;fast++){
+  v.category=category;root->scheduled=due;root->until=ends[t];
+  v.members[0].action=actions[j];v.deadline=later?38300:37400;
+  r->trBase[0]=d[i];r->delta[0]=fast?-3.1f:-.05f;
+  C1PFSetShort(path,0x38a,tails[k]);memcpy(old,path,sizeof(old));before=v;
+  assert(C1AF14Scan(path,&v,&step)&&!memcmp(path,old,sizeof(old))&&!memcmp(&before,&v,sizeof(v)));
+  if(v.now>=root->until+(v.now>=due?50:0)){
+   assert(!step.opposing&&!step.links[0].driver&&!step.links[0].blocker);
+   expired++;continue;
+  }
+  assert(!v.inRange&&step.opposing&&C1AF14KeepsPath(&v,&step));
+  int data[]={step.classified,C1PFShort(path,0x380),step.tail,step.timeout,step.deadline,
+    step.links[0].driver==3,step.links[0].blocker==2};
+  assert(fwrite(data,sizeof(data),1,rows)==1);held++;
+  saved=step;step.links[0].driver=0;assert(!C1AF14KeepsPath(&v,&step));
+  step=saved;step.links[0].driver=1;assert(!C1AF14KeepsPath(&v,&step));
+  step=saved;step.links[0].blocker=1;assert(!C1AF14KeepsPath(&v,&step));
+  root->until=37450;assert(!C1AF14KeepsPath(&v,&saved));
+  root->until=ends[t];v.inRange=2;assert(!C1AF14KeepsPath(&v,&saved));v.inRange=0;
+ }
+ assert(!fclose(rows)&&held==2160&&expired==1440);
+ printf("PASS %d inherited pauses, %d expired links, %d stale owners\n",held,expired,held*5);
 }
 static void firstPath(void){
  C1AF14Frame v={0},before;
@@ -274,7 +325,7 @@ static void alliedPlayer(void){
  puts("PASS allied player corridor, first selection, start, retry, and untyped peers");
 }
 int main(void){
- alliedPlayer();detached();movingActor();retainedPlayer();oncoming();firstPath();
+ alliedPlayer();detached();movingActor();retainedPlayer();oncoming();opposingRelay();firstPath();
  int n=0;
  for(int i=-5000;i<=5000;i++){
   float y=(float)i/100;
@@ -312,6 +363,10 @@ def main():
                         "/I" + str(ROOT / "src/game/cod1_gsc"), "/I" + str(ROOT / "src/game"), "/I" + str(ROOT / "src/qcommon"),
                         "target.c", "/link", "/incremental:no"], check=True, cwd=path)
         subprocess.run([path / "target.exe"], check=True, cwd=path)
+        native = (path / "opposing-relay.bin").read_bytes()
+        digest = hashlib.sha256(native).hexdigest()
+        assert len(native) == 2160 * 28 and digest == "df8cc3096682e1ec72f888ecdccf251128e2e9c34bae75c20c098ee0b7d34010", digest
+        print("PASS 2160 GAME opposing-relay decisions", digest)
 
 
 if __name__ == "__main__":
