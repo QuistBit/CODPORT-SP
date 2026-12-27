@@ -39,6 +39,14 @@ main()
             if (i == n - 1 && isdefined(actor))
                 setcvar("ab_last_spawn", "1");
         }
+        else if (mode == "cover" && n == 2)
+        {
+            // Use existing opposing spawn rows away from the player.
+            if (i == 0)
+                actor = axis[28] dospawn();
+            else
+                actor = allies[9] dospawn();
+        }
         else if (contact && i % 2 == 0)
             actor = axis[i] dospawn();
         else
@@ -100,12 +108,17 @@ action(mode, slot)
     }
     if (mode == "cover")
     {
+        duel = getcvarint("ab_count") == 2;
         if (self.origin[0] < 0)
             firstGoal = self.origin + (160,0,0);
         else
             firstGoal = self.origin - (160,0,0);
-        // Spawn rows straddle the grid. Give each actor its own outer node.
-        if (firstGoal[1] < 0)
+        // Spawn rows straddle the grid. Give each actor a distinct node.
+        if (duel && slot == 0)
+            firstGoal = firstGoal + (0,80,0);
+        else if (duel)
+            firstGoal = firstGoal - (0,80,0);
+        else if (firstGoal[1] < 0)
             firstGoal = firstGoal - (0,80,0);
         else
             firstGoal = firstGoal + (0,80,0);
@@ -113,7 +126,7 @@ action(mode, slot)
         self.script_radius = 4;
         self setgoalpos(firstGoal);
         // Keep the remaining ranks in place. The front pair can each move
-        // into a free central slot without waiting on someone else's claim.
+        // one step toward the centre without competing for the next node.
         if (slot > 1 || getcvarint("ab_count") == 1)
             return;
         self waittill("goal");
@@ -121,7 +134,11 @@ action(mode, slot)
             self waittill("goal");
         // The last step into range precedes the stop and crouch.
         wait 2.5;
-        if (isalive(self))
+        if (!isalive(self))
+            return;
+        if (duel && slot == 1)
+            self setgoalpos(firstGoal - (0,160,0));
+        else
             self setgoalpos(firstGoal + (0,160,0));
     }
     if (mode == "damage")

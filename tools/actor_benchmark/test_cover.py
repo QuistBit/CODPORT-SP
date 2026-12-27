@@ -51,7 +51,13 @@ def eligible(nodes, goal, radius):
 class CoverOrders(unittest.TestCase):
     def test_orders(self):
         script = Path(__file__).with_name("actor_benchmark.gsc").read_text(encoding="utf-8")
+        self.assertIn('if (mode == "cover" && n == 2)', script)
+        self.assertIn("actor = axis[28] dospawn();", script)
+        self.assertIn("actor = allies[9] dospawn();", script)
         script = script.split('if (mode == "cover")', 1)[1].split("\n    }", 1)[0]
+        self.assertIn('duel = getcvarint("ab_count") == 2;', script)
+        self.assertIn("if (duel && slot == 1)", script)
+        self.assertIn("if (duel && slot == 0)", script)
         self.assertIn("if (self.origin[0] < 0)", script)
         self.assertIn("if (firstGoal[1] < 0)", script)
         self.assertIn('if (slot > 1 || getcvarint("ab_count") == 1)', script)
@@ -64,8 +70,9 @@ class CoverOrders(unittest.TestCase):
         self.assertEqual(radius, 4)
         offsets = re.findall(r"(?:self\.origin|firstGoal) ([+-]) \((\d+),(\d+),(\d+)\)", script)
         self.assertEqual(offsets, [("+", "160", "0", "0"), ("-", "160", "0", "0"),
+                                   ("+", "0", "80", "0"), ("-", "0", "80", "0"),
                                    ("-", "0", "80", "0"), ("+", "0", "80", "0"),
-                                   ("+", "0", "160", "0")])
+                                   ("-", "0", "160", "0"), ("+", "0", "160", "0")])
         records, nodes, links = arena()
         teams = [[point(row) for row in records if row.get("targetname") == name]
                  for name in ("ab_axis", "ab_ally")]
@@ -74,8 +81,14 @@ class CoverOrders(unittest.TestCase):
             with self.subTest(count=count):
                 first, second = [], []
                 for slot in range(count):
-                    x, y, z = teams[slot % 2][slot]
-                    a = (x + (160 if x < 0 else -160), y + (-80 if y < 0 else 80), z)
+                    if count == 2:
+                        side = -1 if slot == 0 else 1
+                        x, y, z = teams[slot][(28, 9)[slot]]
+                        self.assertEqual((x, y), (side * 640, side * 400 - 800))
+                        a = (side * 480, side * 320 - 800, z)
+                    else:
+                        x, y, z = teams[slot % 2][slot]
+                        a = (x + (160 if x < 0 else -160), y + (-80 if y < 0 else 80), z)
                     candidates = eligible(nodes, a, radius)
                     self.assertEqual(len(candidates), 1)
                     ident = candidates[0]
@@ -83,8 +96,20 @@ class CoverOrders(unittest.TestCase):
                     first.append(ident)
                     if slot > 1 or count == 1:
                         continue
-                    b = (a[0], a[1] + 160, a[2])
-                    self.assertEqual(b[1], 0)
+                    b = (a[0], a[1] + (-160 if count == 2 and slot == 1 else 160), a[2])
+                    self.assertEqual(b[1], side * 160 - 800 if count == 2 else 0)
+                    if count == 2:
+                        # The pair is symmetric around (0, -800). Keep each
+                        # opponent inside the +/-45 degree arc and closer
+                        # than the player at the start and at both orders.
+                        player = point(next(r for r in records if r["classname"] == "info_player_start"))
+                        poses = ((x, y, z), a, b)
+                        for px, py, _ in poses:
+                            player_sq = (px - player[0])**2 + (py - player[1])**2
+                            for qx, qy, _ in poses:
+                                dx, dy = px + qx, py + qy + 1600
+                                self.assertLess(abs(dy), abs(dx))
+                                self.assertLess(dx*dx + dy*dy, player_sq)
                     dest = eligible(nodes, b, radius)
                     self.assertEqual(len(dest), 1)
                     other = dest[0]
