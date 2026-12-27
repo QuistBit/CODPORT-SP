@@ -1,4 +1,5 @@
 /* Explicit map lifetime, native host clock, copied immutable requests. */
+#include "../../qcommon/cod1_exact_bytes_r242.h"
 int gsc_session_select_map_actor_animations(GscSession*s,const GscActorAnimationHost*input,char*error,size_t cap){
  GscActorAnimationHost h;GscMapExecutionCertificate map;
  if(!s||!input||(cap&&!error)||session_animation_namespace_private(s,input,sizeof(*input))||
@@ -40,7 +41,7 @@ static int session_map_actor_animation_scope(const SessionMapActorAnimationLease
   s->map_actor_program_enabled&&s->actor_program_enabled&&s->actor_bootstrap_enabled&&s->root_map_enabled&&
   !memcmp(&s->root_map,&l->map,sizeof(l->map))&&!memcmp(&s->actor_animations,&l->host,sizeof(l->host))&&
   !memcmp(l->input,&l->owner,sizeof(l->owner))&&!memcmp(&l->forwardedOwner,&l->owner,sizeof(l->owner))&&
-  (!l->borrowed||(!memcmp(l->borrowed,&l->original,sizeof(l->original))&&!memcmp(&l->q,&l->expected,sizeof(l->q))));
+  (!l->borrowed||(R242ExactATRBytesEqual(l->borrowed,&l->original,sizeof(l->original))&&R242ExactATRBytesEqual(&l->q,&l->expected,sizeof(l->q))));
 }
 static int session_map_actor_animation_resources(const SessionMapActorAnimationLease*l){
  return session_map_actor_animation_scope(l)&&session_r237_frame_resources_current(l->s)&&

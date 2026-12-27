@@ -42,6 +42,11 @@
         "hot": true,
         "anchor": "            task->results=NULL;",
         "before": "{\n /* Sample by the outgoing serial. No counter, address or key survives. */\n if(task->serial&&task->serial%37u==0){\n  const unsigned char *rsData=(const unsigned char *)released;\n  size_t rsAt=0,rsLast=0,rsDirty=0,rsTotal=results_task_bytes();\n  while(rsAt<rsTotal){\n   size_t rsEnd=rsAt+64<rsTotal?rsAt+64:rsTotal,rsStart=rsAt;\n   for(;rsAt<rsEnd;rsAt++)if(rsData[rsAt])rsLast=rsAt+1;\n   if(rsLast>rsStart)rsDirty+=rsEnd-rsStart;\n  }\n  C1PERF_WORK(\"rs_sample_bytes\",rsTotal);\n  C1PERF_WORK(\"rs_dirty_chunks\",rsDirty);\n  C1PERF_WORK(\"rs_zero_tail\",rsTotal-rsLast);\n  C1PERF_WORK(\"rs_zero_block\",rsLast==0);\n }\n}\n"
+      },
+      {
+        "hot": true,
+        "anchor": "        if(task->results && !r->results_spare && r->expand_map_tasks && !r->error[0] &&",
+        "before": "        /* Each refusal has one reason. Units also count occupied spare slots. */\n        if(task->results) {\n            int occupied=r->results_spare!=NULL;\n            if(!r->expand_map_tasks||r->error[0]||task->status!=TASK_DEAD){\n                C1PERF_WORK(\"rs_skip_state\",occupied);\n            }else if(task->stack||task->wait_archive){\n                C1PERF_WORK(\"rs_skip_archive\",occupied);\n            }else if(task->initial_thread_result){\n                C1PERF_WORK(\"rs_skip_initial\",occupied);\n            }else if(task->r237_enqueued){\n                C1PERF_WORK(\"rs_skip_queue\",occupied);\n            }else if(task->delivery_next){\n                C1PERF_WORK(\"rs_skip_delivery\",occupied);\n            }else if(task==r->array_dispatch_root||task==r->map_model_start_root){\n                C1PERF_WORK(\"rs_skip_roots\",occupied);\n            }else if(occupied){\n                C1PERF_WORK(\"rs_skip_occupied\",1);\n            }\n        }\n"
       }
     ]
   }

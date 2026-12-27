@@ -1,6 +1,7 @@
 /* R203 explicit Session prelude. The facade context is a borrowed Session
  * lease, never a runtime pointer; every VM operation remains selected/typed. */
 #include "gsc_placed_cohort_private.h"
+#include "../../qcommon/cod1_exact_bytes_r242.h"
 #include "gsc_postcohort_private.h"
 typedef struct {
     GscSession *session;GscRuntime *runtime;uint64_t id;
@@ -95,7 +96,7 @@ static int session_actor_program_current(GscSession*s){
  if(!s||s->abort_requested)return 0;if(!s->actor_program_enabled)return 1;
  if(s->actor_program_busy){s->abort_requested=1;session_terminal(s,"actor program declaration reentered");return 0;}
  copy=s->actor_program;s->actor_program_busy=1;ok=copy.current(copy.user,copy.epoch,copy.receipt);s->actor_program_busy=0;
- return ok==1&&!s->abort_requested&&!memcmp(&copy,&s->actor_program,sizeof(copy));
+ return ok==1&&!s->abort_requested&&R242ExactATRBytesEqual(&copy,&s->actor_program,sizeof(copy));
 }
 int gsc_session_select_actor_program(GscSession*s,const GscSessionActorProgramPlan*input,char*error,size_t cap){
  GscSessionActorProgramPlan copy;uint32_t n,k;char canonical[128];
