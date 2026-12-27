@@ -31,6 +31,7 @@ If you have questions concerning this license or the applicable additional terms
 // !!! NOTE: Any changes made here must be duplicated in tr_cmesh.c for MDC support
 
 #include "tr_local.h"
+#include "tr_cod1_world_float.h"
 
 static float ProjectRadius( float r, vec3_t location ) {
 	float pr;
@@ -366,6 +367,8 @@ void R_AddMD3Surfaces( trRefEntity_t *ent ) {
 	//
 	surface = ( md3Surface_t * )( (byte *)header + header->ofsSurfaces );
 	for ( i = 0 ; i < header->numSurfaces ; i++ ) {
+		void *payload = header->ident==C1_FLOAT_IDENT ?
+			(void *)&((cod1FloatSurface_t *)surface)->geometry : (void *)surface;
 		int j;
 
 //----(SA)	blink will change to be an overlay rather than replacing the head texture.
@@ -420,7 +423,7 @@ void R_AddMD3Surfaces( trRefEntity_t *ent ) {
 			 && !( ent->e.renderfx & ( RF_NOSHADOW | RF_DEPTHHACK ) )
 			 && shader->sort == SS_OPAQUE ) {
 // GR - tessellate according to model capabilities
-			R_AddDrawSurf( (void *)surface, tr.shadowShader, 0, qfalse, tr.currentModel->ATI_tess );
+			R_AddDrawSurf( payload, tr.shadowShader, 0, qfalse, tr.currentModel->ATI_tess );
 		}
 
 		// projection shadows work fine with personal models
@@ -440,7 +443,7 @@ void R_AddMD3Surfaces( trRefEntity_t *ent ) {
 		// don't add third_person objects if not viewing through a portal
 		if ( !personalModel ) {
 // GR - tessellate according to model capabilities
-			R_AddDrawSurf( (void *)surface, shader, fogNum, qfalse, tr.currentModel->ATI_tess );
+			R_AddDrawSurf( payload, shader, fogNum, qfalse, tr.currentModel->ATI_tess );
 		}
 
 		surface = ( md3Surface_t * )( (byte *)surface + surface->ofsEnd );

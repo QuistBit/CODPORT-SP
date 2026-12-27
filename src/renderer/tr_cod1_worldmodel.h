@@ -1,5 +1,7 @@
 /* PATCH64: unanimated XModel v14 for handheld pickups and projectiles.
  * Uses the bind skeleton and the existing temporary MD3 mesh adapter. */
+#include "tr_cod1_world_float.h"
+#include "tr_cod1_world_float.inc"
 static qboolean R_LoadCod1WorldModel(model_t *mod,const char *name) {
     xm14Model *model=NULL;cv14Skeleton *sk=NULL;cv14Pose *pose=NULL;xm14Mesh mesh;
     cv14Transform root;md3Header_t *h;md3Frame_t *fr;md3Surface_t *surf;
@@ -10,7 +12,14 @@ static qboolean R_LoadCod1WorldModel(model_t *mod,const char *name) {
     size=sizeof(*h)+sizeof(*fr);
     for(i=0;i<mesh.ns;i++) {
         if(!CW_ViewPath(texture,model->skin[0][i],"skins/",0))goto done;
-        for(j=0;j<mesh.s[i].nv;j++)for(k=0;k<3;k++)if(!(mesh.s[i].v[j].xyz[k]>=-512 && mesh.s[i].v[j].xyz[k]<512))goto done;
+        for(j=0;j<mesh.s[i].nv;j++)for(k=0;k<3;k++){
+            float v=mesh.s[i].v[j].xyz[k];
+            if(!(v>=-FLT_MAX && v<=FLT_MAX))goto done;
+            if(v < -512.0f || v >= 512.0f) {
+                ok=R_Cod1FloatWorld(mod,model,&mesh);
+                goto done;
+            }
+        }
         size+=R_CV14SurfaceSize(&mesh.s[i]);
     }
     h=(md3Header_t*)ri.Hunk_Alloc(size,h_low);memset(h,0,size);

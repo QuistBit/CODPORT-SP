@@ -1989,6 +1989,8 @@ void R_BackupModels( void ) {
 	for ( i = 0; i < tr.numModels; i++ ) {
 		mod = tr.models[i];
 
+		/* Native bind-pose surfaces own pointers into this map's hunk. */
+		if (mod->type==MOD_MESH && mod->md3[0] && mod->md3[0]->ident==C1_FLOAT_IDENT) continue;
 		if ( mod->type && mod->type != MOD_BRUSH && mod->type != MOD_MDS &&
 			 mod->type != MOD_COD1_XMODEL &&
 			 mod->type != MOD_COD1_ACTOR_XMODEL && mod->type != MOD_COD1_TURRET_XMODEL && mod->type != MOD_COD1_TURRET_ACTOR ) {
