@@ -5623,12 +5623,51 @@ static int truth(Value v) {
     return v.kind==V_STRING ? v.str[0]!=0 : v.number!=0.0f;
 }
 static int eval(GscRuntime *,Frame *,int,int,Value *,int);
+static int eval_nested(GscRuntime *r,Frame *f,const Expr *e,int index,int depth,Value *out,int line);
+/* Keep literals and variable reads off the recursive evaluator's argument
+ * frame. Initialize the entire result once. Exact integer construction
+ * already initializes every byte, including unused reference fields. */
 static int eval_inner(GscRuntime *r,Frame *f,int index,int depth,Value *out,int line,int *localOnly) {
-    const Expr *e;Value a,b,args[MAX_PARAMS];int k;
+    const Expr *e;int k;
     if(localOnly)*localOnly=0;
     if(index<0||index>=r->program->expr_count||depth>48)
         return rfail(r,line,"expression nesting limit");
-    e=&r->program->expr[index];memset(out,0,sizeof(*out));
+    e=&r->program->expr[index];
+    if(e->kind==E_NUMBER&&r->scalar_switch_enabled&&e->integer){
+        scalar_integer(out,e->integer_value);if(localOnly)*localOnly=1;return 1;
+    }
+    memset(out,0,sizeof(*out));
+    if(e->kind==E_NUMBER) {
+        out->kind=V_NUMBER;out->integer=e->integer;out->number=e->number;if(localOnly)*localOnly=1;return 1;
+    }
+    if(e->kind==E_STRING) {out->kind=V_STRING;str_copy(out->str,sizeof(out->str),e->name);if(localOnly)*localOnly=1;return 1;}
+    if(e->kind==E_LOCALIZED_STRING) {
+        if(!r->objectives_enabled)return rfail(r,line,"unsupported localized string runtime semantics");
+        out->kind=V_LOCALIZED_STRING;str_copy(out->str,sizeof(out->str),e->name);if(localOnly)*localOnly=1;return 1;
+    }
+    if(e->kind==E_VAR) {
+        if(r->flow_enabled&&literal_name(e->name)) {
+            if(!strcmp(e->name,"undefined")){out->kind=V_UNDEFINED;if(localOnly)*localOnly=1;return 1;}
+            out->kind=V_NUMBER;out->integer=1;
+            out->number=(float)!strcmp(e->name,"true");if(localOnly)*localOnly=1;return 1;
+        }
+        if(r->state_enabled&&!strcmp(e->name,"self")){*out=f->self;if(localOnly)*localOnly=1;return 1;}
+        if(r->state_enabled&&!strcmp(e->name,"level")){out->kind=V_LEVEL;if(localOnly)*localOnly=1;return 1;}
+        if(r->anim_data_enabled&&!strcmp(e->name,"anim"))return anim_data_read(r,line,out);
+        if(game_array_selected(r,e->name))return game_array_read(r,line,out);
+        k=frame_local_find55(f,e->name,1);
+        if(k>=0){
+            if(!frame_local_read(r,f,k,out))return 0;if(localOnly)*localOnly=1;return 1;
+        }
+        /* Missing local lookup creates an undefined (type 0) value in the
+         * candidate VM. This is observable through isdefined. */
+        out->kind=V_UNDEFINED;if(localOnly)*localOnly=1;return 1;
+    }
+    return eval_nested(r,f,e,index,depth,out,line);
+}
+
+static int eval_nested(GscRuntime *r,Frame *f,const Expr *e,int index,int depth,Value *out,int line) {
+    Value a,b,args[MAX_PARAMS];int k;
     if(e->kind==E_NATIVE_CALL||e->kind==E_ISDEFINED) {
         if(e->call_binding==GSC_EXPR_TARGET_LOCAL_SCRIPT)
             return rfail(r,line,"unsupported local script expression call runtime semantics");
@@ -5727,10 +5766,6 @@ static int eval_inner(GscRuntime *r,Frame *f,int index,int depth,Value *out,int 
     }
     if(e->kind==E_RAW_STRING||e->kind==E_RAW_LOCALIZED_STRING)
         return rfail(r,line,"unsupported unresolved string escape runtime semantics");
-    if(e->kind==E_LOCALIZED_STRING) {
-        if(!r->objectives_enabled)return rfail(r,line,"unsupported localized string runtime semantics");
-        out->kind=V_LOCALIZED_STRING;str_copy(out->str,sizeof(out->str),e->name);if(localOnly)*localOnly=1;return 1;
-    }
     if(e->kind==E_FIELD) {
         if(!r->access_enabled||e->a<0||e->a>=index)
             return rfail(r,line,"unsupported entity property read");
@@ -5805,29 +5840,6 @@ static int eval_inner(GscRuntime *r,Frame *f,int index,int depth,Value *out,int 
                     predicate_expression(r,e->target,args,e->argc,line,out):
                 bridge_getent(r,args,e->argc,line,out);
         return invoke_builtin_expression(r,e->target,args,e->argc,line,out);
-    }
-    if(e->kind==E_NUMBER) {
-        if(r->scalar_switch_enabled&&e->integer){scalar_integer(out,e->integer_value);if(localOnly)*localOnly=1;return 1;}
-        out->kind=V_NUMBER;out->integer=e->integer;out->number=e->number;if(localOnly)*localOnly=1;return 1;
-    }
-    if(e->kind==E_STRING) {out->kind=V_STRING;str_copy(out->str,sizeof(out->str),e->name);if(localOnly)*localOnly=1;return 1;}
-    if(e->kind==E_VAR) {
-        if(r->flow_enabled&&literal_name(e->name)) {
-            if(!strcmp(e->name,"undefined")){out->kind=V_UNDEFINED;if(localOnly)*localOnly=1;return 1;}
-            out->kind=V_NUMBER;out->integer=1;
-            out->number=(float)!strcmp(e->name,"true");if(localOnly)*localOnly=1;return 1;
-        }
-        if(r->state_enabled&&!strcmp(e->name,"self")){*out=f->self;if(localOnly)*localOnly=1;return 1;}
-        if(r->state_enabled&&!strcmp(e->name,"level")){out->kind=V_LEVEL;if(localOnly)*localOnly=1;return 1;}
-        if(r->anim_data_enabled&&!strcmp(e->name,"anim"))return anim_data_read(r,line,out);
-        if(game_array_selected(r,e->name))return game_array_read(r,line,out);
-        k=frame_local_find55(f,e->name,1);
-        if(k>=0){
-            if(!frame_local_read(r,f,k,out))return 0;if(localOnly)*localOnly=1;return 1;
-        }
-        /* Missing local lookup creates an undefined (type 0) value in the
-         * candidate VM. This is observable through isdefined. */
-        out->kind=V_UNDEFINED;if(localOnly)*localOnly=1;return 1;
     }
     if(!eval(r,f,e->a,depth+1,&a,line))return 0;
     if(e->kind==E_ISDEFINED) {

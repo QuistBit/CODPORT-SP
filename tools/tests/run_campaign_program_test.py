@@ -14,7 +14,7 @@ PRELUDE = r"""
 #include <string.h>
 #include "g_cod1_campaign_lane47.h"
 #define COD1_CAMPAIGN_PROGRAM_READER 1
-#define C1DT45_READ_CAPACITY 512
+#include "g_cod1_declaration_trees.h"
 #define MAX_CVAR_VALUE_STRING 256
 #define GSC_SESSION_COMPILED 1
 #define GT_SINGLE_PLAYER 1
@@ -98,6 +98,19 @@ static void compare_image(void){
   a[i]^=(unsigned char)(1u<<(i&7u));
   assert(!GscProgramImageEqual(a,b,n));
   a[i]=b[i];
+ }
+ /* Exercise SSE2 directly even on an AVX2 machine. Both addresses
+  * must be aligned for the large image path. Include all tail lengths. */
+ unsigned char *pa=a+((16u-((size_t)a&15u))&15u),*pb=b+((16u-((size_t)b&15u))&15u);
+ for(i=0;i<n;i++){
+  pb[i]^=(unsigned char)(1u<<(i&7u));
+  assert(!R242ExactSSEBytesEqual(pa,pb,n));
+  pb[i]=pa[i];
+ }
+ for(i=0;i<64;i++){
+  size_t len=n-i;
+  pb[len]^=1;assert(R242ExactSSEBytesEqual(pa,pb,len));pb[len]^=1;
+  pa[len-1]^=1;assert(!R242ExactSSEBytesEqual(pa,pb,len));pa[len-1]^=1;
  }
  printf("PASS program bytes=%u offset/size pairs=%u\n",(unsigned)n,(unsigned)checks);
 }

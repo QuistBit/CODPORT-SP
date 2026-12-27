@@ -342,7 +342,6 @@ static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expre
          * can produce a value; child pushes do not use or publish it. */
         switch(e->kind) {
           case E_NUMBER:case E_STRING:case E_LOCALIZED_STRING:case E_VAR:case E_EMPTY_ARRAY:case E_FUNC_REF:case E_ANIM_REF:case E_ANIMTREE_VALUE:
-            memset(&value,0,sizeof(value));
             if(!eval_inner(r,f,node->expression,0,&value,line,&localOnly))return 0;
             done=1;break;
           case E_UNARY:case E_CAST:case E_FIELD:case E_ISDEFINED:
