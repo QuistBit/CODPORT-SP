@@ -292,7 +292,13 @@ static int thread_expression_bound(const GscProgram *g,const Expr *e){
             e->receiver_binding_kind==GSC_RECEIVER_TARGET_QUALIFIED_SCRIPT) &&
            e->receiver_script_target>=0 && e->receiver_script_target<g->func_count;
 }
-static int results_eval_checked(GscRuntime *r,Task *task,Frame *f,int expression,Value *out,int line,int *budget,int entryChecked) {
+/* Only the native scan can prove that adjacent continuation operations
+ * are local. A profiler clock is itself a callback. Never carry a read
+ * across that observer, a new capture, a statement or a suspension. */
+static int results_local_read(const GscRuntime *r,int checked) {
+    return checked && r->native_readonly_scan==1 && !r->r55_breakdown_scope;
+}
+static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expression,Value *out,int line,int *budget,int entryChecked,int *exitRead) {
     ResultsTask *state=task->results;int frame=task->depth-1,k,target,argc,script;
     ResultsPending *pending=&state->pending[frame];
     /* Only the bound read-only context can carry a guard across a local
@@ -730,7 +736,11 @@ script_call:
              * all other operations, including host-backed variable reads. */
             if(!parentChecked && !R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,line,&parentChecked)))return 0;
             if(!state->node_count||state->nodes[state->node_count-1].frame!=frame) {
-                *out=value;pending->expression_active=0;return 1;
+                *out=value;pending->expression_active=0;
+                /* The final node either used only local values or has
+                 * just taken the ordered post-call guard above. */
+                if(exitRead)*exitRead=results_local_read(r,parentChecked);
+                return 1;
             }
             node=&state->nodes[state->node_count-1];
             if(destination>=0)node->args[destination]=value;
@@ -745,6 +755,9 @@ script_call:
     }
     return rfail(r,line,"lost expression continuation");
 }
+static int results_eval_checked(GscRuntime *r,Task *task,Frame *f,int expression,Value *out,int line,int *budget,int entryChecked) {
+    return results_eval_continuation(r,task,f,expression,out,line,budget,entryChecked,NULL);
+}
 /* The default entry always establishes its own guard. The checked entry
  * is used only immediately after a successful bound read-only guard, before
  * any host call or guard-changing VM mutation. It consumes that proof on
@@ -752,22 +765,35 @@ script_call:
 static int results_eval(GscRuntime *r,Task *task,Frame *f,int expression,Value *out,int line,int *budget){
  return R55B_CALL(r,R55B_EVAL,results_eval_checked(r,task,f,expression,out,line,budget,0));
 }
-/* A statement's entry proof is consumed by its first expression only.
- * Never carry it across a result, receiver validation, yield or host call.
- * The scheduler clears entryRead before boundary GC; all evaluator and
- * final effect guards retain their original ordering. */
+/* A receiver, function or loop condition consumes the read unconditionally.
+ * Their callers may acquire a new guard or change execution state. */
 static int results_eval_first56(GscRuntime *r,Task *task,Frame *f,int expression,Value *out,int line,int *budget,int *entryRead){
     int checked=*entryRead;
     *entryRead=0;
     return R55B_CALL(r,R55B_EVAL,results_eval_checked(r,task,f,expression,out,line,budget,checked));
 }
-static int results_return(GscRuntime *r,Task *task,const Value *value,int line) {
+/* For an argument or ordinary pending value, the result store cannot
+ * replace a guarded owner, receiver, function or captured array path.
+ * A yield/error leaves no proof. Only this invocation's caller sees it. */
+static int results_eval_data(GscRuntime *r,Task *task,Frame *f,int expression,Value *out,int line,int *budget,int *entryRead){
+    int checked=*entryRead;
+    if(r->r55_breakdown_scope||r->native_readonly_scan!=1)
+        return results_eval_first56(r,task,f,expression,out,line,budget,entryRead);
+    *entryRead=0;
+    return results_eval_continuation(r,task,f,expression,out,line,budget,checked,entryRead);
+}
+static int results_return(GscRuntime *r,Task *task,const Value *value,int line,int entryRead) {
     ResultsTask *state=task->results;int frame=task->depth-1,consumed;Value returned=*value;
     consumed=frame>0&&state->node_count&&
         state->nodes[state->node_count-1].frame==frame-1&&
         state->nodes[state->node_count-1].phase==RESULTS_CALL_WAIT;
     if(frame==0 && task->initial_thread_result)consumed=1;
-    if(!results_guard(r,task,line))return 0;
+    /* Scalar returns perform no identity lookup between entry and pop.
+     * Complex values retain both fences around their type validators. */
+    int local=results_local_read(r,entryRead) &&
+        (returned.kind==V_UNDEFINED||returned.kind==V_NUMBER||
+         returned.kind==V_STRING||returned.kind==V_VECTOR);
+    if(!local&&!results_guard(r,task,line))return 0;
     if(animation_namespace_kind(returned.kind)&&!animation_namespace_value_valid(r,&returned))return rfail(r,line,"invalid returned animation metadata");
     if(returned.kind==V_ANIMATION&&!animation_value_valid(r,&returned))return rfail(r,line,"invalid returned animation reference");
     if(consumed&&returned.kind==V_FUNCTION&&!function_value_valid(r,&returned))return rfail(r,line,"invalid returned function reference");
@@ -778,7 +804,7 @@ static int results_return(GscRuntime *r,Task *task,const Value *value,int line) 
     if(consumed&&returned.kind==V_NODE&&!node_value_valid(r,&returned))return rfail(r,line,"invalid returned node identity");
     if(returned.kind==V_ANIM)return rfail(r,line,"whole anim owner return is unsupported");
     if(consumed&&returned.kind==V_LEVEL)return rfail(r,line,"whole level result is unsupported");
-    if(!results_guard(r,task,line))return 0;
+    if(!local&&!results_guard(r,task,line))return 0;
     memset(&state->pending[frame],0,sizeof(state->pending[0]));
     if(!r243_pop_normal_frame(r,task,line))return 0;
     if(frame==0 && task->initial_thread_result && !task->context_retired)*task->initial_thread_result=returned;
@@ -846,8 +872,8 @@ static int results_assign(GscRuntime *r,Task *task,Frame *f,int lhs,int rhs,int 
     while(p->assign_phase<6) {
         int entryRead=entryChecked;
         const Expr *root=e->kind==E_INDEX?&r->program->expr[p->path.root]:e;
-        /* The caller's proof is valid only for this first phase. Later
-         * phases may observe a new capture, host effect or changed root. */
+        /* Every phase consumes its entry proof. Only an unguarded local
+         * value or the RHS store below may supply the next one. */
         entryChecked=0;
         if(!flow_budget(r,budget,line)||
            (!entryRead&&!R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,line,&entryRead))))return 0;
@@ -882,7 +908,10 @@ static int results_assign(GscRuntime *r,Task *task,Frame *f,int lhs,int rhs,int 
                     p->current=p->path.base;
                 } else if(op&&!state_field_read(r,&p->owner,root->name,line,&p->current))return 0;
             } else if(e->kind==E_INDEX||op) {
-                status=R55B_CALL(r,R55B_EVAL,results_eval_checked(r,task,f,e->kind==E_INDEX?p->path.root:lhs,&p->current,line,budget,entryRead));
+                if(e->kind==E_VAR&&!p->function_guard){
+                    status=results_eval_data(r,task,f,lhs,&p->current,line,budget,&entryRead);
+                    entryChecked=entryRead;
+                }else status=R55B_CALL(r,R55B_EVAL,results_eval_checked(r,task,f,e->kind==E_INDEX?p->path.root:lhs,&p->current,line,budget,entryRead));
                 if(status!=1)return status;
                 if(e->kind==E_INDEX)p->path.base=p->current;
             }
@@ -923,9 +952,10 @@ static int results_assign(GscRuntime *r,Task *task,Frame *f,int lhs,int rhs,int 
         } else if(p->assign_phase==3) {
             memset(&p->value,0,sizeof(p->value));p->value.kind=V_NUMBER;p->value.integer=1;p->value.number=1;
             if(rhs>=0) {
-                status=R55B_CALL(r,R55B_EVAL,results_eval_checked(r,task,f,rhs,&p->value,line,budget,entryRead));
+                status=results_eval_data(r,task,f,rhs,&p->value,line,budget,&entryRead);
                 if(status!=1)return status;
             }
+            if(e->kind!=E_INDEX)entryChecked=results_local_read(r,entryRead);
             p->assign_phase=4;
         } else if(p->assign_phase==4) {
             /* The mutation evaluator clears its separate output before
@@ -933,7 +963,9 @@ static int results_assign(GscRuntime *r,Task *task,Frame *f,int lhs,int rhs,int 
             if(op) {
                 if(!results_mutation(r,lhs,op,&p->current,&p->value,line,&result))return 0;
             } else result=p->value;
-            if(!results_guard(r,task,line))return 0;
+            /* A plain store only copied the value since this phase's
+             * read. Keep the final guard after all mutation operators. */
+            if((op||e->kind==E_INDEX||!results_local_read(r,entryRead))&&!results_guard(r,task,line))return 0;
             if(!(e->kind==E_INDEX?array_lvalue_commit(r,task,f,&p->path,&result,array_assignment_clear(r->program,p->rhs,p->op),line):
                 e->kind==E_VAR?assignment(r,f,e->name,result,line):
                 state_field_write(r,&p->owner,e->name,&result,line)))return 0;
@@ -1044,7 +1076,7 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
                 p->active=1;p->boundary=1;p->instruction=f->classic->loops[f->loop_count-1].owner;
             } else if(f->pc>=fun->end) {
                 Value undefined;memset(&undefined,0,sizeof(undefined));
-                if(!results_return(r,task,&undefined,0))return 0;
+                if(!results_return(r,task,&undefined,0,entryRead))return 0;
                 continue;
             } else {int next_pc=developer_skip_region(g,f->pc);if(next_pc!=f->pc){f->pc=next_pc;continue;}p->active=1;p->instruction=f->pc++;}
         }
@@ -1066,9 +1098,9 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
           case I_FOR:case I_WHILE:case I_DO_WHILE:
             status=results_loop(r,task,f,p,i->line,budget,entryRead);break;
           case I_RETURN:
-            if(i->expr>=0)status=R55B_CALL(r,R55B_EVAL,results_eval_checked(r,task,f,i->expr,&p->value,i->line,budget,entryRead));
+            if(i->expr>=0)status=results_eval_data(r,task,f,i->expr,&p->value,i->line,budget,&entryRead);
             if(status==1) {
-                if(!results_return(r,task,&p->value,i->line))return 0;
+                if(!results_return(r,task,&p->value,i->line,entryRead))return 0;
                 continue;
             }
             break;
@@ -1081,7 +1113,7 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
                 int evaluated=i->kind==I_WAITER?1:i->argc;
                 while(p->argument<evaluated) {
                     n=p->argument;
-                    status=results_eval_first56(r,task,f,i->args[n],&p->args[n],i->line,budget,&entryRead);
+                    status=results_eval_data(r,task,f,i->args[n],&p->args[n],i->line,budget,&entryRead);
                     if(status!=1)break;
                     p->argument++;
                 }
@@ -1123,7 +1155,7 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
             if(p->stage==0) {
                 while(p->argument<i->argc) {
                     n=i->argc-1-p->argument;
-                    status=results_eval_first56(r,task,f,i->args[n],&p->args[n],i->line,budget,&entryRead);
+                    status=results_eval_data(r,task,f,i->args[n],&p->args[n],i->line,budget,&entryRead);
                     if(status!=1)break;
                     p->argument++;
                 }
@@ -1163,7 +1195,7 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
                i->receiver_native_target==ENTITY_METHOD_DO_DAMAGE)) {
                 while(p->argument<i->argc) {
                     n=i->argc-1-p->argument;
-                    status=results_eval_first56(r,task,f,i->args[n],&p->args[n],i->line,budget,&entryRead);
+                    status=results_eval_data(r,task,f,i->args[n],&p->args[n],i->line,budget,&entryRead);
                     if(status!=1)break;
                     p->argument++;
                 }
@@ -1188,7 +1220,7 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
                   i->receiver_binding_kind==GSC_RECEIVER_TARGET_ENTITY_EVENT&&
                   i->receiver_event_target==ENTITY_EVENT_WAITTILL?1:i->argc)) {
                 n=p->argument;
-                status=results_eval_first56(r,task,f,i->args[n],&p->args[n],i->line,budget,&entryRead);
+                status=results_eval_data(r,task,f,i->args[n],&p->args[n],i->line,budget,&entryRead);
                 if(status!=1)break;
                 p->argument++;
             }

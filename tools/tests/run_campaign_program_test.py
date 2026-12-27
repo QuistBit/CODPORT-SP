@@ -75,15 +75,21 @@ static void GscConfigString47(unsigned key,char*out,int cap){
 }
 #include "handoff.inc"
 static void compare_image(void){
- unsigned char a[sizeof(gscTestEarlyProgram)+17],b[sizeof(a)];
+ unsigned char a[sizeof(gscTestEarlyProgram)+33],b[sizeof(a)];
  size_t offset,n,i,checks=0;
  memset(a,0x83,sizeof(a));memset(b,0x83,sizeof(b));
- for(offset=0;offset<16;offset++){
-  unsigned char*p=a+offset,*q=b+15-offset;
-  for(n=0;n<195;n++){
+ for(offset=0;offset<32;offset++){
+  unsigned char*p=a+offset,*q=b+31-offset;
+  /* Exercise every alignment around the wide-reader threshold, with
+   * full blocks, a short tail and a mismatch just outside the image. */
+  for(n=0;n<=1300;n++){
    assert(GscProgramImageEqual(p,q,n));
    q[n]^=1;assert(GscProgramImageEqual(p,q,n));q[n]^=1;
    if(n){q[n-1]^=1;assert(!GscProgramImageEqual(p,q,n));q[n-1]^=1;}
+   if(n>=1024){
+    q[255]^=1;assert(!GscProgramImageEqual(p,q,n));q[255]^=1;
+    q[256]^=1;assert(!GscProgramImageEqual(p,q,n));q[256]^=1;
+   }
    ++checks;
   }
  }

@@ -1,0 +1,275 @@
+"""Isolated test for ordinary combat heading selection with real movement code."""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+ROOT = Path(__file__).resolve().parents[2]
+SRC = ROOT / "src"
+PROFILE = ROOT / "tools/source-revisions/campaign/src"
+TARGET = "game/gsc_host/g_cod1_actor_path_step.inc"
+
+
+def read(name):
+    source = PROFILE / name
+    return (source if source.is_file() else SRC / name).read_text(encoding="utf-8")
+
+
+def take(s,a,b):
+    i=s.index(a)
+    return s[i:s.index(b,i)]
+
+
+def fn(s,name):
+    i=s.index("static int "+name+"(")
+    return s[i:s.index("\n}",i)+2]
+
+
+HEAD=r"""
+#include <assert.h>
+#include <stdio.h>
+#include <stdint.h>
+#include <math.h>
+#include <string.h>
+#include <stdlib.h>
+#include "bg_cod1_path_search.h"
+#include "bg_cod1_actor_immediate14.h"
+#include "bg_cod1_actor_orientation14.h"
+#include "bg_cod1_actor_body_turn14.h"
+#include "cod1_actor_root_interval14.h"
+#include "bg_cod1_path_follow.h"
+#include "bg_cod1_actor_gait14.h"
+#include "g_cod1_actor_postinit_target.h"
+#include "bg_cod1_actor_path_step14.h"
+
+static float ActorFloatFromBits(uint32_t x){float y;memcpy(&y,&x,4);return y;}
+typedef struct {float pitch,yaw,yawCopy;} cod1ActorOrientationDefaults_t;
+enum { COD1_SENTIENT_CAPACITY=4,COD1_ACTOR_LEASE_ACTOR=2,COD1_ACTOR_LEASE_PLAYER=1 };
+typedef struct {uint64_t epoch;unsigned slot,generation;} Ref;
+typedef struct {Ref owner;uint64_t serial;} Cod1ObservationTarget;
+typedef struct {Ref entity;uint64_t serial;unsigned sentientIndex,kind;} cod1ActorLease_t;
+typedef struct {
+ Cod1ObservationTarget observationTargets[COD1_SENTIENT_CAPACITY];
+ struct {struct {uint32_t word[16];} row[COD1_SENTIENT_CAPACITY];} observations;
+ int alive;
+ struct {int source,category;}mapPath;
+ struct {int active;Ref enemy;} combat;
+ struct {struct {int cell0120,cell0134;} allocation;} defaults;
+ struct {cod1ActorOrientationDefaults_t orientation;} nativeData;
+ float orientAngles138[3];uint32_t orientWord130;
+ struct {int timer28;} scriptedController;
+} cod1ActorRecord_t;
+typedef struct {
+ int enemyKnown;Ref enemy;struct {unsigned team;} defaults;
+} cod1SentientRecord_t;
+
+static struct {int time;} level;
+static struct {struct {float currentOrigin[3];}r;}g_entities[16];
+static cod1SentientRecord_t cod1Sentients[COD1_SENTIENT_CAPACITY];
+static cod1ActorLease_t owner={{15,5,7},99,0,2},opponent={{15,7,5},199,1,2};
+static int alive=1;
+static int ActorRefEqual(const Ref*x,const Ref*y){return x->epoch==y->epoch&&x->slot==y->slot&&x->generation==y->generation;}
+static int ActorLeaseValid(const cod1ActorLease_t*l){return !memcmp(l,&owner,sizeof(owner))||(alive&&!memcmp(l,&opponent,sizeof(opponent)));}
+static int SentientLeaseForEntity(const Ref*r,cod1ActorLease_t*t){
+ if(!alive||!ActorRefEqual(r,&opponent.entity))return 0;
+ *t=opponent;return 1;
+}
+"""
+CALL=r"""
+typedef struct {
+ uint32_t offset130,overrideMode;
+ cod1ActorLease_t target;
+ C1PathHeading history;
+ unsigned char path[C1PF_BYTES];
+ float enemy[3];
+ @SIGHT_FIELD@
+} C1MapMovement;
+@TRAVEL@
+static int current(const C1MapMovement*c,const cod1ActorRecord_t*a,const cod1ActorLease_t*l){
+ @LIVE@
+ return 1;
+}
+static cod1ActorRecord_t actor;
+static C1MapMovement bound;
+static C1PredictionMotion result;
+static const char*headingRefused;
+static int exercise(unsigned team,int action,unsigned age,int fraction,int category,int remaining,
+                    int aiming,int orientation,int mode,int fault){
+ const int dying=0,pain=0,combat=1,cover=0,traversal=0;
+ struct {int now;} now={279650},*q=&now;
+ level.time=now.now;headingRefused=NULL;
+ C1MapMovement c={0};
+ cod1ActorRecord_t*a=&actor;
+ const cod1ActorLease_t*l=&owner;
+ const float position[3]={10,20,5};
+ C1PredictionMotion*t=&result;
+ C1PathStep plan={0};
+ memset(a,0,sizeof(*a));memset(t,0,sizeof(*t));
+ memset(cod1Sentients,0,sizeof(cod1Sentients));
+ cod1Sentients[0].enemyKnown=1;cod1Sentients[0].enemy=opponent.entity;
+ cod1Sentients[0].defaults.team=team;cod1Sentients[1].defaults.team=3-team;
+ a->alive=a->combat.active=alive=1;a->combat.enemy=opponent.entity;
+ a->defaults.allocation.cell0120=orientation;
+ a->defaults.allocation.cell0134=mode;c.overrideMode=mode;
+ a->scriptedController.timer28=action;a->mapPath.source=category==7?3:1;a->mapPath.category=category;
+ a->nativeData.orientation=(cod1ActorOrientationDefaults_t){5,38,39};
+ a->orientAngles138[0]=10;a->orientAngles138[1]=170;a->orientAngles138[2]=171;
+ float enemy[3]={10,105,5};
+ memcpy(g_entities[opponent.entity.slot].r.currentOrigin,enemy,sizeof(enemy));
+ a->observationTargets[1]=(Cod1ObservationTarget){opponent.entity,opponent.serial};
+ uint32_t *row=a->observations.row[1].word;
+ row[0]=fraction>0;float visibility=.5f*fraction;memcpy(row+1,&visibility,4);
+ row[2]=q->now-age;
+ C1PFSetWord(c.path,0x3bc,q->now-3000);
+ C1PFSetShort(c.path,0x380,remaining);
+ c.history.direction[0][0]=-1;
+ switch(fault){
+ case 1:a->observationTargets[1].serial++;break;
+ case 2:a->observationTargets[1].owner.generation++;break;
+ case 3:row[1]=0x7fc00000;break;
+ case 4:row[2]=0;break;
+ case 5:cod1Sentients[0].enemyKnown=0;break;
+ case 6:a->combat.enemy.generation++;break;
+ case 7:alive=0;break;
+ case 8:cod1Sentients[1].defaults.team=team;break;
+ case 9:row[2]=q->now+1;break;
+ case 10:row[1]=0x40000000;break;
+ case 11:row[1]=0xbf800000;break;
+ }
+ @GATE@
+ bound=c;
+ if(!current(&c,a,l))goto fail;
+ if(aiming){
+  C1PredictionFacing f={0};
+  const cod1ActorOrientationDefaults_t*o=&a->nativeData.orientation;
+  f.base[0]=o->pitch;f.base[1]=o->yaw;f.base[2]=o->yawCopy;
+  memcpy(f.alternate,a->orientAngles138,12);f.now=q->now;f.from=position;f.enemy=c.enemy;
+  t->root.q2[1]=1;t->root.translation[0]=7;t->root.translation[1]=4;
+  @ANGLE@
+ }else{
+  unsigned char life[256]={0};
+  memcpy(plan.path,c.path,sizeof(c.path));plan.history=c.history;
+  plan.heading=120;t->category=category;
+  if(!ActorMapTravelAngles(&c,&plan,a,q->now,position,life,t))goto fail;
+ }
+ return 1;
+fail:
+ return 0;
+}
+static int same(void){return current(&bound,&actor,&owner);}
+static int invariant(void){
+ const float initial[3]={5,38,39},alternate[3]={10,170,171};
+ return !memcmp(result.base,initial,12)&&!memcmp(result.alternate,alternate,12)&&result.desired==39;
+}
+int main(void){
+ int count=0,blocked=0,wrong=0;
+ for(unsigned age=0;age<=1000;++age){
+  for(int category=2;category<=7;category+=5){
+   int ok=exercise(2,202,age,0,category,0,1,4,0,0);
+   count++;
+   cod1ActorRecord_t ordinary=actor;ordinary.combat.active=0;
+   C1MapNotice existing;
+   assert(ActorMapNoticeRead(&owner,&ordinary,level.time,&existing)&&!existing.face);
+   if(!ok){blocked++;continue;}
+   if(!invariant())wrong++;
+   assert(result.physics==(category==7?1:2));
+  }
+ }
+ printf("combat heading cases=%d refused=%d wrong-heading=%d\n",count,blocked,wrong);
+ if(blocked||wrong)return 3;
+ for(int k=1;k<=11;k++){
+  assert(!exercise(2,202,550,0,7,0,1,4,0,k));
+  assert(headingRefused&&!strcmp(headingRefused,k>=5&&k<=7?"target":"sight"));
+ }
+ assert(!exercise(2,202,1001,0,7,0,1,4,0,0));
+ assert(exercise(2,202,600,0,7,0,1,4,0,0)&&same());
+ #define STALE(edit,restore) do{edit;assert(!same());restore;assert(same());}while(0)
+ STALE(++actor.observations.row[1].word[2],--actor.observations.row[1].word[2]);
+ STALE(actor.observations.row[1].word[1]=0x3f000000,actor.observations.row[1].word[1]=0);
+ STALE(++actor.observations.row[1].word[0],--actor.observations.row[1].word[0]);
+ STALE(++actor.observationTargets[1].serial,--actor.observationTargets[1].serial);
+ STALE(++actor.observationTargets[1].owner.generation,--actor.observationTargets[1].owner.generation);
+ STALE(++actor.scriptedController.timer28,--actor.scriptedController.timer28);
+ STALE(++actor.defaults.allocation.cell0134,--actor.defaults.allocation.cell0134);
+ STALE(cod1Sentients[0].defaults.team=1,cod1Sentients[0].defaults.team=2);
+ STALE(alive=0,alive=1);
+ STALE(level.time+=401,level.time-=401);
+ #undef STALE
+ assert(exercise(2,202,800,1,7,0,1,4,0,0)&&!invariant()&&fabsf(result.desired-90.f)<.01f);
+ assert(exercise(2,202,50,0,7,0,1,3,0,0)&&fabsf(result.desired-90.f)<.01f);
+ assert(exercise(1,202,50,0,7,0,1,4,0,0)&&fabsf(result.desired-90.f)<.01f);
+ assert(exercise(2,211,50,0,7,0,1,4,0,0)&&fabsf(result.desired-90.f)<.01f);
+ assert(!exercise(1,202,550,0,7,0,1,4,0,0));
+ assert(!exercise(2,211,550,0,7,0,1,4,0,0));
+ assert(headingRefused&&!strcmp(headingRefused,"direct"));
+ assert(!exercise(2,202,550,0,7,0,1,3,0,0));
+ assert(exercise(2,202,550,0,7,0,1,4,1,0)&&result.desired==171);
+ assert(exercise(2,202,550,0,7,0,1,4,2,0)&&result.desired==171);
+ assert(!exercise(2,202,550,0,7,0,1,4,3,0));
+ assert(exercise(2,202,50,0,7,0,1,4,3,0)&&fabsf(result.desired-90.f)<.01f&&result.base[2]==39);
+ assert(exercise(2,215,550,0,7,3,0,4,0,0)&&fabsf(result.desired-180.f)<.01f);
+ assert(exercise(2,215,550,0,1,3,0,4,0,0)&&result.desired==120);
+ assert(exercise(2,215,550,0,7,0,0,4,0,0)&&invariant());
+ /* Keep the first view live across a second call. The same allocation
+  * and full row are accepted. A changed serial, lease generation or
+  * independently valid observation must never revive the older view. */
+ C1MapMovement prior;
+ cod1ActorLease_t firstOwner,firstTarget;
+ assert(exercise(2,202,550,0,7,0,1,4,0,0));
+ prior=bound;firstOwner=owner;firstTarget=opponent;
+ assert(exercise(2,202,550,0,7,0,1,4,0,0)&&current(&prior,&actor,&firstOwner));
+ assert(exercise(2,202,551,0,7,0,1,4,0,0)&&same()&&!current(&prior,&actor,&firstOwner));
+ assert(exercise(2,202,550,1,7,0,1,4,0,0)&&same()&&!current(&prior,&actor,&firstOwner));
+ ++opponent.entity.generation;
+ assert(exercise(2,202,550,0,7,0,1,4,0,0)&&same()&&!current(&prior,&actor,&firstOwner));
+ opponent=firstTarget;++opponent.serial;
+ assert(exercise(2,202,550,0,7,0,1,4,0,0)&&same()&&!current(&prior,&actor,&firstOwner));
+ opponent=firstTarget;++owner.entity.generation;
+ assert(exercise(2,202,550,0,7,0,1,4,0,0)&&same()&&!current(&prior,&actor,&firstOwner));
+ assert(exercise(2,202,550,0,7,0,1,4,0,0)&&current(&bound,&actor,&owner));
+ puts("PASS retained/moving, visible, 211, override, reentry, owner/target reuse and refusal diagnostics");
+ return 0;
+}
+"""
+
+
+def source():
+    prefix="game/gsc_host/g_cod1_actor_"
+    step=read(TARGET)
+    movement=read(prefix+"locomotion_resources.inc")
+    facing=take(movement[movement.index('#include "../bg_cod1_actor_body_turn14.h"'):],
+                'typedef struct {','/* The prediction class')
+    direct=take(step,'static int ActorMapDirectFacing(','/* 553E0.')
+    watch=take(step,'typedef struct {\n unsigned stamp,seen;','static int ActorMapSightFraction(')+fn(step,'ActorMapHeadingSight')
+    notice=take(step,"typedef struct C1MapNotice {","} C1MapNotice;")+"} C1MapNotice;\n"+fn(step,'ActorMapNoticeRead')
+    target=take(step," if(combat){\n  const cod1SentientRecord_t*from="," ActorReserveTransfer(&c.fields")
+    live=take(step,"  cod1ActorLease_t current;\n  const cod1SentientRecord_t*t=",
+              " }else if(a->combat.active&&a->alive&&a->mapPath.source!=GSC_MAP_PAIN)")
+    angles=take(step,"  f.useAlternate=c.overrideMode!=0;","  memcpy(plan.path,c.path,sizeof(plan.path));")
+    code=CALL.replace("@SIGHT_FIELD@","C1MapHeadingSight sight;")
+    code=code.replace("@TRAVEL@",direct).replace("@LIVE@",live).replace("@GATE@",target).replace("@ANGLE@",angles)
+    return "\n".join((HEAD,fn(read(prefix+"registry.inc"),"ActorQuantizeAngle"),facing,
+                      fn(read(prefix+"map_combat.inc"),"ActorMapSightFraction"),notice,watch,code))
+
+
+def run(asan):
+    with tempfile.TemporaryDirectory() as work:
+        where=Path(work)
+        (where/"check.c").write_text(source(),encoding="utf-8")
+        flags=["/Od","/fsanitize=address","/Zi"] if asan else ["/O2","/fp:precise"]
+        args=["cl","/nologo","/W3","/MT","/std:c11",*flags,"/Gy","/DWIN32","/D_WINDOWS",
+              "/D_CRT_SECURE_NO_WARNINGS",*["/I"+str(b/d) for b in (PROFILE,SRC)
+              for d in ("game","qcommon","")],"check.c","/link","/incremental:no","/opt:ref"]
+        status=subprocess.run(args,cwd=where,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+        output=status.stdout.decode("utf8",errors="replace")
+        if status.returncode:
+            print("\n".join(x for x in output.splitlines() if "error " in x)[:1420])
+            raise SystemExit(4)
+        status=subprocess.run([where/'check.exe'],cwd=where,timeout=20)
+        status.check_returncode()
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--asan",action="store_true")
+    args=parser.parse_args()
+    run(args.asan)

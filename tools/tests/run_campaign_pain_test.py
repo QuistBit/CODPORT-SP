@@ -305,6 +305,10 @@ static int ActorMapPositionOnGraph(const cod1ActorLease_t*l,const cod1ActorRecor
 static int ActorMapContactHeld(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){return 0;}
 static int ActorSameSenseOwner(const cod1ActorLease_t*l,const cod1ActorLease_t*k){return 0;}
 static int ActorMapNoticeRead(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,int now,C1MapNotice*o){return 0;}
+static int ActorMapHeadingSight(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
+ const cod1ActorLease_t*t,int now,C1MapHeadingSight*out){
+ assert(!"pain has no combat-facing target");return 0;
+}
 static void ActorReserveTransfer(C1ActorReserveFields*f,const C1GARecord*r,int write){
  assert(r==cod1GenericActors&&!write);f->state=77;
 }
