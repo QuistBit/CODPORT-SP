@@ -179,10 +179,24 @@
   },
   {
     "path": "qcommon/unzip.c",
+    "name": "unzOpenSoundFile",
+    "group": "ENGINE",
+    "actor": "-1"
+  },
+  {
+    "path": "qcommon/unzip.c",
     "name": "unzReadMember",
     "group": "ENGINE",
     "actor": "-1",
     "metrics": [
+      {
+        "anchor": "pfile_in_zip_read_info->read_buffer = (char *)ALLOC( uReadThis );",
+        "before": "C1PERF_WORK(\"vfs_sound_input_bytes\",uReadThis);"
+      },
+      {
+        "anchor": "unzStartDeflate( pfile_in_zip_read_info );",
+        "before": "C1PERF_WORK(\"vfs_sound_decoder\",1);"
+      },
       {
         "anchor": "err=inflate(&pfile_in_zip_read_info->stream,flush);",
         "before": "C1PERF_BEGIN(\"ENGINE\",\"VfsInflate\",-1);",

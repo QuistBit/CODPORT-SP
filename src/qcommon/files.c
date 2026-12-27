@@ -1134,6 +1134,7 @@ separate file or a ZIP file.
 ===========
 */
 extern qboolean com_fullyInitialized;
+static int FS_IsSoundAliasTable( const char *path );
 
 int FS_FOpenFileRead( const char *filename, fileHandle_t *file, qboolean uniqueFILE ) {
 	searchpath_t    *search;
@@ -1304,7 +1305,12 @@ int FS_FOpenFileRead( const char *filename, fileHandle_t *file, qboolean uniqueF
 					// we copy this back into the structure
 					zfi->file = temp;
 					// open the file in the zip
-					unzOpenCurrentFile( fsh[*file].handleFiles.file.z );
+					if ( uniqueFILE && ( FS_IsSoundAliasTable( filename ) ||
+					     ( l > 10 && !strncmp( filename, "sound/", 6 ) && !Q_stricmp( filename + l - 4, ".wav" ) ) ) ) {
+						unzOpenSoundFile( fsh[*file].handleFiles.file.z );
+					} else {
+						unzOpenCurrentFile( fsh[*file].handleFiles.file.z );
+					}
 					fsh[*file].zipFilePos = pakFile->pos;
 
 					if ( fs_debug->integer ) {
