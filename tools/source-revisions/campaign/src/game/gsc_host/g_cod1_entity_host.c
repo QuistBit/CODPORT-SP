@@ -1776,6 +1776,8 @@ static void ScriptMotionRetireAllocation(const GscEntityRef*previous){
 #include "g_cod1_model_part.inc"
 #include "g_cod1_entity_delete_transaction.inc"
 #include "g_cod1_spatial_natives.inc"
+#include "../g_cod1_campaign_api47.h"
+#include "g_cod1_actor_tag_fx.h"
 #include "g_cod1_turret_host.inc"
 #include "g_cod1_actor_damage_finish.inc"
 /* Spawn registers this allocation only during level.spawning. Reuse requires
@@ -1818,6 +1820,7 @@ static int EntityVisibilityPlaced(const GscEntityRef *ref){
 #include "g_cod1_actor_map_ready.inc"
 #include "g_cod1_actor_map_record.inc"
 #include "g_cod1_actor_look_host.inc"
+#include "g_cod1_actor_tag_fx.inc"
 #include "g_cod1_actor_spawn_sight.inc"
 #include "g_cod1_turret_use.inc"
 #include "g_cod1_turret_map_think.inc"

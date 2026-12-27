@@ -11,6 +11,9 @@ static int ActorMapCollisionCurrent(void*context){
 }
 static int ActorMapLocalPoseOwned(const C1FActorTagCall*c){
  C1MapCollisionRead*read;
+#ifdef G_COD1_ACTOR_TAG_FX_H
+ if(c&&c->current==ActorTagFxReadCurrent)return ActorTagFxOwned(c,NULL,-1);
+#endif
  if(c&&c->current==ActorMapDropCurrent)return ActorMapDropTagOwned(c,NULL);
  if(!c||c->current!=ActorMapCollisionCurrent)return ActorMapEyeTagOwned(c,NULL);
  read=c->context;

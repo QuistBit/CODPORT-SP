@@ -47,6 +47,10 @@ typedef struct {
 static uint64_t ActorSourceTagRevision(uint64_t);
 static int ActorSightTagOwned(const C1FActorTagCall*,uint64_t*);
 static int ActorSightDeathTagLease(C1FActorTagCall*);
+#ifdef G_COD1_ACTOR_TAG_FX_H
+static int ActorTagFxReadCurrent(void *);
+static int ActorTagFxOwned(const C1FActorTagCall *,uint64_t *,int);
+#endif
 static int ActorMapDropCurrent(void*);
 static int ActorMapCollisionCurrent(void*);
 static int ActorLookFence(void*);
@@ -326,6 +330,12 @@ static int ActorFaceTagStart(C1FActorTagCall*c,float facial[2][25]){
  float weights[98],phases[2][21];
  c->jumper=c->scripted&&TrainingJumperAllocation(actor);
  if(c->jumper)c->jumperRevision=cod1JumperResources.revision;
+#ifdef G_COD1_ACTOR_TAG_FX_H
+ if(current==ActorTagFxReadCurrent){
+  if(!ActorTagFxOwned(c,&c->sourceRevision,-1))return 0;
+  c->sourcePose=3;
+ }else
+#endif
  if(current==ActorMapDropCurrent){
   if(!ActorMapDropTagOwned(c,&c->sourceRevision))return 0;
   c->sourcePose=3;
@@ -376,6 +386,9 @@ static int ActorFaceTagMatrixRead(const GscEntityRef *actor,const char *name,int
  if(!ActorFaceTagStart(c,facial))goto done;
  r=ActorFaceTagResource(c);
  if(!r||!ActorFaceTagFence(c)||(bone=C1AT14_Find(r->full->assembly,c->copiedName))<0)goto done;
+#ifdef G_COD1_ACTOR_TAG_FX_H
+ if(current==ActorTagFxReadCurrent&&!ActorTagFxOwned(c,NULL,bone))goto done;
+#endif
  if(cod1NativeDObjEnabled){
   if(c->sourcePose==3||!ActorFaceQueryBones(c,r,(unsigned)bone,facial,matrix))goto done;
  }else{
