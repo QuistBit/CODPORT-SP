@@ -269,8 +269,13 @@ const GscSpatialNativeHost *G_Cod1SpatialNativeHost( void );
 typedef struct {
     uint64_t epoch,serial;
     uint32_t constructorRows,spawnerRows,unaccountedRows;
+    uint32_t retiredSpawnerRows; /* included in spawnerRows, absent from the live registry */
     int sealed,complete,invalid;
 } cod1AiDomainSnapshot_t;
+/* Only the in-flight, verified post-free transaction can retire a BSP row. */
+int G_Cod1AiDomainCanDeleteSpawner(const GscEntityRef *,uint64_t);
+int G_Cod1AiDomainCommitSpawnerDelete(const GscEntityRef *,uint64_t);
+int G_Cod1EntitySpawnerDeleteCommitting(const GscEntityRef *,uint64_t);
 int G_Cod1AiDomainRead( cod1AiDomainSnapshot_t *out,char *error,size_t size );
 /* One synchronous read, with the same exclusive constructor check as
  * GetAIArray. Grants no array and no authority to alter the roster. */

@@ -16,6 +16,9 @@ typedef struct {
 } Cod1AiDomainSpawner;
 static cod1AiDomainSnapshot_t cod1AiDomain;
 static Cod1AiDomainSpawner cod1AiDomainSpawners[MAX_GENTITIES];
+/* Constructor rows are immutable. Index only the still live rows by slot.
+ * Store row+1 so zero also excludes a retired slot after entity reuse. */
+static uint32_t cod1AiLiveSpawnerRows[MAX_GENTITIES];
 static uint64_t cod1AiDomainSerial;
 static uint32_t cod1AiDomainAccounted;
 static int (*cod1AiCoverage)(uint64_t);
@@ -28,6 +31,7 @@ static int Cod1AiOverlap(const void *a,size_t na,const void *b,size_t nb) {
 static int Cod1AiPrivate(const void *p,size_t n) {
     return Cod1AiOverlap(p,n,&cod1AiDomain,sizeof(cod1AiDomain))||
         Cod1AiOverlap(p,n,cod1AiDomainSpawners,sizeof(cod1AiDomainSpawners))||
+        Cod1AiOverlap(p,n,cod1AiLiveSpawnerRows,sizeof(cod1AiLiveSpawnerRows))||
         Cod1AiOverlap(p,n,&cod1AiDomainSerial,sizeof(cod1AiDomainSerial))||
         Cod1AiOverlap(p,n,&cod1AiArrayBusy,sizeof(cod1AiArrayBusy))||
         Cod1AiOverlap(p,n,&cod1AiArrayCancelled,sizeof(cod1AiArrayCancelled))||
@@ -51,6 +55,7 @@ static void Cod1AiDomainBegin(void) {
     if(cod1AiArrayBusy)cod1AiArrayCancelled=1;
     memset(&cod1AiDomain,0,sizeof(cod1AiDomain));
     memset(cod1AiDomainSpawners,0,sizeof(cod1AiDomainSpawners));
+    memset(cod1AiLiveSpawnerRows,0,sizeof(cod1AiLiveSpawnerRows));
     cod1AiDomainAccounted=0;cod1AiCoverage=NULL;
     if(cod1AiDomainSerial==UINT64_MAX)return;
     cod1AiDomain.serial=++cod1AiDomainSerial;
@@ -58,7 +63,7 @@ static void Cod1AiDomainBegin(void) {
     if(!Cod1AiOwner())cod1AiDomain.invalid=1;
 }
 static void Cod1AiDomainObserve(const gentity_t *ent,int spawnerAccepted) {
-    GscEntityRef ref;uint64_t intake;uint32_t i;
+    GscEntityRef ref;uint64_t intake;
     if(cod1AiArrayBusy)cod1AiArrayCancelled=1;
     if(!Cod1AiOwner()||cod1AiDomain.sealed||!level.spawning||
        !ent||!ent->classname||!memchr(ent->classname,0,128)||
@@ -70,11 +75,11 @@ static void Cod1AiDomainObserve(const gentity_t *ent,int spawnerAccepted) {
        !G_Cod1SpawnerCapture(ent,&ref)||!(intake=G_Cod1SpawnerIntakeIdentity(&ref))) {
         ++cod1AiDomain.unaccountedRows;return;
     }
-    if(cod1AiDomain.spawnerRows>=MAX_GENTITIES){cod1AiDomain.invalid=1;return;}
-    for(i=0;i<cod1AiDomain.spawnerRows;++i)
-        if(Cod1AiRefEqual(&ref,&cod1AiDomainSpawners[i].entity)) {
-            cod1AiDomain.invalid=1;return;
-        }
+    if(cod1AiDomain.spawnerRows>=MAX_GENTITIES||ref.slot>=MAX_GENTITIES||
+       ref.epoch!=cod1AiDomain.epoch||!ref.generation||cod1AiLiveSpawnerRows[ref.slot]){
+        cod1AiDomain.invalid=1;return;
+    }
+    cod1AiLiveSpawnerRows[ref.slot]=cod1AiDomain.spawnerRows+1;
     cod1AiDomainSpawners[cod1AiDomain.spawnerRows].entity=ref;
     cod1AiDomainSpawners[cod1AiDomain.spawnerRows].intake=intake;
     cod1AiDomainSpawners[cod1AiDomain.spawnerRows].ordinal=cod1AiDomain.constructorRows-1;
@@ -98,19 +103,44 @@ int G_Cod1AiDomainRead(cod1AiDomainSnapshot_t *out,char *error,size_t size) {
     if(!Cod1AiOwner())return Cod1AiError(error,size,"actor census has no current CoD SP map authority");
     *out=cod1AiDomain;return 1;
 }
+static int Cod1AiLiveSpawner(const GscEntityRef *ref,uint64_t intake) {
+    uint32_t index;
+    const Cod1AiDomainSpawner *row;
+    if(!ref||ref->slot>=MAX_GENTITIES||!intake)return 0;
+    index=cod1AiLiveSpawnerRows[ref->slot];
+    if(!index||index>cod1AiDomain.spawnerRows||index>MAX_GENTITIES)return 0;
+    row=&cod1AiDomainSpawners[index-1];
+    return row->intake==intake&&Cod1AiRefEqual(ref,&row->entity);
+}
+int G_Cod1AiDomainCanDeleteSpawner(const GscEntityRef *ref,uint64_t intake) {
+    return !cod1AiArrayBusy&&Cod1AiOwner()&&cod1AiDomain.sealed&&!cod1AiDomain.invalid&&
+           !level.spawning&&!level.restarted&&cod1AiDomain.retiredSpawnerRows<cod1AiDomain.spawnerRows&&
+           Cod1AiLiveSpawner(ref,intake);
+}
+int G_Cod1AiDomainCommitSpawnerDelete(const GscEntityRef *ref,uint64_t intake) {
+    if(!G_Cod1AiDomainCanDeleteSpawner(ref,intake)||
+       !G_Cod1EntitySpawnerDeleteCommitting(ref,intake))return 0;
+    cod1AiLiveSpawnerRows[ref->slot]=0;
+    ++cod1AiDomain.retiredSpawnerRows;
+    return 1;
+}
 static int Cod1AiDomainCurrent(const cod1AiDomainSnapshot_t *captured,int hostTime) {
-    GscEntityRef spawners[MAX_GENTITIES];size_t count=0,i,j;
+    GscEntityRef spawners[MAX_GENTITIES];size_t count=0,i;
     if(!Cod1AiOwner()||!cod1AiDomain.sealed||!cod1AiDomain.complete||
        cod1AiDomain.invalid||cod1AiDomain.unaccountedRows||
        memcmp(captured,&cod1AiDomain,sizeof(*captured))||
        level.time!=hostTime||level.spawning||level.restarted||
        !G_Cod1EntityCollectionReady(captured->epoch,level.num_entities)||
        !G_Cod1SpawnerCollectAll(spawners,MAX_GENTITIES,&count,NULL,0)||
-       count!=cod1AiDomain.spawnerRows)return 0;
+       cod1AiDomain.spawnerRows>MAX_GENTITIES||
+       cod1AiDomain.retiredSpawnerRows>cod1AiDomain.spawnerRows||
+       count!=cod1AiDomain.spawnerRows-cod1AiDomain.retiredSpawnerRows)return 0;
     if(cod1AiDomainAccounted&&(!cod1AiCoverage||cod1AiCoverage(captured->epoch)!=1))return 0;
     for(i=0;i<count;++i) {
-        for(j=0;j<count;++j)if(Cod1AiRefEqual(&spawners[i],&cod1AiDomainSpawners[j].entity))break;
-        if(j==count||G_Cod1SpawnerIntakeIdentity(&spawners[i])!=cod1AiDomainSpawners[j].intake)return 0;
+        /* CollectAll walks registry slots in ascending order. A duplicate
+         * must never replace a missing live row of the same cardinality. */
+        if((i&&spawners[i-1].slot>=spawners[i].slot)||
+           !Cod1AiLiveSpawner(&spawners[i],G_Cod1SpawnerIntakeIdentity(&spawners[i])))return 0;
     }
     return 1;
 }

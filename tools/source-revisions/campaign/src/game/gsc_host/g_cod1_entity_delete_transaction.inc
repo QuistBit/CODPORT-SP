@@ -39,6 +39,7 @@ static int ActorFactoryBorrowsSpawner(const GscEntityRef *);
 static int DeleteSpawnerCurrent(const GscEntityRef *ref,uint64_t intake){
     const gentity_t *e;
     if(!intake||!EntityDeleteOwnerAllowed(ref)||G_Cod1SpawnerIntakeIdentity(ref)!=intake||
+       !G_Cod1AiDomainCanDeleteSpawner(ref,intake)||
        ActorFactoryBorrowsSpawner(ref)||G_Cod1ItemLifecycleOwns(ref))return 0;
     e=g_entities+ref->slot;
     return !e->item&&!e->takedamage&&!e->think&&!e->nextthink&&!e->touch&&!e->use;
@@ -190,6 +191,18 @@ int G_Cod1EntityDeleteRetiredIdentity(const GscEntityRef *ref,const cod1ActorLea
     }
     return 1;
 }
+/* Used synchronously by the census owner. A missing registry entry alone
+ * cannot distinguish a successful script delete from a broken allocation. */
+int G_Cod1EntitySpawnerDeleteCommitting(const GscEntityRef *ref,uint64_t intake){
+    const Cod1DeleteAttempt *attempt;
+    if(!ref||ref->slot>=MAX_GENTITIES||!intake||!cod1EntityDeleteBusy||cod1EntityDeleteCancelled||
+       !cod1DeleteFreeFence.active||cod1DeleteFreeFence.checking||cod1DeleteFreeFence.stage!=2||
+       cod1DeleteFreeFence.spawnerIntake!=intake||cod1DeleteFreeFence.hostTime!=level.time||
+       !ActorRefEqual(ref,&cod1DeleteFreeFence.entity)||G_Cod1SpawnerIntakeIdentity(ref))return 0;
+    attempt=&cod1DeleteAttempts[ref->slot];
+    return attempt->attempted&&attempt->notified&&!attempt->retired&&
+           ActorRefEqual(ref,&attempt->entity)&&G_Cod1EntityDeleteRetiredIdentity(ref,NULL);
+}
 typedef struct {
  const GscDeleteTransactionRequest*input;const GscDeleteTransactionServices*services;
  GscDeleteTransactionRequest request;GscDeleteTransactionServices api;
@@ -304,7 +317,7 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
         expected->r.linked=qfalse;
     }
     G_FreeEntity(&g_entities[request.entity.slot]);
-    if(spawnerIntake&&(cod1DeleteFreeFence.stage!=2||G_Cod1SpawnerIntakeIdentity(&request.entity))){
+    if(spawnerIntake&&!G_Cod1AiDomainCommitSpawnerDelete(&request.entity,spawnerIntake)){
         failure="spawner free";goto done;
     }
     if((scriptItem||runtimeActor==DELETE_FACTORY_ACTOR)&&cod1DeleteFreeFence.stage!=2)goto done;

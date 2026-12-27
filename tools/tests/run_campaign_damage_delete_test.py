@@ -33,7 +33,7 @@ static gentity_t g_entities[MAX_GENTITIES];
 static cod1NativeDamageTrigger_t nativeDamageTriggers[MAX_GENTITIES];
 static int cod1DamageTriggerOwned[MAX_GENTITIES],allowed,live;
 static GscEntityRef cod1DamageTriggerRefs[MAX_GENTITIES];
-static struct { int trigger,stage;uint64_t spawnerIntake;gentity_t runtimeBody; } cod1DeleteFreeFence;
+static struct { int trigger,stage,checking,active,hostTime;GscEntityRef entity;uint64_t spawnerIntake;gentity_t runtimeBody; } cod1DeleteFreeFence;
 enum {ET_GENERAL=0};
 typedef struct {struct {GscEntityRef entity;int team;} snapshot;uint64_t intakeIdentity;} cod1SpawnerRecord_t;
 static cod1SpawnerRecord_t cod1Spawners[MAX_GENTITIES];
@@ -41,7 +41,26 @@ static struct {int first,end;} cod1SpawnerStorage={9,10};
 typedef struct {int phase,busy;struct {GscEntityRef spawner;} request;} C1ActorFactory;
 static C1ActorFactory cod1ActorFactory;
 static unsigned generation=3;
-static int registry=1,item;
+static int registry=1,item,multi;
+static unsigned allocations[MAX_GENTITIES];
+static uint64_t epoch=17;
+enum { GT_SINGLE_PLAYER=2 };
+static struct { int integer; } g_gametype={GT_SINGLE_PLAYER};
+static struct { int time,spawning,restarted,num_entities; } level={100,0,0,20};
+static int cod1EntityDeleteBusy,cod1EntityDeleteCancelled;
+typedef struct { GscEntityRef entity;int attempted,notified,retired; } Cod1DeleteAttempt;
+static Cod1DeleteAttempt cod1DeleteAttempts[MAX_GENTITIES];
+static uint64_t G_Cod1EntityMapEpoch(void){return epoch;}
+static int G_Cod1MapEntities(void){return registry;}
+static int G_Cod1EntityCollectionReady(uint64_t e,int n){return epoch==e&&n==20;}
+static int G_Cod1EntityDeleteRetiredIdentity(const GscEntityRef*ref,const void*unused){
+ return ref->epoch==epoch&&ref->generation==generation&&!allocations[ref->slot];
+}
+static int G_Cod1SpawnerCapture(const gentity_t*e,GscEntityRef*r){
+ *r=cod1Spawners[e-g_entities].snapshot.entity;return 1;
+}
+static void G_Printf(const char*fmt,...){}
+static int current(void *unused){return 1;}
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){
  return a->epoch==b->epoch&&a->generation==b->generation&&a->slot==b->slot;
 }
@@ -50,6 +69,7 @@ static int Cod1SpawnerError(char*e,size_t size,const char*why){return 0;}
 static void G_Cod1NativeDamageTriggerThink(gentity_t*e){assert(0);}
 static void foreign(gentity_t*e){assert(0);}
 static int G_Cod1EntitySameAllocation(const GscEntityRef*ref){
+ if(multi)return ref&&ref->epoch==epoch&&ref->generation&&ref->generation==allocations[ref->slot];
  return live&&ref&&ref->epoch==17&&ref->generation==generation&&ref->slot==9;
 }
 static int EntityDeleteOwnerAllowed(const GscEntityRef*ref){
@@ -157,6 +177,7 @@ static void spawners(void){
   e->s.number=9;e->s.eType=ET_GENERAL;e->spawnflags=3;e->r.svFlags=SVF_NOCLIENT;
   e->classname="actor_spawner";live=allowed=registry=1;item=0;
   generation=3;s->snapshot.entity=ref;s->intakeIdentity=81;
+  Cod1AiDomainBegin();level.spawning=1;Cod1AiDomainObserve(e,1);level.spawning=0;Cod1AiDomainFinish();
   cod1DeleteFreeFence.runtimeBody=*e;cod1DeleteFreeFence.spawnerIntake=81;
   cod1ActorFactory.request.spawner=ref;
   assert(DeleteSpawnerCurrent(&ref,81)&&!DeleteSpawnerCurrent(&ref,0));
@@ -199,9 +220,96 @@ static void spawners(void){
  generation=3;memset(&cod1DeleteFreeFence,0,sizeof(cod1DeleteFreeFence));
  puts("PASS 24 typed spawner delete guards, pending and foreign spawn tickets, array removal and slot reuse");
 }
+/* Constructor order is intentionally different from entity slot order.
+ * Delete four rows on one tick. Keep the fifth live through slot reuse. */
+static void census(void){
+ const int order[]={12,9,13,10,11};
+ cod1AiDomainSnapshot_t before,after;
+ int i,t;
+ multi=registry=1;epoch=17;generation=3;cod1SpawnerStorage.end=14;
+ Cod1AiDomainBegin();level.spawning=1;
+ for(i=0;i<5;i++){
+  int slot=order[i];
+  gentity_t*e=g_entities+slot;
+  cod1SpawnerRecord_t*s=cod1Spawners+slot;
+  memset(e,0,sizeof(*e));e->classname="actor_spawner";e->spawnflags=1;
+  e->s.number=slot;e->r.svFlags=SVF_NOCLIENT;
+  allocations[slot]=generation;
+  s->snapshot.entity=(GscEntityRef){epoch,slot,generation};s->intakeIdentity=80+slot;
+  Cod1AiDomainObserve(e,1);
+ }
+ level.spawning=0;Cod1AiDomainFinish();
+ assert(!G_Cod1AiDomainRead((cod1AiDomainSnapshot_t*)cod1AiLiveSpawnerRows,NULL,0));
+ for(i=0;i<4;i++){
+  int slot=order[i];
+  GscEntityRef ref=cod1Spawners[slot].snapshot.entity;
+  uint64_t intake=cod1Spawners[slot].intakeIdentity;
+  Cod1DeleteAttempt*a=cod1DeleteAttempts+slot;
+  assert(G_Cod1AiDomainRead(&before,NULL,0));
+  assert(before.complete&&before.retiredSpawnerRows==i);
+  assert(G_Cod1AiDomainFenceRead(&before,100,current,NULL));
+  assert(G_Cod1AiDomainCanDeleteSpawner(&ref,intake));
+  assert(!G_Cod1AiDomainCanDeleteSpawner(&ref,intake+1));
+  assert(!G_Cod1AiDomainCommitSpawnerDelete(&ref,intake));
+  for(t=0;t<=18;t++){
+   memset(&cod1DeleteFreeFence,0,sizeof(cod1DeleteFreeFence));
+   cod1DeleteFreeFence.hostTime=100;cod1DeleteFreeFence.active=1;
+   cod1DeleteFreeFence.stage=2;cod1DeleteFreeFence.spawnerIntake=intake;
+   cod1DeleteFreeFence.entity=ref;cod1EntityDeleteBusy=1;
+   *a=(Cod1DeleteAttempt){ref,1,1,0};
+   assert(!G_Cod1AiDomainCommitSpawnerDelete(&ref,intake));
+   allocations[slot]=0;
+   assert(!G_Cod1AiDomainFenceRead(&before,100,current,NULL));
+   switch(t){
+    case 0:cod1DeleteFreeFence.stage=1;break;
+    case 1:cod1DeleteFreeFence.active=0;break;
+    case 2:cod1DeleteFreeFence.checking=1;break;
+    case 3:cod1DeleteFreeFence.hostTime--;break;
+    case 4:cod1DeleteFreeFence.entity.generation++;break;
+    case 5:cod1DeleteFreeFence.spawnerIntake++;break;
+    case 6:cod1EntityDeleteBusy=0;break;
+    case 7:cod1EntityDeleteCancelled=1;break;
+    case 8:a->attempted=0;break;
+    case 9:a->notified=0;break;
+    case 10:a->retired=1;break;
+    case 11:a->entity.slot++;break;
+    case 12:epoch++;break;
+    case 13:level.restarted=1;break;
+    case 14:level.spawning=1;break;
+    case 15:cod1AiArrayBusy=1;break;
+    case 16:generation++;break;
+    case 17:registry=0;break;
+   }
+   assert(G_Cod1AiDomainCommitSpawnerDelete(&ref,intake)==(t==18));
+   if(t<18)allocations[slot]=3;
+   cod1EntityDeleteCancelled=cod1AiArrayBusy=level.spawning=level.restarted=0;
+   generation=3;epoch=17;registry=1;
+  }
+  assert(!G_Cod1AiDomainCommitSpawnerDelete(&ref,intake));
+  assert(!G_Cod1AiDomainFenceRead(&before,100,current,NULL));
+  assert(G_Cod1AiDomainRead(&after,NULL,0));
+  assert(after.constructorRows==5&&after.spawnerRows==5&&after.retiredSpawnerRows==i+1);
+  assert(G_Cod1AiDomainFenceRead(&after,100,current,NULL));
+  allocations[slot]=4;
+  assert(G_Cod1AiDomainFenceRead(&after,100,current,NULL));
+  cod1Spawners[slot].snapshot.entity.generation++;
+  assert(!G_Cod1AiDomainFenceRead(&after,100,current,NULL));
+  cod1Spawners[slot].snapshot.entity.generation--;
+ }
+ cod1Spawners[11].intakeIdentity++;
+ assert(!G_Cod1AiDomainFenceRead(&after,100,current,NULL));
+ allocations[11]=0;allocations[9]=3;
+ assert(!G_Cod1AiDomainFenceRead(&after,100,current,NULL));
+ Cod1AiDomainBegin();assert(!cod1AiDomain.retiredSpawnerRows&&!cod1AiLiveSpawnerRows[11]);
+ assert(!G_Cod1AiDomainFenceRead(&after,100,current,NULL));
+ multi=cod1EntityDeleteBusy=0;cod1SpawnerStorage.end=10;
+ memset(&cod1DeleteFreeFence,0,sizeof(cod1DeleteFreeFence));
+ puts("PASS AI census: four same-tick deletes, 18 denial cases each, stale snapshots, reuse, substitution and reset");
+}
 int main(void){
  int i;
  spawners();
+ census();
  for(i=0;i<27;i++){
   GscEntityRef ref={17,9,3};
   gentity_t*e=g_entities+9;
@@ -284,6 +392,16 @@ def main():
         for name in names:
             start = source.index("\n" + name + "(") + 1
             pieces.append(source[start:source.index("\n}", start) + 2])
+    host = GAME / "gsc_host"
+    header = (GAME / "g_cod1_entity_host.h").read_text(encoding="utf-8")
+    end = header.index("} cod1AiDomainSnapshot_t;") + len("} cod1AiDomainSnapshot_t;")
+    snapshot = header[header.rindex("typedef struct {", 0, end):end]
+    array = (host / "g_cod1_ai_array_host.inc").read_text(encoding="utf-8")
+    census = array[array.index("typedef struct {"):array.index("static int Cod1AiCollect(")]
+    tx = (host / "g_cod1_entity_delete_transaction.inc").read_text(encoding="utf-8")
+    begin = tx.index("int G_Cod1EntitySpawnerDeleteCommitting(")
+    witness = tx[begin:tx.index("\n}", begin) + 2]
+    pieces[-2:-2] = [snapshot, witness, census]
     code = CHECK.replace("@BRIDGE@", "\n".join(pieces))
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
