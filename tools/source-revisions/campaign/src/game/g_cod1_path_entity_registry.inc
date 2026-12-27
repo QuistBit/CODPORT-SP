@@ -4,6 +4,8 @@
 #include "g_cod1_path_entity_host.h"
 #include "g_cod1_actor.h"
 #include "g_cod1_spawner.h"
+#include "../qcommon/cod1_exact_bytes_r242.h"
+#include <stddef.h>
 typedef struct {
  GscEntityRef entity;uint32_t flags,nativeContents;int present,birth,kind,projected,zeroAngles,modelThread;uint64_t spawnerIntake;
  entityShared_t shape;int model,type,spawnflags,takedamage;
@@ -122,12 +124,16 @@ int G_Cod1BombWallThreadCurrent(const GscEntityRef *ref, uint64_t serial) {
         trigger->targetname && !strcmp(trigger->targetname, "bomb_wall_trigger");
 }
 static C1PathEntityRecord*Cod1PathProjectionRecord(const GscEntityRef*ref){
- C1PathEntityRecord*r;gentity_t*e;entityShared_t shape;
+ C1PathEntityRecord*r;gentity_t*e;
+ const size_t after=offsetof(entityShared_t,contents)+sizeof(e->r.contents);
  if(!G_Cod1EntitySameAllocation(ref))return NULL;r=&cod1PathEntities[ref->slot];e=&g_entities[ref->slot];
  if(!r->present||r->birth!=3||!r->projected||r->entity.epoch!=ref->epoch||
     r->entity.generation!=ref->generation||r->entity.slot!=ref->slot||e->client)return NULL;
- shape=e->r;shape.contents=r->shape.contents;
- if(memcmp(&shape,&r->shape,sizeof(shape))||e->s.modelindex!=r->model||e->s.eType!=r->type||
+ /* Only the collision contents may be projected. Compare the original
+  * byte ranges on either side, retaining padding and all shared state. */
+ if(!R242ExactATRBytesEqual(&e->r,&r->shape,offsetof(entityShared_t,contents))||
+    memcmp((const unsigned char*)&e->r+after,(const unsigned char*)&r->shape+after,sizeof(e->r)-after)||
+    e->s.modelindex!=r->model||e->s.eType!=r->type||
     e->spawnflags!=r->spawnflags||e->takedamage!=r->takedamage||e->touch!=r->touch||e->use!=r->use)return NULL;
  return r;
 }

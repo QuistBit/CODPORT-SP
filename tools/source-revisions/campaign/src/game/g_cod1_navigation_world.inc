@@ -33,6 +33,67 @@ typedef char C1NWTight[(sizeof(C1NWView)==sizeof(unsigned)+offsetof(C1NWRow,shap
 static struct {uint64_t serial,receipt,epoch;int now,count,busy,cancelled;unsigned mask;
  C1NWView rows[MAX_GENTITIES];unsigned char span[MAX_GENTITIES][C1NW_SPAN];
 } cod1NavigationWorld;
+/* The three short spans have known lengths, including the owner's
+ * internal padding. Combine exact deltas before reducing to a boolean.
+ * A short last load may overlap preceding bytes, never cross the end. */
+#if C1EXACT242_VECTOR_PATH || defined(__SSE2__)
+#include <emmintrin.h>
+static inline __m128i C1NW_Delta(const unsigned char*a,const unsigned char*b,size_t n){
+ const unsigned char*end=a+n;
+ __m128i x=_mm_setzero_si128(),y=x;
+ if(n<16)return _mm_set1_epi32(memcmp(a,b,n)!=0);
+ while(end-a>=32){
+  x=_mm_or_si128(x,_mm_xor_si128(_mm_loadu_si128((const __m128i*)a),_mm_loadu_si128((const __m128i*)b)));
+  y=_mm_or_si128(y,_mm_xor_si128(_mm_loadu_si128((const __m128i*)(a+16)),_mm_loadu_si128((const __m128i*)(b+16))));
+  a+=32;b+=32;
+ }
+ x=_mm_or_si128(x,y);
+ if(end-a>16)x=_mm_or_si128(x,_mm_xor_si128(_mm_loadu_si128((const __m128i*)a),_mm_loadu_si128((const __m128i*)b)));
+ if(a!=end)x=_mm_or_si128(x,_mm_xor_si128(_mm_loadu_si128((const __m128i*)(end-16)),_mm_loadu_si128((const __m128i*)(b+(end-a)-16))));
+ return x;
+}
+#endif
+static int C1NW_ImagesMatch(const C1NWView*w,const C1NWRow*v,const unsigned char*head,const unsigned char*tail){
+#if C1EXACT242_VECTOR_PATH || defined(__SSE2__)
+ __m128i a=C1NW_Delta(w->owner,(const unsigned char*)v,sizeof(w->owner));
+ __m128i b=C1NW_Delta(w->state,head,sizeof(w->state));
+ __m128i c=C1NW_Delta(w->shape,tail,sizeof(w->shape));
+ a=_mm_or_si128(a,_mm_or_si128(b,c));
+ return _mm_movemask_epi8(_mm_cmpeq_epi8(a,_mm_setzero_si128()))==65535;
+#else
+ return !memcmp(w->owner,v,sizeof(w->owner))&&!memcmp(w->state,head,sizeof(w->state))&&!memcmp(w->shape,tail,sizeof(w->shape));
+#endif
+}
+/* The empty representation covers a fixed contiguous range of the live
+ * entity. Fold that range directly. There is no second image to read, and
+ * the complete live range is checked on every visit, even after reentry. */
+#if C1EXACT242_VECTOR_PATH || defined(__SSE2__)
+#include <emmintrin.h>
+static int C1NW_SpanClear(const unsigned char*p){
+ const unsigned char*end=p+C1NW_SPAN;
+ __m128i a=_mm_setzero_si128(),b=a,c=a,d=a;
+ if(C1NW_SPAN<64){
+  while(p!=end)if(*p++)return 0;
+  return 1;
+ }
+ do{
+  a=_mm_or_si128(a,_mm_loadu_si128((const __m128i*)p));
+  b=_mm_or_si128(b,_mm_loadu_si128((const __m128i*)(p+16)));
+  c=_mm_or_si128(c,_mm_loadu_si128((const __m128i*)(p+32)));
+  d=_mm_or_si128(d,_mm_loadu_si128((const __m128i*)(p+48)));
+  p+=64;
+ }while(end-p>=64);
+ a=_mm_or_si128(_mm_or_si128(a,b),_mm_or_si128(c,d));
+ while(end-p>=16){a=_mm_or_si128(a,_mm_loadu_si128((const __m128i*)p));p+=16;}
+ if(p!=end)a=_mm_or_si128(a,_mm_loadu_si128((const __m128i*)(end-16)));
+ return _mm_movemask_epi8(_mm_cmpeq_epi8(a,_mm_setzero_si128()))==65535;
+}
+#else
+static int C1NW_SpanClear(const unsigned char*p){
+ static const unsigned char zero[C1NW_SPAN]={0};
+ return !memcmp(p,zero,sizeof(zero));
+}
+#endif
 /* Keep the original constructor receipt. Only the exact makeFakeAI
  * shape contributes the additional 8000 to current excluded-mask reads. */
 static int Cod1NavigationModelMask(const GscEntityRef*ref,unsigned mask,unsigned*out){
@@ -47,17 +108,26 @@ static int Cod1NavigationModelMask(const GscEntityRef*ref,unsigned mask,unsigned
  * Keep the construction projection untouched: this grants excluded-mask
  * filtering only and still pins the complete current shape in the ticket. */
 static int Cod1NavigationTriggerMask(const GscEntityRef*ref,unsigned mask,unsigned*out){
- C1PathEntityRecord*r=cod1PathEntities+ref->slot;gentity_t*e=g_entities+ref->slot;entityShared_t shape;unsigned i;
+ C1PathEntityRecord*r=cod1PathEntities+ref->slot;gentity_t*e=g_entities+ref->slot;const entityShared_t*s=&e->r;unsigned i;
+ const size_t second=offsetof(entityShared_t,linkcount)+sizeof(s->linkcount);
+ const size_t last=offsetof(entityShared_t,currentOrigin)+sizeof(s->currentOrigin);
+ typedef char C1NWTranslation[(sizeof(s->absmin)==12&&sizeof(s->absmax)==12&&sizeof(s->currentOrigin)==12&&
+  offsetof(entityShared_t,absmax)==offsetof(entityShared_t,absmin)+sizeof(s->absmin)&&
+  offsetof(entityShared_t,currentOrigin)==offsetof(entityShared_t,absmax)+sizeof(s->absmax)&&
+  offsetof(entityShared_t,absmin)>=offsetof(entityShared_t,linkcount)+sizeof(s->linkcount))?1:-1];
  if(!r->present||r->birth!=3||!r->projected||(r->kind!=3&&r->kind!=4)||memcmp(&r->entity,ref,sizeof(*ref))||
   r->nativeContents!=(r->kind==3?0x200000u:0x20000000u)||((r->nativeContents|(unsigned)e->r.contents)&mask)||
   e->client||!e->classname||strcmp(e->classname,r->kind==3?"trigger_use":"trigger_lookat")||e->r.contents!=r->shape.contents)return 0;
- shape=e->r;shape.linkcount=r->shape.linkcount;
  /* Original maps/_utility::triggerOff moves the same trigger by -10000 Z.
   * A mask that excludes its native and port contents does not consult its
   * translated bounds. No collision geometry is admitted by this capability. */
- for(i=0;i<3;i++)if(!isfinite(shape.currentOrigin[i])||fabsf(shape.currentOrigin[i])>1000000||!isfinite(shape.absmin[i])||!isfinite(shape.absmax[i]))return 0;
- memcpy(shape.currentOrigin,r->shape.currentOrigin,12);memcpy(shape.absmin,r->shape.absmin,12);memcpy(shape.absmax,r->shape.absmax,12);
- if(memcmp(&shape,&r->shape,sizeof(shape))||e->s.modelindex!=r->model||e->s.eType!=r->type||e->spawnflags!=r->spawnflags||e->takedamage!=r->takedamage||e->touch!=r->touch||e->use!=r->use)return 0;
+ for(i=0;i<3;i++)if(!isfinite(s->currentOrigin[i])||fabsf(s->currentOrigin[i])>1000000||!isfinite(s->absmin[i])||!isfinite(s->absmax[i]))return 0;
+ /* Compare the complete constructor shape except linkcount and those
+  * three adjacent vectors. The world still retains the actual shape. */
+ if(!R242ExactATRBytesEqual(s,&r->shape,offsetof(entityShared_t,linkcount))||
+    memcmp((const unsigned char*)s+second,(const unsigned char*)&r->shape+second,offsetof(entityShared_t,absmin)-second)||
+    memcmp((const unsigned char*)s+last,(const unsigned char*)&r->shape+last,sizeof(*s)-last)||
+    e->s.modelindex!=r->model||e->s.eType!=r->type||e->spawnflags!=r->spawnflags||e->takedamage!=r->takedamage||e->touch!=r->touch||e->use!=r->use)return 0;
  *out=r->nativeContents;return 1;
 }
 /* Navigation and contact sweeps share the same rows. Only the item
@@ -228,12 +298,10 @@ static int Cod1NavigationObserve(unsigned slot,unsigned mask,C1NWRow*out,const C
   /* Recompute from all live bytes on every pass, including the final
    * check in Begin. A prior span cannot authorize a different representation.
    * For all-zero values the retained representation has no span to read. */
-  const unsigned full=!R242ExactATRBytesEqual(span,&empty,C1NW_SPAN);
+  const unsigned full=!C1NW_SpanClear(span);
   unsigned char*saved=cod1NavigationWorld.span[slot];
   if(action==C1NW_CURRENT){
-   int same=view->full==full&&!memcmp(view->owner,&v,sizeof(view->owner))&&
-    R242ExactATRBytesEqual(view->state,head,sizeof(view->state))&&
-    R242ExactATRBytesEqual(view->shape,tail,sizeof(view->shape))&&
+   int same=view->full==full&&C1NW_ImagesMatch(view,&v,head,tail)&&
     (!full||R242ExactATRBytesEqual(saved,span,C1NW_SPAN));
    return G_Cod1EntitySameAllocation(&v.ref)&&same;
   }

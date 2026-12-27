@@ -40,8 +40,10 @@ static gitem_t bg_itemlist[3];
 #define ET_INVISIBLE 10
 #define SVF_NOCLIENT 1
 
-typedef struct {int number,eType,modelindex,modelindex2,cod1TurretTick,density,eFlags,solid;} entityState_t;
-typedef struct {entityState_t embedded;int linked,bmodel,contents,svFlags;float mins[3],maxs[3];} entityShared_t;
+/* Match the live x86 spans, including the embedded 1128-byte state. */
+typedef struct {int number,eType,modelindex,modelindex2;unsigned char head[288];
+ int cod1TurretTick,density,eFlags,solid;unsigned char tail[808];} entityState_t;
+typedef struct {entityState_t embedded;int linked,bmodel,contents,svFlags;float mins[3],maxs[3];unsigned char tail[64];} entityShared_t;
 typedef struct {struct {int clientNum,pm_type;} ps;struct {int connected;}pers;} gclient_t;
 typedef struct {entityState_t s;entityShared_t r;int inuse,spawnflags,health,cod1DroppedAmmo;float wait,random;
  gclient_t*client;const char *classname,*model,*target;int nextthink;void(*touch)(void),(*use)(void),(*think)(void),(*die)(void);
@@ -356,6 +358,14 @@ static void checkNavigation(void){
   assert(G_Cod1NavigationWorldBegin(mask,&receipt)&&receipt&&receipt!=stale);
   assert(!G_Cod1NavigationWorldCurrent(stale)&&G_Cod1NavigationWorldCurrent(receipt));
   assert(view->full==(k&1));
+  assert(C1NW_HEAD==304&&C1NW_SPAN==1952&&sizeof(view->shape)==104);
+  if(!view->full){
+   /* A stale full image equal to a live all-zero span cannot assert full. */
+   memset(cod1NavigationWorld.span[1],0,C1NW_SPAN);
+   view->full=1;
+   assert(!Cod1NavigationObserve(1,mask,NULL,NULL,C1NW_CURRENT));
+   view->full=0;
+  }
   assert(!G_Cod1NavigationWorldBegin(mask,&stale));
   for(n=0;n<sizeof(e->s)+sizeof(e->r);n++){
    head[n]^=1;

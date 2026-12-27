@@ -18,6 +18,8 @@ PRE = r"""
 #include <stdint.h>
 #include <math.h>
 #include "g_local.h"
+#include "../qcommon/cod1_exact_bytes_r242.h"
+#include <stddef.h>
 #include "gsc_fixture.h"
 level_locals_t level;
 gentity_t g_entities[MAX_GENTITIES];
@@ -69,7 +71,7 @@ static void prepare(int kind,int flags){
  fault=0;level.spawning=1;level.num_entities=BRUSH+1;
  e->s.number=BRUSH;e->inuse=1;e->classname="noclass";
  Cod1PathEntityMapBirth(e);
- e->classname=kind==2?(once?"trigger_once":"trigger_multiple"):kind==3?"trigger_use":kind==16?"trigger_hurt":"trigger_damage";
+ e->classname=kind==2?(once?"trigger_once":"trigger_multiple"):kind==3?"trigger_use":kind==4?"trigger_lookat":kind==16?"trigger_hurt":"trigger_damage";
  if(kind==14){e->classname="trigger_friendlychain";e->target="next";}
  e->model="*29";e->spawnflags=flags;e->wait=once?-1.0f:.5f;
  Cod1PathEntityDispatch(e);
@@ -96,8 +98,44 @@ static void prepare(int kind,int flags){
 """
 
 TEST = r"""
+/* Trigger translation may only alter linkcount and the three vectors.
+ * Contents projection grants a different, disjoint exception. Check each
+ * byte on both sides, including the complete embedded entity state. */
+static void projectionBytes(void){
+ gentity_t*e=g_entities+BRUSH;
+ C1PathEntityRecord*r=cod1PathEntities+BRUSH;
+ for(int k=3;k<=5;k++){
+  unsigned out;
+  prepare(k,0);
+  assert(Cod1PathProjectionRecord(&brush));
+  for(int side=0;side<2;side++){
+   unsigned char*p=(unsigned char*)(side?&r->shape:&e->r);
+   for(size_t i=0;i<sizeof(e->r);i++){
+#define IN(field) (i>=offsetof(entityShared_t,field)&&i<offsetof(entityShared_t,field)+sizeof(e->r.field))
+    int projection=IN(contents);
+    int translated=k!=5&&(IN(linkcount)||IN(absmin)||IN(absmax)||IN(currentOrigin));
+#undef IN
+    p[i]^=1;
+    assert(!!Cod1PathProjectionRecord(&brush)==projection);
+    out=13;
+    assert(Cod1NavigationTriggerMask(&brush,0x820011,&out)==translated);
+    assert(out==(translated?r->nativeContents:13));
+    p[i]^=1;
+   }
+  }
+  if(k!=5){
+   ++e->r.linkcount;e->r.currentOrigin[2]=-10000;
+   assert(Cod1NavigationTriggerMask(&brush,0x820011,&out)&&out==r->nativeContents);
+   assert(!Cod1NavigationTriggerMask(&brush,r->nativeContents,&out));
+   e->r.currentOrigin[0]=1000001;assert(!Cod1NavigationTriggerMask(&brush,0x820011,&out));
+   e->r.currentOrigin[0]=0;e->r.absmin[1]=NAN;assert(!Cod1NavigationTriggerMask(&brush,0x820011,&out));
+   e->r.absmin[1]=0;e->r.absmax[2]=INFINITY;assert(!Cod1NavigationTriggerMask(&brush,0x820011,&out));
+  }
+ }
+}
 int main(void){
  int n=0,stale=0;
+ projectionBytes();
  for(int k=2;k<=16;k++){
   if(k!=2&&k!=3&&k!=5&&k!=16)continue;
   for(int flags=0;flags<(k==5?512:k==2?32:k==16?64:1);flags++){
@@ -198,6 +236,7 @@ def source():
         routine(controls, "static int EntityTriggerOriginEligible("),
         routine(controls, "static int EntityControlSetOrigin("),
         BIRTH,
+        routine(GAME / "g_cod1_navigation_world.inc", "static int Cod1NavigationTriggerMask("),
         TEST,
     ])
 
