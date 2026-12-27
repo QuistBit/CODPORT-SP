@@ -129,9 +129,9 @@ static int ActorTrainingWrite(void *user,const GscEntityRef *input,const char *n
     copy=*value;
     if(!ActorScriptLease(input,&lease)) {EntityError(error,size,"training field write requires a current native-data actor");return 0;}
     if(!Q_stricmp(name,"bravery")) {
-        if(copy.type==4){number=copy.number;if(!isfinite(number))return 0;}
-        else if(copy.type==5&&copy.integer>=-16777216&&copy.integer<=16777216)number=(float)copy.integer;
-        else {EntityError(error,size,"bravery requires an admitted finite float or exact integer");return 0;}
+        if(!ActorScriptExactFloat(&copy,&number)){
+            EntityError(error,size,"bravery requires an admitted finite float or exact integer");return 0;
+        }
         cod1Actors[lease.actorIndex].trainingFields.bravery=number;return 1;
     }
     if(!Q_stricmp(name,"grenadeammo")) {

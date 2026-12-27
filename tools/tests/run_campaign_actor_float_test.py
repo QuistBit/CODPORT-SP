@@ -1,0 +1,295 @@
+"""Verify lossless typed int32 writes through both campaign Actor field setters."""
+import argparse
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+GAME = ROOT / "tools/source-revisions/campaign/src/game"
+BASE = ROOT / "src/game"
+
+CHECK = r"""
+#include <assert.h>
+#include <fenv.h>
+#include <limits.h>
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+#include "gsc_fixture.h"
+
+#pragma fenv_access(on)
+
+/* One allocated Actor and its Sentient. Keep the actual field selectors,
+ * write callbacks and topology checks. No weapons, team or model changes. */
+enum { V_UNDEFINED,V_STRING,V_LOCALIZED_STRING,V_VECTOR,V_NUMBER,V_ENTITY,V_ARRAY,V_STRUCT,V_FUNCTION };
+typedef struct {
+ int kind,integer,integer_exact;
+ int32_t integer_value;
+ float number,vector[3];
+ char str[128];
+} Value;
+#define Cod1ModelLegacyInt(n,i) 0
+@EXPORT@
+@PROMOTION@
+enum { COD1_ACTOR_CAPACITY=1,COD1_ACTOR_LEASE_ACTOR=1,SVF_NOCLIENT=1,
+       SVF_CASTAI=2,SVF_BOT=4,CONTENTS_BODY=8,MASK_PLAYERSOLID=12 };
+typedef struct {
+ GscEntityRef entity;
+ uint64_t serial;
+ unsigned actorIndex,sentientIndex,kind;
+} cod1ActorLease_t;
+typedef struct { char name[128],weapon[128]; int namePresent,weaponPresent; } cod1ActorScriptStrings_t;
+typedef struct { int health,maxhealth; } cod1ActorNativeEntityDefaults_t;
+typedef struct {
+ uint64_t serial;
+ unsigned sentientIndex;
+ int alive,initialized,nativeDataInitialized,modelBusy,modelMethodBusy,allowDeathCC;
+ struct { int linked,busy; } spatial;
+ struct { int busy,active; } motion;
+ struct { int busy; } dobj;
+ struct { struct {
+  float maxsightdistsqrd,grenadeawareness,walkdist,interval;
+  int suppressionwait,followmin,followmax;
+ } allocation; } defaults;
+ struct {
+  cod1ActorNativeEntityDefaults_t entity;
+  struct {
+   float accuracy,accuracystationarymod;
+   int pacifist,dropweapon,dontavoidplayer,drawoncompass;
+   uint8_t useable;
+   uint16_t chainfallback;
+  } actor;
+ } nativeData;
+ struct { float bravery; int grenadeAmmo; unsigned grenadeWeaponIndex; } trainingFields;
+ cod1ActorScriptStrings_t scriptStrings;
+} cod1ActorRecord_t;
+typedef struct {
+ int ignoreMe30;
+ struct { float scariness,goalradius,goalradiusSquared; int threatbias; } defaults;
+} cod1SentientRecord_t;
+typedef struct {
+ float delay;
+ int client,neverFree,health,clipmask,physicsObject;
+ char *targetname;
+ struct { int linked,svFlags,contents,bmodel; } r;
+ struct { int solid; } s;
+} gentity_t;
+typedef struct { char string[128]; } cod1ActorModelString_t;
+typedef struct { int namePresent,definitionPresent; char name[32]; } cod1ActorRegisteredWeaponRow_t;
+static struct { uint64_t receipt; struct {
+ unsigned rowCount; cod1ActorRegisteredWeaponRow_t rows[1];
+} table; } cod1ActorWeaponFields;
+static struct { int spawning,restarted; } level;
+static int cod1ActorWeaponFieldsBusy,cod1EntityReady=1;
+static uint64_t cod1EntityEpoch=100,cod1ActorWeaponFieldsEpoch,cod1ActorEngineSceneBusyEpoch;
+static const GscEntityRef owner={100,1,7};
+static int cod1ActorByEntity[2]={0,1};
+static cod1ActorRecord_t cod1Actors[1];
+static cod1SentientRecord_t cod1Sentients[1];
+static gentity_t g_entities[2];
+
+#define Q_stricmp _stricmp
+#define EntityError(e,n,s) snprintf(e,n,"%s",s)
+#define ActorArguments(a,...) ((a)!=NULL)
+#define ActorMapAvailable() 1
+#define ActorDeathLifetime(a) 0
+#define ActorRetainedFieldOwner(...) 0
+#define ScriptSentientProtected(...) 0
+#define ActorOverlap(...) 0
+#define ScriptSentientOwner(x) cod1Sentients
+#define G_Printf(...) ((void)0)
+#define G_Cod1ActorConvertModelValue(v,t,e,n) ((void)(t),0)
+#define G_Cod1ActorSetTeam(...) 0
+#define ActorWeaponAuthorityCurrent(...) 0
+#define ActorWeaponTextEqual(...) 0
+#define ActorTrainingCurrent(...) 0
+#define G_Cod1EntitySameAllocation(r) EntityValidate(NULL,r)
+static int EntityValidate(void *u,const GscEntityRef*r){
+ return r->epoch==cod1EntityEpoch&&r->slot==owner.slot&&r->generation==owner.generation;
+}
+static int ActorLeaseValid(const cod1ActorLease_t*l){
+ return l->serial==42&&!l->actorIndex&&!l->sentientIndex&&EntityValidate(NULL,&l->entity);
+}
+static int ActorGoalLease(const GscEntityRef*r,cod1ActorLease_t*l){
+ *l=(cod1ActorLease_t){*r,cod1Actors->serial,0,0,COD1_ACTOR_LEASE_ACTOR};
+ return ActorLeaseValid(l)&&cod1Actors->alive;
+}
+@HOST@
+
+static const struct { const char *name;float *cell; } fields[]={
+ {"bravery",&cod1Actors->trainingFields.bravery},
+ {"maxsightdistsqrd",&cod1Actors->defaults.allocation.maxsightdistsqrd},
+ {"interval",&cod1Actors->defaults.allocation.interval},
+ {"walkDist",&cod1Actors->defaults.allocation.walkdist},
+ {"accuracy",&cod1Actors->nativeData.actor.accuracy},
+ {"accuracystationarymod",&cod1Actors->nativeData.actor.accuracystationarymod},
+ {"scariness",&cod1Sentients->defaults.scariness},
+ {"delay",&g_entities[1].delay}
+};
+static unsigned accepted,refused;
+static uint32_t bits(float *p){
+ uint32_t result;memcpy(&result,p,sizeof(result));return result;
+}
+static int write_field(const GscEntityRef*r,const char *name,const GscStringCastValue*v){
+ char error[128]={0};
+ GscStringCastValue before=*v;
+ int result=ActorTrainingWrite(NULL,r,name,v,error,sizeof(error));
+ assert(!memcmp(v,&before,sizeof(*v)));
+ return result;
+}
+static GscStringCastValue integer_value(int32_t n){
+ Value vm={0};GscStringCastValue value;
+ vm.kind=V_NUMBER;vm.integer=vm.integer_exact=1;vm.integer_value=n;
+ assert(entity_field_export(&vm,&value)&&value.type==5&&value.integer==n);
+ return value;
+}
+/* An integer is exact iff its odd part fits the binary32 significand.
+ * Compare the payload against E0081 in all four declared rounding modes. */
+static void check(int32_t n,unsigned count){
+ GscStringCastValue v=integer_value(n);
+ uint64_t odd=n<0?-(int64_t)n:(int64_t)n;
+ uint32_t expected,rounded;
+ while(odd&&!(odd&1))odd>>=1;
+ const int exact=odd<UINT64_C(0x1000000);
+ assert(native_getfloat_int32_bits(n,GSC_FLOAT_ROUND_NEAREST,&expected));
+ int same=1;
+ for(unsigned rc=1;rc<=3;rc++){
+  assert(native_getfloat_int32_bits(n,rc,&rounded));
+  if(rounded!=expected)same=0;
+ }
+ assert(same==exact);
+ for(unsigned i=0;i<count;i++){
+  float *cell=fields[i].cell;
+  *cell=-0.25f;
+  uint32_t before=bits(cell);
+  int ok=write_field(&owner,fields[i].name,&v);
+  assert(ok==exact);
+  assert(bits(cell)==(exact?expected:before));
+  if(exact)++accepted;else ++refused;
+ }
+}
+static void controls(void){
+ const uint32_t fp[]={0,0x80000000u,0x3e800000u,0x4f000000u,0xff7fffffu,0x7f800000u,0xff800000u,0x7fc00000u};
+ GscStringCastValue v={0};
+ for(unsigned i=0;i<sizeof(fields)/sizeof(fields[0]);i++){
+  float *cell=fields[i].cell;
+  *cell=1.5f;
+  for(unsigned k=0;k<sizeof(fp)/sizeof(fp[0]);k++){
+   int valid=(fp[k]&0x7f800000u)!=0x7f800000u;
+   uint32_t before=bits(cell);
+   v.type=4;memcpy(&v.number,fp+k,4);
+   assert(write_field(&owner,fields[i].name,&v)==valid);
+   assert(bits(cell)==(valid?fp[k]:before));
+  }
+  for(unsigned tag=0;tag<=9;tag++){
+   if(tag==4||tag==5)continue;
+   uint32_t before=bits(cell);
+   v.type=tag;assert(!write_field(&owner,fields[i].name,&v)&&bits(cell)==before);
+  }
+  GscEntityRef stale=owner;stale.generation++;
+  v=integer_value(100000000);
+  uint32_t before=bits(cell);
+  assert(!write_field(&stale,fields[i].name,&v));
+  cod1ActorWeaponFieldsBusy=1;assert(!write_field(&owner,fields[i].name,&v));cod1ActorWeaponFieldsBusy=0;
+  cod1Actors->serial++;assert(!write_field(&owner,fields[i].name,&v));cod1Actors->serial--;
+  level.restarted=1;assert(!write_field(&owner,fields[i].name,&v));level.restarted=0;
+  cod1Actors->alive=0;assert(!write_field(&owner,fields[i].name,&v));cod1Actors->alive=1;
+  assert(bits(cell)==before);
+ }
+ /* Only maxsightdistsqrd, interval and walkdist have a pose fallback here. */
+ cod1Actors->motion.active=cod1Actors->spatial.linked=g_entities[1].r.linked=1;
+ g_entities[1].r.contents=CONTENTS_BODY;g_entities[1].clipmask=MASK_PLAYERSOLID;
+ for(unsigned i=0;i<sizeof(fields)/sizeof(fields[0]);i++){
+  assert(write_field(&owner,fields[i].name,&v)==(i>=1&&i<=3));
+  cod1Actors->motion.busy=1;assert(!write_field(&owner,fields[i].name,&v));cod1Actors->motion.busy=0;
+ }
+ cod1Actors->motion.active=cod1Actors->spatial.linked=g_entities[1].r.linked=0;
+ g_entities[1].r.contents=0;
+ /* Health, ammo and special fields must keep their own conversions. */
+ v=integer_value(INT32_MAX);
+ assert(write_field(&owner,"health",&v)&&g_entities[1].health==INT32_MAX);
+ assert(write_field(&owner,"grenadeammo",&v)&&cod1Actors->trainingFields.grenadeAmmo==INT32_MAX);
+ assert(!write_field(&owner,"grenadeawareness",&v));
+ v.type=4;v.number=2147483648.0f;
+ assert(!write_field(&owner,"health",&v)&&g_entities[1].health==INT32_MAX);
+ v.number=4.75f;assert(write_field(&owner,"health",&v)&&g_entities[1].health==4);
+}
+int main(void){
+ const int modes[]={FE_TONEAREST,FE_DOWNWARD,FE_UPWARD,FE_TOWARDZERO};
+ const int32_t edges[]={INT32_MIN,INT32_MIN+1,INT32_MAX,INT32_MAX-127,-50000000,-16777217,
+  -16777216,-1,0,1,16777215,16777216,16777217,16777218,50000000,100000000,1215752192,1410065407};
+ int saved=fegetround();
+ cod1Actors->serial=42;cod1Actors->alive=cod1Actors->nativeDataInitialized=1;
+ g_entities[1].r.svFlags=SVF_NOCLIENT;
+ GscStringCastValue first=integer_value(50000000),second=integer_value(100000000);
+ int bravery=write_field(&owner,"bravery",&first);
+ int sight=write_field(&owner,"maxsightdistsqrd",&second);
+ if(!bravery||!sight){
+  fprintf(stderr,"valid int32 field refused: bravery=%d maxsightdistsqrd=%d\n",bravery,sight);return 1;
+ }
+ for(unsigned i=0;i<4;i++){
+  assert(fesetround(modes[i])==0&&fegetround()==modes[i]);
+  for(unsigned k=0;k<sizeof(edges)/sizeof(edges[0]);k++)check(edges[k],sizeof(fields)/sizeof(fields[0]));
+  for(unsigned p=0;p<=31;p++){
+   int64_t center=INT64_C(1)<<p;
+   for(int delta=-129;delta<=129;delta++){
+    int64_t n=center+delta;
+    if(n<=INT32_MAX)check((int32_t)n,2);
+    if(-n>=INT32_MIN)check((int32_t)-n,2);
+   }
+  }
+  assert(fegetround()==modes[i]);
+ }
+ assert(fesetround(saved)==0);
+ controls();
+ printf("PASS exact Actor floats: %u exact, %u inexact, 8 fields, 4 rounding modes and owner checks\n",accepted,refused);
+ return 0;
+}
+"""
+
+
+def function(text, name):
+    start = re.search(r"^static [^;\n{}]*\b" + name + r"\([^;{}]*\)\s*\{", text, re.M).start()
+    return text[start:text.index("\n}", start) + 2]
+
+
+def source():
+    def read(rel):
+        path = GAME / rel
+        return (path if path.exists() else BASE / rel).read_text(encoding="utf-8")
+
+    fields = read("gsc_host/g_cod1_actor_script_fields.inc")
+    weapons = read("gsc_host/g_cod1_actor_weapon_fields.inc")
+    dobj = read("gsc_host/g_cod1_actor_dobj.inc")
+    promotion = read("cod1_gsc/gsc_float_arithmetic.inc")
+    vm = read("cod1_gsc/gsc_vm_entity_fields.inc")
+    code = CHECK.replace("@EXPORT@", function(vm, "entity_field_export"))
+    code = code.replace("@PROMOTION@", "\n".join(function(promotion, name) for name in (
+        "float_arithmetic_round", "native_getfloat_int32_bits")))
+    host = [function(dobj, name) for name in ("ActorHiddenTopology", "ActorTopologyStageValid")]
+    host.extend(function(fields, name) for name in (
+        "ActorScriptLease", "ActorPoseLease", "ActorScriptExactFloat", "ActorScriptFloat",
+        "ActorScriptFlagCell", "ActorScriptInt32Cell", "ActorScriptShort16Cell", "ActorScriptByteCell",
+        "ActorScriptInteger", "ActorScriptHealthWrite", "ActorScriptFlagWrite", "ActorScriptFieldWrite"))
+    host.append(function(weapons, "ActorTrainingWrite"))
+    return code.replace("@HOST@", "\n".join(host))
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    args = parser.parse_args()
+    with tempfile.TemporaryDirectory() as work:
+        path = Path(work)
+        (path / "field.c").write_text(source(), encoding="utf-8")
+        flags = ["/Od", "/fsanitize=address", "/Zi"] if args.asan else ["/O2"]
+        includes = ["/I" + str(p) for p in (GAME / "cod1_gsc", GAME, BASE / "cod1_gsc", BASE, BASE.parent / "qcommon")]
+        subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", "/fp:strict",
+                        "/D_CRT_SECURE_NO_WARNINGS", *flags, *includes, "field.c",
+                        "/link", "/incremental:no"], check=True, cwd=path)
+        subprocess.run([path / "field.exe"], check=True, cwd=path)
+
+
+if __name__ == "__main__":
+    main()

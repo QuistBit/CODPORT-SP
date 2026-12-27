@@ -27,6 +27,30 @@ static int ActorScriptClassify(void *user,const GscEntityRef *ref,const char *na
     for(n=0;n<sizeof(nativeNames)/sizeof(nativeNames[0]);++n)if(!Q_stricmp(name,nativeNames[n]))return 1;
     return 0;
 }
+/* The direct Actor float fields require an exact integer conversion.
+ * E0081: GetFloat loads signed int32 exactly, then stores binary32.
+ * Above 2^24, accept only a zero discarded tail, independent of RC.
+ * This boundary receives typed values, never source text. */
+static int ActorScriptExactFloat(const GscStringCastValue *value,float *out) {
+    uint32_t magnitude,scan,bits=0;
+    unsigned top=0;
+    if(value->type==4){
+        if(!isfinite(value->number))return 0;
+        *out=value->number;return 1;
+    }
+    if(value->type!=5)return 0;
+    magnitude=value->integer<0?0u-(uint32_t)value->integer:(uint32_t)value->integer;
+    if(magnitude){
+        for(scan=magnitude;scan>1;scan>>=1)++top;
+        if(top>23){
+            if(magnitude&((UINT32_C(1)<<(top-23))-1u))return 0;
+            magnitude>>=top-23;
+        }else magnitude<<=23-top;
+        bits=((uint32_t)value->integer&UINT32_C(0x80000000))|
+             ((top+127u)<<23)|(magnitude&UINT32_C(0x7fffff));
+    }
+    memcpy(out,&bits,sizeof(bits));return 1;
+}
 static float *ActorScriptFloat(const cod1ActorLease_t *lease,const char *name) {
     if(!Q_stricmp(name,"maxsightdistsqrd"))return &cod1Actors[lease->actorIndex].defaults.allocation.maxsightdistsqrd;
     if(!Q_stricmp(name,"grenadeawareness"))return &cod1Actors[lease->actorIndex].defaults.allocation.grenadeawareness;
@@ -476,9 +500,9 @@ static int ActorScriptFieldWrite(void *user,const GscEntityRef *input,const char
         return 1;
     }
     number=ActorScriptFloat(&lease,name);if(!number){EntityError(error,size,"native actor field has no admitted writable provider");return 0;}
-    if(copy.type==4){converted=copy.number;if(!isfinite(converted))return 0;}
-    else if(copy.type==5){if(copy.integer < -16777216 || copy.integer > 16777216)return 0;converted=(float)copy.integer;}
-    else{EntityError(error,size,"native floating field requires an admitted float or exact integer");return 0;}
+    if(!ActorScriptExactFloat(&copy,&converted)){
+        EntityError(error,size,"native floating field requires a finite float or exact integer");return 0;
+    }
     *number=converted;return 1;
 }
 static int ActorScriptReadReference(void *,const GscEntityRef *,const char *,GscEntityRef *,char *,size_t);
