@@ -19,7 +19,7 @@ typedef struct {
  int(*current)(void*);void*context;R243ActorFloatReply reply;
 } R243ActorFloatGameFrame;
 /* Single threaded GAME. Every use is exclusive, bound to the active
- * request and nonce. Clear the entire frame on acquisition. */
+ * request and nonce. Only the selected query reads its snapshot. */
 static R243ActorFloatGameFrame cod1ActorFloatRead;
 static R243ActorFloatGameFrame*r243ActorFloatGameActive;
 static uint64_t r243ActorFloatGameNonce;
@@ -337,6 +337,29 @@ static int ActorFloatRoute(R243ActorFloatGameFrame*f,float*out){
  if(memcmp(&a->nativeData.entity.angles[YAW],&f->body.r.currentAngles[YAW],sizeof(float)))return 0;
  return ActorFloatRouteAngle(count,aim,v,f->body.r.currentAngles[YAW],out);
 }
+/* Copy the complete, byte-compared owner records exactly once. Route
+ * calls read only their own Sentient. Distance calls always replace
+ * the full roster before admitting a callback. Connected slots and
+ * active reservation fields are captured by their own readers. */
+static void ActorFloatCapture(R243ActorFloatGameFrame*f,const R243ActorFloatRequest*q,
+ const cod1ActorLease_t*l){
+ const unsigned slot=q->entity.slot;
+ if(l->kind==COD1_ACTOR_LEASE_ACTOR)memcpy(&f->actor,cod1Actors+l->actorIndex,sizeof(f->actor));
+ else memset(&f->actor,0,sizeof(f->actor));
+ memcpy(&f->body,g_entities+slot,sizeof(f->body));
+ if(q->method==R243_ACTOR_FLOAT_ENEMY){
+  memcpy(f->sentients,cod1Sentients,sizeof(f->sentients));
+  memcpy(f->actorByEntity,cod1ActorByEntity,sizeof(f->actorByEntity));
+  memcpy(f->sentientByEntity,cod1SentientByEntity,sizeof(f->sentientByEntity));
+  /* A failed domain read still reports its counters. */
+  memset(&f->domain,0,sizeof(f->domain));
+  f->enemyCount=0;
+ }else{
+  memcpy(&f->ownSentient,cod1Sentients+l->sentientIndex,sizeof(f->ownSentient));
+  f->ownActorRegistry=cod1ActorByEntity[slot];
+  f->ownSentientRegistry=cod1SentientByEntity[slot];
+ }
+}
 static int r243_actor_float_game_query(void*u,const R243ActorFloatRequest*input,R243ActorFloatReply*out,char*error,size_t cap,int(*current)(void*),void*context){
  R243ActorFloatGameFrame*f=NULL;R243ActorFloatRequest q;cod1ActorLease_t lease;
  const char *failure=NULL;
@@ -351,11 +374,8 @@ static int r243_actor_float_game_query(void*u,const R243ActorFloatRequest*input,
   return 0;
  }
  f=&cod1ActorFloatRead;
- memset(f,0,sizeof(*f));f->q=f->seal=q;f->source=input;f->lease=lease;
- if(lease.kind==COD1_ACTOR_LEASE_ACTOR)f->actor=cod1Actors[lease.actorIndex];
- f->body=g_entities[q.entity.slot];
- if(q.method==R243_ACTOR_FLOAT_ENEMY){memcpy(f->sentients,cod1Sentients,sizeof(f->sentients));memcpy(f->actorByEntity,cod1ActorByEntity,sizeof(f->actorByEntity));memcpy(f->sentientByEntity,cod1SentientByEntity,sizeof(f->sentientByEntity));}
- else{f->ownSentient=cod1Sentients[lease.sentientIndex];f->ownActorRegistry=cod1ActorByEntity[q.entity.slot];f->ownSentientRegistry=cod1SentientByEntity[q.entity.slot];}
+ f->q=f->seal=q;f->source=input;f->lease=lease;
+ ActorFloatCapture(f,&q,&lease);
  f->epoch=cod1EntityEpoch;f->allocationSerial=cod1ActorSerial;f->hostNow=level.time;
  f->nonce=++r243ActorFloatGameNonce;f->current=current;f->context=context;
  f->reply.kind=COD1_FLOAT_VALUE;f->reply.bits=0x7fc00000u;
