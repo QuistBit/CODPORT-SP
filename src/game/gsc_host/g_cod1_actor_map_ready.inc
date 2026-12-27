@@ -296,22 +296,47 @@ static int ActorMapInitialGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out)
  out->slot=cod1ActorXAnim[i].tree.revision;out->registration=r->notify->serial;
  return 3;
 }
+/* Failure-only receipt. Do not query the game, NAV or VM a second time
+ * to explain a rejection. Each check below still runs in its original order. */
+static int ActorMapRunningReject(const C1MCPrepared*row,const char*reason){
+ const cod1ActorRecord_t*a=cod1Actors+row->lease.actorIndex;
+ const cod1ActorScriptedController_t*c=&a->scriptedController;
+ G_Printf("[map run] refused owner=%u tick=%d reason=%s selected=%llu path=%llu goals=%llu/%llu assigned=%d source=%u/%u kind=%d/%d action=%d alive=%d combat=%d cover=%d claim=%d stack=%d/%d:%d resumed=%d planned=%d/%d:%d category=%d queued=%d:%d/%d record=%d link=%d motion=%d/%d planning=%d graph=%llu/%llu/%llu route=%d\n",
+  row->lease.entity.slot,level.time,reason,c->lastSelectionFrame,a->mapPath.frame,
+  (uint64_t)a->mapPath.goal,(uint64_t)a->goal.assignment,a->goal.assigned,
+  c->currentSource,a->mapPath.source,c->nativeClass268,a->mapPath.kind,c->timer28,
+  a->alive,a->combat.active,a->combat.coverRoot,a->turretMount.claimedNode40!=0,
+  a->turretMount.currentStack[0],a->turretMount.currentStack[1],a->turretMount.currentTop,c->resumed4,
+  a->critical.stack[0],a->critical.stack[1],a->critical.top,a->mapPath.category,
+  a->critical.command_count,a->critical.commands[0].operation,a->critical.commands[0].state,
+  a->scriptedAux.record,a->scriptedAux.link,a->motion.active,a->motion.busy,a->pathPlanning,
+  (uint64_t)a->combat.receipt,(uint64_t)a->pathGraphReceipt,(uint64_t)a->goalGraphReceipt,
+  C1PFShort((const unsigned char*)a->defaults.pathWords,0x380));
+ return -1;
+}
 static int ActorMapRunningPath(const C1MCPrepared*row,uint64_t frame){
  const unsigned i=row->lease.actorIndex;
  const cod1ActorRecord_t*a=cod1Actors+i;
  const cod1ActorScriptedController_t*c=&a->scriptedController;
- if(!a->alive)return ActorMapDeathReady(row,frame)?3:-1;
+ if(!a->alive)return ActorMapDeathReady(row,frame)?3:ActorMapRunningReject(row,"death");
  if(!a->mapPath.frame||!c->selectionSerial||!GscMapControllerSource(c->currentSource))return 0;
  if(a->scriptedAux.prefix==FRESH_PREFIX_QUEUE_COMMITTED)return 0;
  if(a->mapPath.goal&&a->goal.assignment>a->mapPath.goal){
   C1MapGoalOwner owner={0};
-  return c->lastSelectionFrame<frame&&ActorMapRunningGoalOwner(&row->lease,&owner,0)==2?3:-1;
+  if(c->lastSelectionFrame>=frame)return ActorMapRunningReject(row,"replaced-frame");
+  return ActorMapRunningGoalOwner(&row->lease,&owner,0)==2?3:ActorMapRunningReject(row,"replaced-goal");
  }
- return ActorMapFaceBound(i)&&c->currentSource==a->mapPath.source&&
-  c->lastSelectionFrame==a->mapPath.frame&&c->lastSelectionFrame<frame&&
-  c->nativeClass268==a->mapPath.kind&&!c->resumed4&&a->mapPath.goal==a->goal.assignment&&
-  ActorLocomotionControllerCurrent(a,row->lease.serial)&&ActorMapRouteGoal(&row->lease,a)&&
-  (ActorMapControllerPath(a)||ActorMapPendingCoverMove(&row->lease,a))?3:-1;
+ if(!ActorMapFaceBound(i))return ActorMapRunningReject(row,"face");
+ if(c->currentSource!=a->mapPath.source)return ActorMapRunningReject(row,"source");
+ if(c->lastSelectionFrame!=a->mapPath.frame||c->lastSelectionFrame>=frame)
+  return ActorMapRunningReject(row,"frame");
+ if(c->nativeClass268!=a->mapPath.kind||c->resumed4)return ActorMapRunningReject(row,"class");
+ if(a->mapPath.goal!=a->goal.assignment)return ActorMapRunningReject(row,"assignment");
+ if(!ActorLocomotionControllerCurrent(a,row->lease.serial))return ActorMapRunningReject(row,"controller");
+ if(!ActorMapRouteGoal(&row->lease,a))return ActorMapRunningReject(row,"goal");
+ if(!ActorMapControllerPath(a)&&!ActorMapPendingCoverMove(&row->lease,a))
+  return ActorMapRunningReject(row,"path");
+ return 3;
 }
 static int ActorMapControllerReady(const C1MCPrepared*row,int now,uint64_t generation){
  cod1ActorLease_t actual;
@@ -323,30 +348,26 @@ static int ActorMapControllerReady(const C1MCPrepared*row,int now,uint64_t gener
     (i=row->lease.actorIndex)>=COD1_ACTOR_CAPACITY||
     row->lease.entity.epoch!=cod1EntityEpoch)return -1;
  ready=ActorMapPreparedState(row);
- if(ready<=0)return ready;
+ if(ready<0)return ActorMapRunningReject(row,"allocation");
+ if(!ready)return 0;
  f=cod1FaceFrames+i;
  if(!ActorClockLease(&row->lease.entity,&actual)||memcmp(&actual,&row->lease,sizeof(actual))||
     f->identity!=row->identity||!ActorScriptedClockSelected(i)||f->gameFrame!=level.framenum||
     f->tick!=now||f->frame!=generation||f->open||f->count||f->nextNote||f->poisoned||
-    memcmp(&f->lease,&row->lease,sizeof(f->lease)))return -1;
+    memcmp(&f->lease,&row->lease,sizeof(f->lease)))return ActorMapRunningReject(row,"clock");
  if(!f->done&&!ActorMapSuppressedDeath(cod1Actors+i,f))return 0;
  ready=ActorMapRunningPath(row,generation);
- if(ready<0&&g_debugMove.integer){
-  const cod1ActorRecord_t*a=cod1Actors+i;
-  const cod1ActorScriptedController_t*c=&a->scriptedController;
-  G_Printf("[map run] refused owner=%u tick=%d selected=%llu path=%llu goals=%llu/%llu assigned=%d source=%u/%u kind=%d/%d bound=%d current=%d valid=%d graph=%d route=%d\n",
-   row->lease.entity.slot,now,c->lastSelectionFrame,a->mapPath.frame,(uint64_t)a->mapPath.goal,(uint64_t)a->goal.assignment,a->goal.assigned,
-   c->currentSource,a->mapPath.source,c->nativeClass268,a->mapPath.kind,ActorMapFaceBound(i),ActorLocomotionControllerCurrent(a,row->lease.serial),
-   ActorMapRouteGoal(&row->lease,a),a->pathGraphReceipt==a->goalGraphReceipt,C1PFShort((const unsigned char*)a->defaults.pathWords,0x380));
- }
  if(ready)return ready;
  ready=FoleyPrivateQueuedController(&row->lease.entity,now,generation,&serial);
- if(!ready)return ActorMapFirstDispatch(&row->lease,cod1Actors+i);
- if(ready<0&&g_debugMove.integer){
+ if(!ready){
+  ready=ActorMapFirstDispatch(&row->lease,cod1Actors+i);
+  return ready<0?ActorMapRunningReject(row,"first"):ready;
+ }
+ if(ready<0){
   const cod1ActorRecord_t*a=cod1Actors+i;
   G_Printf("[map ready] refused owner=%u tick=%d source=%u top=%d resume=%d selection=%llu record=%d goal=%d motion=%d queued=%d\n",row->lease.entity.slot,now,a->scriptedController.currentSource,a->turretMount.currentTop,a->scriptedController.resumed4,a->scriptedController.selectionSerial,a->scriptedAux.record,a->goal.assigned,a->motion.active,a->critical.command_count);
  }
- return ready==1&&serial!=row->lease.serial?-1:ready;
+ return ready==1&&serial!=row->lease.serial?ActorMapRunningReject(row,"queued-owner"):ready;
 }
 
 extern int G_Cod1GscMapPoseCurrent(const C1MCRequest *,const C1MCPrepared *);
