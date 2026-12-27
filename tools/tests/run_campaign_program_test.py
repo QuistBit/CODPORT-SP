@@ -25,6 +25,9 @@ static struct {int spawning,restarted,time,num_entities;} level;
 static struct {int integer;} g_gametype;
 static int gscTestPreparingEarly,gscTestStopRequested,valid,bsp,ready,mode,which,reads,counts[C1CP47_K_COUNT];
 static uint64_t epoch,gscTestId;
+static int legacyCapture,longNative;
+static unsigned flipAt;
+static void mutate_seal(void);
 static c1cp47Owner gscCampaignOwner47;
 static uint64_t G_Cod1EntityMapEpoch(void){return epoch;}
 static int GscCampaignLane47(void){
@@ -42,6 +45,15 @@ int G_Cod1NativeProgramReader(int(*fn)(void*,uint64_t,uint64_t),void*u){
 static int GscCampaignProgramCurrent(uint64_t);
 static void config(const char*name,char*out,int cap){
  const char*value=!strcmp(name,"mapname")?"pathfinder":"1";
+ if(legacyCapture){
+  assert(cap==MAX_CVAR_VALUE_STRING||cap==C1DT45_READ_CAPACITY);
+  if(!strcmp(name,"g_cod1GscFloat32RandomFloat")||!strcmp(name,"g_cod1GscDeclarationTrees")){
+   out[0]='1';out[1]=0;
+  }else{
+   memset(out,'k',cap-1);out[cap-1]=0;
+  }
+  ++reads;return;
+ }
  unsigned k;
  for(k=C1CP47_K_MAP;k<C1CP47_K_COUNT;k++)if(!strcmp(name,C1CP47_KeyName(k)))break;
  assert(k<C1CP47_K_COUNT);
@@ -66,14 +78,23 @@ static void config(const char*name,char*out,int cap){
   case 16:g_gametype.integer=0;break;
   case 17:level.spawning=1;break;
   case 18:gscCampaignOwner47.profile=(c1cp47Profile)0;break;
+  case 19:mutate_seal();break;
   }
  }
  assert(strlen(value)<(size_t)cap);memcpy(out,value,strlen(value)+1);
 }
 static void GscConfigString47(unsigned key,char*out,int cap){
+ if(longNative&&key==C1CP47_F_MODE){
+  assert(cap==MAX_CVAR_VALUE_STRING);
+  memcpy(out,"430",4);return;
+ }
  C1CP47_LaneString(C1CP47_MapOwnedKey(key)?GscCampaignLane47():-1,gscCampaignOwner47.profile,key,out,cap,config);
 }
 #include "handoff.inc"
+static void mutate_seal(void){
+ assert(flipAt<sizeof(gscNativeProgram.image));
+ gscNativeProgram.image[flipAt]^=1;
+}
 static void compare_image(void){
  unsigned char a[sizeof(gscTestEarlyProgram)+33],b[sizeof(a)];
  size_t offset,n,i,checks=0;
@@ -115,7 +136,6 @@ static void compare_image(void){
  printf("PASS program bytes=%u offset/size pairs=%u\n",(unsigned)n,(unsigned)checks);
 }
 static void reset(int alt){
- unsigned i;
  GscSessionSnapshot s={GSC_SESSION_COMPILED,0,1,1,35};
  mode=which=0;bsp=ready=valid=1;epoch=121;gscTestId=35;
  gscTestPreparingEarly=gscTestStopRequested=0;g_gametype.integer=GT_SINGLE_PLAYER;
@@ -127,15 +147,46 @@ static void reset(int alt){
  gscTestEarlyProgram.epoch=epoch;gscTestEarlyProgram.receipt=17;
  gscTestEarlyProgram.id=35;gscTestEarlyProgram.attempted=gscTestEarlyProgram.prepared=1;
  gscTestEarlyProgram.current=alt?custom:native;
- for(i=0;i<sizeof(gscEarlyKeys)/sizeof(*gscEarlyKeys);i++)
-  GscConfigString47(gscEarlyKeys[i],gscTestEarlyProgram.values[i],MAX_CVAR_VALUE_STRING);
- GscConfigString47(C1CP47_K_DECLARATION_TREES,gscTestEarlyProgram.declarationTrees,C1DT45_READ_CAPACITY);
+ assert(GscTestEarlyCapture());
  assert(GscTestEarlyConsume(&s,35,0,0));
  assert(alt?!gscNativeProgram.epoch:(gscNativeProgram.epoch==epoch&&gscNativeProgram.count==4));
  memset(counts,0,sizeof(counts));reads=0;
 }
+static void check_layout(void){
+ unsigned i;
+ GscEarlySeal seal;
+ reset(0);
+ assert(!gscTestEarlyProgram.legacy&&!strcmp(GscEarlyValue(1),"43"));
+ for(i=0;i<sizeof(gscEarlyKeys)/sizeof(*gscEarlyKeys);++i){
+  unsigned key=gscEarlyKeys[i];
+  assert(GscEarlyCapacity(i)==(key<C1CP47_K_ROOT?3:MAX_CVAR_VALUE_STRING));
+ }
+ /* Flip every byte, including active padding and unused string tails.
+  * Both sides of the reader must reject any changed declaration. */
+ for(i=0;i<sizeof(gscTestEarlyProgram);i++){
+  mode=0;which=0;flipAt=i;
+  mutate_seal();assert(!GscCampaignProgramCurrent(epoch));mutate_seal();
+  mode=19;which=C1CP47_K_DECLARATION_TREES;
+  assert(!GscCampaignProgramCurrent(epoch));mutate_seal();
+  mode=0;which=0;
+  ((unsigned char*)&gscTestEarlyProgram)[i]^=1;
+  assert(!GscNativeProgramSame(epoch));((unsigned char*)&gscTestEarlyProgram)[i]^=1;
+ }
+ assert(GscCampaignProgramCurrent(epoch));
+ longNative=1;assert(!GscTestEarlyCapture()&&gscTestEarlyProgram.cancelled);longNative=0;
+ reset(0);gscCampaignOwner47.native=0;legacyCapture=1;
+ assert(GscTestEarlyCapture()&&gscTestEarlyProgram.legacy);
+ assert(GscEarlyCapacity(1)==MAX_CVAR_VALUE_STRING&&strlen(GscEarlyValue(1))==255);
+ GscNativeProgramBind();assert(!gscNativeProgram.epoch);
+ GscEarlySealCapture(&seal);assert(GscEarlySealed(&seal));
+ GscEarlyValue(1)[254]^=1;
+ assert(!GscEarlySealed(&seal)&&!GscTestEarlyCurrent());
+ legacyCapture=0;reset(0);
+ assert(!gscTestEarlyProgram.legacy&&GscCampaignProgramCurrent(epoch));
+}
 int main(void){
  int n,m,cases=0;
+ check_layout();
  compare_image();reset(0);
  for(n=0;n<10;n++){
   level.time+=50;level.num_entities++;
@@ -147,7 +198,7 @@ int main(void){
   assert(!GscCampaignProgramCurrent(epoch)&&!gscTestEarlyProgram.busy);cases++;
  }
  for(n=0;n<(int)(sizeof(gscEarlyKeys)/sizeof(*gscEarlyKeys));n++){
-  reset(0);gscTestEarlyProgram.values[n][0]^=1;assert(!GscCampaignProgramCurrent(epoch));cases++;
+  reset(0);GscEarlyValue(n)[0]^=1;assert(!GscCampaignProgramCurrent(epoch));cases++;
  }
  reset(0);gscTestEarlyProgram.current=custom;assert(!GscCampaignProgramCurrent(epoch));cases++;
  reset(0);gscTestEarlyProgram.consumed=0;assert(!GscCampaignProgramCurrent(epoch));cases++;
@@ -169,7 +220,7 @@ def main():
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     src = (HOST / "g_cod1_early_program_handoff.inc").read_text(encoding="utf-8")
     keep = (src[:src.index("static int GscTestEarlySelected(")] +
-            src[src.index("static int GscTestEarlyOwner("):src.index("static int GscTestEarlyCapture(")] +
+            src[src.index("static int GscTestEarlyOwner("):src.index("/* Native GAME")] +
             src[src.index("/* Native GAME"):src.index("uint64_t G_Cod1GscTestEarlyProgramIdentity(")] +
             src[src.index("/* Compilation resources"):])
     with tempfile.TemporaryDirectory() as temp:
