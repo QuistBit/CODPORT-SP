@@ -239,7 +239,14 @@ static int CL_Cod1KeyBindingPortForRetail(int retail) {
         if(cl_cod1KeyBindingKeyMap[n].retail==retail)return cl_cod1KeyBindingKeyMap[n].port;
     return -1;
 }
+/* Only static reason strings cross the synchronous CL -> SV return.
+ * No pointer to a DLL, command or client key escapes the call. */
+static const char *cl_bindingFailure;
+const char *CL_Cod1KeyBindingFailure(void) {
+    return cl_bindingFailure;
+}
 static void CL_Cod1KeyBindingStop(void) {
+    cl_bindingFailure=NULL;
     cl_cod1KeyBindingReady=0;cl_cod1KeyBindingGeneration=0;
     cl_cod1KeyBindingOwner=NULL;cl_cod1KeyBindingServerId=0;
 }
@@ -281,6 +288,7 @@ static const char *CL_Cod1KeyBindingProblem(void) {
     return NULL;
 }
 static qboolean CL_Cod1KeyBindingRefused(const char *why) {
+    cl_bindingFailure=why;
     Com_Printf("[GSC binding] CL refused %s state=%d started=%d server=%d owner=%d scope=%d\n",
                why,(int)cls.state,(int)cls.cgameStarted,cl.serverId,cl_cod1KeyBindingServerId,cl_bindingPause.serverId);
     return qfalse;
@@ -339,10 +347,13 @@ static qboolean CL_Cod1KeyBindingSubmit(cod1KeyBindingQuery_t *query) {
     const char *why=CL_Cod1KeyBindingProblem();
     if(why)return CL_Cod1KeyBindingRefused(why);
     if(!query||query->abi!=COD1_KEYBINDING_WIRE_ABI||
-       !query->operation_id||!CL_Cod1KeyBindingCommandValid(query->command))return qfalse;
+       !query->operation_id||!CL_Cod1KeyBindingCommandValid(query->command))
+        return CL_Cod1KeyBindingRefused("request format");
     if(query->phase==COD1_KEYBINDING_PHASE_QUERY) {
-        if(query->cg_time!=-1||query->count!=-1||query->cgame_generation||query->key1[0]||query->key2[0])return qfalse;
-    } else if(query->phase!=COD1_KEYBINDING_PHASE_VALIDATE||!CL_Cod1KeyBindingResultValid(query))return qfalse;
+        if(query->cg_time!=-1||query->count!=-1||query->cgame_generation||query->key1[0]||query->key2[0])
+            return CL_Cod1KeyBindingRefused("nonempty query");
+    } else if(query->phase!=COD1_KEYBINDING_PHASE_VALIDATE||!CL_Cod1KeyBindingResultValid(query))
+        return CL_Cod1KeyBindingRefused("validation format");
     before=*query;reply=before;owner=cgvm;generation=cl_cod1KeyBindingGeneration;
     pointer=(uint64_t)(uintptr_t)&reply;
     accepted=VM_Call(owner,CG_COD1_KEYBINDING_QUERY,(int)(uint32_t)pointer,(int)(uint32_t)(pointer>>32));
@@ -354,15 +365,18 @@ static qboolean CL_Cod1KeyBindingSubmit(cod1KeyBindingQuery_t *query) {
        reply.phase!=before.phase||reply.operation_id!=before.operation_id||
        memcmp(reply.command,before.command,sizeof(reply.command))||
        reply.cgame_generation!=generation||!CL_Cod1KeyBindingResultValid(&reply))return CL_Cod1KeyBindingRefused("reply owner or format");
-    if(before.phase==COD1_KEYBINDING_PHASE_VALIDATE)return !memcmp(&reply,&before,sizeof(reply))?qtrue:qfalse;
+    if(before.phase==COD1_KEYBINDING_PHASE_VALIDATE)
+        return !memcmp(&reply,&before,sizeof(reply))?qtrue:CL_Cod1KeyBindingRefused("validation changed");
     *query=reply;return qtrue;
 }
 qboolean CL_Cod1KeyBindingQuery(cod1KeyBindingQuery_t *query) {
-    if(cl_bindingPause.serverId)return qfalse;
+    cl_bindingFailure=NULL;
+    if(cl_bindingPause.serverId)return CL_Cod1KeyBindingRefused("nested query");
     return CL_Cod1KeyBindingSubmit(query);
 }
 qboolean CL_Cod1KeyBindingStartupQuery(cod1KeyBindingQuery_t *query,int serverId) {
     qboolean accepted;
+    cl_bindingFailure=NULL;
     if(!query || !query->operation_id || cl_bindingPause.serverId || serverId==0 ||
        serverId!=cl.serverId || !cl_cod1KeyBindingGeneration || !cgvm)return CL_Cod1KeyBindingRefused("startup scope");
     cl_bindingPause.serverId=serverId;

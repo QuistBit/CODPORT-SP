@@ -68,7 +68,7 @@ typedef int cod1LocalizedStartup_t;
 static client_t client;
 static sharedEntity_t entity;
 static playerState_t player;
-static struct {client_t *clients;} svs={&client};
+static struct {client_t *clients;int time;} svs={&client};
 static struct {
  int state,restarting,serverId,restartedServerId,gentitySize,num_entities,gameClientSize;
  sharedEntity_t *gentities;
@@ -78,6 +78,20 @@ static struct {
 static sharedEntity_t *SV_GentityNum(int i){assert(!i);return &entity;}
 static playerState_t *SV_GameClientNum(int i){assert(!i);return &player;}
 @LOCALIZED@
+/* The engine file system is stubbed only at its write boundary. */
+#define Com_sprintf snprintf
+typedef int fileHandle_t;
+static int opens,writes,closes,writeMode;
+static char saved[1536];
+static fileHandle_t FS_FOpenFileWrite(const char *name){
+ assert(!strcmp(name,"campaign-error.log"));opens++;
+ return writeMode==1?0:77;
+}
+static int FS_Write(const void *p,int n,fileHandle_t f){
+ assert(f==77&&n>0&&n<(int)sizeof(saved));
+ writes++;memcpy(saved,p,n);saved[n]=0;return writeMode==2?n-1:n;
+}
+static void FS_FCloseFile(fileHandle_t f){assert(f==77);closes++;}
 @SERVER@
 typedef cod1KeyBindingQuery_t GscKeyBindingRequest;
 static int trap_Cod1KeyBindingQuery(GscKeyBindingRequest *q){
@@ -189,9 +203,9 @@ static void signed_server_ids(void){
  /* Signed com_frameTime values are identities, including the phone's
   * first query before CA_ACTIVE. Neither the sign nor the magnitude
   * establishes that the same server still owns the query. */
- static const int ids[]={-1966583677,INT32_MIN,-1,INT32_MAX,1};
+ static const int ids[]={-1966583677,-1966357119,INT32_MIN,-1,INT32_MAX,1};
  int i,scope;
- for(scope=0;scope<3;scope++)for(i=0;i<5;i++){
+ for(scope=0;scope<3;scope++)for(i=0;i<(int)(sizeof(ids)/sizeof(ids[0]));i++){
   int id=ids[i];
   setup_id(scope==2?CA_ACTIVE:CA_PRIMED,scope==1,scope==0,id);
   assert(BEACON()&&calls==2&&scans==256&&reads==229);
@@ -208,9 +222,73 @@ static void signed_server_ids(void){
   setup_id(CA_PRIMED,!scope,scope,-1);mode=3;assert(!BEACON());
  }
 }
+static void refusal(const char *cause,unsigned abi) {
+ GscKeyBindingRequest q={0},before;
+ q.abi=abi;q.phase=COD1_KEYBINDING_PHASE_QUERY;
+ q.operation_id=133;q.cg_time=q.count=-1;strcpy(q.command,"+activate");before=q;
+ assert(!trap_Cod1KeyBindingQuery(&q)&&!memcmp(&q,&before,sizeof(q)));
+ assert(sv_bindingFailure.reason[0]&&strstr(sv_bindingFailure.reason,cause));
+}
+static void campaign_errors(void){
+ char detail[1024];
+ const char *failure="Campaign GSC startup failed at 950 - line 1119: getkeybinding query host refused: client query during fresh pause";
+ const char *other="Campaign GSC failed at 4010 - line 3992: unrelated";
+ const char *unrelated="GAME message";
+ const char *report;
+ vm_t replacement={1,1};
+ int i;
+ svs.time=950;
+ setup_id(CA_PRIMED,0,1,-1966357119);
+ assert(BEACON()&&!sv_bindingFailure.reason[0]);
+ assert(SV_Cod1CampaignError(unrelated,detail,sizeof(detail))==unrelated&&!opens);
+ refusal("SV startup ABI",1);
+ report=SV_Cod1CampaignError(failure,detail,sizeof(detail));
+ assert(report==detail&&strstr(report,failure)==report&&strstr(report,"[E0734 SV startup ABI (abi=1 phase=1)]"));
+ assert(opens==1&&writes==1&&closes==1&&strstr(saved,report)&&strstr(saved,"server=-1966357119 restart=-1966357119"));
+ assert(!strstr(saved,"+activate")&&!sv_bindingFailure.reason[0]);
+ sv.restartedServerId++;
+ refusal("SV restart id",2);sv.restartedServerId--;
+ reload.integer=3;refusal("SV reload state",2);reload.integer=1;
+ loading=1;refusal("SV savegame_loading",2);loading=0;
+ sv.serverId=sv.restartedServerId=0;refusal("SV zero server id",2);
+ sv.serverId=sv.restartedServerId=-1966357119;
+ sv.restarting=1;refusal("SV GAME owner",2);sv.restarting=0;
+ assert(!SV_Cod1KeyBindingQuery(0,0)&&strstr(sv_bindingFailure.reason,"request pointer"));
+ reload.integer=0;refusal("SV ordinary ABI",2);reload.integer=1;
+ cl.serverId++;refusal("CL startup scope",2);cl.serverId--;
+ cls.state=CA_LOADING;refusal("CL connection state",2);cls.state=CA_PRIMED;
+ assert(SV_Cod1CampaignError(failure,detail,sizeof(detail))==detail&&strstr(saved,"E0734 CL connection state"));
+ assert(BEACON()&&!sv_bindingFailure.reason[0]);
+ refusal("SV startup ABI",1);assert(BEACON()&&!sv_bindingFailure.reason[0]);
+ assert(SV_Cod1CampaignError(failure,detail,sizeof(detail))==failure&&!strstr(saved,"startup ABI"));
+ for(i=0;i<6;i++) {
+  refusal("SV startup ABI",1);
+  switch(i){
+  case 0:svs.time++;break;
+  case 1:sv.serverId++;break;
+  case 2:currentVM=cgvm;break;
+  case 3:currentVM=gvm=&replacement;break;
+  case 4:SV_Cod1BindingClearFailure();break;
+  case 5:break;
+  }
+  report=i==5?other:failure;
+  assert(SV_Cod1CampaignError(report,detail,sizeof(detail))==report&&strstr(saved,report)&&!strstr(saved,"startup ABI"));
+  svs.time=950;sv.serverId=-1966357119;currentVM=gvm=&gv;
+ }
+ refusal("SV startup ABI",1);
+ assert(SV_Cod1CampaignError(failure,detail,8)==failure&&!strstr(saved,"startup ABI"));
+ writeMode=1;refusal("SV startup ABI",1);
+ assert(SV_Cod1CampaignError(failure,detail,sizeof(detail))==detail&&strstr(detail,"startup ABI"));
+ assert(opens==writes+1&&writes==closes);
+ writeMode=2;refusal("SV startup ABI",1);
+ assert(SV_Cod1CampaignError(failure,detail,sizeof(detail))==detail&&strstr(detail,"startup ABI"));
+ assert(opens==writes+1&&writes==closes);
+ writeMode=0;
+}
 int main(void){
  int i,j,h,cached;
  signed_server_ids();
+ campaign_errors();
  for(i=0;i<2;++i)for(j=0;j<2;++j)for(h=0;h<3;++h){
   setup(i?CA_PRIMED:CA_ACTIVE,1,j);
   cl_language->integer=h==1;
@@ -264,7 +342,7 @@ int main(void){
  setup(CA_PRIMED,1,1);keys['f'].binding="+ACTIVATE";assert(BEACON()&&scans==256);
  compare_rows();
  assert(setlocale(LC_CTYPE,"C"));
- printf("PASS %u GAME/SV/CL/CGAME queries, 10752 to 256 scans, 1008 matching rows, signed server IDs, locales and lost owners\n",operations);
+ printf("PASS %u GAME/SV/CL/CGAME queries, 10752 to 256 scans, 1008 matching rows, signed server IDs, scoped refusal diagnostics, locales and lost owners\n",operations);
  return 0;
 }
 """

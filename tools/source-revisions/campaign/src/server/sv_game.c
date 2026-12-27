@@ -40,6 +40,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "sv_cod1_navigation_placement.inc"
 #include "../game/bg_cod1_keybinding.h"
 #include "sv_cod1_campaign_transfer.inc"
+extern const char *CL_Cod1KeyBindingFailure(void);
 extern qboolean CL_Cod1KeyBindingQuery(cod1KeyBindingQuery_t *);
 extern qboolean CL_Cod1KeyBindingStartupQuery(cod1KeyBindingQuery_t *,int);
 static qboolean SV_Cod1BindingOwner(vm_t *owner,int serverId) {
@@ -50,10 +51,13 @@ static qboolean SV_Cod1BindingOwner(vm_t *owner,int serverId) {
 /* sv_serverid carries the signed frame clock verbatim. Only zero is
  * unbound. Match the entire ID, including its high bit, on both sides
  * of the synchronous client call. */
-static qboolean SV_Cod1BindingPause(vm_t *owner,int serverId) {
-    return SV_Cod1BindingOwner(owner,serverId) && serverId!=0 &&
-        serverId==sv.restartedServerId && sv_reloading &&
-        sv_reloading->integer==RELOAD_SAVEGAME && !Cvar_VariableIntegerValue("savegame_loading");
+static const char *SV_Cod1BindingPauseProblem(vm_t *owner,int serverId) {
+    if(!SV_Cod1BindingOwner(owner,serverId))return "pause owner";
+    if(!serverId)return "zero server id";
+    if(serverId!=sv.restartedServerId)return "restart id";
+    if(!sv_reloading||sv_reloading->integer!=RELOAD_SAVEGAME)return "reload state";
+    if(Cvar_VariableIntegerValue("savegame_loading"))return "savegame_loading";
+    return NULL;
 }
 extern int SV_Cod1BindingStartupCurrent(void);
 static qboolean SV_Cod1BindingStartup(vm_t *owner,int serverId) {
@@ -61,46 +65,103 @@ static qboolean SV_Cod1BindingStartup(vm_t *owner,int serverId) {
            serverId==sv.restartedServerId && (!sv_reloading || !sv_reloading->integer) &&
            !Cvar_VariableIntegerValue("savegame_loading") && SV_Cod1BindingStartupCurrent();
 }
+/* Keep the synchronous failure only for the current GAME error receiver.
+ * A later successful request, frame, module or map must never inherit it. */
+static struct {
+    vm_t *owner;
+    int serverId,time;
+    char reason[96];
+} sv_bindingFailure;
+static void SV_Cod1BindingClearFailure(void) {
+    memset(&sv_bindingFailure,0,sizeof(sv_bindingFailure));
+}
 static qboolean SV_Cod1KeyBindingQuery(int low,int high) {
     uint64_t raw;uintptr_t pointer;
     vm_t *owner=gvm;
-    int serverId=sv.serverId,paused,startup;
+    int serverId=sv.serverId,paused,startup,accepted;
     cod1KeyBindingQuery_t *query,before,copy;
-    const char *why="GAME owner";
+    const char *why="GAME owner",*side="SV";
+    unsigned abi=0,phase=0;
+    SV_Cod1BindingClearFailure();
     if(!SV_Cod1BindingOwner(owner,serverId))goto refused;
     raw=(uint64_t)(uint32_t)low|((uint64_t)(uint32_t)high<<32);pointer=(uintptr_t)raw;
-    if((uint64_t)pointer!=raw||!pointer)return qfalse;
+    why="request pointer";
+    if((uint64_t)pointer!=raw||!pointer)goto refused;
     query=(cod1KeyBindingQuery_t *)pointer;
     before=*query;
+    abi=before.abi;phase=before.phase;
     paused=sv_reloading&&sv_reloading->integer;
     startup=!paused&&SV_Cod1BindingStartup(owner,serverId);
     if(paused){
-        why="fresh pause";
-        if(before.abi!=COD1_KEYBINDING_STARTUP_ABI||!SV_Cod1BindingPause(owner,serverId))goto refused;
+        why="startup ABI";
+        if(abi!=COD1_KEYBINDING_STARTUP_ABI)goto refused;
+        why=SV_Cod1BindingPauseProblem(owner,serverId);
+        if(why)goto refused;
     }else{
-        why="ordinary wire";
-        if(before.abi!=COD1_KEYBINDING_WIRE_ABI)goto refused;
+        why="ordinary ABI";
+        if(abi!=COD1_KEYBINDING_WIRE_ABI)goto refused;
     }
     /* A real CG_INIT may be complete before the first snapshot. Restrict
      * CA_PRIMED to the verified fresh pause or the live BEGIN/END scope. */
     copy=before;copy.abi=COD1_KEYBINDING_WIRE_ABI;
-    why="client query";
-    if(paused||startup){
-        if(!CL_Cod1KeyBindingStartupQuery(&copy,serverId))goto refused;
-    }else if(!CL_Cod1KeyBindingQuery(&copy))goto refused;
+    accepted=(paused||startup)?CL_Cod1KeyBindingStartupQuery(&copy,serverId):
+                               CL_Cod1KeyBindingQuery(&copy);
+    if(!accepted){
+        side="CL";
+        why=CL_Cod1KeyBindingFailure();
+        if(!why)why="client query";
+        goto refused;
+    }
     why="owner changed";
     if(paused){
-        if(!SV_Cod1BindingPause(owner,serverId))goto refused;
+        why=SV_Cod1BindingPauseProblem(owner,serverId);
+        if(why)goto refused;
     }else if(!SV_Cod1BindingOwner(owner,serverId)||(sv_reloading&&sv_reloading->integer)||
              startup!=SV_Cod1BindingStartup(owner,serverId))goto refused;
+    why="wire changed";
     if(copy.abi!=COD1_KEYBINDING_WIRE_ABI||memcmp(query,&before,sizeof(before)))goto refused;
     copy.abi=before.abi;
     *query=copy;
     return qtrue;
 refused:
-    Com_Printf("[GSC binding] SV refused %s server=%d restart=%d reload=%d\n",
-               why,serverId,sv.restartedServerId,sv_reloading?sv_reloading->integer:-1);
+    sv_bindingFailure.owner=owner;
+    sv_bindingFailure.serverId=serverId;
+    sv_bindingFailure.time=svs.time;
+    Com_sprintf(sv_bindingFailure.reason,sizeof(sv_bindingFailure.reason),
+                "%s %s (abi=%u phase=%u)",side,why,abi,phase);
+    Com_Printf("[GSC binding] SV refused %s server=%d restart=%d reload=%d loading=%d engine=E0734\n",
+               sv_bindingFailure.reason,serverId,sv.restartedServerId,sv_reloading?sv_reloading->integer:-1,
+               Cvar_VariableIntegerValue("savegame_loading"));
     return qfalse;
+}
+
+/* console.log is truncated at the next launch. Record only the latest
+ * campaign failure, under the same fs_homepath. A write failure must
+ * never replace the actual GAME error, nor should it change delivery. */
+static const char *SV_Cod1CampaignError(const char *message,char *detail,int capacity) {
+    char record[1536];
+    fileHandle_t file;
+    int length;
+    if(!message||strncmp(message,"Campaign ",9)||!strstr(message," failed at "))return message;
+    if(gvm && currentVM==gvm && gvm==sv_bindingFailure.owner &&
+       sv.serverId==sv_bindingFailure.serverId && svs.time==sv_bindingFailure.time &&
+       sv_bindingFailure.reason[0] && strstr(message,"getkeybinding query host refused") &&
+       strlen(message)+sizeof(sv_bindingFailure.reason)+16<(size_t)capacity){
+        Com_sprintf(detail,capacity,"%s\n[E0734 %s]",message,sv_bindingFailure.reason);
+        message=detail;
+    }
+    SV_Cod1BindingClearFailure();
+    Com_sprintf(record,sizeof(record),
+        "CODPORT engine E0734 server=%d restart=%d reload=%d loading=%d time=%d\n%.1100s\n",
+        sv.serverId,sv.restartedServerId,sv_reloading?sv_reloading->integer:-1,
+        Cvar_VariableIntegerValue("savegame_loading"),svs.time,message);
+    file=FS_FOpenFileWrite("campaign-error.log");
+    if(file){
+        length=(int)strlen(record);
+        if(FS_Write(record,length,file)!=length)Com_Printf("Short write to campaign-error.log\n");
+        FS_FCloseFile(file);
+    }
+    return message;
 }
 
 #include "../game/botlib.h"
@@ -405,9 +466,12 @@ int SV_GameSystemCalls( int *args ) {
 	case G_PRINT:
 		Com_Printf( "%s", VMA( 1 ) );
 		return 0;
-	case G_ERROR:
-		Com_Error( ERR_DROP, "%s", VMA( 1 ) );
+	case G_ERROR: {
+		char detail[1024];
+		const char *message=SV_Cod1CampaignError((const char *)VMA(1),detail,sizeof(detail));
+		Com_Error( ERR_DROP, "%s", message );
 		return 0;
+	}
 	case G_ENDGAME:
 		Com_Error( ERR_ENDGAME, "endgame" );  // no message, no error print
 		return 0;
@@ -1117,6 +1181,7 @@ static void SV_ClearGameEntityReferences( void ) {
 }
 
 void SV_ShutdownGameProgs( void ) {
+	SV_Cod1BindingClearFailure();
 	if ( !com_errorEntered ) {
 		SV_FinishFrameSlice();
 	}
@@ -1146,6 +1211,9 @@ Called for both a full init and a restart
 ==================
 */
 static void SV_InitGameVM( qboolean restart ) {
+	SV_Cod1BindingClearFailure();
+	Com_Printf("[GSC binding] engine=E0734 server=%d restart=%d startupABI=%u wireABI=%u\n",
+	           sv.serverId,sv.restartedServerId,COD1_KEYBINDING_STARTUP_ABI,COD1_KEYBINDING_WIRE_ABI);
 	/* GAME_INIT may now emit authored fog through SV_SendServerCommand.
 	 * Clearing only afterwards leaves the previous map's entities reachable
 	 * while that command filters clients, including native DLL reloads. */
