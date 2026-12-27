@@ -43,12 +43,12 @@ void CG_RenderTestStart(void) {
 }
 static void RTC_PrintHelp(void) {
     CG_Printf("rt zone A..I | page -1..N | next | prev | slot -1..7 | solo 0/1 | pick <name>\n");
-    CG_Printf("rt cam 0..5 (0 walk) | distance 64..2800 | spin -360..360 | yaw -360..360 | turret 0/1\n");
+    CG_Printf("rt cam 0..5 (0 walk) | distance 64..2800 | spin -360..360 | yaw -360..360 | turret 0/1 | drop 0/1\n");
     CG_Printf("rt anim <clip|off> | pause 0/1 | time <ms|-1> | overlay 0/1 | trace 0..2 | reset\n");
 }
 void CG_RenderTestControls(void) {
     static const char *const keys[]={"page","slot","solo","cam","distance","spin","yaw",
-        "turret","pause","time","overlay","trace","hud","fx","light","bg","height","angle"};
+        "turret","drop","pause","time","overlay","trace","hud","fx","light","bg","height","angle"};
     char action[32],value[RT_LABEL_MAX],key[48];
     int i;
     if (!cg_renderTestActive) {

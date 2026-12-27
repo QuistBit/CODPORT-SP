@@ -10,7 +10,10 @@ static void SV_RenderTestSnapshot(const clientSnapshot_t *frame,int sequence) {
     for (i=0;i<frame->num_entities;i++) {
         const entityState_t *s=svs.snapshotEntities+(frame->first_entity+i)%svs.numSnapshotEntities;
         if (s->number<MAX_CLIENTS || s->number>=ENTITYNUM_MAX_NORMAL) continue;
-        Com_Printf("[render_test] stage=snapshot seq=%d tick=%d ent=%d type=%d model=%d density=%d visible=%d\n",
-                   sequence,svs.time,s->number,s->eType,s->modelindex,s->density,!(s->eFlags&EF_NODRAW));
+        Com_Printf("[render_test] stage=snapshot seq=%d tick=%d ent=%d type=%d model=%d item=%d dropped=%d density=%d visible=%d\n",
+                   sequence,svs.time,s->number,s->eType,
+                   s->eType==ET_ITEM?s->modelindex2:s->modelindex,
+                   s->eType==ET_ITEM?s->modelindex:0,s->eType==ET_ITEM && s->otherEntityNum2!=0,
+                   s->density,!(s->eFlags&EF_NODRAW));
     }
 }

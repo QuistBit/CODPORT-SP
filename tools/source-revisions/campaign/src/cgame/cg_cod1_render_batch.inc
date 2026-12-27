@@ -141,7 +141,8 @@ static void RTC_Step(void) {
         }
         if (rtc.serial==rtcBatch.serial || rtc.ready<5 || rtc.zone!=RT_Zone(*q->zone) ||
             rtc.page!=q->page || rtc.slot!=q->slot || rtc.elapsed!=q->elapsed ||
-            cg.clientFrame-rtcBatch.frame<6 || cg.time-rtcBatch.stamp<350) return;
+            cg.clientFrame-rtcBatch.frame<6 ||
+            cg.time-rtcBatch.stamp<RTC_Read("rt_settle",350,6000,350)) return;
         trap_SendConsoleCommand(va("rt_capture %s%s\n",q->label,rtcBatch.tga?" tga":""));
         rtcBatch.frame=cg.clientFrame; rtcBatch.stamp=cg.time;
         rtcBatch.state=3;

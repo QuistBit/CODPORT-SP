@@ -1,6 +1,7 @@
 /* A producer of normal SP entities, not a second renderer. Compiled into
  * g_main.c only. A map restart destroys the catalog and all references. */
 #include "bg_cod1_render_range.h"
+#include "g_cod1_dropped_item.h"
 #include "bg_cod1_script_entity.h"
 #include "g_cod1_render_catalog.inc"
 #include "g_cod1_render_actor.inc"
@@ -42,6 +43,7 @@ static const RT_Case rtShow[] = {
     {'D',"xmodel","weapon","healthpack","",0,-82,28,0},
     {'D',"xmodel","weapon","ammo_panzerfaust_box1","",0,-155,28,0},
     {'D',"xmodel","actor",RT_FOLEY,"stand_alert_1",0,-230,0,140},
+    {'D',"weapon","drop","mp40","",0,246,64,90},
     {'E',"xmodel","vehicle","vehicle_german_truck","",0,0,0,135},
     {'E',"xmodel","vehicle","vehicle_tank_t34","",0,390,0,-140},
     {'E',"xmodel","vehicle","vehicle_tank_tiger","",0,-406,0,138},
@@ -84,10 +86,10 @@ typedef struct {
     char model[RT_LABEL_MAX],anim[MAX_QPATH*2];
     GscEntityRef owner;
     vec3_t origin;
-    int yaw,active,reason,variant;
+    int yaw,active,retired,reason,variant;
 } RT_Object;
 typedef struct {
-    int zone,page,slot,solo,cycle,warp,reset;
+    int zone,page,slot,solo,drop,reset;
     char anim[MAX_QPATH*2],pick[MAX_QPATH];
 } RT_Choice;
 typedef struct {
@@ -95,6 +97,7 @@ typedef struct {
     RT_Choice choice;
     RT_Object objects[RT_MAX_ROWS];
     int total,serial,now,prev,seek,spin,angle,trace,lastTrace;
+    uint64_t dropEpoch;
 } RT_Run;
 static RT_Run rt;
 
@@ -112,11 +115,81 @@ static void RT_ReadControl(RT_Choice *c) {
     c->page=RT_Get("rt_page",-1,RT_NUM_PAGES-1,-1);
     c->slot=RT_Get("rt_slot",-1,RT_SLOTS-1,-1);
     c->solo=RT_Get("rt_solo",0,1,0);
+    c->drop=RT_Get("rt_drop",0,1,0);
     c->reset=RT_Get("rt_reset",0,99999999,0);
     trap_Cvar_VariableStringBuffer("rt_anim",c->anim,sizeof(c->anim));
     trap_Cvar_VariableStringBuffer("rt_pick",c->pick,sizeof(c->pick));
     if (!RT_SafeName(c->anim,sizeof(c->anim)-1)) *c->anim=0;
     if (!RT_SafeName(c->pick,sizeof(c->pick)-1)) *c->pick=0;
+}
+
+/* Deliberately use the real ET_ITEM, queue, model resource, world collision,
+ * pickup and retirement. Only the release conditions are fixture data.
+ * The diagnostic clock must never overwrite physics after the drop. */
+static int RT_DropCurrent(void *user) {
+    return user==&rt && rt.dropEpoch && g_renderTestActive &&
+           !level.restarted && !level.spawning && G_Cod1EntityMapEpoch()==rt.dropEpoch;
+}
+static void RT_ReleaseDrops(void) {
+    if (rt.dropEpoch && !G_Cod1DroppedItemsStop(rt.dropEpoch))
+        G_Printf("[render_test] stage=drop reason=cleanup\n");
+    rt.dropEpoch=0;
+}
+static int RT_WeaponDrop(RT_Object *o,int log) {
+    int fresh=!o->active;
+    gentity_t *e;
+    if (o->retired) return 0;
+    if (fresh) {
+        cod1DroppedItemRequest_t q={0};
+        const cwDef_t *def;
+        char error[128]={0};
+        int clip;
+        /* G_RunFrame also runs during server startup, before client 0 has
+         * a live body. The drop queue needs the real player's position. */
+        if (!g_entities[0].inuse || !g_entities[0].client ||
+            g_entities[0].client->pers.connected!=CON_CONNECTED) return 0;
+        q.cwIndex=CW_Find(o->spec.name);
+        def=q.cwIndex>=0?CW_Get(q.cwIndex):NULL;
+        if (!def) { o->reason=9; return 1; }
+        if (!rt.dropEpoch) {
+            rt.dropEpoch=G_Cod1EntityMapEpoch();
+            if (!rt.dropEpoch || !G_Cod1DroppedItemsSelectWorld(rt.dropEpoch,RT_DropCurrent,&rt)) {
+                rt.dropEpoch=0; o->reason=10; return 1;
+            }
+        }
+        clip=(int)CW_Number(def,"clipSize");
+        q.clip=clip>7?7:clip>0?clip:0;
+        q.reserve=0;
+        VectorCopy(o->origin,q.origin);
+        VectorSet(q.velocity,46,0,45);
+        VectorSet(q.angles,0,o->yaw,0);
+        VectorSet(q.angularDelta,35,85,120);
+        q.angular=1;
+        if (!G_Cod1DroppedItemSpawn(&q,&o->owner,error,sizeof(error))) {
+            G_Printf("[render_test] stage=drop name=%s reason=spawn detail=%s\n",
+                     o->spec.name,*error?error:"world-item");
+            o->reason=11;
+            return 1;
+        }
+        o->active=1;
+    }
+    if (!G_Cod1EntitySameAllocation(&o->owner)) {
+        o->active=0; o->retired=1;
+        G_Printf("[render_test] stage=retired zone=%c page=%d slot=%d ent=%d name=%s\n",
+                 'A'+o->spec.zone,o->spec.page,o->spec.slot,o->owner.slot,o->spec.name);
+        return 1;
+    }
+    e=g_entities+o->owner.slot;
+    if (fresh || log || e->s.pos.trType!=o->variant || (rt.trace==2 && e->s.pos.trType!=TR_STATIONARY)) {
+        G_Printf("[render_test] stage=game zone=%c page=%d slot=%d ent=%d type=%d class=%s model=%d item=%d xyz=%.1f,%.1f,%.1f angles=%.1f,%.1f,%.1f parent=-1 tag=- anim=- time=%d visible=%d linked=%d name=%s trajectory=%d ground=%d clip=%d reserve=%d\n",
+            'A'+o->spec.zone,o->spec.page,o->spec.slot,e->s.number,e->s.eType,e->classname,
+            e->s.modelindex2,e->s.modelindex,e->r.currentOrigin[0],e->r.currentOrigin[1],e->r.currentOrigin[2],
+            e->r.currentAngles[0],e->r.currentAngles[1],e->r.currentAngles[2],level.time,
+            !(e->s.eFlags&EF_NODRAW),e->r.linked,o->spec.name,e->s.pos.trType,
+            e->s.groundEntityNum,e->cod1DropClip,e->cod1DropReserve);
+    }
+    o->variant=e->s.pos.trType;
+    return fresh;
 }
 
 static void RT_FreeObject(RT_Object *o) {
@@ -127,6 +200,7 @@ static void RT_FreeObject(RT_Object *o) {
     o->active=0;
 }
 static void G_RenderTestEnd(void) {
+    RT_ReleaseDrops();
     G_RenderTestRigsReset();
     if (rt.db) { free(rt.db->links); free(rt.db->text); free(rt.db); }
     memset(&rt,0,sizeof(rt));
@@ -206,6 +280,7 @@ static void RT_Define(int zone,int slot,int page,const char *kind,const char *mo
 static void RT_Plan(const RT_Choice *choice) {
     RT_Row row[RT_SLOTS];
     int i,n=0,slot[RT_ZONES]={0},zone=choice->zone,page=choice->page;
+    RT_ReleaseDrops();
     for (i=0;i<rt.total;i++) RT_FreeObject(rt.objects+i);
     memset(rt.objects,0,sizeof(rt.objects));
     rt.total=0; rt.choice=*choice; rt.now=0; rt.seek=-1;
@@ -242,7 +317,9 @@ static void RT_Plan(const RT_Choice *choice) {
             int y=(3-2*(i%4))*(zone==4?162:88);
             int z=!strcmp(r->kind,"fx")?36:zone==3?42:0;
             const char *kind=r->kind,*name=r->name,*mode=r->mode,*anim="";
-            if (RT_FindLink(rt.db,r,&link) && strcmp(link.route,"unsupported")) {
+            if (choice->drop && !strcmp(r->kind,"weapon")) {
+                mode="drop"; z=64;
+            } else if (RT_FindLink(rt.db,r,&link) && strcmp(link.route,"unsupported")) {
                 name=link.model; kind="xmodel"; mode=link.route;
                 if (strcmp(link.clip,"-")) anim=link.clip;
                 if (!strcmp(mode,"suggested_rig")) mode="rig";
@@ -336,7 +413,8 @@ static int RT_Mount(RT_Object *o,vec3_t xyz,vec3_t angles,int *parent,const char
 }
 static const char *RT_Reason(int n) {
     static const char *const text[]={"ok","invalid-name","requires-adapter","allocation",
-        "owner-changed","model-registration","actor-pose","rig-pose","parent-tag"};
+        "owner-changed","model-registration","actor-pose","rig-pose","parent-tag",
+        "weapon-definition","drop-owner","drop-spawn"};
     return n>=0 && n<(int)(sizeof(text)/sizeof(text[0]))?text[n]:"unknown";
 }
 static int RT_Update(RT_Object *o,int log) {
@@ -350,6 +428,7 @@ static int RT_Update(RT_Object *o,int log) {
     gentity_t *e;
     vec3_t xyz,angles;
     if (o->reason) return 0;
+    if (!strcmp(mode,"drop")) return RT_WeaponDrop(o,log);
     if (!strcmp(mode,"spawn") && variant) {
         RT_FreeObject(o);
         return !newborn;
