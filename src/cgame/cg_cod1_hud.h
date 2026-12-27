@@ -511,6 +511,14 @@ static void CodHud_Compass(void) {
     CodHud_Tanks(pointerYaw,size,centerX,centerY);
     CodHud_ObjectiveMarkers(pointerYaw,size,centerX,centerY);
 }
+/* The optic uses authored 640x480 units on both axes. Preserve the
+ * WeaponDef width/height ratio around the projected aim point and let
+ * the existing edge texels cover the remainder of the viewport. */
+static float CodHud_OpticScale(void) {
+    float sx=cgs.glconfig.vidWidth/640.0f,sy=cgs.glconfig.vidHeight/480.0f;
+    return sx<sy?sx:sy;
+}
+
 /* The scope mask does not contain the crosshair. Native soft-line materials
  * and the selected WeaponDef enum supply the separate second pass. */
 static void CodHud_ScopeReticle(const cwDef_t *d, float x, float y,
@@ -526,15 +534,8 @@ static void CodHud_ScopeReticle(const cwDef_t *d, float x, float y,
     materials[COD1_SCOPE_LINE_V]=codHud.scopeSoftLine;
     materials[COD1_SCOPE_LINE_H]=codHud.scopeSoftLineH;
     materials[COD1_SCOPE_CENTER]=(root>=0 && root<CW_MAX_DEFS)?codHud.scopeCenter[root]:0;
-    /* The reticle-center material must stay square. The mask and its soft
-     * lines still span the physical viewport; only the center art uses the
-     * 4:3 height-based scale on wider displays. */
-    {
-        float sx=cgs.glconfig.vidWidth/640.0f;
-        float sy=cgs.glconfig.vidHeight/480.0f;
-        if(sx>sy)sx=sy;
-        count=CG_Cod1ReticleStrokes(kind,x,y,w,h,size*sx,size*sx,strokes);
-    }
+    size*=CodHud_OpticScale();
+    count=CG_Cod1ReticleStrokes(kind,x,y,w,h,size,size,strokes);
     if(kind==COD1_RETICLE_CROSSHAIR) color[0]=color[1]=color[2]=1;
     color[3]=alpha;
     trap_R_SetColor(color);
@@ -547,9 +548,9 @@ static void CodHud_ScopeReticle(const cwDef_t *d, float x, float y,
 }
 static void CodHud_ScopeLayers(const cwDef_t *d,int reticleKind,qhandle_t shader,
                                float alpha,float x,float y) {
-    float w,h,sx=cgs.glconfig.vidWidth/640.0f,sy=cgs.glconfig.vidHeight/480.0f;
+    float w,h,scale=CodHud_OpticScale();
     float sw=cgs.glconfig.vidWidth,sh=cgs.glconfig.vidHeight;vec4_t color={1,1,1,1};
-    w=CW_Number(d,"adsOverlayWidth")*sx;h=CW_Number(d,"adsOverlayHeight")*sy;
+    w=CW_Number(d,"adsOverlayWidth")*scale;h=CW_Number(d,"adsOverlayHeight")*scale;
     if(w<=0 || h<=0)return;
     if(shader) {
         color[3]=alpha;trap_R_SetColor(color);

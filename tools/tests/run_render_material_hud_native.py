@@ -148,6 +148,14 @@ void trap_R_DrawStretchPic(float x,float y,float w,float h,float u,float v,float
     float bounds[]={x,y,w,h,u,v,u2,v2};
     EXPECT(draws<24 && w>0 && h>0);
     if(!shader)bad2d++;
+    if(shader==10 && u!=u2 && v!=v2){
+        /* Test both mirrored axes, excluding the existing masked edge fills. */
+        const float sx=cgs.glconfig.vidWidth/640.0f, sy=cgs.glconfig.vidHeight/480.0f;
+        const float radius=220.0f*(sx<sy?sx:sy);
+        EXPECT(fabs(w-radius)<.001f && fabs(h-radius)<.001f);
+        EXPECT(fabs(x+(u2? w:0)-cgs.glconfig.vidWidth*.5f)<.001f);
+        EXPECT(fabs(y+(v2? h:0)-cgs.glconfig.vidHeight*.5f)<.001f);
+    }
     if(draws<24)handles[draws++]=shader;
     digest(&shader,sizeof(shader));digest(bounds,sizeof(bounds));digest(current,sizeof(current));
     if(shader==5 || shader==6)EXPECT(current[0]==0 && current[1]==0 && current[2]==0 && current[3]>.99f);
@@ -312,10 +320,11 @@ static void samples(void) {
 #endif
 int main(void){
     int i;
+    static const int sizes[][2]={{640,480},{960,600},{1008,432},{1280,1024},{960,540}};
     load();
-    for(i=0;i<2;i++){
-        cgs.glconfig.vidWidth=cg.refdef.width=i?960:640;
-        cgs.glconfig.vidHeight=cg.refdef.height=i?540:480;
+    for(i=0;i<sizeof(sizes)/sizeof(sizes[0]);i++){
+        cgs.glconfig.vidWidth=cg.refdef.width=sizes[i][0];
+        cgs.glconfig.vidHeight=cg.refdef.height=sizes[i][1];
         checkCompass();checkReticles();
     }
     shots();
