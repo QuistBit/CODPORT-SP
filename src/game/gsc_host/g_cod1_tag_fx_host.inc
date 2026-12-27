@@ -1,5 +1,5 @@
 /* R128 genuine GAME publication adapter; R130 mode30 selects topology queries
- * and this pending request lane. Current client actor pose/admission remain open.
+ * and this pending request lane. Native map actors and vehicles carry poses.
  * The R115 FX scene owns its lifetime.
  * Atomic Try admission bounds the reliable component, not future snapshot size.
  * Success means one reliable SP-slot0 request was submitted, never rendering,
@@ -16,6 +16,10 @@ static struct {
     uint64_t id,epoch,incarnation,map_epoch,operation,sequence,revision;
     int phase,logical_ms,server_time;
     GscTagFxQuery reply;
+#ifdef G_COD1_ACTOR_TAG_FX_H
+    C1ActorTagFxPin actor;
+    int mapActors;
+#endif
 #if defined(COD1_VEHICLE_TAG_FX)
     GscVehicleFxPin vehicle;
 #endif
@@ -34,9 +38,19 @@ static int GscTestTagFxOwner(const GscTestFxScene *lease,int now,int server_time
         gscTestTagFx.id==lease->id && gscTestTagFx.epoch==lease->epoch &&
         gscTestTagFx.incarnation==lease->incarnation && gscTestTagFx.map_epoch==lease->map_epoch;
 }
+#ifdef G_COD1_ACTOR_TAG_FX_H
+/* A native Session can use a separate controller bank. Only the map
+ * actor profile selects the sparse graph and its v2 pose provider. */
+static int GscTestTagFxMapActors(void) {
+    return gscOrdinaryBspSelected && gscVehicleFramesSelected && G_Cod1GscNativeCampaignActive();
+}
+#endif
 static int GscTestTagFxState(const GscTestFxScene *lease,int now,int server_time,
     uint64_t operation,int phase,uint64_t revision,uint64_t sequence) {
     return GscTestTagFxOwner(lease,now,server_time) && gscTestTagFx.operation==operation &&
+#ifdef G_COD1_ACTOR_TAG_FX_H
+        gscTestTagFx.mapActors==GscTestTagFxMapActors() &&
+#endif
         gscTestTagFx.phase==phase && gscTestTagFx.logical_ms==now &&
         gscTestTagFx.server_time==server_time && gscTestTagFx.revision==revision &&
         gscTestTagFx.sequence==sequence;
@@ -53,12 +67,42 @@ static int GscTestTagFxArguments(const void *input,size_t bytes,char *error,size
 }
 static int GscTestTagFxTopology(const GscTagFxQuery *reply) {
     cod1ActorDObjLease_t captured;
+#ifdef G_COD1_ACTOR_TAG_FX_H
+    if(gscTestTagFx.actor.session)
+        return G_Cod1ActorTagFxCurrent(&gscTestTagFx.actor,reply);
+#endif
 #if defined(COD1_VEHICLE_TAG_FX)
     if(gscTestTagFx.vehicle.active)return GscVehicleFxCurrent(&gscTestTagFx.vehicle,reply);
 #endif
     return G_Cod1ActorCaptureDObj(&reply->entity,&captured,NULL,0) &&
         captured.topologySerial==reply->model_identity;
 }
+#ifdef G_COD1_ACTOR_TAG_FX_H
+static int GscTestMapTagFxQuery(GscTagFxQuery *q,int now,uint64_t session) {
+    C1ActorTagFxPin *pin=&gscTestTagFx.actor;
+    if(q->phase==GSC_TAG_FX_BONE && pin->session)
+        return pin->session==session && pin->logical==now && G_Cod1ActorTagFxBone(pin,q);
+    if(!GscVehicleFxQuery(&gscTestTagFx.vehicle,q,now))return 0;
+    if(q->phase==GSC_TAG_FX_MODEL && q->model_present && !gscTestTagFx.vehicle.active &&
+       gscTestTagFx.mapActors)
+        return G_Cod1ActorTagFxBind(pin,q,session,now);
+    return 1;
+}
+typedef struct {
+    const GscTestFxScene *lease;
+    const GscTagFxEvent *event,*before;
+    const GscEntityRef *player;
+    uint64_t revision,sequence;
+    int now,server_time;
+} GscActorFxGate;
+static int GscTestActorFxCurrent(void *context) {
+    const GscActorFxGate *g=context;
+    return gscTestTagFxBusy && !gscTestStopRequested &&
+        GscTestTagFxState(g->lease,g->now,g->server_time,g->before->operation_id,2,
+                           g->revision,g->sequence) &&
+        GscTestQuakePlayerCurrent(g->player) && !memcmp(g->event,g->before,sizeof(*g->event));
+}
+#endif
 static int GscTestTagFxQuery(void *user,uint64_t id,int now,
     GscTagFxQuery *query,char *error,size_t capacity) {
     GscTestFxScene lease;GscTagFxQuery before,copy;
@@ -84,6 +128,10 @@ static int GscTestTagFxQuery(void *user,uint64_t id,int now,
         gscTestTagFx.operation=copy.operation_id;gscTestTagFx.phase=1;
         gscTestTagFx.logical_ms=now;gscTestTagFx.server_time=server_time;
         memset(&gscTestTagFx.reply,0,sizeof(gscTestTagFx.reply));
+#ifdef G_COD1_ACTOR_TAG_FX_H
+        memset(&gscTestTagFx.actor,0,sizeof(gscTestTagFx.actor));
+        gscTestTagFx.mapActors=GscTestTagFxMapActors();
+#endif
     } else {
         if(!GscTestTagFxOwner(&lease,now,server_time) || gscTestTagFx.phase!=1 ||
            gscTestTagFx.operation!=copy.operation_id || gscTestTagFx.logical_ms!=now ||
@@ -97,7 +145,9 @@ static int GscTestTagFxQuery(void *user,uint64_t id,int now,
     phase=copy.phase==GSC_TAG_FX_MODEL?1:2;gscTestTagFxBusy=1;
     if(!GscTestFxAdmission(&lease) || !GscTestFxMarker(&lease,now) ||
        !GscTestTagFxState(&lease,now,server_time,copy.operation_id,phase,revision,sequence) ||
-#if defined(COD1_VEHICLE_TAG_FX)
+#ifdef G_COD1_ACTOR_TAG_FX_H
+       !GscTestMapTagFxQuery(&copy,now,id) ||
+#elif defined(COD1_VEHICLE_TAG_FX)
        !GscVehicleFxQuery(&gscTestTagFx.vehicle,&copy,now) ||
 #else
        !G_Cod1EntityTagFxQuery(NULL,now,&copy,NULL,0) ||
@@ -175,6 +225,16 @@ static int GscTestTagFxPublish(void *user,uint64_t id,int now,
            !GscTestQuakePlayerCurrent(&player) || memcmp(event,&before,sizeof(before)))goto leave;
         if(!n) {
 #if defined(COD1_VEHICLE_TAG_FX)
+#ifdef G_COD1_ACTOR_TAG_FX_H
+            if(gscTestTagFx.actor.session) {
+                GscActorFxGate gate={&lease,event,&before,&player,revision,sequence,now,server_time};
+                failure="actor tag pose";
+                if(!G_Cod1ActorTagFxSample(&gscTestTagFx.actor,&gscTestTagFx.reply,
+                                            GscTestActorFxCurrent,&gate,&pose))goto leave;
+                failure="actor pose encoding";
+                if(!CT_EncodePose(command,sizeof(command),&wire,&pose))goto leave;
+            } else
+#endif
             if(gscTestTagFx.vehicle.active) {
                 failure=GscVehicleFxSampleError(&gscTestTagFx.vehicle,&gscTestTagFx.reply,&pose);
                 if(failure)goto leave;

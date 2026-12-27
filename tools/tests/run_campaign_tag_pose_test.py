@@ -158,7 +158,8 @@ static void reset(int scenario){
     tree.topology=978;tree.revision=16;tree.key=33;
 }
 
-typedef int qboolean;
+typedef int qboolean, qhandle_t;
+typedef float vec3_t[3];
 #define qtrue 1
 static struct {int time;} cg;
 static int argc,plays,registrations,cancel;
