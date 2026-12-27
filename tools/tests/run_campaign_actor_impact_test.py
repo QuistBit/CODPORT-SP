@@ -86,7 +86,7 @@ static int ActorMapPendingTagLease(const GscEntityRef*r,cod1ActorLease_t*l){
  return ActorDeathLifetime(cod1Actors)&&cod1Actors->turretMount.currentStack[0]==1&&
         ActorRefEqual(&l->entity,r)&&fault!=2;
 }
-static int ActorMapDeathPoseLease(const GscEntityRef*r,cod1ActorLease_t*l){
+static int ActorMapDeathHitLease(const GscEntityRef*r,cod1ActorLease_t*l){
  *l=victim;return ActorDeathLifetime(cod1Actors)&&cod1Actors->turretMount.currentStack[0]==6&&
         ActorRefEqual(&l->entity,r)&&fault!=3;
 }

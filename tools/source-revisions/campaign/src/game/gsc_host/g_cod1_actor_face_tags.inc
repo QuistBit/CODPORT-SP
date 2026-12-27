@@ -54,6 +54,35 @@ static int ActorMapDeathPoseLease(const GscEntityRef*,cod1ActorLease_t*);
 static int ActorMapDeathSightLease(const GscEntityRef*,cod1ActorLease_t*);
 static int ActorMapDeathHeadLease(C1FActorTagCall*);
 static int ActorMapPendingTagLease(const GscEntityRef*,cod1ActorLease_t*);
+/* A round can be traced by GSC before the next Actor visit. In that
+ * interval a selected, falling body has the same committed frame as
+ * its head. 59693 changes the collision contents on the Actor visit,
+ * independently of the 400 -> 401 sight detach. Do not advance either
+ * clock here. Require both the pre-Actor read and the physical body. */
+static int ActorMapPriorHitLease(const GscEntityRef*ref,cod1ActorLease_t*l,
+ const C1ActorPoseRead*read){
+ C1ActorPoseRead prior;
+ const cod1ActorRecord_t*a;
+ const C1FaceFrame*f;
+ const int borrowed=read!=NULL;
+ unsigned i;
+ if(!borrowed){
+  if(!ActorPoseReadBeginMode(ref,level.time,&prior,C1_POSE_DEATH_SIGHT))return 0;
+  read=&prior;
+ }
+ i=read->header.lease.actorIndex;
+ if(i>=COD1_ACTOR_CAPACITY||read->pendingMuzzle!=C1_POSE_DEATH_SIGHT||
+    !read->scripted||!read->frame||!ActorRefEqual(ref,&read->header.lease.entity)||
+    (borrowed&&!ActorPoseReadAllowed(cod1GenericActors+i,level.time,read)))return 0;
+ a=cod1Actors+i;f=cod1FaceFrames+i;
+ if(a->alive||a->turretMount.currentStack[0]!=6||a->mapPath.frame!=read->frame||
+    a->nativeData.entity.nativeContents!=COD1_SPATIAL_ACTOR_CONTENTS||
+    !a->spatial.linked||a->spatial.busy||!f->done||f->suppressed||f->nextNote)return 0;
+ *l=read->header.lease;return 1;
+}
+static int ActorMapDeathHitLease(const GscEntityRef*ref,cod1ActorLease_t*l){
+ return ActorMapDeathPoseLease(ref,l)||ActorMapPriorHitLease(ref,l,NULL);
+}
 static int ActorMapDropTagOwned(const C1FActorTagCall*,uint64_t*);
 static int ActorMapEyeTagOwned(const C1FActorTagCall*,uint64_t*);
 static int ActorMapLocalPoseOwned(const C1FActorTagCall*);
@@ -252,6 +281,8 @@ static C1FActorTagCall *ActorFaceTagAcquire(const GscEntityRef*actor,const char*
  if(!(current==ActorMapDropCurrent?ActorClockLease(actor,&c->lease):
       ActorGoalLease(actor,&c->lease)||ActorSightDeathTagLease(c)||
       ActorMapDeathHeadLease(c)||
+      (current==ActorMapCollisionCurrent&&!name[0]&&read&&
+       read->pendingMuzzle==C1_POSE_DEATH_SIGHT&&ActorMapPriorHitLease(actor,&c->lease,read))||
       ((current==ActorLookFence||
          (current==ActorMapCollisionCurrent&&!name[0]&&(!read||read->pendingMuzzle==1)))&&
        (ActorMapDeathPoseLease(actor,&c->lease)||ActorMapPendingTagLease(actor,&c->lease))))||

@@ -99,11 +99,13 @@ static int ActorFacePhysicalPose(C1MapCollisionRead*v,const GscEntityRef*actor){
  if(cod1GenericMapOwner.program||cod1GenericEpoch!=actor->epoch)return 0;
  published++;return 1;
 }
-static struct {struct {int mounted;}turretMount;int alive;} cod1Actors[12];
+enum {C1_POSE_DEATH_SIGHT=2};
+typedef struct {struct {int mounted,currentStack[2];}turretMount;int alive;} cod1ActorRecord_t;
+static cod1ActorRecord_t cod1Actors[12];
 static int mode,selected,mountedPhysical;
 static int ActorMapMountedPhysical(const cod1ActorLease_t*l){return l&&mountedPhysical&&mode==2;}
 static int ActorGoalLease(const GscEntityRef*a,cod1ActorLease_t*l){l->index=11;return mode==0;}
-static int ActorMapDeathPoseLease(const GscEntityRef*a,cod1ActorLease_t*l){l->index=11;return mode==1;}
+static int ActorMapDeathHitLease(const GscEntityRef*a,cod1ActorLease_t*l){l->index=11;return mode==1;}
 static int ActorMapPendingTagLease(const GscEntityRef*a,cod1ActorLease_t*l){l->index=11;return mode==2;}
 static int ActorFaceClockSelected(int i){assert(i==11);return selected;}
 /* live or dying */
@@ -119,7 +121,7 @@ static void checkLifetime(void){
 }
 static int ActorPoseReadBeginMode(const GscEntityRef*e,int now,C1ActorPoseRead*out,int pending){
  ++previousStage;
- if(!step()||e->epoch!=9||now!=1500||pending!=!cod1Actors[11].alive||readFault==1)return 0;
+ if(!step()||e->epoch!=9||now!=1500||pending!=(cod1Actors[11].alive?0:cod1Actors[11].turretMount.currentStack[0]==6?C1_POSE_DEATH_SIGHT:1)||readFault==1)return 0;
  out->header.tick=1450;out->frame=47;out->gameFrame=304;out->identity=92;
  out->scripted=1;out->pendingMuzzle=pending;
  if(readFault==2)out->frame++;
@@ -138,7 +140,8 @@ static void attempt(int fault,int change,int op,int expected){
  cod1GenericMapOwner.program=1;cod1GenericEpoch=otherCalls=0;
  refuse=fault;expire=change;
  clockPose=(C1MapEyeRead){1500,0,13,91,92,47,304};
- previousStage=readFault=0;cod1Actors[11].alive=(op!=22);
+ previousStage=readFault=0;cod1Actors[11].alive=(op!=22&&op!=31);
+ cod1Actors[11].turretMount.currentStack[0]=op==31?6:2;
  model.topology=(Topology){104,4,113};
  memset(&storage,0,sizeof(storage));
  storage.scripted=1;storage.lease=lease;storage.genericBefore.revision=91;
@@ -164,7 +167,7 @@ static void attempt(int fault,int change,int op,int expected){
  case 17:cod1GenericEpoch=9;break;
  case 18:cod1GenericMapOwner.program=0;break;
  case 19:case 20:cod1GenericEpoch=9;cod1GenericMapOwner.program=0;cod1NativeDObjEnabled=op==20;break;
- case 21:case 22:clockPose.tick=1450;break;
+ case 21:case 22:case 31:clockPose.tick=1450;break;
  case 23:clockPose.tick=1450;clockPose.partial=1;break;
  case 24:clockPose.tick=1550;break;
  case 30:clockPose.frame=0;break; /* published INIT, first advance pending */
@@ -173,7 +176,7 @@ static void attempt(int fault,int change,int op,int expected){
  assert(ActorMapPhysicalPose(&call,&actor,&lease)==expected);
  assert(!cod1FaceTagBusy&&!cod1FaceTagOperation&&acquired==released);
  assert(otherCalls==(op>=17&&op<=20));
- if(expected)assert(previousStage==(op==21||op==22));
+ if(expected)assert(previousStage==(op==21||op==22||op==31));
  assert(published<=1&&(!expected||published==1)&&(op<=1||op>=19||!published));
 }
 int main(void){
@@ -192,7 +195,8 @@ int main(void){
  }
  for(i=2;i<=18;i++)attempt(0,0,i,0);
  for(i=19;i<=20;i++)attempt(0,0,i,1);
- for(int prior=21;prior<=22;prior++){
+ for(int index=0;index<3;index++){
+  const int prior=index==2?31:21+index;
   attempt(0,0,prior,1);
   int total=stage;
   for(i=1;i<=total;i++)attempt(i,0,prior,0);

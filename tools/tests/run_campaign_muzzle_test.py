@@ -61,13 +61,21 @@ typedef struct {
 } C1GARecord;
 typedef struct {
  cod1ActorLease_t lease;
- int selected,open,poisoned,count,tick,gameFrame,scripted;
+ int selected,open,poisoned,count,tick,gameFrame,scripted,done,suppressed,nextNote;
  uint64_t runtime,catalog,identity,frame;
 } C1FaceFrame;
 /* selected pose type */
 static struct {int time;} level={650};
 static uint64_t cod1EntityEpoch=19;
-static struct {int alive;struct {int mounted;GscEntityRef occupiedGun;}turretMount;} cod1Actors[1];
+enum {COD1_SPATIAL_ACTOR_CONTENTS=0x2000000,COD1_ACTOR_CAPACITY=1};
+typedef struct {
+ int alive;
+ struct {int mounted,currentStack[2];GscEntityRef occupiedGun;}turretMount;
+ struct {uint64_t frame;}mapPath;
+ struct {int linked,busy;}spatial;
+ struct {struct {uint32_t nativeContents;}entity;}nativeData;
+}cod1ActorRecord_t;
+static cod1ActorRecord_t cod1Actors[1];
 static int physical;
 static int ActorMapMountedPhysical(const cod1ActorLease_t*l){return l&&l->serial==33&&physical;}
 static C1GARecord cod1GenericActors[1];
@@ -122,6 +130,7 @@ static int MapSessionLookCaller(int(*current)(void*)){return current==session_ma
 static int MapSessionEyeReceiver(const GscSpatialNativeRequest*q,int now,int(*current)(void*),void*ctx){
  return q==ctx&&current==actor_look_current&&now==650;
 }
+/* damage pose */
 /* query */
 
 int main(void){
@@ -269,6 +278,40 @@ int main(void){
     sight=1;
     assert(ActorMapPendingEyeRead(&getter,&checked)==C1_POSE_DEATH_SIGHT);
     assert(PREPARE()&&read.pendingMuzzle==C1_POSE_DEATH_SIGHT&&CURRENT());
+    {
+     const cod1ActorRecord_t saved=*cod1Actors;
+     const C1FaceFrame frame=*f;
+     death=0; /* The fresh pose is not available in this read phase. */
+     cod1Actors->turretMount.currentStack[0]=6;
+     cod1Actors->nativeData.entity.nativeContents=COD1_SPATIAL_ACTOR_CONTENTS;
+     cod1Actors->spatial.linked=1;cod1Actors->mapPath.frame=f->frame;f->done=1;
+     assert(!ActorMapDeathPoseLease(&ref,&checked)&&!ActorMapPendingTagLease(&ref,&checked));
+#define HIT() (ActorMapDeathHitLease(&ref,&checked)&&!memcmp(&checked,&g->lease,sizeof(checked)))
+#define BODY() (ActorMapPriorHitLease(&ref,&checked,&read)&&!memcmp(&checked,&g->lease,sizeof(checked)))
+     assert(HIT()&&BODY());
+     FAIL(sight,0,HIT());FAIL(sight,0,BODY());FAIL(cod1Actors->alive,1,HIT());
+     FAIL(cod1Actors->turretMount.currentStack[0],2,HIT());FAIL(cod1Actors->mapPath.frame,8,HIT());
+     FAIL(cod1Actors->nativeData.entity.nativeContents,0x4000000,HIT());
+     FAIL(cod1Actors->nativeData.entity.nativeContents,0x4000000,BODY());
+     FAIL(cod1Actors->spatial.linked,0,HIT());FAIL(cod1Actors->spatial.busy,1,BODY());
+     FAIL(f->done,0,HIT());FAIL(f->nextNote,1,HIT());FAIL(f->suppressed,1,HIT());
+     FAIL(f->open,1,HIT());FAIL(f->poisoned,1,BODY());FAIL(f->count,1,BODY());
+     FAIL(g->lease.serial,34,BODY());FAIL(g->lease.entity.generation,5,HIT());
+     FAIL(g->revision,69,BODY());FAIL(read.pendingMuzzle,1,BODY());FAIL(read.header.lease.actorIndex,1,BODY());
+     FAIL(read.header.lease.entity.generation,5,BODY());FAIL(read.identity,8,BODY());
+     FAIL(phase.generation,11,HIT());FAIL(phase.previousTime,550,HIT());FAIL(validPhase,0,HIT());
+     FAIL(f->gameFrame,11,BODY());FAIL(f->frame,10,HIT());FAIL(read.scripted,0,BODY());
+     for(int dt=50;dt<=150;dt+=50){
+      level.time=phase.now=600+dt;
+      assert(HIT()&&ActorPoseReadBeginMode(&ref,level.time,&read,C1_POSE_DEATH_SIGHT)&&BODY());
+     }
+     level.time=phase.now=650;assert(!BODY()&&HIT());
+     assert(ActorPoseReadBeginMode(&ref,level.time,&read,C1_POSE_DEATH_SIGHT)&&BODY());
+     *cod1Actors=saved;*f=frame;death=1;
+     puts("PASS falling body in the pre-Actor phase, three frame gaps, 29 invalidated collision reads");
+#undef BODY
+#undef HIT
+    }
     FAIL(getter.source,&copy,PREPARE());FAIL(getter.ctx,&copy,PREPARE());
     FAIL(copy.receiver.generation,5,PREPARE());FAIL(getter.lease.serial,34,PREPARE());
     FAIL(phase.previousTime,550,PREPARE());FAIL(f->gameFrame,11,PREPARE());
@@ -344,6 +387,9 @@ def main():
     code = FIXTURE.replace("/* validation */", function(vm, "int R232MapPendingLookReceiver(") + "\n" +
                            function(session, "int MapSessionPendingLookReceiver("))
     code = code.replace("/* selected pose type */", pose)
+    tags = (GAME / "gsc_host/g_cod1_actor_face_tags.inc").read_text(encoding="utf-8")
+    code = code.replace("/* damage pose */", function(tags, "static int ActorMapPriorHitLease(") +
+                        "\n" + function(tags, "static int ActorMapDeathHitLease("))
     code = code.replace("/* query */", "\n".join(function(look, "static int " + name + "(") for name in (
         "ActorDeathTagRead", "ActorMapPendingMuzzle", "ActorMapPendingEye", "ActorMapPendingEyeRead",
         "ActorMapPendingQuery", "ActorLookPrepareQuery")))

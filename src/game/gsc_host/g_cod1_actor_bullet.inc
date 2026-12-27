@@ -40,7 +40,7 @@ static cod1ActorRecord_t *ActorShotOwner(const cod1ActorLease_t*source,
          * SET 6. Once consumed, require the selected death pose. */
         if(a->nativeData.entity.health>0||a->nativeData.entity.health!=g_entities[victim->entity.slot].health||
            !(a->turretMount.currentStack[a->turretMount.currentTop]==6?
-             ActorMapDeathPoseLease(&victim->entity,&falling):
+             ActorMapDeathHitLease(&victim->entity,&falling):
              ActorMapPendingTagLease(&victim->entity,&falling))||
            memcmp(&falling,victim,sizeof(falling)))return NULL;
     }

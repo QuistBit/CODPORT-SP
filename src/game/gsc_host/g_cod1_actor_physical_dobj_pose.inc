@@ -72,7 +72,7 @@ done:
  * supply the physical transforms. */
 static int ActorPhysicalLease(const GscEntityRef*actor,cod1ActorLease_t*lease){
  if(ActorGoalLease(actor,lease))return 1;
- return (ActorMapDeathPoseLease(actor,lease)||ActorMapPendingTagLease(actor,lease))&&
+ return (ActorMapDeathHitLease(actor,lease)||ActorMapPendingTagLease(actor,lease))&&
         (!cod1Actors[lease->actorIndex].turretMount.mounted||ActorMapMountedPhysical(lease))&&
         ActorFaceClockSelected(lease->actorIndex);
 }

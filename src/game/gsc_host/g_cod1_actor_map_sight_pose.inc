@@ -229,8 +229,10 @@ static int ActorMapPhysicalPose(C1PhysicalDObjPose*call,const GscEntityRef*actor
  if(cod1NativeDObjEnabled)return 0;
  if(!ActorMapEyeRead(lease,q->gameTime,&read.pose,0))return 0;
  if(read.pose.tick!=q->gameTime){
+  const cod1ActorRecord_t*a=cod1Actors+lease->actorIndex;
+  int mode=a->alive?0:a->turretMount.currentStack[0]==6?C1_POSE_DEATH_SIGHT:1;
   if(read.pose.partial||read.pose.tick>q->gameTime||
-     !ActorPoseReadBeginMode(actor,q->gameTime,&prior,!cod1Actors[lease->actorIndex].alive))return 0;
+     !ActorPoseReadBeginMode(actor,q->gameTime,&prior,mode))return 0;
   read.prior=&prior;
  }
  c=ActorFaceTagAcquire(actor,"",q->gameTime,ActorMapCollisionCurrent,&read,read.prior);

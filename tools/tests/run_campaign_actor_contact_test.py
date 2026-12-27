@@ -54,7 +54,7 @@ static int ActorLeaseValid(const cod1ActorLease_t*l){
 static int G_Cod1PlayerLifetimeOwnsSentient(const GscEntityRef*r,uint64_t serial){
  return fault!=7&&ActorRefEqual(r,&player.entity)&&serial==player.serial;
 }
-static int ActorMapDeathPoseLease(const GscEntityRef*r,cod1ActorLease_t*l){
+static int ActorMapDeathHitLease(const GscEntityRef*r,cod1ActorLease_t*l){
  ++deathReads;
  *l=actor;if(fault==8)++l->serial;return fault!=9&&ActorRefEqual(r,&actor.entity);
 }
