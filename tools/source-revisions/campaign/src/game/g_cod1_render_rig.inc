@@ -2,6 +2,7 @@
  * GAME's model-space tags and the CGAME body sampled at the snapshot. */
 #include "bg_cod1_render_rig.h"
 #include "../qcommon/cod1_vehicle_bone14.h"
+#include "../qcommon/cod1_animation_start_pose14.h"
 
 typedef struct {
     GscEntityRef owner;
@@ -77,6 +78,30 @@ static int G_RenderTestRig(gentity_t *ent, const char *model, const char *anim, 
 done:
     C1RIG14_Free(&staged);
     return ok;
+}
+
+/* Same time-zero queries as GetStartOrigin and GetStartAngles. Keep the
+ * root separate from bone skinning and apply it once, before LinkTo. */
+static int GRT_RigStart(const GscEntityRef *owner, const float anchor[3], const float angles[3],
+                        float origin[3], float facing[3]) {
+    const entityState_t *s;
+    const grtRigOwner_t *active;
+    const c1rig14Resource_t *r;
+    vec3_t position, rotation;
+    if (!G_Cod1EntitySameAllocation(owner)) return 0;
+    s = &g_entities[owner->slot].s;
+    active = grtRigOwners + owner->slot;
+    if (!C1RIG14_Valid(s, level.time) || !GRT_RigOwner(active, owner, s->modelindex) ||
+        active->config != s->cod1TurretActorConfig || s->time2 != level.time ||
+        (uint32_t)s->effect2Time != owner->generation || (uint32_t)s->effect3Time != (uint32_t)owner->epoch ||
+        (uint32_t)s->cod1TurretEpochHi != (uint32_t)(owner->epoch >> 32)) return 0;
+    r = grtRigClips + C1RIG14_Index(active->config);
+    if (!r->fixedRoot || !r->clip || !r->skeleton ||
+        !C1ASP14_Query(1, anchor, angles, r->start.q2, r->start.translation, position) ||
+        !C1ASP14_Query(2, anchor, angles, r->start.q2, r->start.translation, rotation)) return 0;
+    VectorCopy(position, origin);
+    VectorCopy(rotation, facing);
+    return 1;
 }
 
 /* Static attachments can also query a normal vehicle. Apply the same

@@ -135,6 +135,12 @@ static void G_RenderTestVehicleScript(void) {
         !RT_LinkCurrent(&rtLink)) { RT_VehicleFail("rig-pose"); return; }
     if (!RT_VehicleTag()) { RT_VehicleFail("vehicle-tag"); return; }
     if (!rtLink.created) {
+        /* The driver setup in maps/_vehiclechase places the clip start
+         * relative to the tag, then binds while keeping that world pose. */
+        vec3_t anchorAngles,origin,angles;
+        if (!C1EL_Angles(rtLink.tag,anchorAngles) ||
+            !GRT_RigStart(rtLink.ref+1,rtLink.tag+9,anchorAngles,origin,angles) ||
+            !RT_LinkSetPose(1,origin,angles)) { RT_VehicleFail("start-pose"); return; }
         if (!RT_LinkCall(GSC_ENTITY_LINK_CHECK) || !RT_LinkCall(GSC_ENTITY_LINK_ATTACH)) {
             RT_VehicleFail("bind"); return;
         }

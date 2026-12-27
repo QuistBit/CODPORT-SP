@@ -37,7 +37,12 @@ def inputs(args):
             lod = model[30:model.index(0, 30)].decode("ascii")
             add("xmodelparts/" + lod)
             add("xmodelsurfs/" + lod)
-        add("xanim/germantruck_driver_drive_loop")
+        clip = add("xanim/germantruck_driver_drive_loop")
+        # Independent check for this constant delta. The public test contains
+        # neither the clip nor a fixed correction for a particular model.
+        assert struct.unpack_from("<HH", clip, 9) == (0, 1)
+        offset = struct.unpack_from("<3f", clip, 13)
+        assert any(abs(v) > 1 for v in offset)
         for key in sorted(index):
             if key.startswith("vehicles/") and key.count("/") == 1 and not key.endswith("/"):
                 add(key)
@@ -45,7 +50,7 @@ def inputs(args):
         for key, blob in assets.items():
             name = key.encode("ascii")
             packed += struct.pack("<I", len(name)) + name + struct.pack("<I", len(blob)) + blob
-        return packed
+        return packed, offset
 
 
 def checked(s, a, b):
@@ -108,7 +113,7 @@ def source():
             char *before=end;
             float value=strtof(before,&end);
             assert(end>before&&isfinite(value));
-            if(matrixKind==1)assert(fabs(value-((i==0||i==4||i==8)?1:0))<.0001);
+            if(matrixKind==1)assert(fabs(value-(i>=9?startOffset[i-9]:(i==0||i==4||i==8)))<.0001);
             if(i<11)assert(*end++==',');
         }
         assert(!strncmp(end," time=",6)&&strstr(end," tick="));
@@ -352,9 +357,26 @@ static void checkVehicle(int ms,int settled){
     /* Independent projection onto the known level floor and yaw 90. */
     assert(fabs(p->r.currentAngles[0])<.01&&fabs(p->r.currentAngles[2])<.01);
     assert(fabs(p->r.currentAngles[1]-90)<.01);
-    assert(fabs(e->r.currentOrigin[0]-p->r.currentOrigin[0]+driver[10])<.02);
-    assert(fabs(e->r.currentOrigin[1]-p->r.currentOrigin[1]-driver[9])<.02);
-    assert(fabs(e->r.currentOrigin[2]-p->r.currentOrigin[2]-driver[11])<.02);
+    assert(fabs(e->r.currentOrigin[0]-p->r.currentOrigin[0]+driver[10]+startOffset[1])<.02);
+    assert(fabs(e->r.currentOrigin[1]-p->r.currentOrigin[1]-driver[9]-startOffset[0])<.02);
+    assert(fabs(e->r.currentOrigin[2]-p->r.currentOrigin[2]-driver[11]-startOffset[2])<.02);
+    assert(fabs(e->r.currentAngles[1]-90)<.01);
+    {
+        const vec3_t anchor={21,32,8},rot={0,180,0};
+        vec3_t pos={33,33,33},angles={17,17,17};
+        GscEntityRef stale=rtLink.ref[1];
+        c1rig14Resource_t *clip=grtRigClips+C1RIG14_Index(e->s.cod1TurretActorConfig);
+        assert(clip->fixedRoot);
+        ++stale.generation;
+        assert(!GRT_RigStart(&stale,anchor,rot,pos,angles));
+        clip->fixedRoot=0;
+        assert(!GRT_RigStart(rtLink.ref+1,anchor,rot,pos,angles));
+        clip->fixedRoot=1;
+        for(int k=0;k<3;k++)assert(pos[k]==33&&angles[k]==17);
+        assert(GRT_RigStart(rtLink.ref+1,anchor,rot,pos,angles));
+        for(int k=0;k<3;k++)assert(fabs(pos[k]-anchor[k]-(k==2?startOffset[k]:-startOffset[k]))<.001);
+        assert(fabs(fabs(angles[1])-180)<.001);
+    }
     if(settled)assert(traces>=4 && p->r.currentOrigin[2]<120);
     else assert(p->r.currentOrigin[2]==120);
 }
@@ -467,7 +489,9 @@ def main():
     user.add_argument("--manifest", type=Path)
     args = parser.parse_args()
     code = source()
-    payload = inputs(args)
+    payload, offset = inputs(args)
+    values = ",".join(repr(x) for x in offset)
+    code = "static const double startOffset[3]={" + values + "};\n" + code
     with tempfile.TemporaryDirectory(prefix="render_vehicle_") as tmp:
         folder = Path(tmp)
         stage(folder)

@@ -6,6 +6,9 @@
 #include "bg_cod1_script_entity.h"
 #include "bg_cod1_turret_actor_wire.h"
 #include "../qcommon/cod1_actor_source_channels14.h"
+#ifdef GAMEDLL
+#include "../qcommon/cod1_actor_root14.h"
+#endif
 
 #define C1RIG14_MARKER 0x52494731
 #define C1RIG14_TEXT 1024
@@ -18,6 +21,10 @@ typedef struct {
     char *composition;
     unsigned unmapped;
     c1ab14Clip_t *clip;
+#ifdef GAMEDLL
+    c1ar14Sample_t start;
+    int fixedRoot;
+#endif
     unsigned char map[128];
 } c1rig14Resource_t;
 
@@ -170,6 +177,19 @@ static int C1RIG14_Load(c1rig14Resource_t *out, const char *model, const char *a
         free(raw);
         raw = read("xanim", anim, &n);
         if (!raw || !C1AB14_Decode(raw, n, &r.clip) || !r.clip->fps) goto failed;
+#ifdef GAMEDLL
+        /* The body decoder strips root motion. A stationary scripted attachment
+         * needs the independent root from exactly the same bytes. Retain only
+         * a validated constant track, never approximate a moving one. */
+        if (r.clip->flags & 2u) {
+            c1ar14Root_t *delta = NULL;
+            r.fixedRoot = C1AR14_Decode(raw, n, &delta) && delta->fps == r.clip->fps &&
+                delta->intervals == r.clip->intervals && delta->bones == r.clip->bones &&
+                delta->rotationKeys <= 1 && delta->translationKeys <= 1 &&
+                C1AR14_SampleRaw(delta, 0, &r.start);
+            C1AR14_Free(delta);
+        }
+#endif
         /* Native DObj channels may target bones absent from a given assembly.
          * Keep the established sentinel, reject an entirely unrelated clip,
          * and report partial binding separately from full binding. */

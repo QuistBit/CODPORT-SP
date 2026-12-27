@@ -99,13 +99,12 @@ static int RT_LinkSpawn(int i) {
     rtLink.model[i]=*tree;
     return 1;
 }
-static int RT_LinkMove(int i,const float origin[3],float yaw) {
+static int RT_LinkSetPose(int i,const float origin[3],const float angles[3]) {
     const GscEntityHost *h=G_Cod1EntityHost();
     const GscEntityAccessHost *a=G_Cod1EntityAccessHost();
     const GscEntityRef ref=rtLink.ref[i];
     const gentity_t *e;
     char error[192]={0};
-    vec3_t angles={0,yaw,0};
     if (!RT_LinkCurrent(&rtLink)) return 0;
     e=g_entities+ref.slot;
     if (memcmp(e->r.currentOrigin,origin,12) &&
@@ -113,6 +112,10 @@ static int RT_LinkMove(int i,const float origin[3],float yaw) {
     if (memcmp(e->r.currentAngles,angles,12) &&
         (!a->setangles(a->user,&ref,angles,error,sizeof(error)) || !RT_LinkCurrent(&rtLink))) return 0;
     return !memcmp(e->r.currentOrigin,origin,12) && !memcmp(e->r.currentAngles,angles,12);
+}
+static int RT_LinkMove(int i,const float origin[3],float yaw) {
+    vec3_t angles={0,yaw,0};
+    return RT_LinkSetPose(i,origin,angles);
 }
 static int RT_LinkTruck(int sample) {
     vec3_t pos;
@@ -129,15 +132,13 @@ static int RT_LinkCall(int op) {
     q.child=rtLink.ref[1];
     q.now_ms=level.time;
     if (op!=GSC_ENTITY_UNLINK) {
-        q.parent=rtLink.ref[0]; q.argc=(*rt.choice.vehicle || rt.choice.link==1)?4:2;
+        q.parent=rtLink.ref[0]; q.argc=rt.choice.link==1?4:2;
         if (op==GSC_ENTITY_LINK_ATTACH) {
             strcpy(q.tag,rtLinkTag);
             if (q.argc==4) {
                 q.explicit_offsets=1;
-                if (!*rt.choice.vehicle) {
-                    VectorSet(q.origin,0,-12,45);
-                    VectorSet(q.angles,0,12,0);
-                }
+                VectorSet(q.origin,0,-12,45);
+                VectorSet(q.angles,0,12,0);
             }
             if (!C1EL_Bind(rtLink.tag,q.explicit_offsets,
                            q.explicit_offsets?q.origin:g_entities[q.child.slot].r.currentOrigin,
