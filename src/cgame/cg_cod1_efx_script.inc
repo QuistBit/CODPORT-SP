@@ -70,10 +70,11 @@ static int ceScriptOwns(int id,const char *path,uint64_t generation,uint64_t tic
         !strcmp(ceState.cache[id-1].path,path);
 }
 
+#include "cg_cod1_efx_sound.inc"
 static int ceScriptRegister(const char *name,int depth,const ceScriptLease *lease) {
     char path[CEFX_PATH],error[256],*text=NULL;
     ceCached *candidate=NULL;
-    uint64_t ticket;
+    uint64_t ticket,soundScene=0;
     int id=0,i,j,size,failed=0;
     if(!ceScriptCurrent(lease) || !cePath(name,path,1))return 0;
     if(depth>CE_DEPTH) {
@@ -82,7 +83,10 @@ static int ceScriptRegister(const char *name,int depth,const ceScriptLease *leas
     }
     for(i=0;i<ceState.cacheCount;++i)
         if(ceState.cache[i].mode==6 && !strcmp(path,ceState.cache[i].path)) {
-            if(ceState.cache[i].state==2)return i+1;
+            if(ceState.cache[i].state==2) {
+                if(depth && ceState.cache[i].sound)return 0;
+                return ceSoundReady(ceState.cache+i)?i+1:0;
+            }
             if(ceState.cache[i].state==-1)return 0;
             if(ceState.cache[i].state==1) {
                 CG_Printf("CoD1 SCRIPT_FX_R115: cyclic/reentrant dependency refused: %s\n",path);
@@ -121,8 +125,18 @@ static int ceScriptRegister(const char *name,int depth,const ceScriptLease *leas
         goto finish;
     }
     free(text);text=NULL;
+    /* A delayed child cannot use the root's command time or position.
+     * Reject before dependency acquisition without poisoning direct use. */
+    if(depth && candidate->def->prim[candidate->def->count-1].type==CE_SOUND)goto finish;
     for(i=0;i<candidate->def->count;++i) {
         const cePrimitive *p=&candidate->def->prim[i];
+        if(p->type==CE_SOUND) {
+            int status;
+            soundScene=ceScriptSceneGeneration;
+            status=ceSoundResolve(candidate,id,p->sounds[0],lease);
+            if(status<=0) { failed=status==0;goto finish; }
+            continue;
+        }
         for(j=0;j<p->shaderCount;++j) {
             if(!ceScriptCurrent(lease))goto finish;
             candidate->shaders[i][j]=trap_R_RegisterShader(p->shaders[j]);
@@ -164,14 +178,18 @@ static int ceScriptRegister(const char *name,int depth,const ceScriptLease *leas
         }
     }
     if(!ceScriptCurrent(lease) || !ceScriptOwns(id,path,lease->generation,ticket))goto finish;
+    if(candidate->sound && (soundScene!=ceScriptSceneGeneration || !ceSoundReady(candidate)))goto finish;
     candidate->state=2;
     ceState.cache[id-1]=*candidate;
     candidate->def=NULL;free(candidate);return id;
 finish:
     free(text);
-    if(candidate) { free(candidate->def);free(candidate); }
+    if(candidate) { free(candidate->sound);free(candidate->def);free(candidate); }
+    /* The admission callback may have replaced this slot. Check the
+     * ticket after its final call, before publishing a failed definition. */
+    if(failed && !ceScriptCurrent(lease))failed=0;
     if(ceScriptOwns(id,path,lease->generation,ticket))
-        ceState.cache[id-1].state=failed && ceScriptCurrent(lease)?-1:0;
+        ceState.cache[id-1].state=failed?-1:0;
     return 0;
 }
 
@@ -196,6 +214,7 @@ static int ceSampleRange(int id,const vec3_t origin,const vec3_t basis[3],
        !cgs.localServer || Q_stricmp(cgs.mapname,"maps/render_test.bsp"))return 0;
     for(i=0;i<def->count;i++) {
         const cePrimitive *p=&def->prim[i];
+        if(p->type==CE_SOUND)continue; /* Exact visual sampling is silent. */
         if(p->type==CE_RUNNER || p->type==CE_EMITTER || p->modelCount ||
            p->playCount || p->emitCount || p->impactCount || p->deathCount ||
            ((p->flags&~(CE_ALPHA|CE_SHADER_TIME)) && !ceStandaloneImpactParticle(p)))return -1;
@@ -237,6 +256,7 @@ static int ceScriptPlay(int id,const float origin[3],int directed,
     const float direction[3],cod1ScriptFxAdmission_t admission,void *user,int sampleMs) {
     ceScriptLease lease;
     vec3_t copiedOrigin,copiedDirection,basis[3];
+    uint64_t scene=ceScriptSceneGeneration;
     int i;
     lease.admission=admission;lease.user=user;lease.generation=ceScriptCacheGeneration;lease.time=cg.time;
     if(!ceScriptCurrent(&lease) || !origin || (directed!=0 && directed!=1) ||
@@ -266,11 +286,15 @@ static int ceScriptPlay(int id,const float origin[3],int directed,
         for(i=0;i<3;++i)unit[i]=(float)((double)copiedDirection[i]/length);
         ceBasis(unit,basis);
     } else AxisClear(basis);
-    if(!ceScriptCurrent(&lease))return 0;
+    if(!ceScriptCurrent(&lease) || id>ceState.cacheCount ||
+       ceState.cache[id-1].state!=2 || !ceSoundReady(ceState.cache+id-1) ||
+       (ceState.cache[id-1].sound && scene!=ceScriptSceneGeneration))return 0;
     ceCheckClock();
     if(sampleMs>=0)return ceSampleRange(id,copiedOrigin,basis,sampleMs,&lease);
     ceSpawn(id,copiedOrigin,basis,cg.time,0);
-    ++ceState.played;return 1;
+    ++ceState.played;
+    ceSoundDispatch(ceState.cache+id-1,copiedOrigin);
+    return 1;
 }
 int CG_Cod1EfxScriptPlay(int id,const float origin[3],int directed,
     const float direction[3],cod1ScriptFxAdmission_t admission,void *user) {
@@ -360,9 +384,10 @@ int CG_Cod1EfxScriptPlayBasis(int id,const float origin[3],
      * in this executor; the copied frame commits in that interval. Particle
      * pools/budgets can still drop visuals, just as for the existing entry. */
     ceCheckClock();
-    if(!ceScriptBasisPure(&lease,id,scene,ticket))goto leave;
+    if(!ceScriptBasisPure(&lease,id,scene,ticket) || !ceSoundReady(ceState.cache+id-1))goto leave;
     ceSpawn(id,copiedOrigin,copiedBasis,cg.time,0);
     ++ceState.played;result=1;
+    ceSoundDispatch(ceState.cache+id-1,copiedOrigin);
 leave:
     ceScriptBasisBusy=0;
     return result;

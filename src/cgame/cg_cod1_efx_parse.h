@@ -280,6 +280,13 @@ static int ceParsePrimitive(ceLexer *p,cePrimitive *e) {
         if(p->kind==CE_CLOSE) break;
         if(p->kind!=CE_WORD) return ceError(p,"expected field or closing '}'");
         strcpy(key,p->token);
+        if(p->muzzle==6 && e->type==CE_SOUND) {
+            /* No second list, offsets, delays, counts or other spatial modes. */
+            if(!ceEqual(key,"sounds") || e->soundCount)return ceError(p,"unsupported script Sound field");
+            if(!ceNext(p) || !ceParseList(p,e->sounds,&e->soundCount,3))return 0;
+            if(e->soundCount!=1)return ceError(p,"script Sound requires one alias");
+            continue;
+        }
         if(p->muzzle==3) {
             static const char *modelKeys[]={"name","flags","count","life","delay","cullrange",
                 "bounce","angle","angledelta","origin","velocity","acceleration","gravity",
@@ -409,7 +416,7 @@ static int ceParsePrimitive(ceLexer *p,cePrimitive *e) {
     }
     if(p->muzzle==6) {
         /* Script world effects share only actually executed primitives.
-         * Relative/depth-hack and sound stay unsupported.
+         * Relative/depth-hack and delayed sounds stay unsupported.
          * R200 additionally admits only unparameterized Particle.size nonlinear
          * curves using the documented port smoothstep; weapon modes stay strict. */
         int allowed=CE_ALPHA|CE_PHYSICS|CE_IMPACT_KILLS|CE_EMIT|CE_MODEL|CE_SHADER_TIME|
@@ -425,7 +432,7 @@ static int ceParsePrimitive(ceLexer *p,cePrimitive *e) {
             return ceError(p,"script impactFx requires a physical model emitter");
         if(e->deathCount && (e->type!=CE_PARTICLE || e->flags&~(CE_DEATHFX|CE_ALPHA)))
             return ceError(p,"script deathFx requires a nonphysical particle");
-        if(e->flags&~allowed || e->soundCount)
+        if(e->flags&~allowed || e->soundCount!=(e->type==CE_SOUND))
             return ceError(p,"unsupported script effect flags/resources");
         if((e->spawn&CE_RAND_FWD) && e->type!=CE_RUNNER)
             return ceError(p,"script randrotaroundfwd requires FxRunner");
@@ -523,9 +530,21 @@ static int ceParseMode(const char *data,size_t size,ceDefinition *out,char error
              ceEqual(p.token,"decal")?CE_DECAL:
              (muzzle && ceEqual(p.token,"tail"))?CE_TAIL:
              (muzzle && ceEqual(p.token,"line"))?CE_LINE:
-             (muzzle==3 && ceEqual(p.token,"sound"))?CE_SOUND:
+             ((muzzle==3 || muzzle==6) && ceEqual(p.token,"sound"))?CE_SOUND:
              ((muzzle==4 || muzzle==6) && ceEqual(p.token,"orientedparticle"))?CE_ORIENTED:0;
         if(p.kind!=CE_WORD||!type) { ceError(&p,"unsupported primitive");break; }
+        if(muzzle==6 && out->count && out->prim[out->count-1].type==CE_SOUND) {
+            ceError(&p,"script Sound must be terminal");break;
+        }
+        if(muzzle==6 && type==CE_SOUND) {
+            int j;
+            for(j=0;j<out->count;++j) {
+                const cePrimitive *v=out->prim+j;
+                if((v->type!=CE_PARTICLE && v->type!=CE_ORIENTED && v->type!=CE_LIGHT) ||
+                   (v->flags&~(CE_ALPHA|CE_SHADER_TIME)))break;
+            }
+            if(!j || j!=out->count) { ceError(&p,"unsupported script Sound composition");break; }
+        }
         if(out->count>=CEFX_PRIMS) { ceError(&p,"too many primitives");break; }
         ceDefaults(&out->prim[out->count],type);
         if(!ceNext(&p)||!ceParsePrimitive(&p,&out->prim[out->count])) break;

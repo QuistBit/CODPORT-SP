@@ -23,6 +23,7 @@ typedef struct {
     char path[CEFX_PATH]; int mode,state; /* 1 loading, 2 ready, -1 failed */
     uint64_t scriptTicket;
     ceDefinition *def;
+    struct ceScriptSound_s *sound;
     qhandle_t shaders[CEFX_PRIMS][CEFX_MEDIA];
     qhandle_t models[CEFX_PRIMS][CEFX_MEDIA];
     int child[CEFX_PRIMS][CEFX_MEDIA], emitted[CEFX_PRIMS][CEFX_MEDIA];
@@ -77,6 +78,7 @@ void CG_Cod1RocketReset(void);
  * can reset the module/cache while a script registrar owns unpublished data. */
 static uint64_t ceScriptCacheGeneration=1,ceScriptSceneGeneration=1;
 static uint64_t ceScriptTicket,ceScriptSerial;
+static uint32_t ceScriptSoundRandom=1;
 static void ceScriptAdvance(uint64_t *value) { if(!++*value)++*value; }
 static int ceScriptLiveCurrent(const ceLive *l,uint64_t cache,uint64_t scene,uint64_t serial) {
     return !serial || (l->used && l->script && l->scriptSerial==serial &&
@@ -123,7 +125,11 @@ void CG_Cod1EfxShutdown(void) {
     ceScriptAdvance(&ceScriptCacheGeneration);
     ceScriptAdvance(&ceScriptSceneGeneration);
     CG_Cod1ImpactReset();CG_Cod1RocketReset();
-    for(i=0;i<ceState.cacheCount;++i) free(ceState.cache[i].def);
+    for(i=0;i<ceState.cacheCount;++i) {
+        free(ceState.cache[i].sound);
+        free(ceState.cache[i].def);
+    }
+    ceScriptSoundRandom=1;
     memset(&ceState,0,sizeof(ceState));memset(&ceMuzzle,0,sizeof(ceMuzzle));
 }
 void CG_Cod1EfxReset(void) {
@@ -377,6 +383,9 @@ static void ceSpawnAttached(int id,const vec3_t origin,const vec3_t basis[3],dou
     c=&ceState.cache[id-1];if(c->state!=2) return;
     for(i=0;i<c->def->count;++i) {
         const cePrimitive *p=&c->def->prim[i];
+        /* A script root's terminal audio cue commits outside this
+         * callback-free visual loop. It has no count or delay draws. */
+        if(c->mode==6 && p->type==CE_SOUND)continue;
         count=(int)floorf(ceSample(p->count)+0.5f);
         for(j=0;j<count;++j) {
             if(p->spawn&CE_EVEN) delay=fminf(p->delay.a,p->delay.b)+fabsf(p->delay.b-p->delay.a)*j/count;

@@ -56,6 +56,7 @@ int main(void) {
             for(j=0;j<p->emitCount;j++) printf("\tc:%s",p->emit[j]);
             for(j=0;j<p->impactCount;j++) printf("\tc:%s",p->impact[j]);
             for(j=0;j<p->deathCount;j++) printf("\tc:%s",p->death[j]);
+            for(j=0;j<p->soundCount;j++) printf("\ta:%s",p->sounds[j]);
         }
         putchar('\n');
     }
@@ -77,12 +78,14 @@ def parse_fx(data, asan, modes=None):
             continue
         if status != "parsed":
             raise ValueError(status)
-        items = {"k": [], "c": [], "s": [], "m": []}
+        items = {"k": [], "c": [], "s": [], "m": [], "a": []}
         for field in fields:
             kind, value = field.split(":", 1)
             items[kind].append(KINDS[int(value)] if kind == "k" else value)
         results[key] = {"kinds": dict(Counter(items["k"])), "shaders": sorted(set(items["s"])),
                         "models": sorted(set(items["m"])), "children": sorted(set(items["c"]))}
+        if items["a"]:
+            results[key]["sound_aliases"] = sorted(set(items["a"]))
     return results
 
 
@@ -96,6 +99,8 @@ def dependency_issue(name, records, files, stack=()):
     row = records[name]
     if "refused" in row:
         return "child refused " + name
+    if stack and row.get("sound_aliases"):
+        return "nested Sound " + name
     for model in row["models"]:
         if model not in files:
             return "missing " + model
@@ -157,7 +162,7 @@ def main():
         print("CGAME script FX mode 6", counts)
         for name, number in problems.most_common():
             print(f"{number:4} {name}")
-        print("Renderer shader handles require a live registration check.")
+        print("Renderer shader handles and map-specific sound aliases require a live registration check.")
     if not ready:
         raise SystemExit("No usable definition chains")
 
