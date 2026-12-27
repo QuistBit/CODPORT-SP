@@ -770,10 +770,9 @@ static int ActorMapWallFinish(C1MapReplan*c,C1MapMovement*move,C1PredictionStep*
  * the same Actor and animation runtime as a moving override. */
 static int ActorMapOverrideCurrent(const cod1ActorLease_t*l,const C1GARecord*r,
                                    const C1AIRecord*p,unsigned mode,int now,int pain){
- /* 55840 dispatches mode 2 to 552C0. SET 7 has already retired
-  * the path, so +6F4 is zero and +138..140 retain the script heading.
-  * A live route would require a separate direction history lookup. */
- return (mode==1||mode==(pain?2u:3u))&&p->knownAngle&&p->known144&&!p->cell0144&&
+ /* +134 selects either the stored angles, the motion history or
+  * the current enemy. A pain MAIN has no direct-facing request. */
+ return (mode==1||mode==2||(!pain&&mode==3))&&p->knownAngle&&p->known144&&!p->cell0144&&
     !memcmp(l,&p->lease,sizeof(*l))&&!memcmp(l,&r->lease,sizeof(*l))&&
     p->runtime==r->runtime&&p->catalog==r->catalog&&p->tick>=0&&p->tick<=now;
 }
@@ -867,7 +866,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
     a->defaults.allocation.cell025c!=category||(!cover&&!dying&&a->nativeMode264)||m->nativeClass268!=cover||
     (dying||pain?orientation!=1:combat?(searchHeading?(orientation!=3&&orientation!=4):
       orientation!=(cover?1:aiming&&!searching?3:4)):
-     (a->defaults.allocation.cell0134?a->defaults.allocation.cell0134!=1:
+     (a->defaults.allocation.cell0134?a->defaults.allocation.cell0134>2:
       (orientation!=2&&orientation!=4&&(!stopped||orientation!=5))))||
     !ActorMapStepObstacles(l,a,q->now,stopped,aiming,waiting))goto fail;
  stage=1;
@@ -894,7 +893,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
   const cod1SentientRecord_t*from=cod1Sentients+l->sentientIndex;
   if(!from->enemyKnown||!ActorRefEqual(&a->combat.enemy,&from->enemy)||
      !SentientLeaseForEntity(&from->enemy,&c.target)||!c.target.serial)goto fail;
-  if(aiming&&(cover?c.overrideMode==3:c.overrideMode!=1)&&!ActorMapDirectFacing(q->now,c.path,a->observations.row[c.target.sentientIndex].word))goto fail;
+  if(aiming&&(c.overrideMode==3||(!cover&&!c.overrideMode))&&!ActorMapDirectFacing(q->now,c.path,a->observations.row[c.target.sentientIndex].word))goto fail;
   c.offset130=a->orientWord130;
   memcpy(c.enemy,g_entities[c.target.entity.slot].r.currentOrigin,12);
  }
@@ -941,7 +940,10 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
   f.body=e->r.currentAngles[YAW];f.disabled=c.turn[0];f.start=c.turn[1];
   f.duration=c.turn[2];f.now=q->now;f.from=position;f.enemy=c.enemy;
   f.useAlternate=c.overrideMode!=0;
-  if(dying||pain||c.overrideMode==1||(cover&&!c.overrideMode))f.enemy=NULL;
+  if(c.overrideMode==2){
+   if(!C1PathHeldHeading(&c.history,c.path,category,f.alternate))goto fail;
+   f.enemy=NULL;
+  }else if(dying||pain||c.overrideMode==1||(cover&&!c.overrideMode))f.enemy=NULL;
   if(!c.overrideMode)memcpy(&f.offset130,&c.offset130,4);
   if(!ActorPredictionCompute(&f,category,&t->root,t)||
      t->physics!=(category==3||category==7?1:category==5?3:category==6?4:2))goto fail;
@@ -979,7 +981,10 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
  if(!rootMotion){
   t->physics=1;t->desired=t->base[2];
   memcpy(t->alternate,a->orientAngles138,12);memcpy(t->world,plan.delta,12);
-  if(!combat&&c.overrideMode){
+  if(c.overrideMode==2){
+   const cod1ActorOrientationDefaults_t*o=&a->nativeData.orientation;
+   if(!C1PathMotionFacing(&plan,t->category,o->pitch,o->yaw,o->yawCopy,t->alternate,t->base,&t->desired))goto fail;
+  }else if(!combat&&c.overrideMode){
    const cod1ActorOrientationDefaults_t*o=&a->nativeData.orientation;
    if(!ActorMapFixedHeading(c.overrideMode,o->pitch,o->yaw,o->yawCopy,t->alternate,t->base,&t->desired))goto fail;
   }else if((moving||held)&&!ActorMapTravelAngles(&c,&plan,a,q->now,position,life,t))goto fail;
@@ -1073,6 +1078,9 @@ static int ActorMapMotionStep(C1MapPoseCall*owner){
     l->entity.slot,q->now,ground,s.contacts.ground.ref.generation,
     g_entities[ground].classname?g_entities[ground].classname:"-",s.contacts.ground.actorSerial);
  if(!ActorMapLinkAndContact(owner,s.move.physics,&stage))goto fail;
+ if(g_debugMove.integer>1&&c.overrideMode==2&&c.immediate.tick==q->now)
+  G_Printf("[map face motion] owner=%u tick=%d category=%d count=%d base=%.3f script=%.3f body=%.3f\n",
+    l->entity.slot,q->now,t->category,C1PFShort(plan.path,0x380),t->base[2],t->alternate[2],e->r.currentAngles[1]);
  if(g_debugMove.integer>1&&(q->now%250==0||s.changed))
   G_Printf("[map step] owner=%u tick=%d count=%d length=%.2f stride=%.3f goal=%.2f yaw=%.2f at=%.3f %.3f %.3f\n",
     l->entity.slot,q->now,C1PFShort(plan.path,0x380),C1PFFloat(plan.path,0x3ac),plan.step,plan.heading,

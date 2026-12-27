@@ -56,7 +56,7 @@ static int ActorMapStopScan(const cod1ActorLease_t*l,int now,cod1ActorLease_t*co
   *contact=owner->mapPath.contact;return 1;
  }
  if((unsigned)COD1_ACTOR_CAPACITY!=C1AS14_ROWS||
-    (owner->defaults.allocation.cell0134&&((!owner->combat.active&&owner->defaults.allocation.cell0134!=1)||
+    (owner->defaults.allocation.cell0134&&((!owner->combat.active&&owner->defaults.allocation.cell0134>2)||
      !ActorMapOverrideCurrent(l,cod1GenericActors+l->actorIndex,cod1ActorImmediate+l->actorIndex,
                               owner->defaults.allocation.cell0134,now,0))))return 0;
  /* 532A0 tests the actual claim, not the scripted destination.

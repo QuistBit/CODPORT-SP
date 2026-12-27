@@ -139,7 +139,76 @@ static void arriving(void){
  assert(C1PathStepPrepare(&next,path,&h,position,root,clear)&&!next.retainFacing&&next.heading==0);
  printf("PASS facing at arrival: 23 stationary steps, 7 final/active distances, 2 opposing histories\n");
 }
+/* Fixed input stream evaluated separately against the GAME 55840
+ * motion selector. The checks include all three destination words. */
+static void motionStream(int category,unsigned expected,unsigned turns){
+ C1PathStep plan={0},before;
+ uint32_t seed=0x6da333u,sig=0;
+ unsigned i,d,n=0;
+ C1PFSetShort(plan.path,0x380,3);
+ C1PFSetFloat(plan.path,0x3ac,157.f);
+ for(i=0;i<4096;i++){
+  float alternate[3]={19,51,(float)((i*97)%360)},base[3],desired;
+  for(d=0;d<20;d++){
+   seed=seed*1664525u+1013904223u;
+   plan.history.direction[d>>1][d&1]=((int)(seed>>8)-8388608)/8388608.f;
+  }
+  plan.history.next=i%10;
+  if(category==1)assert(C1PathReadHeading(&plan.history,plan.path,1,87,&plan.heading,&plan.retainFacing));
+  before=plan;
+  assert(C1PathMotionFacing(&plan,category,2,73,95,alternate,base,&desired));
+  assert(base[0]==2&&base[1]==73&&base[2]==95&&desired==alternate[2]);
+  assert(!memcmp(&plan,&before,sizeof(plan)));
+  n+=alternate[0]==0;
+  for(d=0;d<3;d++){
+   uint32_t bits;memcpy(&bits,alternate+d,4);sig=sig*31u+bits;
+  }
+ }
+ if(n!=turns||sig!=expected)fprintf(stderr,"motion category=%d changes=%u signature=%08x\n",category,n,sig);
+ assert(n==turns&&sig==expected);
+}
+static void faceMotion(void){
+ C1PathStep plan={0};
+ C1PathHeading*h=&plan.history;
+ float a[3]={19,51,87},base[3],desired;
+ int i;
+ C1PFSetShort(plan.path,0x380,3);C1PFSetFloat(plan.path,0x3ac,59.999f);
+ h->direction[0][1]=1;
+ for(i=0;i<4;i++){
+  C1PFSetWord(plan.path,0x3b8,(unsigned)i);
+  assert(C1PathReadHeading(h,plan.path,1,0,&plan.heading,&plan.retainFacing));
+  assert(plan.retainFacing==(i&1));
+  a[0]=19;a[1]=51;a[2]=87;
+  assert(C1PathMotionFacing(&plan,1,2,73,95,a,base,&desired));
+  assert(desired==((i&1)?87:90)&&a[0]==((i&1)?19:0)&&a[1]==((i&1)?51:90));
+ }
+ C1PFSetFloat(plan.path,0x3ac,60);
+ assert(C1PathReadHeading(h,plan.path,1,0,&plan.heading,&plan.retainFacing));
+ assert(!plan.retainFacing&&plan.heading==90);
+ for(i=2;i<=8;i++){
+  assert(C1PathHeldHeading(h,plan.path,i,a));
+  assert(a[0]==19&&a[1]==51&&a[2]==87);
+ }
+ C1PFSetShort(plan.path,0x380,0);a[2]=0;
+ assert(C1PathHeldHeading(h,plan.path,7,a)&&a[2]==0);
+ C1PFSetShort(plan.path,0x380,3);
+ h->direction[0][0]=.9f;h->direction[0][1]=.43588994f;
+ assert(C1PathHeldHeading(h,plan.path,7,a)&&a[0]==19&&a[1]==51&&a[2]==0);
+ h->direction[0][0]=0;h->direction[0][1]=1;
+ assert(C1PathHeldHeading(h,plan.path,7,a)&&!a[0]&&a[1]==90&&a[2]==90);
+ h->direction[0][0]=1e-8f;h->direction[1][1]=-1;h->direction[2][1]=1e-8f;
+ assert(C1PathReadHeading(h,plan.path,1,0,&plan.heading,&plan.retainFacing));
+ assert(!plan.retainFacing&&plan.heading==45);
+ h->direction[2][1]=NAN;
+ assert(!C1PathHeldHeading(h,plan.path,7,a)&&a[1]==90);
+ h->next=10;
+ assert(!C1PathReadHeading(h,plan.path,1,0,&plan.heading,&plan.retainFacing));
+ assert(!C1PathMotionFacing(&plan,3,2,73,95,a,base,&desired));
+ motionStream(1,0x722a0a80u,4096);motionStream(7,0x9943e400u,3497);
+ puts("PASS face motion: 8192 headings, ring order, distance 60, dot .9, retained triples and no second visit");
+}
 int main(void){
+ faceMotion();
  previousPlane();
  arriving();
  boundaries();
