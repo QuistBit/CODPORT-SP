@@ -54,6 +54,7 @@ class ScenarioTests(unittest.TestCase):
                 cam = (5, 5, 0, 0, 5, 0)[i]
                 serial = (1, 1, 1, 2, 3, 4)[i]
                 if i in (0, 4):
+                    lines.append("plan zone=D page=1 slot=2 solo=1 rows=1")
                     for tr, ground in ((6, 0), (0, 1022)):
                         lines.append(f"game zone=D page=1 slot=2 ent={ent} class=demo name=sample "
                                      f"model=3 item=9 xyz=a angles=b trajectory={tr} ground={ground} "
@@ -64,6 +65,8 @@ class ScenarioTests(unittest.TestCase):
                            f"wp=4 owned={int(i>=3)} clip={amt} reserve={bonus} held=4 select=4 "
                            f"hint={hint} cursor={hint} value=9 fx=0 fixed=0")
             else:
+                if not i:
+                    lines.append("plan zone=G page=4 slot=6 solo=1 rows=1")
                 fx = (1, 1, 0, 2, 2, 2)[i]
                 age = (300, 300, 600, 100, 850, 100)[i]
                 if fx == 2:
@@ -94,6 +97,9 @@ class ScenarioTests(unittest.TestCase):
 
     def test_pickup_receipts(self):
         self.assertTrue(self.audit("pickup")["complete"])
+        line = "plan zone=D page=1 slot=2 solo=1 rows=1"
+        twice = self.audit("pickup", (line, line+"\n[render_test] stage="+line))
+        self.assertIn("missing-or-duplicate-selection", twice["errors"])
         for change in (("retired zone=D", "retired zone=E"), ("trajectory=6", "trajectory=2"),
                        ("hint=26", "hint=0"), ("reserve=3", "reserve=9"),
                        ("ent=44 seen=1", "ent=44 seen=0"), ("ent=45 seen=1", "ent=46 seen=1"),

@@ -337,7 +337,11 @@ static void RT_Plan(const RT_Choice *choice) {
                 }
             }
         }
-        trap_Cvar_Set("rt_pick",""); *rt.choice.pick=0;
+        trap_Cvar_Set("rt_pick","");
+        /* RT_Choice is compared byte-for-byte on the following tick.
+         * Clear the consumed request including its tail so the new
+         * selection is not destroyed and spawned a second time. */
+        memset(rt.choice.pick,0,sizeof(rt.choice.pick));
         if (!found) G_Printf("[render_test] stage=pick name=%s reason=not-in-inventory\n",choice->pick);
     }
     rt.choice.zone=zone; rt.choice.page=page;

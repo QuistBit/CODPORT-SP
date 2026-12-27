@@ -190,6 +190,18 @@ def inspect(home, row, mode, size, tga=False):
             [e.get("shot") for e in poses] != list(labels) or len(captures) != len(labels)):
         reason = stop[-1].get("reason") if stop else "no-probe-end"
         raise ValueError(f"incomplete {mode} capture ({reason})")
+    # Each explicit selection owns one GAME plan until the next request.
+    # No old page or short-lived duplicate spawn may satisfy the check.
+    selected = [e for e in log if start[0]["line"] < e["line"] < stop[0]["line"] and
+                e["stage"] == "plan" and e.get("zone") == row.zone and
+                e.get("page") == str(row.page) and e.get("slot") == str(row.slot) and
+                e.get("solo") == "1" and e.get("rows") == "1"]
+    bounds = [(start[0]["line"], poses[0]["line"])]
+    if mode == "pickup":
+        bounds.append((captures[3]["line"], poses[4]["line"]))
+    if len(selected) != len(bounds) or not all(lo < e["line"] < hi
+                                               for (lo, hi), e in zip(bounds, selected)):
+        errors.append("missing-or-duplicate-selection")
     prev, tick = start[0]["line"], -1
     fields = ("serial tick time camera ent seen submitted wp owned clip reserve held select "
               "hint value cursor fx fixed").split()
