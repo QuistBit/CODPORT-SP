@@ -20,24 +20,14 @@ static int ActorRadialCurrent(const GscCombatEventTicket*q,const C1ActorBulletCo
  return ActorPlayerTicketCurrent(q,v,now)&&g_entities[0].enemy==q->attackerAddress&&
         v->health<=0&&!(v->flags&FL_GODMODE);
 }
-static int ActorPlayerDeathOwned(C1ActorBulletContact*v,const GscEntityRef*attacker,int now,
+/* The caller retains the player lease and resolves the source. A WORLD
+ * shooter is the reserved map object, never an allocated EntityRef. */
+static int ActorPlayerDeathLaunch(C1ActorBulletContact*v,const gentity_t*shooter,int now,
  int(*guard)(void*),void*ctx,const GscCombatEventTicket*ticket,const cod1WorldShot_t*shot){
- const gentity_t*t,*shooter;
- const playerState_t*ps;
+ const gentity_t*t=g_entities+v->player.entity.slot;
+ const playerState_t*ps=&v->client->ps;
  float x,y,angle;
  int wp,ammo;
- if(!v->player.serial||v->player.entity.slot||!v->client||v->client!=level.clients)return 0;
- if(shot){
-  if(attacker||guard||ticket||!C1WSPost(shot,SH_CHECK,NULL,0)||shot->request->now_ms!=now||
-     shot->request->epoch!=v->player.entity.epoch||!ActorBulletContactCurrent(v))return 0;
-  if(shot->request->vehicle.epoch){
-   attacker=&shot->request->vehicle;
-   if(!shot->request->program||!attacker->slot||attacker->slot>=ENTITYNUM_WORLD||
-      attacker->epoch!=v->player.entity.epoch||!G_Cod1EntitySameAllocation(attacker))return 0;
-  }
- }else if(!attacker||attacker->slot>=ENTITYNUM_WORLD||
-           (guard&&(ticket||guard(ctx)!=1||!ActorBulletContactCurrent(v))))return 0;
- t=g_entities+v->player.entity.slot;shooter=g_entities+(attacker?attacker->slot:ENTITYNUM_WORLD);ps=&v->client->ps;
  if(!t->r.linked||t->r.bmodel||t->r.contents!=CONTENTS_BODY||
     now!=level.time||now<0||now>INT_MAX-1700||ps->pm_type!=PM_NORMAL||
     ps->persistant[PERS_HWEAPON_USE]||(ps->eFlags&EF_MG42_ACTIVE))return 0;
@@ -78,6 +68,22 @@ static int ActorPlayerDeathOwned(C1ActorBulletContact*v,const GscEntityRef*attac
   v->dropped=item;
  }
  return 1;
+}
+static int ActorPlayerDeathOwned(C1ActorBulletContact*v,const GscEntityRef*attacker,int now,
+ int(*guard)(void*),void*ctx,const GscCombatEventTicket*ticket,const cod1WorldShot_t*shot){
+ if(!v->player.serial||v->player.entity.slot||!v->client||v->client!=level.clients)return 0;
+ if(shot){
+  if(attacker||guard||ticket||!C1WSPost(shot,SH_CHECK,NULL,0)||shot->request->now_ms!=now||
+     shot->request->epoch!=v->player.entity.epoch||!ActorBulletContactCurrent(v))return 0;
+  if(shot->request->vehicle.epoch){
+   attacker=&shot->request->vehicle;
+   if(!shot->request->program||!attacker->slot||attacker->slot>=ENTITYNUM_WORLD||
+      attacker->epoch!=v->player.entity.epoch||!G_Cod1EntitySameAllocation(attacker))return 0;
+  }
+ }else if(!attacker||attacker->slot>=ENTITYNUM_WORLD||
+           (guard&&(ticket||guard(ctx)!=1||!ActorBulletContactCurrent(v))))return 0;
+ return ActorPlayerDeathLaunch(v,g_entities+(attacker?attacker->slot:ENTITYNUM_WORLD),
+  now,guard,ctx,ticket,shot);
 }
 static int ActorPlayerDeathLook(void*ctx){return ActorLookFence((C1ALCall*)ctx);}
 static int ActorPlayerDeathPrepare(C1ActorBulletContact*v,const GscEntityRef*attacker,int now,
@@ -187,5 +193,57 @@ int G_Cod1PlayerRadiusDeath(const GscCombatEventTicket*q){
     !ActorRadialCurrent(q,&v,now))return -1;
  v.client->ps.stats[STAT_HEALTH]=v.health;
  ActorBulletPlayerDie(&v,&q->attacker.entity);
+ return 1;
+}
+
+/* G_Damage publishes the victim's health and enemy before player_die.
+ * A direct local suicide has no G_Damage context and commits both health
+ * cells to zero instead. Neither case sends a second GSC notification. */
+typedef struct {
+ const GscCombatEventTicket*ticket;
+ const C1ActorBulletContact*hit;
+ int now,direct;
+} C1PlayerSourceDeath;
+static int ActorPlayerSourceCurrent(void*ctx){
+ const C1PlayerSourceDeath*c=ctx;
+ const GscCombatEventTicket*q=c->ticket;
+ const C1ActorBulletContact*v=c->hit;
+ const gentity_t*t=g_entities;
+ if(level.time!=c->now||!G_Cod1GscNativeCampaignActive()||!q->tracked||q->sourceTracked!=1||
+    q->ownerAddress!=t||q->owner.slot||!G_Cod1GscTestCombatCurrent(q)||
+    !G_Cod1DamageSourceCurrent(&q->source)||!ActorRefEqual(&q->owner,&v->player.entity)||
+    v->player.kind!=COD1_ACTOR_LEASE_PLAYER||!v->player.serial||
+    !G_Cod1PlayerLifetimeOwnsSentient(&q->owner,v->player.serial)||!ActorBulletContactCurrent(v)||
+    t->client!=level.clients||t->client!=v->client||t->s.eType!=ET_PLAYER||
+    !t->r.linked||t->r.bmodel||t->r.contents!=CONTENTS_BODY||v->health>0||(v->flags&FL_GODMODE))return 0;
+ if(c->direct){
+  if(v->health||v->before.stats[STAT_HEALTH]||q->attackerAddress!=t)return 0;
+ }else if(t->enemy!=q->attackerAddress)return 0;
+ if(q->source.kind==COD1_DAMAGE_SOURCE_WORLD)
+  return q->attackerAddress==g_entities+ENTITYNUM_WORLD&&q->source.worldEpoch==q->owner.epoch&&
+         q->attacker.kind==GSC_EVENT_UNDEFINED;
+ return q->source.kind==COD1_DAMAGE_SOURCE_ENTITY&&q->attackerAddress==t&&
+        q->attacker.kind==GSC_EVENT_ENTITY&&ActorRefEqual(&q->attacker.entity,&q->owner)&&
+        ActorRefEqual(&q->source.entity,&q->owner);
+}
+int G_Cod1PlayerSourceDeath(const GscCombatEventTicket*q,int direct,float selfYaw){
+ C1ActorBulletContact v={0};
+ C1PlayerSourceDeath source={q,&v,level.time,direct};
+ gentity_t*t=g_entities;
+ if(!q||!q->tracked||!q->sourceTracked||q->owner.slot||!G_Cod1GscNativeCampaignActive()||
+    (q->attackerAddress!=t&&q->attackerAddress!=g_entities+ENTITYNUM_WORLD)||
+    !t->inuse||!t->client||t->client!=level.clients||t->client->pers.connected!=CON_CONNECTED||
+    t->client->ps.pm_type!=PM_NORMAL||t->client->ps.aiChar||t->client->noclip||
+    t->client->ps.persistant[PERS_HWEAPON_USE]||(t->client->ps.eFlags&EF_MG42_ACTIVE))return 0;
+ if(q->attackerAddress==t){
+  if(direct)selfYaw=t->s.angles[YAW];
+  if(!isfinite(selfYaw)||(double)selfYaw<INT_MIN||(double)selfYaw>INT_MAX)return -1;
+ }
+ if(!ActorPlayerContactCapture(q->owner.epoch,&v,0)||!ActorPlayerSourceCurrent(&source)||
+    !ActorPlayerDeathLaunch(&v,q->attackerAddress,source.now,ActorPlayerSourceCurrent,&source,NULL,NULL)||
+    !ActorPlayerSourceCurrent(&source))return -1;
+ if(q->attackerAddress==t)v.deadYaw=(int)selfYaw;
+ v.client->ps.stats[STAT_HEALTH]=v.health;
+ ActorBulletPlayerDie(&v,q->attackerAddress==t?&q->owner:NULL);
  return 1;
 }
