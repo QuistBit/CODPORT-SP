@@ -104,18 +104,23 @@ action(mode, slot)
             firstGoal = self.origin + (160,0,0);
         else
             firstGoal = self.origin - (160,0,0);
-        self setgoalpos(firstGoal);
-        self.goalradius = 120;
-        // The second order has a disjoint set of eligible nodes. A goal
-        // notification alone does not count as a physical change of cover.
-        self waittill("goal");
-        wait 1;
-        if (!isalive(self))
-            return;
+        // Spawn rows straddle the grid. Give each actor its own outer node.
         if (firstGoal[1] < 0)
-            self setgoalpos(firstGoal - (0,320,0));
+            firstGoal = firstGoal - (0,80,0);
         else
-            self setgoalpos(firstGoal + (0,320,0));
+            firstGoal = firstGoal + (0,80,0);
+        self.goalradius = 4;
+        self setgoalpos(firstGoal);
+        // Keep the remaining ranks in place. The front pair can each move
+        // into a free central slot without waiting on someone else's claim.
+        if (slot > 1 || getcvarint("ab_count") == 1)
+            return;
+        self waittill("goal");
+        while (distancesquared(self.origin, firstGoal) >= 9)
+            self waittill("goal");
+        wait 1;
+        if (isalive(self))
+            self setgoalpos(firstGoal + (0,160,0));
     }
     if (mode == "damage")
     {

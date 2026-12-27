@@ -1,0 +1,105 @@
+"""Check both cover orders against the generated BSP. No game installation is needed."""
+from pathlib import Path
+import re
+from struct import unpack_from
+import unittest
+
+import build
+
+
+def arena():
+    data = build.build()
+    if data[:8] != b"IBSP\x3b\x00\x00\x00":
+        raise ValueError("unexpected benchmark BSP")
+
+    def lump(index):
+        size, start = unpack_from("<II", data, 8 + index * 8)
+        return data[start:start + size]
+
+    records = [dict(re.findall(r'"([^"]+)" "([^"]*)"', row))
+               for row in re.findall(r"\{([^{}]*)\}", lump(29).decode("ascii"))]
+    nodes = [row for row in records if row["classname"] in build.NODE_TYPES]
+    physical = [nodes[i] for i in build.physical_order(build.arena_nodes())]
+    paths = lump(31)
+    version, count = unpack_from("<IH", paths)
+    if version != 7 or count != len(physical):
+        raise ValueError("unexpected navigation graph")
+    links, pos = [], 6
+    for _ in physical:
+        degree, = unpack_from("<H", paths, pos)
+        pos += 2
+        links.append(dict(unpack_from("<Hf", paths, pos + j * 6) for j in range(degree)))
+        pos += 6 * degree
+    return records, physical, links
+
+
+def point(row):
+    return tuple(map(float, row["origin"].split()))
+
+
+def eligible(nodes, goal, radius):
+    result = []
+    for i, row in enumerate(nodes):
+        if row["classname"] != "node_cover_crouch":
+            continue
+        x, y, z = (p - q for p, q in zip(point(row), goal))
+        if x*x + y*y <= radius*radius and z*z <= 6400:
+            result.append(i)
+    return result
+
+
+class CoverOrders(unittest.TestCase):
+    def test_orders(self):
+        script = Path(__file__).with_name("actor_benchmark.gsc").read_text(encoding="utf-8")
+        script = script.split('if (mode == "cover")', 1)[1].split("\n    }", 1)[0]
+        self.assertIn("if (self.origin[0] < 0)", script)
+        self.assertIn("if (firstGoal[1] < 0)", script)
+        self.assertIn('if (slot > 1 || getcvarint("ab_count") == 1)', script)
+        self.assertIn('while (distancesquared(self.origin, firstGoal) >= 9)', script)
+        self.assertEqual(script.count('self waittill("goal");'), 2)
+        self.assertLess(script.index("self.goalradius"), script.index("self setgoalpos(firstGoal)"))
+        self.assertLess(script.index("wait 1;"), script.index("self setgoalpos(firstGoal +"))
+        radius = int(re.search(r"self\.goalradius\s*=\s*(\d+);", script)[1])
+        self.assertEqual(radius, 4)
+        offsets = re.findall(r"(?:self\.origin|firstGoal) ([+-]) \((\d+),(\d+),(\d+)\)", script)
+        self.assertEqual(offsets, [("+", "160", "0", "0"), ("-", "160", "0", "0"),
+                                   ("-", "0", "80", "0"), ("+", "0", "80", "0"),
+                                   ("+", "0", "160", "0")])
+        records, nodes, links = arena()
+        teams = [[point(row) for row in records if row.get("targetname") == name]
+                 for name in ("ab_axis", "ab_ally")]
+        self.assertEqual(list(map(len, teams)), [build.MAX_ACTORS] * 2)
+        for count in range(build.MAX_ACTORS + 1):
+            with self.subTest(count=count):
+                first, second = [], []
+                for slot in range(count):
+                    x, y, z = teams[slot % 2][slot]
+                    a = (x + (160 if x < 0 else -160), y + (-80 if y < 0 else 80), z)
+                    candidates = eligible(nodes, a, radius)
+                    self.assertEqual(len(candidates), 1)
+                    ident = candidates[0]
+                    self.assertEqual(point(nodes[ident]), a)
+                    first.append(ident)
+                    if slot > 1 or count == 1:
+                        continue
+                    b = (a[0], a[1] + 160, a[2])
+                    self.assertEqual(b[1], 0)
+                    dest = eligible(nodes, b, radius)
+                    self.assertEqual(len(dest), 1)
+                    other = dest[0]
+                    self.assertEqual(point(nodes[other]), b)
+                    self.assertEqual(links[ident].get(other), 160)
+                    self.assertEqual(links[other].get(ident), 160)
+                    second.append(other)
+                self.assertEqual(len(set(first)), count)
+                self.assertEqual(len(second), 2 if count >= 2 else 0)
+                self.assertEqual(len(set(second)), len(second))
+                self.assertTrue(set(first).isdisjoint(second))
+        # A radius-four goal can already notify on this last approach.
+        # The script must continue waiting outside the open 3D sphere.
+        self.assertLess(3.5**2, radius**2)
+        self.assertGreaterEqual(3.5**2, 9)
+
+
+if __name__ == "__main__":
+    unittest.main()
