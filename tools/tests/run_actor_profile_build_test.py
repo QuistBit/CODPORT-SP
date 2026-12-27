@@ -151,6 +151,19 @@ def check_recipe(builder, build, options, msvc, *, campaign=True):
             stack.enter_context(patch.dict(os.environ, {"VSCMD_ARG_TGT_ARCH": "x86"}))
             stack.enter_context(patch.object(builder.shutil, "which", lambda tool: tool))
         builder.main()
+    arena = build / "bin/main/maps"
+    launcher = build / "Play-Actor-Benchmark.cmd"
+    check(launcher.is_file() == campaign, "campaign-only launcher")
+    check((arena / "actor_benchmark.bsp").is_file() == campaign, "campaign-only arena")
+    check((arena / "actor_benchmark.gsc").is_file() == campaign, "campaign-only scenario")
+    if campaign:
+        raw = (ROOT / "tools/actor_benchmark/actor_benchmark.gsc").read_bytes()
+        check((arena / "actor_benchmark.gsc").read_bytes() == raw.replace(b"\r\n", b"\n"), "scenario revision")
+        text = launcher.read_text("ascii")
+        check("+spmap actor_benchmark" in text and "+set ab_exit 0" in text and
+              "+set ab_batch 0" in text and "ui_e0337ClickPregame" not in text, "manual benchmark controls")
+        check("ui_e0337ClickPregame" not in (build / "Play-Pathfinder.cmd").read_text("ascii"),
+              "no private UI dependency")
     check(renderer_groups == set(range(len(recipe["renderer"]["compile"]))), "renderer groups")
     check({"tr_main.c", "tr_shader.c", "tr_surface.c", "tr_backend.c"} <= renderer_sources,
           "renderer sort and surface users")

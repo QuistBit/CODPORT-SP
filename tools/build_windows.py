@@ -196,7 +196,12 @@ def main():
                  "Play-Training-Multi.cmd", "Play-Training-Native.cmd", "Play-Training.ps1", "THREADING-MODES.md"):
         shutil.copyfile(ROOT / "packaging/windows" / name, build / name)
     if args.campaign:
-        shutil.copyfile(ROOT / "packaging/windows/Play-Pathfinder.cmd", build / "Play-Pathfinder.cmd")
+        for name in ("Play-Pathfinder.cmd", "Play-Actor-Benchmark.cmd"):
+            shutil.copyfile(ROOT / "packaging/windows" / name, build / name)
+        # Keep the authored arena beside the executable for bare spmap.
+        # Neither generation nor an ordinary build requires retail archives.
+        subprocess.run([sys.executable, "-B", str(ROOT / "tools/actor_benchmark/build.py"),
+                        "--out", str(runtime / "main")], check=True)
     if args.openal:
         shutil.copyfile(args.openal, runtime / "soft_oal.dll")
     print(f"Game modules: {runtime}\nTraining profile: {main_dir.parent}")

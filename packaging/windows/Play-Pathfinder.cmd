@@ -21,7 +21,7 @@ cd /d "%bin%" || goto error
 echo Assets: "%game%\Main"
 echo Profile: "%home%"
 echo Loading Pathfinder. First startup may take several minutes.
-WolfSP.exe +set dedicated 0 +set fs_basepath "%home%" +set fs_homepath "%home%" +set fs_cdpath "%game%" +set fs_game main +set vm_game 0 +set vm_cgame 0 +set vm_ui 0 +set logfile 2 +set com_introplayed 1 +set r_allowSoftwareGL 1 +set r_glDriver "%gl%" +set r_fullscreen 0 +set r_mode %mode% +set r_ignorehwgamma 1 +set r_picmip 2 +set sv_fps 20 +set g_skill 1 +set ui_e0337ClickPregame 1 +spmap pathfinder
+WolfSP.exe +set dedicated 0 +set fs_basepath "%home%" +set fs_homepath "%home%" +set fs_cdpath "%game%" +set fs_game main +set vm_game 0 +set vm_cgame 0 +set vm_ui 0 +set logfile 2 +set com_introplayed 1 +set r_allowSoftwareGL 1 +set r_glDriver "%gl%" +set r_fullscreen 0 +set r_mode %mode% +set r_ignorehwgamma 1 +set r_picmip 2 +set sv_fps 20 +set g_skill 1 +spmap pathfinder
 if errorlevel 1 goto error
 exit /b 0
 :missing
