@@ -294,6 +294,12 @@ static int ActorMapYieldCurrent(const cod1ActorLease_t*rows,const C1AF14Frame*v,
    continue;
   }
   if(now.kind!=COD1_ACTOR_LEASE_ACTOR||now.actorIndex>=COD1_ACTOR_CAPACITY)return 0;
+  /* A detached blocker can lose its physical owner during 53330,
+   * after the final detour leg check but before +778 is committed. */
+  if(p->team==4){
+   const cod1ActorRecord_t*body=cod1Actors+now.actorIndex;
+   if(body->alive||!body->spatial.linked||!ActorMapDeathSource(body))return 0;
+  }
   ActorMapYieldInput(rows,cod1Actors+now.actorIndex,&q);
   if(q.state!=p->state||q.action!=p->action||q.category!=p->category||q.until!=p->until||
      q.scheduled!=p->scheduled||q.link.driver!=p->link.driver||q.link.blocker!=p->link.blocker)return 0;

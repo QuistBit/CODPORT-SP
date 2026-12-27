@@ -119,6 +119,9 @@ static int ActorMapStopScan(const cod1ActorLease_t*l,int now,cod1ActorLease_t*pe
  if(fail==27)cod1Actors[1].scriptedController.timer28++;
  if(fail==28)cod1Actors[1].turretMount.currentStack[0]++;
  if(fail==29)cod1Sentients[1].defaults.team++;
+ if(fail==30)cod1Actors[1].alive=1;
+ if(fail==31)cod1Actors[1].scriptedController.currentSource=0;
+ if(fail==32)cod1Actors[1].spatial.linked=0;
  stopped++;return fail!=17;
 }
 #define ActorMapPathOwner(c) (current)
@@ -134,7 +137,7 @@ static int ActorMapContactPeer(const cod1ActorLease_t*l,const cod1ActorLease_t*p
 static int ActorClockLease(const GscEntityRef*r,cod1ActorLease_t*out){
  if(ActorRefEqual(r,&coming.entity)&&cod1Actors[2].alive){*out=coming;return 1;}
  if(ActorRefEqual(r,&owner.entity)&&cod1Actors[0].alive){*out=owner;return 1;}
- if(!ActorRefEqual(r,&ally.entity)||!cod1Actors[1].alive)return 0;
+ if(!ActorRefEqual(r,&ally.entity)||(!cod1Actors[1].alive&&!ActorMapDeathSource(cod1Actors+1)))return 0;
  *out=ally;return 1;
 }
 #define ActorBspLinkedOwner(a) ((a)==cod1Actors+1)
@@ -573,6 +576,73 @@ static void routePlanes(void){
  memset(cod1SentientByEntity,0,sizeof(cod1SentientByEntity));
  printf("PASS %d retained and empty route decisions on six previous planes\n",total);
 }
+/* 53890 filters the excluded team once. The second pass still sees
+ * actors that left their team, up to 4C5FE. Compare path ownership,
+ * both clocks, pending bend, wait pair and whether legs were tested. */
+static void physicalTeams(void){
+ const int teams[]={4,0,1,2,3},cursors[]={0,-1,1},actions[]={100,211};
+ const float distance[]={34,111.5f};
+ cod1ActorRecord_t*a=cod1Actors,*b=a+1;
+ unsigned char*p=a->defaults.pathWords;
+ FILE*rows=NULL;
+ int fallen=0;
+ assert(!fopen_s(&rows,"physical-teams.bin","wb")&&rows);
+ for(int team=0;team<4;team++)for(int k=0;k<5;k++)for(int due=0;due<=1;due++)
+ for(int c=0;c<3;c++)for(int far=0;far<=1;far++)for(int g=0;g<=1;g++)
+ for(int i=0;i<2;i++)for(int j=0;j<2;j++){
+  float step=6,speed=120;
+  const int detached=teams[k]==4;
+  enter(actions[j],0);
+  level.time=185200;policy=0;
+  a->avoidance778=a->avoidance77c=(Cod1ObservationTarget){0};
+  a->mapPath.timeout=185050;a->defaults.cell0774=due?185050:186150;
+  a->rawGoalCell078f=1;a->defaults.allocation.cell025c=7;
+  a->defaults.lifeWords[(0x35c-0x26c)/4]=2047;
+  memcpy(a->defaults.lifeWords+(0x298-0x26c)/4,&step,4);
+  memcpy(a->defaults.lifeWords+(0x278-0x26c)/4,&speed,4);
+  cod1Sentients[0].defaults.team=team;cod1Sentients[1].defaults.team=teams[k];
+  cod1Sentients[0].rawGoal.position[0]=distance[i]+200*far;
+  b->alive=!detached;b->spatial.linked=1;b->defaults.allocation.cell025c=4;
+  b->scriptedController.timer28=detached?401:100;
+  b->scriptedController.currentSource=detached?42:1;
+  b->scriptedController.base_entered_ms=184350;
+  b->turretMount.currentStack[0]=detached?6:1;
+  b->rawGoalCell078f=g;b->mapPath.timeout=185550;
+  b->nativeData.entity.cell01a4=level.time;
+  g_entities[81].s.pos.trBase[0]=g_entities[81].r.currentOrigin[0]=distance[i];
+  C1PFSetShort(p,0x384,cursors[c]);C1PFSetShort(p,0x38a,81);
+  C1PFSetFloat(p,0x3ac,32);C1PFSetFloat(p,0x3b0,.001f);C1PFSetWord(p,0x3b8,16);
+  relinked=detached;reason[0]=0;
+  if(detached&&team==2&&!due&&!c&&!far&&g&&!i&&!j){
+   /* The independent stop query runs after the final leg check.
+    * It must not publish the wait against a missing body. */
+   cod1ActorRecord_t before=*a,other=*b;
+   for(int f=26;f<=32;f++){
+    fail=f;
+    assert(!choose()&&!memcmp(&before,a,sizeof(before)));
+    *b=other;cod1Sentients[1].defaults.team=4;
+   }
+   stopped=fail=reads=0;reason[0]=0;
+  }
+  cod1ActorRecord_t peer=*b;
+  assert(choose()&&!memcmp(&peer,b,sizeof(peer))&&!reason[0]);
+  int data[]={a->mapPath.category==7,a->mapPath.timeout,a->defaults.cell0774,
+    ActorMapYieldState(a),C1PFShort(p,0x384),C1PFShort(p,0x38a)==81,legs!=0};
+  assert(data[0]==stopped&&data[3]>=0&&C1PFShort(p,0x380)==3&&a->pathGraphReceipt==9);
+  assert(fwrite(data,sizeof(data),1,rows)==1);
+  if(detached){
+   assert(reads>=3&&data[5]&&ActorMapYieldState(b)==0);
+   if(data[3]){
+    b->spatial.linked=0;assert(ActorMapYieldState(a)==-1);b->spatial.linked=1;
+    a->avoidance77c.owner.generation++;assert(ActorMapYieldState(a)==-1);
+   }
+   ++fallen;
+  }
+  relinked=0;
+ }
+ assert(!fclose(rows)&&fallen==384);
+ puts("PASS 384 detached neighbours through active cover and combat search");
+}
 static void corpseTail(void){
  cod1ActorRecord_t*a=cod1Actors,*b=a+1,copy;
  unsigned char*p=a->defaults.pathWords;
@@ -685,6 +755,7 @@ static void peerProgress(void){
  printf("PASS %d retained reverse waits, 180 expiry and travel resumptions\n",timesHeld);
 }
 int main(void){
+ physicalTeams();
  peerProgress();
  corpseTail();
  routePlanes();
@@ -877,6 +948,7 @@ def main():
                         *flags, "owner.c", "/link", "/incremental:no"], cwd=path, check=True)
         subprocess.run([path / "owner.exe"], cwd=path, check=True)
         for key, count, size, expected in (
+                ("physical-teams", 1920, 28, "39519f57660afb58d46dcd8c635e8ec83cc67ccbb327063e9e3df4f28677dd34"),
                 ("wait-search", 1080, 28, "099834ea4f1d7f1e98cdf6d782df4dfe2132ef091502b6ba51d5d5748569c1fc"),
                 ("wait-peer", 90, 16, "b42a5af98377ddbf0e77b5d7f5a9497750fe2422880e59e72f0ed7372c86ce69")):
             rows = (path / (key + ".bin")).read_bytes()

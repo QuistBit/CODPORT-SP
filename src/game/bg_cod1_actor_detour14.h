@@ -184,7 +184,11 @@ static int C1AD14Inner(unsigned char *p,const C1AF14Frame *v,C1AF14Stage *s,
     }
     if((!player&&s->nearKind!=C1AF14_ACTOR)||(unsigned)s->nearIndex>=C1AF14_ROWS)return 0;
     r=v->members+s->nearIndex;
-    if(!player&&(r->kind!=C1AF14_ACTOR||r->motionKnown!=1||r->team!=v->members[v->owner].team||
+    /* 53890 already excluded the opposing team in C1AF14Scan. 53FEB
+     * uses the remaining physical obstruction, including a detached
+     * Actor that still owns a death controller and linked bounds. */
+    if(!player&&(r->kind!=C1AF14_ACTOR||r->motionKnown!=1||
+       (r->team==4&&(r->state!=6||r->action!=401))||
        !C1MMP14_Vec(r->delta)||!C1MMP14_Vec(v->velocity)||(unsigned)v->inRange>1u||
        C1AF14PossibleContact(r,s->nearSquared)))return 0;
     if(C1AD14BeforeBend(v,p,look)){

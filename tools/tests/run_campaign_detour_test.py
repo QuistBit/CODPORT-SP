@@ -10,6 +10,8 @@ FIXTURE = r"""
 #include <assert.h>
 #define ENTITYNUM_WORLD 1022
 #include <stdio.h>
+#include <io.h>
+#include <fcntl.h>
 #include <string.h>
 #include <math.h>
 #include "bg_cod1_actor_detour14.h"
@@ -175,7 +177,7 @@ static void falling(void){
   assert(ActorMapDetourPeer(&q,mask,base));
   q.damageAttacker.owner.epoch++;assert(!ActorMapDetourPeer(&q,mask,base));
  }
- puts("PASS 11 pending or falling bases, linked hull, damage owner and lifetime changes");
+ fprintf(stderr,"PASS 11 pending or falling bases, linked hull, damage owner and lifetime changes\n");
 }
 static void movementHit(void){
  int n=0;
@@ -205,7 +207,7 @@ static void movementHit(void){
   assert(!ActorMayMoveHit(81,82,&repeat));n++;
  }
  assert(n==22);
- puts("PASS 22 mayMoveToPoint hit/driver transitions, owner, phase, mask, category and reachability");
+ fprintf(stderr,"PASS 22 mayMoveToPoint hit/driver transitions, owner, phase, mask, category and reachability\n");
 }
 static void fallingWait(void){
  movementHit();
@@ -256,7 +258,7 @@ static void fallingWait(void){
   }
  }
  assert(checked==168);peerSetup();
- puts("PASS 12 direct/inherited waits with pending or active death, 168 stale or unlinked states");
+ fprintf(stderr,"PASS 12 direct/inherited waits with pending or active death, 168 stale or unlinked states\n");
 }
 static void owners(void){
  fallingWait();
@@ -335,8 +337,8 @@ static void owners(void){
   connected=reserved=g_entities[0].inuse=g_entities[0].r.linked=1;
  }
  C1PFSetShort(p,0x38a,81);assert(!ActorMapTravelStop(&a,6500));
- puts("PASS allied player 500 retained ticks, 10 invalid leases or hulls, mismatched tail");
- printf("PASS owner and peer generation, 500 retained ticks, 19 invalid stops\n");
+ fprintf(stderr,"PASS allied player 500 retained ticks, 10 invalid leases or hulls, mismatched tail\n");
+ fprintf(stderr,"PASS owner and peer generation, 500 retained ticks, 19 invalid stops\n");
 }
 /* Compare every byte, including the two retry clocks, the one-hop
  * wait, contact count and the three-point path after each decision.
@@ -353,7 +355,7 @@ static void combatDetours(int scene){
  static const int blocks[4]={7,0,1,3};
  int n;
  unsigned char p[C1PF_BYTES],out[C1PF_BYTES];
- FILE *results=fopen(linked?"near.bin":touch?"cursor.bin":held?"held.bin":world?"world.bin":"combat.bin","wb");
+ FILE *results=stdout;
  assert(results&&sizeof(int)==4&&sizeof(p)==984);
  for(n=0;n<32768;n++){
   C1AF14Frame v;
@@ -397,7 +399,7 @@ static void combatDetours(int scene){
   }else assert(!step.contact);
   assert(fwrite(out,1,sizeof(out),results)==sizeof(out));
  }
- assert(!fclose(results));
+ assert(!fflush(results));
 }
 /* GAME 53500 with an Actor yielding to a third Sentient. Both
  * references are separate from the short at path+38A. */
@@ -406,7 +408,7 @@ static void chainedDetours(void){
  static const int mode[4]={100,211,214,215},cursor[4]={0,1,-1,2};
  static const float d[8]={33.5f,37.4998f,37.5f,59,60,63,79,29};
  int inherited=0,local=0;
- FILE *f=fopen("chain.bin","wb");
+ FILE *f=stdout;
  assert(f);
  for(int i=0;i<16384;++i){
   C1AF14Frame v;
@@ -436,8 +438,8 @@ static void chainedDetours(void){
   inherited+=row[3]==2;local+=row[3]==1;
   assert(fwrite(row,1,sizeof(row),f)==sizeof(row)&&fwrite(out,1,sizeof(out),f)==sizeof(out));
  }
- assert(!fclose(f));
- printf("chains %d inherited, %d direct waits\n",inherited,local);
+ assert(!fflush(f));
+ fprintf(stderr,"chains %d inherited, %d direct waits\n",inherited,local);
 }
 /* Combined GAME 53500 and 52A30. Match reference bytes on both
  * edges of a clock interval with blocked movement in each direction. */
@@ -446,7 +448,7 @@ static void clockDetours(void){
  static const int mode[]={100,211,214,215},cursor[]={0,1,-1,0},now[]={7999,8000,8499,8500};
  static const float d[]={33.5f,37.4998f,37.5f,59,60,63,79,29};
  int retired=0;
- FILE *f=fopen("clock.bin","wb");
+ FILE *f=stdout;
  assert(f);
  for(int i=0;i<65536;i++){
   C1AF14Frame v;
@@ -477,8 +479,8 @@ static void clockDetours(void){
              step.links[0].blocker==2,s.probe};
   assert(fwrite(row,1,sizeof(row),f)==sizeof(row)&&fwrite(out,1,sizeof(out),f)==sizeof(out));
  }
- assert(!fclose(f));
- printf("clock: %d retired prefixes at the blocked bend\n",retired);
+ assert(!fflush(f));
+ fprintf(stderr,"clock: %d retired prefixes at the blocked bend\n",retired);
 }
 static void chainTiming(void){
  C1AF14Frame v;
@@ -511,9 +513,13 @@ static void chainTiming(void){
  assert(C1AF14Scan(p,&v,&step)&&!step.links[0].driver&&!step.links[0].blocker);
  v.category=7;v.members[0].link=(C1AF14Link){1,3};
  assert(C1AF14Scan(p,&v,&step)&&step.links[0].driver==1&&step.links[0].blocker==3);
- puts("PASS 104 root times, direct hold, reverse target, missing root, category and cycle");
+ fprintf(stderr,"PASS 104 root times, direct hold, reverse target, missing root, category and cycle\n");
 }
 int main(void){
+ /* Only matrix rows go to the binary pipe. Keep diagnostics on stderr. */
+ static char buffer[65536];
+ assert(_setmode(_fileno(stdout),_O_BINARY)!=-1);
+ assert(!setvbuf(stdout,buffer,_IOFBF,sizeof(buffer)));
  clockDetours();
  chainTiming();
  chainedDetours();
@@ -535,7 +541,7 @@ int main(void){
   assert(C1AF14Scan(p,&v,&step)&&step.contact==3&&step.nearIndex==2);
   v.members[2].trBase[0]=30;
   assert(C1AF14Scan(p,&v,&step)&&!step.contact);
-  puts("PASS physical contact survives a different nearest peer and a rejected velocity");
+  fprintf(stderr,"PASS physical contact survives a different nearest peer and a rejected velocity\n");
  }
  for(int k=0;k<8;k++){
   C1AF14Frame v;C1AF14Stage step;
@@ -554,7 +560,7 @@ int main(void){
   assert(step.deadline==((k&1)&&k!=3?0:v.deadline));
   assert(C1PFShort(p,0x384)==-1&&C1PFShort(p,0x38a)==81);
  }
- puts("PASS negative contact cursor retained at 59.99 and released at 60, invalid -2 rejected");
+ fprintf(stderr,"PASS negative contact cursor retained at 59.99 and released at 60, invalid -2 rejected\n");
  {
   C1AF14Member r={0};
   for(int hit=0;hit<=2048;hit++){
@@ -627,7 +633,7 @@ int main(void){
    }
   }
   assert(resumed==1024&&rejoined==1536&&waiting==384&&delayed==384&&paired==768);
-  printf("PASS travel pause resume=%d side=%d peer=%d delay=%d paired=%d\n",
+  fprintf(stderr,"PASS travel pause resume=%d side=%d peer=%d delay=%d paired=%d\n",
    resumed,rejoined,waiting,delayed,paired);
  }
  /* A follower uses the ordinary gait with the detour result. The route
@@ -754,7 +760,7 @@ int main(void){
    }
   }
   assert(paired==288&&delayed==144&&waiting==144&&continued==256);
-  printf("PASS blocked approach paired=%d peer-held=%d retry=%d live-retry=%d\n",paired,delayed,waiting,continued);
+  fprintf(stderr,"PASS blocked approach paired=%d peer-held=%d retry=%d live-retry=%d\n",paired,delayed,waiting,continued);
  }
  /* The selected peer can cross the 37.5 boundary during a live
   * retry. A stationary peer at the owner's goal needs a paired stop.
@@ -847,12 +853,50 @@ int main(void){
    assert(run(out,old,&v,&step,&scene)&&C1AF14KeepsPath(&v,&step)&&step.tail==2047);
    assert(!scene.probe&&!scene.world);
   }
-  printf("PASS short detour retained=%d paired-stop=%d independent live height and trajectory\n",retry,yield);
+  fprintf(stderr,"PASS short detour retained=%d paired-stop=%d independent live height and trajectory\n",retry,yield);
  }
- printf("PASS detour short=4 sides=2 blocked=1 nearest=2 retention=2 atomic-failures=%d\n",legs+queries);
+ fprintf(stderr,"PASS detour short=4 sides=2 blocked=1 nearest=2 retention=2 atomic-failures=%d\n",legs+queries);
  return 0;
 }
 """
+
+
+# Same order as the binary writes in main. Bound temporary storage even
+# for ASan runs with all 245760 state transitions enabled.
+VECTORS = (
+    (65536 * 1008, "5e076be3c5dd470b39060ce030099f6a424d708db9d3662664cb4604072a119e",
+     "65536 blocked bends over clock edges and 4840 retired paths"),
+    (16384 * 1016, "228771f1e77bade5c76ad3435f0fcaf38b6886f215aaa5c8f619673724eff1e3",
+     "16384 three-Actor decisions, 5287 inherited waits"),
+    (32768 * 1008, "38db2c0ada73acfd73fbe536034bd42a08753a6a0dffe31d3222305842a432ed",
+     "32768 combat detours and retained waits, actions 100, 211, 214, 215"),
+    (32768 * 1008, "b683f6634c1412e616189a1d857bea5aec283f334d1e080a20a56a3f8d3eee19",
+     "32768 close WORLD hits with retained combat paths and retry clocks"),
+    (32768 * 1008, "05a77edfd181622be00230c8b1fab17efae028f633f951fde51c2673a0b8dc4c",
+     "32768 prior categories 2, 3, 4 through actions 100, 211, 214, 215, 500"),
+    (32768 * 1008, "d57d19940918e243459b6cad8d4c74bcd66548c1f2b68c3f7d68b38cba294bf1",
+     "32768 negative cursors after physical contact"),
+    (32768 * 1012, "548fdb1097c9be527776fb65086034fda209ece28955184da215e1a2bf16473e",
+     "32768 typed hit decisions including 6144 new physical contacts"),
+)
+
+
+def verify_rows(stream):
+    for size, expected, description in VECTORS:
+        digest = hashlib.sha256()
+        left = size
+        while left:
+            chunk = stream.read(min(left, 1024 * 1024))
+            if not chunk:
+                raise ValueError(f"{description} ended after {size - left} of {size} bytes")
+            digest.update(chunk)
+            left -= len(chunk)
+        actual = digest.hexdigest()
+        if actual != expected:
+            raise ValueError(f"{description} SHA-256 {actual}, expected {expected}")
+        print("PASS", description, actual)
+    if stream.read(1):
+        raise ValueError("unexpected data after last detour matrix")
 
 
 def main():
@@ -888,47 +932,11 @@ def main():
         subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3", "/fp:precise",
                         "/I" + str(ROOT / "src/game"), "/I" + str(ROOT / "src/qcommon"),
                         *flags, "detour.c", "/link", "/incremental:no"], cwd=path, check=True)
-        subprocess.run([path / "detour.exe"], cwd=path, check=True)
-        clock = (path / "clock.bin").read_bytes()
-        digest = hashlib.sha256(clock).hexdigest()
-        if len(clock) != 65536 * 1008 or digest != "5e076be3c5dd470b39060ce030099f6a424d708db9d3662664cb4604072a119e":
-            raise ValueError(f"clock decisions {len(clock)} bytes, SHA-256 {digest}")
-        print("PASS 65536 blocked bends over clock edges and 4840 retired paths", digest)
-        del clock
-        chain = (path / "chain.bin").read_bytes()
-        digest = hashlib.sha256(chain).hexdigest()
-        if len(chain) != 16384 * 1016 or digest != "228771f1e77bade5c76ad3435f0fcaf38b6886f215aaa5c8f619673724eff1e3":
-            raise ValueError(f"chained yield decisions {len(chain)} bytes, SHA-256 {digest}")
-        print("PASS 16384 three-Actor decisions, 5287 inherited waits", digest)
-        del chain
-        near = (path / "near.bin").read_bytes()
-        digest = hashlib.sha256(near).hexdigest()
-        if len(near) != 32768 * 1012 or digest != "548fdb1097c9be527776fb65086034fda209ece28955184da215e1a2bf16473e":
-            raise ValueError(f"near plane decisions {len(near)} bytes, SHA-256 {digest}")
-        print("PASS 32768 typed hit decisions including 6144 new physical contacts", digest)
-        del near
-        cursor = (path / "cursor.bin").read_bytes()
-        digest = hashlib.sha256(cursor).hexdigest()
-        if len(cursor) != 32768 * 1008 or digest != "d57d19940918e243459b6cad8d4c74bcd66548c1f2b68c3f7d68b38cba294bf1":
-            raise ValueError(f"contact cursor decisions {len(cursor)} bytes, SHA-256 {digest}")
-        print("PASS 32768 negative cursors after physical contact", digest)
-        del cursor
-        held = (path / "held.bin").read_bytes()
-        digest = hashlib.sha256(held).hexdigest()
-        if len(held) != 32768 * 1008 or digest != "05a77edfd181622be00230c8b1fab17efae028f633f951fde51c2673a0b8dc4c":
-            raise ValueError(f"prior pose path decisions {len(held)} bytes, SHA-256 {digest}")
-        print("PASS 32768 prior categories 2, 3, 4 through actions 100, 211, 214, 215, 500", digest)
-        del held
-        wall = (path / "world.bin").read_bytes()
-        digest = hashlib.sha256(wall).hexdigest()
-        if len(wall) != 32768 * 1008 or digest != "b683f6634c1412e616189a1d857bea5aec283f334d1e080a20a56a3f8d3eee19":
-            raise ValueError(f"close WORLD hit decisions {len(wall)} bytes, SHA-256 {digest}")
-        print("PASS 32768 close WORLD hits with retained combat paths and retry clocks", digest)
-        result = (path / "combat.bin").read_bytes()
-        digest = hashlib.sha256(result).hexdigest()
-        if len(result) != 32768 * 1008 or digest != "38db2c0ada73acfd73fbe536034bd42a08753a6a0dffe31d3222305842a432ed":
-            raise ValueError(f"combat path decisions {len(result)} bytes, SHA-256 {digest}")
-        print("PASS 32768 combat detours and retained waits, actions 100, 211, 214, 215", digest)
+        with subprocess.Popen([path / "detour.exe"], cwd=path, stdout=subprocess.PIPE) as runner:
+            verify_rows(runner.stdout)
+            status = runner.wait()
+            if status:
+                raise subprocess.CalledProcessError(status, runner.args)
 
 
 if __name__ == "__main__":
