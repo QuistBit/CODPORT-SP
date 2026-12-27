@@ -316,10 +316,11 @@ static void CG_TouchItem( centity_t *cent ) {
 		return;
 	}
 
-//----(SA) wolf -- not allowing this for single player games
-//	if( cgs.gametype == GT_SINGLE_PLAYER) {
-//		return;
-//	}
+	/* CoD resolves a pickup against server-owned slots, clip and reserve
+	 * counts and the use target. A local RTCW touch cannot consume it. */
+	if ( cgs.cod1MapEntities && cgs.gametype == GT_SINGLE_PLAYER &&
+	     cent->currentState.modelindex > 0 && cent->currentState.modelindex < bg_numItems &&
+	     bg_itemlist[cent->currentState.modelindex].giType == IT_WEAPON ) return;
 
 //----(SA) autoactivate
 	if ( !cg_autoactivate.integer ||

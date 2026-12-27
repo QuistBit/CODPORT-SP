@@ -864,6 +864,9 @@ void CG_RegisterWeapon( int weaponNum ) {
 	vec3_t mins, maxs;
 	int i;
 
+	if ( weaponNum < WP_NONE || weaponNum >= WP_NUM_WEAPONS ) return;
+	if ( cgs.cod1MapEntities && cgs.gametype == GT_SINGLE_PLAYER &&
+	     !CW_WeaponDef( weaponNum ) ) return;
 	weaponInfo = &cg_weapons[weaponNum];
 
 	// don't bother trying
@@ -1189,6 +1192,12 @@ void CG_RegisterItemVisuals( int itemNum ) {
 	}
 
 	item = &bg_itemlist[ itemNum ];
+    if ( cgs.cod1MapEntities && cgs.gametype == GT_SINGLE_PLAYER &&
+         item->giType == IT_WEAPON && !CW_WeaponDef(item->giTag) ) {
+        /* No entry in the CoD registry. Never populate the world cache
+         * from the legacy item list for a native level. */
+        return;
+    }
     if ( cgs.cod1MapEntities && item->giType == IT_WEAPON && CW_WeaponDef(item->giTag) ) {
         const cwDef_t *def=CW_WeaponDef(item->giTag);char nativePath[MAX_QPATH];
         memset(itemInfo,0,sizeof(*itemInfo));itemInfo->registered=qtrue;

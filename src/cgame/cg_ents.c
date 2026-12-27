@@ -1032,6 +1032,44 @@ static qboolean CG_Cod1HealthKit(const gitem_t *item) {
 		  !Q_stricmp(item->classname,"item_health_large") );
 }
 
+/* The CoD world item already owns its origin, angular trajectory and
+ * placement. otherEntityNum2 is a drop flag, not a switch to an RTCW
+ * weapon presentation. An explicit CS_MODELS entry is authoritative,
+ * including its absence when registration failed. */
+static void CG_Cod1WeaponItem( centity_t *cent, const gitem_t *item ) {
+	const entityState_t *es = &cent->currentState;
+	const char *path = es->otherEntityNum2 ? "weapon-drop" : "weapon-world";
+	refEntity_t ent;
+	qhandle_t model = 0;
+	if ( es->modelindex2 ) {
+		if ( es->modelindex2 > 0 && es->modelindex2 < MAX_MODELS ) {
+			const char *name = CG_ConfigString( CS_MODELS + es->modelindex2 );
+			if ( name && !Q_stricmpn( name, "xmodel/", 7 ) && name[7] ) {
+				model = cgs.gameModels[es->modelindex2];
+			}
+		}
+		if ( model <= 0 ) path = "weapon-slot-missing";
+	} else if ( item->giTag > WP_NONE && item->giTag < WP_NUM_WEAPONS && CW_WeaponDef( item->giTag ) ) {
+		/* Inventory exchange creates a new entity. Its weapon may
+		 * never have appeared in the initial CS_ITEMS list. */
+		if ( !cg_items[es->modelindex].registered ) CG_RegisterItemVisuals( es->modelindex );
+		model = cg_items[es->modelindex].models[0];
+		if ( model <= 0 ) path = "weapon-model-missing";
+	} else {
+		path = "weapon-definition-missing";
+	}
+	if ( model > 0 ) {
+		memset( &ent, 0, sizeof( ent ) );
+		ent.hModel = model;
+		ent.entityNum = es->number;
+		VectorCopy( cent->lerpOrigin, ent.origin );
+		VectorCopy( cent->lerpOrigin, ent.oldorigin );
+		AnglesToAxis( cent->lerpAngles, ent.axis );
+		trap_R_AddRefEntityToScene( &ent );
+	}
+	if ( cg_renderTestActive ) CG_RenderTestObserved( cent, path, model, model > 0 );
+}
+
 static void CG_Item( centity_t *cent ) {
 	refEntity_t ent;
 	entityState_t       *es;
@@ -1048,8 +1086,9 @@ static void CG_Item( centity_t *cent ) {
 
 	// (item index is stored in es->modelindex for item)
 
-	if ( es->modelindex >= bg_numItems ) {
+	if ( es->modelindex < 0 || es->modelindex >= bg_numItems ) {
 		CG_Error( "Bad item index %i on entity", es->modelindex );
+		return;
 	}
 
 	// if set to invisible, skip
@@ -1058,6 +1097,10 @@ static void CG_Item( centity_t *cent ) {
 	}
 
 	item = &bg_itemlist[ es->modelindex ];
+	if ( cgs.cod1MapEntities && cgs.gametype == GT_SINGLE_PLAYER && item->giType == IT_WEAPON ) {
+		CG_Cod1WeaponItem( cent, item );
+		return;
+	}
 	cod1HealthKit = cg_gameType.integer == GT_SINGLE_PLAYER &&
 		cgs.cod1MapEntities && CG_Cod1HealthKit(item);
 
@@ -1125,20 +1168,17 @@ static void CG_Item( centity_t *cent ) {
 			ent.nonNormalizedAxes = qtrue;
 
 		} else {                                // then default to laying it on it's side
-            qboolean cod1MapItem=CW_WeaponDef(item->giTag) && !es->otherEntityNum2;
-			if ( !cod1MapItem && !cg_items[es->modelindex].models[2] ) {
+			if ( !cg_items[es->modelindex].models[2] ) {
 				cent->lerpAngles[2] += 90;
 			}
 
 			AnglesToAxis( cent->lerpAngles, ent.axis );
 
 			// increase the size of the weapons when they are presented as items
-            if(!cod1MapItem) {
-				VectorScale( ent.axis[0], 1.5, ent.axis[0] );
-				VectorScale( ent.axis[1], 1.5, ent.axis[1] );
-				VectorScale( ent.axis[2], 1.5, ent.axis[2] );
-				ent.nonNormalizedAxes = qtrue;
-            }
+			VectorScale( ent.axis[0], 1.5, ent.axis[0] );
+			VectorScale( ent.axis[1], 1.5, ent.axis[1] );
+			VectorScale( ent.axis[2], 1.5, ent.axis[2] );
+			ent.nonNormalizedAxes = qtrue;
 
 			VectorCopy( cent->lerpOrigin, ent.origin );
 			VectorCopy( cent->lerpOrigin, ent.oldorigin );
