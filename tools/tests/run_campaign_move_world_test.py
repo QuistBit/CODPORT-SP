@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 GAME = ROOT / "tools/source-revisions/campaign/src/game"
 FIXTURE = r"""
 #include <assert.h>
+#include <math.h>
 #include <stdint.h>
 #include <string.h>
 #include <stdio.h>
@@ -73,13 +74,15 @@ static int G_Cod1EntitySameAllocation(const GscEntityRef*q){return current&&q&&q
 #include "channels.inc"
 #define MAX_STRING_CHARS 64
 #define CS_MODELS 1
-typedef struct {unsigned type;int integer;char string[64];} GscStringCastValue;
+typedef struct {unsigned type;int integer;float number;char string[64];} GscStringCastValue;
 typedef struct {int version;} GscMapExecutionCertificate;
 static struct {GscMapExecutionCertificate map_certificate;} cod1ActorPrefixHost={{1}};
 static int checks,fault,fields;
 static int checkMap(GscMapExecutionCertificate*map){
  ++checks;
  if(fault==1&&checks==2)g_entities[1].spawnflags^=8;
+ if(fault==7&&checks==2)g_entities[1].wait=3;
+ if(fault==8&&checks==2)g_entities[1].random=3;
  if(fault==6&&checks==2)current=0;
  if(fault==2&&checks==2)cod1PathEntities[1].entity.generation++;
  return fault!=3&&map->version==1;
@@ -100,7 +103,65 @@ static struct {int(*validate)(void*,const GscEntityRef*);} host={validate};
 static uint64_t intake,testActorId;
 #define G_Cod1SpawnerIntakeIdentity(q) (intake)
 #define G_Cod1ActorPresenceRead(q,p,e,n) ((*(p)=testActorId),1)
+#define Cod1CampaignPlayerHealthName(...) NULL
+#define G_Cod1PlayerHealthFieldRead(...) 0
+#define G_Cod1EntityReadClassnameField(...) 0
+#define G_Cod1SpawnerCountRead(...) 0
+#define Cod1CampaignVehicleField(...) 0
+#define G_Cod1ActorReadMapModelField(...) 0
+#define G_Cod1ActorReadMapPoseField(...) 0
+#define G_Cod1ActorReadRuntimeField(...) 0
+static int fallback;
+static int reject(void*u,const GscEntityRef*q,const char*n,GscStringCastValue*v,char*msg,size_t cap){
+ ++fallback;return 0;
+}
+static struct {int(*read)(void*,const GscEntityRef*,const char*,GscStringCastValue*,char*,size_t);} others={reject};
+#define G_Cod1ActorTrainingFieldHost() (&others)
+#define Q_stricmp _stricmp
 #include "fields.inc"
+static int reads,rejects;
+static void timing(const char*name,float number,int expected){
+ GscStringCastValue out,before;
+ GscEntityRef ref={1,2,3};
+ checks=fallback=0;
+ memset(&out,0x55,sizeof(out));before=out;
+ assert(Cod1CampaignFieldRead(NULL,&ref,name,&out,NULL,0)==expected);
+ assert(!cod1MapModelReading&&!fallback);
+ if(expected){
+  GscStringCastValue want={0};want.type=4;want.number=number;
+  assert(checks==2&&!memcmp(&want,&out,sizeof(want)));++reads;
+ }else{assert(!memcmp(&out,&before,sizeof(out)));++rejects;}
+}
+static void triggerTime(void){
+ C1PathEntityRecord*r=cod1PathEntities+1;
+ gentity_t*e=g_entities+1;
+ GscEntityRef saved=r->entity;
+ float w=e->wait,v=e->random;
+ int i;
+ r->present=1;r->birth=3;r->entity=(GscEntityRef){1,2,3};
+ timing("Wait",w,1);timing("RANDOM",v,1);
+ if(!r->once&&r->kind==2){
+  r->multipleWait=e->wait=.5f;r->multipleRandom=e->random=.125f;
+  e->nextthink=123456;
+  timing("Wait",.5f,1);timing("wait",.5f,1);timing("Random",.125f,1);
+  e->nextthink=0;
+  e->wait=.75f;timing("wAiT",0,0);e->wait=.5f;
+  e->random=.25f;timing("wait",0,0);e->random=.125f;
+  r->multipleWait=e->wait=INFINITY;timing("Wait",0,0);
+  r->multipleWait=e->wait=-.25f;timing("WAIT",-.25f,1);
+  r->multipleRandom=e->random=INFINITY;timing("random",0,0);
+  r->multipleRandom=e->random=-99.5f;timing("random",-99.5f,1);
+  r->multipleWait=e->wait=w;r->multipleRandom=e->random=v;
+ }
+ for(i=1;i<=8;i++){
+  fault=i;timing("Wait",0,0);
+  current=1;e->wait=w;e->random=v;e->spawnflags=r->spawnflags;r->entity.generation=2;
+  timing("Random",0,0);
+  current=1;e->wait=w;e->random=v;e->spawnflags=r->spawnflags;r->entity.generation=2;
+  fault=0;
+ }
+ r->present=0;timing("Wait",0,0);r->birth=0;r->entity=saved;
+}
 static void fieldValue(int kind,int expected){
  GscStringCastValue result,before;
  GscEntityRef ref={1,2,3};
@@ -374,16 +435,16 @@ int main(void){
    r->spawnflags=e->spawnflags=i;e->s.eType=ET_INVISIBLE;e->classname="trigger_multiple";
    e->touch=(i&8)?NULL:G_Cod1TriggerMultipleTouch;
    r->nativeContents=G_Cod1TriggerMultipleContents(i);e->r.contents=(int)r->nativeContents;
-   assert(!(mask&r->nativeContents));check(mask,1);triggerFields();
+   assert(!(mask&r->nativeContents));check(mask,1);triggerFields();triggerTime();
    r->kind=14;check(mask,0);
    e->classname="trigger_friendlychain";check(mask,0);
-   e->target="";check(mask,0);e->target="chain_target";check(mask,1);triggerFields();
+   e->target="";check(mask,0);e->target="chain_target";check(mask,1);triggerFields();triggerTime();
    ++e->s.modelindex;check(mask,0);--e->s.modelindex;
    e->touch=e->touch?NULL:G_Cod1TriggerMultipleTouch;check(mask,0);
    e->touch=(i&8)?NULL:G_Cod1TriggerMultipleTouch;
    r->kind=2;check(mask,0);e->classname="trigger_multiple";e->target=NULL;
    r->once=1;e->classname="trigger_once";check(mask,0);
-   e->wait=r->multipleWait=-1;check(mask,1);
+   e->wait=r->multipleWait=-1;check(mask,1);triggerTime();
    r->once=0;e->classname="trigger_multiple";e->wait=r->multipleWait=0;
    ++e->spawnflags;check(mask,0);--e->spawnflags;
    e->r.contents^=1;check(mask,0);e->r.contents^=1;
@@ -558,6 +619,8 @@ int main(void){
   printf("PASS %u single-byte world changes including inactive rows\n",comparisons);
  }
  assert(fields==128);
+ assert(reads==704&&rejects==3520);
+ printf("PASS trigger seconds, %d reads and %d refused changes without actor fallback\n",reads,rejects);
  spawnerFields();assert(fields==128+257);
  modelFields();assert(fields==128+257+257);
  healthFields();assert(fields==128+257+257+12);
@@ -583,6 +646,8 @@ def main():
     fields = (health[health.index("typedef struct {"):health.index("static int Cod1HealthResource(")] +
               registry[registry.index("static int Cod1PathEntitySpawnerCurrent("):registry.index("static int Cod1PathEntityBrushBorn(")] +
               host[host.index("static int Cod1CampaignModelValue("):host.index('#include "../g_cod1_vehicle.h"', host.index("static int Cod1MapModelRead("))])
+    a = host.index("static int Cod1CampaignFieldRead(")
+    fields += "\n" + host[a:host.index("\n}", a) + 2]
     row = (src[src.index("typedef struct {int active,kind;"):src.index("/* Keep the original constructor receipt.")] +
            src[src.index("enum { C1NW_TRIGGER="):].split(";", 1)[0] + ";\n" +
            src[src.index("static int Cod1NavigationObserve("):src.index('#include "g_cod1_contact_world.inc"')])
