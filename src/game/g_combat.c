@@ -43,11 +43,14 @@ If you have questions concerning this license or the applicable additional terms
 typedef struct GscCombatContext_s {
 	const GscCombatEventTicket *ticket;
 	int radius;
+    float selfYaw;
 	struct GscCombatContext_s *previous;
 } GscCombatContext;
 static GscCombatContext *gscCombatContext;
 #if defined(COD1_LOCATION_TRACE_VERSION)
 int G_Cod1PlayerRadiusDeath( const GscCombatEventTicket *ticket );
+int G_Cod1PlayerSourceDeath( const GscCombatEventTicket *ticket, int direct, float selfYaw );
+int G_Cod1GscNativeCampaignActive( void );
 #include "g_cod1_entity_host.h"
 #include "gsc_host/g_cod1_actor_bullet.h"
 #define COD1_PLAYER_BLAST 1
@@ -392,11 +395,17 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 	/* The original client death producer follows its admission guards. */
 	if ( !G_Cod1GscTestCombatDeathEvent( ticket ) ) return;
 #if defined(COD1_LOCATION_TRACE_VERSION)
-	/* The notification is already committed. Keep the local player's
-	 * map entity, death event and weapon drop on the campaign path. */
-	if ( gscCombatContext && ticket == gscCombatContext->ticket &&
-		 gscCombatContext->radius && self == g_entities ) {
-		int handled = G_Cod1PlayerRadiusDeath( ticket );
+	/* Damage and death have already been dispatched for this ticket.
+	 * The ordinary campaign keeps its player allocated for the death menu. */
+	if ( self == g_entities && g_gametype.integer == GT_SINGLE_PLAYER ) {
+		int ownedDamage = gscCombatContext && ticket == gscCombatContext->ticket;
+		int handled = 0;
+		if ( ownedDamage && gscCombatContext->radius )
+			handled = G_Cod1PlayerRadiusDeath( ticket );
+		if ( !handled && ownedDamage && (attacker == self || attacker == g_entities + ENTITYNUM_WORLD) )
+			handled = G_Cod1PlayerSourceDeath( ticket, 0, gscCombatContext->selfYaw );
+		if ( !handled && !gscCombatContext && attacker == self && inflictor == self && meansOfDeath == MOD_SUICIDE )
+			handled = G_Cod1PlayerSourceDeath( ticket, 1, 0 );
 		if ( handled < 0 ) G_Error( "Campaign player death lost its damage owner at %d", level.time );
 		if ( handled ) return;
 	}
@@ -953,6 +962,22 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 	context.radius = ( dflags & DAMAGE_RADIUS ) != 0;
 	G_Cod1GscTestCombatCapture( targ,
 		attacker ? attacker : &g_entities[ENTITYNUM_WORLD], &ticket );
+#if defined(COD1_LOCATION_TRACE_VERSION)
+	context.selfYaw = 0;
+	if ( targ == g_entities && attacker == targ && ticket.tracked && ticket.sourceTracked == 1 &&
+		 g_gametype.integer == GT_SINGLE_PLAYER && G_Cod1GscNativeCampaignActive() ) {
+		/* Preserve LookAtKiller's self-hit direction before any damage
+		 * callback can retire the projectile. A null inflictor is WORLD. */
+		const gentity_t *hit = inflictor ? inflictor : &g_entities[ENTITYNUM_WORLD];
+		if ( hit == targ ) {
+			context.selfYaw = targ->s.angles[YAW];
+		} else {
+			vec3_t dir;
+			VectorSubtract( hit->s.pos.trBase, targ->s.pos.trBase, dir );
+			context.selfYaw = vectoyaw( dir );
+		}
+	}
+#endif
 #endif
 
 	if ( !targ->takedamage ) {

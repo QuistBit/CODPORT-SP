@@ -64,7 +64,12 @@ void trap_LinkEntity(gentity_t *p){
  assert(p==g_entities&&p->r.contents==CONTENTS_CORPSE&&p->die==NULL);
  ++links;
 }
-int G_Cod1MapDropsReady(uint64_t epoch,int time){return selected&&epoch==17&&time==level.time;}
+static uint64_t cod1EntityEpoch=17;
+static int cod1EntityActive=1,cod1EntityReady=1,retireWorld;
+int G_Cod1MapDropsReady(uint64_t epoch,int time){
+ if(retireWorld)cod1EntityReady=0;
+ return selected&&epoch==17&&time==level.time;
+}
 int G_Cod1DroppedItemSpawn(const cod1DroppedItemRequest_t*q,GscEntityRef*out,char*e,size_t cap){
  assert(q->cwIndex==12&&q->reserve==0&&q->clip==0);request=*q;*out=drop;++created;return 1;
 }
@@ -74,9 +79,18 @@ static int captureLife(const gentity_t*t,GscEntityRef*out){
  *out=player;return t==g_entities;
 }
 #define G_Cod1EntityCapture captureLife
+#include "gsc_host/g_cod1_damage_source.inc"
 @DAMAGE@
 void G_Cod1GscTestCombatCapture(gentity_t*t,gentity_t*shooter,GscCombatEventTicket*q){
- assert(t==g_entities&&shooter==g_entities+178);
+ assert(t==g_entities);
+ if(shooter==g_entities||shooter==g_entities+ENTITYNUM_WORLD){
+  memset(q,0,sizeof(*q));q->tracked=1;q->owner=player;q->ownerAddress=t;q->attackerAddress=shooter;
+  q->sourceTracked=G_Cod1DamageSourceCapture(shooter,&q->source)?1:-1;
+  q->attacker.kind=GSC_EVENT_UNDEFINED;
+  if(shooter==g_entities){q->attacker.kind=GSC_EVENT_ENTITY;q->attacker.entity=q->source.entity;}
+  return;
+ }
+ assert(shooter==g_entities+178);
  q->tracked=1;q->owner=player;q->ownerAddress=t;q->attacker.kind=GSC_EVENT_ENTITY;
  q->attacker.entity=vehicle;q->attackerAddress=shooter;
 }
@@ -85,7 +99,7 @@ int G_Cod1GscVehicleImpactEvent(const GscCombatEventTicket*q,int take,int damage
  assert(!projectileNotes?(damage&&take==projected):(!damage&&!take));
  return ++projectileNotes!=rejectVehicle;
 }
-#include "gsc_host/g_cod1_actor_player_death.inc"
+@PLAYER_HOST@
 @COMMIT@
 #define G_Cod1MapEntities() campaign
 #define g_gametype testGametype
@@ -94,6 +108,96 @@ static vmCvar_t testGametype={.integer=GT_SINGLE_PLAYER};
 @OWNER_TYPE@
 static void project(playerState_t*ps,entityState_t*s){
 @PROJECT_TYPE@
+}
+static int legacy,damageNotes,deathNotes,deathDenied,deathErrors,skipSource;
+static int TestDamageEvent(const GscCombatEventTicket*t,int take){
+ assert(t->tracked&&take==160&&!damageNotes&&!deathNotes);damageNotes++;
+ if(skipSource)((GscCombatEventTicket*)t)->sourceTracked=0;
+ return 1;
+}
+static int TestDeathEvent(const GscCombatEventTicket*t){
+ assert(t->tracked&&!deathNotes&&t->ownerAddress==g_entities);
+ deathNotes++;return !deathDenied;
+}
+#define G_Cod1GscTestCombatDamageEvent TestDamageEvent
+#define G_Cod1GscTestCombatDeathEvent TestDeathEvent
+#define G_Error(...) (++deathErrors)
+static float TestYaw(const float d[3]){
+ float yaw=(float)(atan2((double)d[1],(double)d[0])*180.0/3.141592653589793);
+ return yaw<0?yaw+360.0f:yaw;
+}
+#define vectoyaw TestYaw
+#ifndef COD1_LOCATION_TRACE_VERSION
+#define COD1_LOCATION_TRACE_VERSION 1
+#endif
+@CONTEXT@
+static void TestPlayerDie(gentity_t*self,gentity_t*inflictor,gentity_t*attacker,int damage,int meansOfDeath){
+@ENTRY@
+ ++legacy;
+}
+static void TestLethalDamage(gentity_t*inflictor,gentity_t*attacker,int dflags){
+ gentity_t*targ=g_entities;int mod=MOD_GRENADE,take=160;
+@CAPTURE@
+ (void)sizeof(cod1HeadShot);
+@SOURCE@
+ targ->health-=take;
+ if(!G_Cod1GscTestCombatDamageEvent(&ticket,take))return;
+@DISPATCH@
+}
+static void ResetSource(void){
+ gentity_t*t=g_entities,*world=g_entities+ENTITYNUM_WORLD;
+ memset(t,0,sizeof(*t));memset(&client,0,sizeof(client));
+ client.pers.connected=CON_CONNECTED;client.ps.pm_type=PM_NORMAL;client.ps.ammo[3]=30;
+ client.ps.stats[STAT_HEALTH]=100;client.ps.persistant[PERS_SPAWN_COUNT]=3;
+ t->health=100;t->client=&client;t->inuse=t->takedamage=qtrue;
+ t->r.linked=qtrue;t->r.maxs[2]=48;t->r.mins[2]=-24;t->r.currentOrigin[2]=11;
+ t->r.currentAngles[YAW]=90;t->s.angles[YAW]=43;t->r.contents=CONTENTS_BODY;
+ t->s.eType=ET_PLAYER;t->s.weapon=WP_COLT;t->die=TestPlayerDie;
+ world->s.number=ENTITYNUM_WORLD;world->classname="worldspawn";world->r.currentOrigin[1]=80;
+ legacy=damageNotes=deathNotes=deathDenied=deathErrors=skipSource=retireWorld=0;
+ cod1EntityReady=selected=lifetime=fence=same=campaign=1;
+ events=links=created=deny=0;
+}
+static void SourceDeathTests(void){
+ gentity_t*t=g_entities,*world=g_entities+ENTITYNUM_WORLD,*projectile=g_entities+41;
+ for(int radius=0;radius<2;radius++){
+  int flags=radius?DAMAGE_RADIUS:0;
+  ResetSource();TestLethalDamage(NULL,NULL,flags);
+  printf("WORLD radius=%d legacy=%d damage=%d death=%d events=%d drops=%d\n",radius,legacy,damageNotes,deathNotes,events,created);fflush(stdout);
+  assert(!legacy&&!deathErrors&&damageNotes==1&&deathNotes==1&&events==1&&created==1&&links==1);
+  assert(t->enemy==world&&t->s.weapon==WP_NONE&&client.ps.stats[STAT_DEAD_YAW]==90);
+  assert(client.ps.stats[STAT_HEALTH]==-60&&client.respawnTime==level.time+1700&&G_Cod1DeadPlayer(t));
+  assert(t->r.contents==CONTENTS_CORPSE&&t->r.linked&&t->r.maxs[2]==16);
+  project(&client.ps,&t->s);assert(GscTestStartupPlayerType(t,3));
+  assert(!gscCombatContext);
+  ResetSource();projectile->s.pos.trBase[0]=-40;TestLethalDamage(projectile,t,flags);
+  assert(!legacy&&!deathErrors&&damageNotes==1&&deathNotes==1&&events==1&&created==1&&links==1);
+  assert(t->enemy==t&&client.ps.stats[STAT_DEAD_YAW]==180&&G_Cod1DeadPlayer(t));
+  ResetSource();deny=CONTENTS_NODROP;TestLethalDamage(world,world,flags);
+  assert(!legacy&&!created&&events==1&&links==1&&G_Cod1DeadPlayer(t));
+  ResetSource();client.ps.ammo[3]=0;TestLethalDamage(t,t,flags);
+  assert(!legacy&&!created&&events==1&&links==1&&client.ps.stats[STAT_DEAD_YAW]==43);
+  ResetSource();deathDenied=1;TestLethalDamage(NULL,NULL,flags);
+  assert(deathNotes==1&&!legacy&&!events&&!links&&!created&&!deathErrors);
+  ResetSource();retireWorld=1;TestLethalDamage(NULL,NULL,flags);
+  assert(deathErrors==1&&!legacy&&!created&&!links&&!events);
+  ResetSource();lifetime=0;TestLethalDamage(t,t,flags);
+  assert(deathErrors==1&&!legacy&&!created&&!links&&!events);
+  ResetSource();skipSource=1;TestLethalDamage(t,t,flags);
+  assert(legacy==1&&!deathErrors&&!created&&!links&&!events);
+ }
+ ResetSource();t->health=client.ps.stats[STAT_HEALTH]=0;
+ TestPlayerDie(t,t,t,100000,MOD_SUICIDE);
+ assert(!damageNotes&&deathNotes==1&&!legacy&&created==1&&links==1&&events==1);
+ assert(client.ps.stats[STAT_DEAD_YAW]==43&&t->enemy==t&&G_Cod1DeadPlayer(t));
+ TestPlayerDie(t,t,t,100000,MOD_SUICIDE);
+ assert(deathNotes==1&&links==1&&events==1&&created==1);
+ ResetSource();campaign=0;TestLethalDamage(NULL,NULL,0);assert(legacy==1&&!created&&!events);
+ ResetSource();g_gametype.integer=GT_TEAM;TestLethalDamage(t,t,0);assert(legacy==1&&!created&&!events);
+ g_gametype.integer=GT_SINGLE_PLAYER;
+ ResetSource();client.ps.persistant[PERS_HWEAPON_USE]=1;TestLethalDamage(t,t,0);assert(legacy==1&&!created&&!events);
+ ResetSource();TestPlayerDie(t,t,t,5,MOD_GRENADE);assert(legacy==1&&!created&&!events);
+ puts("PASS WORLD, self and direct suicide: one GSC death, map weapon, menu, stale, unsupported and multiplayer routes");
 }
 static int reports,blocked,steps;
 static int stillActive(void*ctx){return ctx==&steps&&++steps!=blocked;}
@@ -242,6 +346,7 @@ int main(void){
   assert(!G_Cod1VehiclePlayerImpact(&vehicle,&player,zero,100,1)&&projectileNotes==1&&t->health==25);
  }
  puts("PASS vehicle bullet and 2000 projectile hits, three-quarter damage, direct impulse, splash, yaw and god");
+ SourceDeathTests();
  puts("PASS bullet and radius death, view, drop, player event, receipt, stale and excluded causes");
  return 0;
 }
@@ -280,13 +385,25 @@ def main():
         projection.append(bg[start:bg.index("s->number =", start)].strip())
     assert projection[0] == projection[1]
     code = code.replace("@PROJECT_TYPE@", projection[0])
+    base = ROOT / "src/game"
+    host = (base / "gsc_host/g_cod1_actor_player_death.inc").read_text(encoding="utf-8")
+    combat = (base / "g_combat.c").read_text(encoding="utf-8")
+    def part(begin, end, after=""):
+        start = combat.index(begin, combat.index(after))
+        return combat[start:combat.index(end, start)]
+    code = code.replace("@PLAYER_HOST@", host)
+    code = code.replace("@CONTEXT@", part("typedef struct GscCombatContext_s", "#if defined(COD1_LOCATION_TRACE_VERSION)"))
+    code = code.replace("@ENTRY@", part("#if defined(COD1_GSC_TEST_WIP)", "//----(SA) commented out as we have no hook", "void player_die("))
+    code = code.replace("@CAPTURE@", part("#if defined(COD1_GSC_TEST_WIP)", "if ( !targ->takedamage", "void G_Damage("))
+    code = code.replace("@SOURCE@", part("if ( !inflictor )", "// shootable doors", "void G_Damage("))
+    code = code.replace("@DISPATCH@", part("targ->enemy = attacker;", "// if we freed ourselves", "void G_Damage("))
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "target.c").write_text(code, encoding="utf-8")
         flags = ["/Od", "/fsanitize=address", "/Zi"] if args.asan else ["/O2", "/fp:precise"]
         subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", *flags,
                         "/I" + str(GAME / "cod1_gsc"), "/I" + str(GAME),
-                        "/I" + str(ROOT / "src/game/cod1_gsc"), "/I" + str(ROOT / "src/game"), "/I" + str(ROOT / "src/qcommon"),
+                        "/I" + str(base / "gsc_host"), "/I" + str(ROOT / "src/game/cod1_gsc"), "/I" + str(ROOT / "src/game"), "/I" + str(ROOT / "src/qcommon"),
                         "target.c", "/link", "/incremental:no"], check=True, cwd=path)
         subprocess.run([path / "target.exe"], check=True, cwd=path)
 
