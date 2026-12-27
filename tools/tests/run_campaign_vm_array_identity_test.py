@@ -544,8 +544,65 @@ static void check_pair_store(void){
     assert(valid>=64&&failed>=64);
     printf("PASS eager/pair commit differential success=%d failure=%d\n",valid,failed);
 }
+static void check_field_bits(void){
+    static int refs[GSC_ARRAY_CONTAINER_STORAGE],want[GSC_ARRAY_CONTAINER_STORAGE];
+    unsigned seed=0x2003;
+    int i,round,used=0;
+    reset();
+    v.state_fields=NULL;v.state_field_capacity=0;
+    v.state_field_limit=GSC_STATE_FIELD_OWNED_LIMIT;
+    assert(state_fields_reserve_free(&v,1,1)&&state_fields_scan_end(&v)==0);
+    for(round=0;round<384;round++){
+        int n,known,end;
+        if(round==96)assert(state_fields_reserve_free(&v,GSC_STATE_FIELD_OWNED_LIMIT/2,1));
+        for(i=0;i<8;i++){
+            int slot;
+            StateField item={0};
+            seed=seed*1664525u+1013904223u;
+            slot=(int)((seed>>7)%v.state_field_capacity);
+            if(i==0)slot=v.state_field_capacity-1;
+            if(i==1)slot=(round&3)*31;
+            item.used=1;item.owner_kind=V_LEVEL;
+            snprintf(item.name,sizeof(item.name),"field_%d",slot%111);
+            if((seed&7u)<4u)reference(&item.value,1+(seed>>16)%N);
+            else{item.value.kind=V_NUMBER;item.value.number=4;}
+            if((seed>>13)%6==0)state_field_erase(&v,slot);
+            else state_field_publish(&v,slot,&item);
+        }
+        assert(state_fields_indexed(&v));
+        end=state_fields_scan_end(&v);known=0;
+        for(n=0;n<v.state_field_capacity;n++)if(v.state_fields[n].used&&v.state_fields[n].value.kind==V_ARRAY){
+            int found=state_array_field_next(&v,known,end);
+            assert(found==n);known=n+1;used++;
+        }
+        assert(state_array_field_next(&v,known,end)==end);
+        assert(r238_cow_references(&v,NULL,refs,1));
+        assert(r238_cow_references_reference(&v,NULL,want,1));
+        assert(!memcmp(refs,want,sizeof(refs)));
+    }
+    assert(used>50000);
+    /* A foreign arena or inconsistent index metadata still walks every
+     * used field, including an invalid handle in the last physical slot. */
+    v.field_index_end_plus1=0;
+    memset(v.field_array_bits,0,sizeof(v.field_array_bits));
+    v.state_fields[v.state_field_capacity-1].used=1;
+    reference(&v.state_fields[v.state_field_capacity-1].value,N+1);
+    assert(!r238_cow_references(&v,NULL,refs,1)&&strstr(v.error,"live graph invalid"));
+    v.error[0]=0;
+    state_fields_release(&v);
+    assert(state_fields_reserve_free(&v,1,1)&&state_fields_scan_end(&v)==0);
+    {
+        StateField item={0};
+        item.used=1;item.owner_kind=V_LEVEL;strcpy(item.name,"new_field");
+        memset(v.field_array_bits,0xff,sizeof(v.field_array_bits));
+        state_field_publish(&v,5,&item);
+        assert(state_fields_indexed(&v)&&state_array_field_next(&v,0,6)==6);
+    }
+    state_fields_release(&v);
+    printf("PASS physical field roots, 384 indexed walks, %d live array checks\n",used);
+}
 int main(void){
-    check_pair_store();check_cow_directory();check_empty_wait();check_identity();check_tail();check_move();check_invalid();check_interleaved();check_root_log();check_pending();
+    check_field_bits();check_pair_store();check_cow_directory();check_empty_wait();check_identity();check_tail();check_move();check_invalid();check_interleaved();check_root_log();check_pending();
     puts("PASS array roots identity tail compaction sparse remap validation pins");return 0;
 }
 """

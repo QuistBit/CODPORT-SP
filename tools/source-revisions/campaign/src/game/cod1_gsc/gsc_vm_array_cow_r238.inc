@@ -158,7 +158,13 @@ static int r238_cow_references(GscRuntime*r,const ArrayLvalue*path,int*refs,int 
 #define R238_COUNT(qp) R600_VISIT(qp,1)
  if(!r->r238_array_value_cow_enabled)goto original;
  if(r->game_array_enabled)R238_COUNT(&r->game_array_root);
- for(n=0;n<r->state_field_capacity;n++)if(r->state_fields[n].used)R238_COUNT(&r->state_fields[n].value);
+ {
+  const int indexed=state_fields_indexed(r);
+  const int end=indexed?state_fields_scan_end(r):r->state_field_capacity;
+  for(n=indexed?state_array_field_next(r,0,end):0;n<end;n=indexed?state_array_field_next(r,n+1,end):n+1){
+   if(r->state_fields[n].used)R238_COUNT(&r->state_fields[n].value);
+  }
+ }
 
  for(n=0;n<r->task_count;n++){
   t=task_at(r,n);if(t->status==TASK_DEAD)continue;

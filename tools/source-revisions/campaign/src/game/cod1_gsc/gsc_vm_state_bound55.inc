@@ -54,6 +54,7 @@ static int state_field_reindex(GscRuntime *r,int index,const StateField *next){
     uint16_t *link;
     unsigned bucket=next&&next->used?state_field_slot_bucket(next):GSC_STATE_FIELD_BUCKET_COUNT;
     if(r->state_field_scan_end_plus1==1&&r->state_field_capacity<=GSC_STATE_FIELD_OWNED_LIMIT){
+        memset(r->field_array_bits,0,sizeof(r->field_array_bits));
         memset(r->field_heads,0,sizeof(r->field_heads));
         memset(r->field_next,0,sizeof(r->field_next));
     }else if(!state_fields_indexed(r))return 0;
@@ -74,11 +75,34 @@ static int state_field_reindex(GscRuntime *r,int index,const StateField *next){
 static void state_field_publish(GscRuntime*r,int index,const StateField*field){
     int indexed=state_field_reindex(r,index,field);
     r->state_fields[index]=*field;
+    /* Use the same ownership gate as ordered field lookup. The private
+     * arena preserves slot numbers through growth. GC remaps array IDs
+     * in place but cannot add a handle or change a value's kind. */
+    if(indexed){
+        uint32_t bit=(uint32_t)1<<(index&31);
+        if(field->used&&field->value.kind==V_ARRAY)r->field_array_bits[index>>5]|=bit;
+        else r->field_array_bits[index>>5]&=~bit;
+    }
     if(r->state_field_scan_end_plus1>0&&index>=r->state_field_scan_end_plus1-1)
         r->state_field_scan_end_plus1=index+2;
     r->field_index_end_plus1=indexed?r->state_field_scan_end_plus1:0;
 }
 static void state_field_erase(GscRuntime*r,int index){
     if(!state_field_reindex(r,index,NULL))r->field_index_end_plus1=0;
+    else r->field_array_bits[index>>5]&=~((uint32_t)1<<(index&31));
     memset(r->state_fields+index,0,sizeof(*r->state_fields));
+}
+/* Ascending physical order is significant for root traversal and diagnostics.
+ * Only call on the same indexed arena, between callbacks. Storage without
+ * that proof continues to use the complete field walk. */
+static int state_array_field_next(const GscRuntime *r,int n,int end){
+    while(n<end){
+        uint32_t bits=r->field_array_bits[n>>5]>>(n&31);
+        if(bits){
+            while(!(bits&1u)){bits>>=1;n++;}
+            return n<end?n:end;
+        }
+        n=(n|31)+1;
+    }
+    return end;
 }

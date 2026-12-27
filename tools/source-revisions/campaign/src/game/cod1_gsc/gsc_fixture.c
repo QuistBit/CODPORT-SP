@@ -529,6 +529,7 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; Stac
                     ArrayEntry array_entries[GSC_ARRAY_ENTRY_CAPACITY]; int bsp_construction_only,bsp_promoted;
                     /* Private candidates, never pointers into the movable arena. */
                     uint16_t field_heads[GSC_STATE_FIELD_BUCKET_COUNT],field_next[GSC_STATE_FIELD_OWNED_LIMIT];
+                    uint32_t field_array_bits[(GSC_STATE_FIELD_OWNED_LIMIT+31)/32];
                     int field_index_end_plus1; };
 
 static int run_selected_task(GscRuntime *, Task *, int *);

@@ -453,8 +453,20 @@
     "actor": "-1",
     "metrics": [
       {
+        "anchor": " if(r->game_array_enabled)R238_COUNT(&r->game_array_root);",
+        "before": " unsigned c1Fields=0;"
+      },
+      {
+        "anchor": "   if(r->state_fields[n].used)R238_COUNT(&r->state_fields[n].value);",
+        "before": "   ++c1Fields;"
+      },
+      {
+        "anchor": "  const int end=indexed?state_fields_scan_end(r):r->state_field_capacity;",
+        "after": " C1PERF_WORK(\"cow_field_index\",indexed);"
+      },
+      {
         "anchor": " for(n=0;n<r->task_count;n++){",
-        "before": "C1PERF_WORK(\"cow_fields\",n); unsigned c1Visit[6]={0}; C1PERF_END();C1PERF_BEGIN(\"VM\",\"cow_task_roots\",-1);"
+        "before": "C1PERF_WORK(\"cow_fields\",r->state_field_capacity);C1PERF_WORK(\"cow_candidate_fields\",c1Fields); unsigned c1Visit[6]={0}; C1PERF_END();C1PERF_BEGIN(\"VM\",\"cow_task_roots\",-1);"
       },
       {
         "anchor": "if(array_task_wait_empty(t))continue;",
