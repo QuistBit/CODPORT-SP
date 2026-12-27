@@ -29,6 +29,53 @@ static VmEventSource event_source(const GscEntityRef *owner,uint32_t object) {
     if(owner)source.entity=*owner;
     return source;
 }
+/* Map notifications often have no listener. Keep a conservative directory of
+ * physical slots by source, not a second list of waiters. Retired subscriptions
+ * and collisions can leave extra bits until the next task birth. All candidates
+ * still run the original checks, in ascending physical order, before delivery. */
+static unsigned notify_group(int scope,const GscEntityRef *owner) {
+    return scope==EVENT_ENTITY ? 3u+owner->slot%(NOTIFY_GROUPS-3u)
+        : scope==EVENT_LEVEL ? 0u : scope==EVENT_STRUCT ? 1u : 2u;
+}
+static void notify_register(GscRuntime *r,Task *task,int scope,const GscEntityRef *owner) {
+    unsigned slot=(unsigned)task->notify_slot-1u;
+    if(!r->lifetime_enabled||!r->expand_map_tasks)return;
+    if(slot>=NOTIFY_SLOTS||slot>=(unsigned)r->task_count||task_at(r,(int)slot)!=task) {
+        r->notify_untracked=1;
+        return;
+    }
+    r->notify_sources[notify_group(scope,owner)][slot/32u]|=1u<<(slot%32u);
+}
+static void event_wait_commit(GscRuntime *r,Task *task) {
+    notify_register(r,task,task->event_scope,&task->event_owner);
+    task->status=TASK_EVENT;
+}
+static unsigned notify_first_bit(uint32_t bits) {
+    unsigned k=0;
+    if(!(bits&0xffffu)){k=16;bits>>=16;}
+    if(!(bits&0xffu)){k+=8;bits>>=8;}
+    if(!(bits&15u)){k+=4;bits>>=4;}
+    if(!(bits&3u)){k+=2;bits>>=2;}
+    return k+!(bits&1u);
+}
+static int notify_next(const GscRuntime *r,const VmEventSource *source,int n) {
+    unsigned word;
+    uint32_t bits;
+    const uint32_t *row;
+    if(!r->r237_frame_buckets_enabled||!r->lifetime_enabled||!r->expand_map_tasks||
+       r->notify_untracked||r->task_count>NOTIFY_SLOTS||r->task_owners.tracked!=r->task_count||
+       n>=r->task_count||!source)return n;
+    /* Reload on every visit. No pointer or positive match survives a host call. */
+    row=r->notify_sources[notify_group(source->scope,&source->entity)];
+    word=(unsigned)n/32u;
+    bits=row[word]&(~0u<<((unsigned)n%32u));
+    while(!bits) {
+        if(++word*32u>=(unsigned)r->task_count)return r->task_count;
+        bits=row[word];
+    }
+    n=(int)(word*32u+notify_first_bit(bits));
+    return n<r->task_count?n:r->task_count;
+}
 static void event_store_waiter(Task *task,const VmEventSource *source) {
     task->event_scope=source->scope;
     task->event_struct_id=source->object;
@@ -53,7 +100,9 @@ static int endon_register_source(GscRuntime *r,Task *task,const VmEventSource *s
     s->scope=source->scope;s->struct_id=source->object;
     if(source->scope==EVENT_VEHICLE_NODE)s->vehicle=source->vehicle;
     else if(source->scope==EVENT_ENTITY)s->owner=source->entity;
-    str_copy(s->event,sizeof(s->event),event);return 1;
+    str_copy(s->event,sizeof(s->event),event);
+    notify_register(r,task,s->scope,&s->owner);
+    return 1;
 }
 static int endon_register(GscRuntime *r,Task *task,const GscEntityRef *owner,
                           const char *event,int line,uint32_t object) {

@@ -62,7 +62,7 @@ static int task_reserve_next(GscRuntime *r,int line){
     return 1;
 }
 static Task *task_acquire(GscRuntime *r,int line) {
-    Task *task=NULL;int n;
+    Task *task=NULL;int n=0;
     if(!r->lifetime_enabled) {
         if(r->task_count>=MAX_THREADS) {rfail(r,line,"task limit");return NULL;}
         task=&r->tasks[r->task_count++];
@@ -84,12 +84,13 @@ static Task *task_acquire(GscRuntime *r,int line) {
             if(!task)for(n=0;n<r->task_count-embedded_count;n++) {
                 Task *candidate=r->extra_tasks[n];
                 if(candidate->status==TASK_DEAD&&candidate!=r->executing_task&&!candidate->host_entry_pins&&!candidate->retained_owner_refs&&!candidate->retained_archive_refs) {
-                    task=candidate;break;
+                    task=candidate;n+=embedded_count;break;
                 }
             }
         }
         if(!task) {
             if(!task_reserve_next(r,line))return NULL;
+            n=r->task_count;
             task=GSC_RUNTIME_CALLOC(1,sizeof(*task));
             if(!task) {rfail(r,line,"task allocation failed");return NULL;}
             if(r->task_count<GSC_LIFETIME_TASK_CAPACITY)r->lifetime_tasks[r->task_count]=task;
@@ -104,6 +105,12 @@ static Task *task_acquire(GscRuntime *r,int line) {
     }
     r54_dirty_mark_task(r,task);
     memset(task,0,sizeof(*task));
+    if(r->lifetime_enabled&&r->expand_map_tasks&&n<NOTIFY_SLOTS) {
+        unsigned i;
+        /* Reuse is possible only for an unpinned dead slot. */
+        task->notify_slot=(uint16_t)(n+1);
+        for(i=0;i<NOTIFY_GROUPS;i++)r->notify_sources[i][n/32]&=~(1u<<(n%32));
+    }
     if(r->frame_cadence_enabled){task->wake_ms=r->executing_task?r->cadence_drain_ms:r->now_ms;
         if(r->executing_task)task->cadence_event_resume=r->executing_task->cadence_event_resume;}
     return task;

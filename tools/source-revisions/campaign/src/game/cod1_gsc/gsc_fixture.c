@@ -292,7 +292,7 @@ typedef struct {
     union {GscEntityRef owner;GscVehicleNodeRef vehicle;};
     char event[128];
 } EndonSubscription;
-typedef struct GscEventTask { int status, depth, retired_depth, wake_ms,cadence_event_resume; struct GscEventTask *delivery_next; uint64_t serial,frame_sequence; int r237_enqueued,wait_without_arrays; uint64_t r237_insertion,r243_time_root_incarnation; char event[128];
+typedef struct GscEventTask { int status, depth, retired_depth, wake_ms,cadence_event_resume; struct GscEventTask *delivery_next; uint64_t serial,frame_sequence; int r237_enqueued; uint16_t wait_without_arrays,notify_slot; uint64_t r237_insertion,r243_time_root_incarnation; char event[128];
                  int event_scope; uint32_t event_struct_id;
                  union {GscEntityRef event_owner;GscVehicleNodeRef event_vehicle;};
                  Value initial_self;
@@ -380,6 +380,7 @@ typedef struct {
 static void damage_origin_capture(GscRuntime *,const GscEntityRef *,const float *);
 typedef struct StackWaitArchive StackWaitArchive;
 static int stack_wait_archive_private(const GscRuntime *,const void *,size_t);
+enum { NOTIFY_GROUPS=64, NOTIFY_SLOTS=1024 };
 enum { GSC_STATE_FIELD_BUCKET_COUNT=2048 };
 struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; StackWaitArchive *stack_wait_archives; int stack_wait_queue_enabled; uintptr_t stack_owners_lo, stack_owners_hi; GscDeveloperScriptSelection developer_admission;int developer_admitted; uint64_t node_script_cache;unsigned node_script_count;struct {char name[64];FunctionIdentity identity;} node_scripts[GSC_NODE_SCRIPT_CAPACITY]; R243AnimTimeHost animtime_host;int animtime_enabled,animtime_busy; R243StanceHost stance_host;int stance_enabled,stance_busy;R243MoveDeltaHost move_delta;int move_delta_enabled,move_delta_busy; R243ActorFloatHost actor_float_host;int actor_float_enabled,actor_float_busy;unsigned actor_float_mask; R243SProfile r243s_profile; const GscProgram *program; GscFogCallback fog; void *user;
                     int endon_enabled,waittillmatch_enabled,owned_wait_delivery_enabled;
@@ -465,6 +466,8 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; Stac
                     void *r329_cow_scratch;size_t r329_cow_scratch_bytes;
                     ResultsTask *results_spare;
                     ControllerOwners task_owners;
+                    uint32_t notify_sources[NOTIFY_GROUPS][NOTIFY_SLOTS/32];
+                    int notify_untracked;
                     GscEntityCollectionHost collections; int arrays_enabled, results_enabled, event_payloads_enabled;
                     int sparse_numeric_arrays_enabled,owned_numeric_delete_enabled,r238_array_value_cow_enabled,r239_mixed_scalar_equality_enabled;int r243_thread_start_enabled,r243_same_bucket_wait_enabled;unsigned r243_thread_start_depth;int r243_scripted_prefix_enabled,r243_scripted_init_fn;GscActorScriptedPrefixHost r243_scripted_prefix;GscActorScriptedStartHost r243_scripted_start;int r243_scripted_start_enabled;const void *active_scripted_start,*active_scripted_prefix;GscActorScriptedStartHost r243_scripted_stop;GscActorScriptedControllerHost r243_controller;GscControllerSelectWithCleanup r243_select_with_cleanup;int r243_controller_enabled,r243_controller_busy,r243_controller_callback_busy;uint64_t r243_next_main_receipt;R243ControllerMainOwner r243_controller_main[32];GscThreadEntityAuthorityHost r243_thread_entities;int r243_thread_entities_enabled;
                     GscEntityPredicateHost predicates; int predicates_enabled;
@@ -6264,7 +6267,7 @@ static int run_entity_event(GscRuntime *r,Task *task,int descriptor,const Value 
         if(descriptor==ENTITY_EVENT_ENDON)return endon_register(r,task,NULL,event,line,0);
         if(descriptor==ENTITY_EVENT_WAITTILL) {
             task->event_scope=EVENT_LEVEL;memset(&task->event_owner,0,sizeof(task->event_owner));
-            str_copy(task->event,sizeof(task->event),event);task->status=TASK_EVENT;if(r->precache_string_enabled)precache_string_wait_boundary(r,task);return 1;
+            str_copy(task->event,sizeof(task->event),event);event_wait_commit(r,task);if(r->precache_string_enabled)precache_string_wait_boundary(r,task);return 1;
         }
         if(descriptor!=ENTITY_EVENT_NOTIFY)return rfail(r,line,"invalid level event descriptor");
         return notify_internal(r,event);
@@ -6279,7 +6282,7 @@ static int run_entity_event(GscRuntime *r,Task *task,int descriptor,const Value 
     if(descriptor==ENTITY_EVENT_ENDON)return endon_register(r,task,&receiver->entity,event,line,0);
     if(descriptor==ENTITY_EVENT_WAITTILL) {
         task->event_scope=EVENT_ENTITY;task->event_owner=receiver->entity;
-        str_copy(task->event,sizeof(task->event),event);task->status=TASK_EVENT;if(r->precache_string_enabled)precache_string_wait_boundary(r,task);
+        str_copy(task->event,sizeof(task->event),event);event_wait_commit(r,task);if(r->precache_string_enabled)precache_string_wait_boundary(r,task);
         return 1;
     }
     if(descriptor!=ENTITY_EVENT_NOTIFY)return rfail(r,line,"invalid entity event descriptor");
@@ -6514,7 +6517,7 @@ static int run_task(GscRuntime *r,Task *task,int *budget) {
             if(task->status==TASK_DEAD)return 1;
             if(!event_string(r,v,task->event,sizeof(task->event),i->line))return 0;
             task->event_scope=EVENT_LEVEL;memset(&task->event_owner,0,sizeof(task->event_owner));
-            task->status=TASK_EVENT;if(r->precache_string_enabled)precache_string_wait_boundary(r,task);break;
+            event_wait_commit(r,task);if(r->precache_string_enabled)precache_string_wait_boundary(r,task);break;
           case I_NOTIFY:
             if(!eval(r,f,i->expr,0,&v,i->line))return 0;
             if(!refresh_state_context(r,task))return 0;

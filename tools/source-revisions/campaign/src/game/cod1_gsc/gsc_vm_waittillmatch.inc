@@ -61,7 +61,7 @@ static int waittillmatch_register(GscRuntime *r,Task *task,Frame *frame,
     task->event_filter_count=count;task->event_match_active=1;
     event_store_waiter(task,source);
     if(r->blast_enabled||r->r237_frame_buckets_enabled)task->blast_wait_serial=r->next_blast_wait_serial++;
-    str_copy(task->event,sizeof(task->event),event);task->status=TASK_EVENT;
+    str_copy(task->event,sizeof(task->event),event);event_wait_commit(r,task);
     if(r->precache_string_enabled)r->precache_string_initial_window=0;
     return 1;
 }

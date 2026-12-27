@@ -102,7 +102,7 @@ static int stack_event_values(GscRuntime *r, Task *task, Frame *f, int descripto
     if (descriptor == ENTITY_EVENT_WAITTILL) {
         task->event_scope = EVENT_LEVEL;
         memset(&task->event_owner, 0, sizeof(task->event_owner));
-        task->status = TASK_EVENT;
+        event_wait_commit(r,task);
         if (r->precache_string_enabled) precache_string_wait_boundary(r, task);
         return 1;
     }

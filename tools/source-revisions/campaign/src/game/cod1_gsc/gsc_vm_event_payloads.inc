@@ -52,7 +52,7 @@ static int payload_register(GscRuntime *r,Task *task,Frame *frame,
     for(k=0;k<argc-1;k++)task->event_slots[k]=slots[k];
     event_store_waiter(task,source);
     if(r->blast_enabled||r->r237_frame_buckets_enabled)task->blast_wait_serial=r->next_blast_wait_serial++;
-    str_copy(task->event,sizeof(task->event),event);task->status=TASK_EVENT;if(r->precache_string_enabled)precache_string_wait_boundary(r,task);
+    str_copy(task->event,sizeof(task->event),event);event_wait_commit(r,task);if(r->precache_string_enabled)precache_string_wait_boundary(r,task);
     return 1;
 }
 static int payload_matches_source(const Task *task,const VmEventSource *source,const char *event) {
@@ -91,7 +91,7 @@ static int payload_deliver_source(GscRuntime *r,const VmEventSource *source,cons
     }
     /* Validate every matched binding before writing any waiter. Registration
      * already reserved storage, so this is an allocation-free atomic commit. */
-    for(n=0;n<r->task_count;n++) {
+    for(n=notify_next(r,source,0);n<r->task_count;n=notify_next(r,source,n+1)) {
         Task *task=task_at(r,n);
         /* Only the executing interpreter can register endon. Callbacks
          * here can retire subscriptions, never create new ones. Include

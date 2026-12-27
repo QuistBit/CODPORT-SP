@@ -1282,7 +1282,7 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
                 if(!event_string(r,p->value,task->event,sizeof(task->event),i->line))return 0;
                 if(i->kind==I_WAITER) {
                     task->event_scope=EVENT_LEVEL;memset(&task->event_owner,0,sizeof(task->event_owner));
-                    task->status=TASK_EVENT;if(r->precache_string_enabled)precache_string_wait_boundary(r,task);
+                    event_wait_commit(r,task);if(r->precache_string_enabled)precache_string_wait_boundary(r,task);
                 } else {if(!notify_internal(r,task->event)&&r->r237_frame_buckets_enabled)return 0;task->event[0]=0;}
             }
             break;

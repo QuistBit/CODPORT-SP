@@ -313,8 +313,16 @@
     "actor": "-1",
     "metrics": [
       {
+        "anchor": "    int n,k,awakened=0,queued=0,compact_count=0;",
+        "before": "unsigned c1Visited=0;"
+      },
+      {
+        "anchor": "        Task *task=task_at(r,n);",
+        "after": "++c1Visited;"
+      },
+      {
         "anchor": "    if(final&&(final(context)!=1||r->error[0]))return -1;",
-        "before": "C1PERF_WORK(\"notify_task_visit\",n); C1PERF_WORK(\"notify_ordered_matches\",queued);"
+        "before": "C1PERF_WORK(\"notify_task_visit\",c1Visited); C1PERF_WORK(\"notify_slots\",n); C1PERF_WORK(\"notify_ordered_matches\",queued);"
       },
       {
         "anchor": "        task->status=TASK_READY;stack_event_delivery_commit(r,task);awakened++;",
