@@ -830,7 +830,7 @@ static int Cod1CampaignInlineOwner(const GscEntityRef *ref,const gentity_t *e){
     }
     return index==r->model;
 }
-static int Cod1CampaignInlineValue(const gentity_t *e,int flags,GscStringCastValue *out){
+static int Cod1CampaignModelValue(const gentity_t *e,int flags,GscStringCastValue *out){
     char text[MAX_STRING_CHARS];
     if(flags){out->type=5;out->integer=e->spawnflags;return 1;}
     /* Ask for the live configstring even at index zero. Do not synthesize
@@ -851,7 +851,15 @@ static int Cod1MapModelPrivate(const void *p,size_t n){
  * its own non-Actor allocation. Read the live integer, including bits
  * other than the factory selector, while its intake is still current. */
 enum { C1_FIELD_MODEL_NAME, C1_FIELD_BRUSH_NAME, C1_FIELD_BRUSH_FLAGS, C1_FIELD_TRIGGER_FLAGS,
-       C1_FIELD_SPAWNER_FLAGS };
+       C1_FIELD_SPAWNER_FLAGS, C1_FIELD_MODEL_FLAGS };
+static int Cod1MapFlagKind(const GscEntityRef *ref,const char *classname){
+    if(G_Cod1SpawnerIntakeIdentity(ref))return C1_FIELD_SPAWNER_FLAGS;
+    if(!strcmp(classname,"script_model"))return C1_FIELD_MODEL_FLAGS;
+    if(!strcmp(classname,"script_brushmodel"))return C1_FIELD_BRUSH_FLAGS;
+    if(!strcmp(classname,"trigger_multiple")||!strcmp(classname,"trigger_once")||
+       !strcmp(classname,"trigger_friendlychain"))return C1_FIELD_TRIGGER_FLAGS;
+    return -1;
+}
 static int Cod1MapModelCurrent(GscMapExecutionCertificate *map,const GscEntityRef *input,
     const GscEntityRef *ref,const gentity_t *snapshot,int now,int kind){
     const gentity_t *e=&g_entities[ref->slot];
@@ -862,13 +870,20 @@ static int Cod1MapModelCurrent(GscMapExecutionCertificate *map,const GscEntityRe
         !memcmp(e,snapshot,sizeof(*e))&&e->classname&&
         (kind==C1_FIELD_SPAWNER_FLAGS?Cod1PathEntitySpawnerCurrent(ref):
          kind==C1_FIELD_TRIGGER_FLAGS?G_Cod1PathTriggerMultipleCurrent(ref):
+         /* An exploder may delete a script_model using the same utility
+          * as an inline brush. The flags belong to the live entity, even
+          * when it has no model index. No model lookup or brush receipt. */
+         kind==C1_FIELD_MODEL_FLAGS?!strcmp(e->classname,"script_model")&&e->inuse&&
+             e->s.eType==ET_GENERAL&&e->s.density==COD1_SCRIPT_MODEL_NET_MARKER&&
+             !e->r.bmodel&&C1SM_ScriptHull(e):
          kind==C1_FIELD_MODEL_NAME?!strcmp(e->classname,"script_model"):
          (kind==C1_FIELD_BRUSH_NAME||kind==C1_FIELD_BRUSH_FLAGS)&&
            !strcmp(e->classname,"script_brushmodel")&&Cod1CampaignInlineOwner(ref,e))&&
         G_Cod1ScriptBlastNonActor(e);
 }
 static int Cod1MapModelRead(const GscEntityRef *input,GscStringCastValue *out,char *error,size_t size,int kind){
-    int flags=kind==C1_FIELD_BRUSH_FLAGS||kind==C1_FIELD_TRIGGER_FLAGS||kind==C1_FIELD_SPAWNER_FLAGS;
+    int flags=kind==C1_FIELD_MODEL_FLAGS||kind==C1_FIELD_BRUSH_FLAGS||
+        kind==C1_FIELD_TRIGGER_FLAGS||kind==C1_FIELD_SPAWNER_FLAGS;
     GscMapExecutionCertificate map=cod1ActorPrefixHost.map_certificate;
     GscEntityRef ref;
     GscStringCastValue value={0};
@@ -881,7 +896,7 @@ static int Cod1MapModelRead(const GscEntityRef *input,GscStringCastValue *out,ch
        !G_Cod1EntitySameAllocation(input))return 0;
     ref=*input;snapshot=g_entities[ref.slot];cod1MapModelReading=1;
     ok=Cod1MapModelCurrent(&map,input,&ref,&snapshot,now,kind)&&
-        (kind!=C1_FIELD_MODEL_NAME?Cod1CampaignInlineValue(g_entities+ref.slot,flags,&value):
+        (kind!=C1_FIELD_MODEL_NAME?Cod1CampaignModelValue(g_entities+ref.slot,flags,&value):
          G_Cod1EntityReadModelField(input,&value,error,size))&&
         Cod1MapModelCurrent(&map,input,&ref,&snapshot,now,kind)&&value.type==(flags?5u:1u);
     cod1MapModelReading=0;
@@ -955,11 +970,8 @@ static int Cod1CampaignFieldRead(void *user,const GscEntityRef *ref,const char *
         if(classname&&!Q_stricmp(name,"model")&&(brush||!strcmp(classname,"script_model")))
             return Cod1MapModelRead(ref,out,error,size,brush?C1_FIELD_BRUSH_NAME:C1_FIELD_MODEL_NAME);
         if(classname&&!Q_stricmp(name,"spawnflags")){
-            if(G_Cod1SpawnerIntakeIdentity(ref))
-                return Cod1MapModelRead(ref,out,error,size,C1_FIELD_SPAWNER_FLAGS);
-            if(brush)return Cod1MapModelRead(ref,out,error,size,C1_FIELD_BRUSH_FLAGS);
-            if(!strcmp(classname,"trigger_multiple")||!strcmp(classname,"trigger_once")||!strcmp(classname,"trigger_friendlychain"))
-                return Cod1MapModelRead(ref,out,error,size,C1_FIELD_TRIGGER_FLAGS);
+            int kind=Cod1MapFlagKind(ref,classname);
+            if(kind>=0)return Cod1MapModelRead(ref,out,error,size,kind);
         }
     }
     if(name&&!Q_stricmp(name,"model")){

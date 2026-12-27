@@ -17,6 +17,9 @@ FIXTURE = r"""
 #define CON_CONNECTED 1
 #define CONTENTS_BODY 0x02000000
 #define CONTENTS_CORPSE 0x04000000
+#define ET_GENERAL 0
+#define SVF_BOT 8
+#define SVF_CASTAI 16
 #define ET_ITEM 2
 #define PM_DEAD 3
 #define CONTENTS_SOLID 1
@@ -25,7 +28,7 @@ FIXTURE = r"""
 #define SVF_NOCLIENT 1
 
 typedef struct {int linked,bmodel,contents,svFlags;float mins[3],maxs[3];} entityShared_t;
-typedef struct {int number,eType,modelindex,cod1TurretTick;} entityState_t;
+typedef struct {int number,eType,modelindex,cod1TurretTick,density,eFlags,solid;} entityState_t;
 typedef struct {struct {int clientNum,pm_type;} ps;struct {int connected;}pers;} gclient_t;
 typedef struct {int inuse,spawnflags,health,cod1DroppedAmmo;entityShared_t r;entityState_t s;float wait,random;
  gclient_t*client;const char *classname,*model,*target;int nextthink;void(*touch)(void),(*use)(void),(*think)(void),(*die)(void);
@@ -66,6 +69,7 @@ static int checks,fault,fields;
 static int checkMap(GscMapExecutionCertificate*map){
  ++checks;
  if(fault==1&&checks==2)g_entities[1].spawnflags^=8;
+ if(fault==6&&checks==2)current=0;
  if(fault==2&&checks==2)cod1PathEntities[1].entity.generation++;
  return fault!=3&&map->version==1;
 }
@@ -97,6 +101,33 @@ static void fieldValue(int kind,int expected){
  else assert(!memcmp(&before,&result,sizeof(result)));
 }
 static void flags(int expected){fieldValue(C1_FIELD_TRIGGER_FLAGS,expected);}
+static void modelFields(void){
+ GscEntityRef ref={1,2,3};
+ gentity_t*e=g_entities+1;
+ int i,kind;
+ memset(e,0,sizeof(*e));current=1;intake=0;
+ e->inuse=1;e->classname="script_model";e->s.density=COD1_SCRIPT_MODEL_NET_MARKER;
+ kind=Cod1MapFlagKind(&ref,e->classname);assert(kind==C1_FIELD_MODEL_FLAGS);
+ assert(Cod1MapFlagKind(&ref,"script_brushmodel")==C1_FIELD_BRUSH_FLAGS);
+ assert(Cod1MapFlagKind(&ref,"trigger_once")==C1_FIELD_TRIGGER_FLAGS);
+ assert(Cod1MapFlagKind(&ref,"script_origin")==-1);
+ intake=7;assert(Cod1MapFlagKind(&ref,"actor_spawner")==C1_FIELD_SPAWNER_FLAGS);intake=0;
+ for(i=0;i<256;i++){e->spawnflags=i;fieldValue(kind,1);}
+ e->s.modelindex=17;e->spawnflags=-1;fieldValue(kind,1);
+ for(i=1;i<=6;i++){
+  if(i==2)continue; /* Changes the trigger registry, independent of script models. */
+  fault=i;fieldValue(kind,0);fault=0;current=1;
+ }
+ ++level.restarted;fieldValue(kind,0);--level.restarted;
+ e->s.eType=ET_MOVER;fieldValue(kind,0);e->s.eType=ET_GENERAL;
+ e->r.bmodel=1;fieldValue(kind,0);e->r.bmodel=0;
+ e->r.contents=CONTENTS_BODY;fieldValue(kind,0);e->r.contents=0;
+ e->inuse=0;fieldValue(kind,0);e->inuse=1;
+ e->s.density=0;fieldValue(kind,0);e->s.density=COD1_SCRIPT_MODEL_NET_MARKER;
+ e->classname="script_brushmodel";fieldValue(kind,0);e->classname="script_model";
+ assert(!Cod1MapModelRead(&ref,(GscStringCastValue*)e,NULL,0,kind));
+ puts("PASS script_model spawnflags, 257 values, class dispatch, live identity and independent model index");
+}
 static void spawnerFields(void){
  C1PathEntityRecord*r=cod1PathEntities+1;
  gentity_t*e=g_entities+1;
@@ -162,7 +193,6 @@ static int G_Cod1PathEntityRead(const GscEntityRef*q,unsigned*out){
 #define G_Cod1ScriptBrushNonsolidOwned(q) 0
 #define Cod1PathProjectionRecord(q) 0
 #define MAX_GENTITIES 2
-#define ET_GENERAL 0
 #define qtrue 1
 #define qfalse 0
 typedef struct { unsigned map_epoch,incarnation; } GscTestFxScene;
@@ -395,6 +425,7 @@ int main(void){
  }
  assert(fields==128);
  spawnerFields();assert(fields==128+257);
+ modelFields();assert(fields==128+257+257);
  printf("PASS world rows=%d refused=%d flags=%d\n",passed,rejected,fields);
  return 0;
 }
@@ -413,7 +444,7 @@ def main():
             registry[registry.index("static int Cod1MultipleBound("):registry.index("void G_Cod1PathTriggerMultipleBorn(")])
     host = (GAME / "gsc_host/g_cod1_actor_bootstrap_host.inc").read_text(encoding="utf-8")
     fields = (registry[registry.index("static int Cod1PathEntitySpawnerCurrent("):registry.index("static int Cod1PathEntityBrushBorn(")] +
-              host[host.index("static int Cod1CampaignInlineValue("):host.index('#include "../g_cod1_vehicle.h"', host.index("static int Cod1MapModelRead("))])
+              host[host.index("static int Cod1CampaignModelValue("):host.index('#include "../g_cod1_vehicle.h"', host.index("static int Cod1MapModelRead("))])
     row = (src[src.index("typedef struct {int active,kind;"):src.index("static struct {uint64_t serial")] +
            src[src.index("enum { C1NW_TRIGGER="):].split(";", 1)[0] + ";\n" +
            src[src.index("static int Cod1NavigationInspect("):src.index("void G_Cod1NavigationWorldEnd(")])
