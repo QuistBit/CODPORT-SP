@@ -341,6 +341,45 @@ static void wait_compare(Task *t,int roots){
     assert(!memcmp(a.marked,b.marked,sizeof(a.marked))&&!memcmp(a.queue,b.queue,sizeof(a.queue)));
     assert(!memcmp(before,after,sizeof(before)));
 }
+static void check_wait_directory(void){
+    int i,slot,n;
+    Task *t;
+    /* Exercise every bit, partial final words and unindexed overflow.
+     * This cursor reads no task contents, even at the last masked bit. */
+    reset();
+    for(slot=0;slot<=NOTIFY_SLOTS;slot++){
+        v.task_count=slot+1;
+        memset(v.array_empty_wait,255,sizeof(v.array_empty_wait));
+        if(slot<NOTIFY_SLOTS)v.array_empty_wait[slot>>5]&=~((uint32_t)1<<(slot&31));
+        assert(array_task_next(&v,0)==slot&&array_task_next(&v,slot)==slot);
+        assert(array_task_next(&v,slot+1)==slot+1);
+        assert(array_task_next(&v,slot&~31)==slot);
+    }
+    v.task_count=NOTIFY_SLOTS+3;
+    n=0;
+    for(i=0;i<NOTIFY_SLOTS;i+=9)v.array_empty_wait[i>>5]&=~((uint32_t)1<<(i&31));
+    for(i=array_task_next(&v,0);i<v.task_count;i=array_task_next(&v,i+1)){
+        if(i<NOTIFY_SLOTS)assert(i==n*9);
+        else assert(i==NOTIFY_SLOTS+n-(NOTIFY_SLOTS+8)/9);
+        n++;
+    }
+    assert(n==(NOTIFY_SLOTS+8)/9+3);
+    for(i=TASK_SLEEP;i<=TASK_EVENT;i++){
+        /* A fabricated or absent physical slot cannot suppress a root. */
+        t=wait_owner(i);t->notify_slot=2;suspend_owner(t,1);
+        assert(array_task_next(&v,0)==0&&!v.array_empty_wait[0]);
+        t->notify_slot=1;suspend_owner(t,1);
+        assert(array_task_next(&v,0)==1&&v.array_empty_wait[0]==1);
+        array_task_ready(&v,t);assert(!t->wait_without_arrays&&array_task_next(&v,0)==0);
+        reference(&t->initial_self,N);wait_compare(t,1);
+        memset(&t->initial_self,0,sizeof(t->initial_self));t->status=i;
+        suspend_owner(t,1);t->status=TASK_DEAD;
+        t->results=NULL;task_results_clear(t);
+        assert(task_acquire(&v,1)==t&&t->notify_slot==1);
+        assert(!v.array_empty_wait[0]&&array_task_next(&v,0)==0);
+        reference(&t->initial_self,N);wait_compare(t,1);
+    }
+}
 static void check_empty_wait(void){
     int i,k,n,depth=MAX_FRAMES-1;
     for(int status=TASK_SLEEP;status<=TASK_EVENT;status++){
@@ -384,7 +423,8 @@ static void check_empty_wait(void){
         Value a={0};
         f->classic=GSC_RUNTIME_CALLOC(1,sizeof(*f->classic));assert(f->classic);
         f->local_count=MAX_LOCALS;f->classic_nonarrays=UINT32_MAX;
-        suspend_owner(t,1);reference(&a,N);
+        t->notify_slot=1;suspend_owner(t,1);reference(&a,N);
+        assert(array_task_next(&v,0)==1);
         if(i==3){
             t->event_scope=EVENT_LEVEL;strcpy(t->event,"arrived");
             t->event_count=1;t->event_slots[0]=MAX_LOCALS-1;t->event_frame=depth;
@@ -395,7 +435,7 @@ static void check_empty_wait(void){
             assert(frame_local_store(&v,f,MAX_LOCALS-1,&a,1));
             v.executing_task=NULL;
         }
-        assert(!t->wait_without_arrays);wait_compare(t,1);
+        assert(!t->wait_without_arrays&&array_task_next(&v,0)==0);wait_compare(t,1);
         assert(array_collect_safe_point(&v)&&v.array_count==1);
         assert(f->classic->locals[MAX_LOCALS-1].value.array==1);
         frame_release(f);
@@ -576,6 +616,24 @@ static void check_field_bits(void){
             assert(found==n);known=n+1;used++;
         }
         assert(state_array_field_next(&v,known,end)==end);
+        {
+            ArrayCollection walk={0},baseline={0};
+            ArrayRootLog log={0};
+            walk.record=&log;
+            array_collect_roots(&v,&walk);
+            array_collect_roots(&v,&baseline);
+            assert(!walk.failed&&!baseline.failed&&walk.count==baseline.count);
+            assert(!memcmp(walk.queue,baseline.queue,sizeof(walk.queue)));
+            assert(!memcmp(walk.marked,baseline.marked,sizeof(walk.marked)));
+            if(log.count>=0){
+                int j=0;
+                for(n=0;n<v.state_field_capacity;n++)if(v.state_fields[n].used&&v.state_fields[n].value.kind==V_ARRAY){
+                    assert(j<log.count&&log.slots[j].id==&v.state_fields[n].value.array);
+                    j++;
+                }
+                assert(j==log.count);
+            }
+        }
         assert(r238_cow_references(&v,NULL,refs,1));
         assert(r238_cow_references_reference(&v,NULL,want,1));
         assert(!memcmp(refs,want,sizeof(refs)));
@@ -602,7 +660,7 @@ static void check_field_bits(void){
     printf("PASS physical field roots, 384 indexed walks, %d live array checks\n",used);
 }
 int main(void){
-    check_field_bits();check_pair_store();check_cow_directory();check_empty_wait();check_identity();check_tail();check_move();check_invalid();check_interleaved();check_root_log();check_pending();
+    check_field_bits();check_pair_store();check_cow_directory();check_wait_directory();check_empty_wait();check_identity();check_tail();check_move();check_invalid();check_interleaved();check_root_log();check_pending();
     puts("PASS array roots identity tail compaction sparse remap validation pins");return 0;
 }
 """

@@ -166,7 +166,7 @@ static int r238_cow_references(GscRuntime*r,const ArrayLvalue*path,int*refs,int 
   }
  }
 
- for(n=0;n<r->task_count;n++){
+ for(n=array_task_next(r,0);n<r->task_count;n=array_task_next(r,n+1)){
   t=task_at(r,n);if(t->status==TASK_DEAD)continue;
   if(array_task_wait_empty(t))continue;
   R238_COUNT(&t->initial_self);

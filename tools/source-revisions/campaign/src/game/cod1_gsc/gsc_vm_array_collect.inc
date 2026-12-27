@@ -65,7 +65,7 @@ static int array_task_reject_handle(GscRuntime *r,uint32_t *id,const uint64_t *t
 }
 static void array_task_suspend(GscRuntime *r,Task *t){
     int i,j;ResultsTask *s=t->results;
-    t->wait_without_arrays=0;
+    array_task_dirty(r,t);
     if(!map_continuation_storage(r)||r->native_readonly_scan!=1||
        !r->map_actor_animations_enabled||r->r55_breakdown_scope||r->placed_cohort||
        r->executing_task!=t||r->error[0]||
@@ -89,6 +89,24 @@ static void array_task_suspend(GscRuntime *r,Task *t){
         for(j=0;j<48;j++)if(p->ancestors[j].kind==V_ARRAY)return;
     }
     t->wait_without_arrays=t->status;
+    i=(int)t->notify_slot-1;
+    if((unsigned)i<NOTIFY_SLOTS&&r->lifetime_enabled&&r->expand_map_tasks&&
+       i<r->task_count&&task_at(r,i)==t)
+        r->array_empty_wait[i>>5]|=(uint32_t)1<<(i&31);
+}
+/* Preserve ascending root order. Skip only proven empty waiters or the
+ * same slots after retirement and before physical reuse. No callbacks
+ * occur between advancing this cursor and reading the selected task. */
+static int array_task_next(const GscRuntime *r,int n){
+    while(n<r->task_count&&n<NOTIFY_SLOTS){
+        const uint32_t bits=~r->array_empty_wait[n>>5]>>(n&31);
+        if(bits){
+            n+=(int)notify_first_bit(bits);
+            break;
+        }
+        n=(n|31)+1;
+    }
+    return n<r->task_count?n:r->task_count;
 }
 static int array_task_wait_empty(const Task *t){
     return (t->status==TASK_SLEEP||t->status==TASK_EVENT)&&t->wait_without_arrays==t->status;
@@ -168,9 +186,15 @@ static void array_collect_roots(GscRuntime *r,ArrayCollection *c) {
     if(r->game_array_enabled)array_collect_value(r,c,&r->game_array_root);
     /* Conservative metadata roots also retain fields of allocated structures.
      * Structure lifetime is independent; do not infer its retirement here. */
-    for(n=0;n<r->state_field_capacity;n++)if(r->state_fields[n].used)
-        array_collect_value(r,c,&r->state_fields[n].value);
-    for(n=0;n<r->task_count;n++) {
+    /* A recording pass and its remap have a stable private directory.
+     * Keep the reference COW walker on the original physical scan. */
+    const int fast=c->record!=NULL||c->remap;
+    const int indexed=fast&&state_fields_indexed(r);
+    const int end=indexed?state_fields_scan_end(r):r->state_field_capacity;
+    for(n=indexed?state_array_field_next(r,0,end):0;n<end;n=indexed?state_array_field_next(r,n+1,end):n+1){
+        if(r->state_fields[n].used)array_collect_value(r,c,&r->state_fields[n].value);
+    }
+    for(n=fast?array_task_next(r,0):0;n<r->task_count;n=fast?array_task_next(r,n+1):n+1) {
         task=task_at(r,n);if(task->status==TASK_DEAD)continue;
         if(array_task_wait_empty(task))continue;
         array_collect_value(r,c,&task->initial_self);

@@ -93,7 +93,7 @@ static int r237_dispatch_task53(GscRuntime *r,Task *chosen,int *budget,uint64_t 
   r237_profile_end53(p,GSC53_TASK_GUARD,t);
   if(!ok)return 0;
   if(chosen->status!=TASK_DEAD){
-   chosen->status=TASK_READY;
+   array_task_ready(r,chosen);
    if(chosen->event_scope==EVENT_ENTITY)clear_wait_owner(chosen);
    r->executing_task=chosen;
    configured_precache_dispatch_begin(r,chosen);

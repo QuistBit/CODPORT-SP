@@ -285,7 +285,7 @@
       },
       {
         "hot": true,
-        "anchor": "chosen->status=TASK_READY;",
+        "anchor": "array_task_ready(r,chosen);",
         "after": "\n{\nconst GscProgram *abG=r->program;\nconst Task *abT=chosen;\nint abI=abT&&abT->depth>0&&abT->depth<=MAX_FRAMES?abT->frames[abT->depth-1].fn:-1;\nconst Func *abF=abG&&abG->funcs&&abI>=0&&abI<abG->func_count?abG->funcs+abI:NULL;\nconst char *abM=abF&&abG->modules&&abF->module>=0&&abF->module<abG->module_count?abG->modules[abF->module]:\"\";\nif(!strcmp(abM,\"animscripts/run\")&&(!strcmp(abF->name,\"main\"))){C1PERF_WORK(\"gs_wake_main\",1);}else\nif(!strcmp(abM,\"animscripts/run\")&&(!strcmp(abF->name,\"updaterunweights\")||!strcmp(abF->name,\"UpdateRunWeights\"))){C1PERF_WORK(\"gs_wake_weights\",1);}else\n{C1PERF_WORK(\"gs_wake_other\",1);}\n}\n"
       }
     ]
@@ -409,8 +409,20 @@
     "actor": "-1",
     "metrics": [
       {
-        "anchor": "    for(n=0;n<r->task_count;n++) {",
-        "before": "C1PERF_WORK(\"gc_fields\",n); unsigned c1Visit[6]={0};"
+        "anchor": "    const int indexed=fast&&state_fields_indexed(r);",
+        "before": "unsigned c1Fields=0;"
+      },
+      {
+        "anchor": "        if(r->state_fields[n].used)array_collect_value(r,c,&r->state_fields[n].value);",
+        "before": "++c1Fields; "
+      },
+      {
+        "anchor": "    for(n=fast?array_task_next(r,0):0;n<r->task_count;n=fast?array_task_next(r,n+1):n+1) {",
+        "before": "C1PERF_WORK(\"gc_fields\",r->state_field_capacity); C1PERF_WORK(\"gc_candidate_fields\",c1Fields); unsigned c1Visit[7]={0};"
+      },
+      {
+        "anchor": "        task=task_at(r,n);if(task->status==TASK_DEAD)continue;",
+        "before": "c1Visit[6]++; "
       },
       {
         "anchor": "if(array_task_wait_empty(task))continue;",
@@ -430,7 +442,7 @@
       },
       {
         "anchor": "    c->record=NULL;",
-        "before": "C1PERF_WORK(\"gc_task_visit\",n); C1PERF_WORK(\"gc_live\",c1Visit[0]); C1PERF_WORK(\"gc_empty_wait\",c1Visit[5]-c1Visit[0]); C1PERF_WORK(\"gc_frames\",c1Visit[1]); C1PERF_WORK(\"gc_nodes\",c1Visit[2]); C1PERF_WORK(\"gc_pending\",c1Visit[3]); C1PERF_WORK(\"gc_events\",c1Visit[4]);"
+        "before": "C1PERF_WORK(\"gc_task_visit\",c1Visit[6]); C1PERF_WORK(\"gc_omitted_slots\",r->task_count-c1Visit[6]); C1PERF_WORK(\"gc_live\",c1Visit[0]); C1PERF_WORK(\"gc_empty_wait\",c1Visit[5]-c1Visit[0]); C1PERF_WORK(\"gc_frames\",c1Visit[1]); C1PERF_WORK(\"gc_nodes\",c1Visit[2]); C1PERF_WORK(\"gc_pending\",c1Visit[3]); C1PERF_WORK(\"gc_events\",c1Visit[4]);"
       }
     ]
   },
@@ -465,8 +477,12 @@
         "after": " C1PERF_WORK(\"cow_field_index\",indexed);"
       },
       {
-        "anchor": " for(n=0;n<r->task_count;n++){",
-        "before": "C1PERF_WORK(\"cow_fields\",r->state_field_capacity);C1PERF_WORK(\"cow_candidate_fields\",c1Fields); unsigned c1Visit[6]={0}; C1PERF_END();C1PERF_BEGIN(\"VM\",\"cow_task_roots\",-1);"
+        "anchor": " for(n=array_task_next(r,0);n<r->task_count;n=array_task_next(r,n+1)){",
+        "before": "C1PERF_WORK(\"cow_fields\",r->state_field_capacity);C1PERF_WORK(\"cow_candidate_fields\",c1Fields); unsigned c1Visit[7]={0}; C1PERF_END();C1PERF_BEGIN(\"VM\",\"cow_task_roots\",-1);"
+      },
+      {
+        "anchor": "  t=task_at(r,n);if(t->status==TASK_DEAD)continue;",
+        "before": "c1Visit[6]++; "
       },
       {
         "anchor": "if(array_task_wait_empty(t))continue;",
@@ -486,7 +502,7 @@
       },
       {
         "anchor": " if(!stack_wait_archive_handles(r,r238_count_task_handle,&task_refs))goto original;",
-        "before": "C1PERF_WORK(\"cow_task_visit\",n); C1PERF_WORK(\"cow_live\",c1Visit[0]); C1PERF_WORK(\"cow_empty_wait\",c1Visit[5]-c1Visit[0]); C1PERF_WORK(\"cow_frames\",c1Visit[1]); C1PERF_WORK(\"cow_nodes\",c1Visit[2]); C1PERF_WORK(\"cow_pending\",c1Visit[3]); C1PERF_WORK(\"cow_events\",c1Visit[4]); C1PERF_END();C1PERF_BEGIN(\"VM\",\"cow_graph_roots\",-1);"
+        "before": "C1PERF_WORK(\"cow_task_visit\",c1Visit[6]); C1PERF_WORK(\"cow_omitted_slots\",r->task_count-c1Visit[6]); C1PERF_WORK(\"cow_live\",c1Visit[0]); C1PERF_WORK(\"cow_empty_wait\",c1Visit[5]-c1Visit[0]); C1PERF_WORK(\"cow_frames\",c1Visit[1]); C1PERF_WORK(\"cow_nodes\",c1Visit[2]); C1PERF_WORK(\"cow_pending\",c1Visit[3]); C1PERF_WORK(\"cow_events\",c1Visit[4]); C1PERF_END();C1PERF_BEGIN(\"VM\",\"cow_graph_roots\",-1);"
       },
       {
         "anchor": " return r238_cow_references_reference(r,path,refs,line);",

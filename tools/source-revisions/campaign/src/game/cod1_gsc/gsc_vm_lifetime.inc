@@ -8,6 +8,21 @@ static Task *task_at(const GscRuntime *r,int n) {
     if(n<GSC_LIFETIME_TASK_CAPACITY)return r->lifetime_tasks[n];
     return r->extra_tasks[n-GSC_LIFETIME_TASK_CAPACITY];
 }
+/* Only waiters with no array anywhere can be absent from the root walk.
+ * Invalidate before any writer, including a foreign local store. A dead
+ * waiter is still safe to omit until task_acquire clears its physical bit.
+ * Unindexed tasks never set a bit, including tasks past NOTIFY_SLOTS. */
+static void array_task_dirty(GscRuntime *r,Task *t){
+    unsigned n;
+    if(!t->wait_without_arrays)return;
+    n=(unsigned)t->notify_slot-1u;
+    if(n<NOTIFY_SLOTS)r->array_empty_wait[n>>5]&=~((uint32_t)1<<(n&31));
+    t->wait_without_arrays=0;
+}
+static void array_task_ready(GscRuntime *r,Task *t){
+    array_task_dirty(r,t);
+    t->status=TASK_READY;
+}
 /* The interpreter normally stores only to the executing task. Cover an
  * array written to another frame before its next root walk as well. The
  * event payload writer invalidates its known destination directly. */
@@ -16,12 +31,12 @@ static void array_task_store(GscRuntime *r,const Frame *f){
     if(!r||r->native_readonly_scan!=1)return;
     t=r->executing_task;
     if(t&&(uintptr_t)f-(uintptr_t)t->frames<sizeof(t->frames)){
-        t->wait_without_arrays=0;return;
+        array_task_dirty(r,t);return;
     }
     for(n=0;n<r->task_count;n++){
         t=task_at(r,n);
         if(t->wait_without_arrays&&(uintptr_t)f-(uintptr_t)t->frames<sizeof(t->frames)){
-            t->wait_without_arrays=0;return;
+            array_task_dirty(r,t);return;
         }
     }
 }
@@ -128,6 +143,7 @@ static Task *task_acquire(GscRuntime *r,int line) {
     if(r->lifetime_enabled&&r->expand_map_tasks&&n<NOTIFY_SLOTS) {
         unsigned i;
         /* Reuse is possible only for an unpinned dead slot. */
+        r->array_empty_wait[n>>5]&=~((uint32_t)1<<(n&31));
         task->notify_slot=(uint16_t)(n+1);
         for(i=0;i<NOTIFY_GROUPS;i++)r->notify_sources[i][n/32]&=~(1u<<(n%32));
     }

@@ -467,6 +467,7 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; Stac
                     ResultsTask *results_spare;
                     ControllerOwners task_owners;
                     uint32_t notify_sources[NOTIFY_GROUPS][NOTIFY_SLOTS/32];
+                    uint32_t array_empty_wait[NOTIFY_SLOTS/32];
                     int notify_untracked;
                     GscEntityCollectionHost collections; int arrays_enabled, results_enabled, event_payloads_enabled;
                     int sparse_numeric_arrays_enabled,owned_numeric_delete_enabled,r238_array_value_cow_enabled,r239_mixed_scalar_equality_enabled;int r243_thread_start_enabled,r243_same_bucket_wait_enabled;unsigned r243_thread_start_depth;int r243_scripted_prefix_enabled,r243_scripted_init_fn;GscActorScriptedPrefixHost r243_scripted_prefix;GscActorScriptedStartHost r243_scripted_start;int r243_scripted_start_enabled;const void *active_scripted_start,*active_scripted_prefix;GscActorScriptedStartHost r243_scripted_stop;GscActorScriptedControllerHost r243_controller;GscControllerSelectWithCleanup r243_select_with_cleanup;int r243_controller_enabled,r243_controller_busy,r243_controller_callback_busy;uint64_t r243_next_main_receipt;R243ControllerMainOwner r243_controller_main[32];GscThreadEntityAuthorityHost r243_thread_entities;int r243_thread_entities_enabled;
@@ -6206,7 +6207,7 @@ static int notify_internal(GscRuntime *r,const char *name) {
             if(!entity_certificate_current(r,task)){if(r->error[0])return 0;continue;}
             if(r->frame_cadence_enabled){task->wake_ms=r->cadence_drain_ms;task->cadence_event_resume=1;}
             if(r->r237_frame_buckets_enabled&&!r237_queue_offer(r,task,r237_bucket(r),0))return 0;
-            task->status=TASK_READY;
+            array_task_ready(r,task);
         }
     }
     return 1;
@@ -6234,7 +6235,7 @@ static int entity_notify_internal(GscRuntime *r,const GscEntityRef *owner,const 
             if(!entity_certificate_current(r,t)){if(r->error[0])return -1;continue;}
             if(r->frame_cadence_enabled){t->wake_ms=r->cadence_drain_ms;t->cadence_event_resume=1;}
             if(r->r237_frame_buckets_enabled&&!r237_queue_offer(r,t,r237_bucket(r),0))return -1;
-            t->status=TASK_READY;awakened++;
+            array_task_ready(r,t);awakened++;
         }
     }
     return awakened;
@@ -8233,13 +8234,13 @@ int gsc_advance(GscRuntime *r,int now_ms) {
         if(!refresh_wait_owner(r,task_at(r,n))) {r->execution_budget=NULL;r->advancing=0;return 0;}
         if(task_at(r,n)->status==TASK_DEAD) task_results_clear(task_at(r,n));
         if(task_at(r,n)->status==TASK_SLEEP&&task_at(r,n)->wake_ms<=now_ms)
-            task_at(r,n)->status=TASK_READY;
+            array_task_ready(r,task_at(r,n));
     }
     while(1) {
         chosen=NULL;
         for(n=0;n<r->task_count;n++) {
             Task *candidate=task_at(r,n);
-            if(r->frame_cadence_enabled&&candidate->status==TASK_SLEEP&&candidate->wake_ms<=now_ms)candidate->status=TASK_READY;
+            if(r->frame_cadence_enabled&&candidate->status==TASK_SLEEP&&candidate->wake_ms<=now_ms)array_task_ready(r,candidate);
             if(candidate->status==TASK_READY&&(!chosen||
                (r->frame_cadence_enabled?(candidate->wake_ms<chosen->wake_ms||(candidate->wake_ms==chosen->wake_ms&&candidate->serial<chosen->serial)):candidate->serial<chosen->serial)))chosen=candidate;
         }

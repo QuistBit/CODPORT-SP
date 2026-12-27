@@ -172,7 +172,7 @@ static int payload_deliver_source(GscRuntime *r,const VmEventSource *source,cons
             awakened=-1;
             goto release_payload;
         }
-        task->wait_without_arrays=0;
+        array_task_dirty(r,task);
         frame=&task->frames[task->event_frame];
         for(k=0;k<task->event_count;k++) {
             int slot=task->event_slots[k];

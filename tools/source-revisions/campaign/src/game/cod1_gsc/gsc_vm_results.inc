@@ -1258,7 +1258,7 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
     const GscProgram *g=r->program;const Instr *i;const Func *fun;
     ResultsTask *state;ResultsPending *p;Frame *f;int status,n,target,delay,passes;
     double ms;
-    task->wait_without_arrays=0;
+    array_task_dirty(r,task);
     results_take_spare(r,task);
     if(!task->results) {
         task->results=GSC_RUNTIME_CALLOC(1,sizeof(*task->results));
