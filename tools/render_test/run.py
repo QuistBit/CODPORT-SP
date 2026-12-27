@@ -73,7 +73,7 @@ def identify(port):
     return dict(files=hashes, source=source)
 
 
-def command(args, folder, size, bsp=None):
+def command(args, folder, size, bsp=None, *, scenario=None):
     port, game = args.port, args.game
     opts = dict(dedicated=0, fs_basepath=port, fs_homepath=folder, fs_cdpath=game,
                 fs_game="main", vm_game=0, vm_cgame=0, vm_ui=0,
@@ -81,6 +81,11 @@ def command(args, folder, size, bsp=None):
                 r_customwidth=size[0], r_customheight=size[1], r_ignorehwgamma=1, r_picmip=0,
                 sv_fps=20, ui_e0337ClickPregame=1, con_notifytime=0,
                 rt_trace=1, rt_batch=1, rt_exit=1)
+    if scenario:
+        if bsp or scenario[0] not in (1, 2):
+            raise ValueError("live checks require the diagnostic arena")
+        opts.pop("rt_batch")
+        opts.update(rt_scenario=scenario[0], rt_subject=scenario[1], rt_trace=2)
     if args.software:
         # Only use a driver supplied by the tester in their own port directory.
         opts.update(r_allowSoftwareGL=1, r_glDriver=port/"opengl32.dll")
@@ -105,7 +110,8 @@ def command(args, folder, size, bsp=None):
         cmd.extend(["+set", k, str(v)])
     if bsp_pages.requested(args) != (bsp is not None):
         raise ValueError("the BSP mode and installed map binding must agree")
-    cmd.extend(bsp_pages.arguments(bsp) if bsp else ["+spmap", "render_test"])
+    start = "+spdevmap" if scenario and scenario[0] == 1 else "+spmap"
+    cmd.extend(bsp_pages.arguments(bsp) if bsp else [start, "render_test"])
     encoding = "mbcs" if os.name == "nt" else "utf-8"
     encoded = subprocess.list2cmdline(cmd[1:]).encode(encoding)
     if len(opts) >= 30 or len(encoded) >= 1024:
@@ -113,21 +119,7 @@ def command(args, folder, size, bsp=None):
     return cmd
 
 
-def run_batch(args, folder, size, plan, pages, key, reference, packet=None, static_sha=None, bsp=None):
-    home = folder/"main"
-    home.mkdir(parents=True)
-    (home/"wolfconfig.cfg").write_bytes(b"// private render_test profile\r\n")
-    (home/"render_test.plan").write_bytes(encode(plan, pages))
-    cmd = command(args, folder, size, bsp)
-    launch = dict(key=key, command=cmd, resolution=size)
-    if bsp:
-        with (home/bsp_pages.MARKER).open("xb") as target:
-            target.write(bsp_pages.marker(bsp))
-        launch["bsp"] = bsp
-    if args.static:
-        launch["static_archive"] = static_pages.install(home, packet, static_sha)
-        launch["static_map"] = static_sha
-    store(folder/"launch.json", launch)
+def run_child(args, folder, cmd, timeout):
     env = os.environ.copy()
     if args.software:
         env["GALLIUM_DRIVER"] = "llvmpipe"
@@ -136,7 +128,6 @@ def run_batch(args, folder, size, plan, pages, key, reference, packet=None, stat
         startup = subprocess.STARTUPINFO()
         startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
         startup.wShowWindow = subprocess.SW_HIDE
-    timeout = args.timeout or (90 + (12 + (args.settle or 0)//1000)*len(plan))
     start = time.monotonic()
     with (folder/"stdout.txt").open("xb") as log:
         proc = subprocess.Popen(cmd, cwd=args.port, env=env, stdin=subprocess.DEVNULL,
@@ -158,12 +149,32 @@ def run_batch(args, folder, size, plan, pages, key, reference, packet=None, stat
     meta = dict(pid=proc.pid, exit_code=proc.returncode, timed_out=timed_out,
                 seconds=round(time.monotonic()-start, 3))
     store(folder/"process.json", meta)
+    return meta
+
+
+def run_batch(args, folder, size, plan, pages, key, reference, packet=None, static_sha=None, bsp=None):
+    home = folder/"main"
+    home.mkdir(parents=True)
+    (home/"wolfconfig.cfg").write_bytes(b"// private render_test profile\r\n")
+    (home/"render_test.plan").write_bytes(encode(plan, pages))
+    cmd = command(args, folder, size, bsp)
+    launch = dict(key=key, command=cmd, resolution=size)
+    if bsp:
+        with (home/bsp_pages.MARKER).open("xb") as target:
+            target.write(bsp_pages.marker(bsp))
+        launch["bsp"] = bsp
+    if args.static:
+        launch["static_archive"] = static_pages.install(home, packet, static_sha)
+        launch["static_map"] = static_sha
+    store(folder/"launch.json", launch)
+    timeout = args.timeout or (90 + (12 + (args.settle or 0)//1000)*len(plan))
+    meta = run_child(args, folder, cmd, timeout)
     try:
         record = evidence(home, pages, reference, size, static=args.static, bsp=bsp, fog=args.fog)
     except (OSError, UnicodeError, KeyError, ValueError) as exc:
         record = dict(schema="render_test_evidence_v1", complete=False, shots=[],
                       errors=[dict(reason="capture-error", detail=str(exc))])
-    if meta["exit_code"] or timed_out:
+    if meta["exit_code"] or meta["timed_out"]:
         record["complete"] = False
         record["errors"].append(dict(reason="process-failed", **meta))
     if bsp:
