@@ -1,0 +1,748 @@
+{
+  "schema": "actor-phase-v1",
+  "period_ms": 200,
+  "selected_offset_ms": 100,
+  "first": 2100,
+  "last": 7850,
+  "n": 116,
+  "trimmed": 0,
+  "mode": 1,
+  "hot": true,
+  "phases": [
+    {
+      "offset": 0,
+      "fraction": 0.06278061597919941,
+      "wall_ms": {
+        "n": 29,
+        "mean": 59.32368275862069,
+        "max": 88.462,
+        "sum": 1720.3868,
+        "p50": 56.588,
+        "p95": 80.76610000000001,
+        "p99": 88.462,
+        "p999": 88.462
+      },
+      "thread_cpu_ms": {
+        "n": 29,
+        "mean": 54.956896551724135,
+        "max": 78.125,
+        "sum": 1593.75,
+        "p50": 62.5,
+        "p95": 78.125,
+        "p99": 78.125,
+        "p999": 78.125
+      },
+      "over_2_ms": 29,
+      "over_60hz": 29,
+      "groups": {
+        "VM": {
+          "sum_ms": 539.5248,
+          "mean_ms": 18.604303448275864,
+          "fraction": 0.31360668426425964
+        },
+        "Actor": {
+          "sum_ms": 344.5539,
+          "mean_ms": 11.881168965517242,
+          "fraction": 0.20027699584767797
+        },
+        "ENGINE": {
+          "sum_ms": 342.3358,
+          "mean_ms": 11.80468275862069,
+          "fraction": 0.1989876927676962
+        },
+        "PathNodes": {
+          "sum_ms": 246.3236,
+          "mean_ms": 8.493917241379311,
+          "fraction": 0.14317919667832837
+        },
+        "Motion": {
+          "sum_ms": 57.3888,
+          "mean_ms": 1.9789241379310345,
+          "fraction": 0.03335807970626141
+        },
+        "Sound": {
+          "sum_ms": 55.9943,
+          "mean_ms": 1.9308379310344828,
+          "fraction": 0.03254750617709924
+        },
+        "XAnim": {
+          "sum_ms": 50.5319,
+          "mean_ms": 1.7424793103448275,
+          "fraction": 0.029372406251896375
+        },
+        "DObj": {
+          "sum_ms": 44.4296,
+          "mean_ms": 1.5320551724137932,
+          "fraction": 0.025825355088750973
+        },
+        "Collision": {
+          "sum_ms": 20.455000000000002,
+          "mean_ms": 0.705344827586207,
+          "fraction": 0.011889768045186117
+        },
+        "Sentient": {
+          "sum_ms": 14.154900000000001,
+          "mean_ms": 0.48810000000000003,
+          "fraction": 0.00822774273785407
+        },
+        "GAME": {
+          "sum_ms": 4.2962,
+          "mean_ms": 0.1481448275862069,
+          "fraction": 0.002497229111499809
+        },
+        "SERVER": {
+          "sum_ms": 0.2993,
+          "mean_ms": 0.010320689655172414,
+          "fraction": 0.00017397250432286507
+        },
+        "Unscoped": {
+          "sum_ms": 0.09870000000000001,
+          "mean_ms": 0.003403448275862069,
+          "fraction": 5.737081916694548e-05
+        }
+      }
+    },
+    {
+      "offset": 50,
+      "fraction": 0.06067709158398074,
+      "wall_ms": {
+        "n": 29,
+        "mean": 57.33598620689655,
+        "max": 108.8695,
+        "sum": 1662.7436,
+        "p50": 52.452000000000005,
+        "p95": 91.96950000000001,
+        "p99": 108.8695,
+        "p999": 108.8695
+      },
+      "thread_cpu_ms": {
+        "n": 29,
+        "mean": 58.189655172413794,
+        "max": 109.375,
+        "sum": 1687.5,
+        "p50": 62.5,
+        "p95": 78.125,
+        "p99": 109.375,
+        "p999": 109.375
+      },
+      "over_2_ms": 29,
+      "over_60hz": 29,
+      "groups": {
+        "VM": {
+          "sum_ms": 530.4567000000001,
+          "mean_ms": 18.29161034482759,
+          "fraction": 0.31902495369701017
+        },
+        "Actor": {
+          "sum_ms": 329.2429,
+          "mean_ms": 11.353203448275863,
+          "fraction": 0.1980118281615999
+        },
+        "ENGINE": {
+          "sum_ms": 320.39410000000004,
+          "mean_ms": 11.048072413793104,
+          "fraction": 0.19269002148016087
+        },
+        "PathNodes": {
+          "sum_ms": 240.6398,
+          "mean_ms": 8.297924137931036,
+          "fraction": 0.1447245384074851
+        },
+        "Motion": {
+          "sum_ms": 58.0214,
+          "mean_ms": 2.000737931034483,
+          "fraction": 0.034894977193116246
+        },
+        "Sound": {
+          "sum_ms": 51.688500000000005,
+          "mean_ms": 1.7823620689655173,
+          "fraction": 0.031086272110745158
+        },
+        "DObj": {
+          "sum_ms": 46.185900000000004,
+          "mean_ms": 1.5926172413793105,
+          "fraction": 0.02777692243109521
+        },
+        "XAnim": {
+          "sum_ms": 45.8019,
+          "mean_ms": 1.5793758620689657,
+          "fraction": 0.027545978826801678
+        },
+        "Collision": {
+          "sum_ms": 21.5243,
+          "mean_ms": 0.7422172413793103,
+          "fraction": 0.012945050577852172
+        },
+        "Sentient": {
+          "sum_ms": 14.1577,
+          "mean_ms": 0.48819655172413795,
+          "fraction": 0.008514662152360714
+        },
+        "GAME": {
+          "sum_ms": 4.2751,
+          "mean_ms": 0.14741724137931034,
+          "fraction": 0.0025711119862376858
+        },
+        "SERVER": {
+          "sum_ms": 0.2773,
+          "mean_ms": 0.00956206896551724,
+          "fraction": 0.00016677255591301027
+        },
+        "Unscoped": {
+          "sum_ms": 0.078,
+          "mean_ms": 0.0026896551724137933,
+          "fraction": 4.691041962212334e-05
+        }
+      }
+    },
+    {
+      "offset": 100,
+      "fraction": 0.80551813954428,
+      "wall_ms": {
+        "n": 29,
+        "mean": 761.163327586207,
+        "max": 1079.4294,
+        "sum": 22073.736500000003,
+        "p50": 747.7333,
+        "p95": 953.5506,
+        "p99": 1079.4294,
+        "p999": 1079.4294
+      },
+      "thread_cpu_ms": {
+        "n": 29,
+        "mean": 716.5948275862069,
+        "max": 937.5,
+        "sum": 20781.25,
+        "p50": 734.375,
+        "p95": 812.5,
+        "p99": 937.5,
+        "p999": 937.5
+      },
+      "over_2_ms": 29,
+      "over_60hz": 29,
+      "groups": {
+        "VM": {
+          "sum_ms": 19767.9767,
+          "mean_ms": 681.6543689655172,
+          "fraction": 0.8955428411497075
+        },
+        "Actor": {
+          "sum_ms": 894.4949,
+          "mean_ms": 30.844651724137933,
+          "fraction": 0.04052303967658579
+        },
+        "DObj": {
+          "sum_ms": 395.34040000000005,
+          "mean_ms": 13.632427586206898,
+          "fraction": 0.017909990001013194
+        },
+        "ENGINE": {
+          "sum_ms": 342.62440000000004,
+          "mean_ms": 11.814634482758622,
+          "fraction": 0.015521812539530859
+        },
+        "PathNodes": {
+          "sum_ms": 271.4032,
+          "mean_ms": 9.35873103448276,
+          "fraction": 0.01229529943876969
+        },
+        "XAnim": {
+          "sum_ms": 230.6483,
+          "mean_ms": 7.953389655172414,
+          "fraction": 0.010448992176743615
+        },
+        "Motion": {
+          "sum_ms": 71.0565,
+          "mean_ms": 2.4502241379310346,
+          "fraction": 0.0032190517450455206
+        },
+        "Sound": {
+          "sum_ms": 57.028600000000004,
+          "mean_ms": 1.9665034482758623,
+          "fraction": 0.002583549912358517
+        },
+        "Collision": {
+          "sum_ms": 23.4986,
+          "mean_ms": 0.810296551724138,
+          "fraction": 0.0010645501725546104
+        },
+        "Sentient": {
+          "sum_ms": 14.840100000000001,
+          "mean_ms": 0.5117275862068966,
+          "fraction": 0.000672296690684878
+        },
+        "GAME": {
+          "sum_ms": 4.307,
+          "mean_ms": 0.14851724137931036,
+          "fraction": 0.00019511875572130708
+        },
+        "SERVER": {
+          "sum_ms": 0.3659,
+          "mean_ms": 0.012617241379310345,
+          "fraction": 1.6576260208596764e-05
+        },
+        "Unscoped": {
+          "sum_ms": 0.1519,
+          "mean_ms": 0.005237931034482759,
+          "fraction": 6.881481075938367e-06
+        }
+      }
+    },
+    {
+      "offset": 150,
+      "fraction": 0.07102415289253981,
+      "wall_ms": {
+        "n": 29,
+        "mean": 67.11330000000001,
+        "max": 125.8691,
+        "sum": 1946.2857000000001,
+        "p50": 62.37070000000001,
+        "p95": 111.8913,
+        "p99": 125.8691,
+        "p999": 125.8691
+      },
+      "thread_cpu_ms": {
+        "n": 29,
+        "mean": 61.96120689655172,
+        "max": 109.375,
+        "sum": 1796.875,
+        "p50": 62.5,
+        "p95": 93.75,
+        "p99": 109.375,
+        "p999": 109.375
+      },
+      "over_2_ms": 29,
+      "over_60hz": 29,
+      "groups": {
+        "VM": {
+          "sum_ms": 677.3827,
+          "mean_ms": 23.358024137931036,
+          "fraction": 0.3480386769527208
+        },
+        "Actor": {
+          "sum_ms": 382.8149,
+          "mean_ms": 13.200513793103449,
+          "fraction": 0.1966899823597327
+        },
+        "ENGINE": {
+          "sum_ms": 341.7275,
+          "mean_ms": 11.783706896551724,
+          "fraction": 0.17557930986185635
+        },
+        "PathNodes": {
+          "sum_ms": 267.3444,
+          "mean_ms": 9.218772413793104,
+          "fraction": 0.13736133395009786
+        },
+        "Motion": {
+          "sum_ms": 68.7342,
+          "mean_ms": 2.370144827586207,
+          "fraction": 0.03531557571429518
+        },
+        "Sound": {
+          "sum_ms": 57.2725,
+          "mean_ms": 1.9749137931034484,
+          "fraction": 0.029426563633489163
+        },
+        "XAnim": {
+          "sum_ms": 55.889500000000005,
+          "mean_ms": 1.9272241379310346,
+          "fraction": 0.028715979365208304
+        },
+        "DObj": {
+          "sum_ms": 52.3851,
+          "mean_ms": 1.8063827586206898,
+          "fraction": 0.026915421512884775
+        },
+        "Collision": {
+          "sum_ms": 23.6583,
+          "mean_ms": 0.815803448275862,
+          "fraction": 0.012155615180237927
+        },
+        "Sentient": {
+          "sum_ms": 14.6195,
+          "mean_ms": 0.5041206896551724,
+          "fraction": 0.007511487136754897
+        },
+        "GAME": {
+          "sum_ms": 4.1605,
+          "mean_ms": 0.1434655172413793,
+          "fraction": 0.0021376614954320425
+        },
+        "SERVER": {
+          "sum_ms": 0.2172,
+          "mean_ms": 0.007489655172413793,
+          "fraction": 0.0001115971822636317
+        },
+        "Unscoped": {
+          "sum_ms": 0.0794,
+          "mean_ms": 0.0027379310344827585,
+          "fraction": 4.0795655026392066e-05
+        }
+      }
+    }
+  ],
+  "selected_ms": {
+    "n": 29,
+    "mean": 761.163327586207,
+    "max": 1079.4294,
+    "sum": 22073.736500000003,
+    "p50": 747.7333,
+    "p95": 953.5506,
+    "p99": 1079.4294,
+    "p999": 1079.4294
+  },
+  "other_ms": {
+    "n": 87,
+    "mean": 61.257656321839086,
+    "max": 125.8691,
+    "sum": 5329.4161,
+    "p50": 57.540400000000005,
+    "p95": 96.01740000000001,
+    "p99": 125.8691,
+    "p999": 125.8691
+  },
+  "functions": [
+    {
+      "name": "GscNativeProgramCurrent",
+      "group": "VM",
+      "selected_calls_per_tick": 84632.03448275862,
+      "selected_self_ms_per_tick": 214.98945517241378,
+      "selected_copied_per_tick": 0.0,
+      "selected_cleared_per_tick": 86663203.31034483,
+      "selected_compared_per_tick": 0.0,
+      "selected_allocated_per_tick": 0.0,
+      "other_calls_per_tick": 2234.2413793103447,
+      "other_self_ms_per_tick": 5.87608735632184,
+      "other_copied_per_tick": 0.0,
+      "other_cleared_per_tick": 2287863.172413793,
+      "other_compared_per_tick": 0.0,
+      "other_allocated_per_tick": 0.0,
+      "excess_self_ms": 209.11336781609194
+    },
+    {
+      "name": "GscConfigString47",
+      "group": "VM",
+      "selected_calls_per_tick": 423266.1724137931,
+      "selected_self_ms_per_tick": 69.32765172413794,
+      "selected_copied_per_tick": 0.0,
+      "selected_cleared_per_tick": 0.0,
+      "selected_compared_per_tick": 0.0,
+      "selected_allocated_per_tick": 0.0,
+      "other_calls_per_tick": 11277.206896551725,
+      "other_self_ms_per_tick": 2.1114942528735634,
+      "other_copied_per_tick": 0.0,
+      "other_cleared_per_tick": 0.0,
+      "other_compared_per_tick": 0.0,
+      "other_allocated_per_tick": 0.0,
+      "excess_self_ms": 67.21615747126437
+    },
+    {
+      "name": "GscNativeProgramSame",
+      "group": "VM",
+      "selected_calls_per_tick": 169264.06896551725,
+      "selected_self_ms_per_tick": 46.062379310344824,
+      "selected_copied_per_tick": 0.0,
+      "selected_cleared_per_tick": 0.0,
+      "selected_compared_per_tick": 0.0,
+      "selected_allocated_per_tick": 0.0,
+      "other_calls_per_tick": 4468.482758620689,
+      "other_self_ms_per_tick": 1.3585344827586208,
+      "other_copied_per_tick": 0.0,
+      "other_cleared_per_tick": 0.0,
+      "other_compared_per_tick": 0.0,
+      "other_allocated_per_tick": 0.0,
+      "excess_self_ms": 44.7038448275862
+    },
+    {
+      "name": "GscTestEarlyOwner",
+      "group": "VM",
+      "selected_calls_per_tick": 507908.2068965517,
+      "selected_self_ms_per_tick": 44.55415517241379,
+      "selected_copied_per_tick": 0.0,
+      "selected_cleared_per_tick": 0.0,
+      "selected_compared_per_tick": 0.0,
+      "selected_allocated_per_tick": 0.0,
+      "other_calls_per_tick": 13521.448275862069,
+      "other_self_ms_per_tick": 1.2198425287356323,
+      "other_copied_per_tick": 0.0,
+      "other_cleared_per_tick": 0.0,
+      "other_compared_per_tick": 0.0,
+      "other_allocated_per_tick": 0.0,
+      "excess_self_ms": 43.33431264367816
+    },
+    {
+      "name": "results_eval_continuation",
+      "group": "VM",
+      "selected_calls_per_tick": 10316.620689655172,
+      "selected_self_ms_per_tick": 34.535558620689656,
+      "selected_copied_per_tick": 0.0,
+      "selected_cleared_per_tick": 2482624.827586207,
+      "selected_compared_per_tick": 0.0,
+      "selected_allocated_per_tick": 0.0,
+      "other_calls_per_tick": 122.39080459770115,
+      "other_self_ms_per_tick": 0.4718494252873563,
+      "other_copied_per_tick": 0.0,
+      "other_cleared_per_tick": 33564.597701149425,
+      "other_compared_per_tick": 0.0,
+      "other_allocated_per_tick": 0.0,
+      "excess_self_ms": 34.063709195402296
+    },
+    {
+      "name": "GscProgramImageEqual",
+      "group": "VM",
+      "selected_calls_per_tick": 169264.06896551725,
+      "selected_self_ms_per_tick": 27.903951724137933,
+      "selected_copied_per_tick": 0.0,
+      "selected_cleared_per_tick": 0.0,
+      "selected_compared_per_tick": 0.0,
+      "selected_allocated_per_tick": 0.0,
+      "other_calls_per_tick": 4468.482758620689,
+      "other_self_ms_per_tick": 0.8244540229885058,
+      "other_copied_per_tick": 0.0,
+      "other_cleared_per_tick": 0.0,
+      "other_compared_per_tick": 0.0,
+      "other_allocated_per_tick": 0.0,
+      "excess_self_ms": 27.07949770114943
+    },
+    {
+      "name": "GscMapDeveloperCurrent",
+      "group": "VM",
+      "selected_calls_per_tick": 41582.96551724138,
+      "selected_self_ms_per_tick": 26.498117241379312,
+      "selected_copied_per_tick": 0.0,
+      "selected_cleared_per_tick": 0.0,
+      "selected_compared_per_tick": 0.0,
+      "selected_allocated_per_tick": 0.0,
+      "other_calls_per_tick": 939.4827586206897,
+      "other_self_ms_per_tick": 0.6295229885057472,
+      "other_copied_per_tick": 0.0,
+      "other_cleared_per_tick": 0.0,
+      "other_compared_per_tick": 0.0,
+      "other_allocated_per_tick": 0.0,
+      "excess_self_ms": 25.868594252873564
+    },
+    {
+      "name": "GscCampaignProgramCurrent",
+      "group": "VM",
+      "selected_calls_per_tick": 84632.03448275862,
+      "selected_self_ms_per_tick": 24.51331379310345,
+      "selected_copied_per_tick": 0.0,
+      "selected_cleared_per_tick": 0.0,
+      "selected_compared_per_tick": 0.0,
+      "selected_allocated_per_tick": 0.0,
+      "other_calls_per_tick": 2234.2413793103447,
+      "other_self_ms_per_tick": 0.6748149425287356,
+      "other_copied_per_tick": 0.0,
+      "other_cleared_per_tick": 0.0,
+      "other_compared_per_tick": 0.0,
+      "other_allocated_per_tick": 0.0,
+      "excess_self_ms": 23.838498850574712
+    },
+    {
+      "name": "entity_certificate_current",
+      "group": "VM",
+      "selected_calls_per_tick": 29876.931034482757,
+      "selected_self_ms_per_tick": 20.553400000000003,
+      "selected_copied_per_tick": 0.0,
+      "selected_cleared_per_tick": 0.0,
+      "selected_compared_per_tick": 0.0,
+      "selected_allocated_per_tick": 0.0,
+      "other_calls_per_tick": 495.7931034482759,
+      "other_self_ms_per_tick": 0.397332183908046,
+      "other_copied_per_tick": 0.0,
+      "other_cleared_per_tick": 0.0,
+      "other_compared_per_tick": 0.0,
+      "other_allocated_per_tick": 0.0,
+      "excess_self_ms": 20.15606781609196
+    },
+    {
+      "name": "actor_animation_invoke",
+      "group": "VM",
+      "selected_calls_per_tick": 255.0,
+      "selected_self_ms_per_tick": 16.509627586206896,
+      "selected_copied_per_tick": 791.7241379310345,
+      "selected_cleared_per_tick": 306638.0689655172,
+      "selected_compared_per_tick": 257040.0,
+      "selected_allocated_per_tick": 0.0,
+      "other_calls_per_tick": 1.0574712643678161,
+      "other_self_ms_per_tick": 0.07619540229885058,
+      "other_copied_per_tick": 5.2298850574712645,
+      "other_cleared_per_tick": 1345.5632183908046,
+      "other_compared_per_tick": 1065.9310344827586,
+      "other_allocated_per_tick": 0.0,
+      "excess_self_ms": 16.433432183908046
+    },
+    {
+      "name": "results_guard_read",
+      "group": "VM",
+      "selected_calls_per_tick": 16832.241379310344,
+      "selected_self_ms_per_tick": 15.15601379310345,
+      "selected_copied_per_tick": 0.0,
+      "selected_cleared_per_tick": 0.0,
+      "selected_compared_per_tick": 0.0,
+      "selected_allocated_per_tick": 0.0,
+      "other_calls_per_tick": 239.31034482758622,
+      "other_self_ms_per_tick": 0.23449080459770116,
+      "other_copied_per_tick": 0.0,
+      "other_cleared_per_tick": 0.0,
+      "other_compared_per_tick": 0.0,
+      "other_allocated_per_tick": 0.0,
+      "excess_self_ms": 14.921522988505748
+    },
+    {
+      "name": "anim_data_current",
+      "group": "VM",
+      "selected_calls_per_tick": 32020.724137931036,
+      "selected_self_ms_per_tick": 11.760941379310344,
+      "selected_copied_per_tick": 0.0,
+      "selected_cleared_per_tick": 0.0,
+      "selected_compared_per_tick": 0.0,
+      "selected_allocated_per_tick": 0.0,
+      "other_calls_per_tick": 828.8390804597701,
+      "other_self_ms_per_tick": 0.33349655172413795,
+      "other_copied_per_tick": 0.0,
+      "other_cleared_per_tick": 0.0,
+      "other_compared_per_tick": 0.0,
+      "other_allocated_per_tick": 0.0,
+      "excess_self_ms": 11.427444827586205
+    },
+    {
+      "name": "run_task_results",
+      "group": "VM",
+      "selected_calls_per_tick": 170.17241379310346,
+      "selected_self_ms_per_tick": 11.103096551724137,
+      "selected_copied_per_tick": 0.0,
+      "selected_cleared_per_tick": 43988.96551724138,
+      "selected_compared_per_tick": 0.0,
+      "selected_allocated_per_tick": 0.0,
+      "other_calls_per_tick": 8.413793103448276,
+      "other_self_ms_per_tick": 0.2687712643678161,
+      "other_copied_per_tick": 0.0,
+      "other_cleared_per_tick": 447.35632183908046,
+      "other_compared_per_tick": 0.0,
+      "other_allocated_per_tick": 0.0,
+      "excess_self_ms": 10.834325287356322
+    },
+    {
+      "name": "cow_task_roots",
+      "group": "VM",
+      "selected_calls_per_tick": 287.0,
+      "selected_self_ms_per_tick": 9.140262068965518,
+      "selected_copied_per_tick": 0.0,
+      "selected_cleared_per_tick": 0.0,
+      "selected_compared_per_tick": 0.0,
+      "selected_allocated_per_tick": 0.0,
+      "other_calls_per_tick": 0.9655172413793104,
+      "other_self_ms_per_tick": 0.04102758620689655,
+      "other_copied_per_tick": 0.0,
+      "other_cleared_per_tick": 0.0,
+      "other_compared_per_tick": 0.0,
+      "other_allocated_per_tick": 0.0,
+      "excess_self_ms": 9.099234482758622
+    },
+    {
+      "name": "developer_runtime_current",
+      "group": "VM",
+      "selected_calls_per_tick": 30826.068965517243,
+      "selected_self_ms_per_tick": 8.991572413793104,
+      "selected_copied_per_tick": 0.0,
+      "selected_cleared_per_tick": 0.0,
+      "selected_compared_per_tick": 739825.6551724138,
+      "selected_allocated_per_tick": 0.0,
+      "other_calls_per_tick": 503.58620689655174,
+      "other_self_ms_per_tick": 0.16375402298850575,
+      "other_copied_per_tick": 0.0,
+      "other_cleared_per_tick": 0.0,
+      "other_compared_per_tick": 12086.068965517241,
+      "other_allocated_per_tick": 0.0,
+      "excess_self_ms": 8.827818390804598
+    },
+    {
+      "name": "result_calloc",
+      "group": "VM",
+      "selected_calls_per_tick": 122.65517241379311,
+      "selected_self_ms_per_tick": 8.655100000000001,
+      "selected_copied_per_tick": 0.0,
+      "selected_cleared_per_tick": 0.0,
+      "selected_compared_per_tick": 0.0,
+      "selected_allocated_per_tick": 122.65517241379311,
+      "other_calls_per_tick": 0.5632183908045977,
+      "other_self_ms_per_tick": 0.0380367816091954,
+      "other_copied_per_tick": 0.0,
+      "other_cleared_per_tick": 0.0,
+      "other_compared_per_tick": 0.0,
+      "other_allocated_per_tick": 0.5632183908045977,
+      "excess_self_ms": 8.617063218390806
+    },
+    {
+      "name": "entity_field_read",
+      "group": "VM",
+      "selected_calls_per_tick": 553.2413793103449,
+      "selected_self_ms_per_tick": 7.938806896551724,
+      "selected_copied_per_tick": 0.0,
+      "selected_cleared_per_tick": 141629.7931034483,
+      "selected_compared_per_tick": 0.0,
+      "selected_allocated_per_tick": 0.0,
+      "other_calls_per_tick": 9.74712643678161,
+      "other_self_ms_per_tick": 0.22959655172413795,
+      "other_copied_per_tick": 0.0,
+      "other_cleared_per_tick": 2495.264367816092,
+      "other_compared_per_tick": 0.0,
+      "other_allocated_per_tick": 0.0,
+      "excess_self_ms": 7.709210344827586
+    },
+    {
+      "name": "ActorMapReceiverSelected",
+      "group": "Actor",
+      "selected_calls_per_tick": 510.0,
+      "selected_self_ms_per_tick": 6.106417241379311,
+      "selected_copied_per_tick": 0.0,
+      "selected_cleared_per_tick": 124440.0,
+      "selected_compared_per_tick": 28560.0,
+      "selected_allocated_per_tick": 0.0,
+      "other_calls_per_tick": 2.1149425287356323,
+      "other_self_ms_per_tick": 0.02674137931034483,
+      "other_copied_per_tick": 0.0,
+      "other_cleared_per_tick": 516.0459770114943,
+      "other_compared_per_tick": 118.4367816091954,
+      "other_allocated_per_tick": 0.0,
+      "excess_self_ms": 6.0796758620689655
+    },
+    {
+      "name": "GscTestModuleReadCurrent",
+      "group": "VM",
+      "selected_calls_per_tick": 41935.379310344826,
+      "selected_self_ms_per_tick": 5.880362068965518,
+      "selected_copied_per_tick": 0.0,
+      "selected_cleared_per_tick": 0.0,
+      "selected_compared_per_tick": 0.0,
+      "selected_allocated_per_tick": 0.0,
+      "other_calls_per_tick": 953.4022988505748,
+      "other_self_ms_per_tick": 0.14383908045977012,
+      "other_copied_per_tick": 0.0,
+      "other_cleared_per_tick": 0.0,
+      "other_compared_per_tick": 0.0,
+      "other_allocated_per_tick": 0.0,
+      "excess_self_ms": 5.736522988505747
+    },
+    {
+      "name": "ActorMapBlendCommand",
+      "group": "Actor",
+      "selected_calls_per_tick": 224.75862068965517,
+      "selected_self_ms_per_tick": 5.5082172413793105,
+      "selected_copied_per_tick": 0.0,
+      "selected_cleared_per_tick": 0.0,
+      "selected_compared_per_tick": 0.0,
+      "selected_allocated_per_tick": 0.0,
+      "other_calls_per_tick": 0.7586206896551724,
+      "other_self_ms_per_tick": 0.03123218390804598,
+      "other_copied_per_tick": 0.0,
+      "other_cleared_per_tick": 0.0,
+      "other_compared_per_tick": 0.0,
+      "other_allocated_per_tick": 0.0,
+      "excess_self_ms": 5.476985057471264
+    }
+  ],
+  "rank_limit": 20
+}
