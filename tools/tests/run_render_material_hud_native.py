@@ -56,7 +56,7 @@ def receipt_code(rtc):
     return ('#include "../game/bg_cod1_render_range.h"\n' +
             rtc[rtc.index("typedef struct {"):rtc.index('#include "cg_cod1_render_batch.inc"')] +
             rtc[rtc.index("static const char *const rtcZoneNames"):rtc.index("void CG_RenderTestStop(")] +
-            fn("static void RTC_Plan(") + fn("static void RTC_Info(") +
+            fn("static int RTC_PlanOrigin(") + fn("static void RTC_Plan(") + fn("static void RTC_Info(") +
             fn("static int RTC_Material(") + rtc[rtc.index("static void RTC_Quad("):])
 
 
