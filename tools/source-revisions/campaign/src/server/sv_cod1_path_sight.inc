@@ -42,13 +42,13 @@ int SV_Cod1PathSight(const cod1PathSightQuery_t*query,int*out){
         static const vec3_t mins={-15,-15,18},maxs={15,15,72};
         if(ent->r.bmodel){
             if(ent->s.modelindex<=0||ent->s.modelindex>=CM_NumInlineModels())return COD1_SPATIAL_INVALID;
-            if(!CS_Finite(ent->r.currentAngles)||!VectorCompare(ent->r.currentAngles,vec3_origin))
+            if(!CS_Finite(ent->r.currentAngles))
                 return COD1_SPATIAL_UNAVAILABLE;
             /* 44EDB0 -> 41EF80, capsule on this inline model only. The
              * inner result is a brush or surface index plus one. The
              * single-target service folds every nonzero index to -1. */
-            if(!CM_Cod1PathNativeSight(q.start,q.end,mins,maxs,ent->r.currentOrigin,
-                ent->s.modelindex,COD1_SPATIAL_FLOOR_MASK,&result))return COD1_SPATIAL_UNAVAILABLE;
+            if(!CM_Cod1PathInlineSight(q.start,q.end,mins,maxs,ent->r.currentOrigin,
+                ent->r.currentAngles,ent->s.modelindex,COD1_SPATIAL_FLOOR_MASK,&result))return COD1_SPATIAL_UNAVAILABLE;
             if(result)result=-1;
         }else{
             int capsule=cod1SpatialActors[q.slot].active?

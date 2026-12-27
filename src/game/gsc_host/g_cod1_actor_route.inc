@@ -91,17 +91,25 @@ static void ActorRouteQuery(cod1SpatialTraceQuery_t*query,const float*a,const fl
     memcpy(query->maxs,maxs,12);
 }
 
+static int ActorRouteSpatialFailure(const cod1SpatialTraceQuery_t*q,const char*kind,int status,int hit){
+    G_Printf("[route query] kind=%s status=%d hit=%d mask=%x z=%.1f/%.1f from=(%.2f %.2f %.2f) to=(%.2f %.2f %.2f)\n",
+        kind,status,hit,q->contentsMask,q->mins[2],q->maxs[2],
+        q->start[0],q->start[1],q->start[2],q->end[0],q->end[1],q->end[2]);
+    return 0;
+}
+
 static int ActorRouteSight(void*context,const float*a,const float*mins,const float*maxs,const float*b,
     unsigned pass,unsigned pass2,unsigned mask,int*blocked) {
     cod1SpatialTraceQuery_t query;
-    int blockedCode;
+    int blockedCode,status;
 
     (void)context;
     if(pass!=2047||pass2!=2047||mask!=UINT32_C(0x00820011))
         return 0;
     ActorRouteQuery(&query,a,b,mins,maxs);
-    if(trap_Cod1PathWorldSight(&query,&blockedCode)!=COD1_SPATIAL_OK)
-        return 0;
+    status=trap_Cod1PathWorldSight(&query,&blockedCode);
+    if(status!=COD1_SPATIAL_OK)
+        return ActorRouteSpatialFailure(&query,"sight",status,-1);
     *blocked=blockedCode!=0;
     return 1;
 }
@@ -242,19 +250,21 @@ static int ActorRouteTrace(void*context,int capsule,const float*a,const float*b,
     const float*mins,const float*maxs,int pass,uint32_t mask,c1mmp14Trace_t*out) {
     cod1SpatialTraceQuery_t query;
     trace_t trace;
+    int status;
 
     (void)context;
     if(capsule!=1||pass!=2047||mask!=UINT32_C(0x00820011))
         return 0;
     ActorRouteQuery(&query,a,b,mins,maxs);
-    if(trap_Cod1SpatialCapsuleTrace(&query,&trace)!=COD1_SPATIAL_OK)
-        return 0;
+    status=trap_Cod1SpatialCapsuleTrace(&query,&trace);
+    if(status!=COD1_SPATIAL_OK)
+        return ActorRouteSpatialFailure(&query,"capsule",status,-1);
     if((trace.allsolid||trace.fraction<1)&&trace.entityNum<ENTITYNUM_WORLD){
         GscEntityRef hit;
         cod1ActorPathView_t other;
         if(trace.entityNum<MAX_CLIENTS||!G_Cod1EntityCapture(g_entities+trace.entityNum,&hit)||
            G_Cod1ActorPathRead(&hit,&other))
-            return 0;
+            return ActorRouteSpatialFailure(&query,"entity",status,trace.entityNum);
     }
     memset(out,0,sizeof(*out));
     out->world=trace.entityNum==ENTITYNUM_WORLD;

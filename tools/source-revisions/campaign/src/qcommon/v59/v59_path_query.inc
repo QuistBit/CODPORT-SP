@@ -31,6 +31,7 @@ static int v59_path_native(v59_context*c,const float*s,const float*e,const float
  }else{
   if(mins[0]!=-15||mins[1]!=-15||(mins[2]!=17&&mins[2]!=18)||maxs[0]!=15||maxs[1]!=15||maxs[2]!=72)return 0;
   if(mask!=0x820011u&&mask!=0x02820011u)return 0;
+  if(angles&&(angles[0]!=0.0f||angles[2]!=0.0f))return 0;
  }
  if(!model_id&&(origin[0]!=0||origin[1]!=0||origin[2]!=0))return 0;
  if(v59_path_alias(out,4,s,12)||v59_path_alias(out,4,e,12)||v59_path_alias(out,4,mins,12)||v59_path_alias(out,4,maxs,12)||v59_path_alias(out,4,origin,12)||v59_path_alias(out,4,c,sizeof(*c)))return 0;
@@ -38,7 +39,17 @@ static int v59_path_native(v59_context*c,const float*s,const float*e,const float
  if(box==C1VS_POINT&&!model_id)return C1VPWorld(&q,s,e,previous,out);
  if(!model_id){if(!C1VSWorld(&q,s,e,mins,maxs,&result))return 0;}
  else{
-  if(angles)C1PS_PrepareInlineBox(&q.shape,s,e,mins,maxs,origin,angles);
+  if(angles&&(box||angles[1]!=0.0f)){
+   /* 41EF80 centers in world space before translating and rotating both
+    * endpoints. For either fixed path hull the centered half extents are
+    * exact, and yaw leaves its vertical segment and circular caps intact.
+    * Keep q.box zero for the capsule brush, mesh and curve clippers. */
+   C1PS_PrepareInlineBox(&q.shape,s,e,mins,maxs,origin,angles);
+   if(!box){
+    q.shape.radius=q.shape.extents[0];
+    q.shape.offset=C1PS_Store((double)q.shape.extents[2]-q.shape.radius);
+   }
+  }
   else if(box)C1PS_PrepareBox(&q.shape,s,e,mins,maxs,origin);
   else C1PS_Prepare(&q.shape,s,e,mins,maxs,origin);
   m=c->w->models+model_id;
@@ -80,6 +91,12 @@ V59_API int v59_point_sight(v59_context *context,const float *start,const float 
 V59_API int v59_path_sight(v59_context *context, const float *start, const float *end,
  const float *mins, const float *maxs, const float *origin, uint32_t mask, int model, int *out){
  return v59_sight(context,start,end,mins,maxs,origin,NULL,mask,model,0,0,out);
+}
+V59_API int v59_path_inline_sight(v59_context *context, const float *start, const float *end,
+    const float *mins, const float *maxs, const float *origin, const float *angles,
+    uint32_t mask, int model, int *out){
+ if(!model||!angles)return 0;
+ return v59_sight(context,start,end,mins,maxs,origin,angles,mask,model,0,0,out);
 }
 V59_API int v59_box_sight(v59_context *context, const float *start, const float *end,
  const float *mins, const float *maxs, const float *origin, uint32_t mask, int model, int *out){

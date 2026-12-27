@@ -865,7 +865,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  GscEntityExecutionCertificate cert={0};
  GscLocomotionMainResult main;
  int ok=0,stage=0,oldSource,forced,leftCombat=0;
- const char*restGate=NULL;
+ const char*restGate=NULL,*pathGate=NULL;
  uint64_t selection,first=0;
  if(!s||!q||!id||id!=q->binding.bank.id||!row||
     (run&&(run->record_present||run->frontier!=GSC_ACTOR_CONTROLLER_RESUMED4_THINK_HELD||
@@ -1065,8 +1065,12 @@ goalDecision:
   request.actor=l->entity;request.time=q->now;request.moveAllowanceSquared=25.0f;request.allowTraverse=1;
   memcpy(request.goal,t->rawGoal.position,sizeof(request.goal));
   c->actor.pathPlanning=1;
-  if(!G_Cod1ActorRoutePublish(s,id,&request,ActorMapPathPlanning,c,&result)||
-     !ActorMapPublishCurrent(&c->frame)||!ActorMapRouteGoal(l,a))goto done;
+  pathGate="publish";
+  if(!G_Cod1ActorRoutePublish(s,id,&request,ActorMapPathPlanning,c,&result))goto done;
+  pathGate="frame";
+  if(!ActorMapPublishCurrent(&c->frame))goto done;
+  pathGate="goal";
+  if(!ActorMapRouteGoal(l,a))goto done;
   stage=3;
   if(!ActorMapChoosePath(c,l,a,q->now,q->generation))goto done;
  }
@@ -1108,6 +1112,9 @@ done:
  if(!ok)G_Printf("[map route] rejected owner=%u tick=%d stage=%d enemyKnown=%d enemy=%d/%u hit=%u contact=%llu path=%d\n",
   l->entity.slot,q->now,stage,t->enemyKnown,!!t->enemy.epoch,t->enemy.slot,a->defaults.lifeWords[(0x35c-0x26c)/4],
   a->mapPath.contact.serial,C1PFShort((const unsigned char*)a->defaults.pathWords,0x380));
+ if(!ok&&stage==2)
+  G_Printf("[map path] owner=%u tick=%d gate=%s goal=(%.2f %.2f %.2f)\n",
+    request.actor.slot,request.time,pathGate,request.goal[0],request.goal[1],request.goal[2]);
  if(!ok&&stage==19)
   G_Printf("[map rest] owner=%u tick=%d gate=%s exit=%d base=%d source=%d mode=%u claim=%u wait=%d\n",
     l->entity.slot,q->now,restGate,leftCombat,a->turretMount.currentStack[0],m->currentSource,

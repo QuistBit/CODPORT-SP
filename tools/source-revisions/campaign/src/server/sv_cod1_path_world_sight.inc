@@ -1,6 +1,6 @@
 /* Original53: world sight first, then current linked entities with the native
  * two-pass owner exclusions. A trace fraction is not a sight result.
- * Rotated inline models and target capsules remain explicit unavailable
+ * Tilted inline models and target capsules remain explicit unavailable
  * domains; no such candidate is silently treated as empty space. */
 #include "../qcommon/cod1_path_sight.h"
 static int CS_PathWorldNative(const cod1SpatialTraceQuery_t*query,int*out){
@@ -34,8 +34,9 @@ static int CS_PathWorldNative(const cod1SpatialTraceQuery_t*query,int*out){
   for(k=0;k<3;k++)if(fabs(ent->r.currentOrigin[k])>1000000)return COD1_SPATIAL_UNAVAILABLE;
   if(ent->r.bmodel){
    if(ent->s.modelindex<=0||ent->s.modelindex>=CM_NumInlineModels())return COD1_SPATIAL_INVALID;
-   if(!CS_Finite(ent->r.currentAngles)||!VectorCompare(ent->r.currentAngles,vec3_origin))return COD1_SPATIAL_UNAVAILABLE;
-   if(!CM_Cod1PathNativeSight(q.start,q.end,q.mins,q.maxs,ent->r.currentOrigin,ent->s.modelindex,q.contentsMask,&result))return COD1_SPATIAL_UNAVAILABLE;
+   if(!CS_Finite(ent->r.currentAngles))return COD1_SPATIAL_UNAVAILABLE;
+   if(!CM_Cod1PathInlineSight(q.start,q.end,q.mins,q.maxs,ent->r.currentOrigin,
+       ent->r.currentAngles,ent->s.modelindex,q.contentsMask,&result))return COD1_SPATIAL_UNAVAILABLE;
   }else{
    C1PathSight shape;float enter,leave;
    int capsule=cod1SpatialActors[slot].active?(cod1SpatialActors[slot].flags&COD1_SPATIAL_NATIVE_CAPSULE_FLAG):(ent->r.svFlags&SVF_CAPSULE);

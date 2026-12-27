@@ -49,6 +49,12 @@ V59_API int v59_stationary(const v59_context *);
 V59_API int v59_path_sight(v59_context *,const float start[3],const float end[3],
  const float mins[3],const float maxs[3],const float origin[3],uint32_t mask,int model,int *result);
 
+/* Vertical path capsule against one inline model. A yaw rotation preserves
+ * its axis. Pitch and roll are outside this query's supported domain. */
+V59_API int v59_path_inline_sight(v59_context *,const float start[3],const float end[3],
+    const float mins[3],const float maxs[3],const float origin[3],const float angles[3],
+    uint32_t mask,int model,int *result);
+
 /* Same box query through original inline model coordinate preparation.
  * Model must be a non-world inline handle. Zero angles still recenter. */
 V59_API int v59_box_inline_sight(v59_context *,const float start[3],const float end[3],
