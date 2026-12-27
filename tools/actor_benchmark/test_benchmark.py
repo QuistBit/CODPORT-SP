@@ -160,6 +160,68 @@ class ActorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             compare.compare(a, b)
 
+    def test_record(self):
+        import record
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            raw = folder / "test.bin"
+            raw.write_bytes(trace())
+            profile = r.Profile(raw)
+            blob = profile.report()
+            args = ("a"*40, "arena/move/5", "test", record.fingerprint(raw))
+            summary, tables = record.collect(blob, *args)
+            self.assertEqual(len(tables["edges"]), 3)
+            self.assertEqual(summary["ticks"]["wall_ms"]["n"], 1)
+            self.assertEqual(summary["frames"]["top_self"][0]["name"], "Com_Frame")
+            self.assertEqual(summary["ticks"]["top_self"][0]["name"], "move")
+            self.assertIsNone(tables["functions"][0]["cpu_ms"])
+            record.save(folder / "records", summary, tables)
+            data = (folder / "records/functions.tsv").read_text("utf8")
+            self.assertIn("\tNA\t", data)
+            self.assertFalse(any(row.endswith("\t") for row in data.splitlines()))
+            result = json.loads((folder / "records/summary.json").read_text("utf8"))
+            for path, digest in result["tables"].items():
+                self.assertEqual(record.fingerprint(folder / "records" / path), digest)
+            with self.assertRaises(FileExistsError):
+                record.save(folder / "records", summary, tables)
+            _, partial = record.collect(profile.report(200, 201), *args)
+            self.assertFalse(partial["edges"])
+            self.assertTrue(all(f["call_us_p95_lower"] is None for f in partial["functions"]))
+            blob["frames"]["groups"]["Unscoped"]["sum_ms"] += 1
+            with self.assertRaises(ValueError):
+                record.collect(blob, *args)
+
+    def test_phase(self):
+        import phase
+        with tempfile.TemporaryDirectory() as work:
+            raw = Path(work) / "p.bin"
+            raw.write_bytes(trace())
+            profile = r.Profile(raw)
+            first = profile.steps[0]
+            profile.steps = []
+            for i in range(12):
+                item = copy.deepcopy(first)
+                item.time = 200 + i * 50
+                if i % 4 == 2:
+                    item.ticks += 100
+                profile.steps.append(item)
+            result = phase.breakdown(profile, 200, 100)
+            self.assertEqual(result["n"], 12)
+            self.assertEqual(result["selected_ms"]["n"], 3)
+            self.assertEqual(result["other_ms"]["n"], 9)
+            self.assertAlmostEqual(result["selected_ms"]["mean"]-result["other_ms"]["mean"], .1)
+            self.assertAlmostEqual(sum(x["fraction"] for x in result["phases"]), 1)
+            for period, offset in ((150, 25), (50, 0), (127, 100)):
+                with self.assertRaises(ValueError):
+                    phase.breakdown(profile, period, offset)
+            off_grid = phase.breakdown(profile, 200, 100, 250, 650)
+            self.assertEqual((off_grid["n"], off_grid["trimmed"], off_grid["first"]), (8, 0, 250))
+            short = phase.breakdown(profile, 200, 100, 250, 700)
+            self.assertEqual((short["n"], short["trimmed"], short["last"]), (8, 1, 600))
+            del profile.steps[2]
+            with self.assertRaises(ValueError):
+                phase.breakdown(profile, 200, 100)
+
     def test_sources(self):
         for value in ("../src/file.c", "game/../file.c", "/tmp/file.c", "C:/file.c", "x\\y"):
             with self.assertRaises(ValueError):
