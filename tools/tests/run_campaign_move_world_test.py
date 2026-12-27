@@ -38,10 +38,10 @@ static gitem_t bg_itemlist[3];
 #define ET_INVISIBLE 10
 #define SVF_NOCLIENT 1
 
-typedef struct {int linked,bmodel,contents,svFlags;float mins[3],maxs[3];} entityShared_t;
 typedef struct {int number,eType,modelindex,modelindex2,cod1TurretTick,density,eFlags,solid;} entityState_t;
+typedef struct {entityState_t embedded;int linked,bmodel,contents,svFlags;float mins[3],maxs[3];} entityShared_t;
 typedef struct {struct {int clientNum,pm_type;} ps;struct {int connected;}pers;} gclient_t;
-typedef struct {int inuse,spawnflags,health,cod1DroppedAmmo;entityShared_t r;entityState_t s;float wait,random;
+typedef struct {entityState_t s;entityShared_t r;int inuse,spawnflags,health,cod1DroppedAmmo;float wait,random;
  gclient_t*client;const char *classname,*model,*target;int nextthink;void(*touch)(void),(*use)(void),(*think)(void),(*die)(void);
  int neverFree,aiCharacter,takedamage;gitem_t *item;void *tagParent;const char *targetname;
  struct {int scriptEventIndex;} scriptStatus,scriptStatusCurrent;
@@ -262,7 +262,73 @@ static unsigned cod1TurretResourceEpoch=3;
 static C1TRecord*TurretFind(const GscEntityRef*ref){return turretLive&&ref->slot==1&&ref->generation==2?&turret:NULL;}
 static int TurretStoragePrivate(const void*out,size_t n){turretChecks++;return out==&turret.nativeContents;}
 #include "masks.inc"
+#define G_Printf(...) ((void)0)
+static int g_cod1MapEntities=1,cod1PathWorldPhase;
+static uint64_t navigationEpoch=3;
+static uint64_t G_Cod1EntityMapEpoch(void){return navigationEpoch;}
+static int Cod1PathWorldOverlap(const void *p,size_t n,const void *q,size_t m){
+ uintptr_t a=(uintptr_t)p,b=(uintptr_t)q;
+ return a<=b?b-a<n:a-b<m;
+}
 #include "row.inc"
+
+/* Exercise the retained navigation representation independently of the
+ * full contact row oracle. Include nonzero data in both halves of the
+ * omitted span and force repeated transitions through the same slot. */
+static void checkNavigation(void){
+ const unsigned mask=0x820011;
+ gentity_t*e=g_entities+1;
+ uint64_t receipt=0,stale;
+ unsigned k,n,mutations=0;
+ memset(g_entities,0,sizeof(g_entities));memset(cod1PathEntities,0,sizeof(cod1PathEntities));
+ current=1;role=1;loop=1;level.num_entities=2;
+ e->inuse=e->neverFree=1;e->s.number=1;
+ for(k=0;k<8;k++){
+  C1NWView*view=cod1NavigationWorld.rows+1;
+  unsigned char*head=(unsigned char*)e+offsetof(gentity_t,s);
+  const unsigned char marker=(unsigned char)((k&1)?0xa5:0);
+  unsigned char*p=(unsigned char*)view;
+  e->s.cod1TurretTick=marker;e->r.embedded.cod1TurretTick=marker;
+  stale=receipt;
+  assert(G_Cod1NavigationWorldBegin(mask,&receipt)&&receipt&&receipt!=stale);
+  assert(!G_Cod1NavigationWorldCurrent(stale)&&G_Cod1NavigationWorldCurrent(receipt));
+  assert(view->full==(k&1));
+  assert(!G_Cod1NavigationWorldBegin(mask,&stale));
+  for(n=0;n<sizeof(e->s)+sizeof(e->r);n++){
+   head[n]^=1;
+   assert(!Cod1NavigationObserve(1,mask,NULL,NULL,C1NW_CURRENT));
+   head[n]^=1;++mutations;
+  }
+  for(n=0;n<sizeof(*view);n++){
+   p[n]^=1;
+   assert(!Cod1NavigationObserve(1,mask,NULL,NULL,C1NW_CURRENT));
+   p[n]^=1;++mutations;
+  }
+  if(view->full)for(n=0;n<C1NW_SPAN;n++){
+   cod1NavigationWorld.span[1][n]^=1;
+   assert(!Cod1NavigationObserve(1,mask,NULL,NULL,C1NW_CURRENT));
+   cod1NavigationWorld.span[1][n]^=1;++mutations;
+  }
+  assert(G_Cod1NavigationWorldCurrent(receipt));
+  if(k==0)e->r.embedded.number^=1;
+  if(k==1)e->s.cod1TurretTick++;
+  if(k==2)++navigationEpoch;
+  if(k==3)++level.time;
+  if(k==4)current=0;
+  if(k==5)e->inuse=0;
+  if(k==6)cod1NavigationWorld.rows[0].owner[0]^=1;
+  if(k==7)role=0;
+  assert(!G_Cod1NavigationWorldCurrent(receipt));
+  current=1;role=1;e->inuse=1;e->r.embedded.number=0;
+  assert(!G_Cod1NavigationWorldCurrent(receipt));
+ }
+ {
+  unsigned char*stored=cod1NavigationWorld.span[0];
+  stored+=(8-((uintptr_t)stored&7))&7;
+  assert(!G_Cod1NavigationWorldBegin(mask,(uint64_t*)(void*)stored));
+ }
+ printf("PASS %u navigation byte mutations, zero and nonzero spans, slot and epoch changes\n",mutations);
+}
 static int passed,rejected;
 static unsigned comparisons;
 static void checkBytes(unsigned mask,const C1NWRow*row){
@@ -495,6 +561,7 @@ int main(void){
  spawnerFields();assert(fields==128+257);
  modelFields();assert(fields==128+257+257);
  healthFields();assert(fields==128+257+257+12);
+ checkNavigation();
  printf("PASS world rows=%d refused=%d flags=%d\n",passed,rejected,fields);
  return 0;
 }
@@ -516,9 +583,9 @@ def main():
     fields = (health[health.index("typedef struct {"):health.index("static int Cod1HealthResource(")] +
               registry[registry.index("static int Cod1PathEntitySpawnerCurrent("):registry.index("static int Cod1PathEntityBrushBorn(")] +
               host[host.index("static int Cod1CampaignModelValue("):host.index('#include "../g_cod1_vehicle.h"', host.index("static int Cod1MapModelRead("))])
-    row = (src[src.index("typedef struct {int active,kind;"):src.index("static struct {uint64_t serial")] +
+    row = (src[src.index("typedef struct {int active,kind;"):src.index("/* Keep the original constructor receipt.")] +
            src[src.index("enum { C1NW_TRIGGER="):].split(";", 1)[0] + ";\n" +
-           src[src.index("static int Cod1NavigationInspect("):src.index("void G_Cod1NavigationWorldEnd(")])
+           src[src.index("static int Cod1NavigationObserve("):src.index('#include "g_cod1_contact_world.inc"')])
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
         fx = (GAME / "gsc_host/g_cod1_loop_fx_host.inc").read_text(encoding="utf-8")
