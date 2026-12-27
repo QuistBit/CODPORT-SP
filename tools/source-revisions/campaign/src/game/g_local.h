@@ -600,7 +600,10 @@ struct gclient_s {
 
 	gentity_t   *persistantPowerup;
 	int portalID;
-	int ammoTimes[WP_NUM_WEAPONS];
+	/* Unused legacy cooldown storage in the persisted x86 client.
+	 * The SP weapon table may grow without moving the saved client tail.
+	 * Live ammo and clip counts belong to the MAX_WEAPONS arrays in ps. */
+	int legacyAmmoTimes[46];
 	int invulnerabilityTime;
 
 	gentity_t   *cameraPortal;              // grapple hook if out
