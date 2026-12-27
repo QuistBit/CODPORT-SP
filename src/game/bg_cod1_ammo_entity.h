@@ -10,7 +10,10 @@
 #include "bg_cod1_item_precache.h"
 #include <math.h>
 
-#define COD1_AMMO_NET_MARKER 679
+/* Older packets shared 679 with script_vehicle. Keep reading the exact
+ * static layout, but never publish that ambiguous discriminator again. */
+#define COD1_AMMO_LEGACY_NET_MARKER 679
+#define COD1_AMMO_NET_MARKER 680
 #define COD1_AMMO_NET_VERSION 1
 
 typedef struct {
@@ -60,6 +63,8 @@ static int CAN_ReadPacket(const entityState_t *input, cod1AmmoEntityView_t *out)
     uint32_t fingerprint;
     if (!input || !out) return 0;
     packet = *input;
+    if (packet.density == COD1_AMMO_LEGACY_NET_MARKER)
+        packet.density = COD1_AMMO_NET_MARKER;
     memcpy(&fingerprint, &packet.time, sizeof(fingerprint));
     if (!CAN_BuildPacket(packet.number, packet.modelindex2, packet.modelindex,
             fingerprint, packet.pos.trBase, packet.apos.trBase, &expected) ||
