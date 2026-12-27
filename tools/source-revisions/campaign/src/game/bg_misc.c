@@ -158,6 +158,10 @@ ammotable_t ammoTable[WP_NUM_WEAPONS] = {
     {10,1,10,2000,0,1000,0,0,MOD_GRENADE_PINEAPPLE}, /* mk1britishfrag */
     {10,1,10,2000,0,1000,0,0,MOD_GRENADE_PINEAPPLE}, /* rgd-33russianfrag */
     {5,0,5,2000,0,100,0,0,MOD_MAUSER}, /* stalingrad_ammo */
+    {125,1,5,2500,0,1500,0,0,MOD_MAUSER}, /* kar98k_pavlovsniper */
+    {400,1,15,2650,0,135,0,0,MOD_GARAND}, /* m1carbine_medic */
+    {320,1,32,2500,0,100,0,0,MOD_STEN}, /* sten_engineer */
+    {300,1,20,3400,0,110,0,0,MOD_FG42}, /* 30cal */
 
 };
 
@@ -3521,6 +3525,21 @@ model="models/powerups/keys/key.md3"
     { "weapon_stalingrad_ammo", "sound/misc/w_pkup.wav",
       {"xmodel/viewmodel_ammo",0,0,0,0}, "icons/iconw_thompson_1", "icons/ammo2",
       "Rifle ammunition", 5, IT_WEAPON, WP_STALINGRAD_AMMO, WP_STALINGRAD_AMMO, WP_STALINGRAD_AMMO, "", "" },
+    /* These are independent SP definitions. Shared ammunition and clip
+     * names refer to the same counters, not to the same weapon or model.
+     * Retain the original first match for duplicate Radiant class names. */
+    { "weapon_kar98k_pavlov", "weap_pickup",
+      {"xmodel/weapon_kAr98",0,0,0,0}, "gfx/icons/hud@kar98.tga", "",
+      "WEAPON_KAR98K", 5, IT_WEAPON, WP_KAR98K_PAVLOV, WP_KAR98K, WP_KAR98K, "", "" },
+    { "weapon_m1carbine", "weap_pickup",
+      {"xmodel/weapon_M1Carbine",0,0,0,0}, "gfx/icons/hud@m1carbine.tga", "",
+      "WEAPON_M1A1CARBINE", 15, IT_WEAPON, WP_M1CARBINE_MEDIC, WP_M1CARBINE, WP_M1CARBINE, "", "" },
+    { "weapon_sten", "weap_pickup",
+      {"xmodel/weapon_sten",0,0,0,0}, "gfx/icons/hud@sten.tga", "",
+      "WEAPON_STEN", 32, IT_WEAPON, WP_STEN_ENGINEER, WP_STEN, WP_STEN, "", "" },
+    { "weapon_30cal", "weap_bar_pickup",
+      {"xmodel/weapon_browning30cal",0,0,0,0}, "gfx/icons/hud@bar.tga", "",
+      "WEAPON_30CAL", 20, IT_WEAPON, WP_BROWNING30CAL, WP_BAR, WP_BAR, "", "" },
 	// end of list marker
 	{NULL}
 };
@@ -3683,7 +3702,17 @@ weapon_t BG_FindAmmoForWeapon( weapon_t weapon ) {
 /* UI links bg_misc without the game/cgame WeaponDef registry. */
 weapon_t BG_PlayerAmmoIndex(const playerState_t *ps,weapon_t weapon) {
 #if defined(GAMEDLL) || defined(CGAMEDLL)
-    if(ps && !ps->aiChar && CW_WeaponDef(weapon))return weapon;
+    if(ps && !ps->aiChar && CW_WeaponDef(weapon)) {
+        /* RTCW groups several legacy carriers by caliber. CoD ordinarily
+         * keeps separate reserves. Only these native SP rows explicitly
+         * reference another inventory cell. */
+        switch (weapon) {
+        case WP_KAR98K_PAVLOV: case WP_M1CARBINE_MEDIC:
+        case WP_STEN_ENGINEER: case WP_BROWNING30CAL:
+            return BG_FindAmmoForWeapon(weapon);
+        default: return weapon;
+        }
+    }
 #endif
     return BG_FindAmmoForWeapon(weapon);
 }
