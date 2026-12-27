@@ -524,6 +524,25 @@ static qboolean GLW_InitDriver( const char *drivername, int colorbits ) {
 ** Responsible for creating the Win32 window and initializing the OpenGL driver.
 */
 #define WINDOW_STYLE    ( WS_OVERLAPPED | WS_BORDER | WS_CAPTION | WS_VISIBLE )
+/* WM_GETMINMAXINFO can cap an overlapped window to the desktop while
+ * the renderer still allocates a viewport for the requested video mode.
+ * Only raise the tracking limit during creation of a fixed-size window.
+ * Keep the original application procedure for all other messages. */
+static POINT glwRequestedFrame;
+static LRESULT CALLBACK GLW_ModeWindowProc( HWND wnd, UINT msg, WPARAM w, LPARAM l ) {
+	LRESULT result = CallWindowProc( glw_state.wndproc, wnd, msg, w, l );
+	if ( msg == WM_GETMINMAXINFO && l && glwRequestedFrame.x > 0 ) {
+		MINMAXINFO *limits = (MINMAXINFO *)l;
+		if ( limits->ptMaxTrackSize.x < glwRequestedFrame.x ) {
+			limits->ptMaxTrackSize.x = glwRequestedFrame.x;
+		}
+		if ( limits->ptMaxTrackSize.y < glwRequestedFrame.y ) {
+			limits->ptMaxTrackSize.y = glwRequestedFrame.y;
+		}
+		return 0;
+	}
+	return result;
+}
 static qboolean GLW_CreateWindow( const char *drivername, int width, int height, int colorbits, qboolean cdsFullscreen ) {
 	RECT r;
 	cvar_t          *vid_xpos, *vid_ypos;
@@ -540,7 +559,7 @@ static qboolean GLW_CreateWindow( const char *drivername, int width, int height,
 		memset( &wc, 0, sizeof( wc ) );
 
 		wc.style         = 0;
-		wc.lpfnWndProc   = (WNDPROC) glw_state.wndproc;
+		wc.lpfnWndProc   = GLW_ModeWindowProc;
 		wc.cbClsExtra    = 0;
 		wc.cbWndExtra    = 0;
 		wc.hInstance     = g_wv.hInstance;
@@ -612,6 +631,10 @@ static qboolean GLW_CreateWindow( const char *drivername, int width, int height,
 			}
 		}
 
+		if ( !(stylebits & WS_POPUP) ) {
+			glwRequestedFrame.x = w;
+			glwRequestedFrame.y = h;
+		}
 		g_wv.hWnd = CreateWindowEx(
 			exstyle,
 			WINDOW_CLASS_NAME,
@@ -622,6 +645,7 @@ static qboolean GLW_CreateWindow( const char *drivername, int width, int height,
 			NULL,
 			g_wv.hInstance,
 			NULL );
+		glwRequestedFrame.x = glwRequestedFrame.y = 0;
 
 		if ( !g_wv.hWnd ) {
 			ri.Error( ERR_FATAL, "GLW_CreateWindow() - Couldn't create window" );
@@ -629,6 +653,11 @@ static qboolean GLW_CreateWindow( const char *drivername, int width, int height,
 
 		ShowWindow( g_wv.hWnd, SW_SHOW );
 		UpdateWindow( g_wv.hWnd );
+		if ( GetClientRect( g_wv.hWnd, &r ) ) {
+			ri.Printf( PRINT_ALL, "...drawable=%ldx%ld requested=%dx%d desktop=%dx%d\n",
+			           r.right - r.left, r.bottom - r.top, width, height,
+			           glw_state.desktopWidth, glw_state.desktopHeight );
+		}
 		ri.Printf( PRINT_ALL, "...created window@%d,%d (%dx%d)\n", x, y, w, h );
 	} else
 	{
