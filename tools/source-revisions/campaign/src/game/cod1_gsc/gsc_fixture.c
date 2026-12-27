@@ -519,12 +519,15 @@ enum { B_RET_VOID=-1, B_EFFECT_PURE, B_EFFECT_EXP_FOG, B_EFFECT_CULL_FOG };
 #define B_VALUE(kind) (1u << (kind))
 static int rfail(GscRuntime*,int,const char*,...);
 /* Both authenticated, post-bootstrap map continuations select the
- * lifetime directory after validating the owner. Only those sessions
- * can consume the additional storage. Other profiles still stop at 256. */
-static int array_container_limit(const GscRuntime *r) {
+ * lifetime directory after validating the owner. The same selection
+ * qualifies the extended array arena and long-lived structure identities. */
+static int map_continuation_storage(const GscRuntime *r) {
     return r->expand_map_tasks && r->lifetime_enabled &&
            r->r237_frame_buckets_enabled && r->r243_thread_start_enabled &&
-           r->r238_array_value_cow_enabled
+           r->r238_array_value_cow_enabled;
+}
+static int array_container_limit(const GscRuntime *r) {
+    return map_continuation_storage(r)
         ? GSC_ARRAY_CONTAINER_STORAGE : GSC_ARRAY_CONTAINER_CAPACITY;
 }
 #include "gsc_stack_value.inc"

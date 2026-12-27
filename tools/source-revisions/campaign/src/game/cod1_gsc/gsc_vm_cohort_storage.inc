@@ -1,7 +1,7 @@
 /* Freeze every private field/array record. Native graph ownership may change;
  * no VM state, task, field slot, handle, alias or clock may change here. */
 typedef struct {
- StateField *allocation,*fields;int capacity,array_count,entry_count,struct_count,game_enabled;
+ StateField *allocation,*fields;int capacity,array_count,entry_count;uint32_t struct_count;int game_enabled;
  uint32_t limit;uint64_t token;const GscProgram*program;Value game_root;
  ArrayContainer arrays[GSC_ARRAY_CONTAINER_STORAGE];ArrayEntry entries[GSC_ARRAY_ENTRY_CAPACITY];
 } PlacedCohortStorage;

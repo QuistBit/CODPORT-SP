@@ -61,8 +61,11 @@ static int struct_call(GscRuntime *r,const Value *args,int argc,int line,Value *
      * The original map continually allocates empty synchronization objects.
      * Keep each issued handle unique for this runtime, including after every
      * waiter has returned. The existing field arena still bounds storage. */
+    /* Full map sessions can run spawnstruct on each animation cycle,
+     * regardless of the weapon declarations chosen by the loader. Never
+     * recycle a wait source. WORLD grows downward from the other end. */
     if(r->struct_count>=UINT32_MAX-r->world_issued ||
-       (r->struct_count>=GSC_STRUCT_CAPACITY &&
+       (r->struct_count>=GSC_STRUCT_CAPACITY && !map_continuation_storage(r) &&
         !(r->r237_frame_buckets_enabled&&r->program->carbine_items_selected)))
         return rfail(r,line,"structure object limit");
     memset(&result,0,sizeof(result));result.kind=V_STRUCT;
