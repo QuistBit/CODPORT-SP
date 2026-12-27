@@ -211,12 +211,7 @@ static int ActorMapTravelStop(const cod1ActorRecord_t*a,int now){
  if(a->combat.active||!a->alive||!a->positionPostinit||!a->pathGraphReceipt||
     a->pathGraphReceipt!=a->goalGraphReceipt||!a->mapPath.frame||!a->mapPath.goal||
     a->mapPath.goal!=a->goal.assignment||
-    /* 572C0 keeps category 7 while a moving Actor separates. A peer
-     * may clear the reciprocal link before our next selection. */
-    (a->mapPath.source!=1&&!(a->mapPath.source==3&&
-     (a->mapPath.contact.serial||(a->scriptedController.currentSource==3&&
-      a->scriptedController.selectionSerial&&a->scriptedController.lastSelectionFrame==a->mapPath.frame)||
-      ActorMapCriticalStopOwner(a))))||
+    !ActorMapStopGait(a)||
     a->mapPath.category!=7||a->mapPath.kind||count<=0||count>C1PFShort(p,0x382)||
     C1PFShort(p,0x382)>32||now<0||a->mapPath.timeout<0)return 0;
  pair=ActorMapYieldState(a);

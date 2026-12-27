@@ -875,7 +875,7 @@ def main():
         d = registry.index("int G_Cod1BspLinkedOwner(", c)
         select = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_locomotion_select.inc").read_text("utf-8")
         held = select.index("static int ActorMapCriticalStopOwner(")
-        critical = select[held:select.index("\n}", held) + 2]
+        critical = select[held:select.index("static int ActorMapStopShape(", held)]
         goals = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_goal.inc").read_text("utf-8")
         leases = goals[goals.index("static int ActorClockLease("):goals.index('#include "../g_cod1_actor_postinit_target.h"')]
         begin = select.index("static int ActorMapRetainedStop(")

@@ -487,7 +487,7 @@ def main():
                        function(controller, "ActorControllerActualCommit"),
                        function(combat, "ActorMapCombatTimer"), function(combat, "ActorMapOpenCombat"),
                        function(death, "ActorPainRelay"),
-                       selector[selector.index("static int ActorMapStopShape("):selector.index("static int ActorMapSelectedPath(const cod1ActorRecord_t*a){")],
+                       selector[selector.index("static int ActorMapCriticalStopOwner("):selector.index("static int ActorMapSelectedPath(const cod1ActorRecord_t*a){")],
                        pain))
     code = CHECK.replace("@CODE@", actual).replace("@ENGAGEMENT@", combat[combat.index("typedef struct {"):combat.index("} C1MapEngagement;")+len("} C1MapEngagement;")])
     visit = (HOST / "g_cod1_actor_map_route.inc").read_text(encoding="utf-8")

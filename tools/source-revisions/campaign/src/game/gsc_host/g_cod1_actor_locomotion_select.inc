@@ -128,15 +128,6 @@ static int ActorMapControllerPath(const cod1ActorRecord_t*a){
  return a->turretMount.currentStack[0]==3?
     ActorMapTurretStack(a)&&a->mapPath.goal==a->goal.assignment:ActorMapSelectedPath(a);
 }
-static int ActorMapStopShape(const cod1ActorRecord_t*a){
- return !a->pathGraphReceipt&&a->goalGraphReceipt&&a->mapPath.frame&&
-   a->mapPath.category==7&&!a->mapPath.kind&&
-    (a->mapPath.source==1||(a->mapPath.source==3&&
-     (a->mapPath.contact.serial||(a->scriptedController.currentSource==3&&
-      a->scriptedController.selectionSerial&&a->scriptedController.lastSelectionFrame==a->mapPath.frame))))&&
-   a->mapPath.goal&&a->mapPath.goal<=a->goal.assignment&&
-   !C1PFWord((const unsigned char*)a->defaults.pathWords,0x380);
-}
 /* 593BE keeps the selected gait while state 8 is on the physical
  * stack. Expiry of +770 changes the NEXT 53500 decision. It does not
  * retire the old path or MAIN, even with a POP already queued. Between
@@ -147,6 +138,22 @@ static int ActorMapCriticalStopOwner(const cod1ActorRecord_t*a){
    a->scriptedController.selectionSerial&&selected&&a->mapPath.frame>=selected&&
    a->mapPath.frame-selected<=1&&a->scriptedController.currentSource==a->mapPath.source&&
    a->mapPath.category==7&&!a->mapPath.kind&&(a->mapPath.source==1||a->mapPath.source==3);
+}
+/* 4E187 can release the contact that selected WALK on either side
+ * of a critical transition. 593BE retains the existing animation
+ * for that visit whether +6F4 still contains points or is empty. */
+static int ActorMapStopGait(const cod1ActorRecord_t*a){
+ return a->mapPath.source==1||(a->mapPath.source==3&&
+    (a->mapPath.contact.serial||(a->scriptedController.currentSource==3&&
+     a->scriptedController.selectionSerial&&a->scriptedController.lastSelectionFrame==a->mapPath.frame)||
+     ActorMapCriticalStopOwner(a)));
+}
+static int ActorMapStopShape(const cod1ActorRecord_t*a){
+ return !a->pathGraphReceipt&&a->goalGraphReceipt&&a->mapPath.frame&&
+   a->mapPath.category==7&&!a->mapPath.kind&&
+    ActorMapStopGait(a)&&
+   a->mapPath.goal&&a->mapPath.goal<=a->goal.assignment&&
+   !C1PFWord((const unsigned char*)a->defaults.pathWords,0x380);
 }
 /* An animation transition may push state 8 while walking or running.
  * During the overlay 593BE keeps the selected source and the actual
@@ -213,10 +220,7 @@ static int ActorMapRetainedStop(const cod1ActorRecord_t*a){
     a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&
     a->mapPath.frame&&a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&
     a->mapPath.category==7&&!a->mapPath.kind&&
-    (a->mapPath.source==1||(a->mapPath.source==3&&
-     (a->mapPath.contact.serial||(a->scriptedController.currentSource==3&&
-      a->scriptedController.selectionSerial&&a->scriptedController.lastSelectionFrame==a->mapPath.frame)||
-      ActorMapCriticalStopOwner(a))))&&
+    ActorMapStopGait(a)&&
     count>0&&count<=C1PFShort(p,0x382)&&C1PFShort(p,0x382)<=32&&
     (tail==2047||held||
    (!pair&&!a->mapPath.singleWait&&

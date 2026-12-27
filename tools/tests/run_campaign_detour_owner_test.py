@@ -813,7 +813,7 @@ def main():
     peers += contact(select, "ActorMapPainCurrent") + contact(motion, "ActorMapContactHeld")
     held = select.index("static int ActorMapCriticalStopOwner(")
     game = (
-        select[held:select.index("\n}", held) + 2] + "\n"
+        select[held:select.index("static int ActorMapStopShape(", held)] + "\n"
         + sense[left:sense.index("\n}", left) + 2] + "\n"
         + peers + motion[start:motion.index("static int ActorMapMovementState(", start)]
         + detour[detour.index("typedef struct {"):detour.index("static int ActorMapDetourProbe(")]

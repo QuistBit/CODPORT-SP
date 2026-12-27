@@ -1030,6 +1030,49 @@ static void validateStop(void){
   unsigned char*p=(unsigned char*)wait.defaults.pathWords;
   const int now=level.time;
   wait.mapPath.timeout=now+500;
+  /* 572C0 chose WALK in category 7 with +6F4 empty. 4E187 then
+   * released the contact under an actual transition. 593BE rolls
+   * the frame, but does not choose a new gait or start another wait. */
+  for(int route=0;route<3;route++)for(int elapsed=50;elapsed<=550;elapsed+=50){
+   cod1ActorRecord_t q=wait,bad,prior;
+   q.mapPath.source=q.scriptedController.currentSource=3;
+   q.scriptedController.selectionSerial=14;
+   q.scriptedController.lastSelectionFrame=q.mapPath.frame;
+   q.scriptedController.timer28=route==0?211:route==1?215:202;
+   q.mapPath.contact.serial=22;
+   q.mapPath.singleWait=1;
+   C1PFSetShort(q.defaults.pathWords,0x38a,589);
+   assert(ActorMapStopped(&q)&&ActorMapSelectedPath(&q));
+   assert(Cod1ActorCriticalBegin(&q.critical,0)==COD1_CRITICAL_READ_LABEL);
+   assert(ActorMapConsumeState(&q,now,0));
+   level.time=now+elapsed;
+   q.mapPath.contact.serial=0;
+   assert(ActorMapStopped(&q)&&ActorMapSelectedPath(&q));
+   ++q.mapPath.frame;prior=q;
+   assert(ActorMapCriticalStopOwner(&q)&&ActorMapStopped(&q)&&ActorMapSelectedPath(&q));
+   assert(!ActorMapRetainedStop(&q)&&!memcmp(&prior,&q,sizeof(q)));
+   if(route!=2)assert(ActorMapStopDelay(&q,level.time)==(elapsed<500));
+#define REFUSE_RELEASE(op) do{bad=q;op;assert(!ActorMapSelectedPath(&bad));}while(0)
+   REFUSE_RELEASE(bad.turretMount.currentTop=0);
+   REFUSE_RELEASE(bad.turretMount.currentStack[1]=7);
+   REFUSE_RELEASE(++bad.mapPath.frame);
+   REFUSE_RELEASE(bad.scriptedController.lastSelectionFrame=0);
+   REFUSE_RELEASE(bad.scriptedController.lastSelectionFrame=bad.mapPath.frame+1);
+   REFUSE_RELEASE(bad.scriptedController.selectionSerial=0);
+   REFUSE_RELEASE(bad.scriptedController.currentSource=2);
+   REFUSE_RELEASE(bad.mapPath.goal++);
+   REFUSE_RELEASE(bad.combat.receipt++);
+   REFUSE_RELEASE(bad.pathGraphReceipt=bad.goalGraphReceipt);
+   REFUSE_RELEASE(C1PFSetShort(bad.defaults.pathWords,0x382,1));
+#undef REFUSE_RELEASE
+   ++q.scriptedController.lastSelectionFrame;
+   assert(Cod1ActorCriticalEnd(&q.critical,0)==COD1_CRITICAL_LEFT);
+   assert(ActorMapConsumeState(&q,level.time,0)&&ActorMapSelectedPath(&q));
+   assert(q.mapPath.timeout==now+500&&!q.mapPath.contact.serial);
+   ++q.mapPath.frame;assert(!ActorMapSelectedPath(&q));
+   level.time=now;
+  }
+  puts("PASS 33 released walk contacts through critical frames and POP, 363 invalid owners");
   assert(ActorMapStopDelay(&wait,now)&&!ActorMapStopDelay(&wait,now-1));
   assert(ActorMapCombatWait(&wait,now)&&!ActorMapCombatWait(&wait,now-1));
   assert(ActorMapStopDelay(&wait,now+499)&&!ActorMapStopDelay(&wait,now+500));
@@ -1265,7 +1308,7 @@ def stop_guard():
     step = (ROOT / "src/game/gsc_host/g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
     override = step[step.index("static int ActorMapOverrideCurrent("):step.index("static int ActorMapLinkAndContact(")]
     travel = step[step.index("static int ActorMapTravelStop("):step.index("static int ActorMapMovementState(", step.index("static int ActorMapTravelStop("))]
-    stop_owner = "static int ActorMapCriticalStopOwner(const cod1ActorRecord_t*);\n"
+    stop_owner = select[select.index("static int ActorMapCriticalStopOwner("):a]
     arrival = step[step.index("static int ActorMapPathBeyond("):step.index("/* 63490.")]
     start = select.index("static int ActorMapTraverseActive(")
     arrival += select[start:select.index("\n}", start) + 2] + "\n"
