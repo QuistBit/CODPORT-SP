@@ -32,12 +32,36 @@ def x86(path):
     return data
 
 
+def check_distributable(modules):
+    # The local campaign observer can play recorded inputs. Never ship it.
+    private = (b"E0330 ROUTE", b"cg_e0330Route", b"E0595 SCENE", b"WEAPON_TRACE", b"886 kick")
+    for name in MODULES:
+        if any(tag in modules[name] for tag in private):
+            raise ValueError(f"{name} contains a private campaign observer")
+
+
+def launchers(cmd):
+    # r_cod1NativeXModel is archived. Keep the range choice out of campaign profiles.
+    home = 'set "home=%~dp0render-profile"'
+    params = "+set r_cod1NativeXModel 3 +spmap render_test"
+    if (cmd.count(home) != 1 or cmd.count(params) != 1 or
+            cmd.lower().count("+spmap ") != 1 or cmd.lower().count("r_cod1nativexmodel") != 1 or
+            re.search(r"\+(?:god|(?:sp)?devmap)\b", cmd, re.I)):
+        raise ValueError("unexpected launcher")
+    cmd = cmd.replace("\r\n", "\n").replace("\n", "\r\n")
+    campaign = (cmd.replace(home, 'set "home=%~dp0profile"')
+                .replace("render_test. Use the console command rt for help.", "Pathfinder.")
+                .replace(params, "+spmap pathfinder"))
+    return {"RenderTest.cmd": cmd.encode("ascii"), "Pathfinder.cmd": campaign.encode("ascii")}
+
+
 def package(binary, catalog, out, release, revision, ui=None):
     if not re.fullmatch(r"E[0-9]{4}[a-z]?", release) or not re.fullmatch("[0-9a-f]{40}", revision):
         raise ValueError("specify an E number and full source commit")
     name = f"CODPORT-SP-{release}-RenderTest-x86-Lite"
     cases = read_catalog(catalog)
     data = {n: x86(ui if ui and n == "uix86.dll" else binary/n) for n in MODULES}
+    check_distributable(data)
     if b"WolfSP engine " + release.encode("ascii") not in data["WolfSP.exe"]:
         raise ValueError("release does not match the engine banner")
     if any(b"[render_test]" not in data[n] for n in MODULES[:3]):
@@ -49,14 +73,7 @@ def package(binary, catalog, out, release, revision, ui=None):
     data["COPYING.txt"] = (HERE.parents[1]/"COPYING.txt").read_bytes()
     data["README.txt"] = (HERE.parents[1]/"docs/render-test/QUICKSTART.md").read_text(
         encoding="utf-8").replace("\n", "\r\n").encode("utf-8-sig")
-    cmd = (HERE/"RenderTest.cmd").read_text(encoding="ascii").replace("\n", "\r\n")
-    if cmd.count("+spmap render_test") != 1 or "+god" in cmd.lower() or "+devmap" in cmd.lower():
-        raise ValueError("unexpected launcher")
-    data["RenderTest.cmd"] = cmd.encode("ascii")
-    # The mission launcher uses the same isolated profile. No changes to the PK3 directory.
-    data["Pathfinder.cmd"] = cmd.replace("render_test. Use the console command rt for help.",
-                                         "Pathfinder.").replace("+spmap render_test",
-                                         "+spmap pathfinder").encode("ascii")
+    data.update(launchers((HERE/"RenderTest.cmd").read_text(encoding="ascii")))
     data["manifest.json"] = (json.dumps({
         "schema": "codport_render_test_package_v1", "release": release, "source": revision,
         "cases": len(cases), "pages": len({(r.zone, r.page) for r in cases.values()}),
