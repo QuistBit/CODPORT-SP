@@ -33,6 +33,14 @@ typedef struct C1MapNotice {
  uint32_t stamp,offset;
  float enemy[3],visibility;
 } C1MapNotice;
+/* 55700 checks a team-two opponent with latency 1000 before the
+ * movement/velocity gates. The 211 sidestep skips that check. Preserve
+ * the ownership of the observation across movement and contact calls. */
+typedef struct {
+ unsigned stamp,seen;
+ int action,path;
+ float fraction;
+} C1MapHeadingSight;
 static int ActorMapSightFraction(const cod1ActorRecord_t*,const cod1ActorLease_t*,int,int,float*);
 static int ActorMapNoticeRead(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,int now,C1MapNotice*out){
  const cod1SentientRecord_t*s=cod1Sentients+l->sentientIndex;
@@ -66,10 +74,31 @@ static int ActorMapNoticeRead(const cod1ActorLease_t*l,const cod1ActorRecord_t*a
  memcpy(out,&v,sizeof(v));return 1;
 }
 
+static int ActorMapHeadingSight(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
+ const cod1ActorLease_t*target,int now,C1MapHeadingSight*out){
+ const cod1SentientRecord_t*from=cod1Sentients+l->sentientIndex;
+ C1MapHeadingSight v={0};
+ if(!a->alive||!a->combat.active||!ActorLeaseValid(l)||!ActorLeaseValid(target)||
+    !from->enemyKnown||!ActorRefEqual(&from->enemy,&target->entity)||
+    !ActorRefEqual(&a->combat.enemy,&target->entity)||from->defaults.team!=2||
+    target->kind!=COD1_ACTOR_LEASE_ACTOR||target->sentientIndex==l->sentientIndex||
+    a->defaults.allocation.cell0120!=4||a->defaults.allocation.cell0134||
+    a->scriptedController.timer28==211||
+    !ActorMapSightFraction(a,target,now,1000,&v.fraction)||
+    cod1Sentients[target->sentientIndex].defaults.team!=1)return 0;
+ v.stamp=a->observations.row[target->sentientIndex].word[2];
+ v.seen=a->observations.row[target->sentientIndex].word[0]&255u;
+ v.action=a->scriptedController.timer28;
+ v.path=v.fraction==0;
+ *out=v;
+ return 1;
+}
+
 typedef struct {
  C1MapPoseCall*owner;
  C1ActorReserveFields fields;
  C1MapNotice notice;
+ C1MapHeadingSight sight;
  uint64_t world,selection,graph,goal,pathGraph;
  unsigned char path[C1PF_BYTES];
  C1PathHeading history;
@@ -292,6 +321,10 @@ static int ActorMapMovementCheck(const C1MapMovement*c,uint64_t interestGraph){
   if(!a->combat.active||!ActorRefEqual(&a->combat.enemy,&t->enemy)||
      !SentientLeaseForEntity(&t->enemy,&current)||memcmp(&current,&c->target,sizeof(current))||
      memcmp(c->enemy,g_entities[current.entity.slot].r.currentOrigin,12)||c->offset130!=a->orientWord130)return 0;
+  if(c->sight.stamp){
+   C1MapHeadingSight live;
+   if(!ActorMapHeadingSight(l,a,&current,level.time,&live)||memcmp(&live,&c->sight,sizeof(live)))return 0;
+  }
  }else if(a->combat.active&&a->alive&&a->mapPath.source!=GSC_MAP_PAIN)return 0;
  ActorReserveTransfer(&f,r,0);
  return !memcmp(&f,&c->fields,sizeof(f));
@@ -427,6 +460,12 @@ static int ActorMapTravelAngles(const C1MapMovement*c,const C1PathStep*plan,cons
  float offset=0;
  t->base[0]=o->pitch;t->base[1]=o->yaw;t->base[2]=o->yawCopy;
  memcpy(t->alternate,a->orientAngles138,12);
+ if(c->sight.path){
+  if(t->category==1)C1PathStepFacing(plan,o->pitch,o->yaw,o->yawCopy,t->base);
+  else if(t->category!=7||!C1PathHeldHeading(&plan->history,plan->path,t->category,t->base))return 0;
+  t->desired=t->base[2];
+  return 1;
+ }
  if(!mode){
   float velocity[2],toward[3],length,inverse,visible;
   unsigned j;
@@ -928,6 +967,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
  const float*position=c.fields.origin;
  unsigned hit=2047;
  int ok,stage=0,interest=0,ground;
+ const char*headingRefused=NULL;
  const int dying=!a->alive,pain=a->alive&&a->mapPath.source==GSC_MAP_PAIN;
  const int traversal=a->alive&&GscMapTraverseSource(a->mapPath.source);
  const int combat=!dying&&!pain&&!traversal&&a->combat.active;
@@ -978,8 +1018,11 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
  if(combat){
   const cod1SentientRecord_t*from=cod1Sentients+l->sentientIndex;
   if(!from->enemyKnown||!ActorRefEqual(&a->combat.enemy,&from->enemy)||
-     !SentientLeaseForEntity(&from->enemy,&c.target)||!c.target.serial)goto fail;
-  if(aiming&&(c.overrideMode==3||(!cover&&!c.overrideMode))&&!ActorMapDirectFacing(q->now,c.path,a->observations.row[c.target.sentientIndex].word))goto fail;
+     !SentientLeaseForEntity(&from->enemy,&c.target)||!c.target.serial){headingRefused="target";goto fail;}
+  if(!c.overrideMode&&orientation==4&&from->defaults.team==2&&a->scriptedController.timer28!=211&&
+     !ActorMapHeadingSight(l,a,&c.target,q->now,&c.sight)){headingRefused="sight";goto fail;}
+  if(aiming&&!c.sight.path&&(c.overrideMode==3||(!cover&&!c.overrideMode))&&
+     !ActorMapDirectFacing(q->now,c.path,a->observations.row[c.target.sentientIndex].word)){headingRefused="direct";goto fail;}
   c.offset130=a->orientWord130;
   memcpy(c.enemy,g_entities[c.target.entity.slot].r.currentOrigin,12);
  }
@@ -1030,6 +1073,11 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
   f.useAlternate=c.overrideMode!=0;
   if(c.overrideMode==2){
    if(!C1PathHeldHeading(&c.history,c.path,category,f.alternate))goto fail;
+   f.enemy=NULL;
+  }else if(c.sight.path){
+   /* The target is still reserved. A hidden opponent selects 552C0
+    * for the active base angles, not the script override block. */
+   if(!C1PathHeldHeading(&c.history,c.path,category,f.base))goto fail;
    f.enemy=NULL;
   }else if(dying||pain||traversal||c.overrideMode==1||(cover&&!c.overrideMode))f.enemy=NULL;
   if(!c.overrideMode)memcpy(&f.offset130,&c.offset130,4);
@@ -1191,6 +1239,14 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
     e->r.currentAngles[1],e->r.currentOrigin[0],e->r.currentOrigin[1],e->r.currentOrigin[2]);
  return 1;
 fail:
+ if(headingRefused){
+  const unsigned j=c.target.sentientIndex;
+  const uint32_t*row=c.target.serial&&j<COD1_SENTIENT_CAPACITY?a->observations.row[j].word:NULL;
+  G_Printf("[map heading] owner=%u tick=%d guard=%s team=%u action=%d target=%u seen=%u fraction=%08x stamp=%u path=%d route=%d\n",
+    l->entity.slot,q->now,headingRefused,cod1Sentients[l->sentientIndex].defaults.team,m->timer28,
+    c.target.serial?(unsigned)c.target.entity.slot:2047u,row?row[0]&255u:0u,row?row[1]:0u,row?row[2]:0u,
+    (int32_t)C1PFWord(c.path,0x3bc),C1PFShort(c.path,0x380));
+ }
  G_Printf("[map step] refused owner=%u tick=%d stage=%d lease=%d source=%d class=%d category=%d mode=%d orient=%d/%d peer=%u until=%d slot=%u ms=%u mask=%x life=%d same=%d ground=%d/%d hit=%u root=%.6f %.6f stride=%.4f length=%.3f\n",
   l->entity.slot,q->now,stage,!memcmp(l,&r->lease,sizeof(*l)),m->currentSource,m->nativeClass268,
   a->defaults.allocation.cell025c,a->nativeMode264,a->defaults.allocation.cell0120,a->defaults.allocation.cell0134,
