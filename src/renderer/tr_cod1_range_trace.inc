@@ -7,6 +7,7 @@ typedef struct {
     unsigned stamp;
     const char *reason;
     char levels[48];
+    vec3_t origin,forward,up;
     unsigned seen[MAX_SHADERS / 32 + 1]; /* extra key for no surface */
 } rtReport_t;
 static rtReport_t r_renderReports[64];
@@ -28,12 +29,20 @@ void R_RenderTestSurface(const trRefEntity_t *ent,int owner,int lod,const char *
     if (!last->reason || last->owner!=owner || last->handle!=ent->e.hModel || last->lod!=lod ||
         last->serial!=r_renderTestSerial->integer || last->revision!=r_renderTestSerial->modificationCount ||
         strcmp(last->reason,reason) || strcmp(last->levels,levels) ||
+        /* After GAME publishes a new placement, the first interpolated
+         * view can still be in flight. Record the settled pose as well. */
+        (((tr.refdef.rdflags & RDF_COD1_RANGE_CLOCK) || r_renderTestTrace->integer>1) &&
+         (!VectorCompare(last->origin,ent->e.origin) ||
+          !VectorCompare(last->forward,ent->e.axis[0]) || !VectorCompare(last->up,ent->e.axis[2]))) ||
         (unsigned)tr.refdef.time-last->stamp>=1000u) {
         memset(last->seen,0,sizeof(last->seen));
         last->owner=owner; last->reason=reason; last->handle=ent->e.hModel; last->lod=lod;
         last->serial=r_renderTestSerial->integer; last->revision=r_renderTestSerial->modificationCount;
         last->stamp=(unsigned)tr.refdef.time;
         Q_strncpyz(last->levels,levels,sizeof(last->levels));
+        VectorCopy(ent->e.origin,last->origin);
+        VectorCopy(ent->e.axis[0],last->forward);
+        VectorCopy(ent->e.axis[2],last->up);
     }
     key=(unsigned)material<MAX_SHADERS?(unsigned)material:MAX_SHADERS;
     bit=1u<<(key&31);

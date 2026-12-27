@@ -88,6 +88,22 @@ int main(void){
     NEXT(R_RenderTestModel(&e,0,MAX_SHADERS,"bad-index"));
     assert(strstr(last,"shader=- "));
     NEXT(R_RenderTestModel(&e,-1,-1,"lod-culled"));
+    NEXT(R_RenderTestModel(&e,0,9,"surface"));
+    e.e.origin[2]=120;
+    R_RenderTestModel(&e,0,9,"surface");assert(reports==old);
+    tr.refdef.rdflags=RDF_COD1_RANGE_CLOCK;
+    NEXT(R_RenderTestModel(&e,0,9,"surface"));
+    e.e.origin[2]=.125f;
+    NEXT(R_RenderTestModel(&e,0,9,"surface"));
+    assert(strstr(last,"xyz=0.000,1.250,0.125 "));
+    R_RenderTestModel(&e,0,9,"surface");assert(reports==old);
+    e.e.axis[0][1]=1;
+    NEXT(R_RenderTestModel(&e,0,9,"surface"));
+    e.e.axis[2][0]=1;
+    NEXT(R_RenderTestModel(&e,0,9,"surface"));
+    tr.refdef.rdflags=0;enabled.integer=2;
+    e.e.origin[1]=80;
+    NEXT(R_RenderTestModel(&e,0,9,"surface"));
     serial.integer=0;
     R_RenderTestModel(&e,0,7,"surface");
     enabled.integer=0;serial.integer=100;
@@ -110,7 +126,8 @@ def main():
         (path/"trace.c").write_text(SOURCE, encoding="utf-8")
         subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", *flags,
                         "/DWIN32", "/D_WINDOWS", "/D_CRT_SECURE_NO_WARNINGS",
-                        "/I"+str(ROOT/"src/renderer"), "trace.c", "/link",
+                        "/I"+str(ROOT/"src/renderer"), "/Gy", "trace.c",
+                        str(ROOT/"src/game/q_math.c"), "/link", "/opt:ref",
                         "/incremental:no"], check=True, cwd=path)
         subprocess.run([path/"trace.exe"], check=True, cwd=path)
 
