@@ -27,6 +27,7 @@ If you have questions concerning this license or the applicable additional terms
 */
 
 #include "tr_local.h"
+#include "tr_cod1_range_trace.h"
 extern qboolean R_Cod1FarPlane( cplane_t *plane );
 
 /* Implemented by the BSP59 loader; only queried while a CoD1 world is active. */
@@ -378,6 +379,10 @@ void R_AddBrushModelSurfaces( trRefEntity_t *ent ) {
 	bmodel = pModel->bmodel;
 
 	clip = R_CullLocalBox( bmodel->bounds );
+	if (r_renderTestTrace && r_renderTestTrace->integer) {
+		const shader_t *sh=bmodel->numSurfaces?bmodel->firstSurface->shader:NULL;
+		R_RenderTestModel(ent,0,sh?sh->index:-1,clip==CULL_OUT?"frustum":sh?"brush":"no-surfaces");
+	}
 	if ( clip == CULL_OUT ) {
 		return;
 	}

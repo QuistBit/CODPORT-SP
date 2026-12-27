@@ -34,6 +34,7 @@ If you have questions concerning this license or the applicable additional terms
 */
 
 #include "tr_local.h"
+#include "tr_cod1_range_trace.h"
 #include "tr_cod1_actor_capture.h"
 #include "tr_cod1_depthhack.h"
 #if defined(COD1_DIRECT_FOG_WIP) && COD1_DIRECT_FOG_WIP
@@ -2131,4 +2132,5 @@ void R_RenderView( viewParms_t *parms ) {
 }
 
 #include "tr_cod1_turret_frontend.inc"
+#include "tr_cod1_range_trace.inc"
 #include "tr_cod1_turret_actor_frontend.inc"

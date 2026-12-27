@@ -117,7 +117,13 @@ void R_AddCod1TurretActorSurfaces(trRefEntity_t *ent) {
         !(snapshot = ent->cod1TurretActorSubmission) || snapshot->state.hModel != ent->e.hModel) return;
 
     if ((!snapshot->pendingModel || snapshot->hasBounds) &&
-        R_CullLocalBox(snapshot->bounds) == CULL_OUT) return;
+        R_CullLocalBox(snapshot->bounds) == CULL_OUT) {
+#ifdef TR_COD1_RANGE_TRACE_H
+        if (r_renderTestTrace && r_renderTestTrace->integer)
+            R_RenderTestSurface(snapshot->state.ownerNum,ent->e.hModel,-1,-1,"frustum");
+#endif
+        return;
+    }
     if (snapshot->pendingModel) {
         cod1TurretActorModel_t *resource = snapshot->pendingModel;
         if (tr.currentModel->cod1TurretActor != resource || resource->retired) return;
@@ -126,7 +132,14 @@ void R_AddCod1TurretActorSurfaces(trRefEntity_t *ent) {
              * The root keeps its conservative bounds and resource pin. Each
              * variant has its own detached storage until the backend retires. */
             snapshot = R_ResolveActorLod(ent, snapshot, resource);
-            if (!snapshot || R_CullLocalBox(snapshot->bounds) == CULL_OUT) return;
+            if (!snapshot || R_CullLocalBox(snapshot->bounds) == CULL_OUT) {
+#ifdef TR_COD1_RANGE_TRACE_H
+                if (r_renderTestTrace && r_renderTestTrace->integer)
+                    R_RenderTestSurface(ent->cod1TurretActorSubmission->state.ownerNum,ent->e.hModel,-1,-1,
+                                        snapshot?"frustum":"lod-unavailable");
+#endif
+                return;
+            }
             R_ReportActorLod(snapshot, resource->resource);
         } else {
             trRefEntity_t captured;
@@ -144,5 +157,10 @@ void R_AddCod1TurretActorSurfaces(trRefEntity_t *ent) {
         surfaceType_t *surface = snapshot->compact ? &snapshot->compact[i].surfaceType : &snapshot->geometry[i].surfaceType;
         R_AddDrawSurf(surface, snapshot->shader[i], 0, qfalse, qfalse);
     }
+#ifdef TR_COD1_RANGE_TRACE_H
+    if (r_renderTestTrace && r_renderTestTrace->integer)
+        R_RenderTestSurface(snapshot->state.ownerNum,ent->e.hModel,snapshot->levels[0],
+                            snapshot->shader[0]?snapshot->shader[0]->index:-1,"skeleton");
+#endif
     if (!tr.viewParms.isPortal) CL_FrameTraceActor(snapshot->state.ownerNum);
 }

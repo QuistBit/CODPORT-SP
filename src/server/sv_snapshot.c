@@ -812,7 +812,10 @@ Also called by SV_FinalMessage
 
 =======================
 */
+#include "sv_cod1_render_snapshot.inc"
 static qboolean SV_TrySendClientSnapshot( client_t *client ) {
+	static cvar_t *rangeTrace;
+	int rangeSequence;
 	byte msg_buf[SV_MESSAGE_BUFFER_SIZE];
 	msg_t msg;
 	svDownloadSend_t downloadSend;
@@ -854,7 +857,11 @@ static qboolean SV_TrySendClientSnapshot( client_t *client ) {
 	}
 
 	SV_WriteDownloadToClient( client, &msg, &downloadSend );
+	if (!rangeTrace) rangeTrace=Cvar_Get("rt_trace","0",CVAR_TEMP);
+	rangeSequence=client->netchan.outgoingSequence;
 	if ( SV_SendMessageToClient( &msg, client ) ) {
+		if (rangeTrace && rangeTrace->integer && sv_mapname && !Q_stricmp(sv_mapname->string,"render_test"))
+			SV_RenderTestSnapshot(&client->frames[rangeSequence&PACKET_MASK],rangeSequence);
 		/* File reads and window initialization may persist independently.
 		 * Serialized block/error transmission commits only after admission. */
 		client->downloadXmitBlock = downloadSend.xmitBlock;

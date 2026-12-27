@@ -4,6 +4,15 @@
 #ifndef TR_COD1_WORLD_FLOAT_H
 #define TR_COD1_WORLD_FLOAT_H
 #define C1_FLOAT_IDENT 0x43314647
+#define C1_WORLD_IDENT 0x43315347
+
+/* Both internal formats keep the v14 distance bands ahead of the frame.
+ * Bytes referenced by offsets remain self-contained on the short path. */
+typedef struct {
+    md3Header_t layout;
+    float distance[3];
+} cod1WorldHeader_t;
+
 typedef struct {
     md3Surface_t layout;
     md3Shader_t material;

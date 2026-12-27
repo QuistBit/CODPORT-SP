@@ -29,6 +29,7 @@ If you have questions concerning this license or the applicable additional terms
 // tr_init.c -- functions that are not called every frame
 
 #include "tr_local.h"
+#include "tr_cod1_range_trace.h"
 #include "tr_cod1_range_capture.h"
 
 void R_InitCod1ActorLod(void);
@@ -1215,6 +1216,7 @@ void R_Register( void ) {
 	// temporary variables that can change at any time
 	//
 	r_showImages = ri.Cvar_Get( "r_showImages", "0", CVAR_TEMP );
+	R_RenderTestInit();
 
 	r_debugLight = ri.Cvar_Get( "r_debuglight", "0", CVAR_TEMP );
 	r_debugSort = ri.Cvar_Get( "r_debugSort", "0", CVAR_CHEAT );

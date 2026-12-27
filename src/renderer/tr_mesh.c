@@ -32,6 +32,49 @@ If you have questions concerning this license or the applicable additional terms
 
 #include "tr_local.h"
 #include "tr_cod1_world_float.h"
+#include "tr_cod1_range_trace.h"
+#include "cod1_actor_lod.h"
+
+/* World models and animated DObjs use the same v14 distance bands. The
+ * original MD3 and MDC paths keep their projected-radius convention. */
+static int R_Cod1WorldLOD(const trRefEntity_t *ent, const model_t *model) {
+    static cvar_t *enabled, *scale, *high, *medium, *low, *forced;
+    static float lastX, lastY, lastScale, multiplier;
+    const cod1WorldHeader_t *base = (const cod1WorldHeader_t *)model->md3[0];
+    float override[3], distance, entityScale;
+    int lod;
+
+    /* These cvars already belong to R_InitCod1ActorLod. Cache the handles,
+     * not the values: stereo and portal views each supply their own FOV. */
+    if (!enabled) {
+        enabled = ri.Cvar_Get("r_cod1ActorLod", "1", CVAR_ARCHIVE);
+        scale = ri.Cvar_Get("r_cod1ActorLodScale", "1", CVAR_ARCHIVE);
+        high = ri.Cvar_Get("r_highLodDist", "-1", CVAR_CHEAT);
+        medium = ri.Cvar_Get("r_mediumLodDist", "0", CVAR_CHEAT);
+        low = ri.Cvar_Get("r_lowLodDist", "0", CVAR_CHEAT);
+        forced = ri.Cvar_Get("r_lodViewDist", "0", CVAR_CHEAT);
+    }
+    if (!enabled->integer || (high->value < 0 && !base->distance[0])) return 0;
+    if (lastX != tr.viewParms.fovX || lastY != tr.viewParms.fovY || lastScale != scale->value) {
+        lastX = tr.viewParms.fovX;
+        lastY = tr.viewParms.fovY;
+        lastScale = scale->value;
+        multiplier = C1LOD_ViewMultiplier(lastX, lastY, lastScale);
+    }
+    override[0] = high->value;
+    override[1] = medium->value < 0 ? 0 : medium->value;
+    override[2] = low->value < 0 ? 0 : low->value;
+    entityScale = ent->e.nonNormalizedAxes ? VectorLength(ent->e.axis[0]) : 0;
+    distance = C1LOD_Distance(tr.viewParms.or.origin, ent->e.origin, multiplier,
+                              r_lodbias->value, entityScale);
+    lod = C1LOD_Select(distance, base->distance, (unsigned)model->numLods,
+                       override[0] >= 0 ? override : NULL, forced->value);
+    /* A missing optional mesh may fall back to a closer complete level.
+     * A negative selector result is an authored visibility cutoff. */
+    while (lod > 0 && !model->md3[lod]) --lod;
+    return lod;
+}
+
 
 static float ProjectRadius( float r, vec3_t location ) {
 	float pr;
@@ -308,6 +351,9 @@ void R_AddMD3Surfaces( trRefEntity_t *ent ) {
 	int lod;
 	int fogNum;
 	qboolean personalModel;
+#ifdef TR_COD1_RANGE_TRACE_H
+	qboolean rangeReported = qfalse;
+#endif
 
 	// don't add third_person objects if not in a portal
 	personalModel = ( ent->e.renderfx & RF_THIRD_PERSON ) && !tr.viewParms.isPortal;
@@ -337,8 +383,19 @@ void R_AddMD3Surfaces( trRefEntity_t *ent ) {
 	//
 	// compute LOD
 	//
-	lod = R_ComputeLOD( ent );
-
+	header = tr.currentModel->md3[0];
+	if ( header->ident == C1_WORLD_IDENT || header->ident == C1_FLOAT_IDENT ) {
+		lod = R_Cod1WorldLOD( ent, tr.currentModel );
+		if ( lod < 0 ) {
+#ifdef TR_COD1_RANGE_TRACE_H
+			if ( r_renderTestTrace && r_renderTestTrace->integer )
+				R_RenderTestModel( ent, lod, -1, "lod-culled" );
+#endif
+			return;
+		}
+	} else {
+		lod = R_ComputeLOD( ent );
+	}
 	header = tr.currentModel->md3[lod];
 
 	//
@@ -347,6 +404,10 @@ void R_AddMD3Surfaces( trRefEntity_t *ent ) {
 	//
 	cull = R_CullModel( header, ent );
 	if ( cull == CULL_OUT ) {
+#ifdef TR_COD1_RANGE_TRACE_H
+		if ( r_renderTestTrace && r_renderTestTrace->integer )
+			R_RenderTestModel( ent, lod, -1, "frustum" );
+#endif
 		return;
 	}
 
@@ -444,6 +505,12 @@ void R_AddMD3Surfaces( trRefEntity_t *ent ) {
 		if ( !personalModel ) {
 // GR - tessellate according to model capabilities
 			R_AddDrawSurf( payload, shader, fogNum, qfalse, tr.currentModel->ATI_tess );
+#ifdef TR_COD1_RANGE_TRACE_H
+			if ( !rangeReported && r_renderTestTrace && r_renderTestTrace->integer ) {
+				R_RenderTestModel( ent, lod, shader ? shader->index : -1, "surface" );
+				rangeReported = qtrue;
+			}
+#endif
 		}
 
 		surface = ( md3Surface_t * )( (byte *)surface + surface->ofsEnd );
