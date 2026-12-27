@@ -612,6 +612,7 @@ static int ActorLocomotionSelect(const GscActorControllerRequest*input,GscActorC
  C1ControllerOperation*o=&cod1ControllerOperation;cod1ActorRecord_t*a;cod1ActorScriptedController_t*m;
  cod1ActorActualState_t actual;cod1ActorCriticalState_t queue;cod1ActorStateCallbacks_t cb;
  GscActorControllerSelection result;int source,changed,critical,category,ok=0;uint64_t selection;
+ const char*stage="controller ownership";
  if(!input||!out||!current||(input->locomotion_source!=-1&&!GscMapControllerSource(input->locomotion_source))||
     !ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorOverlap(input,sizeof(*input),out,sizeof(*out)))return 0;
  if(!ActorControllerBegin(input,sizeof(*input),C1CTRL_SELECT,&input->entity,input->now_ms,current,ctx))return 0;
@@ -620,12 +621,14 @@ static int ActorLocomotionSelect(const GscActorControllerRequest*input,GscActorC
   * captured canonical owner before consuming any queued command. */
  if(!ActorLocomotionControllerCurrent(cod1Actors+o->lease.actorIndex,input->actor_serial)||
     input->actor_serial!=o->lease.serial||m->runtime!=input->runtime_identity||m->catalog!=input->catalog_identity||
-    !ActorControllerClosedFrame(o)||a->scriptStateBusy||!C1AST14_State(&a->scriptState)||
-    (o->map.bank.program?!ActorMapRouteDomain(o,a):
+    !ActorControllerClosedFrame(o)||a->scriptStateBusy||!C1AST14_State(&a->scriptState))goto done;
+ stage="route and frame";
+ if((o->map.bank.program?!ActorMapRouteDomain(o,a):
       (input->locomotion_source>2||m->currentSource<0||m->currentSource>2))||
     (m->force250&&(!o->map.bank.program||input->locomotion_source!=GSC_MAP_PAIN))||m->selectionSerial==UINT64_MAX||
     (m->lastSelectionFrame>=input->frame_generation&&
       !(o->map.bank.program&&m->resumed4&&m->lastSelectionFrame==input->frame_generation))||m->revision>=UINT64_MAX-2)goto done;
+ stage="state queue";
  ActorControllerActualRead(a,&actual);queue=ActorStateQueueKernel(a);
  cb.context=a;cb.invoke=ActorLocomotionState;
  if(!Cod1ActorStateConsume(&actual,&queue,o->now,&cb)||actual.stack[0]!=(input->locomotion_source==GSC_MAP_DEATH?6:
@@ -634,6 +637,7 @@ static int ActorLocomotionSelect(const GscActorControllerRequest*input,GscActorC
     (input->locomotion_source==GSC_MAP_PAIN?(actual.top!=1||actual.stack[1]!=7):
       (actual.top!=0&&(actual.top!=1||actual.stack[1]!=8))))goto done;
  ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
+ stage="source category";
  critical=actual.top==1&&actual.stack[1]==COD1_CRITICAL_STATE;
  source=input->locomotion_source;
  if(source==-1){if(!critical||!m->currentSource)goto done;source=m->currentSource;}
@@ -641,6 +645,7 @@ static int ActorLocomotionSelect(const GscActorControllerRequest*input,GscActorC
  category=critical?(int)a->defaults.allocation.cell025c:(source==1?7:1);if(!category)goto done;
  if(o->map.bank.program)ActorSelectCategory(a,a->mapPath.category,(unsigned char)a->mapPath.kind,critical);
  else ActorSelectCategory(a,(uint32_t)category,1,critical);
+ stage="previous MAIN";
  changed=m->force250||m->currentSource!=source;selection=m->selectionSerial;
  if(changed){
   if((selection!=0)!=!!(service&&service->run))goto done;
@@ -648,7 +653,9 @@ static int ActorLocomotionSelect(const GscActorControllerRequest*input,GscActorC
   m->force250=0;a->defaults.allocation.cell0134=0;
   a->nativeInteraction1170=0;a->nativeMode264=0;a->nativeData.entity.nativeEntityFlags&=~UINT32_C(0x10000);
   ++m->revision;cod1Actors[o->lease.actorIndex]=*a;*o->before=*a;
+  stage="killanimscript";
   if(service&&(!service->run(service->context,1,selection,ActorControllerCurrent,o)||!ActorControllerCurrent(o)))goto done;
+  stage="script state";
   if(!C1AST14_MainSelected(&a->scriptState))goto done;
   if(!selection&&o->map.bank.program){
    a->mapPath.directInit=m->initTask;a->mapPath.directTree=o->treeOwnerIdentity;
@@ -659,14 +666,18 @@ static int ActorLocomotionSelect(const GscActorControllerRequest*input,GscActorC
    memset(&a->mapPath.push,0,sizeof(a->mapPath.push));
   m->currentSource=source;m->selectionSerial=selection+1;m->resumed4=0;
  }else if(!selection||!service||!service->run)goto done;
+ stage="publish selection";
  ActorFinishCategory(a);m->lastSelectionFrame=input->frame_generation;++m->revision;
  memset(&result,0,sizeof(result));result.certificate.owner=o->lease.entity;result.certificate.serial=o->lease.serial;
  result.certificate.current=ActorInheritedCertificate;result.selection_serial=m->selectionSerial;result.source_changed=changed;
  if(!ActorControllerCurrent(o))goto done;cod1Actors[o->lease.actorIndex]=*a;*out=result;ok=1;
 done:
- if(!ok&&o->map.bank.program)
-  G_Printf("[map route] select refused owner=%u tick=%d old=%d frame=%llu selected=%llu revision=%llu path=%d\n",
-   o->lease.entity.slot,o->now,m->currentSource,input->frame_generation,m->lastSelectionFrame,
-   m->revision,C1PFShort((const unsigned char*)a->defaults.pathWords,0x380));
+ if(!ok&&o->map.bank.program){
+  if(error&&cap)snprintf(error,cap,"%s for actor %u/%u (%d -> %d)",stage,o->lease.entity.slot,
+     o->lease.entity.generation,o->before->scriptedController.currentSource,o->q.step.locomotion_source);
+  G_Printf("[map route] select refused owner=%u tick=%d old=%d frame=%llu selected=%llu revision=%llu path=%d next=%d stage=%s\n",
+   o->lease.entity.slot,o->now,o->before->scriptedController.currentSource,o->q.step.frame_generation,m->lastSelectionFrame,
+   m->revision,C1PFShort((const unsigned char*)a->defaults.pathWords,0x380),o->q.step.locomotion_source,stage);
+ }
  ActorControllerEnd();return ok;
 }

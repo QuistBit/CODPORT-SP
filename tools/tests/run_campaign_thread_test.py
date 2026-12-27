@@ -114,6 +114,9 @@ static int entity_notify_internal(GscRuntime*r,const Ref*entity,const char*name)
  case 9:r->bucket++;break;
  case 10:r->actors[1]->status=TASK_READY;break;
  case 19:r->actors[2]->endon_count=0;break;
+ case 20:r->actors[1]->kill=1;break;
+ case 21:r->actors[1]->certificate.current=other;break;
+ case 22:t->initial_self.entity.generation++;break;
  }
  return 0;
 }
@@ -462,6 +465,85 @@ static void pain_replacement_test(Task root,Task child){
  endingFault=notified=0;
  puts("PASS completed pain MAIN, independent waiters, endon retirement and stale task owners");
 }
+static void death_replacement_test(Task root,Task child){
+ unsigned i;
+ for(i=0;i<42;i++){
+  GscRuntime r={0};Task t=root,later=child,copy;
+  R243ControllerLease lease={0};
+  R243ControllerMainOwner*o=r.r243_controller_main;
+  R243MainReplacement x={0};
+  endingFault=notified=0;
+  t.status=TASK_DEAD;t.depth=t.host_entry_pins=0;t.retained_owner_refs=1;
+  later.status=TASK_EVENT;later.host_entry_pins=0;later.endon_count=1;
+  r.actors[0]=&t;r.actors[1]=&later;r.task_count=2;
+  r.map_actor_animations_enabled=r.endon_enabled=r.event_payloads_enabled=r.r237_frame_buckets_enabled=1;
+  r.bucket=23750;
+  o->task=&t;o->task_serial=t.serial;o->used=1;o->ordinary_source=GscMapCoverSource(3);
+  o->entity=t.initial_self.entity;o->selection=3;o->receipt=71;o->last_frame=238;
+  memcpy(&o->certificate,&t.certificate,sizeof(o->certificate));
+  memcpy(&o->map,&t.map_certificate,sizeof(o->map));
+  lease.r=&r;lease.now=r.bucket;lease.time_root=5;lease.q.entity=o->entity;
+  lease.map=o->map;lease.q.frame_generation=239;lease.q.locomotion_source=GSC_MAP_DEATH;
+  lease.q.actor_serial=o->actor_serial=o->certificate.serial;
+  lease.q.runtime_identity=o->runtime=63;
+  switch(i){
+   case 0:later.status=TASK_DEAD;break;
+   case 1:break;
+   case 2:later.status=TASK_SLEEP;break;
+   case 3:later.status=TASK_READY;break;
+   case 4:later.map_path_main++;break;
+   case 5:o->ordinary_source=GSC_MAP_COMBAT;break;
+   case 6:r.task_count=1;break;
+   case 7:later.host_entry_pins=1;break;
+   case 8:later.certificate.current=other;break;
+   case 9:later.initial_self.entity.generation++;break;
+   case 10:later.retained_owner_refs=1;break;
+   case 11:later.serial=t.serial;break;
+   case 12:later.depth=0;break;
+   case 13:later.context_retired=1;break;
+   case 14:t.retained_owner_refs=2;break;
+   case 15:lease.q.locomotion_source=GSC_MAP_COMBAT;break;
+   case 16:o->ordinary_source=GSC_MAP_DEATH;break;
+   case 17:o->last_frame--;break;
+   case 18:o->last_frame++;break;
+   case 19:t.context_retired=1;break;
+   case 20:t.host_entry_pins=1;break;
+   case 21:t.depth=1;break;
+   case 22:t.map_path_main++;break;
+   case 23:t.map_certificate.receipt++;break;
+   case 24:t.certificate.owner.generation++;break;
+   case 25:t.initial_self.entity.slot++;break;
+   case 26:lease.q.runtime_identity++;break;
+   case 27:lease.q.actor_serial++;break;
+   case 28:lease.map.receipt++;break;
+   case 29:o->resumed_generation++;break;
+   case 30:lease.q.entity.generation++;break;
+   case 31:r.actors[1]=NULL;break;
+   case 32:r.map_actor_animations_enabled=0;break;
+   case 33:o->ordinary_source=4;break;
+   case 34:endingFault=1;break;
+   case 35:endingFault=5;break;
+   case 36:endingFault=20;break;
+   case 37:endingFault=21;break;
+   case 38:endingFault=22;break;
+   case 39:endingFault=3;break;
+   case 40:endingFault=4;break;
+   case 41:later.kill=1;break;
+  }
+  x.lease=&lease;x.owner=o;x.seal=*o;copy=later;
+  assert(r243_map_death_replaces_returned(&lease,o)==(i<=6||(i>=34&&i<41)));
+  assert(r243_replace_main(&x,0,3,replacement_current,&r)==(i<=6||i>=34));
+  if(i<=6||i>=34){
+   assert(!notified&&x.next==1&&o->used&&t.retained_owner_refs==1);
+   assert(r243_replace_main(&x,1,3,replacement_current,&r)==(i<=6));
+   assert(notified==1);
+  }else assert(!notified);
+  assert((i<=6)?(!o->used&&!t.retained_owner_refs):(o->used&&t.retained_owner_refs));
+  if(i!=36&&i!=37)assert(!memcmp(&copy,&later,sizeof(copy)));
+ }
+ endingFault=notified=0;
+ puts("PASS 42 death replacements of returned MAIN, exact subscriptions, identity checks and post-notify changes");
+}
 int main(void){
  scripted_death_test();
  pain_status_test();finished_death_test();
@@ -485,6 +567,7 @@ int main(void){
  resumed(root,child);
  death_endon_test(root,child);
  pain_replacement_test(root,child);
+ death_replacement_test(root,child);
  CHANGE(root.host_entry_pins,1);CHANGE(root.status,TASK_SLEEP);CHANGE(root.status,TASK_DEAD);
  CHANGE(root.context_retired,1);CHANGE(root.initial_self.kind,1);CHANGE(root.map_path_main,4);
  CHANGE(root.map_certificate.receipt,0);CHANGE(root.map_certificate.current,other);

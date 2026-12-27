@@ -304,6 +304,37 @@ static int r243_map_endons_retired(const GscRuntime*r,const R243MapEndon*saved,i
  }
  return 1;
 }
+/* The actor can enter SET 6 after the outgoing MAIN has returned and
+ * the last killanimscript subscriber has already gone away. 57080 still
+ * notifies the entity and releases the handle. Only this replacement can
+ * use an empty recipient set. It never grants a task resume or transfer. */
+static int r243_map_death_replaces_returned(const R243ControllerLease*l,const R243ControllerMainOwner*o){
+ const GscRuntime*r=l->r;
+ const Task*root=o->task;
+ int i;
+ if(!r->map_actor_animations_enabled||!r->endon_enabled||l->q.locomotion_source!=GSC_MAP_DEATH||
+    !GscMapControllerSource(o->ordinary_source)||o->ordinary_source==GSC_MAP_DEATH||
+    o->ordinary_source==GSC_MAP_PAIN||o->initial_stop||o->resumed_generation||
+    !o->used||!o->selection||!o->receipt||!o->last_frame||l->q.frame_generation<2||
+    o->last_frame!=l->q.frame_generation-1||!o->runtime||o->runtime!=l->q.runtime_identity||
+    !o->actor_serial||o->actor_serial!=l->q.actor_serial||!state_ref_equal(&l->q.entity,&o->entity)||
+    !r243_main_task_owned(r,root,o->task_serial)||root->map_path_main!=root->serial||
+    root->status!=TASK_DEAD||root->depth||root->context_retired||root->host_entry_pins||
+    root->retained_owner_refs!=1||root->initial_self.kind!=V_ENTITY||
+    !state_ref_equal(&root->initial_self.entity,&o->entity)||
+    !o->certificate.current||o->certificate.serial!=o->actor_serial||
+    !state_ref_equal(&o->certificate.owner,&o->entity)||!o->map.current||!o->map.receipt||
+    memcmp(&root->certificate,&o->certificate,sizeof(o->certificate))||
+    memcmp(&root->map_certificate,&o->map,sizeof(o->map))||memcmp(&l->map,&o->map,sizeof(o->map)))return 0;
+ for(i=0;i<r->task_count;i++){
+  const Task*t=task_at(r,i);
+  if(!t)return 0;
+  if(t==root||t->status==TASK_DEAD||t->map_path_main!=root->serial)continue;
+  if(t->host_entry_pins||!r243_map_family_member(root,t)||
+     endon_matches_owner(r,t,&o->entity,"killanimscript",0))return 0;
+ }
+ return 1;
+}
 static int r243_replace_main(void *context,int phase,uint64_t selection,int (*fence)(void*),void *game){
  R243MainReplacement *x=context;
  R243ControllerLease *l;
@@ -311,7 +342,8 @@ static int r243_replace_main(void *context,int phase,uint64_t selection,int (*fe
  GscRuntime *r;
  Task *t;
  int matched,ok=0,kill_endon=0,j,queued,wake;uint64_t insertion,stamp;
- int children=0,finishedPain=0;
+ int children=0,finishedPain=0,finishedAtDeath=0;
+ const char*stage="old handle";
  R243MapEndon*saved=NULL;
  if(!x)return 0;
  if(x->busy||x->failed||phase!=x->next||phase<0||phase>1||!fence){x->failed=1;return 0;}
@@ -321,14 +353,17 @@ static int r243_replace_main(void *context,int phase,uint64_t selection,int (*fe
     r->executing_task||r->r237_frame_open||r237_bucket(r)!=l->now||
     !r243_main_task_owned(r,o->task,o->task_serial)||!r243_main_owner_current(l,o)||!fence(game)||
     x->failed||memcmp(o,&x->seal,sizeof(*o))||!r243_main_task_owned(r,o->task,o->task_serial))goto done;
- t=o->task;
+ t=o->task;stage="outgoing task or endon";
  /* Initial stop owns an endon, whereas scripted MAIN owns an ordinary
   * waiter. Both are real native57080 recipients; the runtime gate is not a
   * task-status test. Keep unsupported receiver domains closed. */
  if(o->ordinary_source&&!o->initial_stop&&t->status==TASK_DEAD){
   if(r243_map_pain_finished(r,t,o->ordinary_source))finishedPain=1;
   else if(!r243_map_returned_main(r,t,o->ordinary_source)||
-          !(children=r243_map_collect_endons(r,t,&l->q.entity,NULL,0)))goto done;
+          !(children=r243_map_collect_endons(r,t,&l->q.entity,NULL,0))){
+   if(!r243_map_death_replaces_returned(l,o))goto done;
+   finishedAtDeath=1;
+  }
   if(phase==1&&children){
    saved=calloc((size_t)children,sizeof(*saved));
    if(!saved||r243_map_collect_endons(r,t,&l->q.entity,saved,children)!=children)goto done;
@@ -342,14 +377,16 @@ static int r243_replace_main(void *context,int phase,uint64_t selection,int (*fe
     !state_ref_equal(&t->event_owner,&l->q.entity))goto done;
  if(t->retained_owner_refs!=1||t->host_entry_pins||r237_bucket(r)!=l->now||!r237_owner_current(r,l->time_root))goto done;
  if(phase==1){
+  stage="killanimscript delivery";
   /* Native 57080: deliver zero arguments on this entity at H, before unref. */
   queued=t->r237_enqueued;wake=t->wake_ms;insertion=t->r237_insertion;stamp=t->r243_time_root_incarnation;
   matched=entity_notify_internal(r,&l->q.entity,"killanimscript");
   if(matched<0||r->error[0]||x->failed||!r243_controller_scope(l)||!fence(game)||
      x->failed||memcmp(o,&x->seal,sizeof(*o))||!r243_main_task_owned(r,t,x->seal.task_serial)||
      t->retained_owner_refs!=1||r237_bucket(r)!=l->now)goto done;
-  if(finishedPain){
-   if(!r243_map_pain_finished(r,t,o->ordinary_source)||
+  stage="recipient retirement";
+  if(finishedPain||finishedAtDeath){
+   if(!(finishedPain?r243_map_pain_finished(r,t,o->ordinary_source):r243_map_death_replaces_returned(l,o))||
       t->r237_enqueued!=queued||t->wake_ms!=wake||t->r237_insertion!=insertion||
       t->r243_time_root_incarnation!=stamp)goto done;
   }else if(children){
@@ -365,7 +402,7 @@ static int r243_replace_main(void *context,int phase,uint64_t selection,int (*fe
   }else if(matched<1||t->status!=TASK_READY||!t->r237_enqueued||t->wake_ms!=l->now||
            t->r243_time_root_incarnation!=l->time_root)goto done;
   --t->retained_owner_refs;
-  if(children)G_Printf("[map MAIN cleanup] tick=%d owner=%u root=%llu ended=%d woken=%d\n",
+  if(children||finishedAtDeath)G_Printf("[map MAIN cleanup] tick=%d owner=%u root=%llu ended=%d woken=%d\n",
      l->now,l->q.entity.slot,(unsigned long long)t->serial,children,matched);
   if(kill_endon)G_Printf("[395 MAIN cleanup] tick=%d owner=%u task=%llu endonDead=1 refs=1->0 ordinaryWoken=%d\n",
       l->now,l->q.entity.slot,(unsigned long long)t->serial,matched);
@@ -374,6 +411,10 @@ static int r243_replace_main(void *context,int phase,uint64_t selection,int (*fe
  }
  ++x->next;ok=1;
 done:
+ if(!ok&&r->map_actor_animations_enabled)
+  G_Printf("[map MAIN] refused phase=%d stage=%s owner=%u/%u old=%d next=%d task=%llu matchedEndons=%d\n",
+           phase,stage,l->q.entity.slot,l->q.entity.generation,x->seal.ordinary_source,
+           l->q.locomotion_source,(unsigned long long)x->seal.task_serial,children);
  free(saved);x->busy=0;if(!ok)x->failed=1;return ok;
 }
 
