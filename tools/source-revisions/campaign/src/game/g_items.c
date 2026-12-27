@@ -1387,10 +1387,10 @@ void Touch_Item( gentity_t *ent, gentity_t *other, trace_t *trace ) {
 
 	// play sounds
 	if ( ent->noise_index ) {
-		// (SA) a sound was specified in the entity, so play that sound
-		// (this G_AddEvent) and send the pickup as "EV_ITEM_PICKUP_QUIET"
-		// so it doesn't make the default pickup sound when the pickup event is recieved
-		makenoise = EV_ITEM_PICKUP_QUIET;
+		/* Custom sound replaces only the default pickup sound. Preserve
+		 * the pre-pickup distinction between a new weapon and more ammo. */
+		makenoise = makenoise == EV_COD1_WEAPON_AMMO_PICKUP ?
+		            EV_COD1_WEAPON_AMMO_PICKUP_QUIET : EV_ITEM_PICKUP_QUIET;
 		G_AddEvent( other, EV_GENERAL_SOUND, ent->noise_index );
 	}
 

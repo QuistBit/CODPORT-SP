@@ -4470,6 +4470,7 @@ char *eventnames[] = {
 	"EV_POPUPBOOK",
 	"EV_GIVEPAGE",
 	"EV_CLOSEMENU",
+	"EV_SPAWN_SPIRIT",
 
 	"EV_COD1_LAND",
 	"EV_COD1_FALL_DAMAGE",
@@ -4489,6 +4490,7 @@ char *eventnames[] = {
 	"EV_COD1_STANCE_STAND",
     "EV_COD1_STANCE_CROUCH",
     "EV_COD1_STANCE_PRONE",
+    "EV_COD1_WEAPON_AMMO_PICKUP_QUIET",
     "EV_MAX_EVENTS"
 };
 

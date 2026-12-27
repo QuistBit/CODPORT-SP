@@ -904,6 +904,7 @@ typedef enum {
 	EV_COD1_STANCE_STAND,
     EV_COD1_STANCE_CROUCH,
     EV_COD1_STANCE_PRONE,
+    EV_COD1_WEAPON_AMMO_PICKUP_QUIET, // weapon item index, custom pickup sound
     EV_MAX_EVENTS   // just added as an 'endcap'
 
 } entity_event_t;

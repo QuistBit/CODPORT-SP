@@ -442,7 +442,8 @@ static void CG_ItemPickup( int itemNum, int event ) {
 	cg.itemPickup           = itemNum;
 	cg.itemPickupTime       = cg.time;
 	cg.itemPickupBlendTime  = cg.time;
-	cg.cod1WeaponAmmoPickup = event == EV_COD1_WEAPON_AMMO_PICKUP &&
+	cg.cod1WeaponAmmoPickup = ( event == EV_COD1_WEAPON_AMMO_PICKUP ||
+	                            event == EV_COD1_WEAPON_AMMO_PICKUP_QUIET ) &&
 	                          bg_itemlist[itemNum].giType == IT_WEAPON;
 
 	/* GAME classified an owned weapon as ammunition before applying
@@ -1949,6 +1950,7 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 		break;
 
 	case EV_COD1_WEAPON_AMMO_PICKUP:
+	case EV_COD1_WEAPON_AMMO_PICKUP_QUIET:
 	case EV_ITEM_PICKUP:
 	case EV_ITEM_PICKUP_QUIET:
 		DEBUGNAME( "EV_ITEM_PICKUP" );
