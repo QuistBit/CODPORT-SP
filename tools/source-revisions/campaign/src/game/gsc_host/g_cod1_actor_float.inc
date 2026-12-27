@@ -339,13 +339,17 @@ static int ActorFloatRoute(R243ActorFloatGameFrame*f,float*out){
 }
 static int r243_actor_float_game_query(void*u,const R243ActorFloatRequest*input,R243ActorFloatReply*out,char*error,size_t cap,int(*current)(void*),void*context){
  R243ActorFloatGameFrame*f=NULL;R243ActorFloatRequest q;cod1ActorLease_t lease;
+ const char *failure=NULL;
  int distance,ok=0;(void)u;
  if(!input||!out||!current||r243ActorFloatGameActive||r243ActorFloatGameNonce==UINT64_MAX||
     ActorFloatPrivate(input,sizeof(*input))||ActorFloatPrivate(out,sizeof(*out))||ActorFloatPrivate(error,cap)||
     !Cod1ActorFloatConsume(input,out,error,cap,current,context,level.time))return 0;
  q=*input;distance=q.method==R243_ACTOR_FLOAT_ENEMY;
- if(!R243ActorFloatMask(q.method)||!q.program||!q.runtime||!q.catalog||!q.call||
-    !ActorFloatReceiver(&q.entity,q.method,&lease))return 0;
+ if(!R243ActorFloatMask(q.method)||!q.program||!q.runtime||!q.catalog||!q.call)return 0;
+ if(!ActorFloatReceiver(&q.entity,q.method,&lease)){
+  if(distance&&error&&cap)snprintf(error,cap,"GetClosestEnemySqDist: stale receiver %u/%u",q.entity.slot,q.entity.generation);
+  return 0;
+ }
  f=&cod1ActorFloatRead;
  memset(f,0,sizeof(*f));f->q=f->seal=q;f->source=input;f->lease=lease;
  if(lease.kind==COD1_ACTOR_LEASE_ACTOR)f->actor=cod1Actors[lease.actorIndex];
@@ -355,8 +359,11 @@ static int r243_actor_float_game_query(void*u,const R243ActorFloatRequest*input,
  f->epoch=cod1EntityEpoch;f->allocationSerial=cod1ActorSerial;f->hostNow=level.time;
  f->nonce=++r243ActorFloatGameNonce;f->current=current;f->context=context;
  f->reply.kind=COD1_FLOAT_VALUE;f->reply.bits=0x7fc00000u;
- if(distance&&(!G_Cod1AiDomainRead(&f->domain,NULL,0)||!ActorFloatPlayers(f,1)||
-    !ActorFloatOccupants(f,1)))goto done;
+ if(distance){
+  if(!G_Cod1AiDomainRead(&f->domain,NULL,0)){failure="map census";goto done;}
+  if(!ActorFloatPlayers(f,1)){failure="player lifetime";goto done;}
+  if(!ActorFloatOccupants(f,1)){failure="actor reservation";goto done;}
+ }
  r243ActorFloatGameActive=f;
  if(!distance){
   float value;
@@ -372,14 +379,17 @@ static int r243_actor_float_game_query(void*u,const R243ActorFloatRequest*input,
  }
  /* The VM and Session callbacks run under the constructor read guard.
   * The census, paired reservations and all subsequent reads are pure. */
- if(!G_Cod1AiDomainFenceRead(&f->domain,f->hostNow,ActorFloatReadCurrent,f)||
-    !r243_actor_float_game_scope(f))goto done;
- if(!ActorFloatDistance(f,&f->reply)){
-  if(error&&cap)snprintf(error,cap,"GetClosestEnemySqDist requires current actor observations and entity state");
-  goto done;
+ if(!G_Cod1AiDomainFenceRead(&f->domain,f->hostNow,ActorFloatReadCurrent,f)){
+  failure="AI census or read lease";goto done;
  }
+ if(!r243_actor_float_game_scope(f)){failure="owner or sentient roster changed";goto done;}
+ if(!ActorFloatDistance(f,&f->reply)){failure="enemy observation or position";goto done;}
  *out=f->reply;ok=1;
 done:
+ if(failure&&error&&cap)
+  snprintf(error,cap,"GetClosestEnemySqDist: %s for %u/%u (spawners=%u retired=%u missing=%u)",
+           failure,q.entity.slot,q.entity.generation,f->domain.spawnerRows,
+           f->domain.retiredSpawnerRows,f->domain.unaccountedRows);
  r243ActorFloatGameActive=NULL;
  f->source=NULL;f->current=NULL;f->context=NULL;
  return ok;
