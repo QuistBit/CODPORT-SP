@@ -40,6 +40,11 @@ def inputs(paths):
         "fx/test/decal.efx": decal.DECAL,
         "fx/test/cap.efx": RUN.replace(b"test/decal", b"test/many"),
         "fx/test/many.efx": decal.DECAL.replace(b"life", b"count 128\nlife")*5,
+        "fx/test/physical.efx": trace.MODEL.replace(b"test/end", b"test/decal"),
+        "fx/test/mixed.efx": trace.MODEL.replace(b"test/end", b"test/decal") + trace.LEAF + RUN,
+        "fx/test/rolled.efx": RUN.replace(b"playfx", b"spawnflags randRotAroundFwd\nplayfx"),
+        "fx/test/shared.efx": RUN + RUN,
+        "fx/test/composite.efx": trace.LEAF + decal.DECAL + trace.MODEL.replace(b"test/end", b"test/decal"),
     }
     checks = [0, 1, 2, 3]
     if paths:
@@ -211,6 +216,7 @@ static int compare(int index){
     else {CHECK(observed>=0);}
     for(collision=0;collision<5;collision++) {
         directed=(collision!=4);
+        if(collision==1 && index>=11)directed=CG_Cod1EfxRangeGrounded(id);
         for(i=0;i<n;++i){CHECK(!reference(id,ages[i],i));}
         if(observed!=-1){
             CG_Cod1EfxClear();CG_InitMarkPolys();
@@ -225,6 +231,35 @@ static int compare(int index){
         }
     }
     if(drawMarks>start)++markRoots;else printf("no-range-hit %s\n",path);
+    return 0;
+}
+static int direction(void) {
+    int i,id,child;
+    static const int expected[]={1,1,0,1,1,1,0,1,1,1,1};
+    unsigned random,played;
+    uint64_t serial;
+    CG_Cod1EfxShutdown();CG_Cod1EfxClear();world();
+    CHECK(!CG_Cod1EfxRangeGrounded(0)&&!CG_Cod1EfxRangeGrounded(-1));
+    for(i=0;i<(int)(sizeof(expected)/sizeof(*expected));i++) {
+        id=CG_Cod1EfxScriptRegister(files[i].path,allow,NULL);CHECK(id);
+        random=ceState.random;played=ceState.played;serial=ceScriptSerial;
+        CHECK(CG_Cod1EfxRangeGrounded(id)==expected[i]);
+        CHECK(CG_Cod1EfxRangeGrounded(id)==expected[i]);
+        CHECK(ceState.random==random&&ceState.played==played&&ceScriptSerial==serial);
+    }
+    id=CG_Cod1EfxScriptRegister(files[0].path,allow,NULL);CHECK(id);
+    child=ceState.cache[id-1].child[0][0];CHECK(child);
+    ceState.cache[id-1].child[0][0]=id;CHECK(!CG_Cod1EfxRangeGrounded(id));
+    ceState.cache[id-1].child[0][0]=CE_CACHE+1;CHECK(!CG_Cod1EfxRangeGrounded(id));
+    ceState.cache[id-1].child[0][0]=child;
+    ceState.cache[child-1].state=1;CHECK(!CG_Cod1EfxRangeGrounded(id));
+    ceState.cache[child-1].state=2;CHECK(CG_Cod1EfxRangeGrounded(id));
+    ceState.cache[child-1].mode=7;CHECK(!CG_Cod1EfxRangeGrounded(id));
+    ceState.cache[child-1].mode=6;
+    ceState.cache[id-1].def->prim[0].spawn|=CE_SPHERE|CE_AXIS;
+    CHECK(!CG_Cod1EfxRangeGrounded(id));
+    strcpy(cgs.mapname,"maps/pathfinder.bsp");CHECK(!CG_Cod1EfxRangeGrounded(child));
+    CG_Cod1EfxShutdown();world();CHECK(!CG_Cod1EfxRangeGrounded(id));
     return 0;
 }
 static int boundaries(void){
@@ -292,7 +327,7 @@ int main(void){
         if(compare(index[i])){printf("at %s: %s\n",files[index[i]].path,lastLog);return 1;}
     }
     CHECK(submitted&&drawMarks&&markRoots==roots);
-    if(!legacy){CHECK(!boundaries());}
+    if(!legacy){CHECK(!boundaries());CHECK(!direction());}
     CG_Cod1EfxShutdown();
     CHECK(!opened&&closes==reads&&!marks);
     for(i=0;i<count;i++)free(files[i].raw);

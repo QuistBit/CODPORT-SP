@@ -89,7 +89,7 @@ typedef struct {
     int yaw,active,retired,reason,variant;
 } RT_Object;
 typedef struct {
-    int zone,page,slot,solo,drop,reset,link;
+    int zone,page,slot,solo,drop,reset,link,fxHeight,fxAxis;
     char anim[MAX_QPATH*2],pick[MAX_QPATH],view[RT_LABEL_MAX],vehicle[MAX_QPATH];
 } RT_Choice;
 typedef struct {
@@ -123,6 +123,8 @@ static void RT_ReadControl(RT_Choice *c) {
     c->slot=RT_Get("rt_slot",-1,RT_SLOTS-1,-1);
     c->solo=RT_Get("rt_solo",0,1,0);
     c->drop=RT_Get("rt_drop",0,1,0);
+    c->fxHeight=RT_Get("rt_fxheight",1,1400,16);
+    c->fxAxis=RT_Get("rt_fxaxis",0,2,0);
     c->reset=RT_Get("rt_reset",0,99999999,0);
     trap_Cvar_VariableStringBuffer("rt_anim",c->anim,sizeof(c->anim));
     trap_Cvar_VariableStringBuffer("rt_pick",c->pick,sizeof(c->pick));
@@ -352,7 +354,7 @@ static void RT_Plan(const RT_Choice *choice) {
             const RT_Row *r=row+i;
             RT_Link link;
             int y=(3-2*(i%4))*(zone==4?162:88);
-            int z=!strcmp(r->kind,"fx")?36:zone==3?42:0;
+            int z=!strcmp(r->kind,"fx")?choice->fxHeight:zone==3?42:0;
             const char *kind=r->kind,*name=r->name,*mode=r->mode,*anim="";
             if (rt.staticPage) {
                 /* The world already owns this mesh. Keep its camera target and

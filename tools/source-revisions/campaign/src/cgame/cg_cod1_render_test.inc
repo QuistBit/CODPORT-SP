@@ -3,7 +3,7 @@
 
 qboolean cg_renderTestActive;
 typedef struct {
-    int id,zone,page,slot,rejected;
+    int id,zone,page,slot,rejected,grounded;
     char kind[20],mode[24],name[MAX_QPATH];
     vec3_t origin,observedOrigin,observedAngles;
     int seen,submitted,handle,asset,next,noted;
@@ -59,6 +59,7 @@ static void RTC_PrintHelp(void) {
     CG_Printf("rt zone A..I | page -1..N | next | prev | slot -1..7 | solo 0/1 | pick <name>\n");
     CG_Printf("rt cam 0..5 (0 walk) | distance 64..2800 | spin -360..360 | yaw -360..360 | turret 0/1 | drop 0/1 | fog 0/1\n");
     CG_Printf("rt anim <clip|off> | pause 0/1 | time <ms|-1> | overlay 0/1 | trace 0..2 | reset\n");
+    CG_Printf("rt fxheight 1..1400 (G pages) | fxaxis 0 auto, 1 up, 2 horizontal\n");
     CG_Printf("rt link 0/1/2   E truck and crate: off, tag offset, keep world pose. Unlink at 3000 ms\n");
     CG_Printf("rt vehicle germanfordtruck/off   E spawnVehicle with an animated driver\n");
     CG_Printf("rt hud 0/1/2   H showcase slot 0 compass, 1..3 BAR, 4 frag, 5 arc, 6 FG42, 7 Springfield\n");
@@ -66,7 +67,7 @@ static void RTC_PrintHelp(void) {
 }
 void CG_RenderTestControls(void) {
     static const char *const keys[]={"page","slot","solo","cam","distance","spin","yaw",
-        "turret","drop","fog","pause","time","overlay","trace","hud","fx","light","bg","height","angle"};
+        "turret","drop","fog","pause","time","overlay","trace","hud","fx","fxheight","fxaxis","light","bg","height","angle"};
     char action[32],value[RT_LABEL_MAX],key[48];
     int i;
     if (!cg_renderTestActive) {
@@ -205,6 +206,7 @@ static void RTC_Plan(int serial) {
             if (o->slot==s->slot && o->zone==s->zone && o->page==s->page &&
                 !strcmp(o->name,s->name) && !strcmp(o->kind,s->kind)) {
                 s->asset=o->asset;
+                s->grounded=o->grounded;
                 /* Every shot needs its own client receipt, even when two
                  * consecutive shots reference exactly the same material. */
                 if (!rtcBatch.state) { s->next=o->next; s->noted=o->noted; }
@@ -347,7 +349,7 @@ static void RTC_Info(RTC_Sample *s,const char *path,int accepted) {
     s->path=path; s->submitted=accepted; s->handle=s->asset;
 }
 static void RTC_Effect(RTC_Sample *s) {
-    int serial=rtc.serial;
+    int serial=rtc.serial,axis,directed;
     float up[3]={0,0,1};
     char path[MAX_QPATH];
     if (!s->asset) {
@@ -356,14 +358,17 @@ static void RTC_Effect(RTC_Sample *s) {
             Com_sprintf(path,sizeof(path),"fx/%s.efx",s->name);
             s->asset=CG_Cod1EfxScriptRegister(path,RTC_FxAllowed,&serial);
             if (s->asset<=0) s->asset=-1;
+            else s->grounded=!strncmp(s->name,"impacts/",8) || CG_Cod1EfxRangeGrounded(s->asset);
         }
     }
     if (s->asset<0) { RTC_Info(s,"efx-register",0); return; }
+    axis=RTC_Read("rt_fxaxis",0,2,0);
+    directed=axis==1 || (!axis && s->grounded);
     if (rtcBatch.state) {
         int live,age=RTC_Read("rt_time",-1,86400000,-1);
         if (rtcBatch.state<2 || rtc.serial==rtcBatch.serial || age<0 ||
             age!=rtc.elapsed || rtc.zone!=s->zone || rtc.page!=s->page) return;
-        live=CG_Cod1EfxRangeSample(s->asset,s->origin,!strncmp(s->name,"impacts/",8),
+        live=CG_Cod1EfxRangeSample(s->asset,s->origin,directed,
                                   up,RTC_FxAllowed,&serial,age);
         if (!RTC_FxAllowed(&serial)) return;
         if (rtc.trace && s->zone==6 && !s->noted)
@@ -371,14 +376,14 @@ static void RTC_Effect(RTC_Sample *s) {
                       serial,s->page,s->slot,CG_Cod1RenderTestSolidCount(),cg.snap->serverTime,
                       cg.nextSnap ? cg.nextSnap->serverTime : -1,cgs.processedSnapshotNum);
         if (!s->noted)
-            CG_Printf("[render_test] stage=efx-clock serial=%d page=%d slot=%d age=%d live=%d name=%s\n",
-                      serial,s->page,s->slot,age,live,s->name);
+            CG_Printf("[render_test] stage=efx-clock serial=%d page=%d slot=%d age=%d live=%d name=%s up=%d z=%.2f\n",
+                      serial,s->page,s->slot,age,live,s->name,directed,s->origin[2]);
         RTC_Info(s,live>0?"efx-clock":live==0?"efx-inactive":
                    live==-1?"efx-live-only":"efx-cancel",live>0);
         return;
     }
     if (!s->next || cg.time>=s->next) {
-        int ok=CG_Cod1EfxScriptPlay(s->asset,s->origin,!strncmp(s->name,"impacts/",8),up,RTC_FxAllowed,&serial);
+        int ok=CG_Cod1EfxScriptPlay(s->asset,s->origin,directed,up,RTC_FxAllowed,&serial);
         s->next=cg.time+RTC_Read("rt_fx",500,60000,4800);
         RTC_Info(s,ok?"efx":"efx-play",ok);
     }

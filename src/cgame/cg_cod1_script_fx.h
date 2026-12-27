@@ -24,6 +24,7 @@ int CG_Cod1EfxScriptPlayBasis(int cache_id, const float origin[3],
     const float basis[3][3], cod1ScriptFxAdmission_t admission, void *user);
 int CG_Cod1RenderTestSolidCount(void);
 int CG_Cod1RenderTestInG(void);
+int CG_Cod1EfxRangeGrounded(int cache_id);
 void CG_Cod1EfxRangeClear(void);
 void CG_Cod1RenderTestShiftMarks(int delta);
 void CG_Cod1RenderTestClearMarks(void);

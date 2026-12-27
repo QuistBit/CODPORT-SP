@@ -220,6 +220,44 @@ int CG_Cod1EfxScriptRegister(const char *path,cod1ScriptFxAdmission_t admission,
 
 #include "cg_cod1_efx_seek.inc"
 
+/* Range input only. A runner carries its parent's forward axis through
+ * an optional roll. Other emitters, contacts and child orientations retain
+ * their own CE basis. Do not select a child or consume gameplay randomness. */
+static int ceRangeGrounded(int id,int depth,signed char vote[CE_CACHE],unsigned char height[CE_CACHE]) {
+    const ceCached *c;
+    int i,j,h=1,result=1;
+    if(id<=0 || id>ceState.cacheCount || depth>CE_DEPTH)return -1;
+    c=ceState.cache+id-1;
+    if(c->state!=2 || c->mode!=6 || !c->scriptTicket || !c->def ||
+       c->def->count<=0 || c->def->count>CEFX_PRIMS)return -1;
+    if(vote[id-1])return depth+height[id-1]<=CE_DEPTH+1?vote[id-1]:-1;
+    vote[id-1]=-1;
+    for(i=0;i<c->def->count;i++) {
+        const cePrimitive *p=c->def->prim+i;
+        if((p->spawn&CE_AXIS) && (p->spawn&(CE_SPHERE|CE_CYLINDER)))continue;
+        if(p->type==CE_DECAL)result=2;
+        if(p->type!=CE_RUNNER)continue;
+        if(p->playCount<=0 || p->playCount>CEFX_MEDIA)return -1;
+        for(j=0;j<p->playCount;j++) {
+            int child=c->child[i][j];
+            int choice=ceRangeGrounded(child,depth+1,vote,height);
+            if(choice<0)return -1;
+            if(choice>result)result=choice;
+            if(h<=height[child-1])h=height[child-1]+1;
+        }
+    }
+    height[id-1]=(unsigned char)h;
+    vote[id-1]=(signed char)result;
+    return result;
+}
+int CG_Cod1EfxRangeGrounded(int id) {
+    signed char vote[CE_CACHE]={0};
+    unsigned char height[CE_CACHE]={0};
+    if(!cgs.cod1MapEntities || cgs.gametype!=GT_SINGLE_PLAYER || !cgs.localServer ||
+       Q_stricmp(cgs.mapname,"maps/render_test.bsp") || ceState.cacheCount>CE_CACHE)return 0;
+    return ceRangeGrounded(id,0,vote,height)==2;
+}
+
 /* Range-only, single-shot samples. The script lease and normal registration
  * still own all resources. Live-only definitions must not pretend to support
  * an exact seek. The 50 ms integration cadence is the diagnostic policy. */
