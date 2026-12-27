@@ -60,7 +60,12 @@ static long generateHashValue( const char *fname ) {
 	hash = 0;
 	i = 0;
 	while ( fname[i] != '\0' ) {
-		letter = tolower( fname[i] );
+		/* ASCII lower-case names, digits and underscore are already
+		 * unchanged by the fold. Use the original locale rule otherwise. */
+		letter = fname[i];
+		if ((unsigned)(letter - 'a') >= 26u && letter != '_' &&
+		    (unsigned)(letter - '0') >= 10u)
+			letter = tolower( letter );
 		hash += (long)( letter ) * ( i + 119 );
 		i++;
 	}
@@ -101,6 +106,9 @@ static cvar_t *Cvar_FindVar( const char *var_name ) {
 	hash = generateHashValue( var_name );
 
 	for ( var = hashTable[hash] ; var ; var = var->hashNext ) {
+		/* Q_stricmp only folds ASCII letters. A different first
+		 * byte outside the case bit cannot match. */
+		if ( var->name && (((unsigned char)var_name[0] ^ (unsigned char)var->name[0]) & 0xdfu) ) continue;
 		if ( !Q_stricmp( var_name, var->name ) ) {
 			return var;
 		}
