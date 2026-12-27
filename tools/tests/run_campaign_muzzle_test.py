@@ -65,7 +65,7 @@ typedef struct {
  uint64_t runtime,catalog,identity,frame;
 } C1FaceFrame;
 /* selected pose type */
-static struct {int time;} level={650};
+static struct {int time,framenum;} level={650,13};
 static uint64_t cod1EntityEpoch=19;
 enum {COD1_SPATIAL_ACTOR_CONTENTS=0x2000000,COD1_ACTOR_CAPACITY=1};
 typedef struct {
@@ -307,6 +307,24 @@ int main(void){
      }
      level.time=phase.now=650;assert(!BODY()&&HIT());
      assert(ActorPoseReadBeginMode(&ref,level.time,&read,C1_POSE_DEATH_SIGHT)&&BODY());
+     /* The face pass for the next frame finished before the target's
+      * Actor pass. A second Actor can already read this target's head. */
+     g->tick=f->tick=level.time;f->gameFrame=level.framenum;f->frame++;
+     assert(!BODY()&&!ActorMapDeathPoseLease(&ref,&checked));
+     assert(ActorMapDeathSightLease(&ref,&checked));
+     assert(HIT());
+     FAIL(sight,0,HIT());FAIL(cod1Actors->alive,1,HIT());
+     FAIL(cod1Actors->turretMount.currentStack[0],1,HIT());
+     FAIL(cod1Actors->nativeData.entity.nativeContents,0x4000000,HIT());
+     FAIL(cod1Actors->spatial.linked,0,HIT());FAIL(cod1Actors->spatial.busy,1,HIT());
+     FAIL(f->gameFrame,12,HIT());FAIL(f->tick,550,HIT());FAIL(f->frame,11,HIT());
+     FAIL(f->frame,8,HIT());FAIL(f->open,1,HIT());FAIL(f->count,1,HIT());
+     FAIL(f->done,0,HIT());FAIL(f->nextNote,1,HIT());FAIL(f->suppressed,1,HIT());
+     FAIL(f->lease.serial,34,HIT());FAIL(g->lease.entity.generation,5,HIT());
+     assert(!ActorMapDeathPoseLease(&ref,&checked)&&!BODY());
+     assert(g->revision==68&&g->tick==650&&f->frame==10&&cod1Actors->mapPath.frame==9);
+     puts("PASS closed face before Actor, current hit without prior body or script write");
+     g->tick=600;
      *cod1Actors=saved;*f=frame;death=1;
      puts("PASS falling body in the pre-Actor phase, three frame gaps, 29 invalidated collision reads");
 #undef BODY
@@ -389,6 +407,7 @@ def main():
     code = code.replace("/* selected pose type */", pose)
     tags = (GAME / "gsc_host/g_cod1_actor_face_tags.inc").read_text(encoding="utf-8")
     code = code.replace("/* damage pose */", function(tags, "static int ActorMapPriorHitLease(") +
+                        "\n" + function(tags, "static int ActorMapCurrentHitLease(") +
                         "\n" + function(tags, "static int ActorMapDeathHitLease("))
     code = code.replace("/* query */", "\n".join(function(look, "static int " + name + "(") for name in (
         "ActorDeathTagRead", "ActorMapPendingMuzzle", "ActorMapPendingEye", "ActorMapPendingEyeRead",

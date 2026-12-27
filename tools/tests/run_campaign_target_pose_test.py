@@ -256,8 +256,8 @@ def main():
     sight = (HOST / "g_cod1_actor_spawn_sight.inc").read_text(encoding="utf-8")
     tag = (LIVE / "g_cod1_actor_face_tags.inc").read_text(encoding="utf-8")
     pose = (HOST / "g_cod1_actor_map_sight_pose.inc").read_text(encoding="utf-8")
-    code = FIXTURE.replace("@OWNER@", sight[sight.index("static int ActorTargetPoseCurrent("):
-                                            sight.index("static int ActorSightSame(")])
+    start = sight.index("static int ActorTargetPoseCurrent(")
+    code = FIXTURE.replace("@OWNER@", sight[start:sight.index("\n}", start) + 2])
     code = code.replace("@TAG@", tag[tag.index("static int ActorFaceInitialSight("):
                                      tag.index("static int ActorFaceTagCurrent(")])
     goal = (LIVE / "g_cod1_actor_goal.inc").read_text(encoding="utf-8")

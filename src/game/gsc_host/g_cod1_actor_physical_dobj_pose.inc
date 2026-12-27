@@ -76,6 +76,22 @@ static int ActorPhysicalLease(const GscEntityRef*actor,cod1ActorLease_t*lease){
         (!cod1Actors[lease->actorIndex].turretMount.mounted||ActorMapMountedPhysical(lease))&&
         ActorFaceClockSelected(lease->actorIndex);
 }
+static int ActorPhysicalRefused(const GscEntityRef*actor,const char*stage) {
+    cod1ActorLease_t lease;
+    if (g_debugMove.integer) {
+        if (ActorClockLease(actor,&lease)) {
+            const cod1ActorRecord_t*a=cod1Actors+lease.actorIndex;
+            const C1FaceFrame*f=cod1FaceFrames+lease.actorIndex;
+            G_Printf("[physical pose] refused owner=%u tick=%d stage=%s alive=%d base=%d action=%d "
+                     "contents=%08x selected=%llu clock=%llu at=%d open=%d done=%d suppressed=%d notes=%u\n",
+                     actor->slot,level.time,stage,(int)a->alive,(int)a->turretMount.currentStack[0],
+                     (int)a->scriptedController.timer28,(unsigned)a->nativeData.entity.nativeContents,
+                     (unsigned long long)a->mapPath.frame,(unsigned long long)f->frame,
+                     f->tick,(int)f->open,(int)f->done,(int)f->suppressed,(unsigned)f->count);
+        } else G_Printf("[physical pose] refused owner=%u tick=%d stage=%s no clock\n",actor->slot,level.time,stage);
+    }
+    return 0;
+}
 int G_Cod1ActorPhysicalDObjPose(const cod1DObjPoseRequest_t *borrowed) {
     static const char noTag[] = "";
     C1PhysicalDObjPose call;
@@ -104,18 +120,19 @@ int G_Cod1ActorPhysicalDObjPose(const cod1DObjPoseRequest_t *borrowed) {
         call.request.boneCount >= COD1_DOBJ_POSE_MAX_BONES ||
         call.request.gameTime != level.time || call.request.key.slot >= MAX_GENTITIES ||
         !ActorPhysicalPoseRequestCurrent(&call) ||
-        !G_Cod1EntityCapture(g_entities+call.request.key.slot,&actor) ||
-        !ActorPhysicalLease(&actor,&lease))
+        !G_Cod1EntityCapture(g_entities+call.request.key.slot,&actor))
         return 0;
+    if (!ActorPhysicalLease(&actor,&lease))
+        return ActorPhysicalRefused(&actor,"lease");
     key = ActorSpatialKey(&lease);
     if (memcmp(&key,&call.request.key,sizeof(key)))
-        return 0;
+        return ActorPhysicalRefused(&actor,"key");
     if (cod1Actors[lease.actorIndex].turretMount.mounted) {
         if (!cod1GenericMapOwner.program) return ActorMountedPhysicalPose(&call,&actor,&lease);
         if (!ActorMapMountedPhysical(&lease)||!ActorFaceClockSelected(lease.actorIndex)) return 0;
     }
     if (ActorFaceClockSelected(lease.actorIndex))
-        return ActorMapPhysicalPose(&call,&actor,&lease);
+        return ActorMapPhysicalPose(&call,&actor,&lease) || ActorPhysicalRefused(&actor,"sample");
     if (!cod1NativeDObjEnabled || !ActorUnmountedTagBegin(&tagCall,&actor,noTag,call.request.gameTime,
         ActorPhysicalPoseRequestCurrent,&call))
         return 0;
