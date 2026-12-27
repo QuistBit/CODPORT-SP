@@ -227,6 +227,8 @@ SURFACE SHADERS
 shaderCommands_t tess;
 static qboolean setArraysOnce;
 
+#include "tr_cod1_fx_trace.inc"
+
 /*
 =================
 R_BindAnimatedImage
@@ -543,6 +545,7 @@ static void DrawMultitextured( shaderCommands_t *input, int stage ) {
 	GL_SelectTexture( 0 );
 	qglTexCoordPointer( 2, GL_FLOAT, 0, input->svars.texcoords[0] );
 	R_BindAnimatedImage( &pStage->bundle[0] );
+	COD1_FX_TRACE_DRAW( pStage, stage, 0 );
 #if defined(COD1_WATER_GL_DRAW_PROBE) && COD1_WATER_GL_DRAW_PROBE
 	if ( Cod1WaterProbeWanted() ) {
 		Cod1WaterProbeTexture( &waterBase );
@@ -585,6 +588,7 @@ static void DrawMultitextured( shaderCommands_t *input, int stage ) {
 	qglTexCoordPointer( 2, GL_FLOAT, 0, input->svars.texcoords[1] );
 
 	R_BindAnimatedImage( &pStage->bundle[1] );
+	COD1_FX_TRACE_DRAW( pStage, stage, 1 );
 
 #if defined(COD1_STAGE_BACKEND_INFRA) && COD1_STAGE_BACKEND_INFRA
 	if ( thirdBundle ) {
@@ -595,6 +599,7 @@ static void DrawMultitextured( shaderCommands_t *input, int stage ) {
 			GL_REPLACE : ( pStage->cod1TexEnv2 ? pStage->cod1TexEnv2 : GL_MODULATE ) );
 		qglTexCoordPointer( 2, GL_FLOAT, 0, input->svars.texcoords[2] );
 		R_BindAnimatedImage( &pStage->bundle[2] );
+		COD1_FX_TRACE_DRAW( pStage, stage, 2 );
 	}
 #endif
 
@@ -624,7 +629,11 @@ static void DrawMultitextured( shaderCommands_t *input, int stage ) {
 		GL_SelectTexture( 1 );
 	}
 #endif
-	//qglDisableClientState( GL_TEXTURE_COORD_ARRAY );
+	/* Unit 1 also points into mutable stage scratch. Retire that client
+	 * array before the next CVA lock, just as for unit 2 above. */
+	if ( qglLockArraysEXT && qglUnlockArraysEXT ) {
+		qglDisableClientState( GL_TEXTURE_COORD_ARRAY );
+	}
 	qglDisable( GL_TEXTURE_2D );
 
 	GL_SelectTexture( 0 );
@@ -1869,6 +1878,7 @@ static void RB_IterateStagesGeneric( shaderCommands_t *input ) {
 #if defined(COD1_WATER_GL_DRAW_PROBE) && COD1_WATER_GL_DRAW_PROBE
 			Cod1WaterProbeDraw( stage, input->numIndexes, NULL );
 #endif
+			COD1_FX_TRACE_DRAW( pStage, stage, 0 );
 			R_DrawElements( input->numIndexes, input->indexes );
 		}
 		// allow skipping out to show just lightmaps during development
@@ -1897,7 +1907,7 @@ static void RB_IterateStagesGeneric( shaderCommands_t *input ) {
 */
 void RB_StageIteratorGeneric( void ) {
 	shaderCommands_t *input;
-	qboolean arraysLocked = qfalse;
+	qboolean lockGeometry;
 
 	input = &tess;
 
@@ -1945,13 +1955,12 @@ void RB_StageIteratorGeneric( void ) {
 		qglPolygonOffset( factor, units );
 	}
 
-	//
-	// if there is only a single pass then we can enable color
-	// and texture arrays before we compile, otherwise we need
-	// to avoid compiling those arrays since they will change
-	// during multipass rendering
-	//
-	if ( tess.numPasses > 1 || input->shader->multitextureEnv
+	/* ComputeColors and ComputeTexCoords write stage scratch after the
+	 * lock, even on a single pass. Fade and fog can rewrite it again.
+	 * Use the multipass client-array order so CVA captures geometry only.
+	 * A cloudless sky can leave zero vertices. */
+	lockGeometry = input->numVertexes > 0 && qglLockArraysEXT && qglUnlockArraysEXT;
+	if ( lockGeometry || tess.numPasses > 1 || input->shader->multitextureEnv
 #if defined(COD1_STAGE_BACKEND_INFRA) && COD1_STAGE_BACKEND_INFRA
          || input->shader->cod1PerlightRuntime
 #endif
@@ -1998,10 +2007,8 @@ void RB_StageIteratorGeneric( void ) {
 #else
 	qglVertexPointer( 3, GL_FLOAT, 16, input->xyz ); // padded for SIMD
 #endif
-	// Cloudless sky can leave zero vertices; CVA requires a positive count.
-	if ( input->numVertexes > 0 && qglLockArraysEXT && qglUnlockArraysEXT ) {
+	if ( lockGeometry ) {
 		qglLockArraysEXT( 0, input->numVertexes );
-		arraysLocked = qtrue;
 		GLimp_LogComment( "glLockArraysEXT\n" );
 	}
 
@@ -2040,7 +2047,7 @@ void RB_StageIteratorGeneric( void ) {
 	//
 	// unlock arrays
 	//
-	if ( arraysLocked ) {
+	if ( lockGeometry ) {
 		qglUnlockArraysEXT();
 		GLimp_LogComment( "glUnlockArraysEXT\n" );
 	}
@@ -2123,7 +2130,13 @@ void RB_StageIteratorVertexLitTexture( void ) {
 
 	// Cloudless sky can leave zero vertices; CVA requires a positive count.
 	if ( input->numVertexes > 0 && qglLockArraysEXT && qglUnlockArraysEXT ) {
+		/* RB_FogPass rewrites svars.colors before unlock. The base UVs
+		 * use separate, stable storage and can stay compiled. */
+		qboolean fogColors = tess.fogNum && tess.shader->fogPass &&
+		                  !( tr.refdef.rdflags & RDF_SNOOPERVIEW );
+		if ( fogColors ) qglDisableClientState( GL_COLOR_ARRAY );
 		qglLockArraysEXT( 0, input->numVertexes );
+		if ( fogColors ) qglEnableClientState( GL_COLOR_ARRAY );
 		arraysLocked = qtrue;
 		GLimp_LogComment( "glLockArraysEXT\n" );
 	}
@@ -2133,6 +2146,7 @@ void RB_StageIteratorVertexLitTexture( void ) {
 	//
 	R_BindAnimatedImage( &tess.xstages[0]->bundle[0] );
 	GL_State( tess.xstages[0]->stateBits );
+	COD1_FX_TRACE_DRAW( tess.xstages[0], 0, 0 );
 #if defined(COD1_DIRECT_FOG_WIP) && COD1_DIRECT_FOG_WIP
 	Cod1FogStateProbeDraw( tess.xstages[0] );
 	Cod1FogSnapshotDraw( tess.xstages[0], 0, 2 );

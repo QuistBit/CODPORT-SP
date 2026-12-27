@@ -335,10 +335,27 @@ static int ceParsePrimitive(ceLexer *p,cePrimitive *e) {
     }
     if(e->count.a<0||e->count.b<0||e->count.a>128||e->count.b>128)
         return ceError(p,"count outside 0..128");
-    if(e->life.a<=0||e->life.b<=0||e->life.a>60000||e->life.b>60000)
-        return ceError(p,"life outside 1..60000ms");
-    if(e->delay.a<0||e->delay.b<0||e->delay.a>60000||e->delay.b>60000)
-        return ceError(p,"delay outside 0..60000ms");
+    /* Authored script-world ranges. OrientedParticle flight, persistent
+     * Decal marks and delayed FxRunner children have independent limits.
+     * Keep attachment, weapon and other primitive budgets unchanged. */
+    {
+        int maxLife=60000,maxDelay=60000;
+        if(p->muzzle==6) {
+            if(e->type==CE_ORIENTED) maxLife=180000;
+            if(e->type==CE_DECAL) maxLife=300000;
+            if(e->type==CE_RUNNER) maxDelay=210000;
+        }
+        if(e->life.a<=0||e->life.b<=0||e->life.a>maxLife||e->life.b>maxLife) {
+            char reason[64];
+            snprintf(reason,sizeof(reason),"life outside 1..%dms",maxLife);
+            return ceError(p,reason);
+        }
+        if(e->delay.a<0||e->delay.b<0||e->delay.a>maxDelay||e->delay.b>maxDelay) {
+            char reason[64];
+            snprintf(reason,sizeof(reason),"delay outside 0..%dms",maxDelay);
+            return ceError(p,reason);
+        }
+    }
     if((e->spawn&CE_SPHERE)&&(e->spawn&CE_CYLINDER)) return ceError(p,"conflicting spawn shapes");
     if(e->type==CE_PARTICLE || e->type==CE_ORIENTED || e->type==CE_DECAL || e->type==CE_TAIL || e->type==CE_LINE) {
         if(!e->shaderCount) return ceError(p,"visual primitive has no shader");

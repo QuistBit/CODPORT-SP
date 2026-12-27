@@ -5034,7 +5034,9 @@ void R_LoadCacheShaders( void ) {
 R_InitShaders
 ==================
 */
+extern void R_Cod1FxTraceInit( void );
 void R_InitShaders( void ) {
+	R_Cod1FxTraceInit();
     ri.Printf(PRINT_ALL,"CoD1 R51 material map: shared axis qualifiers; authored sampler cache; water lightmap input\n");
     ri.Printf(PRINT_ALL,"CoD1 R53 materials: shared map noopt; eager image policy; static precalc retained\n");
 
