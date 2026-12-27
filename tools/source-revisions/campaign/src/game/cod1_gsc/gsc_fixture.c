@@ -443,6 +443,7 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; Stac
                     Task *executing_task;
                     StateField *state_fields;int state_field_capacity,state_field_scan_end_plus1;uint32_t state_field_limit;int state_arena_busy;void *state_scratch;size_t state_scratch_bytes;
                     void *r329_cow_scratch;size_t r329_cow_scratch_bytes;
+                    ResultsTask *results_spare;
                     GscEntityCollectionHost collections; int arrays_enabled, results_enabled, event_payloads_enabled;
                     int sparse_numeric_arrays_enabled,owned_numeric_delete_enabled,r238_array_value_cow_enabled,r239_mixed_scalar_equality_enabled;int r243_thread_start_enabled,r243_same_bucket_wait_enabled;unsigned r243_thread_start_depth;int r243_scripted_prefix_enabled,r243_scripted_init_fn;GscActorScriptedPrefixHost r243_scripted_prefix;GscActorScriptedStartHost r243_scripted_start;int r243_scripted_start_enabled;const void *active_scripted_start,*active_scripted_prefix;GscActorScriptedStartHost r243_scripted_stop;GscActorScriptedControllerHost r243_controller;GscControllerSelectWithCleanup r243_select_with_cleanup;int r243_controller_enabled,r243_controller_busy,r243_controller_callback_busy;uint64_t r243_next_main_receipt;R243ControllerMainOwner r243_controller_main[32];GscThreadEntityAuthorityHost r243_thread_entities;int r243_thread_entities_enabled;
                     GscEntityPredicateHost predicates; int predicates_enabled;
@@ -558,6 +559,7 @@ static void stack_owners_track(GscRuntime*,const void*,size_t);
 static int stack_frame_owners_private(const GscRuntime*,const void*,size_t);
 static int native_turret_storage_overlap(const GscRuntime*,const void*,size_t);
 static int prepared_entry_script_scope_private(const GscRuntime*,const void*,size_t);
+static size_t results_task_bytes(void);
 static GSC_STATE_INLINE int runtime_private_overlap(const GscRuntime*r,const void*p,size_t bytes){
  if(!r||!bytes)return 0;
  if(r->state_arena_busy){rfail((GscRuntime*)r,0,"state arena allocator reentered");return 1;}
@@ -570,6 +572,7 @@ static GSC_STATE_INLINE int runtime_private_overlap(const GscRuntime*r,const voi
   (r->state_fields&&Cod1ModelStringOverlap(p,bytes,r->state_fields,(size_t)r->state_field_capacity*sizeof(*r->state_fields)))||
   (r->state_scratch&&Cod1ModelStringOverlap(p,bytes,r->state_scratch,r->state_scratch_bytes))||
   (r->r329_cow_scratch&&Cod1ModelStringOverlap(p,bytes,r->r329_cow_scratch,r->r329_cow_scratch_bytes))||
+  (r->results_spare&&Cod1ModelStringOverlap(p,bytes,r->results_spare,results_task_bytes()))||
   stack_frame_owners_private(r,p,bytes);
 }
 struct Builtin {
@@ -6129,6 +6132,7 @@ static int push_frame_cells(GscRuntime *r,Task *task,int fn,const StackValue *re
     return push_frame_core(r,task,fn,NULL,reverse_args,argc,self,line);
 }
 #include "gsc_vm_lifetime.inc"
+static void task_results_finish(GscRuntime *r, Task *task);
 #include "gsc_vm_r243_thread_start.inc"
 #include "gsc_vm_r243_staged_init.inc"
 #include "gsc_vm_placed_return.inc"
@@ -7968,6 +7972,11 @@ void gsc_runtime_free(GscRuntime *runtime) {
     for(n=0;n<runtime->task_count;n++) {
         Task *task=task_at(runtime,n);task_results_clear(task);
         if(runtime->lifetime_enabled)GSC_RUNTIME_FREE(task);
+    }
+    if(runtime->results_spare) {
+        ResultsTask *spare=runtime->results_spare;
+        runtime->results_spare=NULL;
+        GSC_RUNTIME_FREE(spare);
     }
     dynamic_actor_release(&runtime->animation_namespace.actorIndex);
     stack_code_free(&runtime->stack_program);

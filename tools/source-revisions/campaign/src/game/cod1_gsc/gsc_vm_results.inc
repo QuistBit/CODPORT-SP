@@ -41,9 +41,46 @@ struct ResultsTask {
     /* Sole active flags, kept together for root and COW scans. The full
      * expression, argument and ancestor slots remain in their owning frame. */
     unsigned char active[MAX_FRAMES];
+    /* Counts of the longest prefixes ever entered during this ownership.
+     * Popping a node or yielding a frame never shortens either prefix. */
+    unsigned char written_nodes, written_frames;
     ResultsNode nodes[RESULTS_EXPR_CAPACITY];
     ResultsPending pending[MAX_FRAMES];
 };
+
+static size_t results_task_bytes(void) {return sizeof(ResultsTask);}
+
+/* One zeroed block per map VM. Only the same terminal safe points which
+ * previously freed this storage can donate it. No pending task, wait or
+ * borrowed continuation participates. Keep suspension, cancellation and
+ * the legacy allocator path unchanged. */
+static void task_results_finish(GscRuntime *r,Task *task) {
+    if(task->results && !task->stack && !task->wait_archive && !r->results_spare && r->lifetime_enabled && r->expand_map_tasks &&
+       !r->error[0] && task->status==TASK_DEAD && !task->context_retired &&
+       !task->retained_owner_refs && !task->retained_archive_refs) {
+        ResultsTask *storage=task->results;
+        unsigned nodes=storage->written_nodes, frames=storage->written_frames;
+        task->results=NULL;
+        /* Only results_node_push grows the node stack. All pending writes
+         * are to a frame already entered by run_task_results. Trailing
+         * slots were zero at acquisition and have not been touched. */
+        if(nodes>RESULTS_EXPR_CAPACITY || frames>MAX_FRAMES || nodes<(unsigned)storage->node_count) {
+            memset(storage,0,sizeof(*storage));
+        } else {
+            memset(storage,0,offsetof(ResultsTask,nodes)+nodes*sizeof(ResultsNode));
+            if(frames)memset(storage->pending,0,frames*sizeof(ResultsPending));
+        }
+        r->results_spare=storage;
+    }
+    task_results_clear(task);
+}
+
+static void results_take_spare(GscRuntime *r,Task *task) {
+    if(!task->results && r->results_spare) {
+        task->results=r->results_spare;
+        r->results_spare=NULL;
+    }
+}
 static int results_same_value(const Value *a,const Value *b) {
     if(a->kind!=b->kind)return 0;
     return a->kind==V_UNDEFINED?1:a->kind==V_ARRAY?a->array==b->array:0;
@@ -216,6 +253,7 @@ static int results_node_push(GscRuntime *r,Task *task,int frame,int expression,i
        state->node_count>=RESULTS_EXPR_CAPACITY)
         return rfail(r,line,"resumable expression nesting limit");
     node=&state->nodes[state->node_count++];
+    if(state->node_count>state->written_nodes)state->written_nodes=(unsigned char)state->node_count;
     /* A child destination sets phase (a/b/receiver) or advances argument
      * before its push. Returned script values also have a nonzero phase.
      * With both cursors zero no operand has been written. */
@@ -1112,6 +1150,7 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
     ResultsTask *state;ResultsPending *p;Frame *f;int status,n,target,delay,passes;
     double ms;
     task->wait_without_arrays=0;
+    results_take_spare(r,task);
     if(!task->results) {
         task->results=GSC_RUNTIME_CALLOC(1,sizeof(*task->results));
         if(!task->results)return rfail(r,0,"expression continuation allocation failed");
@@ -1121,6 +1160,7 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
         int entryRead=0,statementFrame;
         if(!flow_budget(r,budget,0)||!R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,0,&entryRead)))return 0;
         statementFrame=task->depth-1;
+        if(task->depth>state->written_frames)state->written_frames=(unsigned char)task->depth;
         f=&task->frames[statementFrame];fun=&g->funcs[f->fn];p=&state->pending[statementFrame];
         if(!state->active[statementFrame]) {
             /* A top-level scheduler invocation owns this fresh statement.

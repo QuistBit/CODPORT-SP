@@ -114,7 +114,10 @@ static int r237_dispatch_task53(GscRuntime *r,Task *chosen,int *budget,uint64_t 
    if(!stack_wait_queue_suspend(r,chosen,stamp)||!stack_event_queue_suspend(r,chosen,stamp))return 0;
   }
   if(r->resources_enabled&&chosen->serial==r->resources_entry_serial)r->resources_closed=1;
-  if(chosen->status==TASK_DEAD)task_results_clear(chosen);
+  if(chosen->status==TASK_DEAD) {
+  if(ok&&!chosen->host_entry_pins)task_results_finish(r,chosen);
+  else task_results_clear(chosen);
+ }
  return 1;
 }
 static int r237_dispatch_task(GscRuntime *r,Task *chosen,int *budget,uint64_t stamp){return r237_dispatch_task53(r,chosen,budget,stamp,NULL);}
