@@ -49,6 +49,27 @@ def eligible(nodes, goal, radius):
 
 
 class CoverOrders(unittest.TestCase):
+    def test_contact_pairs(self):
+        script = Path(__file__).with_name("actor_benchmark.gsc").read_text(encoding="utf-8")
+        self.assertIn("if (contact && i % 2 == 0)\n            first = actor;", script)
+        self.assertIn("if (contact && i % 2 == 1 && isdefined(first))\n"
+                      "                first thread observe(actor);", script)
+        observation = script.split("observe(peer)", 1)[1].split("action(mode, slot)", 1)[0]
+        self.assertIn("wait 0.5;", observation)
+        self.assertIn("if (isdefined(peer) && isalive(peer))", observation)
+        self.assertIn("seen = self cansee(peer);", observation)
+        self.assertIn('if (seen)\n            setcvar("ab_contact", "1");', observation)
+        self.assertEqual(script.count('setcvar("ab_contact", "1");'), 1)
+        self.assertEqual(script.count('setcvar("ab_contact", "0");'), 1)
+        for size in range(33):
+            pairs = []
+            for slot in range(size):
+                if slot % 2 == 0:
+                    first = slot
+                else:
+                    pairs.append((first, slot))
+            self.assertEqual(pairs, list(zip(range(0, size, 2), range(1, size, 2))))
+
     def test_orders(self):
         script = Path(__file__).with_name("actor_benchmark.gsc").read_text(encoding="utf-8")
         self.assertIn('if (mode == "cover" && n == 2)', script)

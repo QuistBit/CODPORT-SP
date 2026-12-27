@@ -17,7 +17,7 @@ main()
     allies = getentarray("ab_ally", "targetname");
     axis = getentarray("ab_axis", "targetname");
     setcullfog(2048, 8192, 0.6, 0.7, 0.8, 0);
-    // Per-run witnesses. Only the first actor or pair publishes them.
+    // Per-run witnesses. Sight is sampled once for each opposing pair.
     setcvar("ab_contact", "0");
     setcvar("ab_anim_request", "0");
     setcvar("ab_anim_playing", "0");
@@ -51,7 +51,7 @@ main()
             actor = axis[i] dospawn();
         else
             actor = allies[i] dospawn();
-        if (contact && i == 0)
+        if (contact && i % 2 == 0)
             first = actor;
         if (isdefined(actor))
         {
@@ -59,7 +59,7 @@ main()
                 actor.pacifist = 1;
             if (mode == "combat" || mode == "cover")
                 actor.pacifist = 0;
-            if (contact && i == 1 && isdefined(first))
+            if (contact && i % 2 == 1 && isdefined(first))
                 first thread observe(actor);
             actor thread action(mode, i);
         }
