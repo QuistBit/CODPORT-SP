@@ -44,7 +44,7 @@ typedef struct {
 } C1ActorBulletStrike;
 typedef struct {
  int alive,nativeDataInitialized,modelBusy,modelMethodBusy;
- struct { struct { int takedamage; } entity; } nativeData;
+ struct { struct { int takedamage,health,nativeContents; } entity; } nativeData;
  struct { int linked,busy; } spatial;
  struct { int busy,present;struct {unsigned topologySerial,modelCount,boneCount;} summary; } dobj;
 } cod1ActorRecord_t;
@@ -86,6 +86,13 @@ static int TurretShotSentient(const GscEntityRef*r,cod1ActorLease_t*l,int*team){
 static int SentientLeaseForEntity(const GscEntityRef*r,cod1ActorLease_t*l){
  assert(r->slot==71);*l=lease;return 1;
 }
+static int bodyOwner;
+static int ActorPhysicalLease(const GscEntityRef*ref,cod1ActorLease_t*l){
+ assert(!memcmp(ref,&lease.entity,sizeof(*ref))&&!cod1Actors[0].alive);
+ *l=lease;
+ if(bodyOwner==2)++l->serial;
+ return bodyOwner!=0;
+}
 static int rayOwner=72;
 static int mountedFence(void*ctx){assert(ctx==&rayOwner&&rayOwner==69);return fence;}
 int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceResult_t*out){
@@ -119,6 +126,7 @@ int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceR
   case 6:out->trace.fraction=NAN;break;
   case 7:out->bytes--;break;
   case 8:return COD1_SPATIAL_STALE;
+ case 59:((cod1LocationTraceRequest_t*)q)->mask=0;break;
   case 9:case 23:case 24:case 40:cod1Sentients[0].defaults.team=2;break;
   case 10:cod1Actors[0].alive=0;break;
   case 11:cod1Actors[0].spatial.busy=1;break;
@@ -128,7 +136,8 @@ int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceR
   case 15:out->part.kind=0;break;
   case 16:out->part.kind=3;break;
   }
-  if(mode>=25&&mode<=39){
+  if(mode==48)out->part.kind=COD1_LOCATION_SURFACE;
+ if(mode>=25&&mode<=39){
    out->trace.startsolid=qtrue;out->trace.contents=COD1_SPATIAL_ACTOR_CONTENTS;
    switch(mode){
    case 26:out->part.kind=COD1_LOCATION_SURFACE;break;
@@ -152,6 +161,10 @@ int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceR
   if(mode==18)cod1Sentients[0].defaults.team=2;
   if(mode==19)cod1Actors[0].dobj.summary.topologySerial++;
   if(mode==20)fence=0;
+ if(mode==55)bodyOwner=0;
+ if(mode==56)cod1Actors[0].nativeData.entity.nativeContents=CONTENTS_CORPSE;
+ if(mode==57)cod1Actors[0].alive=1;
+ if(mode==58)cod1Actors[0].alive=0;
  }
  return COD1_SPATIAL_OK;
 }
@@ -207,7 +220,11 @@ static int ActorBulletStrikeCurrent(const C1ActorBulletStrike*h){
 #define G_Cod1EntitySameAllocation(r) (ActorRefEqual((r),&barrier))
 #include "gsc_host/g_cod1_bullet_brush.h"
 #undef G_Cod1EntitySameAllocation
+static char reason[512];
+static int reports;
+#define G_Printf(...) (++reports,snprintf(reason,sizeof(reason),__VA_ARGS__))
 @RAY@
+#undef G_Printf
 /* Run the real contact, impact and commit path. Model resources,
  * spatial callbacks, notification and death cleanup are separate tests. */
 typedef struct {
@@ -399,8 +416,8 @@ int main(void){
  player.serial=1;player.kind=COD1_ACTOR_LEASE_PLAYER;player.entity.epoch=5;
  g_entities[0].client=&client;g_entities[0].takedamage=qtrue;
  g_entities[0].health=600;client.ps.origin[0]=20;
- for(;rayOwner>=69;rayOwner-=3)for(rifle=0;rifle<=1;rifle++)for(mode=0;mode<=39;mode++){
-  if(mode==21||mode==22)continue;
+ for(;rayOwner>=69;rayOwner-=3)for(rifle=0;rifle<=1;rifle++)for(mode=0;mode<=59;mode++){
+  if(mode==21||mode==22||(mode>=40&&mode<47))continue;
   C1ALCall c={0};C1ActorBulletContact v={0};
   cod1LocationTraceRequest_t q;
   trace_t trace={0};int stage=0,ok;
@@ -411,6 +428,15 @@ int main(void){
   a->nativeDataInitialized=a->alive=a->spatial.linked=a->dobj.present=a->nativeData.entity.takedamage=1;
   a->dobj.summary.topologySerial=13;a->dobj.summary.boneCount=10;a->dobj.summary.modelCount=3;
   cod1Sentients[0].defaults.team=1;
+  bodyOwner=0;reports=0;reason[0]=0;
+  if(mode>=47&&mode<=58){
+   bodyOwner=mode==49?0:mode==50?2:1;
+   a->alive=mode==58;
+   a->nativeData.entity.health=mode==51?10:-10;
+   g_entities[71].health=mode==52?-11:a->nativeData.entity.health;
+   a->nativeData.entity.nativeContents=mode==53?CONTENTS_CORPSE:COD1_SPATIAL_ACTOR_CONTENTS;
+   if(mode==54)a->nativeData.entity.takedamage=0;
+  }
   C1B14TraceRequest(&q,rayOwner,rifle,start,end);
   c.lease.entity=c.entity;c.lease.serial=9;
   if(rayOwner==72)ok=ActorBulletTrace(&c,&v,&q,&trace,dir,1,rifle,125,&stage,&pathSeed);
@@ -418,6 +444,13 @@ int main(void){
    C1ActorRay ray={c.entity,c.lease,1,mountedFence,&rayOwner,
        {c.entity,c.now,NULL,mountedFence,&rayOwner,&pathSeed,C1TB_Draw}};
    ok=ActorBulletRay(&ray,&v,&q,&trace,dir,1,rifle,125,&stage);
+  }
+  assert(reports==(!ok&&stage==2));
+  if(reports){
+   const char*why=mode==8?"refused spatial ":mode==59?"refused request ":mode==20?"refused shooter ":
+     calls==2?"refused contact ":"refused location ";
+   assert(strstr(reason,why)&&strstr(reason,"shooter=72 ")&&
+          strstr(reason,calls==2?"depth=1 exclude=71 ":"depth=0 exclude="));
   }
   if(mode==23||mode==24||mode==36){
    assert(!v.allies&&v.strikes==1&&v.struck[0].incident==125&&g_entities[0].health==600);
@@ -429,7 +462,16 @@ int main(void){
    }
    continue;
   }
-  const int pass=!mode||mode==25||mode==26;
+  const int pass=!mode||mode==25||mode==26||mode==47||mode==48;
+  if(mode>=47&&mode<=58){
+   assert(!v.strikes&&calls==(pass?2+rifle:mode>=55?2:1));
+   if(mode>=55)assert(!ok&&!ActorBulletContactCurrent(&v)&&stage==2);
+   if(pass){
+    assert(v.allies==1&&v.damage==125&&g_entities[71].health==-10);
+    bodyOwner=2;assert(!ActorBulletContactCurrent(&v));bodyOwner=1;
+    g_entities[71].health--;assert(!ActorBulletContactCurrent(&v));g_entities[71].health++;
+   }
+  }
   assert(ok==pass&&g_entities[0].health==600);
   if(pass){
    assert(calls==2+rifle&&v.allies==1&&v.damage==125&&v.after.remaining==475);
@@ -561,6 +603,8 @@ int main(void){
  puts("PASS terminal vehicle, 125/62 damage, shot immunity, clamp and changed hull owners");
  placed();
  strikes();
+ puts("PASS single dispatch and distinct diagnostics for all five segment refusal sites");
+ puts("PASS 8 falling ally passes and 40 stale body, health, team or collision refusals");
  puts("PASS 2 player hits through an ally, 40 refused owners, poses, teams and trace replies");
  return 0;
 }

@@ -268,6 +268,7 @@ typedef struct {
  int health,flags,team,damage,blood,deadYaw;
  float knockback;
  int attackerTeam,allies;
+ int allyAlive[13];
  cod1ActorLease_t ally[13];
  cod1LocationPart_t part[13];
  unsigned strikes;
@@ -285,7 +286,17 @@ static int ActorBulletAlly(const cod1ActorLease_t*l,const cod1LocationPart_t*hit
     !C1TS_FriendlyPass(1,team,1,cod1Sentients[l->sentientIndex].defaults.team))return 0;
  a=cod1Actors+l->actorIndex;
  key=ActorSpatialKey(l);
- return !memcmp(&key,&hit->actor,sizeof(key))&&a->alive&&a->nativeDataInitialized&&
+ /* 48BD0 tests membership and takedamage. SET 6 can already be
+  * pending or playing while 59693 has yet to remove the Actor body.
+  * Require the same collision owner, never a detached corpse. */
+ if(!a->alive){
+  cod1ActorLease_t body;
+  if((team!=1&&team!=2)||!a->nativeDataInitialized||
+     a->nativeData.entity.nativeContents!=COD1_SPATIAL_ACTOR_CONTENTS||
+     a->nativeData.entity.health>0||a->nativeData.entity.health!=g_entities[l->entity.slot].health||
+     !ActorPhysicalLease(&l->entity,&body)||memcmp(&body,l,sizeof(body)))return 0;
+ }
+ return !memcmp(&key,&hit->actor,sizeof(key))&&a->nativeDataInitialized&&
   a->nativeData.entity.takedamage&&a->spatial.linked&&!a->spatial.busy&&
   a->dobj.present&&!a->dobj.busy&&!a->modelBusy&&!a->modelMethodBusy&&
   a->dobj.summary.topologySerial==hit->topology&&hit->model<a->dobj.summary.modelCount&&
@@ -311,7 +322,8 @@ static int ActorBulletContactCurrent(const C1ActorBulletContact*v){
  for(unsigned i=0;i<v->strikes;++i)
   if(!ActorBulletStrikeCurrent(v->struck+i))return 0;
  for(int i=0;i<v->allies;++i)
-  if(!ActorBulletAlly(v->ally+i,v->part+i,v->attackerTeam))return 0;
+  if(!ActorBulletAlly(v->ally+i,v->part+i,v->attackerTeam)||
+     cod1Actors[v->ally[i].actorIndex].alive!=v->allyAlive[i])return 0;
  return ActorBulletPlayerCurrent(v);
 }
 
@@ -395,10 +407,26 @@ static int ActorBulletRay(const C1ActorRay*c,C1ActorBulletContact*v,cod1Location
   float offset[3],width;
   int inside,struck=0,terminal=0;
   *stage=2;
-  if(trap_Cod1LocationTrace(&copy,&hit)!=COD1_SPATIAL_OK||
-     memcmp(&copy,query,sizeof(copy))||c->current(c->context)!=1||!ActorBulletContactCurrent(v))return 0;
-  *trace=hit.trace;
-  if(!ActorBulletLocation(query,&hit))return 0;
+  const int status=trap_Cod1LocationTrace(&copy,&hit);
+  const char*why=NULL;
+  if(status!=COD1_SPATIAL_OK)why="spatial";
+  else if(memcmp(&copy,query,sizeof(copy)))why="request";
+  else if(c->current(c->context)!=1)why="shooter";
+  else if(!ActorBulletContactCurrent(v))why="contact";
+  else{
+   *trace=hit.trace;
+   if(!ActorBulletLocation(query,&hit))why="location";
+  }
+  if(why){
+   const trace_t*t=&hit.trace;
+   G_Printf("[actor ray] refused %s status=%d tick=%d shooter=%u depth=%d exclude=%d allies=%d strikes=%u "
+    "from=%.2f,%.2f,%.2f to=%.2f,%.2f,%.2f mask=%08x hit=%d contents=%08x part=%u fraction=%.7g startsolid=%d allsolid=%d\n",
+    why,status,level.time,(unsigned)c->entity.slot,depth,query->owner,v->allies,v->strikes,
+    query->start[0],query->start[1],query->start[2],query->end[0],query->end[1],query->end[2],
+    (unsigned)query->mask,t->entityNum,(unsigned)t->contents,(unsigned)hit.part.kind,
+    t->fraction,(int)t->startsolid,(int)t->allsolid);
+   return 0;
+  }
   if(hit.part.kind){
    cod1ActorLease_t other;
    *stage=9;
@@ -408,7 +436,8 @@ static int ActorBulletRay(const C1ActorRay*c,C1ActorBulletContact*v,cod1Location
       !G_Cod1EntityCapture(g_entities+trace->entityNum,&ref)||
       !SentientLeaseForEntity(&ref,&other))return 0;
    if(ActorBulletAlly(&other,&hit.part,team)){
-    v->attackerTeam=team;v->ally[v->allies]=other;v->part[v->allies++]=hit.part;
+    v->attackerTeam=team;v->allyAlive[v->allies]=cod1Actors[other.actorIndex].alive;
+    v->ally[v->allies]=other;v->part[v->allies++]=hit.part;
    }else{
     C1ActorBulletStrike*h;
     *stage=12;
