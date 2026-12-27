@@ -641,10 +641,10 @@ static void replayFollow(void){
 #include "g_cod1_actor_postinit_target.h"
 typedef struct {int index;} C1AC14Node;
 typedef struct {uint64_t selection;} C1MapGoalOwner;
-static int swapped,replacementFault;
+static int swapped,replacementFault,orderMode=2;
 static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*o){
  o->selection=replacementFault==9?45:44;
- return 2;
+ return orderMode;
 }
 static int ActorMapAvailable(void){return 1;}
 static int ActorGoalBuffers(const void*p,size_t n,void*out,size_t bytes,char*error,size_t size){
@@ -689,7 +689,7 @@ static int mappedOrder(void){
  char why[128]={0};
  in.now_ms=level.time;in.positional=2;q=in;
  assert(ActorGoalLease(&in.entity,&l));
- int ok=ActorMapSetDestination(&in,&q,&l,2,&owner,level.time,editCurrent,&in,why,sizeof(why));
+ int ok=ActorMapSetDestination(&in,&q,&l,orderMode,&owner,level.time,editCurrent,&in,why,sizeof(why));
  assert(!cod1ActorGoalBusy&&!cod1ActorGoalCancelled);
  if(!ok&&!replacementFault&&!fault)fprintf(stderr,"mapped order refusal %s self=%u old=%u claim=%u ready=%d busy=%d\n",
    why,in.entity.slot,cod1Sentients[1].rawGoal.node004c,cod1Sentients[1].rawGoal.node0040,cod1EntityReady,cod1GraphBusy);
@@ -776,6 +776,15 @@ static void mappedOrders(void){
  const unsigned previous[4]={0,3,4,8},counts[4]={0,1,7,32};
  const float origins[4]={-120,350,540,780};
  unsigned released=0,repeat=0,total=0;
+ orderMode=1;
+ for(unsigned cursor=1;cursor<32;cursor++){
+  setupOrder(0,0,0,0,4930,0,350);
+  a->defaults.pathWords[0x384/4]=cursor<<16;
+  assert(mappedOrder()&&ActorFollowTarget(s)==cod1Sentients&&a->positionAssignment==9);
+  assert(!a->defaults.pathWords[0x380/4]&&!a->pathGraphReceipt&&a->defaults.pathWords[0x384/4]==cursor<<16);
+ }
+ orderMode=2;
+ puts("PASS 31 follow orders while a scripted record owns a cleared route");
  FILE*f=fopen("replacement.bin","wb");assert(f);
  for(unsigned state=0;state<3;state++)for(unsigned j=0;j<(state?4u:1u);j++)
  for(int claim=0;claim<2;claim++)for(unsigned c=0;c<4;c++)

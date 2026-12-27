@@ -217,6 +217,23 @@ static int vectorInvoke(void){
  if(!ok)assert(strstr(why,"actor 21/3: ")==why);
  return ok;
 }
+static void pushedGoals(void){
+ cod1ActorRecord_t*a=cod1Actors;
+ cod1Nodes[731].type=1;
+ for(unsigned cursor=1;cursor<=32;cursor++)for(int target=0;target<2;target++)
+ for(int turn=1;turn<=3;turn+=2)for(int moving=0;moving<2;moving++){
+  preset(turn,0,0,0);
+  a->defaults.pathWords[0x384/4]=cursor<<16;
+  if(moving)a->defaults.pathWords[0x380/4]=32|(32<<16);
+  request.positional=target;request.position[0]=33;
+  int ok=target?vectorInvoke():invoke();
+  assert(ok==(turn==1&&!moving&&cursor<32));
+  assert(a->defaults.pathWords[0x384/4]==cursor<<16);
+  assert(a->goal.assignment==(ok?8:7)&&!a->pathGraphReceipt);
+  if(ok)assert(a->goal.assigned==!target&&a->positionAssignment==(target?8:0));
+ }
+ puts("PASS 256 scripted and initial goal edits with retained cursor, stale count and bounds");
+}
 static void vectorGoals(void){
  cod1ActorRecord_t*a=cod1Actors;
  cod1SentientRecord_t*s=cod1Sentients;
@@ -356,6 +373,7 @@ static void currentPosition(void){
 }
 int main(void){
  cod1Nodes[731].type=1;
+ pushedGoals();
  vectorGoals();nodeFromFollow();currentPosition();
  int count=0,rejected=0;
  {

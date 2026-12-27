@@ -210,14 +210,17 @@ static int ActorMapSetDestination(const GscActorGoalRequest*input,const GscActor
        (s->rawGoal.node0040?(s->claimGraph!=graph||!ActorClaimRead(l,now,&claim)):s->claimGraph!=0)||
        !ActorGoalReadPosition(l,&v,&enemy,follow))
         return ActorGoalFailure(q,error,size,"position Sentient, claim or leader");
+    /* ActorMapGoalCapture verified the retained lower cursor for
+     * a cleared scripted route. Only an ordinary MAIN may own points. */
+    const int path=mapped==2||(mapped==1&&!v.path6f4);
     next=v;
     if(entity){
-        if(!C1PositionPathShape(&v,mapped==2)||!ActorMapLeaderBind(&order,s,&q->target,graph))
+        if(!C1PositionPathShape(&v,path)||!ActorMapLeaderBind(&order,s,&q->target,graph))
             return ActorGoalFailure(q,error,size,"follow leader or path");
         changed=!order.same;
         if(changed&&v.node4c&&v.node4c==v.node40)next.node40=0;
     }else{
-        if(!C1MappedPositionTargetApply(&next,q->position,mapped==2,!!enemy.serial,follow,!!s->claimGraph))
+        if(!C1MappedPositionTargetApply(&next,q->position,path,!!enemy.serial,follow,!!s->claimGraph))
             return ActorGoalFailure(q,error,size,"position vector or path");
         changed=memcmp(v.goal,next.goal,12)!=0;
     }
@@ -380,7 +383,7 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
             if(memcmp(&node,&currentNode,sizeof(node))||memcmp(node.position,goal.position,12))goto done;
             applied=prior;
             failure="node target";
-            if(!C1MappedPositionTargetApply(&applied,goal.position,mapped==2,!!enemy.serial,
+            if(!C1MappedPositionTargetApply(&applied,goal.position,mapped==2||(mapped==1&&!prior.path6f4),!!enemy.serial,
                                             follow,!!receiverBefore.claimGraph))goto done;
             /* 74471 follows the position call on changed and equal XYZ. */
             yaw=node.yaw;applyPosition=1;

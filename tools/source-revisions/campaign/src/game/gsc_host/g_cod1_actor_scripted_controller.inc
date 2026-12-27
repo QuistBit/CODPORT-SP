@@ -351,6 +351,21 @@ static int ActorControllerUnrouted(const cod1ActorRecord_t*a){
  return ActorControllerMobileBase(a)&&!a->defaults.pathWords[(0x6f4-0x374)/4]&&
     (a->mapPath.push.selection?(a->mapPath.push.lower==lower&&lower<=32):!lower);
 }
+/* A script notification can replace its destination after PUSH 9.
+ * 52A30 cleared both counts, but the path cursor is still the one
+ * saved by ActorMapRouteEnter. A fresh INIT has no such predecessor.
+ * The record registration follows that PUSH on the very same tree. */
+static int ActorMapScriptedGoalPath(const cod1ActorRecord_t*a,uint64_t tree,uint64_t registration){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const unsigned lower=a->defaults.pathWords[(0x6f8-0x374)/4]>>16;
+ if(!ActorControllerUnrouted(a))return 0;
+ if(!lower)return 1;
+ return lower<32&&!a->pathPlanning&&!a->pathGraphReceipt&&
+    !a->mapPath.frame&&!a->mapPath.goal&&!a->mapPath.source&&
+    m->currentSource==4&&m->selectionSerial>1&&a->mapPath.push.selection==m->selectionSerial-1&&
+    m->lastSelectionFrame&&a->mapPath.push.frame==m->lastSelectionFrame&&
+    tree&&a->mapPath.push.tree==tree&&a->mapPath.push.registration<registration;
+}
 /* A waittill can issue consecutive node commands inside the current
  * animation notification. No new controller selection has happened yet.
  * 0 is unrelated, -1 invalid, 1 owns a live record, 2 owns the ordinary
@@ -373,7 +388,7 @@ static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*out){
  if(!cod1GenericMapOwner.program||(!(p&&p->mapSlot)&&
     !(m->entered&&m->currentSource==4&&a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==9)))return 0;
  if(!ActorGenericMapMatches(&cod1GenericMapOwner)||cod1GenericMapOwner.epoch!=l->entity.epoch||
-    cod1MapTrees.projection[i].queued.selection||!ActorControllerUnrouted(a)||
+    cod1MapTrees.projection[i].queued.selection||
     a->motion.busy||a->motion.model||a->stationaryGoal||
     !m->entered||!m->initTask||m->invalid||m->actorSerial!=l->serial||m->currentSource!=4||
     m->force250||m->resumed4||!m->selectionSerial||!m->lastSelectionFrame||
@@ -383,6 +398,7 @@ static int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*out){
     a->scriptedAux.prefix!=FRESH_PREFIX_UNUSED||a->scriptedAux.link!=FRESH_LINK_UNATTACHED||
     !r->used||!r->notify||!p||!p->present||!p->revision||!p->mapSlot||!p->mapRegistration||
     p->mapSelection!=m->selectionSerial||!p->mapIdentity||p->mapIdentity!=r->notify->ownerIdentity||
+    !ActorMapScriptedGoalPath(a,p->mapIdentity,p->mapRegistration)||
     !ActorMapRecordTracks(r,p->value.clip?p->value.clip:p->endOrdinal,p->mapRegistration,p->value.clip!=0)||
     memcmp(&p->lease,l,sizeof(*l))||
     p->resources!=cod1ScriptedResources.revision||p->runtime!=m->runtime||p->catalog!=m->catalog)return -1;

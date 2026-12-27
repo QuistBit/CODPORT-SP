@@ -259,6 +259,26 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
  m->currentSource=4;m->selectionSerial++;m->lastSelectionFrame=f.frame;
  assert(ActorMapScriptedStartDomain(l,&a)&&!memcmp(&owner->goal,&a.goal,sizeof(a.goal)));
  assert(ActorMapStartPredecessor(&seal,l,&a,r,&f));
+ assert(ActorMapScriptedGoalPath(&a,seal.identity,8));
+ if(source!=1){
+  assert(!ActorMapScriptedGoalPath(&a,seal.identity+1,8));
+  assert(!ActorMapScriptedGoalPath(&a,seal.identity,7));
+#define BAD_GOAL_ROUTE(x) do{++(x);assert(!ActorMapScriptedGoalPath(&a,seal.identity,8));--(x);}while(0)
+  BAD_GOAL_ROUTE(a.mapPath.push.selection);BAD_GOAL_ROUTE(a.mapPath.push.frame);
+  BAD_GOAL_ROUTE(a.mapPath.push.tree);BAD_GOAL_ROUTE(a.mapPath.push.lower);
+  BAD_GOAL_ROUTE(a.mapPath.push.registration);BAD_GOAL_ROUTE(a.pathGraphReceipt);
+  BAD_GOAL_ROUTE(m->currentSource);BAD_GOAL_ROUTE(m->lastSelectionFrame);
+  BAD_GOAL_ROUTE(a.pathPlanning);BAD_GOAL_ROUTE(a.mapPath.frame);BAD_GOAL_ROUTE(a.mapPath.goal);
+  BAD_GOAL_ROUTE(a.mapPath.source);BAD_GOAL_ROUTE(m->selectionSerial);
+#undef BAD_GOAL_ROUTE
+  for(unsigned lower=1;lower<=32;++lower){
+   C1PFSetShort(path,0x386,(short)lower);a.mapPath.push.lower=lower;
+   assert(ActorMapScriptedGoalPath(&a,seal.identity,8)==(lower<32));
+   C1PFSetShort(path,0x382,1);assert(!ActorMapScriptedGoalPath(&a,seal.identity,8));
+   C1PFSetShort(path,0x382,0);
+  }
+  C1PFSetShort(path,0x386,1);a.mapPath.push.lower=1;
+ }
  m->selectionSerial++;assert(!ActorMapStartPredecessor(&seal,l,&a,r,&f));m->selectionSerial--;
  f.frame++;assert(!ActorMapStartPredecessor(&seal,l,&a,r,&f));f.frame--;
  r->notify->serial++;assert(!ActorMapStartPredecessor(&seal,l,&a,r,&f));r->notify->serial=0;
@@ -943,7 +963,8 @@ def main():
     controller = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_scripted_controller.inc").read_text(encoding="utf-8")
     pain = (ROOT / "src/game/gsc_host/g_cod1_actor_map_pain.inc").read_text(encoding="utf-8")
     record = (ROOT / "src/game/gsc_host/g_cod1_actor_map_record.inc").read_text(encoding="utf-8")
-    code = code.replace("@UNROUTED@", function(controller, "ActorControllerUnrouted"))
+    code = code.replace("@UNROUTED@", function(controller, "ActorControllerUnrouted") + "\n" +
+                        function(controller, "ActorMapScriptedGoalPath"))
     clear = [function(pain, name) for name in ("ActorMapRetirePath", "ActorMapRetireCommit", "ActorMapClearPath")]
     clear.append(function(record, "ActorMapStartPredecessor"))
     code = code.replace("@SCRIPTED@", "\n".join(clear) + "\n" + "\n".join(function(controller, name) for name in (
