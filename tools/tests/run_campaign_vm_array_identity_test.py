@@ -44,8 +44,75 @@ static void reset(void){
     }
     array_index_rebuild55(&v);
 }
+/* Reuse one dirty private stage. Compare existing, duplicate, appended and
+ * cloned stores, then alternate with full-stage array and nested paths. */
+static void check_single_store(void){
+    static R238ArrayStage stage;
+    static Expr root;
+    int mode,i,index,entries,ok;
+    memset(&stage,0x55,sizeof(stage));
+    for(mode=0;mode<12;mode++){
+        ArrayLvalue path={0};Value value={0};Task*t;
+        reset();program.expr=&root;root.kind=E_VAR;strcpy(root.name,"game");
+        v.r329_cow_scratch=&stage;v.r329_cow_scratch_bytes=sizeof(stage);
+        v.task_count=1;t=v.tasks;t->status=TASK_READY;t->depth=1;
+        reference(&v.game_array_root,N);path.base=v.game_array_root;path.count=1;
+        path.keys[0].kind=V_NUMBER;path.keys[0].number=1;
+        value.kind=V_NUMBER;value.number=901;
+        for(i=0;i<N;i++){v.array_entries[i].value.kind=V_NUMBER;v.array_entries[i].value.number=42;}
+        if(mode==1){
+            path.keys[0].kind=V_STRING;strcpy(path.keys[0].string,"rounds");
+            v.array_entries[N-1].key=v.array_entries[2*N-1].key=path.keys[0];
+            v.arrays[N-1].numeric_count=0;
+        }
+        if(mode==2||mode==9)path.keys[0].number=2;
+        if(mode==3)path.keys[0].number=5;
+        if(mode==4||mode==5||mode==6){
+            states[0].used=1;reference(&states[0].value,N);
+            if(mode!=4)reference(&v.array_entries[N-1].value,mode==5?N-1:N);
+        }
+        if(mode==7)reference(&value,N-1);
+        if(mode==8){
+            path.count=2;path.keys[1]=path.keys[0];path.keys[0].number=0;
+            reference(&v.array_entries[N-1].value,N-1);
+        }
+        if(mode==9||mode==10)while(v.array_entry_count<GSC_ARRAY_ENTRY_CAPACITY)
+            v.array_entries[v.array_entry_count++].owner=1;
+        if(mode==11)v.r329_cow_scratch_bytes--;
+        array_index_rebuild55(&v);entries=v.array_entry_count;
+        memcpy(saved,v.array_entries,sizeof(saved));
+        ok=array_lvalue_commit(&v,t,t->frames,&path,&value,0,1);
+        assert(!v.state_scratch&&!v.state_scratch_bytes);
+        if(mode==3||mode==6||mode==9||mode==11){
+            const char *why=mode==3?"sparse numeric":mode==6?"cycle refused":
+                            mode==9?"entry capacity":"scratch ownership";
+            assert(!ok&&strstr(v.error,why)&&v.game_array_root.array==N);
+            assert(v.array_count==N&&v.array_entry_count==entries);
+            assert(!memcmp(saved,v.array_entries,sizeof(saved)));
+        }else{
+            unsigned owner=v.game_array_root.array;
+            assert(ok&&!v.error[0]);
+            if(mode==4||mode==5){
+                int extra=mode==5?2:1;
+                assert(owner==N+1&&v.array_count==N+extra&&states[0].value.array==N);
+                assert(v.array_entry_count==entries+2*extra&&!memcmp(saved,v.array_entries,sizeof(saved)));
+                if(mode==5)assert(v.array_entries[entries].value.array==N+2);
+            }else{
+                assert(owner==N&&v.array_count==N&&v.array_entry_count==entries+(mode==2));
+                if(mode==2)assert(v.arrays[N-1].count==3&&v.arrays[N-1].numeric_count==3);
+                if(mode==1)assert(v.array_entries[2*N-1].value.number==N);
+            }
+            if(mode==8)owner=N-1;
+            index=array_entry_find(&v,owner,path.keys+path.count-1);
+            assert(index>=0&&index==array_entry_find_reference55(&v,owner,path.keys+path.count-1));
+            if(mode==1)assert(index==N-1);
+            assert(!memcmp(&v.array_entries[index].value,&value,sizeof(value)));
+        }
+    }
+}
 static void check_identity(void){
     int i;
+    check_single_store();
     reset();
     reference(&v.game_array_root,1);
     for(i=0;i<N;i++)reference(&v.array_entries[i].value,1+(i+1)%N);

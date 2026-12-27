@@ -290,7 +290,7 @@ static int r238_array_cow_commit(GscRuntime*r,Task*task,Frame*f,const ArrayLvalu
  Value stored_value=*value;value=&stored_value;
  R238ArrayStage*s;Value root_value=path->base,current,live;const Expr*root=r->program->expr+path->root;
  int refs[GSC_ARRAY_CONTAINER_STORAGE],n,index,parent=-1,ok=0;uint32_t ancestors[48];
- int oldEntries,touched[48],touchedCount=0;
+ int oldEntries,touched[48],touchedCount=0,single;
  /* Caller retains the R233 gate for ordinary type0 stores and diverts
   * literal CLEAR before this path. A type0 member owns an entry, not an
   * array reference; existing deep-copy/count/owner checks still apply. */
@@ -323,8 +323,8 @@ static int r238_array_cow_commit(GscRuntime*r,Task*task,Frame*f,const ArrayLvalu
   if(state_index<0)return rfail(r,line,"COW state reservation unavailable");}
  if(r->state_scratch)return rfail(r,line,"R238 array COW scratch is already owned");
  /* The private stage does not escape this callback-free transaction. Reuse
-  * its allocation, not its values: both used prefixes are overwritten below,
-  * and every newly appended container/member is initialized before access.
+  * its allocation, not its values: containers and each member read below
+  * are initialized from the live arena or created by this transaction.
   * No cached entry participates in GC, reference counts or script identity. */
  if(r->state_arena_busy||r->entity_certificate_busy||r->error[0])return rfail(r,line,"R329 COW scratch acquisition reentered");
  if(r->r329_cow_scratch){
@@ -337,7 +337,12 @@ static int r238_array_cow_commit(GscRuntime*r,Task*task,Frame*f,const ArrayLvalu
  r->state_scratch=s;r->state_scratch_bytes=sizeof(*s);
  s->arrays=r->array_count;s->entries=r->array_entry_count;oldEntries=s->entries;s->lookup_entries=-1;
  memcpy(s->containers,r->arrays,(size_t)s->arrays*sizeof(*s->containers));
- memcpy(s->members,r->array_entries,(size_t)s->entries*sizeof(*s->members));current=root_value;
+ /* A single key and non-array RHS cannot need a staged parent read or a
+  * staged reachability walk. Clone still reads the live arena and appends
+  * complete new members. Deeper stores and array RHS keep the full copy. */
+ single=path->count==1&&value->kind!=V_ARRAY;
+ if(!single)memcpy(s->members,r->array_entries,(size_t)s->entries*sizeof(*s->members));
+ current=root_value;
  for(n=0;n<path->count;n++){
   uint32_t owner;ArrayKey key=path->keys[n];
   if(current.kind==V_UNDEFINED){
@@ -352,7 +357,18 @@ static int r238_array_cow_commit(GscRuntime*r,Task*task,Frame*f,const ArrayLvalu
    if(!r238_stage_clone(r,s,owner,line,&current.array))goto done;
    if(parent<0)root_value=current;else{s->members[parent].value=current;if(parent<oldEntries)touched[touchedCount++]=parent;}owner=current.array;
   }
-  ancestors[n]=owner;index=r238_stage_find(s,owner,&key);
+  ancestors[n]=owner;
+  if(single){
+   /* Same first physical match as the first stage lookup, including
+    * duplicate keys. Only the matched old member can be overwritten. */
+   index=array_entry_find_reference55(r,owner,&key);
+   if(index>=0)s->members[index]=r->array_entries[index];
+   else{
+    for(index=oldEntries;index<s->entries;index++)
+     if(s->members[index].owner==(int)owner&&array_key_equal(&s->members[index].key,&key))break;
+    if(index==s->entries)index=-1;
+   }
+  }else index=r238_stage_find(s,owner,&key);
   if(index<0){
    if(global_root&&!array_source_active(r)&&key.kind==V_NUMBER&&key.number!=s->containers[owner-1].numeric_count){rfail(r,line,"sparse numeric persistent game writes are unsupported");goto done;}
    if(s->entries>=GSC_ARRAY_ENTRY_CAPACITY){rfail(r,line,"R238 array COW entry capacity");goto done;}
@@ -371,7 +387,7 @@ static int r238_array_cow_commit(GscRuntime*r,Task*task,Frame*f,const ArrayLvalu
  /* The entire new arena and owning-cell replacement publish together. There
   * are no host calls, allocations or validation failures after this point. */
  memcpy(r->arrays,s->containers,(size_t)s->arrays*sizeof(*r->arrays));
- /* Staging remains a complete private arena and every guard above remains.
+ /* Staged changes remain private until every guard above succeeds.
   * Only a path parent or the final lvalue can modify an existing member;
   * deep clone/new-member writes append after oldEntries. There is at most
   * one parent write per non-root path level plus the final write (<=48).
