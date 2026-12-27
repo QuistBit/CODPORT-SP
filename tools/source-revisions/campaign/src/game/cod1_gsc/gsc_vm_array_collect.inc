@@ -63,7 +63,7 @@ static int array_sparse_unshared(GscRuntime *r,uint32_t owner,const ArrayLvalue 
             ResultsNode *node=&s->nodes[k];R233_ARRAY_REF(&node->a);R233_ARRAY_REF(&node->b);R233_ARRAY_REF(&node->receiver);
             for(j=0;j<MAX_PARAMS;j++)R233_ARRAY_REF(&node->args[j]);
         }
-        for(f=0;f<task->depth;f++)if(s->pending[f].active) {
+        for(f=0;f<task->depth;f++)if(s->active[f]) {
             ResultsPending *p=&s->pending[f];
             R233_ARRAY_REF(&p->owner);R233_ARRAY_REF(&p->receiver);R233_ARRAY_REF(&p->value);R233_ARRAY_REF(&p->path.owner);
             if(&p->path!=path) {
@@ -117,7 +117,7 @@ static void array_collect_roots(GscRuntime *r,ArrayCollection *c) {
             array_collect_value(r,c,&node->receiver);
             for(j=0;j<MAX_PARAMS;j++)array_collect_value(r,c,&node->args[j]);
         }
-        for(f=0;f<task->depth;f++)if(s->pending[f].active) {
+        for(f=0;f<task->depth;f++)if(s->active[f]) {
             ResultsPending *p=&s->pending[f];
             array_collect_value(r,c,&p->owner);array_collect_value(r,c,&p->receiver);
             array_collect_value(r,c,&p->current);array_collect_value(r,c,&p->value);

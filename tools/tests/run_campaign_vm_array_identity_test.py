@@ -80,7 +80,7 @@ static void check_move(void){
     states[0].used=1;reference(&states[0].value,4);
     reference(&v.game_array_root,4);
     reference(&t->frames[0].self,9);
-    result.pending[0].active=1;reference(&result.pending[0].args[0],N);
+    result.active[0]=1;reference(&result.pending[0].args[0],N);
     reference(&v.array_entries[3].value,9);
     assert(array_collect_safe_point(&v));
     assert(rootPasses==2&&v.array_count==3&&v.array_entry_count==6);
@@ -106,8 +106,38 @@ static void check_invalid(void){
     reset();v.task_count=1;v.tasks[0].host_entry_pins=1;
     assert(array_collect_safe_point(&v)&&!rootPasses&&v.array_count==N);
 }
+/* Scan each frame as the only active statement. Inactive stale cells must
+ * remain invisible; activation must refuse them without a partial remap. */
+static void check_pending(void){
+    int i,other,counts[GSC_ARRAY_CONTAINER_STORAGE],expected[GSC_ARRAY_CONTAINER_STORAGE];
+    for(i=0;i<MAX_FRAMES;i++){
+        Task*t;ResultsPending*p,*stale;
+        reset();v.array_entry_count=0;memset(v.arrays,0,sizeof(v.arrays));array_index_rebuild55(&v);
+        v.task_count=1;t=v.tasks;t->status=TASK_SLEEP;t->depth=MAX_FRAMES;t->results=&result;
+        other=(i+1)%MAX_FRAMES;result.active[i]=1;
+        p=result.pending+i;stale=result.pending+other;
+        reference(&stale->receiver,N);stale->receiver.object_token++;
+        reference(&p->args[MAX_PARAMS-1],N);reference(&p->value,N);
+        reference(&p->current,3);reference(&p->path.base,3);
+        p->ancestors[47].kind=V_ARRAY;p->ancestors[47].array=5;
+        p->ancestors[47].object_token=v.array_token;
+        assert(r238_cow_references(&v,&p->path,counts,1));
+        assert(r238_cow_references_reference(&v,&p->path,expected,1));
+        assert(!memcmp(counts,expected,sizeof(counts)));
+        assert(counts[N-1]==2&&!counts[2]&&!counts[4]);
+        assert(r238_cow_references(&v,NULL,counts,1)&&counts[2]==2&&counts[4]==1);
+        assert(array_collect_safe_point(&v)&&v.array_count==3);
+        assert(p->current.array==1&&p->path.base.array==1&&p->ancestors[47].array==2);
+        assert(p->args[MAX_PARAMS-1].array==3&&p->value.array==3&&stale->receiver.array==N);
+        result.active[other]=1;stale->receiver.array=1;
+        assert(!r238_cow_references(&v,NULL,counts,1)&&strstr(v.error,"live graph invalid"));
+        v.error[0]=0;v.array_count=N;
+        assert(!array_collect_safe_point(&v)&&strstr(v.error,"root invalid"));
+        assert(v.array_count==N&&p->value.array==3&&stale->receiver.array==1);
+    }
+}
 int main(void){
-    check_identity();check_tail();check_move();check_invalid();
+    check_identity();check_tail();check_move();check_invalid();check_pending();
     puts("PASS array roots identity tail compaction sparse remap validation pins");return 0;
 }
 """

@@ -50,7 +50,7 @@ static int r238_cow_captured_ancestors(GscRuntime*r,const Task*task,const ArrayL
  if(!s)return 1;
  for(frame=0;frame<task->depth;frame++){
   const ResultsPending*p=s->pending+frame;Value current=path->base;
-  if(!p->active||&p->path!=path)continue;
+  if(!s->active[frame]||&p->path!=path)continue;
   if(!p->path_ready||p->key_index!=path->count)return rfail(r,line,"R238 array COW capture incomplete");
   for(k=0;k<path->count-1;k++){
    Value next;memset(&next,0,sizeof(next));
@@ -110,7 +110,7 @@ static int r238_cow_references_reference(GscRuntime*r,const ArrayLvalue*path,int
    ResultsNode*node=s->nodes+k;R238_COUNT(&node->a);R238_COUNT(&node->b);R238_COUNT(&node->receiver);
    for(j=0;j<MAX_PARAMS;j++)R238_COUNT(&node->args[j]);
   }
-  for(f=0;f<t->depth;f++)if(s->pending[f].active){
+  for(f=0;f<t->depth;f++)if(s->active[f]){
    ResultsPending*p=s->pending+f;R238_COUNT(&p->owner);R238_COUNT(&p->receiver);
    R238_COUNT(&p->value);R238_COUNT(&p->path.owner);
    if(&p->path!=path){R238_COUNT(&p->current);R238_COUNT(&p->path.base);for(j=0;j<48;j++)R238_COUNT(&p->ancestors[j]);}
@@ -159,7 +159,7 @@ static int r238_cow_references(GscRuntime*r,const ArrayLvalue*path,int*refs,int 
    ResultsNode*node=s->nodes+k;R238_COUNT(&node->a);R238_COUNT(&node->b);R238_COUNT(&node->receiver);
    for(j=0;j<MAX_PARAMS;j++)R238_COUNT(&node->args[j]);
   }
-  for(f=0;f<t->depth;f++)if(s->pending[f].active){
+  for(f=0;f<t->depth;f++)if(s->active[f]){
    ResultsPending*p=s->pending+f;R238_COUNT(&p->owner);R238_COUNT(&p->receiver);
    R238_COUNT(&p->value);R238_COUNT(&p->path.owner);
    {int count_capture=&p->path!=path;R600_VISIT(&p->current,count_capture);R600_VISIT(&p->path.base,count_capture);for(j=0;j<48;j++)R600_VISIT(&p->ancestors[j],count_capture);}
