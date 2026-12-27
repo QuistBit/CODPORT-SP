@@ -13,6 +13,7 @@ enum { CG_RENDER_TEST_ADS_FIRE = 3 };
 void CG_RenderTestView(void);
 const cgRenderTestView_t *CG_RenderTestCurrentView(void);
 void CG_RenderTestCamera(void);
+qboolean CG_RenderTestClock(int *time,int *shot);
 qboolean CG_RenderTestFirstPerson(void);
 void CG_RenderTestViewPose(cgRenderTestView_t *sample,int elapsed);
 int CG_RenderTestSampleMuzzle(int effect,const refEntity_t *gun,const orientation_t *tag,int elapsed);

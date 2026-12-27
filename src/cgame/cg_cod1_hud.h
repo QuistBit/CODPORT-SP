@@ -26,6 +26,7 @@ typedef struct {
     fontInfo_t font;
     codCompass_t compassMotion;
     codCompass_t compassPointerMotion;
+    int compassShot,compassFixed;
     float selectionExpand[CW_SLOT_COUNT];
     int selectionBlendTime;
     int stanceLast, stanceTime, stanceInitialized;
@@ -220,7 +221,7 @@ static void CodHud_CompassPointerScene(refdef_t *rd) {
     rd->height=cgs.glconfig.vidHeight;
     rd->fov_x=rd->fov_y=90;
     rd->time=cg.time;
-    rd->rdflags=RDF_NOWORLDMODEL;
+    rd->rdflags=RDF_NOWORLDMODEL|(cg.refdef.rdflags&RDF_COD1_RANGE_CLOCK);
     AxisClear(rd->viewaxis);
 }
 /* Retail 0x300109a0 renders this before the regular status HUD. Its local
@@ -465,7 +466,7 @@ static void CodHud_CompassLayers(float left,float bottom,float size,float yaw) {
     rd.x=(int)(left*s); rd.y=(int)((bottom-160*size)*s);
     rd.width=rd.height=(int)(160*size*s);
     rd.fov_x=rd.fov_y=90; rd.time=cg.time;
-    rd.rdflags=RDF_NOWORLDMODEL;
+    rd.rdflags=RDF_NOWORLDMODEL|(cg.refdef.rdflags&RDF_COD1_RANGE_CLOCK);
     AxisClear(rd.viewaxis);
     memset(v,0,sizeof(v));
     for(i=0;i<4;i++) {
@@ -498,12 +499,24 @@ static void CodHud_CompassLayers(float left,float bottom,float size,float yaw) {
 }
 static void CodHud_Compass(void) {
     float size=CodHud_CompassSize();
-    float pointerYaw=CodCompass_UpdatePointer(&codHud.compassPointerMotion,
-        cg.refdefViewAngles[YAW],cg.time,cg_hudCompassSpringyPointers.integer);
+    int now=cg.time,shot=0;
+    int fixed=cg_renderTestActive && CG_RenderTestClock(&now,&shot);
+    float pointerYaw,yaw;
+    if(shot && shot!=codHud.compassShot) {
+        /* No preceding camera history belongs to an independent capture. */
+        codHud.compassMotion.valid=codHud.compassPointerMotion.valid=0;
+    } else if(fixed!=codHud.compassFixed) {
+        /* Pause/resume changes clock domains. Keep both positions and velocities. */
+        codHud.compassMotion.time=codHud.compassPointerMotion.time=now;
+    }
+    codHud.compassShot=shot;
+    codHud.compassFixed=fixed;
+    pointerYaw=CodCompass_UpdatePointer(&codHud.compassPointerMotion,
+        cg.refdefViewAngles[YAW],now,cg_hudCompassSpringyPointers.integer);
     /* The original subtracts engine configstring 11 as a map-specific north
      * offset. RTCW's configstring 11 is CS_VOTE_NO, so the offset cannot be
      * read until that server-to-client field is explicitly bridged. */
-    float yaw=CodCompass_Update(&codHud.compassMotion,cg.refdefViewAngles[YAW],cg.time);
+    yaw=CodCompass_Update(&codHud.compassMotion,cg.refdefViewAngles[YAW],now);
     float centerX=-25+80*size,centerY=505-80*size;
     if(size==0.0f)return;
     CodHud_CompassLayers(-25,505,size,yaw);
@@ -840,7 +853,7 @@ static int CodHud_Crosshair(const playerState_t *ps) {
         rd.width=cgs.glconfig.vidWidth;
         rd.height=cgs.glconfig.vidHeight;
         rd.fov_x=rd.fov_y=90;
-        rd.rdflags=RDF_NOWORLDMODEL;
+        rd.rdflags=RDF_NOWORLDMODEL|(cg.refdef.rdflags&RDF_COD1_RANGE_CLOCK);
         rd.time=cg.time;
         AxisClear(rd.viewaxis);
         opacity=(int)(sideAlpha*255+.5f);

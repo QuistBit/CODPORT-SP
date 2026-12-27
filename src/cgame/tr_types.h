@@ -78,6 +78,7 @@ typedef struct {
 #define RDF_UNDERWATER      ( 1 << 4 )  // so the renderer knows to use underwater fog when the player is underwater
 #define RDF_DRAWINGSKY      ( 1 << 5 )
 #define RDF_SNOOPERVIEW     ( 1 << 6 )  //----(SA)	added
+#define RDF_COD1_RANGE_CLOCK ( 1 << 7 )  // local render_test shader clock only
 
 
 typedef struct {

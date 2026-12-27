@@ -1008,6 +1008,13 @@ void RB_RenderDrawSurfList( drawSurf_t *drawSurfs, int numDrawSurfs ) {
 
 				RB_EndSurface();
 			}
+			/* RB_BeginSurface latches shaderTime before the entity update
+			 * below. A range poly must not inherit the previous FX delay. */
+			if ( backEnd.refdef.rdflags & RDF_COD1_RANGE_CLOCK ) {
+				backEnd.refdef.floatTime = originalTime;
+				if ( entityNum != ENTITYNUM_WORLD )
+					backEnd.refdef.floatTime -= backEnd.refdef.entities[entityNum].e.shaderTime;
+			}
 			RB_BeginSurface( shader, fogNum );
 			oldShader = shader;
 			oldFogNum = fogNum;
@@ -1160,7 +1167,9 @@ void    RB_SetGL2D( void ) {
 
 	// set time for 2D shaders
 	backEnd.refdef.time = ri.Milliseconds();
-	backEnd.refdef.floatTime = backEnd.refdef.time * 0.001f;
+	/* Sampled HUD stages inherit the queued scene's shader clock. */
+	if ( !(backEnd.refdef.rdflags & RDF_COD1_RANGE_CLOCK) )
+		backEnd.refdef.floatTime = backEnd.refdef.time * 0.001f;
 }
 
 
@@ -1475,6 +1484,7 @@ const void  *RB_DrawBuffer( const void *data ) {
 	const drawBufferCommand_t   *cmd;
 
 	cmd = (const drawBufferCommand_t *)data;
+	backEnd.refdef.rdflags &= ~RDF_COD1_RANGE_CLOCK;
 
 	qglDrawBuffer( cmd->buffer );
 
@@ -1606,6 +1616,7 @@ const void  *RB_SwapBuffers( const void *data ) {
 
 	GLimp_EndFrame();
 
+	backEnd.refdef.rdflags &= ~RDF_COD1_RANGE_CLOCK;
 	backEnd.projection2D = qfalse;
 
 	return (const void *)( cmd + 1 );

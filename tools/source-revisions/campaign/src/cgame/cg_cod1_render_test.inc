@@ -14,6 +14,7 @@ static struct {
     int rowForEntity[MAX_GENTITIES];
     int serial,count,zone,page,slot,cam,elapsed,trace,previousLog,ready;
     int drawingHud,hudSample,installedBsp;
+    int fixedClock,clockShot;
     cgRenderTestView_t view;
 } rtc;
 static int RTC_Read(const char *key,int low,int high,int def) {
@@ -27,6 +28,14 @@ static const char *const rtcZoneNames[RT_ZONES]={
     "Static models","Motion & visibility","Characters","Weapons & items",
     "Vehicles","Skeleton & tags","Materials & FX","HUD & reticles","Light & LOD"
 };
+/* The GAME clock is sampled once per view. A seek starts an independent
+ * shot on each new serial. A pause only suspends the current motion. */
+qboolean CG_RenderTestClock(int *time,int *shot) {
+    if (!cg_renderTestActive || !cg.snap || !rtc.fixedClock) return qfalse;
+    *time=rtc.elapsed;
+    *shot=rtc.clockShot;
+    return qtrue;
+}
 void CG_RenderTestStop(void) {
     if (!cg_renderTestActive) return;
     CG_RenderTestRigsReset();
@@ -201,7 +210,8 @@ qboolean CG_RenderTestFirstPerson(void) {
 }
 void CG_RenderTestView(void) {
     char zone[8];
-    int serial=RTC_Read("rt_serial",0,1000000000,0),i;
+    int serial=RTC_Read("rt_serial",0,1000000000,0),i,seek;
+    rtc.fixedClock=rtc.clockShot=0;
     if (!serial || !cg.snap) {
         rtc.cam=0;
         rtc.view.name[0]=0;
@@ -214,7 +224,15 @@ void CG_RenderTestView(void) {
     rtc.page=RTC_Read("rt_page",-1,RT_NUM_PAGES-1,-1);
     rtc.slot=RTC_Read("rt_slot",-1,RT_SLOTS-1,-1);
     rtc.cam=RTC_Read("rt_cam",0,5,0);
-    rtc.elapsed=RTC_Read("rt_clock",0,86400000,0);
+    rtc.elapsed=RTC_Read("rt_clock",0,86400000,-1);
+    seek=RTC_Read("rt_time",-1,86400000,-1);
+    if (rtc.elapsed<0) rtc.elapsed=0;
+    else if (!rtc.installedBsp && (rtcBatch.state<2 || rtc.serial!=rtcBatch.serial)) {
+        if (seek>=0 && seek==rtc.elapsed) {
+            rtc.fixedClock=1;
+            rtc.clockShot=rtc.serial;
+        } else if (seek<0) rtc.fixedClock=RTC_Read("rt_pause",0,1,0);
+    }
     rtc.trace=RTC_Read("rt_trace",0,2,0);
     RTC_SelectView();
     for (i=0;i<rtc.count;i++) {
@@ -228,6 +246,9 @@ void CG_RenderTestView(void) {
 void CG_RenderTestCamera(void) {
     vec3_t center,angles,forward;
     int i,dist,height,yaw,hands=0;
+    /* CG_CalcViewValues clears refdef before this hook. Flag the sky,
+     * world and subsequent HUD, even when the camera is free. */
+    if (rtc.fixedClock) cg.refdef.rdflags|=RDF_COD1_RANGE_CLOCK;
     if (!rtc.cam) return;
     if (rtc.installedBsp) {
         char data[160]; int owner;
@@ -371,10 +392,11 @@ void CG_RenderTestScene(void) {
 #if defined(COD1_DIRECT_FOG_WIP) && COD1_DIRECT_FOG_WIP
         fog=CG_Cod1DirectFogActive() && RTC_Read("r_wolffog",0,1,0);
 #endif
-        CG_Printf("[render_test] stage=frame serial=%d tick=%d time=%d expected=%d seen=%d submitted=%d camera=%d fog=%d origin=%.1f,%.1f,%.1f angles=%.1f,%.1f,%.1f\n",
+        CG_Printf("[render_test] stage=frame serial=%d tick=%d time=%d expected=%d seen=%d submitted=%d camera=%d fog=%d origin=%.1f,%.1f,%.1f angles=%.1f,%.1f,%.1f shaderClock=%d\n",
                   rtc.serial,cg.snap->serverTime,rtc.elapsed,expected,seen,draw,rtc.cam,fog,
                   cg.refdef.vieworg[0],cg.refdef.vieworg[1],cg.refdef.vieworg[2],
-                  cg.refdefViewAngles[0],cg.refdefViewAngles[1],cg.refdefViewAngles[2]);
+                  cg.refdefViewAngles[0],cg.refdefViewAngles[1],cg.refdefViewAngles[2],
+                  rtc.fixedClock ? rtc.elapsed : cg.time);
     }
     if (rtc.ready<100) rtc.ready++;
 }

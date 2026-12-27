@@ -135,7 +135,8 @@ static void RTC_Step(void) {
             CG_Printf("[render_test] stage=batch reason=no-snapshot shot=%s\n",q->label);
             RTC_PlanFinish(0); return;
         }
-        if (rtc.serial==rtcBatch.serial || rtc.ready<5 || rtc.zone!=RT_Zone(*q->zone) ||
+        if ((!rtc.installedBsp && !rtc.fixedClock) || rtc.serial==rtcBatch.serial ||
+            rtc.ready<5 || rtc.zone!=RT_Zone(*q->zone) ||
             rtc.page!=q->page || rtc.slot!=q->slot || rtc.elapsed!=q->elapsed ||
             cg.clientFrame-rtcBatch.frame<6 ||
             cg.time-rtcBatch.stamp<RTC_Read("rt_settle",350,6000,350)) return;

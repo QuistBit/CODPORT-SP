@@ -574,7 +574,16 @@ static float ceCurveBias(const ceLive *l,const ceCurve *curve,float t,unsigned s
     return ceMuzzleCurveBias(curve->linear,curve->random,t,
         ceMuzzleRandomUnit(l->noise,clock,salt));
 }
-static void ceSubmitQuad(const ceLive *l,const vec3_t center,const vec3_t left,const vec3_t up,const byte color[4]) {
+/* The two isolated range samplers already supply the local age to
+ * ceDrawInView. Keep start delays in that domain for RT_POLY stages.
+ * Do not change the live particle, trajectory or attachment clock. */
+static float ceQuadShaderStart(const ceLive *l,unsigned clock) {
+    double start=l->start;
+    if ((cg.refdef.rdflags&RDF_COD1_RANGE_CLOCK) && clock!=(unsigned)cg.time)
+        start+=(double)clock-cg.time;
+    return (float)(start*0.001);
+}
+static void ceSubmitQuad(const ceLive *l,const vec3_t center,const vec3_t left,const vec3_t up,const byte color[4],unsigned clock) {
     if(l->script && !ceScriptLiveCurrent(l,l->scriptCacheGeneration,l->scriptSceneGeneration,l->scriptSerial))return;
     if(l->muzzle) {
         refEntity_t e;memset(&e,0,sizeof(e));e.reType=RT_POLY;e.customShader=l->shader;
@@ -583,7 +592,7 @@ static void ceSubmitQuad(const ceLive *l,const vec3_t center,const vec3_t left,c
         VectorScale(cg.refdef.viewaxis[0],-1,e.axis[0]);
         e.radius=VectorLength(left)+VectorLength(up);memcpy(e.shaderRGBA,color,4);
         e.renderfx=RF_FIRST_PERSON|((l->relative || (l->flags&CE_DEPTHHACK))?RF_DEPTHHACK:0);
-        e.shaderTime=(float)(l->start*0.001);trap_R_AddRefEntityToScene(&e);
+        e.shaderTime=ceQuadShaderStart(l,clock);trap_R_AddRefEntityToScene(&e);
     } else if(l->flags&CE_SHADER_TIME) {
         /* CoD EFX setShaderTime: restart shader animation at FX spawn time.
          * refEntity.shaderTime is subtracted from refdef time by the renderer. */
@@ -592,7 +601,7 @@ static void ceSubmitQuad(const ceLive *l,const vec3_t center,const vec3_t left,c
         VectorCopy(left,e.axis[1]);VectorCopy(up,e.axis[2]);
         VectorScale(cg.refdef.viewaxis[0],-1,e.axis[0]);
         e.radius=VectorLength(left)+VectorLength(up);memcpy(e.shaderRGBA,color,4);
-        e.shaderTime=(float)(l->start*0.001);
+        e.shaderTime=ceQuadShaderStart(l,clock);
         trap_R_AddRefEntityToScene(&e);
     } else {
         polyVert_t v[4];int i,k;
@@ -635,7 +644,7 @@ static void ceDrawInView(const ceLive *l,unsigned clock,const ceViewAttachment *
         if(!ceMuzzleLineQuad(l->pos,l->lineEnd,cg.refdef.vieworg,size,center,left,up))return;
         for(i=0;i<3;i++)color[i]=(byte)(255*rgb[i]*((l->flags&CE_ALPHA)?1:alpha));
         color[3]=(byte)(255*((l->flags&CE_ALPHA)?alpha:1));
-        ceSubmitQuad(l,center,left,up,color);
+        ceSubmitQuad(l,center,left,up,color,clock);
     } else if(l->type==CE_TAIL && l->shader && size>0) {
         vec3_t direction,eye,side,half,center,raw;byte color[4];float length;
         float elapsed=(float)(((double)cg.time-l->start)*0.001);
@@ -656,7 +665,7 @@ static void ceDrawInView(const ceLive *l,unsigned clock,const ceViewAttachment *
         for(i=0;i<3;i++)color[i]=(byte)(255*rgb[i]*((l->flags&CE_ALPHA)?1:alpha));
         color[3]=(byte)(255*((l->flags&CE_ALPHA)?alpha:1));
         /* U runs along the streak; original material handles its own UV scale. */
-        ceSubmitQuad(l,center,half,side,color);
+        ceSubmitQuad(l,center,half,side,color,clock);
     } else if(l->type==CE_ORIENTED && l->shader && size>0 && size2>0) {
         /* CoD OrientedParticle: keep the quad in the effect-local plane
          * instead of billboarding it to the camera. axisFromSphere can
@@ -669,7 +678,7 @@ static void ceDrawInView(const ceLive *l,unsigned clock,const ceViewAttachment *
             color[i]=(byte)(255*rgb[i]*((l->flags&CE_ALPHA)?1:alpha));
         }
         color[3]=(byte)(255*((l->flags&CE_ALPHA)?alpha:1));
-        ceSubmitQuad(l,l->pos,left,up,color);
+        ceSubmitQuad(l,l->pos,left,up,color,clock);
     } else if(l->type==CE_PARTICLE && l->shader && size>0 && size2>0) {
         /* Muzzle spin was integrated once in ceMove. Legacy grenade spin
          * remains the accepted R1 absolute-time expression. */
@@ -684,7 +693,7 @@ static void ceDrawInView(const ceLive *l,unsigned clock,const ceViewAttachment *
             color[i]=(byte)(255*rgb[i]*((l->flags&CE_ALPHA)?1:alpha));
         }
         color[3]=(byte)(255*((l->flags&CE_ALPHA)?alpha:1));
-        ceSubmitQuad(l,l->pos,left,up,color);
+        ceSubmitQuad(l,l->pos,left,up,color,clock);
     }
 }
 static void ceDrawAt(const ceLive *l,unsigned clock) { ceDrawInView(l,clock,&ceMuzzle.view); }
