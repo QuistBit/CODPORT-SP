@@ -148,6 +148,79 @@ static Counts check(int mode,int native,int observe,int retire){
     runtime.r55_breakdown_scope=NULL;
     return (Counts){owners,actors,allocations,8000-budget};
 }
+static void expect_zero(const void *p,size_t size){
+    static const unsigned char zero[sizeof(ResultsPending)];
+    assert(size<=sizeof(zero)&&!memcmp(p,zero,size));
+}
+/* Reverse evaluation fills the last argument first. Suspend on the next
+ * one, relocate that live array and resume before checking slot reuse.
+ * Also cover a yielding assignment through a full-length array path. */
+static void recycled_slots(int method,int count){
+    static Expr expr[8+RESULTS_EXPR_CAPACITY];
+    Task*t=bind_task(1);
+    Value result={0};
+    int budget=8000;
+    assemble(method?METHOD_FOUR:FOUR_ARGUMENTS);
+    memcpy(expr,expressions,sizeof(expressions));
+    program.expr=expr;
+    runtime.arrays_enabled=program.arrays_mode=runtime.game_array_enabled=1;
+    runtime.r238_array_value_cow_enabled=program.r238_array_value_cow_selected=1;
+    runtime.owned_numeric_delete_enabled=program.owned_numeric_delete_selected=1;
+    runtime.sparse_numeric_arrays_enabled=1;
+    memset(runtime.arrays,0,sizeof(runtime.arrays));
+    memset(runtime.array_entries,0,sizeof(runtime.array_entries));
+    runtime.array_entry_count=0;
+    runtime.array_count=count?GSC_ARRAY_CONTAINER_CAPACITY/2-1:0;
+    array_index_rebuild55(&runtime);
+    expr[7]=(Expr){0};expr[7].kind=E_EMPTY_ARRAY;
+    for(int i=2;i<=4;i++){
+        instructions[i].kind=I_SET;instructions[i].expr=0;
+        strcpy(instructions[i].name,"x");
+    }
+    if(count){
+        static char names[MAX_PARAMS][64];
+        int *args=method?expr[6].args:instructions[1].args;
+        for(int i=0;i<count;i++)snprintf(names[i],sizeof(names[i]),"arg%d",i);
+        functions[1].params=names;functions[1].argc=count;instructions[6].expr=0;
+        if(method)expr[6].argc=count;
+        else instructions[1].argc=count;
+        args[count-1]=7;args[count-2]=3;
+    }else{
+        program.expr_count=8+RESULTS_EXPR_CAPACITY;
+        instructions[0].expr=7;
+        for(int i=0;i<RESULTS_EXPR_CAPACITY;i++){
+            Expr *e=expr+8+i;
+            e->kind=E_INDEX;e->a=i?7+i:1;e->b=i==1?3:0;
+        }
+        instructions[1].kind=I_GAME_SET;
+        instructions[1].dest=program.expr_count-1;instructions[1].expr=0;
+    }
+    t->initial_thread_result=&result;
+    assert(push_frame(&runtime,t,0,NULL,0,&t->initial_self,0));
+    assert(run_task_results(&runtime,t,&budget)&&t->status==TASK_SLEEP&&t->depth==2);
+    ResultsPending*p=continuation.pending;
+    assert(p->active&&p->expression_active);
+    if(count){
+        Value*root=(method?continuation.nodes[0].args:p->args)+count-1;
+        assert(method?continuation.nodes[0].argument==2:p->argument==1);
+        assert(root->kind==V_ARRAY&&root->array==GSC_ARRAY_CONTAINER_CAPACITY/2);
+        assert(root->object_token==runtime.array_token&&array_sparse_unshared(&runtime,root->array,NULL));
+        runtime.advancing=0;runtime.executing_task=NULL;
+        assert(array_collect_safe_point(&runtime)&&runtime.array_count==1);
+        assert(root->kind==V_ARRAY&&root->array==1&&array_sparse_unshared(&runtime,1,NULL));
+        runtime.advancing=1;runtime.executing_task=t;
+    }else assert(p->assignment_active&&p->path.count==RESULTS_EXPR_CAPACITY&&p->key_index==RESULTS_EXPR_CAPACITY-2);
+    t->status=TASK_READY;
+    assert(run_task_results(&runtime,t,&budget)&&t->status==TASK_DEAD&&!t->depth);
+    assert(result.kind==V_NUMBER&&result.number==1&&!continuation.node_count);
+    t->initial_thread_result=NULL;
+    expect_zero(p,sizeof(*p));expect_zero(p+1,sizeof(*p));
+    /* Header values are deliberately zero so this compares every byte. */
+    for(int i=0;i<RESULTS_EXPR_CAPACITY;i++){
+        assert(results_node_push(&runtime,t,0,0,0,0));
+        expect_zero(continuation.nodes+i,sizeof(ResultsNode));
+    }
+}
 int main(void){
     int m,one=0;
     for(m=0;m<=VECTOR;m++){
@@ -166,6 +239,11 @@ int main(void){
     check(FIELD_ARGUMENT,1,0,1);
     check(FIELD_ARGUMENT,1,1,1);
     check(FIELD_ARGUMENT,0,0,1);
+    for(int n=2;n<=MAX_PARAMS;n++){
+        recycled_slots(0,n);recycled_slots(1,n);
+    }
+    recycled_slots(0,0);
+    puts("PASS suspended argument roots, indexed assignment and fully reset continuation slots");
     puts("PASS native VM operand reads, observer, generic, wait, field store and owner loss");
     return 0;
 }

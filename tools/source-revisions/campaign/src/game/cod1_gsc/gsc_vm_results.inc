@@ -190,12 +190,32 @@ static int results_guard_read(GscRuntime *r,Task *task,int line,int *nativeRead)
 static int results_guard(GscRuntime *r,Task *task,int line){
     return R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,line,NULL));
 }
+/* ResultsTask is zero-allocated. Only a completed expression can release
+ * a node for reuse. At that point argument is the entire populated prefix,
+ * even for calls that evaluate right to left. Suspended calls still own
+ * their slot. GC and COW continue to inspect all MAX_PARAMS values. */
+static size_t results_argument_bytes(int count) {
+    return ((unsigned)count<=MAX_PARAMS?(size_t)count:MAX_PARAMS)*sizeof(Value);
+}
+/* A complete statement owns a contiguous argument prefix. Keep every
+ * operand live through a yield. At completion reset the prefix, loop
+ * and captured ancestors, leaving only bytes that are already zero. */
+static void results_clear_statement(ResultsPending *p) {
+    size_t end=offsetof(ResultsPending,ancestors)+(size_t)p->key_index*sizeof(p->ancestors[0]);
+    memset(p,0,offsetof(ResultsPending,args)+results_argument_bytes(p->argument));
+    memset((unsigned char*)p+offsetof(ResultsPending,loop),0,end-offsetof(ResultsPending,loop));
+}
 static int results_node_push(GscRuntime *r,Task *task,int frame,int expression,int destination,int line) {
     ResultsNode *node;ResultsTask *state=task->results;
     if(expression<0||expression>=r->program->expr_count||
        state->node_count>=RESULTS_EXPR_CAPACITY)
         return rfail(r,line,"resumable expression nesting limit");
-    node=&state->nodes[state->node_count++];memset(node,0,sizeof(*node));
+    node=&state->nodes[state->node_count++];
+    /* A child destination sets phase (a/b/receiver) or advances argument
+     * before its push. Returned script values also have a nonzero phase.
+     * With both cursors zero no operand has been written. */
+    if(!node->phase&&!node->argument)memset(node,0,offsetof(ResultsNode,a));
+    else memset(node,0,offsetof(ResultsNode,args)+results_argument_bytes(node->argument));
     node->expression=expression;node->frame=frame;node->destination=destination;return 1;
 }
 static int results_operator(GscRuntime *r,const Expr *e,Value a,Value b,int line,Value *out) {
@@ -430,7 +450,7 @@ enter_thread_expression:
             node->phase=RESULTS_CALL_WAIT;
             {Value self=e->b>=0?node->receiver:f->self;
              if(!push_frame(r,task,target,node->args,e->argc,&self,line))return 0;}
-            memset(&state->pending[task->depth-1],0,sizeof(state->pending[0]));return 2;
+            return 2;
           case E_VECTOR:case E_NATIVE_CALL:case E_SCOPED_CALL:case E_METHOD_CALL:
 script_call:
             script=e->kind==E_SCOPED_CALL||e->call_binding==GSC_EXPR_TARGET_LOCAL_SCRIPT||
@@ -553,7 +573,6 @@ script_call:
                 if(target<0||target>=r->program->func_count)return rfail(r,line,"invalid script result target");
                 node->phase=RESULTS_CALL_WAIT;
                 if(!push_frame(r,task,target,node->args,argc,&self,line))return 0;
-                memset(&state->pending[task->depth-1],0,sizeof(state->pending[0]));
                 return 2;
             } else if(e->call_binding==GSC_EXPR_TARGET_BULLET_TRACE_NATIVE){if(!r->bullet_trace_enabled||e->module[0]||e->kind!=E_NATIVE_CALL||e->target!=1||find_func(r->program,e->owner_module,e->name)>=0||!bullet_trace_descriptor(r->program,e->name)||bullet_trace_issues(r->program,e->args,e->argc))return rfail(r,line,"invalid bulletTrace binding");
  if(!bullet_trace_call(r,node->args,e->argc,line,&value))return 0;
@@ -818,7 +837,11 @@ static int results_return(GscRuntime *r,Task *task,const Value *value,int line,i
     if(returned.kind==V_ANIM)return rfail(r,line,"whole anim owner return is unsupported");
     if(consumed&&returned.kind==V_LEVEL)return rfail(r,line,"whole level result is unsupported");
     if(!local&&!results_guard(r,task,line))return 0;
-    memset(&state->pending[frame],0,sizeof(state->pending[0]));
+    /* A new pending slot starts zeroed by ResultsTask allocation. On
+     * normal return clear it here before any pop callback. A later push
+     * at this depth can reuse it directly. Retirement discards the whole
+     * continuation before a task slot is acquired again. */
+    results_clear_statement(&state->pending[frame]);
     if(!r243_pop_normal_frame(r,task,line))return 0;
     if(frame==0 && task->initial_thread_result && !task->context_retired)*task->initial_thread_result=returned;
     if(task->depth&&state->node_count) {
@@ -986,7 +1009,14 @@ static int results_assign(GscRuntime *r,Task *task,Frame *f,int lhs,int rhs,int 
         } else return rfail(r,line,"invalid assignment continuation");
     }
     p->assignment_active=0;p->assign_phase=0;p->owner_guard=0;p->path_ready=0;
-    memset(&p->path,0,sizeof(p->path));return 1;
+    /* Only an indexed assignment writes the path. On successful commit
+     * both evaluation orders have filled exactly count keys. */
+    if(p->path.count) {
+        size_t keys=(size_t)p->path.count;
+        if(keys>sizeof(p->path.keys)/sizeof(p->path.keys[0]))keys=sizeof(p->path.keys)/sizeof(p->path.keys[0]);
+        memset(&p->path,0,offsetof(ArrayLvalue,keys)+keys*sizeof(p->path.keys[0]));
+    }
+    return 1;
 }
 static int results_condition(GscRuntime *r,const Value *value,int line,int *passes) {
     if(value->kind==V_UNDEFINED)return rfail(r,line,"undefined condition");
@@ -1193,7 +1223,6 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
                 if(!spawn(r,target,p->args,i->argc,&self,i->line))return 0;
              } else {
                 if(!push_frame(r,task,target,p->args,i->argc,&self,i->line))return 0;
-                memset(&state->pending[task->depth-1],0,sizeof(state->pending[0]));
              }}
             break;
           case I_METHOD:case I_METHOD_THREAD:case I_CALL:case I_THREAD:
@@ -1283,7 +1312,6 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
                     if(!spawn(r,target,p->args,i->argc,&self,i->line))return 0;
                 } else {
                     if(!push_frame(r,task,target,p->args,i->argc,&self,i->line))return 0;
-                    memset(&state->pending[task->depth-1],0,sizeof(state->pending[0]));
                 }
             }
             break;
@@ -1296,7 +1324,7 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
         /* A completed assignment has cleared path. Only ancestors below
          * key_index have been written. Keep them as roots through a yielding
          * loop condition, then clear them with the rest of this statement. */
-        memset(p,0,offsetof(ResultsPending,ancestors)+(size_t)p->key_index*sizeof(p->ancestors[0]));
+        results_clear_statement(p);
     }
     if(!task->depth)task->status=TASK_DEAD;
     return 1;
