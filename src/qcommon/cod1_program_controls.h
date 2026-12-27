@@ -11,6 +11,7 @@
 int Cvar_Cod1ProgramControls(const char *developer, const char *save, const char *map,
                              const char *randomFloat, const char *trees);
 void G_Cod1AcceptProgramControls(int enabled);
+int G_Cod1ProgramControlsActive(void);
 int trap_Cod1ProgramControls(const char *developer, const char *save, const char *map,
                              const char *randomFloat, const char *trees);
 

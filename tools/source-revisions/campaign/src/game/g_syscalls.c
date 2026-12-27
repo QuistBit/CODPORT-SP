@@ -54,6 +54,9 @@ void dllEntry( int ( QDECL *syscallptr )( int arg,... ) ) {
 void G_Cod1AcceptProgramControls(int enabled) {
     cod1ProgramControls = enabled == 1;
 }
+int G_Cod1ProgramControlsActive(void) {
+    return cod1ProgramControls;
+}
 int trap_Cod1ProgramControls(const char *developer, const char *save, const char *map,
                              const char *randomFloat, const char *trees) {
     if (!cod1ProgramControls) return -1;

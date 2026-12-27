@@ -180,6 +180,16 @@ static int GscNativeTextEqual(const char *live,const char *owner,size_t capacity
  end=memchr(live+i,0,capacity-i);
  return end&&!memcmp(live+i,owner+i,(size_t)(end-(live+i))+1);
 }
+#if defined(COD1_PROGRAM_CONTROLS_API)
+static int GscNativeProgramControlsSelected(void){
+ return gscNativeProgram.count==4 &&
+    gscEarlyKeys[gscNativeProgram.live[0]]==C1CP47_K_DEVELOPER &&
+    gscEarlyKeys[gscNativeProgram.live[1]]==C1CP47_K_SAVE &&
+    gscEarlyKeys[gscNativeProgram.live[2]]==C1CP47_K_MAP &&
+    gscEarlyKeys[gscNativeProgram.live[3]]==C1CP47_K_FLOAT32_RANDOMFLOAT &&
+    G_Cod1NativeProgramReader(gscTestEarlyProgram.current,gscTestEarlyProgram.user);
+}
+#endif
 static int GscNativeProgramCurrent(uint64_t epoch){
  char value[MAX_CVAR_VALUE_STRING],trees[C1DT45_READ_CAPACITY];
  unsigned n;
@@ -193,12 +203,7 @@ static int GscNativeProgramCurrent(uint64_t epoch){
   * owner checks on both sides. Generic or older hosts keep every callback.
   * Recheck the list order if a later revision introduces a new live key. */
  _Static_assert(COD1_PROGRAM_CONTROLS_TREES==C1DT45_READ_CAPACITY,"tree buffer ABI");
- if(gscNativeProgram.count==4 &&
-    gscEarlyKeys[gscNativeProgram.live[0]]==C1CP47_K_DEVELOPER &&
-    gscEarlyKeys[gscNativeProgram.live[1]]==C1CP47_K_SAVE &&
-    gscEarlyKeys[gscNativeProgram.live[2]]==C1CP47_K_MAP &&
-    gscEarlyKeys[gscNativeProgram.live[3]]==C1CP47_K_FLOAT32_RANDOMFLOAT &&
-    G_Cod1NativeProgramReader(gscTestEarlyProgram.current,gscTestEarlyProgram.user)){
+ if(GscNativeProgramControlsSelected()){
   const char (*options)[MAX_CVAR_VALUE_STRING]=gscTestEarlyProgram.options;
   const char *randomFloat=options[C1CP47_K_FLOAT32_RANDOMFLOAT-C1CP47_K_ROOT];
   int same=trap_Cod1ProgramControls(options[C1CP47_K_DEVELOPER-C1CP47_K_ROOT],

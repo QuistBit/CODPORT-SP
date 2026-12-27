@@ -2556,9 +2556,11 @@ admit_program:
         readonlyContext.animation.current=GscCampaignProgramCurrent;
         readonlyContext.developer.receipt=gscMapDeveloper.token;
         readonlyContext.developer.current=GscMapDeveloperCurrent;
-        /* GscMapDeveloperCurrent performs this exact read before checking
-         * module settings. No value is reused outside a single invocation. */
-        readonlyContext.developer_program=readonlyContext.animation;
+        /* Only the negotiated import and the matching live key list form
+         * a synchronous pure read. Older hosts retain all string callbacks. */
+        if(G_Cod1ProgramControlsActive()&&GscNativeProgramControlsSelected()){
+            readonlyContext.developer_program=readonlyContext.animation;
+        }
         readonlyContext.frame_active=GscCampaignScanActive;
         readonlyContext.vehicle_current=G_Cod1VehicleThreadCurrent;
         readonlyContext.damage_trigger_current=G_Cod1DamageTriggerThreadCurrent;
