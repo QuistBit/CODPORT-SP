@@ -212,6 +212,7 @@ enum {GSC_ACTOR_INTERRUPT_POINT=99};
 #define ActorMapPathDispatch(m) ((m)->frame)
 #define ActorLocomotionControllerCurrent(...) 0
 #define ActorMapPendingCommand(...) 0
+#define ActorMapPendingAim(...) 0
 #define GscMapControllerSource(n) ((unsigned)((n)-1)<3)
 #define MapSessionPathAim(...) 0
 static int test_path_session(const TestCommand*q,uint64_t serial,uint64_t selection,

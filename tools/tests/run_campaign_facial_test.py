@@ -46,7 +46,7 @@ static C1MapClipRead clip;
 static c1XAnimRow_t row;
 static const char*name="";
 static int live=1,selected=1;
-typedef struct { int current,alive;struct {int frame;} mapPath;
+typedef struct { int current,alive;unsigned aimNodes154[6];struct {int frame;} mapPath;
  struct {int currentStack[2];} turretMount; } cod1ActorRecord_t;
 enum { C1_POSE_DEATH_BLEND=3 };
 typedef struct {int count,nextNote,done,open,frame,tick,gameFrame,identity;} C1FaceFrame;
@@ -77,7 +77,10 @@ static C1ActorPoseRead previous;
 static struct {void*readStage;size_t readBytes;} cod1ActorLookOperation;
 static int settled=1,available=1,fieldStores;
 static int G_Cod1ActorReserveSettled(void){return settled;}
-static int ActorPoseReadBegin(const void*entity,int now,C1ActorPoseRead*read){
+static int pendingReads;
+static int ActorPoseReadBeginMode(const void*entity,int now,C1ActorPoseRead*read,int pending){
+ assert(pending==!cod1Actors->alive);
+ if(pending){assert(cod1Actors->current);pendingReads++;}
  assert(entity&&now==500);*read=previous;return available;
 }
 static int ActorMapPathFields(C1ActorMapCommand*m){
@@ -190,6 +193,43 @@ int main(void){
    assert(ActorMapPathDispatch(&m)==prior.phase.generation&&f->tick==450&&cod1GenericActors->tick==450);
    m.triggerPose=&prior;m.q=&q;m.lookNodes=NULL;cod1Actors->alive=0;
    puts("PASS trigger SetAimAnims, AimAtPos, separate pose leases and preserved previous clock");
+   /* The current controller owns the previous pose until SET 6, even
+    * when damage and both aim methods run in one trigger bucket. */
+   {
+    const unsigned nodes[][6]={{42,40,41,17,15,16},{42,40,41,24,22,23},
+                                {53,51,52,28,26,27},{53,51,52,38,36,37}};
+    for(unsigned k=0;k<4;k++){
+     m.triggerPose=NULL;m.q=&q;m.lookNodes=NULL;c.poseRead=NULL;c.source=&look;
+     cod1Actors->current=1;
+     for(unsigned j=0;j<6;j++){
+      q.animation[j].ordinal=nodes[k][j];
+      cod1Actors->aimNodes154[j]=nodes[k][j];
+     }
+     assert(ActorMapPathFieldsAtClock(&m)&&!m.triggerPose);
+     int reads=pendingReads;
+     assert(reads==2*k+1);
+     cod1Actors->current=0;assert(!ActorMapPathFieldsAtClock(&m));cod1Actors->current=1;
+     for(unsigned j=0;j<6;j++){
+      q.animation[j].ordinal=0;
+      assert(!ActorMapPathFieldsAtClock(&m));q.animation[j].ordinal=nodes[k][j];
+     }
+     q.notify[0]='x';assert(!ActorMapPathFieldsAtClock(&m));q.notify[0]=0;
+     for(unsigned j=0;j<3;j++){
+      q.scalar_bits[j]=1;assert(!ActorMapPathFieldsAtClock(&m));q.scalar_bits[j]=0;
+     }
+     assert(reads==pendingReads);
+     m.q=NULL;m.lookNodes=&look;
+     assert(ActorMapAimBindPose(&c,&sampled)&&c.poseRead==&sampled&&pendingReads==reads+1);
+     assert(ActorMapPathDispatch(&m)==prior.phase.generation&&ActorMapAimClockCurrent(&c,450));
+     BAD(cod1Actors->current,0);BAD(wave,0);BAD(valid,0);BAD(f->open,1);
+     BAD(look.method,0);BAD(sampled.phase.previousTime,440);
+     for(unsigned j=0;j<6;j++)BAD(cod1Actors->aimNodes154[j],999);
+    }
+    assert(fieldStores==5&&pendingReads==8&&f->tick==450&&cod1GenericActors->tick==450);
+    m.triggerPose=&prior;m.q=&q;m.lookNodes=NULL;cod1Actors->current=0;
+    memset(cod1Actors->aimNodes154,0,sizeof(cod1Actors->aimNodes154));
+    puts("PASS outgoing aim command and Look leases for four standing and crouched sets before SET 6");
+   }
   }
   memset(&q,0,sizeof(q));cod1Actors[0].mapPath.frame=0;
   puts("PASS named body transitions in the trigger wave and stale frame rejection");
@@ -355,9 +395,12 @@ def main():
     placed = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_placed_init.inc").read_text(encoding="utf-8")
     first = placed.index("static int ActorMapPendingAnimation(")
     pending = placed[first:placed.index("\n}", first) + 2] + "\n"
-    first = placed.index("static int ActorMapTriggerPathEdit(")
+    first = placed.index("static int ActorMapPendingAim(")
+    resources = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_locomotion_resources.inc").read_text(encoding="utf-8")
+    leaf = next(line for line in resources.splitlines() if line.startswith("static int ActorAimLeaf("))
+    code_head = "static int ActorMapPendingCommand(const cod1ActorRecord_t*,const GscActorAnimationRequest*);\n" + leaf + "\n"
     trigger = placed.index("static int ActorMapTriggerPoseCurrent(", first)
-    clock = placed[first:placed.index("\n}", trigger) + 2] + "\n"
+    clock = code_head + placed[first:placed.index("\n}", trigger) + 2] + "\n"
     first = step.index("static int ActorMapBlendClock(const C1ActorMapCommand*m){")
     clock += step[first:step.index("\n}", first) + 2]
     first = step.index("static uint64_t ActorMapPathDispatch(")

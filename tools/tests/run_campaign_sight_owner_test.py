@@ -1,6 +1,7 @@
 """Check the read-only, path-bound sight owner and every callback boundary."""
 import argparse
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 
@@ -9,14 +10,34 @@ HOST = ROOT / "src/game/gsc_host"
 CHECK = r"""
 #include <assert.h>
 #include <stdio.h>
+#include <string.h>
 typedef struct {int interrupt,cover,firstInit,returned;} Path;
 typedef struct {int owner;Path*path;} C1MapPerception;
-typedef struct {struct {int open;} clock;int prior;} Pair;
+typedef int cod1ActorLease_t;
+typedef struct {int valid,direction,tick,lease;float origin[3],forward[3];} C1ActorEyeCache;
+typedef struct {struct {int serial;} avoidance77c;struct {int mounted;} turretMount;int alive;} Observer;
+typedef struct {
+ struct {int open;} clock;
+ void*prior;int reading,*ref;
+ Observer actor;
+ C1ActorEyeCache cache;
+} Pair;
+typedef Pair C1SightPeer;
+typedef struct {
+ int sourcePose,scripted,jumper,poseRead;
+ struct {int used;} genericBefore;
+ int(*current)(void*);
+ void*context;
+} C1FActorTagCall;
+static C1FActorTagCall*cod1FaceTagOperation;
+static int cod1NativeDObjEnabled;
 typedef struct {
  int checking,cancelled,initial,observer;
  C1MapPerception*update;
  Pair*pair;
- struct {struct {int serial;} avoidance77c;} actor;
+ Observer actor;
+ int now,target;
+ C1ActorEyeCache cache;
  int*script;
 } C1ActorSight;
 static C1ActorSight*cod1Sight;
@@ -53,13 +74,102 @@ static int ActorSightSame(const C1ActorSight*o){
  return !o->cancelled&&ready&&moving==snapshot&&
   (o->initial?!o->update:!o->update||ActorMapPerceptionSnapshot(o->update));
 }
+static int matrix,attack;
+static int ActorFaceTagMatrixRead(const int*ptr,const char*name,int now,float*m,int(*current)(void*),void*ctx,void*prior){
+ int ref=*ptr;
+ C1ActorSight*o=ctx;
+ assert(o==cod1Sight&&now==o->now&&current==ActorSightCurrent);
+ assert(!strcmp(name,"BIP01 HEAD")&&ref==(o->pair&&o->pair->reading?2:1));
+ assert(prior==(ref==2?o->pair->prior:0));++matrix;
+ if(attack==1)++moving;
+ if(attack==2)o->cancelled=1;
+ if(attack==3)return 0;
+ m[0]=(float)ref;return 1;
+}
+static int ActorEyeMatrixOrigin(const float*m,float*out){out[0]=m[0];return 1;}
+static int ActorEyeHeading(const float*m,float*out){out[0]=-m[0];return 1;}
 /* production */
+static int eyes(C1ActorSight*o,int local,int*observed){
+ int ref=1;
+ const int*l=&ref;
+ float matrix[16];
+ C1ActorEyeCache eye,other={0};
+ int held=local&&ActorSightSynchronous(o);
+ if(!ActorSightCurrent(o))return 0;
+ if(o->pair&&!ActorSightPeerEye(o,&other,&held))goto done;
+ /* observer */
+ *observed=(int)(eye.origin[0]+other.origin[0]);return 1;
+done:
+ return 0;
+}
+static void eyeCases(void){
+ int count=0,saved=0;
+ for(int route=0;route<11;route++)for(int peer=0;peer<2;peer++)
+ for(int miss=0;miss<25;miss++)for(attack=0;attack<4;attack++){
+  Path path={0};
+  C1MapPerception p={0,&path};
+  Pair pair={0};
+  int query=12,readCount[2],matrixCount[2],providerCount[2],hit[2],value[2]={0};
+  C1ActorSight o={0};
+  o.now=100;o.target=2;o.update=&p;o.pair=peer?&pair:NULL;cod1Sight=&o;
+  pair.ref=&o.target;pair.actor.alive=1;
+  path.interrupt=route==1;path.cover=route==2;cod1TurretWatches[0].base=route==3;
+  o.actor.avoidance77c.serial=route==4;o.actor.turretMount.mounted=route==5;
+  pair.actor.turretMount.mounted=route==6;pair.prior=route==7?&path:NULL;pair.actor.alive=route!=8;
+  if(route==9){o.script=&query;o.update=NULL;}
+  if(route==10){p.owner=1;p.path=NULL;}
+  int local=route==0||(!peer&&route>=6&&route<=8);
+  assert(ActorSightSynchronous(&o)==local);
+  for(int which=0;which<2;which++){
+   int bad=which?miss/5:miss%5;
+   C1ActorEyeCache*c=which?&pair.cache:&o.cache;
+   c->valid=bad!=1;c->direction=bad!=2;c->tick=o.now-(bad==3);c->lease=which+1+(bad==4);
+   c->origin[0]=(float)(which+1);
+  }
+  for(int mode=0;mode<2;mode++){
+   o.cancelled=matrix=moving=snapshot=reads=providers=scans=behavior=0;valid=ready=1;
+   hit[mode]=eyes(&o,mode,value+mode);
+   assert(!pair.reading&&!o.checking);
+   readCount[mode]=reads;matrixCount[mode]=matrix;providerCount[mode]=providers;
+  }
+  assert(hit[0]==hit[1]&&value[0]==value[1]&&matrixCount[0]==matrixCount[1]);
+  assert(providerCount[0]==providerCount[1]&&readCount[1]<=readCount[0]);
+  assert(local||readCount[1]==readCount[0]);
+  assert(hit[1]==(!attack||!matrixCount[1]));
+  if(hit[1])assert(value[1]==1+peer*2&&matrixCount[1]==!!(miss%5)+(peer&&miss/5));
+  if(local&&!matrixCount[1])assert(readCount[1]==1&&readCount[0]==2+peer);
+  saved+=readCount[0]-readCount[1];++count;
+ }
+ cod1TurretWatches[0].base=0;
+ assert(saved>0);
+ for(int edit=0;edit<16;edit++){
+  Path path={0};C1MapPerception p={0,&path};C1ActorSight o={0};
+  C1FActorTagCall c={2,1,0,0,{1},ActorSightCurrent,&o};
+  cod1FaceTagOperation=&c;o.update=&p;cod1Sight=&o;
+  if(edit==1)c.sourcePose=3;
+  if(edit==2)c.scripted=0;
+  if(edit==3)c.jumper=1;
+  if(edit==4)c.poseRead=1;
+  if(edit==5)c.genericBefore.used=0;
+  if(edit==6)c.current=NULL;
+  if(edit==7)c.context=NULL;
+  if(edit==8)cod1FaceTagOperation=NULL;
+  cod1NativeDObjEnabled=edit==9;
+  o.cancelled=edit==10;o.checking=edit==11;o.initial=edit==12;
+  path.interrupt=edit==13;path.cover=edit==14;
+  cod1TurretWatches[1].base=edit==15;
+  assert(ActorMapSightEnclosed(&c)==(edit==0));
+ }
+ cod1TurretWatches[1].base=0;cod1FaceTagOperation=NULL;cod1Sight=NULL;
+ printf("PASS %d cached and fresh eyes, matrix mutations, owner changes, provider counts and enclosed pose guards\n",count);
+}
 int main(void){
  int count=0,controller=0;
+ eyeCases();
  for(unsigned mask=0;mask<128;mask++)for(unsigned source=0;source<6;source++)
  for(int mutate=0;mutate<6;mutate++){
   Path path={mask&1,mask&2,mask&4,mask&8};
-  Pair pair={{mask&16},mask&32};
+  Pair pair={{mask&16},(mask&32)?&path:NULL};
   C1MapPerception p={source==1||source==5,source==1?NULL:&path};
   C1ActorSight o={0};
   int callback=source==1||source==2||source==3;
@@ -146,6 +256,33 @@ def function(text, name):
     return text[start:text.index("\n}", start) + 2]
 
 
+def check_pose_callers(pose, tags):
+    """A local sight sample may reuse only the enclosing matrix checks."""
+    overlay = ROOT / "tools/source-revisions/campaign/src/game/gsc_host"
+    source = (overlay / "g_cod1_actor_source_tags.inc").read_text(encoding="utf-8")
+    direct = function(pose, "ActorMapPhysicalPose")
+    alternate = function(pose, "ActorFacePhysicalPose")
+    assert direct.index("c->sourcePose=3") < direct.index("ActorMapSightPose(")
+    assert alternate.index("c->sourcePose>1") < alternate.index("ActorFaceModelPose(")
+    assert "ActorSourceTagSample(" in function(tags, "ActorFaceModelPose")
+    route = function(source, "ActorSourceTagSample")
+    assert route.index("c->sourcePose==2&&ActorMapSightUpdate()") < route.index("ActorMapSightPose(")
+    # Any additional caller of this private chain needs its own review.
+    names = (b"ActorFaceModelPose", b"ActorSourceTagSample", b"ActorMapSightPose")
+    token = rb"(" + b"|".join(names) + rb")"
+    hosts = {p.name: p for folder in (HOST, overlay) for p in folder.iterdir()
+             if p.suffix in (".inc", ".c", ".h")}
+    calls = []
+    for path in hosts.values():
+        data = path.read_bytes()
+        if not any(n in data for n in names):
+            continue
+        data = re.sub(rb"/\*.*?\*/|//[^\n]*", b"", data, flags=re.DOTALL)
+        data = re.sub(rb"\bstatic\s+int\s+" + token + rb"\s*\(", b"", data)
+        calls.extend(re.findall(rb"\b" + token + rb"\b", data))
+    assert sorted(calls) == [b"ActorFaceModelPose"] * 2 + [b"ActorMapSightPose"] * 2 + [b"ActorSourceTagSample"]
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--asan", action="store_true")
@@ -153,15 +290,32 @@ def main():
     sight = (HOST / "g_cod1_actor_spawn_sight.inc").read_text(encoding="utf-8")
     sense = (HOST / "g_cod1_actor_map_perception.inc").read_text(encoding="utf-8")
     controller = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_scripted_controller.inc").read_text(encoding="utf-8")
+    pose = (HOST / "g_cod1_actor_map_sight_pose.inc").read_text(encoding="utf-8")
+    tags = (ROOT / "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_face_tags.inc").read_text(encoding="utf-8")
+    check_pose_callers(pose, tags)
+    before, after = function(tags, "ActorFaceTagMatrixRead").split("ActorFaceModelPose(c,r,facial,&pose)")
+    assert before.index("ActorFaceTagResource(c)") < before.index("!ActorFaceTagFence(c)")
+    assert after.index("!ActorFaceTagFence(c)") < after.index("memcpy(out,matrix,64)")
+    sample = function(sight, "ActorSightSample")
+    assert sample.index("held=ActorSightSynchronous(o)") < sample.index("if(!ActorSightCurrent(o)")
+    assert sample.index("if(!ActorSightCurrent(o)") < sample.index("ActorSightPeerEye(o,&other,&held)")
+    observer = sample[sample.index(" eye=o->cache;"):sample.index(' why="fog";')]
+    assert observer.index("held=0") < observer.index("ActorFaceTagMatrixRead")
+    assert "ActorSightCurrent(o)" in sample[sample.index(' why="fog";'):]
+    core = function(pose, "ActorMapSightPose")
+    assert core.count("!enclosed&&!ActorFaceTagFence(c)") == 2
+    assert "enclosed=ActorMapSightEnclosed(c)" in core
     before, after = function(controller, "ActorControllerCurrent").split("o->current(o->context)")
     assert "ActorControllerScope(o)" in before and "ActorControllerScope(o)" in after
     assert "ActorMapPerceptionSnapshot(o->update)" in function(sight, "ActorSightSame")
     code = "\n".join((function(sense, "ActorMapPerceptionSame"),
                       function(sense, "ActorMapPerceptionCurrent"),
-                      function(sight, "ActorSightLocalPath"), function(sight, "ActorSightCurrent")))
+                      function(sight, "ActorSightLocalPath"), function(sight, "ActorSightCurrent"),
+                      function(sight, "ActorSightSynchronous"), function(sight, "ActorSightPeerEye"),
+                      function(pose, "ActorMapSightEnclosed")))
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
-        (path / "owner.c").write_text(CHECK.replace("/* production */", code), encoding="utf-8")
+        (path / "owner.c").write_text(CHECK.replace("/* production */", code).replace("/* observer */", observer), encoding="utf-8")
         flags = ["/Od", "/fsanitize=address", "/Zi"] if args.asan else ["/O2"]
         subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", *flags,
                         "owner.c", "/link", "/incremental:no"], check=True, cwd=path)

@@ -111,6 +111,15 @@ int MapSessionBeginLook(const GscActorLookRequest*q,int(*current)(void*),void*ct
     current!=session_map_look_nodes_current||l->nonce!=(uintptr_t)ctx||!session_map_actor_look_scope(l))return 0;
  l->taken=0;return 1;
 }
+/* Only the issued AimAtPos borrow, between BeginLook and consumption.
+ * Never grant permission to a tag query, a copy or an expired command. */
+int MapSessionActiveAim(const GscActorLookRequest*q,int now,int(*current)(void*),void*ctx){
+ const SessionMapActorLookLease*l=sessionMapLookValidation;
+ return l&&l->borrowed&&!l->checking&&!l->committed&&l->taken>=0&&l->taken<=2&&
+        current==session_map_look_nodes_current&&ctx&&l->nonce==(uintptr_t)ctx&&
+        now==l->hostNow&&q==&l->q&&q->method==GSC_ACTOR_LOOK_AIM_AT_POS&&
+        session_map_actor_look_scope(l);
+}
 extern int R232MapSpawnLook(const GscRuntime*,const GscEntityRef*,int(*)(void*),void*,
                             const GscActorLookRequest*);
 /* Startup owns bucket zero. During a live frame only an issued spawn

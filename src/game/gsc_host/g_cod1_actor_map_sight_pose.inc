@@ -43,6 +43,15 @@ static int ActorMapLocalProjection(C1FActorTagCall*c){
 static int ActorMapSightUpdate(void){
  return cod1Sight&&(cod1Sight->initial||cod1Sight->update||cod1Sight->script||(cod1Sight->pair&&cod1Sight->pair->reading));
 }
+/* A sight matrix on the local UPDATE path enters here from
+ * ActorFaceTagMatrixRead between its resource and result fences. The
+ * projection, local clip lookup, sampling, controller and matrix math
+ * call no provider. All other readers retain both inner fences. */
+static int ActorMapSightEnclosed(const C1FActorTagCall*c){
+ return c==cod1FaceTagOperation&&c->sourcePose==2&&c->genericBefore.used&&
+    c->scripted&&!c->jumper&&!c->poseRead&&c->current==ActorSightCurrent&&
+    c->context==cod1Sight&&!cod1NativeDObjEnabled&&ActorSightSynchronous(cod1Sight);
+}
 /* INIT can select branch weights before the first MAIN has selected
  * a clip. The projection and the parent walk below have already checked
  * each positive row against its server clock. Require the complete live
@@ -82,12 +91,13 @@ static int ActorMapSightPose(C1FActorTagCall*c,C1FActorTagResource*r,
  unsigned char active[C1GA_COUNT];
  const c1XAnimTree_t*tree;
  unsigned i,count=0;
- int partial=0;
+ int partial=0,enclosed;
  float controller[6];
  if(!c||!r||!r->full||!r->full->assembly||!out||!bones||
     (c->sourcePose==3?!ActorMapLocalProjection(c):
-     !ActorMapSightUpdate()||!ActorSightTagOwned(c,NULL)||!ActorSightProjection(cod1Sight))||
-    !ActorFaceTagFence(c)||cod1NativeDObjEnabled||
+     !ActorMapSightUpdate()||!ActorSightTagOwned(c,NULL)||!ActorSightProjection(cod1Sight)))return 0;
+ enclosed=ActorMapSightEnclosed(c);
+ if((!enclosed&&!ActorFaceTagFence(c))||cod1NativeDObjEnabled||
     !(tree=ActorMapTreeForLease(&c->lease))||tree->count!=C1GA_COUNT)return 0;
  memset(&bank,0,sizeof(bank));memset(active,0,sizeof(active));
  bank.bones=r->full->assembly->topology.boneCount;
@@ -144,7 +154,7 @@ static int ActorMapSightPose(C1FActorTagCall*c,C1FActorTagResource*r,
   }
  }else if(!C1ASC14_Sample(&bank,nodes,count,out,128,partial))return 0;
  if(!ActorPronePosePacket(&c->actorBefore,c->now,controller)||
-    !C1APP14_Apply(r->full,controller,out,bank.bones)||!ActorFaceTagFence(c))return 0;
+    !C1APP14_Apply(r->full,controller,out,bank.bones)||(!enclosed&&!ActorFaceTagFence(c)))return 0;
  *bones=bank.bones;return 1;
 }
 

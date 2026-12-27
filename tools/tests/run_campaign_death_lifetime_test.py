@@ -311,7 +311,7 @@ def main():
     angle = query[query.index("static int ActorFloatRouteAngle("):]
     angle = angle[:angle.index("\n}") + 2]
     placed = (HOST / "g_cod1_actor_placed_init.inc").read_text(encoding="utf-8")
-    pending = placed[placed.index("static int ActorMapPendingCommand("):]
+    pending = placed[placed.index("static int ActorMapPendingCommand(const cod1ActorRecord_t*a,"):]
     pending = pending[:pending.index("\n}") + 2]
     ready = (ROOT / "src/game/gsc_host/g_cod1_actor_map_ready.inc").read_text(encoding="utf-8")
     tags = ready[ready.index("static int ActorMapPendingTagLease("):]

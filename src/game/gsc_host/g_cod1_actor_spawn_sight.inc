@@ -357,6 +357,13 @@ static int ActorSightCurrent(void*ctx){
  o->checking=0;
  return ok;
 }
+/* Only these UPDATE owners have no provider, prior-frame read, mounted
+ * weapon, death lease, player obstruction or watched resource in their
+ * validation. This is a local classification, never a saved receipt. */
+static int ActorSightSynchronous(const C1ActorSight*o){
+ return o&&o==cod1Sight&&!o->checking&&ActorSightLocalPath(o)&&!o->actor.turretMount.mounted&&
+    (!o->pair||(!o->pair->prior&&o->pair->actor.alive&&!o->pair->actor.turretMount.mounted));
+}
 static int ActorSightDeathTagLease(C1FActorTagCall*c){
  const C1ActorSight*o=cod1Sight;
  const C1SightPeer*p;
@@ -412,21 +419,22 @@ static int ActorSightOwner(const GscEntityRef*ref,const cod1ActorLease_t*t){
  if(!ref->epoch&&!ref->slot&&!ref->generation)return 0;
  return ActorRefEqual(ref,&t->entity)?1:-1;
 }
-static int ActorSightPeerEye(C1ActorSight*o,C1ActorEyeCache*out){
+static int ActorSightPeerEye(C1ActorSight*o,C1ActorEyeCache*out,int*held){
  C1SightPeer*p=o->pair;
  C1ActorEyeCache eye=p->cache;
  float matrix[16];
  const cod1ActorLease_t*t=&o->target;
  if(!eye.valid||!eye.direction||eye.tick!=o->now||memcmp(&eye.lease,t,sizeof(*t))){
   int read;
-  if(!o->now||!ActorSightCurrent(o))return 0;
+  if(!o->now||(!*held&&!ActorSightCurrent(o)))return 0;
+  *held=0;
   p->reading=1;
   read=ActorFaceTagMatrixRead(p->ref,"BIP01 HEAD",o->now,matrix,ActorSightCurrent,o,p->prior);
   p->reading=0;
   if(!read||!ActorEyeMatrixOrigin(matrix,eye.origin)||!ActorEyeHeading(matrix,eye.forward))return 0;
   eye.tick=o->now;eye.valid=eye.direction=1;eye.lease=*t;
  }
- if(!ActorSightCurrent(o))return 0;
+ if(!*held&&!ActorSightCurrent(o))return 0;
  *out=eye;return 1;
 }
 /* Other live assignments do not turn an unrelated opponent into the
@@ -451,7 +459,7 @@ static int ActorSightSample(const C1VisibilityPlan*p,const cod1ActorLease_t*t,ch
  cod1DirectFogVisibility_t fog={0},after;
  float end[3],matrix[16];
  GscEntityRef ref=l->entity;
- int enemy,favorite,goal,required,ok=0;
+ int enemy,favorite,goal,required,held,ok=0;
  uint32_t hit=0;
  const char*why="ownership";
  if(cod1Sight){ActorSightCancel();return 0;}
@@ -500,6 +508,10 @@ static int ActorSightSample(const C1VisibilityPlan*p,const cod1ActorLease_t*t,ch
   }
  }else o->ps=level.clients->ps;
  why="target ownership";
+ /* The projection, relation tests and cached eye reads below are local.
+  * Any actual matrix request consumes this proof before entering the
+  * resource/pose path. Never carry it over a provider or a fog query. */
+ held=ActorSightSynchronous(o);
  if(!ActorSightCurrent(o)||!ActorSightProjection(o))goto done;
  why="target";
  d=&o->actor.defaults.allocation;ps=&o->ps;
@@ -509,18 +521,19 @@ static int ActorSightSample(const C1VisibilityPlan*p,const cod1ActorLease_t*t,ch
  if(isPeer){
   why="target head";
   if(!isfinite(o->pair->actor.defaults.allocation.visibilitythreshold)||
-     !ActorSightPeerEye(o,&other))goto done;
+     !ActorSightPeerEye(o,&other,&held))goto done;
   memcpy(end,other.origin,12);
  }else if((ps->leanf&&!BG_Cod1LeanActive(ps))||
     !ActorSightPlayer(o->targetBody.r.currentOrigin,BG_Cod1LeanEyeHeight(ps),ps->viewangles[YAW],ps->leanf,end))goto done;
  why="head";
  eye=o->cache;
  if(!eye.valid||!eye.direction||eye.tick!=o->now||memcmp(&eye.lease,l,sizeof(*l))){
+  held=0;
   if(!o->now||!ActorFaceTagMatrixRead(&ref,"BIP01 HEAD",o->now,matrix,ActorSightCurrent,o,NULL)||
      !ActorEyeMatrixOrigin(matrix,eye.origin)||!ActorEyeHeading(matrix,eye.forward))goto done;
   eye.tick=o->now;eye.valid=eye.direction=1;eye.lease=*l;
  }
- if(!eye.direction||!ActorSightCurrent(o))goto done;
+ if(!eye.direction||(!held&&!ActorSightCurrent(o)))goto done;
  why="fog";
  if(d->maxsightdistsqrd&&(!G_Cod1DirectFogVisibility(&fog)||!ActorSightCurrent(o)))goto done;
  required=ActorSightRequired(&eye,end,d->fovcosine,d->maxsightdistsqrd,fog.squared,enemy||favorite);

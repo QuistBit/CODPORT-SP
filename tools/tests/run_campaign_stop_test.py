@@ -1295,7 +1295,7 @@ def stop_guard():
     a = select.index("static int ActorMapStopShape(")
     b = select.index("static int ActorMapBaseDeath(", a)
     placed = (host / "g_cod1_actor_placed_init.inc").read_text(encoding="utf-8")
-    first = placed.index("static int ActorMapPendingCommand(")
+    first = placed.index("static int ActorMapPendingCommand(const cod1ActorRecord_t*a,")
     pending = placed[first:placed.index("\n}", first) + 2] + "\n"
     c = stance.index("static int StanceRouteCurrent(")
     d = stance.index("static int r243_stance_game_query(", c)

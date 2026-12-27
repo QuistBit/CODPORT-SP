@@ -105,6 +105,19 @@ static int ActorMapDeathSightLease(const GscEntityRef*e,cod1ActorLease_t*l){
 static int ActorMapAnimationLease(const GscEntityRef*e,cod1ActorLease_t*l,const GscActorAnimationRequest*q,void*w){
  ++animationReads;return q->method==1;
 }
+/* Only the issued request is live. Keep the two callback identities
+ * and address of the forwarded command distinct. */
+typedef struct {
+ const GscActorLookRequest *borrowed;GscActorLookRequest q;
+ int checking,committed,taken,hostNow,valid;uintptr_t nonce;
+} SessionMapActorLookLease;
+static SessionMapActorLookLease*sessionMapLookValidation;
+static int session_map_look_nodes_current(void*ctx){return ctx==&live;}
+static int session_map_actor_look_scope(const SessionMapActorLookLease*l){return l->valid;}
+static int ActorMapPendingAim(const cod1ActorRecord_t*a,const GscActorAnimationRequest*q,const GscActorLookRequest*look){
+ return a==cod1Actors&&!q&&look&&look->method==GSC_ACTOR_LOOK_AIM_AT_POS;
+}
+/* active aim */
 /* look lease */
 /* head */
 static int count;
@@ -146,6 +159,31 @@ int main(void){
    ++tag.entity.generation;assert(!ActorLookAllocation(&call,&lease));--tag.entity.generation;
    tag.method=GSC_ACTOR_LOOK_SHOOT;assert(!ActorLookAllocation(&call,&lease));
    tag.method=GSC_ACTOR_LOOK_AIM_AT_POS;assert(!ActorLookAllocation(&call,&lease));
+   {
+    C1ALCall sample=call;SessionMapActorLookLease s={0};
+    cod1ActorLease_t bind={0};GscActorLookRequest copy;
+    sample.mapEye=2;sample.now=s.hostNow=tag.now_ms=250;
+    s.q=copy=tag;s.valid=1;s.borrowed=&tag;
+    sample.copy=&copy;sample.source=&s.q;
+    sample.current=session_map_look_nodes_current;sample.ctx=&sample;
+    s.nonce=(uintptr_t)&sample;
+    assert(!ActorMapPendingAimRead(&sample,&bind));sessionMapLookValidation=&s;
+    for(int stage=0;stage<3;stage++){
+     s.taken=stage;
+     assert(ActorMapPendingAimRead(&sample,&bind));
+#define NO_AIM(field,bad) do{unsigned char save[sizeof(field)];memcpy(save,&(field),sizeof(field));(field)=(bad); \
+     assert(!ActorMapPendingAimRead(&sample,&bind));memcpy(&(field),save,sizeof(field));}while(0)
+     NO_AIM(s.taken,-1);NO_AIM(s.taken,3);NO_AIM(s.valid,0);NO_AIM(s.checking,1);
+     NO_AIM(s.committed,1);NO_AIM(s.hostNow,249);NO_AIM(s.borrowed,NULL);
+     NO_AIM(sample.ctx,&s);NO_AIM(sample.source,&copy);NO_AIM(sample.copy,NULL);
+     NO_AIM(sample.current,SessionTag);NO_AIM(sample.mapEye,1);NO_AIM(sample.mapCommand,&m);
+     NO_AIM(sample.bytes,1);NO_AIM(copy.method,GSC_ACTOR_LOOK_SHOOT);
+     NO_AIM(sample.entity.generation,sample.entity.generation+1);NO_AIM(pending,0);
+#undef NO_AIM
+    }
+    sessionMapLookValidation=NULL;
+    puts("PASS issued AimAtPos before SET 6, 51 stale and wrong-lane refusals");
+   }
    assert(deathReads==1);
   }
   pending=0;call.copy=NULL;call.current=ActorLookFence;
@@ -601,8 +639,12 @@ def main():
     fixture = fixture.replace("/* look lease */", source[a:source.index("\n}", a) + 2] + "\n/* look lease */")
     a = source.index("static int ActorMapOpponentLease(")
     fixture = fixture.replace("/* look lease */", source[a:source.index("\n}", a) + 2] + "\n/* look lease */")
-    a = source.index("static int ActorLookAllocation(")
-    fixture = fixture.replace("/* look lease */", source[a:source.index("\n}", a) + 2])
+    session = (HOST.parent.parent / "cod1_gsc/gsc_session_map_actor_look.inc").read_text(encoding="utf-8")
+    a = session.index("int MapSessionActiveAim(")
+    fixture = fixture.replace("/* active aim */", session[a:session.index("\n}", a) + 2])
+    a = source.index("static int ActorMapPendingAimRead(")
+    b = source.index("static int ActorLookAllocation(", a)
+    fixture = fixture.replace("/* look lease */", source[a:source.index("\n}", b) + 2])
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
         for name, code in (("eye", fixture), ("clock", time_fixture())):

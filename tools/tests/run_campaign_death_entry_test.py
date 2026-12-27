@@ -25,7 +25,9 @@ static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){
  return a->slot==b->slot&&a->generation==b->generation&&a->epoch==b->epoch;
 }
 enum { GSC_ACTOR_ANIMATION_SET=2,GSC_ACTOR_ANIMATION_CLEAR=1,GSC_ACTOR_INTERRUPT_POINT=15,GSC_ACTOR_ANIMATION_ORIENT_MODE=8 };
-typedef struct { unsigned method,scalar_bits[3];char notify[64];struct {unsigned ordinal;} animation[2]; } GscActorAnimationRequest;
+typedef struct { unsigned method,scalar_bits[3];char notify[64];struct {unsigned ordinal;} animation[6]; } GscActorAnimationRequest;
+typedef struct { int method; } GscActorLookRequest;
+enum { GSC_ACTOR_ANIMATION_AIM_NODES=18,GSC_ACTOR_LOOK_AIM_AT_POS=1 };
 enum { COD1_ACTOR_CAPACITY=1,C1GA_COUNT=16,GSC_ACTOR_ANIMATION_FLAGGED_RESTART=6,GSC_ACTOR_ANIMATION_KNOB=14,GSC_ACTOR_ANIMATION_FLAGGED_ALL=12,
        GSC_ACTOR_ANIMATION_KNOB_ALL=7,GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART=11,GSC_ACTOR_ANIMATION_FLAGGED_KNOB=16,GSC_ACTOR_ANIMATION_KNOB_RESTART=19 };
 typedef struct { int children;unsigned flags,parent; } c1agt14Definition_t;
@@ -73,6 +75,7 @@ typedef struct {
  uint64_t goalGraphReceipt,pathGraphReceipt;
  cod1ActorScriptedController_t scriptedController;
  c1apr14State_t pose;
+ unsigned aimNodes154[6];
 } cod1ActorRecord_t;
 typedef struct { unsigned node; } C1AC14Node;
 static struct { int integer; } g_debugMove;
@@ -566,6 +569,33 @@ int main(void){
    }
    q.method=GSC_ACTOR_ANIMATION_SET;
    assert(ActorMapPendingCommand(a,0)&&ActorMapPendingCommand(a,&q));
+   {
+    GscActorAnimationRequest aim={0};
+    GscActorLookRequest look={GSC_ACTOR_LOOK_AIM_AT_POS};
+    const unsigned nodes[6]={42,40,41,17,15,16};
+    unsigned j;
+    aim.method=GSC_ACTOR_ANIMATION_AIM_NODES;
+    for(j=0;j<6;j++)a->aimNodes154[j]=aim.animation[j].ordinal=nodes[j];
+    assert(ActorMapPendingAim(a,&aim,0)&&ActorMapPendingAim(a,0,&look));
+    assert(!ActorMapPendingAim(a,&aim,&look)&&!ActorMapPendingAim(a,0,0));
+    for(j=0;j<6;j++){
+     aim.animation[j].ordinal=a->aimNodes154[j]=18;
+     assert(!ActorMapPendingAim(a,&aim,0)&&!ActorMapPendingAim(a,0,&look));
+     aim.animation[j].ordinal=a->aimNodes154[j]=nodes[j];
+    }
+#define CHECK_OLD_AIM(change,restore) do{change; \
+    assert(!ActorMapPendingAim(a,&aim,0)&&!ActorMapPendingAim(a,0,&look));restore;}while(0)
+    CHECK_OLD_AIM(--m->lastSelectionFrame,++m->lastSelectionFrame);
+    CHECK_OLD_AIM(++m->currentSource,--m->currentSource);
+    CHECK_OLD_AIM(a->alive=1,a->alive=0);
+    CHECK_OLD_AIM(++a->combat.receipt,--a->combat.receipt);
+    CHECK_OLD_AIM(++a->goal.assignment,--a->goal.assignment);
+    CHECK_OLD_AIM(m->invalid=1,m->invalid=0);
+#undef CHECK_OLD_AIM
+    assert(ActorMapPendingAim(a,&aim,0)&&ActorMapPendingAim(a,0,&look));
+    puts("PASS active outgoing aim and look, invalid terminal lifetimes rejected");
+    memset(a->aimNodes154,0,sizeof(a->aimNodes154));
+   }
    assert(ActorStanceAccess(a,0)&&!ActorStanceAccess(a,1));
    --m->lastSelectionFrame;assert(!ActorStanceAccess(a,0));++m->lastSelectionFrame;
    ++m->currentSource;assert(!ActorStanceAccess(a,0));--m->currentSource;
@@ -768,6 +798,9 @@ def main():
               function(selection, "ActorMapUnroutedDeath"), function(selection, "ActorMapGoalDeath"),
               function(selection, "ActorMapBaseDeath"),
               function(placed, "ActorMapPendingGait"), function(placed, "ActorMapPendingNode"), function(placed, "ActorMapPendingCommand"),
+              next(line for line in (overlay / "g_cod1_actor_locomotion_resources.inc").read_text(encoding="utf-8").splitlines()
+                   if line.startswith("static int ActorAimLeaf(")),
+              placed[placed.index("static int ActorMapPendingAim("):placed.index("\n}", placed.index("static int ActorMapPendingAim("))+2],
               function(stance, "ActorStanceAccess"),
               function(controller, "ActorControllerActualRead"),
               function(controller, "ActorControllerActualCommit"),
