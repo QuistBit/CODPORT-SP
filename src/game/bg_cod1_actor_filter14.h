@@ -227,7 +227,14 @@ static int C1AF14ScanInner(const unsigned char *p,const C1AF14Frame *v,C1AF14Sta
     speed=(float)((double)y*y+(double)x*x);
     if(speed<1){
         x=C1PFFloat(p,0x398);y=C1PFFloat(p,0x39c);
-        if((x==0 && y==0)||fabsf(x)>1000000||fabsf(y)>1000000)return 0;
+        if(x==0 && y==0){
+/* A pending negotiation edge owns the pause at the end of the approach.
+ * Keep the route and its timers through selection. The ordinary zero
+ * direction case still requires the separate stationary scan. */
+if(!C1PFShort(p,0x386))return 0;
+s.classified=0;*out=s;return 1;
+}
+if(fabsf(x)>1000000||fabsf(y)>1000000)return 0;
         x=(float)((double)x*190.0);y=(float)((double)y*190.0);
         speed=190.0f*190.0f;
     }

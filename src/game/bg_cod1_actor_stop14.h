@@ -20,7 +20,7 @@ typedef struct {
 static int C1AS14Discard(const unsigned char*p,const C1AF14Frame*v){
     float x,y;
     if(!p||!v||!C1AF14Validate(p,v)||v->now<v->timeout||v->nonzero11d0||
-       C1PFFloat(p,0x398)!=0||C1PFFloat(p,0x39c)!=0)return 0;
+       C1PFFloat(p,0x398)!=0||C1PFFloat(p,0x39c)!=0||C1PFShort(p,0x386))return 0;
     x=(float)((double)v->delta[0]*20.0);
     y=(float)((double)v->delta[1]*20.0);
     return (float)((double)y*y+(double)x*x)<1.0f;

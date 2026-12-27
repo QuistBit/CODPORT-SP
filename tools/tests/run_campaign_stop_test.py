@@ -104,6 +104,40 @@ static void separation(void){
  assert(!C1AS14Separate(pos,peer,root,50,out,NULL,NULL)&&C1AS14AtClaim(pos,peer)<0);
  printf("PASS %d contact dispatch decisions, %d horizontal intervals, claim, alias and stale input\n",count,steps);
 }
+/* Six-point path, all five possible approach indices. Compare the
+ * observable movement class, count, timers and cursor against GAME. */
+static void negotiationStop(C1AF14Frame input){
+ unsigned char path[C1PF_BYTES]={0},old[C1PF_BYTES];
+ static const float speed[]={0,.025f,.0499f};
+ FILE *f=fopen("negotiation.bin","wb");int n=0;
+ assert(f);
+ C1PFSetShort(path,0x380,6);C1PFSetShort(path,0x382,6);
+ C1PFSetFloat(path,0x39c,-0.f);
+ for(int lower=1;lower<6;lower++)for(int cat=1;cat<=7;cat+=6)
+ for(int k=0;k<3;k++)for(int contact=0;contact<=1;contact++)
+ for(int wait=0;wait<=50;wait+=50)for(int due=-50;due<=400;due+=450)
+ for(int cursor=-1;cursor<=1;cursor+=2){
+  C1AF14Frame v=input,saved;C1AF14Stage step;
+  v.now=253700;v.timeout=v.now+wait;v.deadline=v.now+due;
+  v.nonzero11d0=contact;v.delta[0]=-speed[k];v.category=cat;
+  C1PFSetShort(path,0x386,lower);C1PFSetShort(path,0x384,cursor);
+  C1PFSetShort(path,0x38a,cursor<0?31:2047);
+  saved=v;memcpy(old,path,sizeof(old));
+  assert(!C1AS14Discard(path,&v)&&C1AF14Resolve(path,&v,&step));
+  assert(!memcmp(old,path,sizeof(old))&&!memcmp(&saved,&v,sizeof(v)));
+  assert(!step.store774&&!step.store6fe&&!step.retire&&!step.pairedStop);
+  assert(step.store770==(contact&&!wait));
+  int data[]={step.classified,C1PFShort(path,0x380),step.deadline-v.now,
+   step.timeout-v.now,step.tail,C1PFShort(path,0x384)&65535,step.retire};
+  assert(fwrite(data,1,sizeof(data),f)==sizeof(data));++n;
+ }
+ assert(n==480&&!fclose(f));
+ for(int bad=-1;bad<=6;bad+=7){
+  C1AF14Stage out,copy;memset(&out,0x5c,sizeof(out));copy=out;
+  C1PFSetShort(path,0x386,bad);
+  assert(!C1AS14Discard(path,&input)&&!C1AF14Resolve(path,&input,&out)&&!memcmp(&copy,&out,sizeof(out)));
+ }
+}
 int main(void){
  compareIntervals();separation();
  static const float d[]={-80,-79.999f,-30,-29.999f,-24,-18,0,18,24,29.999f,30,79.999f,80};
@@ -156,9 +190,9 @@ int main(void){
  REJECT(C1AS14Scan(NULL)<0);
  for(i=0;i<C1AF14_ROWS;i++)v.members[i].kind=C1AF14_FREE;
  v.now=32500;v.category=1;v.owner=15;v.members[15].kind=C1AF14_ACTOR;v.empty778=1;
- C1PFSetShort(path,0x380,2);C1PFSetShort(path,0x382,7);C1PFSetShort(path,0x386,1);
+ C1PFSetShort(path,0x380,2);C1PFSetShort(path,0x382,7);C1PFSetShort(path,0x386,0);
  C1PFSetShort(path,0x38a,2047);C1PFSetFloat(path,0x3a4,1);
- memcpy(old,path,sizeof(old));input=v;
+ negotiationStop(v);memcpy(old,path,sizeof(old));input=v;
  assert(C1AS14Discard(path,&v)&&!C1AF14Resolve(path,&v,&first));
  assert(!memcmp(path,old,sizeof(path))&&!memcmp(&input,&v,sizeof(v)));
  v.delta[0]=.0499f;assert(C1AS14Discard(path,&v));
@@ -1206,6 +1240,10 @@ def main():
         subprocess.run([path / "stop.exe"], cwd=path, check=True)
         # 50AF0 to 50C83. Each interval was sampled with a client
         # and an Actor peer. Only the two deltas and draw count remain.
+        probe = (path / "negotiation.bin").read_bytes()
+        assert len(probe) == 480 * 28
+        assert hashlib.sha256(probe).hexdigest() == "bb9a3c1802612c015e51c8634364a711b8d108430e92fdb4577f6083a205f9d1"
+        print("PASS 480 stationary approaches, contact precedence and signed cursor")
         raw = (path / "departure.bin").read_bytes()
         assert len(raw) == 32768 * 9
         digest = hashlib.sha256(raw).hexdigest()
