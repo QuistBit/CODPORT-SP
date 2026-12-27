@@ -459,7 +459,9 @@ void RE_BeginFrame( stereoFrame_t stereoFrame ) {
 	//
 
 	// fog control
-	if ( glConfig.NVFogAvailable && r_nv_fogdist_mode->modified ) {
+	/* GLW_InitExtensions clears NVFogMode on a new context. The archived
+	 * cvar can already be clean at this point. Mode 0 is invalid for glFog. */
+	if ( glConfig.NVFogAvailable && ( !glConfig.NVFogMode || r_nv_fogdist_mode->modified ) ) {
 		r_nv_fogdist_mode->modified = qfalse;
 		if ( !Q_stricmp( r_nv_fogdist_mode->string, "GL_EYE_PLANE_ABSOLUTE_NV" ) ) {
 			glConfig.NVFogMode = (int)GL_EYE_PLANE_ABSOLUTE_NV;
