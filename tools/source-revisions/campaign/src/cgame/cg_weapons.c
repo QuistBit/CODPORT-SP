@@ -4290,7 +4290,18 @@ void CG_OutOfAmmoChange( void ) {
 	//
 
 	// didn't have available alternative or equivalent, try another weap in the bank
-	CG_WeaponIndex( cg.weaponSelect, &bank, &cycle );     // get bank/cycle of current weapon
+	if ( !CG_WeaponIndex( cg.weaponSelect, &bank, &cycle ) ) {
+		/* A CoD variant may share ammunition without having an RTCW bank.
+		 * Use the same occupied slots and ammo checks as next-weapon.
+		 * With no eligible replacement, keep the current selection. */
+		if ( cgs.cod1MapEntities && cgs.gametype == GT_SINGLE_PLAYER &&
+			 cg.snap && !cg.snap->ps.aiChar && CW_WeaponDef( cg.weaponSelect ) ) {
+			CG_Cod1CycleSlot( 1 );
+		} else {
+			CG_NextWeap( qtrue );
+		}
+		return;
+	}
 
 	for ( i = cycle; i < maxWeapsInBank; i++ ) {
 		equiv = getNextWeapInBank( bank, i );
