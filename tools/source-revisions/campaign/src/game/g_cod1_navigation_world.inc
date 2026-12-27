@@ -26,6 +26,10 @@ typedef struct {
  unsigned full;
  unsigned char owner[offsetof(C1NWRow,shape)],state[C1NW_HEAD],shape[sizeof(entityShared_t)-C1NW_TAIL];
 } C1NWView;
+/* The empty variant owns exactly the tag and the canonical zero
+ * active/kind/allocation header. Its payload has no lifetime, like an
+ * unused saved span. The all-ones value cannot be an active span tag. */
+enum { C1NW_EMPTY_BYTES=offsetof(C1NWView,owner)+offsetof(C1NWRow,flags) };
 /* No implicit padding in an active view. The complete owner includes
  * the canonical C1NWRow padding before the live shape. */
 typedef char C1NWTight[(sizeof(C1NWView)==sizeof(unsigned)+offsetof(C1NWRow,shape)+
@@ -172,7 +176,7 @@ static int Cod1NavigationGrenade(const gentity_t*e,const GscEntityRef*ref){
  * live entity. Compare their complete bytes without two temporary copies.
  * All padding in a captured row is initially zero. */
 static int Cod1NavigationObserve(unsigned slot,unsigned mask,C1NWRow*out,const C1NWRow*expected,C1NWAction action){
- static const C1NWView blank={0};
+ static const C1NWView blank={~0u};
  C1NWView*view=action==C1NW_ROW?NULL:cod1NavigationWorld.rows+slot;
  static const C1NWRow empty={0};
  C1NWRow v;gentity_t*e=g_entities+slot;C1PathEntityRecord*r=cod1PathEntities+slot;unsigned contents;
@@ -181,8 +185,8 @@ static int Cod1NavigationObserve(unsigned slot,unsigned mask,C1NWRow*out,const C
  int scriptContents;
  if(!e->inuse){
   if(view){
-   if(action==C1NW_CURRENT)return R242ExactATRBytesEqual(view,&blank,sizeof(blank));
-   memset(view,0,sizeof(*view));return 1;
+   if(action==C1NW_CURRENT)return !memcmp(view,&blank,C1NW_EMPTY_BYTES);
+   memcpy(view,&blank,C1NW_EMPTY_BYTES);return 1;
   }
   if(expected)return R242ExactATRBytesEqual(expected,&empty,sizeof(empty));
   memset(out,0,sizeof(*out));return 1;
@@ -343,7 +347,7 @@ void G_Cod1NavigationWorldEnd(uint64_t receipt){
  if(!receipt||receipt!=cod1NavigationWorld.receipt)return;
  if(cod1NavigationWorld.busy){cod1NavigationWorld.cancelled=1;return;}
  /* Private value rows are unreadable without the published receipt.
-  * Begin rewrites every view, including empty slots, and all selected
+  * Begin rewrites every selected view, empty header and selected
   * spans before publication. Failure and cancellation publish nothing. */
  cod1NavigationWorld.receipt=0;cod1NavigationWorld.epoch=0;
 }

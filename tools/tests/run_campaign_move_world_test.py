@@ -60,6 +60,7 @@ static C1PathEntityRecord cod1PathEntities[2];
 static gclient_t g_clients[2];
 static struct {int maxclients,time,restarted,spawning,num_entities;gclient_t*clients;}level;
 static int current,reciprocal,itemLive,vehicle,loop;
+static unsigned capturedGeneration=2;
 #define CONTENTS_ITEM 256
 #define CONTENTS_TRIGGER 0x40000000
 typedef struct {uint64_t selection,serial;} C1CWItem;
@@ -71,7 +72,7 @@ static int Cod1PathVehicle(const GscEntityRef*q){return q->slot==1?vehicle:0;}
 static void G_Cod1TriggerMultipleTouch(void){}
 static void G_FreeEntity(void){}
 static int G_Cod1EntityCapture(gentity_t*e,GscEntityRef*out){
- out->slot=(unsigned)(e-g_entities);if(loop){out->generation=2;out->epoch=3;}return e->inuse;
+ out->slot=(unsigned)(e-g_entities);if(loop){out->generation=capturedGeneration;out->epoch=3;}return e->inuse;
 }
 static int G_Cod1EntitySameAllocation(const GscEntityRef*q){return current&&q&&q->slot<2;}
 #include "channels.inc"
@@ -402,6 +403,66 @@ static void checkNavigation(void){
  }
  printf("PASS %u navigation byte mutations, zero and nonzero spans, slot and epoch changes\n",mutations);
 }
+
+/* The unused bytes after an empty header are not a previous lease.
+ * A new active lifetime must supply a fresh allocation, body and span. */
+static void checkEmptyRecords(void){
+ const unsigned mask=0x820011;
+ uint64_t receipt=0,stale;
+ C1NWView*view=cod1NavigationWorld.rows+1,active,blank;
+ gentity_t*e=g_entities+1;
+ C1NWRow contact,zero;
+ memset(&zero,0,sizeof(zero));
+ unsigned char*bytes=(unsigned char*)view;
+ memset(g_entities,0,sizeof(g_entities));memset(cod1PathEntities,0,sizeof(cod1PathEntities));
+ current=1;role=1;loop=1;level.num_entities=2;
+ e->inuse=e->neverFree=1;e->s.number=1;
+ e->s.cod1TurretTick=113;e->r.embedded.cod1TurretTick=29;
+ assert(G_Cod1NavigationWorldBegin(mask,&receipt));
+ active=*view;assert(active.full==1);
+ G_Cod1NavigationWorldEnd(receipt);e->inuse=0;
+ memset(view,0x6d,sizeof(*view));
+ assert(G_Cod1NavigationWorldBegin(mask,&receipt));
+ blank=*view;assert(blank.full==~0u);
+ assert(C1NW_EMPTY_BYTES==sizeof(unsigned)+offsetof(C1NWRow,flags));
+ for(unsigned i=sizeof(unsigned);i<C1NW_EMPTY_BYTES;i++)assert(!bytes[i]);
+ for(unsigned i=0;i<C1NW_EMPTY_BYTES;i++){
+  bytes[i]^=1;assert(!Cod1NavigationObserve(1,mask,NULL,NULL,C1NW_CURRENT));bytes[i]^=1;
+ }
+ *view=active;assert(!Cod1NavigationObserve(1,mask,NULL,NULL,C1NW_CURRENT));
+ memcpy(view,&blank,C1NW_EMPTY_BYTES);
+ assert(G_Cod1NavigationWorldCurrent(receipt));
+ memset(&contact,0xcc,sizeof(contact));
+ assert(Cod1NavigationWorldRow(1,mask,&contact)&&!memcmp(&contact,&zero,sizeof(zero)));
+ /* Even a matching stale payload and a forged selection bit cannot
+  * turn a retired identity into a live one. */
+ e->inuse=1;view->full=active.full;
+ assert(!G_Cod1NavigationWorldCurrent(receipt));
+ e->inuse=0;assert(G_Cod1NavigationWorldBegin(mask,&receipt));
+ *view=active;view->full=~0u;
+ assert(!G_Cod1NavigationWorldCurrent(receipt));
+ stale=receipt;
+ level.num_entities=1;
+ assert(G_Cod1NavigationWorldBegin(mask,&receipt)&&!G_Cod1NavigationWorldCurrent(stale));
+ G_Cod1NavigationWorldEnd(receipt);
+ level.num_entities=2;e->inuse=1;current=0;stale=receipt;
+ assert(!G_Cod1NavigationWorldBegin(mask,&receipt)&&receipt==stale);
+ current=1;e->s.cod1TurretTick++;e->r.mins[0]=42;
+ assert(G_Cod1NavigationWorldBegin(mask,&receipt)&&receipt!=stale);
+ assert(G_Cod1NavigationWorldCurrent(receipt)&&memcmp(view,&active,sizeof(active)));
+ assert(!memcmp(cod1NavigationWorld.span[1],(const unsigned char*)e+C1NW_HEAD,C1NW_SPAN));
+ ++capturedGeneration;
+ assert(!G_Cod1NavigationWorldCurrent(receipt));
+ assert(G_Cod1NavigationWorldBegin(mask,&receipt));
+ assert(Cod1NavigationWorldRow(1,mask,&contact)&&contact.ref.generation==capturedGeneration);
+ assert(!memcmp(view->owner,&contact,sizeof(view->owner)));
+ memcpy(view->owner,active.owner,C1NW_EMPTY_BYTES-sizeof(unsigned));
+ assert(!G_Cod1NavigationWorldCurrent(receipt));
+ capturedGeneration=2;
+ printf("PASS %u protected empty header bytes, retired payload, tag replacement, shrink and failed growth\n",
+        (unsigned)C1NW_EMPTY_BYTES);
+}
+
 static int passed,rejected;
 static unsigned comparisons;
 static void checkBytes(unsigned mask,const C1NWRow*row){
@@ -637,6 +698,7 @@ int main(void){
  modelFields();assert(fields==128+257+257);
  healthFields();assert(fields==128+257+257+12);
  checkNavigation();
+ checkEmptyRecords();
  printf("PASS world rows=%d refused=%d flags=%d\n",passed,rejected,fields);
  return 0;
 }
