@@ -38,6 +38,9 @@ If you have questions concerning this license or the applicable additional terms
 #include "../game/bg_cod1_inventory.h"
 
 static pmove_t cg_pmove;
+#ifdef CG_COD1_LINK_PREDICTION
+#include "cg_cod1_link_prediction.inc"
+#endif
 
 static int cg_numSolidEntities;
 static centity_t   *cg_solidEntities[MAX_ENTITIES_IN_SNAPSHOT];
@@ -555,6 +558,10 @@ void CG_PredictPlayerState( void ) {
 	vec3_t deltaAngles;
 	usercmd_t previousRawCmd;
 	qboolean previousRawValid = qfalse;
+	snapshot_t *predictionFrame;
+#ifdef CG_COD1_LINK_PREDICTION
+	cgCod1LinkRead_t bound = {0};
+#endif
 
 	cg.hyperspace = qfalse; // will be set if touching a trigger_teleport
 
@@ -632,13 +639,13 @@ void CG_PredictPlayerState( void ) {
 	// the server time is beyond our current cg.time,
 	// because predicted player positions are going to
 	// be ahead of everything else anyway
-	if ( cg.nextSnap && !cg.nextFrameTeleport && !cg.thisFrameTeleport ) {
-		cg.predictedPlayerState = cg.nextSnap->ps;
-		cg.physicsTime = cg.nextSnap->serverTime;
-	} else {
-		cg.predictedPlayerState = cg.snap->ps;
-		cg.physicsTime = cg.snap->serverTime;
-	}
+	predictionFrame = cg.nextSnap && !cg.nextFrameTeleport && !cg.thisFrameTeleport
+		? cg.nextSnap : cg.snap;
+	cg.predictedPlayerState = predictionFrame->ps;
+	cg.physicsTime = predictionFrame->serverTime;
+#ifdef CG_COD1_LINK_PREDICTION
+	if ( !CG_Cod1LinkBegin( &bound, predictionFrame ) ) return;
+#endif
 
 	if ( pmove_msec.integer < 8 ) {
 		trap_Cvar_Set( "pmove_msec", "8" );
@@ -678,7 +685,14 @@ void CG_PredictPlayerState( void ) {
 		}
 
 		if ( cg_pmove.pmove_fixed ) {
-			PM_UpdateViewAngles( cg_pmove.ps, &cg_pmove.cmd, CG_Trace );
+#ifdef CG_COD1_LINK_PREDICTION
+			if ( bound.frame ) {
+				if ( !CG_Cod1LinkStep( &bound, 1 ) ) return;
+			} else
+#endif
+			{
+				PM_UpdateViewAngles( cg_pmove.ps, &cg_pmove.cmd, CG_Trace );
+			}
 		}
 
 		// don't do anything if the time is before the snapshot player time
@@ -702,7 +716,11 @@ void CG_PredictPlayerState( void ) {
 		// from the snapshot, but on a wan we will have
 		// to predict several commands to get to the point
 		// we want to compare
-		if ( cg.predictedPlayerState.commandTime == oldPlayerState.commandTime ) {
+		if ( cg.predictedPlayerState.commandTime == oldPlayerState.commandTime
+#ifdef CG_COD1_LINK_PREDICTION
+			 && ( !bound.frame || cg.thisFrameTeleport )
+#endif
+			 ) {
 			vec3_t delta;
 			float len;
 
@@ -778,7 +796,14 @@ void CG_PredictPlayerState( void ) {
 			}
 		}
 
-		Pmove( &cg_pmove );
+#ifdef CG_COD1_LINK_PREDICTION
+		if ( bound.frame ) {
+			if ( !CG_Cod1LinkStep( &bound, 0 ) ) return;
+		} else
+#endif
+		{
+			Pmove( &cg_pmove );
+		}
 
 		moved = qtrue;
 

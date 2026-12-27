@@ -35,7 +35,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "bg_public.h"
 #include "bg_local.h"
 #include "bg_cod1_stance.h"
-#if defined(GAMEDLL) && defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+#if defined(CGAMEDLL) || (defined(GAMEDLL) && defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP)
 #include "bg_cod1_link_posture.h"
 #else
 #include "bg_cod1_posture_state.h"
@@ -4725,10 +4725,9 @@ Pmove
 Can be called by either the server or the client
 ================
 */
-#if defined(GAMEDLL) && defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+#if defined(CGAMEDLL) || (defined(GAMEDLL) && defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP)
 static int cod1BoundRunning,cod1BoundNested;
 #include "bg_cod1_link_move.h"
-extern int G_Cod1LinkCommand(pmove_t *);
 
 /* Use the existing post-timer consumer. No replay through ordinary
  * movement is legal after a rejected or partially completed command. */
@@ -4738,7 +4737,7 @@ static int PM_Cod1AfterTimer(pmove_t *m,const pml_t *slice,int requested){
     PM_Weapon();
     return 1;
 }
-int PM_Cod1BoundRun(pmove_t *move,int (*current)(void *),void *owner){
+static int PM_Cod1BoundStep(pmove_t *move,int (*current)(void *),void *owner,int preAngles){
     cod1ProneOrientation_t pose={0};
     extern vmCvar_t bg_prone_yawcap,bg_prone_softyawedge;
     cod1LinkProfile_t profile={&pose,bg_prone_yawcap.integer,
@@ -4751,13 +4750,38 @@ int PM_Cod1BoundRun(pmove_t *move,int (*current)(void *),void *owner){
         return C1LC_UNAVAILABLE;
     profile.allowLeft=!(move->ps->stats[STAT_COD1_MODE]&COD1_BLOCK_LEAN_LEFT);
     profile.allowRight=!(move->ps->stats[STAT_COD1_MODE]&COD1_BLOCK_LEAN_RIGHT);
+    if(preAngles)
+        return PM_Cod1LinkPreAngles(move,&profile,pml.msec,pml.frametime)?C1LC_OK:C1LC_UNAVAILABLE;
     pm=move;
     return PM_Cod1LinkCommand(move,&profile);
 }
+#ifdef CGAMEDLL
+int PM_Cod1BoundMode(int mode){
+    return BG_Cod1LinkBound(mode);
+}
+/* The snapshot owns prediction, never a GAME entity. Keep the saved pml
+ * duration for the fixed-step look before command-time filtering. */
+int PM_Cod1PredictBound(pmove_t *move,int (*current)(void *),void *owner,int preAngles){
+    int result;
+    if(cod1BoundRunning){cod1BoundNested=1;return C1LC_INTERRUPTED;}
+    if(!owner || !current || !current(owner))return C1LC_UNAVAILABLE;
+    cod1BoundRunning=1;cod1BoundNested=0;
+    result=PM_Cod1BoundStep(move,current,owner,preAngles);
+    cod1BoundRunning=0;
+    return cod1BoundNested || !current(owner)?C1LC_INTERRUPTED:result;
+}
+#else
+extern int G_Cod1LinkCommand(pmove_t *);
+int PM_Cod1BoundRun(pmove_t *move,int (*current)(void *),void *owner){
+    return PM_Cod1BoundStep(move,current,owner,0);
+}
+#endif
 #endif
 
 int Pmove( pmove_t *pmove ) {
-#if defined(GAMEDLL) && defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+#ifdef CGAMEDLL
+    if(cod1BoundRunning){cod1BoundNested=1;return C1LC_INTERRUPTED;}
+#elif defined(GAMEDLL) && defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
     if(cod1BoundRunning){cod1BoundNested=1;return C1LC_INTERRUPTED;}
     if(pmove && pmove->ps && BG_Cod1LinkBound(pmove->ps->cod1LinkMode)){
         int result;

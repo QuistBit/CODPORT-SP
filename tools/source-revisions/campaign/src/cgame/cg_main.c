@@ -253,6 +253,7 @@ vmCvar_t cg_blinktime;      //----(SA)	added
 vmCvar_t cg_smoothClients;
 vmCvar_t pmove_fixed;
 vmCvar_t pmove_msec;
+vmCvar_t bg_prone_yawcap, bg_prone_softyawedge;
 
 // Rafael - particle switch
 vmCvar_t cg_wolfparticles;
@@ -473,6 +474,8 @@ cvarTable_t cvarTable[] = {
 
 	{ &pmove_fixed, "pmove_fixed", "0", 0},
 	{ &pmove_msec, "pmove_msec", "8", 0},
+    { &bg_prone_yawcap, "bg_prone_yawcap", "85", CVAR_CHEAT },
+    { &bg_prone_softyawedge, "bg_prone_softyawedge", "1", CVAR_CHEAT },
 	{ &cg_smallFont, "ui_smallFont", "0.25", CVAR_ARCHIVE},
 	{ &cg_bigFont, "ui_bigFont", "0.4", CVAR_ARCHIVE},
 	{ &cg_hudFiles, "cg_hudFiles", "ui/hud.txt", CVAR_ARCHIVE},
