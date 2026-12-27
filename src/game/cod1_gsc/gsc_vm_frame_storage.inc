@@ -35,6 +35,19 @@ static int frame_local_read(GscRuntime *r,const Frame *f,int index,Value *out) {
     *out=f->classic->locals[index].value;
     return 1;
 }
+#if defined(GSC_FRAME_ARRAY_ROOTS)
+/* Shared by interpreter assignments and the campaign wait payload.
+ * Frame release resets the complete header before any subsequent push. */
+static void frame_classic_value_store(Frame *f,int index,const Value *value) {
+    Value *dest=&f->classic->locals[index].value;
+    *dest=*value;
+    if((unsigned)index<32u){
+        uint32_t bit=(uint32_t)1<<index;
+        if(dest->kind==V_ARRAY)f->classic_nonarrays&=~bit;
+        else f->classic_nonarrays|=bit;
+    }
+}
+#endif
 static int frame_local_store(GscRuntime *r,Frame *f,int index,const Value *value,int line) {
     StackValue fresh={0};
     if(index<0 || index>=f->local_count)return rfail(r,line,"invalid local slot");
@@ -42,7 +55,11 @@ static int frame_local_store(GscRuntime *r,Frame *f,int index,const Value *value
         if(!stack_value_pack(f->compact->strings,value,&fresh))return rfail(r,line,"cannot store compact local");
         stack_value_clear(f->compact->strings,&f->compact->values[index]);
         f->compact->values[index]=fresh;
+#if defined(GSC_FRAME_ARRAY_ROOTS)
+    }else frame_classic_value_store(f,index,value);
+#else
     }else f->classic->locals[index].value=*value;
+#endif
     return 1;
 }
 static int stack_reserve_key(GscRuntime *r,Frame *f,int key,int line) {

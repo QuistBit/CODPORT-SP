@@ -110,9 +110,59 @@ static void check_single_store(void){
         }
     }
 }
+typedef struct { Frame *frame; int next; } LocalWalk;
+static int compare_classic_slot(GscRuntime*r,uint32_t*id,const uint64_t*token,void*context){
+    LocalWalk *w=context;Frame*f=w->frame;Value*cell;
+    while(w->next<f->local_count&&f->classic->locals[w->next].value.kind!=V_ARRAY)w->next++;
+    assert(r==&v&&w->next<f->local_count);
+    cell=&f->classic->locals[w->next++].value;
+    assert(id==&cell->array&&token==&cell->object_token);
+    return 1;
+}
+static void compare_classic_roots(Task*t){
+    Frame*f=t->frames;LocalWalk walk={f,0};
+    assert(array_task_handles(&v,t,compare_classic_slot,&walk));
+    while(walk.next<f->local_count)assert(f->classic->locals[walk.next++].value.kind!=V_ARRAY);
+}
+static void check_classic_roots(void){
+    int i;Task*t;Frame*f;Value scalar={0},array={0};uint32_t random=7,known=0;
+    reset();v.task_count=1;t=v.tasks;t->depth=1;t->status=TASK_SLEEP;f=t->frames;
+    f->classic=GSC_RUNTIME_CALLOC(1,sizeof(*f->classic));assert(f->classic);
+    f->local_count=MAX_LOCALS;scalar.kind=V_NUMBER;
+    /* Unindexed slots fall back to reading their actual cells. */
+    for(i=0;i<MAX_LOCALS;i++)reference(&f->classic->locals[i].value,1+i);
+    assert(!f->classic_nonarrays);compare_classic_roots(t);
+    for(i=0;i<4096;i++){
+        int slot,write;uint32_t bit;
+        random=random*1664525u+1013904223u;
+        slot=(int)((random>>16)%MAX_LOCALS);write=(random>>31)!=0;bit=(uint32_t)1<<slot;
+        reference(&array,1+random%N);
+        assert(frame_local_store(&v,f,slot,write?&array:&scalar,1));
+        known=write?(known&~bit):(known|bit);
+        assert(f->classic_nonarrays==known);compare_classic_roots(t);
+    }
+    for(i=0;i<MAX_LOCALS;i++)assert(frame_local_store(&v,f,i,&scalar,1));
+    assert(f->classic_nonarrays==UINT32_MAX);compare_classic_roots(t);
+    /* A waiting task can be written by a different executing task. */
+    t->status=TASK_EVENT;t->event_scope=EVENT_LEVEL;strcpy(t->event,"arrived");
+    t->event_count=1;t->event_slots[0]=MAX_LOCALS-1;reference(&array,N);
+    assert(payload_deliver(&v,NULL,"arrived",&array,1,1)==1&&t->status==TASK_READY);
+    assert(f->classic_nonarrays==(UINT32_MAX>>1));compare_classic_roots(t);
+    Value *live=&f->classic->locals[MAX_LOCALS-1].value;
+    assert(live->array==N);live->object_token++;
+    assert(!array_collect_safe_point(&v)&&strstr(v.error,"root invalid"));
+    assert(v.array_count==N&&live->array==N);v.error[0]=0;live->object_token--;
+    assert(array_collect_safe_point(&v)&&v.array_count==1&&live->array==1);
+    compare_classic_roots(t);
+    t->status=TASK_EVENT;
+    assert(payload_deliver(&v,NULL,"arrived",NULL,0,1)==1);
+    assert(live->kind==V_UNDEFINED&&f->classic_nonarrays==UINT32_MAX);
+    compare_classic_roots(t);frame_release(f);
+    assert(!f->classic&&!f->local_count&&!f->classic_nonarrays);
+}
 static void check_identity(void){
     int i;
-    check_single_store();
+    check_single_store();check_classic_roots();
     reset();
     reference(&v.game_array_root,1);
     for(i=0;i<N;i++)reference(&v.array_entries[i].value,1+(i+1)%N);

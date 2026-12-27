@@ -27,13 +27,22 @@ static int array_task_handles(GscRuntime *r,Task *t,ArrayTaskHandleVisit visit,v
     for(f=0;f<t->depth;f++) {
         Frame *frame=t->frames+f;
         if(frame->self.kind==V_ARRAY&&!visit(r,&frame->self.array,&frame->self.object_token,context))return 0;
+        if(!frame->local_count)continue;
         if(frame->compact) {
             for(k=0;k<frame->local_count;k++) {
                 StackValue *v=frame->compact->values+k;
                 if(v->kind==V_ARRAY&&!visit(r,&v->u.reference.id,&v->u.reference.token,context))return 0;
             }
         } else {
+            /* A newly constructed or unindexed frame has no exclusions.
+             * GC rewrites only the ID of an existing array. Both classic
+             * value writers update the mask before the next callback. */
+            uint32_t candidates=~frame->classic_nonarrays;
+            if((unsigned)frame->local_count<32u)
+                candidates&=((uint32_t)1<<frame->local_count)-1u;
+            if(!candidates&&frame->local_count<=32)continue;
             for(k=0;k<frame->local_count;k++) {
+                if(k<32&&(frame->classic_nonarrays&((uint32_t)1<<k)))continue;
                 Value *v=&frame->classic->locals[k].value;
                 if(v->kind==V_ARRAY&&!visit(r,&v->array,&v->object_token,context))return 0;
             }
