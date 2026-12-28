@@ -1,0 +1,71 @@
+{
+  "schema": "actor-retail-attempts-v1",
+  "status": "NO_FRAMES",
+  "runs": [
+    {
+      "map": "training",
+      "requested": "software",
+      "stage": "Steam client unavailable",
+      "files_match": true,
+      "owned_child_reaped": true,
+      "timed_out": true,
+      "exit": 1,
+      "logs": {
+        "output": {
+          "digest": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "frames": 0,
+          "renderer": null
+        }
+      }
+    },
+    {
+      "map": "training",
+      "requested": "software",
+      "stage": "hardware change prompt",
+      "files_match": true,
+      "owned_child_reaped": true,
+      "timed_out": true,
+      "exit": 1,
+      "logs": {
+        "output": {
+          "digest": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "frames": 0,
+          "renderer": null
+        }
+      }
+    },
+    {
+      "map": "training",
+      "requested": "software",
+      "stage": "GDI Generic GL feature check",
+      "files_match": true,
+      "owned_child_reaped": true,
+      "timed_out": true,
+      "exit": 1,
+      "logs": {
+        "profile": {
+          "digest": {
+            "bytes": 2379,
+            "sha256": "7e5d932bccc7e6ff631bdc4caa960c0ab6f0d3c178c01caafd7eff524b2d8b44"
+          },
+          "frames": 0,
+          "renderer": "GL_RENDERER: GDI Generic"
+        },
+        "output": {
+          "digest": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "frames": 0,
+          "renderer": null
+        }
+      }
+    }
+  ]
+}
