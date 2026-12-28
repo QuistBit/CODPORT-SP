@@ -1368,8 +1368,95 @@ static void root_issue_cases(void){
     assert(count==3072);
     puts("PASS 3072 registration, legacy, binding and teardown combinations, and seal replacement");
 }
+static GscNativeRegistry *original_registry;
+static int definition_calls,retire_definition;
+static int alternate_definition(void *user,const GscNativeValue *args,int argc,
+                                GscNativeValue *result,char *error,size_t size){
+    GscRuntime *r=user;
+    assert(r==&runtime);
+    ++definition_calls;
+    assert(!gsc_native_registry_matches_global(r->native_registry,r->native_isdefined_import,
+                                                alternate_definition,r));
+    if(!bridge_isdefined_callback(user,args,argc,result,error,size))return 0;
+    /* Even a callback that leaves the known binding in place must be
+     * observed through the ordinary exit guard. */
+    r->native_registry=original_registry;
+    if(retire_definition)live=0;
+    return 1;
+}
+static void definition_cases(void){
+    static const int kinds[]={V_UNDEFINED,V_NUMBER,V_STRING,V_VECTOR,V_ENTITY};
+    for(int form=0;form<2;form++)for(int k=0;k<5;k++)for(int mode=0;mode<5;mode++){
+        Task *t=setup_pair();
+        GscRuntime *r=&runtime;
+        GscBreakdown55 scope={0};
+        int budget=8000,checks,slot;
+        Value a={0},ret={0};
+        char error[128];
+        GscNativeEntryInfo entry;
+        GscNativeRegistry *alternate=NULL;
+        Expr *e=&expressions[2];
+        assemble(EMPTY_RETURN);
+        r->native_readonly_scan=mode!=1;
+        r->readonly_context.developer_after_program=program_pair;
+        scope.clock=clock_read;r->r55_breakdown_scope=mode==2?&scope:NULL;
+        assert(bridge_init(r,error,sizeof(error)));
+        original_registry=r->native_registry;slot=r->native_isdefined_import;
+        assert(gsc_native_registry_matches_global(original_registry,slot,bridge_isdefined_callback,r));
+        assert(!gsc_native_registry_matches_global(NULL,slot,bridge_isdefined_callback,r));
+        assert(!gsc_native_registry_matches_global(original_registry,-1,bridge_isdefined_callback,r));
+        assert(!gsc_native_registry_matches_global(original_registry,gsc_native_registry_count(original_registry),bridge_isdefined_callback,r));
+        assert(!gsc_native_registry_matches_global(original_registry,slot,bridge_isdefined_callback,t));
+        assert(!gsc_native_registry_matches_global(original_registry,slot,NULL,r));
+        assert(!gsc_native_registry_matches_global(original_registry,slot,alternate_definition,r));
+        definition_calls=0;retire_definition=mode==4;
+        if(mode>=3){
+            assert(gsc_native_registry_get(original_registry,slot,&entry));
+            alternate=gsc_native_registry_new();assert(alternate);
+            assert(gsc_native_registry_add(alternate,&entry.contract,&slot,error,sizeof(error)));
+            assert(slot==r->native_isdefined_import);
+            assert(gsc_native_registry_bind_global(alternate,slot,alternate_definition,r,error,sizeof(error)));
+            assert(!gsc_native_registry_matches_global(alternate,slot,alternate_definition,r));
+            assert(gsc_native_registry_seal(alternate,error,sizeof(error)));
+            r->native_registry=alternate;
+        }
+        a.kind=kinds[k];a.entity=t->certificate.owner;
+        if(a.kind==V_STRING)strcpy(a.str,"value");
+        if(a.kind==V_NUMBER)scalar_integer(&a,8);
+        e->kind=form?E_NATIVE_CALL:E_ISDEFINED;
+        e->call_binding=GSC_EXPR_TARGET_BUILTIN;e->target=find_builtin("isdefined");
+        e->argc=1;e->args[0]=e->a=1;strcpy(e->name,"isdefined");
+        assert(results_plain_definition(r,e->target,&a,1,1)==(mode==0&&k<4));
+        assert(!results_plain_definition(r,e->target,&a,1,0));
+        assert(!results_plain_definition(r,e->target,&a,0,1));
+        assert(!results_plain_definition(r,-1,&a,1,1));
+        assert(!results_plain_definition(r,BUILTIN_COUNT,&a,1,1));
+        functions[0].end=1;instructions[0].kind=I_RETURN;instructions[0].expr=2;
+        t->initial_thread_result=&ret;
+        assert(push_frame(r,t,0,NULL,0,&t->initial_self,0));
+        assert(assignment(r,t->frames,"x",a,0));
+        checks=actors;
+        assert(run_task_results(r,t,&budget)==!retire_definition);
+        assert(t->status==TASK_DEAD&&!r->error[0]);
+        if(retire_definition)assert(t->context_retired&&ret.kind==V_UNDEFINED);
+        else assert(ret.kind==V_NUMBER&&ret.integer&&ret.number==(a.kind!=V_UNDEFINED));
+        assert(mode||k==4?actors>checks+1:actors==checks+1);
+        assert(mode==2?(ticks>0&&!scope.failures):!ticks);
+        assert(definition_calls==(mode>=3));
+        assert(r->native_registry==original_registry);
+        assert(r->native_stats.isdefined_dispatches==1&&r->native_stats.isdefined_callbacks==1&&
+               r->native_stats.isdefined_completed==1);
+        t->initial_thread_result=NULL;r->r55_breakdown_scope=NULL;
+        r->native_registry=NULL;
+        if(alternate)gsc_native_registry_free(alternate);
+        gsc_native_registry_free(original_registry);
+        original_registry=NULL;
+    }
+    puts("PASS 50 genuine definition dispatches, registry replacement, receiver loss and observers");
+}
 int main(void){
     int m,one=0;
+    definition_cases();
     root_issue_cases();
     string_comparison_cases();
     boundary_cases();

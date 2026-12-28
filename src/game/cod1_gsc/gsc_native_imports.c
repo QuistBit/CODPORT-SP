@@ -155,6 +155,12 @@ int gsc_native_registry_get(const GscNativeRegistry *r,int index,GscNativeEntryI
     info.implemented=entry_implemented(&r->entries[index]);info.complete=complete(&info.contract);
     *out=info;return 1;
 }
+int gsc_native_registry_matches_global(const GscNativeRegistry *r,int index,
+    GscNativeGlobalCallback callback,const void *user) {
+    return r&&r->sealed&&!r->active&&index>=0&&index<r->count&&callback&&
+        r->entries[index].contract.name_space==GSC_NATIVE_GLOBAL&&
+        r->entries[index].global==callback&&r->entries[index].user==user;
+}
 static unsigned valid_value_type(const GscNativeValue *v) {
     if(!v)return 0;
     switch(v->kind) {

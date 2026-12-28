@@ -522,6 +522,16 @@ static int results_binary_data(const GscRuntime *r,const Expr *e,const Value *a,
     return e->float_arithmetic==2&&(e->op==T_EQ||e->op==T_NE||e->op=='<'||e->op=='>'||
         e->op==T_LE||e->op==T_GE);
 }
+/* On the four plain kinds the private predicate performs a tagged read
+ * and updates its counters. Decide BEFORE dispatch, while the actual
+ * callback and its context are known. An entity may call a validator.
+ * The native call, its checks and its result conversion always run. */
+static int results_plain_definition(const GscRuntime *r,int id,const Value *args,int argc,int checked){
+    return argc==1&&id>=0&&id<BUILTIN_COUNT&&builtins[id].expression==builtin_isdefined&&
+        (args->kind==V_UNDEFINED||args->kind==V_STRING||args->kind==V_VECTOR||args->kind==V_NUMBER)&&
+        results_local_read(r,checked)&&gsc_native_registry_matches_global(r->native_registry,
+            r->native_isdefined_import,bridge_isdefined_callback,r);
+}
 /* On success these exact R232 map operations finish with
  * r232_source_context -> console_context -> refresh_state_context.
  * Both the scalar operands and the selected operation must be known
@@ -593,7 +603,10 @@ static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expre
                     if(!state_receiver_after_entry(r,&node->a,line)||
                        !state_field_value(r,&node->a,e->name,line,&value,property,&fieldRead))return 0;
                 } else if(!state_field_read(r,&node->a,e->name,line,&value))return 0;
-            } else if(!R55B_CALL(r,R55B_NATIVE_EXPR,invoke_builtin_expression(r,e->target,&node->a,1,line,&value)))return 0;
+            } else {
+                localOnly=results_plain_definition(r,e->target,&node->a,1,nativeRead);
+                if(!R55B_CALL(r,R55B_NATIVE_EXPR,invoke_builtin_expression(r,e->target,&node->a,1,line,&value)))return 0;
+            }
             done=1;break;
           case E_BINARY:case E_INDEX:
             if(node->phase==0) {
@@ -984,8 +997,11 @@ script_call:
                      e->target==ENTITY_GLOBAL_ISALIVE||e->target==ENTITY_GLOBAL_ISSENTIENT?
                          R55B_CALL(r,R55B_NATIVE_EXPR,predicate_expression(r,e->target,node->args,e->argc,line,&value)):
                      R55B_CALL(r,R55B_NATIVE_EXPR,bridge_getent(r,node->args,e->argc,line,&value))))return 0;
-            } else if(e->call_binding!=GSC_EXPR_TARGET_BUILTIN||
-                      !R55B_CALL(r,R55B_NATIVE_EXPR,invoke_builtin_expression(r,e->target,node->args,e->argc,line,&value)))return 0;
+            } else {
+                if(e->call_binding!=GSC_EXPR_TARGET_BUILTIN)return 0;
+                localOnly=results_plain_definition(r,e->target,node->args,e->argc,nativeRead);
+                if(!R55B_CALL(r,R55B_NATIVE_EXPR,invoke_builtin_expression(r,e->target,node->args,e->argc,line,&value)))return 0;
+            }
             done=1;break;
           default:return rfail(r,line,"unsupported resumable expression kind");
         }
