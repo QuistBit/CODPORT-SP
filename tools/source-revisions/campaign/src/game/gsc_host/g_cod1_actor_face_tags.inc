@@ -105,6 +105,7 @@ static int ActorMapDeathHitLease(const GscEntityRef*ref,cod1ActorLease_t*l){
 static int ActorMapDropTagOwned(const C1FActorTagCall*,uint64_t*);
 static int ActorMapEyeTagOwned(const C1FActorTagCall*,uint64_t*);
 static int ActorMapEyeTagStep(C1FActorTagCall*);
+static int ActorMapEyeTagInputsHeld(const C1FActorTagCall*);
 static int ActorMapLocalPoseOwned(const C1FActorTagCall*);
 static const c1ab14Clip_t*ActorSightClip(const C1FActorTagCall*,unsigned);
 static int ActorSourceTagSample(C1FActorTagCall*,C1FActorTagResource*,c1ab14Accumulator_t*,unsigned*);
@@ -388,6 +389,17 @@ static int ActorFaceModelPose(C1FActorTagCall*c,C1FActorTagResource*r,
 static int ActorFaceTagStartHeld(const C1FActorTagCall*c){
  return !c->models[0]&&ActorMapSightEnclosed(c);
 }
+/* Only after a successful final ActorFaceTagFence. Both exact live readers
+ * have just covered these same two input ranges in ActorFaceTagCurrent.
+ * GetEye repeats Current after its provider. Synchronous sight has no
+ * provider between Current and the copy. Never retain this across a call. */
+static int ActorFaceTagInputsHeld(const C1FActorTagCall*c,const GscEntityRef*actor,const char*name,
+ int(*current)(void*),void*context,const C1ActorPoseRead*read){
+ return c==cod1FaceTagOperation&&!cod1FaceTagExhausted&&c->serial==cod1FaceTagSerial&&
+    c->borrowed==actor&&c->name==name&&c->current==current&&c->context==context&&
+    !read&&!c->poseRead&&!c->models[0]&&c->actorBefore.alive&&!c->actorBefore.turretMount.mounted&&
+    (c->sourcePose==3&&current==ActorLookFence?ActorMapEyeTagInputsHeld(c):ActorMapSightEnclosed(c));
+}
 static int ActorFaceTagMatrixRead(const GscEntityRef *actor,const char *name,int now,float out[16],int(*current)(void*),void *context,const C1ActorPoseRead*read){
  C1FActorTagCall *c=NULL;C1FActorTagResource *r;
  c1aw14Pose_t pose;float matrix[16],facial[2][25];int bone,ok=0;size_t n;
@@ -414,7 +426,10 @@ static int ActorFaceTagMatrixRead(const GscEntityRef *actor,const char *name,int
 
  if(!ActorFaceTagFence(c))goto done;
  n=strlen(c->copiedName)+1;
- if(!ActorGoalBuffers(actor,sizeof(*actor),out,64,NULL,0)||
+ if(ActorFaceTagInputsHeld(c,actor,name,current,context,read)){
+  /* Output privacy and both input/output overlaps are independent. */
+  if(ActorGoalPrivate(out,64)||ActorOverlap(actor,sizeof(*actor),out,64)||ActorOverlap(name,n,out,64))goto done;
+ }else if(!ActorGoalBuffers(actor,sizeof(*actor),out,64,NULL,0)||
     ActorGoalPrivate(name,n)||ActorOverlap(name,n,out,64))goto done;
  memcpy(out,matrix,64);ok=1;
  if(c->sourcePose&&c->jumper&&g_debugMove.integer>1)G_Printf("[386 jumper eye] owner=%u/%u tick=%d tag=%s phase=%.6f jumpWeight=%.6f runWeight=%.6f xyz=%.6f %.6f %.6f\n",c->actor.slot,c->actor.generation,now,c->copiedName,c->genericBefore.nodes[892].phase,c->genericBefore.nodes[892].currentWeight,c->genericBefore.nodes[164].currentWeight,matrix[12],matrix[13],matrix[14]);

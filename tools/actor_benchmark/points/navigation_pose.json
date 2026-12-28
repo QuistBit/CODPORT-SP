@@ -671,6 +671,11 @@
       {
         "anchor": "r=ActorFaceTagResource(c);",
         "after": "if(r&&!c->models[0]){C1PERF_WORK(\"tag_cached\",1);}if(r&&c->models[0]){C1PERF_WORK(\"tag_created\",1);}if(!r){C1PERF_WORK(\"tag_missing\",1);}"
+      },
+      {
+        "hot": true,
+        "anchor": "if(ActorFaceTagInputsHeld(c,actor,name,current,context,read)){",
+        "after": "if(c->sourcePose==2){C1PERF_WORK(\"tag_sight_result_held\",1);}else{C1PERF_WORK(\"tag_eye_result_held\",1);}"
       }
     ]
   },

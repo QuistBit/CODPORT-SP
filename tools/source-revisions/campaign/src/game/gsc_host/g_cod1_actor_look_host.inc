@@ -1017,3 +1017,6 @@ static int ActorMapEyeTagStep(C1FActorTagCall*c){
  if(!ActorMapEyeScopeLocal(c,v)&&!ActorLookScope(v))return 0;
  return ActorFaceTagCurrent(c);
 }
+static int ActorMapEyeTagInputsHeld(const C1FActorTagCall*c){
+ return ActorMapEyeScopeLocal(c,c->context);
+}
