@@ -8,7 +8,7 @@ static struct {int active,cancelled;uint64_t serial;} weaponRegistrationGuard;
 static uint64_t weaponRegistrationSerial;
 static cod1AmmoRegistryReceipt_t weaponRegistrationRegistry;
 static cod1WeaponRegistrationReceipt_t weaponRegistrationStage,weaponRegistrationFresh;
-typedef struct {GscTestItemScene scene;uint64_t serial;int logical_ms,server_time;} WeaponRegistrationLease;
+typedef struct {GscTestItemScene scene;uint64_t serial;int logical_ms,server_time,privateReads;} WeaponRegistrationLease;
 static int WeaponRegistrationPrivate(const void *p,size_t n) {
     int i;const cwDef_t *definition;uintptr_t first=(uintptr_t)p;
     if(n && n>UINTPTR_MAX-first)return 1;
@@ -60,7 +60,7 @@ static int WeaponRegistrationScope(const WeaponRegistrationLease *lease) {
         /* CAR validates every definition byte and its token ownership against
          * the full projection. Reuse its exact descriptor fingerprint here;
          * no callback intervenes before the scene identity check. */
-        CAR_Current(&weaponRegistrationRegistry) &&
+        (lease->privateReads || CAR_Current(&weaponRegistrationRegistry)) &&
         GscTestItemCurrentClockChecked(&lease->scene,1,weaponRegistrationRegistry.descriptorFingerprint,&clock) &&
         lease->scene.registry_revision && lease->scene.registry_revision==gscTestItem.registry_revision &&
         lease->scene.registry_revision==CW_RegistryRevision() &&
@@ -129,10 +129,10 @@ static int WeaponRegistrationModel(const WeaponRegistrationLease *lease,const ch
     out->configstringSlot=slot;out->resource=validated;
     return WeaponRegistrationGet(lease,CS_MODELS+slot,text,sizeof(text)) && !strcmp(text,name);
 }
-static int WeaponRegistrationProject(const WeaponRegistrationLease *lease,int selected,
+static int WeaponRegistrationReadRows(const WeaponRegistrationLease *lease,int selected,
     cod1WeaponRegistrationReceipt_t *out) {
     cod1ItemDescriptor_t descriptor;int index,i,j;unsigned char seen[CW_MAX_DEFS+1];
-    if(!WeaponRegistrationScope(lease) || !WeaponRegistrationMarker(lease) ||
+    if(!WeaponRegistrationMarker(lease) ||
        selected<1 || selected>weaponRegistrationRegistry.weaponCount)return 0;
     memset(out,0,sizeof(*out));memset(seen,0,sizeof(seen));
     out->version=COD1_WEAPON_REGISTRATION_VERSION;out->bytes=sizeof(*out);
@@ -161,7 +161,23 @@ static int WeaponRegistrationProject(const WeaponRegistrationLease *lease,int se
     for(i=0;i<out->count;++i)for(j=0;j<2;++j)
         if(out->rows[i].descriptor.model_present[j] && out->rows[i].descriptor.models[j][0] &&
            !WeaponRegistrationModel(lease,out->rows[i].descriptor.models[j],&out->rows[i].models[j]))return 0;
-    return WeaponRegistrationMarker(lease) && WeaponRegistrationScope(lease);
+    return WeaponRegistrationMarker(lease);
+}
+/* Share just the exact CAR comparison within ONE callback-free projection.
+ * The output is private. CI_Descriptor, CW and the clock read synchronously,
+ * and only the paired server guarantees the remaining reads. Retain every
+ * control, time, cancellation, marker, model and ownership check. On every
+ * exit discard this proof before any caller callback or publication. */
+static int WeaponRegistrationProject(WeaponRegistrationLease *lease,int selected,
+    cod1WeaponRegistrationReceipt_t *out) {
+    int ok;
+    if(!WeaponRegistrationScope(lease))return 0;
+#if defined(COD1_REGISTRATION_READ_API)
+    lease->privateReads=G_Cod1RegistrationReadsActive();
+#endif
+    ok=WeaponRegistrationReadRows(lease,selected,out);
+    lease->privateReads=0;
+    return ok && WeaponRegistrationScope(lease);
 }
 static int WeaponRegistrationBegin(WeaponRegistrationLease *lease) {
     GscSessionClockR50 clock;

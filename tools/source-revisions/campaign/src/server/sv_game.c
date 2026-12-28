@@ -31,6 +31,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "server.h"
 #include "../qcommon/cod1_program_controls.h"
 #include "../qcommon/cod1_capsule_read.h"
+#include "../qcommon/cod1_registration_read.h"
 #include "sv_cod1_shared_api.h"
 #include "sv_cod1_dobj_pose.h"
 #include "sv_cod1_location_trace.h"
@@ -1244,6 +1245,11 @@ static void SV_InitGameVM( qboolean restart ) {
 	 * independent. Old modules decline this offer without changing ABI. */
 	VM_Call(gvm, GAME_COD1_STATE_ABI, COD1_MODEL_READ_API,
 	        CS_MODELS, MAX_MODELS, MAX_QPATH);
+	/* These queries read current cvars, sv.configstrings and the current
+	 * precache bank without entering GAME. No grant or registration writes. */
+	VM_Call(gvm, GAME_COD1_STATE_ABI, COD1_REGISTRATION_READ_API,
+	        CS_COD1_ITEM_PRECACHE, COD1_MODEL_RESOURCE_REFERENCE_VERSION,
+	        sizeof(cod1ModelResourceReference_t));
 	/* Independent offer. An old module never sends this command. */
 	VM_Call(gvm, GAME_COD1_STATE_ABI, COD1_CAPSULE_READ_API,
 	        COD1_SPATIAL_VERSION, sizeof(cod1SpatialTraceQuery_t), sizeof(trace_t));

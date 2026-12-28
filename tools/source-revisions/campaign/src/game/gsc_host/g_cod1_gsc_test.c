@@ -460,6 +460,7 @@ static int GscVehicleMapCurrent(uint64_t epoch){
 #if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
 #define COD1_REGISTRATION_EXTRA_STORAGE(p,n) (GscMapItemStorageProtected(p,n)||GscTestGrenadeStorageProtected(p,n)||GscTestCarbineStorageProtected(p,n)||GscTestTurretStorageProtected(p,n))
 #endif
+#include "../../qcommon/cod1_registration_read.h"
 #include "g_cod1_weapon_registration.inc"
 #include "g_cod1_registered_clip_ammo.inc"
 #include "g_cod1_save_game_host.inc"

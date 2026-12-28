@@ -32,6 +32,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "g_local.h"
 #include "../qcommon/cod1_program_controls.h"
 #include "../qcommon/cod1_capsule_read.h"
+#include "../qcommon/cod1_registration_read.h"
 #include "botlib.h"
 #include "g_cod1_node_host.h"
 #include "g_cod1_path_entity_host.h"
@@ -477,6 +478,8 @@ int vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int a
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
         if(arg0==COD1_CAPSULE_READ_API)
             return G_Cod1AcceptCapsuleReads(arg1,arg2,arg3);
+        if(arg0==COD1_REGISTRATION_READ_API)
+            return G_Cod1AcceptRegistrationReads(arg1,arg2,arg3);
         if(arg0==COD1_MODEL_READ_API)
             return G_Cod1AcceptModelReads(arg1,arg2,arg3);
         if(arg0==COD1_PROGRAM_VALUES_API)

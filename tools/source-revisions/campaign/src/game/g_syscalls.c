@@ -31,6 +31,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "g_local.h"
 #include "../qcommon/cod1_program_controls.h"
 #include "../qcommon/cod1_capsule_read.h"
+#include "../qcommon/cod1_registration_read.h"
 #include "../qcommon/cod1_shared_dobj.h"
 #include "../qcommon/cod1_model_configstring_r50.h"
 
@@ -45,6 +46,7 @@ static int ( QDECL * syscall )( int arg, ... ) = ( int ( QDECL * )( int, ... ) )
 static int cod1ProgramControls;
 static int cod1ProgramValues;
 static int cod1ModelReads,cod1CapsuleReads;
+static int cod1RegistrationReads;
 void dllEntry( int ( QDECL *syscallptr )( int arg,... ) ) {
 #if defined( __MACOS__ )
 #pragma export off
@@ -52,6 +54,7 @@ void dllEntry( int ( QDECL *syscallptr )( int arg,... ) ) {
 	cod1ProgramControls = 0;
 	cod1ProgramValues = 0;
 	cod1ModelReads = cod1CapsuleReads = 0;
+	cod1RegistrationReads = 0;
 	syscall = syscallptr;
 }
 
@@ -227,6 +230,16 @@ int G_Cod1CapsuleReadsActive(void) {
 int trap_Cod1NavigationCapsule(const cod1SpatialTraceQuery_t *query,trace_t *result) {
     if(!G_Cod1CapsuleReadsActive())return COD1_SPATIAL_UNAVAILABLE;
     return syscall(G_COD1_NAVIGATION_CAPSULE,query,result);
+}
+
+int G_Cod1AcceptRegistrationReads(int marker, int version, int bytes) {
+    cod1RegistrationReads = marker == CS_COD1_ITEM_PRECACHE &&
+        version == COD1_MODEL_RESOURCE_REFERENCE_VERSION &&
+        bytes == sizeof(cod1ModelResourceReference_t);
+    return cod1RegistrationReads ? COD1_REGISTRATION_READ_API : -1;
+}
+int G_Cod1RegistrationReadsActive(void) {
+    return cod1RegistrationReads && G_Cod1ModelReadsActive();
 }
 
 int G_Cod1AcceptModelReads(int base, int count, int width) {

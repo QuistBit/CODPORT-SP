@@ -22,10 +22,10 @@ test "$(git hash-object "$tmp/clock.inc")" = f090d87cc755b9c6af29712bad0e5210a93
 test "$(git hash-object "$tmp/item.old")" = 49376d1d38c34e5245445fa46f5f8577eede9853
 test "$(git hash-object "$tmp/item.new")" = 99d989d0d5e3a58ba72affae8649b1ded7166233
 test "$(git hash-object "$tmp/scope.old")" = aac2a63d0073d53798f30147a09d2da904bd5404
-test "$(git hash-object "$tmp/scope.new")" = da0c48846ebcd0311edc272c91c6716f9d4cf5c0
+test "$(git hash-object "$tmp/scope.new")" = 89cda5404a2836e76f4185e69511530ca857fc37
 test "$(git hash-object "$tmp/begin.old")" = f9bba43702a504d9229c997510da6ac8e10ae80a
 test "$(git hash-object "$tmp/begin.new")" = d7448d270736a11c10a72fb0baf83314fc846616
 test "$(git hash-object "$tmp/gsc_session_clock_r50.h")" = 7bc4c0d1d4f62bbcc45385e0dd52a7de8522f035
-test "$(git hash-object "$tmp/test.c")" = 667b5af37c410f21ef738ca5076783b03b1def06
+test "$(git hash-object "$tmp/test.c")" = c4c0f9ff89e39f18c0c7c31229a1b6a5a4e1c134
 cc -std=c11 -O2 -Wall -Wextra -Werror "$tmp/test.c" -o "$tmp/test"
 "$tmp/test"
