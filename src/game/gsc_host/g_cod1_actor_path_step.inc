@@ -1053,7 +1053,9 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
  const int combat=!dying&&!pain&&!traversal&&a->combat.active;
  const int held=combat&&ActorMapRetainedStop(a);
  const int waiting=!dying&&!pain&&!traversal&&!combat&&ActorMapOrdinaryWait(a,q->now);
- const int changedTravel=!dying&&!pain&&!traversal&&!combat&&ActorMapHeldTravelGoal(a);
+ /* Cover and ordinary travel use the same zero-root category while
+  * the outgoing MAIN finishes over the cleared path. */
+ const int changedTravel=!dying&&!pain&&!traversal&&ActorMapHeldTravelGoal(a);
  const int stopped=!dying&&!traversal&&(ActorMapStopped(a)||held||waiting||changedTravel);
  const int orientation=a->defaults.allocation.cell0120;
  const int moving=combat&&ActorMapCombatMoving(a);
@@ -1219,7 +1221,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
   }else if(!combat&&c.overrideMode){
    const cod1ActorOrientationDefaults_t*o=&a->nativeData.orientation;
    if(!ActorMapFixedHeading(c.overrideMode,o->pitch,o->yaw,o->yawCopy,t->alternate,t->base,&t->desired))goto fail;
-  }else if((moving||held)&&!ActorMapTravelAngles(&c,&plan,a,q->now,position,life,t))goto fail;
+  }else if((moving||held||(combat&&changedTravel))&&!ActorMapTravelAngles(&c,&plan,a,q->now,position,life,t))goto fail;
   if(!plan.traverse&&c.notice.target.serial){
    float offset;
    memcpy(&offset,&c.notice.offset,4);

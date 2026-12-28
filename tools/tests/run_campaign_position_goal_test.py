@@ -41,7 +41,7 @@ typedef struct {
  cod1ActorScriptedController_t scriptedController;
  cod1ActorGoalSnapshot_t goal;
  struct {int busy,model,active;} motion;
- struct {int active;uint64_t receipt;GscEntityRef enemy;} combat;
+ struct {int active,coverRoot;uint64_t receipt;GscEntityRef enemy;} combat;
  cod1ActorTurretMount_t turretMount;
  GscEntityRef owner;
  struct {GscEntityRef gun;uint64_t program;int source;} mapTurret;
@@ -57,6 +57,7 @@ typedef struct {const GscActorControllerPrefixRun*returned;GscActorControllerPre
  struct {struct {uint64_t generation;int now;}request;}frame;} C1MapPathOperation;
 #define ActorMapCoverReceipt(...) 0
 #define ActorCoverBinding(...) 0
+#define ActorMapYieldState(...) 0
 typedef struct {uint64_t receipt;int status;float position[3],yaw;} cod1NodeGoalSource_t;
 static int valid=1,bound=1,unrouted=1,ordinary=1,cod1ActorGoalBusy,cod1NormalRecords[1];
 typedef struct {uint64_t selection,aux;} C1MapQueued;
@@ -1147,7 +1148,8 @@ def main():
     initial.extend(function(selection, name) for name in (
         "ActorMapCriticalStopOwner", "ActorMapStopGait", "ActorMapStopShape", "ActorMapStopped",
         "ActorMapCombatTravel", "ActorMapCombatGaitSelection", "ActorMapCombatMoving", "ActorMapCombatStopped", "ActorMapGoalReplaced",
-        "ActorMapChangedTravelShape", "ActorMapChangedTravelSelection",
+        "ActorMapChangedTravelOwner", "ActorMapChangedTravelShape", "ActorMapChangedTravelSelection",
+        "ActorMapChangedCoverTravelGoal",
         "ActorMapChangedTravelGoal", "ActorMapHeldTravelGoal", "ActorMapSelectedPath", "ActorMapControllerPath", "ActorMapRouteDomain"))
     update = (ROOT / "src/game/gsc_host/g_cod1_actor_map_update.inc").read_text(encoding="utf-8")
     initial.append(function(route, "ActorMapRestOwner"))

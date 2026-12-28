@@ -959,7 +959,7 @@ def main():
         controller = (host / "gsc_host/g_cod1_actor_scripted_controller.inc").read_text("utf-8")
         route_owner = (SRC / "gsc_host/g_cod1_actor_map_route.inc").read_text("utf-8")
         shape = [method(selection, name) for name in (
-            "ActorMapGoalReplaced", "ActorMapChangedTravelShape", "ActorMapPendingPositionPop")]
+            "ActorMapGoalReplaced", "ActorMapChangedTravelOwner", "ActorMapChangedTravelShape", "ActorMapPendingPositionPop")]
         shape.extend([method(controller, "ActorMapRawGoalCurrent"),
                       method(route_owner, "ActorMapPositionFields"), method(route_owner, "ActorMapPositionOnGraph")])
         code = code.replace("/* selected position predicates */", "\n".join(shape))

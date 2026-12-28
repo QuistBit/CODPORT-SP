@@ -1531,6 +1531,70 @@ static void validateStop(void){
    cover.mapPath.source=2;cover.mapPath.category=1;
    assert(ActorMapCoverTravel(&cover)&&ActorMapCombatMoving(&cover)&&ActorMapSelectedPath(&cover));
    assert(ActorMapInterruptRow(&cover)==1);
+   /* Physical cover + critical travel. A new node retires the route
+    * while the claim and the old MAIN still have distinct owners. */
+   for(int gait=2;gait<=3;gait++){
+    cod1ActorRecord_t x=cover,bad;
+    x.combat.coverRoot=6;
+    x.scriptedController.actorSerial=x.serial=9;
+    x.scriptedController.entered=1;
+    x.scriptedController.currentSource=x.mapPath.source=gait;
+    x.scriptedController.lastSelectionFrame=x.mapPath.frame;
+    x.scriptedController.selectionSerial=13;
+    x.defaults.allocation.cell025c=1;
+    assert(Cod1ActorCriticalBegin(&x.critical,0)==COD1_CRITICAL_READ_LABEL);
+    assert(ActorMapConsumeState(&x,600,0)&&ActorMapSelectedPath(&x));
+    x.goal.changed=1;++x.goal.assignment;
+    C1PFSetWord(x.defaults.pathWords,0x380,0);
+    C1PFSetShort(x.defaults.pathWords,0x38a,141);
+    assert(!ActorMapOrdinaryStack(&x));
+    x.pathGraphReceipt=0;
+    assert(ActorMapOrdinaryStack(&x)&&ActorMapChangedTravelGoal(&x)&&!ActorMapHeldTravelGoal(&x));
+    assert(!ActorMapSelectedPath(&x)&&!ActorMapCombatMoving(&x)&&!ActorMapCombatRoot(&x));
+#define NO_COVER_TRAVEL(action) do{bad=x;action;assert(!ActorMapChangedCoverTravelGoal(&bad));}while(0)
+    NO_COVER_TRAVEL(bad.alive=0);NO_COVER_TRAVEL(bad.combat.active=0);
+    NO_COVER_TRAVEL(bad.combat.receipt++);NO_COVER_TRAVEL(bad.combat.coverRoot=0);
+    NO_COVER_TRAVEL(bad.turretMount.claimedNode40=0);NO_COVER_TRAVEL(bad.turretMount.mounted=1);
+    NO_COVER_TRAVEL(bad.turretMount.currentStack[0]=2);NO_COVER_TRAVEL(bad.critical.stack[0]=2);
+    NO_COVER_TRAVEL(bad.turretMount.currentStack[1]=7);NO_COVER_TRAVEL(bad.critical.stack[1]=7);
+    NO_COVER_TRAVEL(bad.turretMount.currentTop=0);NO_COVER_TRAVEL(bad.critical.top=0);
+    NO_COVER_TRAVEL(bad.critical.command_count=1);NO_COVER_TRAVEL(bad.critical.top=2);
+    NO_COVER_TRAVEL(++bad.scriptedController.actorSerial);NO_COVER_TRAVEL(bad.scriptedController.invalid=1);
+    NO_COVER_TRAVEL(bad.scriptedController.timer28=101);NO_COVER_TRAVEL(++bad.scriptedController.lastSelectionFrame);
+    NO_COVER_TRAVEL(bad.scriptedController.currentSource=bad.mapPath.source=1);
+    NO_COVER_TRAVEL(bad.mapPath.source=1);NO_COVER_TRAVEL(bad.mapPath.kind=1);
+    NO_COVER_TRAVEL(bad.defaults.allocation.cell0120=2);NO_COVER_TRAVEL(bad.defaults.allocation.cell025c=7);
+    NO_COVER_TRAVEL(bad.goal.assigned=0);NO_COVER_TRAVEL(bad.positionAssignment=bad.goal.assignment);
+    NO_COVER_TRAVEL(++bad.goal.assignment);NO_COVER_TRAVEL(--bad.goal.assignment);
+    NO_COVER_TRAVEL(bad.goal.changed=0);NO_COVER_TRAVEL(bad.pathPlanning=1);
+    NO_COVER_TRAVEL(bad.pathGraphReceipt=bad.goalGraphReceipt);
+    NO_COVER_TRAVEL(C1PFSetShort(bad.defaults.pathWords,0x380,1));
+    NO_COVER_TRAVEL(C1PFSetShort(bad.defaults.pathWords,0x382,1));
+    NO_COVER_TRAVEL(bad.mapPath.contact.serial=1);NO_COVER_TRAVEL(bad.mapPath.timeout=50);
+    NO_COVER_TRAVEL(bad.mapPath.singleWait=1);NO_COVER_TRAVEL(bad.pair=1);NO_COVER_TRAVEL(bad.pair=-1);
+    for(int frame=0;frame<2;frame++){
+     ActorMapStageCritical(&x,x.mapPath.frame+1);
+     assert(ActorMapHeldTravelGoal(&x)&&ActorMapOrdinaryStack(&x));
+     ActorMapSelectCategory(&x,1);ActorFinishCategory(&x);
+     x.scriptedController.lastSelectionFrame=x.mapPath.frame;
+     assert(x.defaults.allocation.cell025c==7&&x.mapPath.goal+1==x.goal.assignment);
+     assert(ActorMapHeldTravelGoal(&x)&&!ActorMapSelectedPath(&x)&&!ActorMapCombatRoot(&x));
+     assert(!x.pathGraphReceipt&&!C1PFWord(x.defaults.pathWords,0x380)&&C1PFShort(x.defaults.pathWords,0x38a)==141);
+    }
+    NO_COVER_TRAVEL(bad.mapPath.frame+=2);
+    assert(Cod1ActorCriticalEnd(&x.critical,0)==COD1_CRITICAL_LEFT);
+    assert(ActorMapOrdinaryStack(&x)&&ActorMapHeldTravelGoal(&x)&&!ActorMapSelectedPath(&x));
+    NO_COVER_TRAVEL(bad.critical.command_count=2);NO_COVER_TRAVEL(bad.critical.command_count=0);
+    for(int op=0;op<4;op++)for(int state=0;state<12;state++){
+     bad=x;bad.critical.commands[0].operation=op;bad.critical.commands[0].state=state;
+     assert(ActorMapHeldTravelGoal(&bad)==(op==3&&!state));
+    }
+#undef NO_COVER_TRAVEL
+    assert(ActorMapConsumeState(&x,750,0)&&!x.turretMount.currentTop&&ActorCoverBinding(&x));
+    assert(ActorMapOrdinaryStack(&x)&&!ActorMapHeldTravelGoal(&x)&&!ActorMapSelectedPath(&x));
+    assert(ActorMapGoalReplaced(&x)&&x.scriptedController.timer28==100);
+   }
+   puts("PASS changed cover node keeps only the outgoing travel MAIN through physical POP");
    {
     cod1ActorRecord_t saved=cod1Actors[0],arrived=cover;
     arrived.scriptedController.timer28=101;arrived.defaults.allocation.cell0120=1;

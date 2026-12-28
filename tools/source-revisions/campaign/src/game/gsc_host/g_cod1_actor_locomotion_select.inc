@@ -245,13 +245,11 @@ static int ActorMapGoalReplaced(const cod1ActorRecord_t*a){
    a->mapPath.goal<a->goal.assignment&&!a->pathGraphReceipt&&
    !C1PFWord((const unsigned char*)a->defaults.pathWords,0x380);
 }
-/* 739A0 has retired both path counts, while 593BE still owns the
- * selected travel animation above state 4. Keep its outgoing assignment
- * through the physical POP. This never grants a route to the new node. */
-static int ActorMapChangedTravelShape(const cod1ActorRecord_t*a){
+/* A new target can retire the route without changing the owner of the
+ * running MAIN. The staged frame may precede the category write. */
+static int ActorMapChangedTravelOwner(const cod1ActorRecord_t*a){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
- if(!a->alive||a->combat.active||a->turretMount.currentStack[0]!=4||
-    a->critical.stack[0]!=4||a->turretMount.claimedNode40||a->turretMount.mounted||
+ if(a->turretMount.mounted||
     !a->serial||m->actorSerial!=a->serial||!m->entered||m->invalid||m->force250||!m->selectionSerial||
     !m->lastSelectionFrame||a->mapPath.frame<m->lastSelectionFrame||
     a->mapPath.frame-m->lastSelectionFrame>1||m->currentSource!=a->mapPath.source||
@@ -268,10 +266,33 @@ static int ActorMapChangedTravelShape(const cod1ActorRecord_t*a){
      (a->defaults.allocation.cell025c!=1||a->mapPath.frame==m->lastSelectionFrame)))return 0;
  return 1;
 }
+/* 739A0 has retired both path counts, while 593BE still owns the
+ * selected travel animation above state 4. Keep its outgoing assignment
+ * through the physical POP. This never grants a route to the new node. */
+static int ActorMapChangedTravelShape(const cod1ActorRecord_t*a){
+ return !a->combat.active&&a->turretMount.currentStack[0]==4&&
+   a->critical.stack[0]==4&&!a->turretMount.claimedNode40&&ActorMapChangedTravelOwner(a);
+}
 static int ActorMapChangedTravelSelection(const cod1ActorRecord_t*a){
  return a->goal.assigned==1&&!a->positionAssignment&&ActorMapChangedTravelShape(a);
 }
+/* 739A0 clears +6F4 on a changed node, but the physical claim at +40
+ * and the travel MAIN above cover survive until 4DC40 consumes POP.
+ * Neither a pending PUSH nor a new claim can establish that ownership. */
+static int ActorMapChangedCoverTravelGoal(const cod1ActorRecord_t*a){
+ if(!a->combat.active||a->turretMount.currentTop!=1||
+    a->turretMount.currentStack[0]!=1||a->turretMount.currentStack[1]!=COD1_CRITICAL_STATE||
+    a->critical.stack[0]!=1||a->goal.assigned!=1||a->positionAssignment||
+    a->combat.receipt!=a->goalGraphReceipt||a->defaults.allocation.cell0120!=4||
+    !GscMapCoverSource(a->combat.coverRoot)||!ActorMapCoverTravel(a)||
+    !ActorMapChangedTravelOwner(a)||ActorMapYieldState(a))return 0;
+ if(a->critical.top==1)
+  return a->critical.stack[1]==COD1_CRITICAL_STATE&&!a->critical.command_count;
+ return !a->critical.top&&a->critical.command_count==1&&
+    a->critical.commands[0].operation==3&&!a->critical.commands[0].state;
+}
 static int ActorMapChangedTravelGoal(const cod1ActorRecord_t*a){
+ if(a->combat.active)return ActorMapChangedCoverTravelGoal(a);
  if(!ActorMapChangedTravelSelection(a))return 0;
  if(!a->turretMount.currentTop)
   return a->critical.top==1&&a->critical.stack[1]==COD1_CRITICAL_STATE&&
@@ -385,7 +406,7 @@ static int ActorMapCombatShape(const cod1ActorRecord_t*a){
  * claim only through the owner's checks and SELECT. Neither movement
  * nor firing may use that selection until SELECT binds the new order. */
 static int ActorMapRetainedCombatShape(const cod1ActorRecord_t*a){
- if(ActorMapCombatShape(a))return 1;
+ if(ActorMapCombatShape(a)||ActorMapChangedCoverTravelGoal(a))return 1;
  return a->alive&&a->mapPath.goal<a->goal.assignment&&
    !a->goal.assigned&&a->goal.changed==1&&a->positionAssignment==a->goal.assignment&&
    a->combat.receipt==a->goalGraphReceipt&&!a->pathGraphReceipt&&
@@ -700,7 +721,7 @@ static int ActorMapRouteDomain(const C1ControllerOperation*o,const cod1ActorReco
    GscMapTurretSource(q->locomotion_source)?
       (!a->critical.top&&!a->critical.command_count&&a->turretMount.mounted&&
        ActorMapTurretStack(a)&&ActorMapMountedPhysical(l)):
-   a->combat.active?ActorMapCombatShape(a):
+   a->combat.active?(ActorMapCombatShape(a)||ActorMapHeldTravelGoal(a)):
    (!a->mapPath.kind&&a->mapPath.source<=3&&(a->mapPath.category==1||a->mapPath.category==7)))&&
   !memcmp(&a->goal,&o->before->goal,sizeof(a->goal))&&ActorMapRouteGoal(l,a)&&
   (q->locomotion_source==GSC_MAP_DEATH?!a->pathPlanning:ActorMapControllerPath(a))&&
