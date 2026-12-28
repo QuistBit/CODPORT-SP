@@ -1,5 +1,7 @@
 # Производительность Actor на Windows x86
 
+[Follow и ранения, E0739, цена движения и два отказа Actor](2026-12-28-follow/README.md)
+
 [VM и навигация, 48 запусков и регрессия при движении 32 NPC](2026-12-28-scaling/README.md)
 
 [Сравнение DObj и Actor, 48 запусков, Pathfinder и Dawnville](2026-12-28-controllers/README.md)

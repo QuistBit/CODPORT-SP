@@ -1,0 +1,104 @@
+{
+  "patch": "p2.patch",
+  "sha256": "ba9f5e54d5edc1ee4f1f68385ebe3033698dcaeb1d1ffbc1b644146d970c8b23",
+  "scope": "MSVC Win32 extracted GAME fixtures with original map and script references and SP weapon definitions. No rendered image or platform timing claim.",
+  "before": "verify2.py p2 before reads unchanged GAME functions with an isolated M1 Garand player. TossClientItems was invoked directly as the disconnect callback does. AI and absent WeaponDef paths were exercised separately.",
+  "resources": {
+    "maps": 33,
+    "rows": 2117,
+    "types": 90,
+    "profiles": 113,
+    "primary": 19,
+    "ai": 27,
+    "carry": 33,
+    "separate_clip_limits": 6
+  },
+  "logs": {
+    "p2-actor+.log": {
+      "sha256": "e753c52f5e795e7049b25c412136d5b1517f07dc8287856609cec2805866bf0e",
+      "mode": "asan",
+      "records": [
+        "files=48 carried=33 class_alias=14 new=116 duplicate=166 full=83 clip_only=20 swap_hints=27"
+      ]
+    },
+    "p2-actor.log": {
+      "sha256": "fbfb3e702821176347bc25a29a26d53c9f790849c86867cc8f566ad4cde0c4ce",
+      "mode": "O2",
+      "records": [
+        "files=48 carried=33 class_alias=14 new=116 duplicate=166 full=83 clip_only=20 swap_hints=27"
+      ]
+    },
+    "p2-before.log": {
+      "sha256": "80e452d69992be4803c5e84a7f05724852601def7041bc817d8bb72374e7bb18",
+      "mode": "O2",
+      "records": [
+        "legacy Garand disconnect chairs=1 links=1 drops=1 lifetime=0 bounce=1",
+        "legacy Garand scope=1",
+        "legacy slot=13 toss=0 drop=1 launch=1 spawn=2 link=2 rng_changed=1 pickup=-1 granted=1"
+      ]
+    },
+    "p2-death+.log": {
+      "sha256": "31d9a7aa640c617a04254dfa020aa20a5bc418afb93ff199c6652ed59d1948dd",
+      "mode": "asan",
+      "records": [
+        "PASS WORLD shot, god mode, stale life, time, damage then death and weapon drop",
+        "PASS vehicle bullet and 2000 projectile hits, three-quarter damage, direct impulse, splash, yaw and god",
+        "WORLD radius=0 legacy=0 damage=1 death=1 events=1 drops=1",
+        "WORLD radius=1 legacy=0 damage=1 death=1 events=1 drops=1",
+        "PASS WORLD, self and direct suicide: one GSC death, map weapon, menu, stale, unsupported and multiplayer routes",
+        "PASS bullet and radius death, view, drop, player event, receipt, stale and excluded causes"
+      ]
+    },
+    "p2-death.log": {
+      "sha256": "31d9a7aa640c617a04254dfa020aa20a5bc418afb93ff199c6652ed59d1948dd",
+      "mode": "O2",
+      "records": [
+        "PASS WORLD shot, god mode, stale life, time, damage then death and weapon drop",
+        "PASS vehicle bullet and 2000 projectile hits, three-quarter damage, direct impulse, splash, yaw and god",
+        "WORLD radius=0 legacy=0 damage=1 death=1 events=1 drops=1",
+        "WORLD radius=1 legacy=0 damage=1 death=1 events=1 drops=1",
+        "PASS WORLD, self and direct suicide: one GSC death, map weapon, menu, stale, unsupported and multiplayer routes",
+        "PASS bullet and radius death, view, drop, player event, receipt, stale and excluded causes"
+      ]
+    },
+    "p2-exchange+.log": {
+      "sha256": "a6f1b73585f2ad06d753a55ec582b745478beafed5e563fb87a1bc125edff9ab",
+      "mode": "asan",
+      "records": [
+        "GAME swap launches=0 links=1 lifetime=0 model=5",
+        "inventory SP class mismatches=0",
+        "PASS inventory exchange, physical placement, ownership, empty magazines, contact, navigation, pickup commit, Actor drop coverage and slot reuse"
+      ]
+    },
+    "p2-exchange.log": {
+      "sha256": "a6f1b73585f2ad06d753a55ec582b745478beafed5e563fb87a1bc125edff9ab",
+      "mode": "O2",
+      "records": [
+        "GAME swap launches=0 links=1 lifetime=0 model=5",
+        "inventory SP class mismatches=0",
+        "PASS inventory exchange, physical placement, ownership, empty magazines, contact, navigation, pickup commit, Actor drop coverage and slot reuse"
+      ]
+    },
+    "p2-placed+.log": {
+      "sha256": "2ed73bba57d6e5f907a1d522ef2dda340f55f42668d523309698f94892a4dc12",
+      "mode": "asan",
+      "records": [
+        "weapons=58 defs=33 world=47 named=7 held=47 controls=11 retained=0 contactRejected=0 navigationRejected=0 replacementWrites=0"
+      ]
+    },
+    "p2-placed.log": {
+      "sha256": "2ed73bba57d6e5f907a1d522ef2dda340f55f42668d523309698f94892a4dc12",
+      "mode": "O2",
+      "records": [
+        "weapons=58 defs=33 world=47 named=7 held=47 controls=11 retained=0 contactRejected=0 navigationRejected=0 replacementWrites=0"
+      ]
+    },
+    "p2-weapon.log": {
+      "sha256": "e61650ea68695bb480c161010b833eabda09ee2bbb2a5bd7c25b778f75f64e6b",
+      "mode": "O2",
+      "records": [
+        "weapons=4 defs=1 world=2 named=1 held=2 controls=2 retained=0 contactRejected=0 navigationRejected=0 replacementWrites=0"
+      ]
+    }
+  }
+}
