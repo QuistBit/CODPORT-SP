@@ -119,6 +119,7 @@ static int GscTestCarbineFieldWrite(void *unused,const GscEntityRef *ref,const c
 }
 static const GscSessionActorBootstrapHost *GscTestCarbineActorHost(const GscSessionActorBootstrapHost *actors) {
     if(!actors)return NULL;gscTestCarbineActors=*actors;if(gscTestCarbine.followup)gscTestCarbineActors.fields.classify=GscTestCarbineFieldClassify;gscTestCarbineActors.fields.read=GscTestCarbineFieldRead;gscTestCarbineActors.fields.write=GscTestCarbineFieldWrite;
+    gscTestCarbineActors.fields.write_reference=NULL;
     gscTestCarbineActors.fields.read_reference=GscTestCarbineFieldReadReference;return &gscTestCarbineActors;
 }
 int G_Cod1GscTestCarbineSpawnAllowed(const char *classname) {

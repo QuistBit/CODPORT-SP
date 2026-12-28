@@ -1414,7 +1414,8 @@ void gsc_runtime_free(GscRuntime *runtime);
 int gsc_start(GscRuntime *runtime);                 /* starts main at logical t=0 */
 /* R168 explicitly selected entity field namespace, separate from the frozen
  * pose/control hosts. classify is pure and returns a GscEntityFieldKind or -1.
- * A reference result is read-only. An all-zero reference means undefined.
+ * REFERENCE remains read-only. ASSIGNABLE_REFERENCE takes only a live
+ * entity through write_reference. An all-zero read means undefined.
  * Nonzero results must identify an exact live entity in the receiver's map.
  * A native field NEVER falls through to private StateFields after refusal.
  * Semantic scalar/string/vector copies use raw Value type tags, not native
@@ -1428,7 +1429,8 @@ int gsc_start(GscRuntime *runtime);                 /* starts main at logical t=
 typedef enum {
     GSC_ENTITY_FIELD_DYNAMIC = 0,
     GSC_ENTITY_FIELD_VALUE = 1,
-    GSC_ENTITY_FIELD_REFERENCE = 2
+    GSC_ENTITY_FIELD_REFERENCE = 2,
+    GSC_ENTITY_FIELD_ASSIGNABLE_REFERENCE = 3
 } GscEntityFieldKind;
 typedef struct {
     void *user;
@@ -1436,6 +1438,7 @@ typedef struct {
     int (*read)(void *,const GscEntityRef *,const char *,GscStringCastValue *,char *,size_t);
     int (*write)(void *,const GscEntityRef *,const char *,const GscStringCastValue *,char *,size_t);
     int (*read_reference)(void *,const GscEntityRef *,const char *,GscEntityRef *,char *,size_t);
+    int (*write_reference)(void *,const GscEntityRef *,const char *,const GscEntityRef *,char *,size_t);
 } GscEntityFieldHost;
 int gsc_runtime_select_entity_fields(GscRuntime *,const GscEntityFieldHost *);
 /* R170 explicit private attach/detach/detachAll gateway. Select the program

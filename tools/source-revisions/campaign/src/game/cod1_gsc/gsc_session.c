@@ -2732,17 +2732,20 @@ int gsc_session_prepare_runtime(GscSession *s,uint64_t id,char *err,size_t cap){
     if(s->actor_bootstrap_enabled){
         GscEntityFieldHost fields={s,session_actor_classify,session_actor_read,session_actor_write,NULL};
         if(s->actor_bootstrap.fields.read_reference)fields.read_reference=session_actor_read_reference;
+        if(s->actor_bootstrap.fields.write_reference)fields.write_reference=session_actor_write_reference;
         if(s->composed_map_items_enabled){
             fields.classify=session_map_item_actor_classify;
             fields.read=session_map_item_actor_read;
             fields.write=session_map_item_actor_write;
             if(fields.read_reference)fields.read_reference=session_map_item_actor_read_reference;
+            if(fields.write_reference)fields.write_reference=session_map_item_actor_write_reference;
         }
         if(s->declaration_items_enabled){
             fields.classify=session_declaration_item_classify;
             fields.read=session_declaration_item_read;
             fields.write=session_declaration_item_write;
             if(fields.read_reference)fields.read_reference=session_declaration_item_read_reference;
+            if(fields.write_reference)fields.write_reference=session_declaration_item_write_reference;
         }
         GscEntityMethodHost methods={s,session_actor_method};
         GscSpawnerTeamMethodHost teams={s,session_actor_team_validate,session_actor_team_set};

@@ -37,6 +37,7 @@ static int compare(const char *a,const char *b) {
 #undef Q_stricmp
 static int expected(const char *s) {
     size_t i;
+    if(!compare(s,"favoriteenemy"))return GSC_ENTITY_FIELD_ASSIGNABLE_REFERENCE;
     if(!compare(s,"grenade") || !compare(s,"enemy"))return GSC_ENTITY_FIELD_REFERENCE;
     for(i=0;i<sizeof(fields)/sizeof(fields[0]);i++)
         if(!compare(s,fields[i]))return GSC_ENTITY_FIELD_VALUE;

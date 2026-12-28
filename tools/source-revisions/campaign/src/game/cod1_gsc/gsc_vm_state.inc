@@ -258,7 +258,8 @@ static int state_field_value(GscRuntime *r,const Value *receiver,const char *nam
          * All provider paths below discard it before dispatch. */
         int native=entity_field_classify_read(r,&receiver->entity,name,line,&classified);
         if(native<0)return 0;
-        if(native==GSC_ENTITY_FIELD_REFERENCE)return entity_field_read_reference(r,&receiver->entity,name,line,out,checked);
+        if(native==GSC_ENTITY_FIELD_REFERENCE || native==GSC_ENTITY_FIELD_ASSIGNABLE_REFERENCE)
+            return entity_field_read_reference(r,&receiver->entity,name,line,out,checked);
         if(native==GSC_ENTITY_FIELD_VALUE)return entity_field_read(r,&receiver->entity,name,line,out,checked);
     }
     if(r->controls_enabled&&receiver->kind==V_ENTITY&&control_metadata_name(name))
@@ -304,6 +305,8 @@ static int state_field_write(GscRuntime *r,const Value *receiver,const char *nam
     if(receiver->kind==V_ENTITY) {
         int native=entity_field_classify(r,&receiver->entity,name,line);
         if(native<0)return r->executing_task&&r->executing_task->status==TASK_DEAD&&!r->error[0];
+        if(native==GSC_ENTITY_FIELD_ASSIGNABLE_REFERENCE)
+            return entity_field_write_reference(r,&receiver->entity,name,value,line);
         if(native==GSC_ENTITY_FIELD_REFERENCE)return rfail(r,line,"native entity reference field is read-only");
         if(native==GSC_ENTITY_FIELD_VALUE)return entity_field_write(r,&receiver->entity,name,value,line);
     }

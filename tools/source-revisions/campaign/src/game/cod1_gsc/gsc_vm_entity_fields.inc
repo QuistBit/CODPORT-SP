@@ -62,7 +62,8 @@ static int entity_field_classify_read(GscRuntime *r,const GscEntityRef *owner,co
     if(r->error[0])return -1;
     if(!entity_task_current(r))return r->error[0]?-1:-2;
     if(native!=GSC_ENTITY_FIELD_DYNAMIC && native!=GSC_ENTITY_FIELD_VALUE &&
-       (native!=GSC_ENTITY_FIELD_REFERENCE || !r->entity_fields.read_reference)){
+       ((native!=GSC_ENTITY_FIELD_REFERENCE && native!=GSC_ENTITY_FIELD_ASSIGNABLE_REFERENCE) ||
+        !r->entity_fields.read_reference)){
         rfail(r,line,"native field namespace unavailable: %s",error);return -1;
     }
     finished=entity_field_finish(r,owner,line,checked);return finished<0?finished:native;
@@ -201,4 +202,51 @@ static int entity_field_write(GscRuntime *r,const GscEntityRef *owner,const char
     if(!entity_task_current(r))return !r->error[0];
     if(ok!=1)return rfail(r,line,"native field write refused: %s",error);
     finished=entity_field_finish(r,owner,line,NULL);return finished==1||finished==-2;
+}
+
+/* Reference operands are values with allocation identity. Object type 7
+ * in the scalar bridge also covers arrays and structs and carries no owner. */
+static int entity_field_write_reference(GscRuntime *r,const GscEntityRef *owner,
+    const char *name,const Value *value,int line) {
+    const GscEntityFieldHost host=r->entity_fields;
+    GscEntityRef receiver=*owner,target;
+    char field[128],error[256]={0};
+    int ok,finished,live;
+
+    if(!host.write_reference)
+        return rfail(r,line,"native entity reference field is read-only");
+    if(value->kind!=V_ENTITY || !value->entity.generation || value->entity.epoch!=receiver.epoch)
+        return rfail(r,line,"native reference write requires an entity from the receiver map");
+    target=value->entity;
+    str_copy(field,sizeof(field),name);
+    if(!entity_field_begin(r,line))return 0;
+    live=state_entity_live(r,&target);
+    if(r->error[0] || !entity_task_current(r)){
+        r->entity_field_busy=0;
+        return !r->error[0];
+    }
+    if(live!=1 || !r->entity_fields_enabled || memcmp(&r->entity_fields,&host,sizeof(host))){
+        r->entity_field_busy=0;
+        return rfail(r,line,"native reference write lost its target or provider");
+    }
+    ok=host.write_reference(host.user,&receiver,field,&target,error,sizeof(error));
+    error[sizeof(error)-1]=0;
+    if(r->error[0] || !entity_task_current(r)){
+        r->entity_field_busy=0;
+        return !r->error[0];
+    }
+    if(ok!=1 || !state_ref_equal(owner,&receiver) || !state_ref_equal(&value->entity,&target) ||
+       !memchr(field,0,sizeof(field)) || strcmp(field,name) ||
+       !r->entity_fields_enabled || memcmp(&r->entity_fields,&host,sizeof(host))){
+        r->entity_field_busy=0;
+        return rfail(r,line,"native entity reference write refused: %s (field=%s owner=%u/%u target=%u/%u)",
+            error,name,(unsigned)owner->slot,(unsigned)owner->generation,
+            (unsigned)value->entity.slot,(unsigned)value->entity.generation);
+    }
+    live=state_entity_live(r,&target);
+    r->entity_field_busy=0;
+    if(r->error[0] || !entity_task_current(r))return !r->error[0];
+    if(live!=1)return rfail(r,line,"native reference write retired its target");
+    finished=entity_field_finish(r,owner,line,NULL);
+    return finished==1 || finished==-2;
 }

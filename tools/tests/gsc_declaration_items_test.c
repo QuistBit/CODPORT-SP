@@ -52,7 +52,7 @@ static int ItemWrite(void*u,const GscEntityRef*r,const char*n,const GscStringCas
  return 1;
 }
 static void ItemCase(int stack,int k){
- Trial t;GscEntityFieldHost fields;GscSessionActorProgramPlan plan;char body[512];int ok=0,selected=0,expect=1;
+ Trial t;GscEntityFieldHost fields={0};GscSessionActorProgramPlan plan;char body[512];int ok=0,selected=0,expect=1;
  init(&t,"item_calls",stack?"stack":"control","items");itemFault=0;itemSelecting=NULL;
  itemCalls=itemPlain=itemReads=itemWrites=0;itemCount=2;itemLive=0;itemRef.generation=7;itemNested=-1;
  check(execution(&t),"actual selected entity execution");t.input.map_certificate.current=ItemCertificate;
@@ -96,7 +96,7 @@ done:
  check(gsc_session_destroy(t.session,t.error,sizeof(t.error)),"selected item Session destroy");active=NULL;
 }
 static void ItemSelectorOrders(void){
- GscProgram*g;Trial t;GscEntityFieldHost fields;
+ GscProgram*g;Trial t;GscEntityFieldHost fields={0};
  g=gsc_program_create_with_modules();check(g&&gsc_program_select_r216_items(g)&&!gsc_program_select_declaration_items(g),"Program legacy item selection stays exclusive");gsc_program_free(g);
  g=gsc_program_create_with_modules();check(g&&gsc_program_select_r222_carbine_items(g)&&!gsc_program_select_declaration_items(g),"Program carbine-first selection stays exclusive");gsc_program_free(g);
  g=gsc_program_create_with_modules();check(g&&gsc_program_select_declaration_items(g)&&!gsc_program_select_r216_items(g)&&!gsc_program_select_r222_carbine_items(g),"Program independent-first cannot be overwritten");gsc_program_free(g);

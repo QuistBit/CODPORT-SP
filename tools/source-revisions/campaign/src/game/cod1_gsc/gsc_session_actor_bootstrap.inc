@@ -315,6 +315,53 @@ static int session_actor_read_reference(void *user,const GscEntityRef *ref,const
     *out=result;
     return 1;
 }
+typedef struct {
+    GscEntityFieldHost host;
+    GscMapExecutionCertificate map;
+    GscRuntime *runtime;
+    uint64_t id;
+    int now,state;
+} SessionActorReferenceWrite;
+static int session_actor_reference_scope(GscSession *s,const SessionActorReferenceWrite *w) {
+    return s->busy && !s->abort_requested && !s->view.error[0] && s->actor_bootstrap_enabled &&
+           w->id && s->view.session_id==w->id && s->runtime==w->runtime &&
+           (int)s->view.state==w->state && s->view.logical_ms==w->now &&
+           s->actor_bootstrap.map_certificate.receipt==w->map.receipt &&
+           s->actor_bootstrap.map_certificate.current==w->map.current &&
+           !memcmp(&s->actor_bootstrap.fields,&w->host,sizeof(w->host));
+}
+static int session_actor_write_reference(void *user,const GscEntityRef *ref,const char *name,
+    const GscEntityRef *target,char *error,size_t cap) {
+    GscSession *s=user;
+    SessionActorReferenceWrite w;
+    GscEntityRef receiver,value;
+    int pass;
+    char field[128],expected[128];
+
+    if(!s || !ref || !target || !ref->epoch || !ref->generation || !target->generation ||
+       ref->epoch!=target->epoch || !session_actor_name(name,field))
+        return session_reject(error,cap,"invalid actor reference assignment");
+    w.host=s->actor_bootstrap.fields;
+    w.map=s->actor_bootstrap.map_certificate;
+    if(!w.host.read_reference || !w.host.write_reference || !w.map.receipt || !w.map.current)return 0;
+    w.runtime=s->runtime;
+    w.id=s->view.session_id;
+    w.now=s->view.logical_ms;
+    w.state=s->view.state;
+    receiver=*ref;
+    value=*target;
+    memcpy(expected,field,sizeof(field));
+    /* Check the same scope before and after the single provider call. The
+     * map certificate itself can retire the Session or change ownership. */
+    for(pass=0;pass<2;++pass){
+        if(!session_actor_reference_scope(s,&w) || !session_actor_ready(s) ||
+           !session_actor_reference_scope(s,&w) || !session_actor_ref_same(&receiver,ref) ||
+           !session_actor_ref_same(&value,target) || memcmp(field,expected,sizeof(field)))
+            return session_reject(error,cap,"actor reference assignment changed owner, provider or arguments");
+        if(!pass && w.host.write_reference(w.host.user,&receiver,field,&value,error,cap)!=1)return 0;
+    }
+    return 1;
+}
 /* The Session exports copies, so pair the provider's borrowed addresses
  * with the VM's original addresses only for this callback. */
 typedef struct {

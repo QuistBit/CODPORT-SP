@@ -68,6 +68,16 @@ static int session_declaration_item_read_reference(void *user,const GscEntityRef
     *out=result;
     return 1;
 }
+static int session_declaration_item_write_reference(void *user,const GscEntityRef *ref,
+    const char *name,const GscEntityRef *target,char *error,size_t cap) {
+    GscSession *s=user;
+    SessionDeclarationItemLease lease;
+    if(!s || !ref || !name || !target || session_map_item_count(name))return 0;
+    lease=session_declaration_item_lease(s);
+    return lease.actor && session_declaration_item_current(s,&lease) &&
+           session_actor_write_reference(s,ref,name,target,error,cap) &&
+           session_declaration_item_current(s,&lease);
+}
 static int session_declaration_item_write(void*u,const GscEntityRef*input,const char*name,const GscStringCastValue*value,char*error,size_t cap){
  GscSession*s=u;SessionDeclarationItemLease l;GscEntityRef ref;char field[128];int ok;
  if(!s||!input||!name||!value)return 0;l=session_declaration_item_lease(s);ref=*input;

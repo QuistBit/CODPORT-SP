@@ -129,14 +129,10 @@ static int ActorMapPerceptionRun(C1ControllerOperation*,char*,size_t);
 static int ActorState9Tail(C1ControllerOperation *o,int changed,char *error,size_t cap){
  cod1ActorRecord_t *a=o->stage;unsigned team,i;
  uint32_t angles[2],quantized[2][5];
- const GscEntityRef empty={0};
  GscEntityRef hit={0};
  int contacts=0;
- /* Original4C4FC clears the entire actor allocation. The selected actor
-  * classifies favoriteenemy as native and refuses its unsupported setter;
-  * general imported/nonempty sentient references require 4FD10. */
  if(!ActorControllerCurrent(o)||(!ActorControllerRecordDomain(o,a)&&!TrainingJumperLanding(o,a)&&!FoleyArrivedBody(o,a))||
-    memcmp(&a->favoriteEnemy10f8,&empty,sizeof(empty))||
+    !ActorFavoriteTail(&o->lease,a,o->map.bank.program!=0)||
     !ActorPerceptionTailTeam(&o->lease,&team))return TrainingContactRefused(o,__LINE__,-1);
  if(o->map.bank.program){
   if(!ActorMapPerceptionRun(o,error,cap))return TrainingContactRefused(o,__LINE__,-1);

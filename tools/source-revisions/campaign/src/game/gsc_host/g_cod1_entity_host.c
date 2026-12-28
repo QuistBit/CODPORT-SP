@@ -1175,6 +1175,7 @@ const GscEntityAccessHost *G_Cod1EntityAccessHost( void ) {
 #include "g_cod1_actor_model_read.inc"
 #include "g_cod1_actor_weapon_fields.inc"
 #include "g_cod1_actor_grenade.inc"
+#include "g_cod1_actor_favorite.inc"
 #include "g_cod1_actor_teleport.inc"
 #include "g_cod1_actor_badplace.inc"
 #include "g_cod1_weapon_model.inc"
@@ -1349,7 +1350,7 @@ static int EntityRuntimeFieldWrite(void *user, const GscEntityRef *ref, const ch
 const GscEntityFieldHost *G_Cod1ActorTrainingFieldHost(void) {
     static const GscEntityFieldHost host = {
         NULL, EntityRuntimeFieldClassify, EntityRuntimeFieldRead, EntityRuntimeFieldWrite,
-        ActorScriptReadReference
+        ActorRuntimeReadReference, ActorRuntimeWriteReference
     };
     return &host;
 }

@@ -31,6 +31,8 @@ static int ActorScriptClassify(void *user,const GscEntityRef *ref,const char *na
         const unsigned mask='a'^'A';
         const unsigned first=(unsigned char)name[0]|mask;
         const unsigned second=(unsigned char)name[1]|mask;
+        if(first=='f' && second=='a' && !Q_stricmp(name,"favoriteenemy"))
+            return GSC_ENTITY_FIELD_ASSIGNABLE_REFERENCE;
         for(n=0;n<sizeof(nativeNames)/sizeof(nativeNames[0]);++n){
             const char *entry=nativeNames[n];
             if(entry[0] && ((unsigned char)entry[0]|mask)==first &&
