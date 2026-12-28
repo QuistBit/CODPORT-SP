@@ -296,12 +296,13 @@ void Cvar_VariableStringBuffer( const char *var_name, char *buffer, int bufsize 
  * record and reads its current string. No setting value survives this call.
  * No update, callback, script or other GAME code can run inside this read. */
 #include "cod1_program_controls.h"
-static CVAR_READ_INLINE int Cvar_ProgramTextMatches(const char *name, const char *expected, int capacity) {
+static CVAR_READ_INLINE int Cvar_ProgramTextMatches(const char *name, const char *expected, int capacity, int *integer) {
     cvar_t *cv;
     const char *s;
     int i;
     if (!expected) return 0;
     cv = Cvar_QueryRecord(name, 1);
+    if (integer) *integer = cv ? cv->integer : 0;
     if (!cv) return !expected[0];
     s = cv->string;
     if (!s) return 0;
@@ -312,13 +313,28 @@ static CVAR_READ_INLINE int Cvar_ProgramTextMatches(const char *name, const char
     return !expected[i];
 }
 #undef CVAR_READ_INLINE
+static int Cvar_Cod1ProgramControlRead(const char *developer, const char *save, const char *map,
+                                       const char *randomFloat, const char *trees, cod1ProgramValues_t *out) {
+    cod1ProgramValues_t value={0};
+    if (!Cvar_ProgramTextMatches("developer_script", developer, MAX_CVAR_VALUE_STRING, out ? &value.developer : NULL) ||
+        !Cvar_ProgramTextMatches("savegame_loading", save, MAX_CVAR_VALUE_STRING, out ? &value.save : NULL) ||
+        !Cvar_ProgramTextMatches("mapname", map, MAX_CVAR_VALUE_STRING, NULL) ||
+        !Cvar_ProgramTextMatches("g_cod1GscFloat32RandomFloat", randomFloat, MAX_CVAR_VALUE_STRING, NULL) ||
+        !Cvar_ProgramTextMatches("g_cod1GscDeclarationTrees", trees, COD1_PROGRAM_CONTROLS_TREES, NULL)) return 0;
+    if (out) {
+        value.bytes = sizeof(value);
+        memcpy(out, &value, sizeof(value));
+    }
+    return 1;
+}
+int Cvar_Cod1ProgramValues(const char *developer, const char *save, const char *map,
+                          const char *randomFloat, const char *trees, cod1ProgramValues_t *out, int bytes) {
+    if (!out || bytes != sizeof(*out)) return -1;
+    return Cvar_Cod1ProgramControlRead(developer, save, map, randomFloat, trees, out);
+}
 int Cvar_Cod1ProgramControls(const char *developer, const char *save, const char *map,
                              const char *randomFloat, const char *trees) {
-    return Cvar_ProgramTextMatches("developer_script", developer, MAX_CVAR_VALUE_STRING) &&
-           Cvar_ProgramTextMatches("savegame_loading", save, MAX_CVAR_VALUE_STRING) &&
-           Cvar_ProgramTextMatches("mapname", map, MAX_CVAR_VALUE_STRING) &&
-           Cvar_ProgramTextMatches("g_cod1GscFloat32RandomFloat", randomFloat, MAX_CVAR_VALUE_STRING) &&
-           Cvar_ProgramTextMatches("g_cod1GscDeclarationTrees", trees, COD1_PROGRAM_CONTROLS_TREES);
+    return Cvar_Cod1ProgramControlRead(developer, save, map, randomFloat, trees, NULL);
 }
 
 

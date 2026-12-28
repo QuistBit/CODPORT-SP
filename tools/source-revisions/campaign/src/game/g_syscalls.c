@@ -43,12 +43,14 @@ static int ( QDECL * syscall )( int arg, ... ) = ( int ( QDECL * )( int, ... ) )
 #pragma export on
 #endif
 static int cod1ProgramControls;
+static int cod1ProgramValues;
 static int cod1ModelReads,cod1CapsuleReads;
 void dllEntry( int ( QDECL *syscallptr )( int arg,... ) ) {
 #if defined( __MACOS__ )
 #pragma export off
 #endif
 	cod1ProgramControls = 0;
+	cod1ProgramValues = 0;
 	cod1ModelReads = cod1CapsuleReads = 0;
 	syscall = syscallptr;
 }
@@ -56,6 +58,7 @@ void dllEntry( int ( QDECL *syscallptr )( int arg,... ) ) {
 /* A module loaded by an older engine never issues the new syscall. */
 void G_Cod1AcceptProgramControls(int enabled) {
     cod1ProgramControls = enabled == 1;
+    cod1ProgramValues = 0;
 }
 int G_Cod1ProgramControlsActive(void) {
     return cod1ProgramControls;
@@ -64,6 +67,20 @@ int trap_Cod1ProgramControls(const char *developer, const char *save, const char
                              const char *randomFloat, const char *trees) {
     if (!cod1ProgramControls) return -1;
     return syscall(G_COD1_PROGRAM_CONTROLS, developer, save, map, randomFloat, trees);
+}
+
+int G_Cod1AcceptProgramValues(int valueBytes, int treeBytes, int resultBytes) {
+    cod1ProgramValues = cod1ProgramControls && valueBytes == MAX_CVAR_VALUE_STRING &&
+        treeBytes == COD1_PROGRAM_CONTROLS_TREES && resultBytes == sizeof(cod1ProgramValues_t);
+    return cod1ProgramValues ? COD1_PROGRAM_VALUES_API : -1;
+}
+int G_Cod1ProgramValuesActive(void) {
+    return cod1ProgramControls && cod1ProgramValues;
+}
+int trap_Cod1ProgramValues(const char *developer, const char *save, const char *map,
+                          const char *randomFloat, const char *trees, cod1ProgramValues_t *out, int bytes) {
+    if (!G_Cod1ProgramValuesActive() || !out || bytes != sizeof(*out)) return -1;
+    return syscall(G_COD1_PROGRAM_VALUES, developer, save, map, randomFloat, trees, out, bytes);
 }
 
 int PASSFLOAT( float x ) {

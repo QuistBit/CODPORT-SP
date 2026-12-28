@@ -16,11 +16,12 @@ CHECK = r"""
 #include <string.h>
 #include "g_cod1_campaign_lane47.h"
 #include "cod1_program_controls.h"
+#define MAX_CVAR_VALUE_STRING 256
 #define QDECL __cdecl
 static int (QDECL *syscall)(int arg,...);
 static int imports;
 static int QDECL observe(int arg,...){
- assert(arg==G_COD1_PROGRAM_CONTROLS);imports++;return 1;
+ assert(arg==G_COD1_PROGRAM_CONTROLS||arg==G_COD1_PROGRAM_VALUES);imports++;return 1;
 }
 @SYSCALLS@
 typedef struct { uint64_t epoch; } GscEntityRef;
@@ -73,7 +74,23 @@ int main(void){
  }
  G_Cod1AcceptProgramControls(1);bind(1);dllEntry(observe);bind(0);
  assert(imports==1&&trap_Cod1ProgramControls("1","0","map","1","trees")==-1);
- puts("campaign program import gate OK");return 0;
+ cod1ProgramValues_t live={0};
+ #define VALUES() trap_Cod1ProgramValues("1","0","map","1","trees",&live,sizeof(live))
+ #define OFFER(x,y,z) G_Cod1AcceptProgramValues(MAX_CVAR_VALUE_STRING+(x),COD1_PROGRAM_CONTROLS_TREES+(y),sizeof(live)+(z))
+ assert(!G_Cod1ProgramValuesActive()&&OFFER(0,0,0)==-1&&VALUES()==-1);
+ G_Cod1AcceptProgramControls(1);
+ assert(OFFER(1,0,0)==-1&&OFFER(0,-1,0)==-1&&OFFER(0,0,1)==-1);
+ assert(!G_Cod1ProgramValuesActive()&&VALUES()==-1&&imports==1);
+ assert(OFFER(0,0,0)==COD1_PROGRAM_VALUES_API&&G_Cod1ProgramValuesActive());
+ assert(trap_Cod1ProgramValues("1","0","map","1","trees",NULL,sizeof(live))==-1);
+ assert(trap_Cod1ProgramValues("1","0","map","1","trees",&live,sizeof(live)-1)==-1);
+ assert(imports==1&&VALUES()==1&&imports==2);
+ G_Cod1AcceptProgramControls(1);assert(!G_Cod1ProgramValuesActive()&&VALUES()==-1);
+ assert(OFFER(0,0,0)==COD1_PROGRAM_VALUES_API);
+ dllEntry(observe);assert(!G_Cod1ProgramValuesActive()&&VALUES()==-1&&imports==2);
+ #undef VALUES
+ #undef OFFER
+ puts("campaign program import and integer reply gates OK");return 0;
 }
 """
 

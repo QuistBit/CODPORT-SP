@@ -4,7 +4,14 @@
     "name": "Cvar_Cod1ProgramControls",
     "group": "ENGINE",
     "actor": "-1",
-    "hot": true
+    "hot": true,
+    "implementation": "Cvar_Cod1ProgramControlRead",
+    "metrics": [
+      {
+        "anchor": "        value.bytes = sizeof(value);",
+        "before": "        C1PERF_WORK(\"cv_live_reply\",1);\n"
+      }
+    ]
   },
   {
     "path": "qcommon/cvar.c",
@@ -30,7 +37,7 @@
     "metrics": [
       {
         "anchor": " cvar_t *var = Cvar_FindReadVar( var_name );",
-        "after": "\n if(var_name&&var_name[0]=='d'&&!strcmp(var_name,\"developer_script\")){C1PERF_WORK(\"cv_dev_integer\",var==NULL);}"
+        "after": "\n if(var_name&&var_name[0]=='d'&&!strcmp(var_name,\"developer_script\")){C1PERF_WORK(\"cv_dev_integer\",var==NULL);}\n else if(var_name&&var_name[0]=='s'&&!strcmp(var_name,\"savegame_loading\")){C1PERF_WORK(\"cv_save_integer\",var==NULL);}"
       }
     ]
   },

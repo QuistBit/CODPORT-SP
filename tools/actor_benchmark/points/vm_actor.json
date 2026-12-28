@@ -867,7 +867,8 @@
         "anchor": " GscCampaignProgramSeal seal;int ok=0;",
         "before": "C1PERF_WORK(\"program_current\",1);"
       }
-    ]
+    ],
+    "implementation": "GscCampaignProgramRead"
   },
   {
     "path": "game/gsc_host/g_cod1_map_developer.inc",
@@ -1022,6 +1023,24 @@
       {
         "anchor": " return R242ExactATRBytesEqual(left,right,size);",
         "before": " C1PERF_WORK(\"program_image_bytes\",size);\n"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_map_developer.inc",
+    "name": "GscMapDeveloperControls",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": " if(live.bytes==sizeof(live)){",
+        "after": "\n  C1PERF_WORK(\"developer_live_pair\",1);"
+      },
+      {
+        "anchor": " return GscTestModuleReadCurrent()&&trap_Cvar_VariableIntegerValue(\"developer_script\")==gscMapDeveloper.enabled;",
+        "before": " C1PERF_WORK(\"developer_separate_pair\",1);\n"
       }
     ]
   }

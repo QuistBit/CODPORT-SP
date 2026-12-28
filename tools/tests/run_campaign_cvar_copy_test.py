@@ -223,6 +223,12 @@ static void compare_live_program(void){
     int i,j,n,k,count=0;
     memset(expected,0,sizeof(expected));
     #define MATCH() Cvar_Cod1ProgramControls(expected[0],expected[1],expected[2],expected[3],expected[4])
+    cod1ProgramValues_t live={-7,1,1},unchanged=live;
+    #define VALUES() Cvar_Cod1ProgramValues(expected[0],expected[1],expected[2],expected[3],expected[4],&live,sizeof(live))
+    assert(Cvar_Cod1ProgramValues(expected[0],expected[1],expected[2],expected[3],expected[4],NULL,sizeof(live))==-1);
+    assert(Cvar_Cod1ProgramValues(expected[0],expected[1],expected[2],expected[3],expected[4],&live,sizeof(live)+1)==-1);
+    assert(!memcmp(&live,&unchanged,sizeof(live)));
+    assert(VALUES()==1&&live.bytes==sizeof(live)&&!live.developer&&!live.save);
     /* A miss follows VariableStringBuffer's empty first byte. Immediately
      * registering the setting must invalidate a miss as well as a hit. */
     assert(MATCH());
@@ -230,9 +236,17 @@ static void compare_live_program(void){
         cv[i]=declare(names[i]);
         strcpy(text[i],"1");
         cv[i]->string=text[i];
-        assert(!MATCH());
+        cv[i]->integer=i?-(i+17):39;
+        live=unchanged;
+        assert(!MATCH()&&!VALUES()&&!memcmp(&live,&unchanged,sizeof(live)));
         strcpy(expected[i],"1");
-        assert(MATCH());
+        assert(MATCH()&&VALUES()==1&&live.bytes==sizeof(live));
+        assert(live.developer==39&&live.save==(i?-18:0));
+        cv[0]->integer=-9;assert(VALUES()==1&&live.developer==-9);
+        cv[0]->integer=39;
+        cv[i]->string=NULL;live=unchanged;
+        assert(!VALUES()&&!memcmp(&live,&unchanged,sizeof(live)));
+        cv[i]->string=text[i];
     }
     for(i=0;i<5;i++){
         int cap=i==4?N:MAX_CVAR_VALUE_STRING;
@@ -245,6 +259,9 @@ static void compare_live_program(void){
             for(j=0;j<cap;j++){
                 expected[i][j]^=0x40;
                 assert(MATCH()==(j>n));
+                live=unchanged;
+                if(j>n)assert(VALUES()==1&&live.developer==39&&live.save==-18);
+                else assert(!VALUES()&&!memcmp(&live,&unchanged,sizeof(live)));
                 expected[i][j]^=0x40;
                 ++count;
             }
@@ -257,6 +274,7 @@ static void compare_live_program(void){
     }
     assert(!Cvar_Cod1ProgramControls(NULL,expected[1],expected[2],expected[3],expected[4]));
     printf("PASS %d program-control byte comparisons, misses, name registration and live replacement\n",count);
+    #undef VALUES
     #undef MATCH
 }
 int main(void){

@@ -132,6 +132,9 @@ static int GscTestEarlyCapture(void){
  gscTestEarlyProgram.busy=0;return GscTestEarlyCurrent();
 }
 
+#if !defined(COD1_PROGRAM_VALUES_API)
+typedef struct cod1ProgramValues_s cod1ProgramValues_t;
+#endif
 /* Native GAME and its BSP declaration reader are synchronous. Profile
  * values come from the immutable map table. Bind those bytes at handoff.
  * Every execution still reads every live engine value and the map owner.
@@ -203,7 +206,12 @@ static int GscNativeProgramControlsSelected(void){
     G_Cod1NativeProgramReader(gscTestEarlyProgram.current,gscTestEarlyProgram.user);
 }
 #endif
-static int GscNativeProgramCurrent(uint64_t epoch){
+static int GscNativeProgramCurrent(uint64_t epoch,cod1ProgramValues_t *values){
+#if defined(COD1_PROGRAM_VALUES_API)
+ cod1ProgramValues_t live={0};
+#else
+ (void)values;
+#endif
  char value[MAX_CVAR_VALUE_STRING],trees[C1DT45_READ_CAPACITY];
  unsigned n;
  int now=level.time,count=level.num_entities,ok=1,nativeOwner=0;
@@ -230,10 +238,17 @@ static int GscNativeProgramCurrent(uint64_t epoch){
  if(GscNativeProgramControlsSelected()){
   const char (*options)[MAX_CVAR_VALUE_STRING]=gscTestEarlyProgram.options;
   const char *randomFloat=options[C1CP47_K_FLOAT32_RANDOMFLOAT-C1CP47_K_ROOT];
-  int same=trap_Cod1ProgramControls(options[C1CP47_K_DEVELOPER-C1CP47_K_ROOT],
-                                   options[C1CP47_K_SAVE-C1CP47_K_ROOT],
-                                   options[C1CP47_K_MAP-C1CP47_K_ROOT],
-                                   randomFloat,gscTestEarlyProgram.declarationTrees);
+  const char *developer=options[C1CP47_K_DEVELOPER-C1CP47_K_ROOT];
+  const char *save=options[C1CP47_K_SAVE-C1CP47_K_ROOT];
+  const char *map=options[C1CP47_K_MAP-C1CP47_K_ROOT];
+  int same;
+#if defined(COD1_PROGRAM_VALUES_API)
+  if(values&&nativeOwner&&G_Cod1ProgramValuesActive()){
+   same=trap_Cod1ProgramValues(developer,save,map,randomFloat,gscTestEarlyProgram.declarationTrees,
+                               &live,sizeof(live));
+  }else
+#endif
+   same=trap_Cod1ProgramControls(developer,save,map,randomFloat,gscTestEarlyProgram.declarationTrees);
   if(same!=-1){
    ok=same==1&&C1CP47_Float32RandomFloatValue(randomFloat)>=0;
    if(ok&&nativeOwner&&G_Cod1ProgramControlsActive()==1&&
@@ -273,7 +288,17 @@ checked:
  /* The bound Actor reader and the negotiated ENGINE comparison cannot
   * call back or write either image. Only busy changed, now restored to
   * its entry value. Still recheck the full dynamic scope on return. */
- if(readOnly)return GscNativeProgramScopeRead(epoch,laneActive);
+ if(readOnly){
+  if(!GscNativeProgramScopeRead(epoch,laneActive))return 0;
+#if defined(COD1_PROGRAM_VALUES_API)
+  /* Publish no value before BOTH owner checks and the fresh lane.
+   * A legacy reader, size mismatch or lost offer keeps independent
+   * integer queries. A live integer mismatch is a developer refusal,
+   * never a change to the string comparison or its cancellation rules. */
+  if(values&&laneActive&&live.bytes==sizeof(live)&&G_Cod1ProgramValuesActive())*values=live;
+#endif
+  return 1;
+ }
 #endif
  return GscNativeProgramSame(epoch);
 }
@@ -321,12 +346,12 @@ static int GscCampaignProgramSealed(const GscCampaignProgramSeal*c){
   c->preparing==gscTestPreparingEarly&&c->spawning==level.spawning&&c->now==level.time&&c->count==level.num_entities&&c->session==gscTestSession&&c->id==gscTestId&&
   GscEarlySealed(&c->early);
 }
-static int GscCampaignProgramCurrent(uint64_t epoch){
+static int GscCampaignProgramRead(uint64_t epoch,cod1ProgramValues_t *values){
  GscCampaignProgramSeal seal;int ok=0;
  if(!epoch||epoch!=G_Cod1EntityMapEpoch()||g_gametype.integer!=GT_SINGLE_PLAYER||level.restarted||gscTestStopRequested)return 0;
 #if defined(COD1_CAMPAIGN_PROGRAM_READER)
  if(gscNativeProgram.epoch==epoch&&!level.spawning&&!gscTestPreparingEarly)
-  return GscNativeProgramCurrent(epoch);
+  return GscNativeProgramCurrent(epoch,values);
 #endif
  GscEarlySealCapture(&seal.early);seal.session=gscTestSession;seal.id=gscTestId;seal.epoch=epoch;
  seal.preparing=gscTestPreparingEarly;seal.spawning=level.spawning;seal.now=level.time;seal.count=level.num_entities;
@@ -338,4 +363,7 @@ static int GscCampaignProgramCurrent(uint64_t epoch){
   else ok=gscTestEarlyProgram.prepared&&gscTestEarlyProgram.consumed&&GscVehicleMapCurrent(epoch)&&GscCampaignProgramSealed(&seal)&&GscTestEarlyCurrent();
  }else ok=!seal.preparing&&GscVehicleMapCurrent(epoch);
  return ok&&GscCampaignProgramSealed(&seal);
+}
+static int GscCampaignProgramCurrent(uint64_t epoch){
+ return GscCampaignProgramRead(epoch,NULL);
 }

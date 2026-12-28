@@ -256,6 +256,7 @@ def fixture():
     types = header[header.index("typedef struct { uint64_t receipt;int (*current)(uint64_t); } GscMapExecutionCertificate;"):
                    header.index("} GscReadOnlyContext;") + len("} GscReadOnlyContext;")]
     src = HEADER + "\n" + types + "\n" + BINDINGS
+    src += function(developer, "GscMapDeveloperControls")
     src += function(developer, "GscMapDeveloperCurrent")
     src += function(game, "GscCampaignScanActive") + function(game, "GscMapDeveloperAfterProgram")
     for name in ("readonly_certificate_matches", "readonly_developer_selected", "gsc_runtime_namespace_developer"):

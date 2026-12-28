@@ -479,6 +479,8 @@ int vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int a
             return G_Cod1AcceptCapsuleReads(arg1,arg2,arg3);
         if(arg0==COD1_MODEL_READ_API)
             return G_Cod1AcceptModelReads(arg1,arg2,arg3);
+        if(arg0==COD1_PROGRAM_VALUES_API)
+            return G_Cod1AcceptProgramValues(arg1,arg2,arg3);
         if(arg0==COD1_PROGRAM_CONTROLS_API&&arg1==MAX_CVAR_VALUE_STRING&&
            arg2==COD1_PROGRAM_CONTROLS_TREES){
             G_Cod1AcceptProgramControls(1);

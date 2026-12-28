@@ -38,7 +38,7 @@ static int GscCampaignLane47(void){
 static int GscVehicleMapCurrent(uint64_t e){
  return epoch==e&&ready&&bsp&&g_gametype.integer==GT_SINGLE_PLAYER&&!level.spawning&&!level.restarted;
 }
-static int G_Cod1GscFeature47(unsigned k){(void)k;return 1;}
+static int G_Cod1GscFeature47(c1cp47Feature feature);
 static unsigned imageChecks,ownerChecks;
 static int native(void*u,uint64_t e,uint64_t r){++ownerChecks;return !u&&e==epoch&&r==17&&valid;}
 static int custom(void*u,uint64_t e,uint64_t r){return ready&&native(u,e,r);}
@@ -102,24 +102,52 @@ static void GscConfigString47(unsigned key,char*out,int cap){
 #include <stdarg.h>
 #define QDECL __cdecl
 static int (QDECL *syscall)(int arg,...);
-typedef struct {const char *string;} cvar_t;
+typedef struct {const char *string;int integer;} cvar_t;
+static int liveDeveloper=1,liveSave,replyFault,replyCalls,checkReply;
 static int engineCalls,lookups,badSlot;
-static cvar_t *Cvar_FindReadVar(const char *name){
+static cvar_t *Cvar_QueryRecord(const char *name,int program){
  static const char *names[]={"developer_script","savegame_loading","mapname",
                              "g_cod1GscFloat32RandomFloat","g_cod1GscDeclarationTrees"};
  static cvar_t values[]={{"1"},{"1"},{"pathfinder"},{"1"},{"1"}};
+ assert(program==1);
+ values[0].integer=liveDeveloper;values[1].integer=liveSave;
  assert(lookups<5&&!strcmp(names[lookups],name));++lookups;
  return lookups==badSlot?NULL:values+lookups-1;
 }
+#define CVAR_READ_INLINE
 #include "native_import.inc"
+static int server_dispatch(intptr_t *args){
+ #define VMA(n) ((void *)args[n])
+ switch(args[0]){
+ #include "program_cases.inc"
+ default:assert(0);return -1;
+ }
+ #undef VMA
+}
 static int QDECL dispatch(int arg,...){
- va_list ap;const char *values[5];
- assert(arg==G_COD1_PROGRAM_CONTROLS);
- va_start(ap,arg);
- for(int i=0;i<5;i++)values[i]=va_arg(ap,const char*);
+ va_list ap;intptr_t args[8]={0};cod1ProgramValues_t *out=NULL;
+ assert(arg==G_COD1_PROGRAM_CONTROLS||arg==G_COD1_PROGRAM_VALUES);
+ args[0]=arg;va_start(ap,arg);
+ for(int i=1;i<=5;i++)args[i]=(intptr_t)va_arg(ap,const char*);
+ if(arg==G_COD1_PROGRAM_VALUES){
+  ++replyCalls;
+  out=va_arg(ap,cod1ProgramValues_t*);
+  args[6]=(intptr_t)out;args[7]=va_arg(ap,int);
+  assert(out&&args[7]==sizeof(*out));
+ }
  va_end(ap);
  ++engineCalls;lookups=0;
- return Cvar_Cod1ProgramControls(values[0],values[1],values[2],values[3],values[4]);
+ int ok=server_dispatch(args);
+ if(out){
+  if(replyFault==1)out->bytes=0;
+  if(replyFault==2)dllEntry(dispatch);
+  if(replyFault==3)level.num_entities++;
+  if(replyFault==4){dllEntry(dispatch);mutate_seal();}
+  if(replyFault==5)assert(!GscCampaignProgramCurrent(epoch));
+  if(replyFault==6)return -1;
+  if(replyFault==7)return 2;
+ }
+ return ok;
 }
 static int controlsMode,bulkReads;
 int trap_Cod1ProgramControls(const char *developer,const char *save,const char *map,
@@ -149,13 +177,23 @@ int trap_Cod1ProgramControls(const char *developer,const char *save,const char *
 }
 #include "handoff.inc"
 static int moduleReads,settingReads;
-static int GscTestModuleReadCurrent(void){
- assert(bulkReads==moduleReads+1);++moduleReads;return 1;
-}
+static uint64_t gscTestMapEpoch=121;
+static int gscTestEntityMode=43;
 static int trap_Cvar_VariableIntegerValue(const char *name){
- assert(!strcmp(name,"developer_script")&&moduleReads==settingReads+1);
- ++settingReads;return 1;
+ if(!strcmp(name,"savegame_loading")){
+  assert(checkReply||bulkReads==moduleReads+1);++moduleReads;return liveSave;
+ }
+ assert(!strcmp(name,"developer_script")&&(checkReply||moduleReads==settingReads+1));
+ ++settingReads;return liveDeveloper;
 }
+static int G_Cod1GscFeature47(c1cp47Feature feature){
+ return C1CP47_LaneInteger(GscCampaignLane47(),gscCampaignOwner47.profile,feature,trap_Cvar_VariableIntegerValue);
+}
+static int GscTestEntityModeValue(void){
+ int mode=G_Cod1GscFeature47(C1CP47_F_MODE);
+ return mode>=1&&mode<=47?mode:0;
+}
+#include "module_read.inc"
 #include "developer.inc"
 static void mutate_seal(void){
  assert(flipAt<sizeof(gscNativeProgram.image));
@@ -405,6 +443,43 @@ static void check_live_match(void){
  }
  printf("PASS program bounded live values %u comparisons\n",comparisons);
 }
+static void check_integer_reply(void){
+ int fault;
+ checkReply=1;badSlot=0;controlsMode=0;
+ for(fault=0;fault<=12;fault++){
+  dllEntry(dispatch);G_Cod1AcceptProgramControls(1);
+  assert(G_Cod1AcceptProgramValues(MAX_CVAR_VALUE_STRING,COD1_PROGRAM_CONTROLS_TREES,
+                                  sizeof(cod1ProgramValues_t))==COD1_PROGRAM_VALUES_API);
+  reset(0);
+  gscMapDeveloper.token=19;gscMapDeveloper.session=gscTestSession;
+  gscMapDeveloper.enabled=1;gscMapDeveloper.epoch=epoch;
+  engineCalls=replyCalls=moduleReads=settingReads=imageChecks=ownerChecks=0;
+  liveDeveloper=fault==8?-37:1;liveSave=fault==9?-8:0;
+  replyFault=fault;
+  if(fault==10)gscTestMapEpoch++;
+  if(fault==11)badSlot=5;
+  if(fault==12)G_Cod1AcceptProgramControls(1);
+  int ok=GscMapDeveloperCurrent(19);
+  assert(ok==(fault==0||fault==1||fault==2||fault==6||fault==12));
+  assert(engineCalls==1&&replyCalls==(fault!=12)&&lookups==5);
+  assert(!gscTestEarlyProgram.busy);
+  assert(!!gscTestEarlyProgram.cancelled==(fault==5||fault==7||fault==11));
+  int separate=fault==1||fault==2||fault==6||fault==12;
+  assert(moduleReads==separate&&settingReads==separate);
+  if(fault==0||fault==8||fault==9||fault==10){
+   assert(ownerChecks==2&&imageChecks==1);
+   liveDeveloper=1;liveSave=0;gscTestMapEpoch=epoch;replyFault=0;
+   assert(GscMapDeveloperCurrent(19)&&replyCalls==2&&!settingReads&&!moduleReads);
+   liveDeveloper=0;
+   assert(!GscMapDeveloperCurrent(19)&&replyCalls==3&&!gscTestEarlyProgram.cancelled);
+   liveDeveloper=1;
+   assert(GscCampaignProgramCurrent(epoch)&&replyCalls==3&&engineCalls==4);
+  }
+  gscTestMapEpoch=epoch;replyFault=0;badSlot=0;liveDeveloper=1;liveSave=0;
+ }
+ checkReply=0;GscMapDeveloperReset();dllEntry(dispatch);reset(0);
+ puts("PASS 13 private integer reply cases, expiration, malformed size, reentry and V1 fallback");
+}
 void check_map_owner(void);
 int main(void){
  int n,m,cases=0;
@@ -412,6 +487,7 @@ int main(void){
  check_pure();
  check_lane_edges();
  check_live_match();
+ check_integer_reply();
  /* Exercise the actual GAME developer callback that vouches for the
   * animation program. Check order, cancellation and repeated reads. */
  reset(0);controlsMode=1;bulkReads=moduleReads=settingReads=0;
@@ -530,7 +606,13 @@ def main():
         game = (CAMPAIGN.parent / "g_syscalls.c").read_text(encoding="utf-8")
         engine = (ROOT / "src/qcommon/cvar.c").read_text(encoding="utf-8")
         dispatch = game[game.index("static int cod1ProgramControls;"):game.index("int PASSFLOAT(")]
-        start = engine.index("static int Cvar_ProgramTextMatches(")
+        start = engine.index("static CVAR_READ_INLINE int Cvar_ProgramTextMatches(")
+        server = (CAMPAIGN.parent.parent / "server/sv_game.c").read_text(encoding="utf-8")
+        cases = server[server.index("case G_COD1_PROGRAM_VALUES:"):server.index("case G_CVAR_VARIABLE_STRING_BUFFER:")]
+        (path / "program_cases.inc").write_text(cases, encoding="utf-8")
+        game_host = (CAMPAIGN / "g_cod1_gsc_test.c").read_text(encoding="utf-8")
+        module = game_host[game_host.index("static int GscTestModuleReadSave("):game_host.index('#include "g_cod1_music_host.inc"')]
+        (path / "module_read.inc").write_text(module, encoding="utf-8")
         stop = engine.index("\n}", engine.index("int Cvar_Cod1ProgramControls(", start)) + 2
         (path / "native_import.inc").write_text(
             dispatch.replace("trap_Cod1ProgramControls(", "nativeControls(") + engine[start:stop],

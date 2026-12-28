@@ -210,7 +210,12 @@ class Sites:
 
 
 def instrument(sites, text, spec, trace_memory=True, *, hot=False):
-    name, group = spec["name"], spec["group"]
+    # A thin compatibility wrapper may delegate to a common implementation.
+    # Measure that body once under the original report label.
+    label, group = spec["name"], spec["group"]
+    name = spec.get("implementation", label)
+    if not re.fullmatch(r"[A-Za-z_]\w*", name):
+        raise ValueError(f"invalid implementation name {name!r}")
     start, at, params, close, brace, end = definition(text, name)
     body = text[brace:end]
     try:
@@ -235,7 +240,7 @@ def instrument(sites, text, spec, trace_memory=True, *, hot=False):
     args = ", ".join(names(blank(text[params:close-1])))
     call = inner + "(" + args + ");"
     returns = result != "void"
-    index = sites.add(group, name)
+    index = sites.add(group, label)
     actor = spec.get("actor", "-1")
     wrapper = (decl + ";\n" + proto + " {\n" +
                ("    " + result + " c1MeasuredResult;\n" if returns else "") +
@@ -404,7 +409,8 @@ def load(directory, hot=False):
     points = []
     for path in sorted(directory.glob("*.json")):
         points.extend(json.loads(path.read_text(encoding="utf-8")))
-    if len(set((x["path"], x["name"]) for x in points)) != len(points):
+    if (len(set((x["path"], x["name"]) for x in points)) != len(points) or
+            len(set((x["path"], x.get("implementation", x["name"])) for x in points)) != len(points)):
         raise ValueError("duplicate definition")
     return points
 

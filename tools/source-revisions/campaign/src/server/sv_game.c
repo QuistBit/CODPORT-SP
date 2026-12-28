@@ -490,6 +490,8 @@ int SV_GameSystemCalls( int *args ) {
 		return 0;
 	case G_CVAR_VARIABLE_INTEGER_VALUE:
 		return Cvar_VariableIntegerValue( (const char *)VMA( 1 ) );
+	case G_COD1_PROGRAM_VALUES:
+		return Cvar_Cod1ProgramValues(VMA(1), VMA(2), VMA(3), VMA(4), VMA(5), VMA(6), args[7]);
 	case G_COD1_PROGRAM_CONTROLS:
 		return Cvar_Cod1ProgramControls(VMA(1), VMA(2), VMA(3), VMA(4), VMA(5));
 	case G_CVAR_VARIABLE_STRING_BUFFER:
@@ -1234,6 +1236,9 @@ static void SV_InitGameVM( qboolean restart ) {
 	 * Legacy GAME replies -1 here and never calls this optional import. */
 	VM_Call(gvm, GAME_COD1_STATE_ABI, COD1_PROGRAM_CONTROLS_API,
 	        MAX_CVAR_VALUE_STRING, COD1_PROGRAM_CONTROLS_TREES);
+	/* The optional integer reply is private to one synchronous read. */
+	VM_Call(gvm, GAME_COD1_STATE_ABI, COD1_PROGRAM_VALUES_API,
+	        MAX_CVAR_VALUE_STRING, COD1_PROGRAM_CONTROLS_TREES, sizeof(cod1ProgramValues_t));
 	/* SV_GetConfigstring for a valid model slot reads sv.configstrings
 	 * and writes only the supplied private buffer. Keep the two offers
 	 * independent. Old modules decline this offer without changing ABI. */

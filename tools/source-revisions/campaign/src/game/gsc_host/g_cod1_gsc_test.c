@@ -283,7 +283,7 @@ static int GscTestEarlyCurrent(void);
 static int gscTestPreparingEarly;
 #include "../cod1_gsc/gsc_training_readonly.h"
 extern int G_Cod1DamageTriggerThreadCurrent(const GscEntityRef *,uint64_t);
-static int GscTestModuleReadCurrent( void ) {
+static int GscTestModuleReadSave( const int *save ) {
     if ( gscTestPreparingEarly && !GscTestEarlyCurrent() ) {
         return 0;
     }
@@ -294,11 +294,15 @@ static int GscTestModuleReadCurrent( void ) {
          ( !gscTestMapEpoch || gscTestMapEpoch != G_Cod1EntityMapEpoch() ) ) {
         return 0;
     }
-    /* These three engine queries are synchronous pure reads. Each invocation
-     * of this predicate, including after a host callback, reads live values. */
+    /* Only GscMapDeveloperControls may supply the integer just read
+     * from the same live record. The selected lane reads both feature
+     * values from its private table with no provider in between. */
     return G_Cod1GscFeature47(C1CP47_F_ENABLE) == 1 &&
            GscTestEntityModeValue() == gscTestEntityMode &&
-           trap_Cvar_VariableIntegerValue( "savegame_loading" ) == 0;
+           (save ? *save : trap_Cvar_VariableIntegerValue( "savegame_loading" )) == 0;
+}
+static int GscTestModuleReadCurrent( void ) {
+    return GscTestModuleReadSave(NULL);
 }
 
 #include "g_cod1_music_host.inc"
@@ -326,6 +330,8 @@ static int GscSelectMapCollision(GscSession *session,char *error,size_t cap){
     host.use_by=GscGameUseBy;
     return gsc_session_select_r200_entity_collision(session,&host,error,cap);
 }
+#include "../../qcommon/cod1_program_controls.h"
+static int GscCampaignProgramRead(uint64_t epoch,cod1ProgramValues_t *values);
 static int GscCampaignProgramCurrent(uint64_t epoch);
 #include "../g_cod1_actor_read_phase.h"
 /* The sealed request carries the compiled node count. A script lease can exist
@@ -1310,7 +1316,6 @@ static void GscTestCheckCompleted( void ) {
             snap.fog.exp_callbacks, snap.fog.cull_callbacks);
     }
 }
-#include "../../qcommon/cod1_program_controls.h"
 #define COD1_CAMPAIGN_PROGRAM_READER 1
 #include "g_cod1_early_program_handoff.inc"
 static int GscCampaignScanActive(void){
