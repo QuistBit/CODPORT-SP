@@ -883,6 +883,61 @@ static void validateStop(void){
    NO_HELD(bad.turretMount.currentStack[1]=7);NO_HELD(bad.critical.stack[1]=7);
    NO_HELD(bad.turretMount.currentTop=0);NO_HELD(bad.critical.top=0);
    NO_HELD(bad.critical.command_count=1);
+   /* A running node assignment retired both path counts. Exercise the
+    * real reducer while the old MAIN is still physically in state 8. */
+   for(int held=0;held<=1;held++){
+    cod1ActorRecord_t x=q;
+    int now=level.time;
+    ActorMapSelectCategory(&x,0);ActorFinishCategory(&x);
+    if(held){
+     ActorMapStageCritical(&x,tick.generation);
+     ActorMapSelectCategory(&x,1);ActorFinishCategory(&x);
+     x.scriptedController.lastSelectionFrame=x.mapPath.frame;
+    }
+    assert(x.mapPath.category==(held?7:1)&&ActorMapChangedTravelGoal(&x));
+    x.critical.native_cell02a4=1;
+    assert(Cod1ActorCriticalEnd(&x.critical,0)==COD1_CRITICAL_LEFT);
+    assert(Cod1ActorCriticalBegin(&x.critical,0)==COD1_CRITICAL_READ_LABEL);
+    assert(x.critical.command_count==1&&x.critical.commands[0].operation==1&&
+           x.critical.commands[0].state==8&&ActorMapPendingTravelReplace(&x));
+    assert(ActorMapOrdinaryStack(&x)&&!ActorMapSelectedPath(&x)&&
+           !ActorMapChangedTravelGoal(&x)&&!ActorMapHeldTravelGoal(&x));
+    for(int op=0;op<4;op++)for(int state=0;state<12;state++){
+     bad=x;bad.critical.commands[0].operation=op;bad.critical.commands[0].state=state;
+     assert(ActorMapPendingTravelReplace(&bad)==(op==1&&state==8));
+     assert(ActorMapOrdinaryStack(&bad)==(op==1&&state==8));
+    }
+#define NO_REPLACE(change) do{bad=x;change;assert(!ActorMapPendingTravelReplace(&bad));}while(0)
+    NO_REPLACE(bad.critical.command_count=0);NO_REPLACE(bad.critical.command_count=2);
+    NO_REPLACE(bad.turretMount.currentTop=0);NO_REPLACE(bad.critical.top=0);
+    NO_REPLACE(bad.turretMount.currentStack[1]=7);NO_REPLACE(bad.critical.stack[1]=7);
+    NO_REPLACE(bad.turretMount.currentStack[0]=2);NO_REPLACE(bad.critical.stack[0]=2);
+    NO_REPLACE(bad.alive=0);NO_REPLACE(bad.combat.active=1);
+    NO_REPLACE(++bad.scriptedController.actorSerial);NO_REPLACE(bad.scriptedController.invalid=1);
+    NO_REPLACE(++bad.mapPath.frame);NO_REPLACE(++bad.scriptedController.lastSelectionFrame);
+    NO_REPLACE(++bad.defaults.allocation.cell025c);NO_REPLACE(++bad.scriptedController.lastCategory258);
+    NO_REPLACE(bad.scriptedController.requestedCategory260=7);NO_REPLACE(bad.scriptedController.currentSource=1);
+    NO_REPLACE(bad.goal.changed=0);NO_REPLACE(bad.goal.assigned=0);
+    NO_REPLACE(++bad.goal.assignment);NO_REPLACE(--bad.goal.assignment);
+    NO_REPLACE(bad.goalGraphReceipt=0);NO_REPLACE(bad.pathGraphReceipt=bad.goalGraphReceipt);
+    NO_REPLACE(C1PFSetShort(bad.defaults.pathWords,0x380,1));
+    NO_REPLACE(C1PFSetShort(bad.defaults.pathWords,0x382,1));
+    NO_REPLACE(bad.turretMount.mounted=1);NO_REPLACE(bad.turretMount.claimedNode40=1);
+    NO_REPLACE(bad.mapPath.timeout=50);NO_REPLACE(bad.mapPath.contact.serial=1);
+#undef NO_REPLACE
+    level.time=now+50;
+    assert(x.scriptedController.criticalEnteredMs<level.time);
+    assert(ActorMapConsumeState(&x,level.time,0)&&!x.critical.command_count);
+    assert(x.scriptedController.criticalEnteredMs==level.time&&x.turretMount.currentTop==1&&
+           x.turretMount.currentStack[1]==8&&ActorMapChangedTravelGoal(&x));
+    ActorMapStageCritical(&x,x.mapPath.frame+1);
+    ActorMapSelectCategory(&x,1);ActorFinishCategory(&x);
+    x.scriptedController.lastSelectionFrame=x.mapPath.frame;
+    assert(ActorMapHeldTravelGoal(&x)&&!ActorMapSelectedPath(&x)&&
+           x.mapPath.goal==q.mapPath.goal&&x.goal.assignment==q.goal.assignment&&
+           !x.pathGraphReceipt&&!C1PFWord(x.defaults.pathWords,0x380));
+    level.time=now;
+   }
    ActorMapStageCritical(&q,tick.generation);
    assert(ActorMapHeldTravelGoal(&q)&&ActorMapOrdinaryStack(&q));
    assert(q.mapPath.goal+1==q.goal.assignment&&q.mapPath.category==7&&q.defaults.allocation.cell025c==1);
@@ -924,6 +979,7 @@ static void validateStop(void){
          C1PFShort(moving.defaults.pathWords,0x380)==4);
  }
  puts("PASS state 8 across walking and running, retained and replaced routes, PUSH and POP");
+ puts("PASS 4 replaced travel overlays, 192 command pairs and 120 stale state refusals");
  assert(ActorMapStopped(&src)&&ActorMapSelectedPath(&src));
  for(mask=0;mask<=7;mask++)for(bit=1;bit<=4;bit*=2){
   int path=StancePathMask(&f);

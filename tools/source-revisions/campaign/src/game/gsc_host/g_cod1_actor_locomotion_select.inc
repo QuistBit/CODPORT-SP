@@ -248,7 +248,7 @@ static int ActorMapGoalReplaced(const cod1ActorRecord_t*a){
 /* 739A0 has retired both path counts, while 593BE still owns the
  * selected travel animation above state 4. Keep its outgoing assignment
  * through the physical POP. This never grants a route to the new node. */
-static int ActorMapChangedTravelGoal(const cod1ActorRecord_t*a){
+static int ActorMapChangedTravelSelection(const cod1ActorRecord_t*a){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  if(!a->alive||a->combat.active||a->turretMount.currentStack[0]!=4||
     a->critical.stack[0]!=4||a->turretMount.claimedNode40||a->turretMount.mounted||
@@ -266,6 +266,10 @@ static int ActorMapChangedTravelGoal(const cod1ActorRecord_t*a){
  }else if(a->mapPath.category!=7||a->turretMount.currentTop!=1||
     (a->defaults.allocation.cell025c!=7&&
      (a->defaults.allocation.cell025c!=1||a->mapPath.frame==m->lastSelectionFrame)))return 0;
+ return 1;
+}
+static int ActorMapChangedTravelGoal(const cod1ActorRecord_t*a){
+ if(!ActorMapChangedTravelSelection(a))return 0;
  if(!a->turretMount.currentTop)
   return a->critical.top==1&&a->critical.stack[1]==COD1_CRITICAL_STATE&&
      a->critical.command_count==1&&a->critical.commands[0].operation==2&&
@@ -440,6 +444,20 @@ static int ActorMapTravelPop(const cod1ActorRecord_t*a){
    !a->goal.assigned&&a->goal.changed==1&&a->combat.receipt==a->goalGraphReceipt&&
    ActorMapGoalReplaced(a);
 }
+/* A completed travel selection can receive Leave and Enter before
+ * the next Think. The reducer replaces POP + PUSH with REPLACE(8).
+ * Only the stack check can accept this pending command. 4DC40 must
+ * still run EXIT and ENTER before 593BE can retain the old MAIN. */
+static int ActorMapPendingTravelReplace(const cod1ActorRecord_t*a){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ return a->critical.command_count==1&&a->critical.commands[0].operation==1&&
+   a->critical.commands[0].state==COD1_CRITICAL_STATE&&
+   a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==COD1_CRITICAL_STATE&&
+   a->critical.top==1&&a->critical.stack[1]==COD1_CRITICAL_STATE&&
+   m->lastSelectionFrame==a->mapPath.frame&&m->lastCategory258==a->mapPath.category&&
+   !m->requestedCategory260&&a->defaults.allocation.cell025c==a->mapPath.category&&
+   ActorMapChangedTravelSelection(a);
+}
 static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){
  const int current=a->turretMount.currentTop,planned=a->critical.top;
  const cod1ActorStateCommand_t*command=a->critical.commands;
@@ -458,7 +476,8 @@ static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){
  if((current==1&&a->turretMount.currentStack[1]==7)||(planned==1&&a->critical.stack[1]==7))
   return ActorMapPainStack(a);
  if(!current&&!planned&&!a->critical.command_count)return 1;
- if(!(a->combat.active?(ActorMapRetainedCombatShape(a)||ActorMapTravelPop(a)):ActorMapCriticalRoute(a))||
+ if(!(a->combat.active?(ActorMapRetainedCombatShape(a)||ActorMapTravelPop(a)):
+      (ActorMapCriticalRoute(a)||ActorMapPendingTravelReplace(a)))||
     (unsigned)current>1u||(unsigned)planned>1u||
     (current&&a->turretMount.currentStack[1]!=COD1_CRITICAL_STATE)||
     (planned&&a->critical.stack[1]!=COD1_CRITICAL_STATE))return 0;
