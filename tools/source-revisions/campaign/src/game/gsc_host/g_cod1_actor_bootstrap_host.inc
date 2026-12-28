@@ -759,6 +759,14 @@ static int Cod1ActorBspCohortCurrent(uint64_t receipt){
     Cod1RememberCohort(receipt);
     return 1;
 }
+/* The completed spawner-only branch validates live counters and
+ * the cohort header, with no row traversal or plan refresh. A placed
+ * cohort always retains the complete ordered frame callbacks. */
+int G_Cod1NativeAnimationCohort(GscMapExecutionCertificate map){
+    return map.current==Cod1ActorBspCohortCurrent&&map.receipt&&
+        map.receipt==cod1ActorPrefix.receipt&&cod1ActorPrefix.runComplete&&
+        !cod1ActorPrefix.placedRows;
+}
 /* Only a hit in the existing plan is callback-free by construction.
  * On a miss Cod1ActorBspCohortCurrent must try the full path in the
  * ordinary caller. Do not refresh or remember a plan while selecting. */

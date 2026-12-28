@@ -104,6 +104,25 @@ static int session_actor_program_native_read(GscSession*s){
     s->actor_program_busy=0;
     return ok==1&&!s->abort_requested;
 }
+/* Establish all reader identities before the first certificate. Neither
+ * a foreign frame provider nor a plan refresh may establish this proof
+ * for its own return. The next command callback starts a new pair. */
+static int session_actor_native_pair(GscSession*s){
+    extern int G_Cod1NativeAnimationPair(const GscSession *,uint64_t,
+        GscMapExecutionCertificate,GscMapExecutionCertificate,GscDeveloperAfterProgram);
+    extern int G_Cod1NativeAnimationCohort(GscMapExecutionCertificate);
+    GscDeveloperAfterProgram after;
+    if(s->actor_bootstrap.placed_count||!s->actor_bootstrap.spawner_count||
+       s->start_origin_enabled||s->turret_program_enabled||!s->entities_enabled||
+       !s->developer_selected||!s->map_developer_selected||!s->animation_namespace_enabled||
+       !s->map_animation_names.count||s->actor_program_busy||s->actor_map_busy||
+       s->animation_namespace_map_busy||s->root_map.current!=s->animation_namespace_map.current||
+       s->root_map.receipt!=s->animation_namespace_map.receipt)return 0;
+    after=gsc_runtime_namespace_developer(s->runtime,s->program,s,session_entity_validate,
+        &s->actor_bootstrap.map_certificate,&s->animation_namespace_map,&s->developer.certificate);
+    return after&&G_Cod1NativeAnimationPair(s,s->view.session_id,s->animation_namespace_map,
+        s->developer.certificate,after)&&G_Cod1NativeAnimationCohort(s->actor_bootstrap.map_certificate);
+}
 #endif
 static int session_actor_program_current(GscSession*s){
  GscSessionActorProgramPlan copy;int ok;

@@ -31,7 +31,7 @@ static GscRuntime r;
 static SessionMapActorAnimationLease *running;
 static GscActorAnimationRequest req;
 static GscEntityRef owner;
-static struct { int enabled,declarationsReady,prepassReady,closed,invalid,placedRows;
+static struct { int enabled,declarationsReady,prepassReady,closed,invalid,placedRows,runComplete;
  uint64_t epoch,receipt; } cod1ActorPrefix;
 static int scenario,phase,indexByte,actorLive,foreignStep,foreignAction;
 static int remembered;
@@ -52,6 +52,30 @@ static int checkedBytes(const void *a,const void *b,size_t n){
  if(n==sizeof(s.actor_program))++planChecks;
  if(n==sizeof(req))++requestChecks;
  return R242ExactATRBytesEqual(a,b,n);
+}
+static int controls,liveKeys,activeFrame,pairedOwner,pairedProgram;
+static GscSession *gscTestSession=&s;
+static uint64_t gscTestId=41;
+static struct { uint64_t epoch; } gscNativeProgram;
+static struct { uint64_t token; } gscMapDeveloper;
+static int GscCampaignProgramCurrent(uint64_t epoch){return epoch==83;}
+static int GscMapDeveloperCurrent(uint64_t token){return token==28;}
+static int GscMapDeveloperAfterProgram(uint64_t token,uint64_t epoch,uint64_t id){
+ return token==28&&epoch==83&&id==41;
+}
+static int otherAfterProgram(uint64_t token,uint64_t epoch,uint64_t id){return 0;}
+static int G_Cod1ProgramControlsActive(void){return controls;}
+static int GscNativeProgramControlsSelected(void){return liveKeys;}
+static int GscCampaignScanActive(void){return activeFrame;}
+static int session_entity_validate(void *user,const GscEntityRef *q){return 1;}
+static GscDeveloperAfterProgram gsc_runtime_namespace_developer(const GscRuntime *r,const GscProgram *p,
+ const void *session,int(*validate)(void*,const GscEntityRef*),const GscMapExecutionCertificate *map,
+ const GscMapExecutionCertificate *anim,const GscMapExecutionCertificate *developer){
+ assert(r==s.runtime&&session==&s&&validate==session_entity_validate);
+ assert(map==&s.actor_bootstrap.map_certificate&&anim==&s.animation_namespace_map);
+ assert(developer==&s.developer.certificate);
+ if(!pairedOwner)return NULL;
+ return pairedProgram?GscMapDeveloperAfterProgram:otherAfterProgram;
 }
 static int Cod1ActorPrefixOwner(void){
  assert(s.actor_program_busy);++actual.actors;event('A');return actorLive;
@@ -103,6 +127,14 @@ static int session_animation_resources_current(GscSession *v){
 static int command(void *ctx){
  assert(ctx==&s&&running->checking);++actual.command;event('C');
  switch(scenario){
+ case 38:controls=0;break;
+ case 39:liveKeys=0;break;
+ case 40:activeFrame=0;break;
+ case 41:pairedOwner=0;break;
+ case 42:pairedProgram=0;break;
+ case 43:cod1ActorPrefix.runComplete=0;break;
+ case 44:cod1ActorPrefix.closed=1;break;
+ case 45:++s.animation_namespace_map.receipt;break;
  case 20:s.actor_program.current=foreign;break;
  case 21:s.actor_program.user=&s;break;
  case 22:actorLive=0;break;
@@ -210,6 +242,62 @@ static void check(int test){
  if(test==36||test==37)assert(!changed.frames&&changed.checking&&changed.cancelled==(test==37));
  ++total;
 }
+static void native_pair_checks(void){
+ SessionMapActorAnimationLease l;
+ for(int n=0;n<31;n++){
+  scenario=1;
+  if(n>=11&&n<=18)scenario=38+n-11;
+  if(n==19)scenario=0;
+  if(n==20)scenario=2;
+  if(n==21)scenario=3;
+  if(n==22)scenario=20;
+  if(n==23)scenario=29;
+  if(n==24)scenario=4;
+  if(n==25)scenario=27;
+  if(n==26)scenario=11;
+  if(n==27)scenario=28;
+  init(&l);entry=session_map_actor_animation_current;
+  phase=2;foreignAction=foreignStep=0;
+  controls=liveKeys=activeFrame=pairedOwner=pairedProgram=1;
+  cod1ActorPrefix.runComplete=1;
+  s.actor_bootstrap.spawner_count=12;
+  if(n!=19&&n!=20&&n!=23)cod1ActorPrefix.placedRows=s.actor_bootstrap.placed_count=0;
+  s.entities_enabled=s.developer_selected=s.map_developer_selected=s.animation_namespace_enabled=1;
+  s.map_animation_names.count=1;s.root_map.current=GscCampaignProgramCurrent;
+  s.animation_namespace_map=l.map=s.root_map;
+  s.developer.certificate=(GscMapExecutionCertificate){28,GscMapDeveloperCurrent};
+  gscNativeProgram.epoch=83;gscMapDeveloper.token=28;
+  remembered=n!=19&&n!=20;
+  switch(n){
+  case 1:controls=0;break;
+  case 2:liveKeys=0;break;
+  case 3:activeFrame=0;break;
+  case 4:pairedOwner=0;break;
+  case 5:pairedProgram=0;break;
+  case 6:s.start_origin_enabled=1;break;
+  case 7:s.developer.certificate.receipt++;break;
+  case 8:s.animation_namespace_map.receipt++;break;
+  case 9:cod1ActorPrefix.runComplete=0;break;
+  case 10:s.turret_program_enabled=1;break;
+  case 28:s.actor_bootstrap.placed_count=1;break;
+  case 29:s.actor_bootstrap.spawner_count=0;break;
+  case 30:cod1ActorPrefix.placedRows=1;break;
+  }
+  int ok=entry(&l);
+  assert(!l.checking&&!s.actor_program_busy&&!s.actor_map_busy);
+  if(n==17){assert(!ok&&actual.frames==2&&actual.headers==3&&actual.actors==2);continue;}
+  if(n==25||n==27){assert(!ok&&actual.frames==1&&actual.headers==2);continue;}
+  if(n==26){assert(!ok&&actual.frames==1&&actual.headers==2&&!actual.command);continue;}
+  assert(ok&&actual.headers==4&&actual.command==1&&actual.actors+actual.foreign==2);
+  if(!n||n==21)assert(actual.frames==2&&!strcmp(actual.order,"RBABCRBAB"));
+  else if((n>=11&&n<=18)||n==22)assert(actual.frames==3);
+  else assert(actual.frames==4);
+  if(n==19||n==23)assert(actual.refresh==1&&actual.slow==1);
+  if(n==20)assert(actual.refresh==4&&actual.slow==4);
+  if(n==21)assert(actual.spawners==4);
+ }
+ puts("PASS native paired animation reads, fallback, callback replacement, reentry and map failures");
+}
 int main(void){
  for(int i=0;i<10;i++)check(i);
  for(phase=1;phase<=4;phase++)for(int i=10;i<20;i++)check(i);
@@ -223,6 +311,7 @@ int main(void){
   for(foreignAction=6;foreignAction<=7;foreignAction++)
    for(indexByte=0;indexByte<(int)sizeof(req);indexByte++)check(4);
  }
+ native_pair_checks();
  printf("PASS %u ordered pairs. Four map reads on hits, repeated misses and refresh. Plan=%u request=%u\n",
         total,(unsigned)sizeof(s.actor_program),(unsigned)sizeof(req));
  return 0;
@@ -238,13 +327,21 @@ def fixture():
     game = read("game/gsc_host/g_cod1_actor_bootstrap_host.inc")
     lease = resources[resources.index("typedef struct {"):resources.index("static int session_map_actor_animation_scope(")]
     header = scope.HEADER.replace(" GscSessionActorProgramPlan actor_program;", """
- int actor_map_busy;
- struct {GscMapExecutionCertificate map_certificate;unsigned placed_count;}actor_bootstrap;
+ int actor_map_busy,start_origin_enabled,turret_program_enabled,entities_enabled;
+ int developer_selected,map_developer_selected,animation_namespace_enabled,animation_namespace_map_busy;
+ struct {int count;} map_animation_names;
+ GscMapExecutionCertificate animation_namespace_map;
+ struct { GscMapExecutionCertificate certificate; }developer;
+ const GscProgram *program;
+ struct {GscMapExecutionCertificate map_certificate;unsigned placed_count,spawner_count;}actor_bootstrap;
  GscSessionActorProgramPlan actor_program;""")
     src = header + lease + STUBS
     src += function(read(vm + "gsc_session_animation_namespace.inc"), "session_animation_namespace_overlap")
     for name in ("Cod1ActorProgramCurrent", "G_Cod1NativeProgramReader", "Cod1ActorBspCohortCurrent"):
         src += function(game, name)
+    src += function(game, "G_Cod1NativeAnimationCohort")
+    src += function(read("game/gsc_host/g_cod1_gsc_test.c"), "G_Cod1NativeAnimationPair")
+    src += function(boot, "session_actor_native_pair")
     src += function(boot, "session_actor_map_current")
     src += function(frame, "session_r237_frame_resources_current")
     src += "#define R242ExactATRBytesEqual checkedBytes\n" + REFERENCE

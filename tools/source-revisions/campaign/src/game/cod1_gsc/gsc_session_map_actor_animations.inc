@@ -45,11 +45,16 @@ static int session_map_actor_animation_scope(const SessionMapActorAnimationLease
 }
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
 static int session_actor_program_native_read(GscSession*);
+static int session_actor_native_pair(GscSession*);
+static int session_actor_map_current(GscSession*);
 #endif
 static int session_map_actor_animation_resources(const SessionMapActorAnimationLease*l,int entered){
  int native=0,ok;
- if((!entered&&!session_map_actor_animation_scope(l))||
-    !session_r237_frame_resources_current(l->s)||!session_map_actor_animation_scope(l))return 0;
+ if(!entered&&!session_map_actor_animation_scope(l))return 0;
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+ int pair=session_actor_native_pair(l->s);
+#endif
+ if(!session_r237_frame_resources_current(l->s)||!session_map_actor_animation_scope(l))return 0;
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
  extern int G_Cod1NativeProgramReader(int (*)(void *,uint64_t,uint64_t),void *);
  /* Identify the actual reader AFTER the frame callback. The native
@@ -60,11 +65,14 @@ static int session_map_actor_animation_resources(const SessionMapActorAnimationL
  /* The immediately preceding scope already proved running Session,
   * enabled actor program, bootstrap and root map. Only this identity
   * comparison intervenes. Keep the general path for re-entry, owner
-  * mismatch or a foreign reader. Both frame callbacks remain ordered. */
+  * mismatch or a foreign reader. Both Actor map reads remain ordered. */
  if(native&&!s->actor_program_busy&&s->actor_program.epoch==s->root_map.receipt&&
-    s->actor_program.receipt==s->actor_bootstrap.map_certificate.receipt)
+    s->actor_program.receipt==s->actor_bootstrap.map_certificate.receipt){
   ok=session_actor_program_native_read(s);
- else
+  /* No script, cvar write or foreign callback occurred between these
+   * checks. Keep the second map read and its complete request fence. */
+  if(ok&&pair)return session_actor_map_current(s)&&session_map_actor_animation_scope(l);
+ }else
 #endif
   ok=session_actor_program_current(l->s);
  return ok&&(native||session_map_actor_animation_scope(l))&&

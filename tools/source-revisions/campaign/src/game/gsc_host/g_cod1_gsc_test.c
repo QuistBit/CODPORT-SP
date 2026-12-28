@@ -1332,6 +1332,16 @@ static int GscMapDeveloperAfterProgram(uint64_t token,uint64_t epoch,uint64_t id
   return GscMapDeveloperCurrent(token);
  return GscTestModuleReadCurrent()&&trap_Cvar_VariableIntegerValue("developer_script")==gscMapDeveloper.enabled;
 }
+/* Only the live, negotiated campaign comparison reads all program
+ * controls synchronously. A legacy host or another selector must execute
+ * both complete validations around the Actor program read. */
+int G_Cod1NativeAnimationPair(const GscSession *session,uint64_t id,
+ GscMapExecutionCertificate animation,GscMapExecutionCertificate developer,GscDeveloperAfterProgram after){
+ return session==gscTestSession&&id==gscTestId&&after==GscMapDeveloperAfterProgram&&
+    animation.current==GscCampaignProgramCurrent&&animation.receipt==gscNativeProgram.epoch&&
+    developer.current==GscMapDeveloperCurrent&&developer.receipt==gscMapDeveloper.token&&
+    G_Cod1ProgramControlsActive()==1&&GscNativeProgramControlsSelected()&&GscCampaignScanActive();
+}
 #undef COD1_CAMPAIGN_PROGRAM_READER
 #include "g_cod1_declaration_length.inc"
 #include "g_cod1_declaration_start_pose.inc"
