@@ -159,6 +159,61 @@ static void invalid(char*name,int cap){
     }
     expect_error=0;
 }
+static void check_program_record_order(void){
+    cvar_t live={0};
+    unsigned slot=0;
+    const long hash=reference_hash("developer_script");
+    cvar_t *saved=hashTable[hash];
+    char spelling[64]="developer_script";
+    memset(cvarReadLookups,0,sizeof(cvarReadLookups));
+    memset(cvarReadHashes,0,sizeof(cvarReadHashes));
+    hashTable[hash]=NULL;
+    /* Stop at the first key or the NULL second input. Every call performs
+     * one live lookup, whether that lookup resolves a record or not. */
+    for(unsigned n=1;n<=8;n++){
+        assert(!Cvar_Cod1ProgramControls("required",NULL,NULL,NULL,NULL));
+        if(n==1){
+            while(slot<256&&!cvarReadLookups[slot].next)++slot;
+            assert(slot<256);
+        }
+        cvarReadBucket_t *bucket=cvarReadLookups+slot;
+        cvarReadLookup_t *way=bucket->ways+((n-1)&3);
+        size_t address=way->queryAddress;
+        assert(address&&(((address>>2)^(address>>10))&255)==slot);
+        assert(bucket->next==n&&!way->record);
+        assert(cvarReadHashes[slot&15].pending==(n==1?hash+1:0));
+        if(n>1){
+            assert(!strcmp(cvarReadHashes[slot&15].name,spelling));
+            assert(cvarReadHashes[slot&15].hash==hash);
+        }
+    }
+
+    /* Insert a current record without flushing the caches. Its name is
+     * distinct mutable storage. Exact lookups and case-folded chain hits
+     * have different replacement effects even when they return one record. */
+    cvarReadBucket_t *bucket=cvarReadLookups+slot;
+    live.name=spelling;
+    live.string="required";
+    hashTable[hash]=&live;
+    assert(!Cvar_Cod1ProgramControls("required",NULL,NULL,NULL,NULL));
+    assert(bucket->next==9&&bucket->ways[0].record==&live);
+    assert(!Cvar_Cod1ProgramControls("required",NULL,NULL,NULL,NULL));
+    assert(bucket->next==9);
+    strcpy(spelling,"DEVELOPER_SCRIPT");
+    for(unsigned n=10;n<=11;n++){
+        assert(!Cvar_Cod1ProgramControls("required",NULL,NULL,NULL,NULL));
+        assert(bucket->next==n&&bucket->ways[(n-1)&3].record==&live);
+    }
+    strcpy(spelling,"d");
+    assert(!Cvar_Cod1ProgramControls("required",NULL,NULL,NULL,NULL));
+    assert(bucket->next==12&&!bucket->ways[3].record);
+    for(unsigned i=0;i<256;i++)assert(i==slot||!cvarReadLookups[i].next);
+    hashTable[hash]=saved;
+    memset(cvarReadLookups,0,sizeof(cvarReadLookups));
+    memset(cvarReadHashes,0,sizeof(cvarReadHashes));
+    puts("PASS program read order, late insertion, mutable spelling and live replacement cursors");
+}
+
 static void compare_live_program(void){
     static char *names[]={"developer_script","savegame_loading","mapname",
                           "g_cod1GscFloat32RandomFloat","g_cod1GscDeclarationTrees"};
@@ -247,6 +302,7 @@ int main(void){
     entry->string=NULL;invalid(query,256);
     check_lookup_lifetime();
     check_read_miss();
+    check_program_record_order();
     compare_live_program();
     assert(short_calls==9*11*32);
     printf("PASS %d Cvar buffer comparisons, %d short reads, mutable name, misses and invalid input\n",count,short_calls);

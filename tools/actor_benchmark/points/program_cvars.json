@@ -15,7 +15,7 @@
     "wrap": false,
     "metrics": [
       {
-        "anchor": "    cv = Cvar_FindReadVar(name);",
+        "anchor": "    cv = Cvar_QueryRecord(name, 1);",
         "after": "\n    if(name[0]=='d'&&!strcmp(name,\"developer_script\")){C1PERF_WORK(\"cv_dev_program\",cv==NULL);}\n    else if(!strcmp(name,\"savegame_loading\")){C1PERF_WORK(\"cv_save_program\",cv==NULL);}\n    else if(!strcmp(name,\"mapname\")){C1PERF_WORK(\"cv_map_program\",cv==NULL);}\n    else if(!strcmp(name,\"g_cod1GscFloat32RandomFloat\")){C1PERF_WORK(\"cv_float_program\",cv==NULL);}\n    else if(!strcmp(name,\"g_cod1GscDeclarationTrees\")){C1PERF_WORK(\"cv_trees_program\",cv==NULL);}\n"
       }
     ]

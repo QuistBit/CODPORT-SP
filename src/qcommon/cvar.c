@@ -103,6 +103,26 @@ Cvar_FindRecord
  * absence, a value or a chain pointer here. Even on a spelling hit the
  * chain below must be consulted in full, in its current order. */
 typedef struct { char name[256]; long hash, pending; } cvarReadHash_t;
+/* Keep the serial checks visible to the x86 compiler even with /Ob1.
+ * Each control still resolves its own current name, record and live text. */
+#if defined(_MSC_VER) && defined(_M_IX86) && !defined(__clang__)
+#define CVAR_READ_INLINE __forceinline
+#else
+#define CVAR_READ_INLINE ID_INLINE
+#endif
+
+/* x86 /Ob1 otherwise expands the hot spelling comparisons into byte
+ * loops. Use the CRT for identity only. Both inputs are live strings. */
+#if defined(_MSC_VER) && defined(_M_IX86) && !defined(__clang__)
+#pragma function(strcmp)
+#endif
+static ID_INLINE int Cvar_IdenticalName( const char *a, const char *b ) {
+	return !strcmp( a, b );
+}
+#if defined(_MSC_VER) && defined(_M_IX86) && !defined(__clang__)
+#pragma intrinsic(strcmp)
+#endif
+
 static cvar_t *Cvar_FindRecord( const char *var_name, cvarReadHash_t *key ) {
 	cvar_t  *var;
 	long hash;
@@ -195,14 +215,14 @@ static cvarReadBucket_t cvarReadLookups[256];
  * previous working set. A key never depends on registration lifetime. */
 static cvarReadHash_t cvarReadHashes[16];
 
-static cvar_t *Cvar_FindReadVar( const char *var_name ) {
+static CVAR_READ_INLINE cvar_t *Cvar_QueryRecord( const char *var_name, int program ) {
  cvar_t *var;unsigned i;size_t address=(size_t)var_name;
  unsigned index=((address>>2)^(address>>10))&255;
  cvarReadBucket_t *bucket=&cvarReadLookups[index];
  cvarReadLookup_t *entry;
  for(i=0;i<4;i++){
   entry=bucket->ways+i;
-  if(entry->record && entry->queryAddress==address && !strcmp(var_name,entry->record->name))
+  if(entry->record && entry->queryAddress==address && (program ? Cvar_IdenticalName(var_name,entry->record->name) : !strcmp(var_name,entry->record->name)))
    return entry->record;
  }
  var=Cvar_FindRecord(var_name,cvarReadHashes+(index&15));
@@ -210,6 +230,10 @@ static cvar_t *Cvar_FindReadVar( const char *var_name ) {
  entry=bucket->ways+(bucket->next++&3);
  entry->queryAddress=address;entry->record=var;
  return var;
+}
+
+static cvar_t *Cvar_FindReadVar( const char *var_name ) {
+	return Cvar_QueryRecord( var_name, 0 );
 }
 
 int Cvar_VariableIntegerValue( const char *var_name ) {
@@ -272,12 +296,12 @@ void Cvar_VariableStringBuffer( const char *var_name, char *buffer, int bufsize 
  * record and reads its current string. No setting value survives this call.
  * No update, callback, script or other GAME code can run inside this read. */
 #include "cod1_program_controls.h"
-static int Cvar_ProgramTextMatches(const char *name, const char *expected, int capacity) {
+static CVAR_READ_INLINE int Cvar_ProgramTextMatches(const char *name, const char *expected, int capacity) {
     cvar_t *cv;
     const char *s;
     int i;
     if (!expected) return 0;
-    cv = Cvar_FindReadVar(name);
+    cv = Cvar_QueryRecord(name, 1);
     if (!cv) return !expected[0];
     s = cv->string;
     if (!s) return 0;
@@ -287,6 +311,7 @@ static int Cvar_ProgramTextMatches(const char *name, const char *expected, int c
     }
     return !expected[i];
 }
+#undef CVAR_READ_INLINE
 int Cvar_Cod1ProgramControls(const char *developer, const char *save, const char *map,
                              const char *randomFloat, const char *trees) {
     return Cvar_ProgramTextMatches("developer_script", developer, MAX_CVAR_VALUE_STRING) &&
