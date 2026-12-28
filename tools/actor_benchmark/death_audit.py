@@ -2,13 +2,15 @@
 """Attribute a witnessed group death to a sealed Actor profile and its console.
 
 Use the main directory of a single run. For example, run
+python death_audit.py MAIN --console-only --count 16 --out quiet.json
+or, for a traced run,
 python death_audit.py MAIN --tick 4100 --logical-tick 3050 --count 4 --strict --out damage.json
 or, for a legacy recording without DropWeapon acknowledgements,
 python death_audit.py MAIN --map pathfinder --tick 234000 --logical-tick 232850 --count 4 --out pf.json
 
 An Actor row records exclusive scope times charged to one slot. Only a
 strictly larger maximum than every other scope proves a run_task_results
-sample. The resulting lower bound covers slots that started death MAIN on
+or run_task_stack sample. The resulting lower bound covers slots that started death MAIN on
 this tick. It cannot identify an instruction or assign all their time to
 DropWeapon. Call edges cover the whole recording, never just this tick.
 """
@@ -20,7 +22,7 @@ from pathlib import Path
 import re
 
 import bench
-from campaign_log import TICK
+from campaign_log import TICK, completed_steps, read_log
 from report import Profile, require
 
 
@@ -38,7 +40,11 @@ FOCUS = {"SV_Tick", "SV_EarlyWork", "run_task_results", "results_eval_continuati
 
 def relevant(label):
     key = label.lower()
-    return label in FOCUS or "drop" in key or "weaponregistration" in key or key.startswith(("car_", "registry_"))
+    return (label in FOCUS or "drop" in key or "weaponregistration" in key or
+            key.startswith(("car_", "registry_", "stack_", "queue_", "retire_", "result_")) or
+            key in ("run_task_stack", "endon_collect_retired", "r237_drain_bucket_core54",
+                    "task_results_clear", "gscsoundresolve", "gscsoundread", "gscsoundlist",
+                    "gscsoundexists", "vfsdirtry", "unzreopen", "fs_fopenfileread"))
 
 
 def tick_owners(text, when, where, number, logical_tick=None):
@@ -94,6 +100,57 @@ def damage_evidence(text, count, origin, warmup, clock_offset):
     require(not leader["moved"] and not leader["turns"], "leader moved")
     return dict(seed=seed, length=length, clock_offset=clock_offset, window=result["window"],
                 leader=leader, final=result["samples"][-1])
+
+
+def console_event(main, when=4100, count=4, logical_tick=None, warmup=1000, clock_offset=0):
+    """Match one witnessed death wave to the frame that completed its tick.
+
+    Without a profile the log proves dispatch but carries no DropWeapon
+    acknowledgements. A split tick may extend across several frames. Never
+    charge it entirely to its last frame or treat a missing clock as zero.
+    """
+    folder = Path(main)
+    require(not (folder/"actor_profile.bin").exists(), "use the profile audit for a traced run")
+    log = (folder/"console.log").read_bytes()
+    require(not bench.ERROR.search(log), "engine or script failure in console")
+    text = log.decode("latin1").replace("\r\n", "\n")
+    owners, evidence = tick_owners(text, when, "actor_benchmark", count, logical_tick)
+    logical = owners[0]["tick"]
+    damage = damage_evidence(text, count, when - logical, warmup, clock_offset)
+    lo, hi = damage["window"]
+    records, errors = read_log(log, "actor_benchmark")
+    require(not errors and len(records) == 1 and lo <= when < hi, "missing or ambiguous clock window")
+    record = records[0]
+    steps = record["ticks"]
+    require([t[0] for t in steps if lo <= t[0] < hi] == list(range(lo, hi, 50)) and
+            all(t[2] == 50 for t in steps if lo <= t[0] < hi), "incomplete benchmark tick sequence")
+    pos = next(i for i, t in enumerate(steps) if t[0] == when)
+    require(steps[pos][1] == evidence["total_us"], "event tick mismatch")
+    frame_index = next((i for i, end in enumerate(record["tick_ends"]) if end > pos), None)
+    require(frame_index is not None, "no closing frame for event tick")
+    stamp, wall, number = record["frames"][frame_index]
+    require(lo <= stamp < hi, "event frame outside measured interval")
+    work = completed_steps(record, lo, hi, limit=len(record["frames"]))
+    matches = [f for f in work["worst"] if f["frame"] == number]
+    require(len(matches) == 1, "ambiguous frame identity")
+    frame = matches[0]
+    if "unmatched" not in frame:
+        require(sum(t["time_ms"] == when for t in frame["ticks"]) == 1,
+                "event not contained in matched frame")
+
+    def clock(value):
+        if value is None:
+            return None
+        return dict(cpu_100ns=value[0] if value[0] >= 0 else None,
+                    cycles=value[1] if value[1] >= 0 else None)
+
+    return dict(schema="actor-death-console-v1", map="actor_benchmark", damage=damage,
+                console_sha256=hashlib.sha256(log).hexdigest(),
+                frame=number, frame_ms=wall*.001, frame_work=frame, host_tick=when,
+                logical_tick=logical, server=evidence, tick_ms=steps[pos][1]*.001, owners=owners,
+                tick_thread=clock(record["thread_ticks"][pos]),
+                frame_thread=clock(record["thread_frames"][frame_index]),
+                ack_status="not_instrumented")
 
 
 def select(profile, when):
@@ -204,9 +261,11 @@ def audit(main, where="actor_benchmark", when=4100, count=4, strict=False, logic
         lo, hi = damage["window"]
         require(all(lo <= s.time < hi for s in profile.steps), "profile outside measurement window")
 
-    run = active.get("run_task_results")
-    require(run and "SV_Tick" in active, "missing VM or server scope")
-    alt, label = max((x[3], k) for k, x in active.items() if k != "run_task_results")
+    executors = {"run_task_results", "run_task_stack"}.intersection(active)
+    require(len(executors) == 1 and "SV_Tick" in active, "missing or mixed VM or server scope")
+    executor = executors.pop()
+    run = active[executor]
+    alt, label = max((x[3], k) for k, x in active.items() if k != executor)
     bound = 0
     for owner in owners:
         row = step.rows.get(len(sites) + owner["owner"])
@@ -216,7 +275,7 @@ def audit(main, where="actor_benchmark", when=4100, count=4, strict=False, logic
         if proven:
             bound += row[3]
         owner.update(calls=row[1], all_self_ms=ms(row[5]), max_self_ms=ms(row[3]),
-                     proven_site="run_task_results" if proven else None)
+                     proven_site=executor if proven else None)
     require(bound <= run[5] and sum(bool(x["proven_site"]) for x in owners) <= run[1],
             "attributed excess")
 
@@ -228,7 +287,7 @@ def audit(main, where="actor_benchmark", when=4100, count=4, strict=False, logic
                 parents.setdefault(name, {})[sites[src][1]] = dict(calls=calls, inclusive_ms=ms(dur))
     parts = [dict(time=host, kind=2 if closed else 3, ticks=qpc, ticks_ms=ms(qpc))
              for host, closed, qpc in profile.slices[frame.frame]]
-    return dict(schema="actor-death-audit-v1", map=where, strict=strict, damage=damage,
+    return dict(schema="actor-death-audit-v1", map=where, strict=strict, damage=damage, executor_scope=executor,
                 trace_sha256=trace_hash, console_sha256=hashlib.sha256(log).hexdigest(),
                 hot=profile.info["hot"], memory=profile.info["memory"], mode=profile.mode, hz=hz,
                 frame=frame.frame, frame_ms=ms(frame.ticks), frame_parts=parts, host_tick=when,
@@ -251,15 +310,24 @@ def main():
                              "validate fixed damage case on the benchmark")
     parser.add_argument("--warmup", type=int, default=1000, help="strict benchmark warmup in ms")
     parser.add_argument("--clock-offset", type=int, default=0, help="strict benchmark server offset in ms")
+    parser.add_argument("--console-only", action="store_true",
+                        help="inspect untraced benchmark damage with tick and closing frame clocks")
     parser.add_argument("--out", type=Path, required=True, help="new JSON report")
     args = parser.parse_args()
-    facts = audit(args.main, args.map, args.tick, args.count, args.strict,
-                  args.logical_tick, args.warmup, args.clock_offset)
+    if args.console_only:
+        if args.map != "actor_benchmark" or args.strict:
+            parser.error("--console-only requires an untraced benchmark without --strict")
+        facts = console_event(args.main, args.tick, args.count, args.logical_tick, args.warmup, args.clock_offset)
+    else:
+        facts = audit(args.main, args.map, args.tick, args.count, args.strict,
+                      args.logical_tick, args.warmup, args.clock_offset)
     with args.out.open("x", encoding="utf-8") as f:
         json.dump(facts, f, indent=2, allow_nan=False)
         f.write("\n")
-    print("frame", facts["frame"], "ms", facts["frame_ms"], "actor run_task_results lower bound ms",
-          facts["run_death_lower_ms"], "ack", facts["ack_status"])
+    print("frame", facts["frame"], "ms", facts["frame_ms"], "tick ms", facts["tick_ms"],
+          "ack", facts["ack_status"])
+    if not args.console_only:
+        print("actor", facts["executor_scope"], "lower bound ms", facts["run_death_lower_ms"])
 
 
 if __name__ == "__main__":

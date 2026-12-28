@@ -7,12 +7,13 @@ import tempfile
 import unittest
 
 import bench
-from death_audit import audit
+from death_audit import audit, console_event
 import report as rpt
 
 
-def recording(*, offset=0, legacy=False, change=None, tie=False, unsealed=False):
-    roots = ["Com_Frame", "SV_Tick", "SV_EarlyWork", "run_task_results"]
+def recording(*, offset=0, legacy=False, change=None, tie=False, unsealed=False,
+              executor="run_task_results"):
+    roots = ["Com_Frame", "SV_Tick", "SV_EarlyWork", executor]
     chain = [] if legacy else ["actor_drop_invoke", "session_map_drop_invoke",
                                "GscMapDropInvoke", "DropActorInvoke", "G_Cod1DroppedItemSpawn",
                                "DropActorFinalize", "G_Cod1ReadWeaponRegistration",
@@ -107,6 +108,48 @@ class DeathAudit(unittest.TestCase):
             result = audit(folder, count=2, strict=strict, warmup=3000, **kwargs)
             self.assertNotIn(work, json.dumps(result))
             return result
+
+    def test_stack_or_results(self):
+        data = self.examine(recording(executor="run_task_stack"))
+        self.assertEqual(data["executor_scope"], "run_task_stack")
+        self.assertTrue(all(o["proven_site"] == "run_task_stack" for o in data["owners"]))
+        with self.assertRaises(ValueError):
+            self.examine(recording(executor="other_scope"))
+
+    def test_console_event(self):
+        def frame(t, n):
+            return f"[GSC_FRAME] map=actor_benchmark time={t} frame={n} wall_us=600.000".encode()
+        log = console().replace(b"partial_calls=0\r\n[464", b"partial_calls=0\r\n" +
+                                frame(4050, 9) + b"\r\n[464")
+        log = log.replace(b"\r\n[ActorBench] sample ms=3150",
+                          b"\r\n" + frame(4150, 10) + b"\r\n[ActorBench] sample ms=3150")
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            p = folder / "console.log"
+            p.write_bytes(log)
+            data = console_event(folder, count=2, warmup=3000)
+            self.assertEqual((data["frame"], data["frame_work"]["unmatched"]), (10, "split_tick"))
+            self.assertEqual(data["ack_status"], "not_instrumented")
+            self.assertIsNone(data["tick_thread"])
+            flat = log.replace(b"split=1", b"split=0").replace(b"segments=2", b"segments=1")
+            flat = flat.replace(b"partial_calls=1", b"partial_calls=0 thread_100ns=-1 thread_cycles=729")
+            flat = flat.replace(b"193.000", b"200.000")
+            p.write_bytes(flat)
+            data = console_event(folder, count=2, warmup=3000)
+            self.assertEqual(data["tick_thread"], dict(cpu_100ns=None, cycles=729))
+            self.assertEqual([x["time_ms"] for x in data["frame_work"]["ticks"]], [4100, 4150])
+            self.assertAlmostEqual(data["tick_ms"], .2)
+            self.assertAlmostEqual(data["frame_work"]["completed_ms"], .4)
+            self.assertAlmostEqual(data["frame_ms"], .6)
+            for bad in (flat.replace(frame(4150, 10), b""), flat.replace(b"owner=203", b"owner=204"),
+                        flat.replace(b"time=4150 step=", b"time=4149 step=")):
+                p.write_bytes(bad)
+                with self.assertRaises(ValueError):
+                    console_event(folder, count=2, warmup=3000)
+            p.write_bytes(flat)
+            (folder/"actor_profile.bin").write_bytes(b"truncated")
+            with self.assertRaises(ValueError):
+                console_event(folder, count=2, warmup=3000)
 
     def test_selected_tick_and_distinct_clocks(self):
         data = self.examine(logical_tick=3050)

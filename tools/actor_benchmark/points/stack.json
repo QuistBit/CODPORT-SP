@@ -1,0 +1,140 @@
+[
+  {
+    "path": "game/cod1_gsc/gsc_stack_exec.inc",
+    "name": "run_task_stack",
+    "group": "VM",
+    "actor": "(task && task->initial_self.kind == V_ENTITY ? (int)task->initial_self.entity.slot : -1)",
+    "metrics": [
+      {
+        "anchor": "        s = GSC_RUNTIME_CALLOC(1, sizeof(*s));",
+        "before": "C1PERF_WORK(\"stack_task_bytes\",sizeof(*s)); C1PERF_BEGIN(\"VM\",\"stack_task_calloc\",-1);",
+        "after": "C1PERF_END();"
+      },
+      {
+        "hot": true,
+        "anchor": "    if (!task->depth || task->status != TASK_READY) return 1;",
+        "before": "    unsigned c1Ops=0,c1Statements=0,c1MaxDepth=0,c1MaxCells=0;\n"
+      },
+      {
+        "hot": true,
+        "anchor": "        word = code->words[frame->pc++];",
+        "before": "        ++c1Ops;if(c1MaxDepth<(unsigned)task->depth)c1MaxDepth=(unsigned)task->depth;if(c1MaxCells<(unsigned)s->count)c1MaxCells=(unsigned)s->count;\n"
+      },
+      {
+        "hot": true,
+        "anchor": "            f->pc = arg + 1;",
+        "after": "++c1Statements;"
+      },
+      {
+        "hot": true,
+        "anchor": "    return 1;\n}",
+        "before": "    C1PERF_WORK(\"stack_complete_ops\",c1Ops); C1PERF_WORK(\"stack_complete_stmts\",c1Statements); C1PERF_WORK(\"stack_peak_depth_sum\",c1MaxDepth); C1PERF_WORK(\"stack_peak_cells_sum\",c1MaxCells);\n    if(task->stack==s){ C1PERF_WORK(\"stack_exit_capacity\",s->capacity); C1PERF_WORK(\"stack_exit_cells\",s->count); }\n"
+      },
+      {
+        "anchor": "    return 1;\n}",
+        "before": "    if(task->status==TASK_SLEEP)C1PERF_WORK(\"stack_sleep\",1); if(task->status==TASK_EVENT)C1PERF_WORK(\"stack_wait_event\",1);\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_stack_exec.inc",
+    "name": "stack_reserve",
+    "group": "VM",
+    "actor": "-1",
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "    values = GSC_RUNTIME_CALLOC((size_t)capacity, sizeof(*values));",
+        "before": "    C1PERF_WORK(\"stack_operand_bytes\",(size_t)capacity*sizeof(*values));C1PERF_BEGIN(\"VM\",\"stack_operand_calloc\",-1);",
+        "after": "C1PERF_END();"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_stack_exec.inc",
+    "name": "stack_task_free",
+    "group": "VM",
+    "actor": "(task && task->initial_self.kind == V_ENTITY ? (int)task->initial_self.entity.slot : -1)"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_stack_exec.inc",
+    "name": "stack_call",
+    "group": "VM",
+    "actor": "(task && task->initial_self.kind == V_ENTITY ? (int)task->initial_self.entity.slot : -1)",
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "    first = s->count - actuals - method - dynamic;",
+        "after": "\n    if(thread)C1PERF_WORK(\"stack_thread_calls\",1);else if(script)C1PERF_WORK(\"stack_script_calls\",1);else if(method)C1PERF_WORK(\"stack_native_methods\",1);else C1PERF_WORK(\"stack_native_globals\",1);"
+      },
+      {
+        "hot": true,
+        "anchor": "    STACK_HOST_ARGS(argv, actuals);",
+        "after": " C1PERF_WORK(\"stack_host_cells\",actuals);"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_stack_host.inc",
+    "name": "stack_global_value",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_stack_host.inc",
+    "name": "stack_method_values",
+    "group": "VM",
+    "actor": "(self && self->kind == V_ENTITY ? (int)self->entity.slot : -1)",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_stack_exec.inc",
+    "name": "stack_event_values",
+    "group": "VM",
+    "actor": "(task && task->initial_self.kind == V_ENTITY ? (int)task->initial_self.entity.slot : -1)",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_stack_exec.inc",
+    "name": "stack_wait_value",
+    "group": "VM",
+    "actor": "(task && task->initial_self.kind == V_ENTITY ? (int)task->initial_self.entity.slot : -1)",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_stack_exec.inc",
+    "name": "stack_store_path",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_stack_exec.inc",
+    "name": "stack_put",
+    "group": "VM",
+    "actor": "(task && task->initial_self.kind == V_ENTITY ? (int)task->initial_self.entity.slot : -1)",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_fixture.c",
+    "name": "stack_assign_cell",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_stack_value.inc",
+    "name": "stack_value_pack",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_stack_value.inc",
+    "name": "stack_value_read",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  }
+]
