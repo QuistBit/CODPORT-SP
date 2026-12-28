@@ -575,7 +575,10 @@ static int ActorMapGoalDeath(const cod1ActorRecord_t*a){
     (count?a->pathGraphReceipt!=a->goalGraphReceipt:(a->pathGraphReceipt||total)))return 0;
  if(base==6){
   const uint64_t prior=a->mapPath.deathSelection;
-  return prior&&prior!=UINT64_MAX&&a->mapPath.deathFrom>=1&&a->mapPath.deathFrom<=4&&
+  return prior&&prior!=UINT64_MAX&&
+    ((a->mapPath.deathFrom>=1&&a->mapPath.deathFrom<=4)||
+     (a->mapPath.deathFrom==GSC_MAP_PAIN&&!count&&!a->mapPath.kind&&
+      a->defaults.allocation.cell0120==1&&a->mapPath.source==GSC_MAP_DEATH))&&
     a->mapPath.deathGoal==a->goal.assignment&&a->mapPath.goal==a->goal.assignment&&
     (source==GSC_MAP_DEATH?m->selectionSerial==prior+1:
      source==a->mapPath.deathFrom&&m->selectionSerial==prior);
@@ -583,6 +586,13 @@ static int ActorMapGoalDeath(const cod1ActorRecord_t*a){
  if(base!=4||a->mapPath.deathSelection||a->mapPath.deathGoal||a->mapPath.deathFrom||
     m->selectionSerial==UINT64_MAX)return 0;
  if(source==4)return !count&&!a->mapPath.frame&&!a->mapPath.goal&&!a->mapPath.source;
+ /* Lethal damage pops state 7 before SET 6 replaces the selected MAIN.
+  * ENTER7 has already retired the path. Keep the last pain selection
+  * bound to the same base-4 goal until the death transition consumes it. */
+ if(source==GSC_MAP_PAIN)return !count&&source==a->mapPath.source&&
+    a->mapPath.frame==m->lastSelectionFrame&&a->mapPath.goal==a->goal.assignment&&
+    !m->nativeClass268&&!a->mapPath.kind&&a->mapPath.category==4&&
+    a->defaults.allocation.cell0120==1;
  return source>=1&&source<=3&&source==a->mapPath.source&&
     a->mapPath.frame==m->lastSelectionFrame&&a->mapPath.goal==a->goal.assignment&&
     !m->nativeClass268&&!a->mapPath.kind&&(a->mapPath.category==1||a->mapPath.category==7)&&

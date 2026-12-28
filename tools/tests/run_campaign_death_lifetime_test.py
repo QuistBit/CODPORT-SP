@@ -149,7 +149,8 @@ int G_Cod1GscMapPoseStore(const cod1ActorLease_t*l,uint64_t id,const GscEntityRe
  uint64_t frame,int source,uint64_t selected){
  return poseOwned&&ActorLeaseValid(l)&&id==92&&G_Cod1EntitySameAllocation(r)&&v&&runtime==11&&
      catalog==23&&selection==93&&frame==10&&selected==9&&
-     ((poseOwned==1&&source==2)||(poseOwned==2&&source==GSC_MAP_DEATH));
+     ((poseOwned==1&&source==2)||(poseOwned==2&&source==GSC_MAP_DEATH)||
+      (poseOwned==3&&source==GSC_MAP_PAIN));
 }
 enum{FRESH_AUX_EMPTY=0,FRESH_LINK_UNATTACHED=0};
 static int cod1NormalRecords[1];
@@ -176,6 +177,27 @@ static void pose_writes(GscEntityRef ref,cod1ActorRecord_t*a){
  memcpy(orig,&(x),sizeof(x));(x)=(y);memcpy(&snapshot,a,sizeof(snapshot)); \
  assert(!WRITE_POSE&&!memcmp(&snapshot,a,sizeof(snapshot)));memcpy(&(x),orig,sizeof(x));}while(0)
  assert(WRITE_POSE&&a->scriptStrings.posePresent&&!strcmp(a->scriptStrings.pose,"crouch"));
+ {
+  cod1ActorRecord_t combat=*a;
+  a->turretMount.currentStack[0]=4;a->combat.active=0;a->combat.receipt=0;
+  a->mapPath.source=m->currentSource=GSC_MAP_PAIN;m->nativeClass268=a->mapPath.kind=0;
+  a->mapPath.category=4;a->defaults.allocation.cell0120=1;
+  memset(&a->scriptStrings,0,sizeof(a->scriptStrings));
+  assert(!WRITE_POSE);poseOwned=3;
+  assert(WRITE_POSE&&a->scriptStrings.posePresent&&!strcmp(a->scriptStrings.pose,"crouch"));
+  strcpy(v.string,"stand");
+  DENY_POSE(a->mapPath.category,7);DENY_POSE(a->mapPath.goal,0);DENY_POSE(m->actorSerial,124);
+  DENY_POSE(m->lastSelectionFrame,8);DENY_POSE(m->selectionSerial,94);DENY_POSE(m->entered,0);
+  DENY_POSE(a->critical.command_count,0);DENY_POSE(a->critical.commands[0].state,7);
+  DENY_POSE(a->turretMount.currentTop,1);DENY_POSE(a->turretMount.currentStack[0],6);
+  DENY_POSE(a->pathGraphReceipt,a->goalGraphReceipt);DENY_POSE(a->mapPath.source,1);
+  DENY_POSE(ref.generation,20);DENY_POSE(f->done,0);DENY_POSE(f->open,1);
+  DENY_POSE(a->nativeData.actor.zeroCells[4],1);DENY_POSE(f->suppressed,1);DENY_POSE(f->frame,11);
+  assert(!ActorPoseWrite(NULL,&ref,"anim_pose",&v,NULL,0));
+  assert(!strcmp(a->scriptStrings.pose,"crouch"));
+  poseOwned=1;*a=combat;
+  puts("PASS pending pain note on base 4, owner and closed pose guards");
+ }
  strcpy(v.string,"stand");
  assert(!ActorPoseWrite(NULL,&ref,"anim_pose",&v,NULL,0));
  assert(!ActorPoseWriteSelected(1,&ref,"anim_movement",&v,NULL,0));

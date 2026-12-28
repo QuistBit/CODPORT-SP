@@ -351,6 +351,47 @@ int main(void){
   assert(ActorMapDeathSource(a)&&ActorMapMovementState(a));
  }
  puts("PASS 9 base-4 deaths retaining stop, run, separating walk and script goals across SET 6");
+ /* Two successive pain selections over the same base can leave only
+  * the latest receipt when damage pops the overlay and queues SET 6. */
+ for(j=0;j<=1;++j){
+  cod1ActorScriptedController_t*m=&a->scriptedController;
+  unsigned char*p=(unsigned char*)a->defaults.pathWords;
+  memset(a,0,sizeof(*a));released=traces=0;
+  a->owner.epoch=101;a->serial=m->actorSerial=47;m->entered=1;
+  a->turretMount.currentStack[0]=4;a->critical.stack[0]=6;
+  a->critical.command_count=1;a->critical.commands[0].operation=1;a->critical.commands[0].state=6;
+  m->currentSource=a->mapPath.source=GSC_MAP_PAIN;m->lastSelectionFrame=a->mapPath.frame=54;
+  m->selectionSerial=105;a->mapPath.category=4;a->defaults.allocation.cell0120=1;
+  a->goal.assigned=j;a->mapPath.goal=a->goal.assignment=j?13:1;a->goalGraphReceipt=9;
+  a->goal.position[1]=-48;
+  assert(ActorMapGoalDeath(a)&&ActorMapPendingCommand(a,NULL));
+#define BAD_PAIN(x,y) do{cod1ActorRecord_t before=*a;(x)=(y);saved=*a; \
+  assert(!ActorMapGoalDeath(a)&&!ActorMapPendingCommand(a,NULL)); \
+  assert(!ActorMapDeathStep(&c)&&!memcmp(a,&saved,sizeof(saved)));*a=before;}while(0)
+  BAD_PAIN(a->mapPath.category,7);BAD_PAIN(a->defaults.allocation.cell0120,0);
+  BAD_PAIN(a->mapPath.kind,1);BAD_PAIN(m->nativeClass268,1);
+  BAD_PAIN(a->mapPath.source,1);BAD_PAIN(m->currentSource,GSC_MAP_DEATH);
+  BAD_PAIN(a->mapPath.frame,53);BAD_PAIN(a->mapPath.goal,99);BAD_PAIN(m->selectionSerial,UINT64_MAX);
+  BAD_PAIN(m->actorSerial,48);BAD_PAIN(a->goalGraphReceipt,0);BAD_PAIN(a->combat.active,1);
+  BAD_PAIN(a->mapPath.deathFrom,1);BAD_PAIN(a->mapPath.deathSelection,104);
+  BAD_PAIN(a->turretMount.claimedNode40,1);BAD_PAIN(a->pathGraphReceipt,9);
+  /* The companion lifetime test exercises the actual SET 6 queue guard. */
+#undef BAD_PAIN
+  C1PFSetShort(p,0x380,1);C1PFSetShort(p,0x382,1);a->pathGraphReceipt=9;
+  assert(!ActorMapGoalDeath(a));C1PFSetWord(p,0x380,0);a->pathGraphReceipt=0;
+  saved=*a;assert(ActorMapDeathStep(&c)&&ActorMapDeathSource(a)&&!released);
+  assert(!memcmp(&saved.goal,&a->goal,sizeof(a->goal))&&a->goalGraphReceipt==9);
+  assert(a->mapPath.deathFrom==GSC_MAP_PAIN&&a->mapPath.deathSelection==105&&a->mapPath.deathGoal==a->goal.assignment);
+  assert(!ActorMapPendingCommand(a,NULL));
+  --m->selectionSerial;assert(!ActorMapDeathSource(a));++m->selectionSerial;
+  m->currentSource=GSC_MAP_DEATH;assert(!ActorMapDeathSource(a));++m->selectionSerial;
+  assert(ActorMapDeathSource(a)&&ActorMapMovementState(a));
+  ++a->mapPath.deathSelection;assert(!ActorMapDeathSource(a));--a->mapPath.deathSelection;
+  ++a->mapPath.deathGoal;assert(!ActorMapDeathSource(a));--a->mapPath.deathGoal;
+  a->mapPath.deathFrom=GSC_MAP_DEATH;assert(!ActorMapDeathSource(a));a->mapPath.deathFrom=GSC_MAP_PAIN;
+  assert(ActorMapDeathStep(&c)&&ActorMapDeathSource(a));
+ }
+ puts("PASS retained pain source on base 4, SET 6 and next death selection, assigned and initial goals");
  for(i=GSC_MAP_TURRET_FIRST;i<GSC_MAP_TURRET_LIMIT;i++)for(j=0;j<2;j++){
   cod1ActorScriptedController_t*m=&a->scriptedController;
   memset(a,0,sizeof(*a));released=traces=0;
