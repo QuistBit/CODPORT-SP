@@ -77,9 +77,7 @@ static int unbound;
 static int ActorMapFaceBound(unsigned i){return !i&&!unbound;}
 typedef struct {uint64_t frame;int done,open,suppressed,count,nextNote;int tick,gameFrame;uint64_t runtime,catalog,identity;} C1FaceFrame;
 static C1FaceFrame cod1FaceFrames[1];
-static int C1PFShort(const unsigned char*p,int offset){
- int16_t n;memcpy(&n,p+offset,sizeof(n));return n;
-}
+@PATH_WORDS@
 static int cod1EntityReady=1;
 static struct { int spawning,restarted,time,framenum; } level;
 static uint64_t cod1ActorEngineSceneBusyEpoch;
@@ -202,12 +200,40 @@ static void pose_writes(GscEntityRef ref,cod1ActorRecord_t*a){
   DENY_POSE(f->done,1);DENY_POSE(f->open,2);DENY_POSE(f->nextNote,1);DENY_POSE(f->count,1);
   DENY_POSE(f->identity,91);DENY_POSE(f->frame,11);DENY_POSE(f->gameFrame,213);
   DENY_POSE(a->mapPath.category,7);DENY_POSE(m->force250,1);DENY_POSE(m->resumed4,1);
+  DENY_POSE(a->defaults.pathWords[0x380/4],1u);DENY_POSE(a->defaults.pathWords[0x380/4],0x10000u);
   DENY_POSE(a->stationaryGoal,1);DENY_POSE(a->pathPlanning,1);DENY_POSE(m->currentSource,2);
   DENY_POSE(m->actorSerial,124);DENY_POSE(m->selectionSerial,94);DENY_POSE(a->modelBusy,1);
   assert(!strcmp(a->scriptStrings.pose,"stand")&&WRITE_POSE&&!strcmp(a->scriptStrings.pose,"crouch"));
+  /* The queued SET 6 has already unwound state 7. A combat
+   * selection may retain either the cover or travel base. Neither
+   * base is enough without the same goal, receipt and pain owner. */
+  for(int base=1;base<=2;base++){
+   *a=combat;a->turretMount.currentStack[0]=base;
+   assert(a->combat.active&&a->goalGraphReceipt&&a->combat.receipt==a->goalGraphReceipt);
+   a->mapPath.source=m->currentSource=GSC_MAP_PAIN;m->nativeClass268=a->mapPath.kind=0;
+   a->mapPath.category=4;a->defaults.allocation.cell0120=1;
+   strcpy(v.string,"stand");poseOwned=3;
+   assert(ActorMapPendingCommand(a,NULL)&&!WRITE_POSE);
+   poseOwned=4;
+   DENY_POSE(a->combat.active,0);DENY_POSE(a->combat.receipt,103);
+   DENY_POSE(a->goalGraphReceipt,0);DENY_POSE(a->goal.assignment,2);
+   DENY_POSE(a->critical.command_count,0);DENY_POSE(a->critical.commands[0].state,7);
+   DENY_POSE(a->turretMount.currentStack[0],3);DENY_POSE(a->turretMount.currentStack[0],4);
+   DENY_POSE(a->mapPath.category,7);DENY_POSE(a->defaults.allocation.cell0120,4);
+   DENY_POSE(a->pathGraphReceipt,a->goalGraphReceipt);DENY_POSE(a->pathPlanning,1);
+   /* No route receipt may coexist with a nonzero count or total. */
+   DENY_POSE(a->defaults.pathWords[0x380/4],1u);DENY_POSE(a->defaults.pathWords[0x380/4],0x10000u);
+   DENY_POSE(m->actorSerial,124);DENY_POSE(m->selectionSerial,94);DENY_POSE(f->done,1);
+   DENY_POSE(f->nextNote,1);DENY_POSE(f->count,1);DENY_POSE(f->tick,10850);
+   m->nativeClass268=a->mapPath.kind=1;
+   assert(ActorMapPendingCommand(a,NULL)&&!WRITE_POSE);
+   m->nativeClass268=a->mapPath.kind=0;
+   assert(!strcmp(a->scriptStrings.pose,"crouch")&&WRITE_POSE&&!strcmp(a->scriptStrings.pose,"stand"));
+   assert(a->turretMount.currentStack[0]==base&&a->critical.stack[0]==6&&f->open&&!f->done);
+  }
   f->done=1;f->open=0;
   poseOwned=1;*a=combat;
-  puts("PASS pending pain note on base 4, owner and closed pose guards");
+  puts("PASS pending pain note on bases 1, 2 and 4, owner and pose guards");
  }
  strcpy(v.string,"stand");
  assert(!ActorPoseWrite(NULL,&ref,"anim_pose",&v,NULL,0));
@@ -450,6 +476,9 @@ def main():
     fields = fields[fields.index("static int ActorRetainedFieldOwner("):]
     fields = fields[:fields.index("\n}", fields.index("static int ActorScriptFlagWrite(")) + 2]
     code = FIXTURE.replace("@FIELDS@", cells + "\n" + fields + "\n" + team).replace("@REGISTRY@", lifetime).replace("@LEASES@", lease)
+    follow = (ROOT / "src/game/bg_cod1_path_follow.h").read_text(encoding="utf-8")
+    code = code.replace("@PATH_WORDS@", follow[follow.index("static int C1PFShort("):
+                                              follow.index("static float C1PFFloat(")])
     query = (HOST / "g_cod1_actor_float.inc").read_text(encoding="utf-8")
     selection = (HOST / "g_cod1_actor_locomotion_select.inc").read_text(encoding="utf-8")
     profile = (HOST.parent / "cod1_gsc/actor-float-profile.h").read_text(encoding="utf-8")

@@ -200,7 +200,8 @@ static int ActorMapResumedPoseWrite(const GscEntityRef*ref,const GscStringCastVa
  if(f->open){
   if(f->open!=1||f->done||m->currentSource!=GSC_MAP_PAIN||
      a->mapPath.category!=4||a->mapPath.kind||a->defaults.allocation.cell0120!=1||
-     a->pathGraphReceipt||a->pathPlanning||a->stationaryGoal||m->force250||m->resumed4)return 0;
+     a->pathGraphReceipt||a->pathPlanning||C1PFWord((const unsigned char*)a->defaults.pathWords,0x380)||
+     a->stationaryGoal||m->force250||m->resumed4)return 0;
  }else if(!f->done)return 0;
  if(!a->spatial.linked||!e->r.linked||
     e->r.contents||e->clipmask||e->client||e->r.bmodel||e->physicsObject||e->neverFree||
