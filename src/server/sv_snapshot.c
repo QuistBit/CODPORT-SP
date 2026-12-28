@@ -837,6 +837,22 @@ Also called by SV_FinalMessage
 =======================
 */
 #include "sv_cod1_render_snapshot.inc"
+
+/* Match the logical state accepted by netchan, including an unchanged
+ * resting item. The renderer range has a different one-second throttle. */
+static void SV_ActorDropSnapshot(const clientSnapshot_t *frame,int seq) {
+    int i;
+    for(i=0;i<frame->num_entities;++i){
+        const entityState_t *s=svs.snapshotEntities+(frame->first_entity+i)%svs.numSnapshotEntities;
+        if(s->eType!=ET_ITEM || s->number<MAX_CLIENTS || s->number>=ENTITYNUM_MAX_NORMAL)continue;
+        Com_Printf("[ABDrop] stage=server tick=%d seq=%d ent=%d item=%d model=%d marked=%d "
+                   "visible=%d start=%d move=%d still=%d xyz=%.3f,%.3f,%.3f\n",
+                   svs.time,seq,s->number,s->modelindex,s->modelindex2,s->otherEntityNum2,
+                   !(s->eFlags&EF_NODRAW),s->pos.trTime,s->pos.trType,
+                   s->pos.trType==TR_STATIONARY&&s->apos.trType==TR_STATIONARY,
+                   s->pos.trBase[0],s->pos.trBase[1],s->pos.trBase[2]);
+    }
+}
 static qboolean SV_TrySendClientSnapshot( client_t *client ) {
 	static cvar_t *rangeTrace;
 	int rangeSequence;
@@ -884,10 +900,16 @@ static qboolean SV_TrySendClientSnapshot( client_t *client ) {
 	if (!rangeTrace) rangeTrace=Cvar_Get("rt_trace","0",CVAR_TEMP);
 	rangeSequence=client->netchan.outgoingSequence;
 	if ( SV_SendMessageToClient( &msg, client ) ) {
-		if (rangeTrace && rangeTrace->integer && sv_mapname &&
-        (!Q_stricmp(sv_mapname->string,"render_test") ||
-         !Q_stricmp(sv_mapname->string,Cvar_VariableString("sv_rtMap"))))
-			SV_RenderTestSnapshot(&client->frames[rangeSequence&PACKET_MASK],rangeSequence);
+		if (rangeTrace && rangeTrace->integer && sv_mapname) {
+            if (!Q_stricmp(sv_mapname->string,"render_test") ||
+                !Q_stricmp(sv_mapname->string,Cvar_VariableString("sv_rtMap"))) {
+                SV_RenderTestSnapshot(&client->frames[rangeSequence&PACKET_MASK],rangeSequence);
+            } else if (!Q_stricmp(sv_mapname->string,"actor_benchmark")) {
+                int mode=Cvar_VariableIntegerValue("ab_dropTrace");
+                if(mode==1 || mode==2)
+                    SV_ActorDropSnapshot(&client->frames[rangeSequence&PACKET_MASK],rangeSequence);
+            }
+        }
 		/* File reads and window initialization may persist independently.
 		 * Serialized block/error transmission commits only after admission. */
 		client->downloadXmitBlock = downloadSend.xmitBlock;

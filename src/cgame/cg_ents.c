@@ -1070,7 +1070,7 @@ static void CG_Cod1WeaponItem( centity_t *cent, const gitem_t *item ) {
 		AnglesToAxis( cent->lerpAngles, ent.axis );
 		trap_R_AddRefEntityToScene( &ent );
 	}
-	if ( cg_renderTestActive ) CG_RenderTestObserved( cent, path, model, model > 0 );
+	if ( cg_renderTestActive || cg_actorDropTrace ) CG_RenderTestObserved( cent, path, model, model > 0 );
 }
 
 static void CG_Item( centity_t *cent ) {

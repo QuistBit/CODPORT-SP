@@ -517,6 +517,7 @@ static const char *path,*icon;
 static char drawn[256];
 static float width;
 #define cg_renderTestActive 0
+#define cg_actorDropTrace 0
 #define CG_RenderTestObserved(...) abort()
 const char *CG_ConfigString(int index){CHECK(index==CS_MODELS+85);return path;}
 qhandle_t trap_R_RegisterModel(const char *s){

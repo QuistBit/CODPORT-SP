@@ -142,6 +142,29 @@ static int DropActorInvoke(const GscEntityRef*input,const char*name,const char*h
  if(!DropActorFence(NULL)||!C1DT_Plan(cod1ActorDrop.body.r.currentOrigin,cod1ActorDrop.body.r.mins[2],cod1ActorDrop.body.r.maxs[2],q.origin,speed,level.time,&thrown))goto done;memcpy(q.velocity,thrown.velocity,12);
  stage="final throw publication";if(!DropActorFinalize(&q)||!DropActorFence(NULL)||!DropBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||memcmp(input,&actor,sizeof(actor)))goto done;*out=ref;ok=1;
  done:if(!ok&&ref.epoch&&G_Cod1EntitySameAllocation(&ref)&&LiveItemRefEqual(&ref,&cod1Drops.rows[ref.slot].ref)){gentity_t*e=g_entities+ref.slot;if(!e->client&&!e->r.bmodel&&!e->neverFree&&e->s.eType==ET_ITEM&&e->classname==cod1Drops.rows[ref.slot].classname){G_FreeEntity(e);if(!G_Cod1EntitySameAllocation(&ref))memset(cod1Drops.rows+ref.slot,0,sizeof(C1DroppedRow));}}
+ /* Observe the completed throw, never the temporary centre used by
+  * the initial link. The slot is not an identity without its generation. */
+ if(ok&&c1ab.active){
+  int traceMode=trap_Cvar_VariableIntegerValue("ab_dropTrace");
+  if(traceMode==1||traceMode==2){
+   if(!ref.epoch){
+    G_Printf("[ABDrop] stage=none tick=%d owner=%u ogen=%u\n",level.time,actor.slot,actor.generation);
+   }else if(ref.slot<MAX_GENTITIES&&G_Cod1EntitySameAllocation(&ref)&&
+            LiveItemRefEqual(&ref,&cod1Drops.rows[ref.slot].ref)){
+    const C1DroppedRow *row=cod1Drops.rows+ref.slot;
+    const gentity_t *e=g_entities+ref.slot;
+    G_Printf("[ABDrop] stage=game tick=%d owner=%u ogen=%u live=%d enabled=%u "
+             "ent=%u gen=%u wp=%d item=%d model=%d marked=%d linked=%d start=%d "
+             "name=%s hand=%s class=%s world=%s clip=%d reserve=%d xyz=%.3f,%.3f,%.3f\n",
+             level.time,actor.slot,actor.generation,cod1ActorDrop.record.alive,
+             (unsigned)cod1ActorDrop.record.nativeData.actor.dropweapon,
+             ref.slot,ref.generation,row->wp,e->s.modelindex,e->s.modelindex2,e->s.otherEntityNum2,
+             e->r.linked,e->s.pos.trTime,cod1ActorDrop.name,cod1ActorDrop.hand[0]?cod1ActorDrop.hand:"-",
+             row->classname,row->model.name,e->cod1DropClip,e->cod1DropReserve,
+             e->s.pos.trBase[0],e->s.pos.trBase[1],e->s.pos.trBase[2]);
+   }
+  }
+ }
  if(!ok&&error&&cap)snprintf(error,cap,"Actor DropWeapon refused: %s",stage);memset(&cod1ActorDrop,0,sizeof(cod1ActorDrop));return ok;
 }
 
