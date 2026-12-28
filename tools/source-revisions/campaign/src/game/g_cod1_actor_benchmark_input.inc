@@ -16,7 +16,8 @@ static void ActorBenchmarkLeaderInit(const char *mode) {
        trap_Cvar_VariableIntegerValue("g_syncronousClients")==1&&
        (!strcmp(mode,"follow")||trap_Cvar_VariableIntegerValue("ab_fixed")==1)){
         abLeader.enabled=1;
-        abLeader.follow=!strcmp(mode,"follow");
+        /* Mode 2 keeps the leader neutral even during a follow run. */
+        abLeader.follow=!strcmp(mode,"follow")&&trap_Cvar_VariableIntegerValue("ab_fixed")!=2;
         abLeader.hash=2166136261u;
     }
 }

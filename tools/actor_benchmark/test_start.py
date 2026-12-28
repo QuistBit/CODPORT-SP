@@ -88,11 +88,11 @@ class StartTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, failure):
                 bench.inspect(start+"[ActorBench] end time=1400\n", "follow", 2, 2003, 12000, 1000)
 
-    def save(self, legacy=False, epoch=900):
-        args = bench.options(self.flags+["--duration", "11000", "--cap", "51"])
+    def save(self, legacy=False, epoch=900, extra=()):
+        args = bench.options(self.flags+["--duration", "11000", "--cap", "51", *extra])
         launch = dict(command=bench.command(args, self.folder, "follow", 2), maps={"map": "demo"})
         bench.store(self.launch, launch)
-        reason = bench.start_error(epoch, 2003, 2003)
+        reason = bench.start_error(epoch, 2003, 2003, args.clock_offset)
         detail = dict(begin=dict(time=epoch, seed=2003))
         if legacy:
             detail["end"] = dict(time=epoch+12000)
@@ -142,6 +142,28 @@ class StartTests(unittest.TestCase):
             bench.store(self.matrix, old)
             with self.assertRaises(SystemExit):
                 bench.options(self.command)
+
+    def test_saved_clock(self):
+        self.assertTrue(bench.clock_valid(0) and bench.clock_valid(3600000))
+        settings = ["--commands", "stationary", "--clock-offset", "117300"]
+        old = self.save(epoch=118300, extra=settings)
+        old["settings"].update(commands="stationary", clock_offset=117300)
+        bench.store(self.matrix, old)
+        args = bench.options(self.command)
+        self.assertEqual((args.commands, args.clock_offset), ("stationary", 117300))
+        progress = SimpleNamespace(begin_count=1, first_begin=dict(time=118350, seed=2003))
+        self.assertIsNone(bench.poll_error(progress, args))
+        progress.first_begin["time"] -= 50
+        self.assertIn("expected time=118350", bench.poll_error(progress, args))
+        with contextlib.redirect_stderr(io.StringIO()):
+            for bad in (-50, 25, 3600050, "50", True, None, 50.0):
+                old["settings"]["clock_offset"] = bad
+                bench.store(self.matrix, old)
+                with self.subTest(bad=bad), self.assertRaises(SystemExit):
+                    bench.options(self.command)
+            for bad in ("25", "-50", "3600050", "50.0"):
+                with self.assertRaises(SystemExit):
+                    bench.options(self.flags + ["--clock-offset", bad])
 
     def test_closed_failures(self):
         with contextlib.redirect_stderr(io.StringIO()):

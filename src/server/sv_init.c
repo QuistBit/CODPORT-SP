@@ -661,6 +661,34 @@ void SV_TouchCGame( void ) {
 	}
 }
 
+#ifdef SV_COD1_CAMPAIGN_HANDOFF
+/* A fresh benchmark can replay the phase of a map loaded after another
+ * mission. Start the server clock once, before GAME observes it. Never
+ * skip a tick or alter a live server, a restored game or manual play. */
+static int SV_ActorBenchmarkClock( const char *map, int current ) {
+    const char *p;
+    int n = 0, offset = 0;
+    if ( current || !map || strcmp( map, "actor_benchmark" ) ||
+         !sv_gametype || sv_gametype->integer != GT_SINGLE_PLAYER ||
+         Cvar_VariableIntegerValue( "savegame_loading" ) ||
+         Cvar_VariableIntegerValue( "ab_batch" ) != 1 ||
+         Cvar_VariableIntegerValue( "ab_exit" ) != 1 ) {
+        return 0;
+    }
+    p = Cvar_VariableString( "ab_clockOffset" );
+    if ( !p ) {
+        return 0;
+    }
+    while ( *p ) {
+        if ( ++n > 7 || *p < '0' || *p > '9' ) {
+            return 0;
+        }
+        offset = offset * 10 + *p++ - '0';
+    }
+    return offset <= 3600000 && !( offset % 50 ) ? offset : 0;
+}
+#endif
+
 /*
 ================
 SV_SpawnServer
@@ -814,6 +842,15 @@ void SV_SpawnServer( char *server, qboolean killBots ) {
 	sv.state = SS_LOADING;
 
 	// load and spawn all other entities
+#ifdef SV_COD1_CAMPAIGN_HANDOFF
+    {
+        int offset = SV_ActorBenchmarkClock( server, svs.time );
+        if ( offset ) {
+            svs.time = offset;
+            Com_Printf( "[ActorBench] clock offset=%d\n", offset );
+        }
+    }
+#endif
 	SV_InitGameProgs();
 #ifdef SV_COD1_CAMPAIGN_HANDOFF
     SV_Cod1CampaignArrive(server,campaignReceipt);

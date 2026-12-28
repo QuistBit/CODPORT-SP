@@ -87,7 +87,7 @@ def frame_times(text, start, stop):
     return stats(series, .001)
 
 
-def validate_actions(case, count, last, w, a, leader, length, fixed=False):
+def validate_actions(case, count, last, w, a, leader, length, fixed=False, stationary=False):
     require(all(v in (0, 1) for v in w.values()), "invalid script evidence")
     require(a["fireevents"] <= a["shots"], "weapon event without a shot")
     require(a["cover_switch"] <= a["cover_hold"] <= a["cover_arrive"] <= a["cover_claim"],
@@ -103,27 +103,31 @@ def validate_actions(case, count, last, w, a, leader, length, fixed=False):
         require(a["fireevents"], "no published NPC weapon fire")
     if case == "cover" and count >= 2:
         require(a["cover_switch"], "no actor reached and held two distinct cover nodes")
-    if case == "follow":
+    if case == "follow" and not stationary:
         require(leader and leader["steps"] == length // 50 and
                 leader["inputs"] == max(0, min(length, 6000) - 1500) // 50,
                 "leader did not receive the prescribed commands")
         require(leader["moved"] and (length < 5500 or leader["turns"] >= 2),
                 "leader did not follow the prescribed route")
-        if count:
-            require(a["follow_moved"], "no assigned follower advanced along a route")
-    elif fixed:
+    elif fixed or stationary:
         # External forces can move the player even with all axes neutral.
         require(leader and leader["steps"] == length // 50 and leader["inputs"] == 0
                 and 0 <= leader["turns"] <= leader["moved"] <= leader["steps"],
                 "missing or invalid neutral player command sequence")
     else:
         require(leader is None, "unexpected player input playback")
+    if case == "follow" and count:
+        require(a["follow_moved"], "no assigned follower advanced along a route")
 
 
-def start_error(epoch, seed, expected_seed):
-    if epoch != BEGIN or seed != expected_seed:
+def clock_valid(offset):
+    return type(offset) is int and 0 <= offset <= 3600000 and offset % 50 == 0
+
+
+def start_error(epoch, seed, expected_seed, clock_offset=0):
+    if epoch != BEGIN + clock_offset or seed != expected_seed:
         return (f"unexpected begin time={epoch} seed={seed}, "
-                f"expected time={BEGIN} seed={expected_seed}")
+                f"expected time={BEGIN + clock_offset} seed={expected_seed}")
     return None
 
 
@@ -131,7 +135,7 @@ def poll_error(progress, args):
     if progress.begin_count > 1:
         return "incomplete or restarted benchmark"
     row = progress.first_begin
-    return start_error(row["time"], row["seed"], args.seed) if row else None
+    return start_error(row["time"], row["seed"], args.seed, getattr(args, "clock_offset", 0)) if row else None
 
 
 def retry_start(args):
@@ -157,7 +161,9 @@ def retry_start(args):
     require(type(conf["software"]) is bool and args.profile in range(4), "invalid saved profile")
     args.software = conf["software"]
     args.commands = conf.get("commands", "legacy")
-    require(args.commands in ("legacy", "fixed"), "unknown player command mode")
+    require(args.commands in ("legacy", "fixed", "stationary"), "unknown player command mode")
+    args.clock_offset = conf.get("clock_offset", 0)
+    require(clock_valid(args.clock_offset), "invalid saved clock offset")
     args.resolution = resolution("x".join(map(str, conf["resolution"])))
     args.case, args.count, args.repeat = [case], [count], 1
     args.hash_pk3 = any("sha256" in info for info in old["archives"].values())
@@ -169,7 +175,7 @@ def retry_start(args):
     require(len(begins) == len(re.findall(rb"^\[ActorBench\] begin ", log, re.M)) == 1 and
             not ERROR.search(log), "original log has no unique clean start")
     epoch, seed = map(int, begins[0])
-    reason = start_error(epoch, seed, args.seed)
+    reason = start_error(epoch, seed, args.seed, args.clock_offset)
     actual = process["progress"]["begin"]
     require(reason and actual["time"] == epoch and actual["seed"] == seed,
             "no confirmed begin mismatch")
@@ -186,13 +192,16 @@ def retry_start(args):
     return dict(link=link, repeat=repeat, maps=launch["maps"], matrix=old)
 
 
-def inspect(text, case, count, seed, length, warmup, fixed=False):
+def inspect(text, case, count, seed, length, warmup, fixed=False, stationary=False, clock_offset=0):
     start = re.findall(r"^\[ActorBench\] begin time=(\d+) seed=(\d+)", text, re.M)
     end = re.findall(r"^\[ActorBench\] end time=(\d+)", text, re.M)
     require(len(start) == len(end) == 1, "incomplete or restarted benchmark")
     epoch, actual = map(int, start[0])
-    why = start_error(epoch, actual, seed)
+    why = start_error(epoch, actual, seed, clock_offset)
     require(why is None, why)
+    receipts = [line for line in text.splitlines() if line.startswith("[ActorBench] clock ")]
+    expected = [f"[ActorBench] clock offset={clock_offset}"] if clock_offset else []
+    require(receipts == expected, "missing or unexpected benchmark clock offset")
     require(int(end[0]) == epoch + length, f"unexpected end time={end[0]}, expected {epoch + length}")
     rows = [fields(x, FIELDS) for x in re.findall(r"^\[ActorBench\] sample (.*)", text, re.M)]
     events = [fields(x, WITNESSES) for x in re.findall(r"^\[ActorBench\] witnesses (.*)", text, re.M)]
@@ -206,7 +215,7 @@ def inspect(text, case, count, seed, length, warmup, fixed=False):
     leaders = [fields(x, LEADER) for x in re.findall(r"^\[ActorBench\] leader (.*)", text, re.M)]
     require(len(actions) == 1 and len(leaders) <= 1, "missing or duplicated action data")
     leader = leaders[0] if leaders else None
-    validate_actions(case, count, last, w, actions[0], leader, length, fixed)
+    validate_actions(case, count, last, w, actions[0], leader, length, fixed, stationary)
     require(last["peak"] == count and last["born"] == count, "actor creation count mismatch")
     if case == "spawn":
         require(not count or w["lastspawn"], "spawn sequence did not finish")
@@ -257,14 +266,20 @@ def command(args, folder, case, count):
                sv_gscTickProfile=1, g_skill=1, ab_batch=1,
                ab_case=case, ab_count=count, ab_seed=args.seed, ab_exit=1,
                ab_duration=args.warmup + args.duration)
+    offset = getattr(args, "clock_offset", 0)
+    mode = getattr(args, "commands", "legacy")
+    if offset:
+        cfg.update(ab_clockOffset=offset)
     if case == "follow":
         cfg.update(g_syncronousClients=1)  # Spelling in the engine's cvar table.
-    elif getattr(args, "commands", "legacy") == "fixed":
+        if mode == "stationary":
+            cfg.update(ab_fixed=2)
+    elif mode in ("fixed", "stationary"):
         cfg.update(g_syncronousClients=1, ab_fixed=1)
     if args.software:
         cfg.update(r_allowSoftwareGL=1, r_glDriver=args.port/"opengl32.dll")
     if args.profile:
-        cfg.update(ab_profile=args.profile, ab_from=BEGIN + args.warmup)
+        cfg.update(ab_profile=args.profile, ab_from=BEGIN + offset + args.warmup)
     else:
         cfg.update(com_speeds=4)
     cmd = [str(args.port/MODULES[0])]
@@ -273,7 +288,8 @@ def command(args, folder, case, count):
         cmd.extend(["+set", k, str(v)])
     cmd.extend(["+spmap", "actor_benchmark"])
     encoding = "mbcs" if os.name == "nt" else "utf8"
-    require(len(cfg) < 30 and len(subprocess.list2cmdline(cmd[1:]).encode(encoding)) < 1024,
+    # Com_ParseCommandLine reserves the initial line and a final +spmap.
+    require(len(cfg) + 2 <= 32 and len(subprocess.list2cmdline(cmd[1:]).encode(encoding)) < 1024,
             "console limits exceeded, use shorter paths")
     return cmd
 
@@ -352,7 +368,8 @@ def trial(args, folder, case, count, repeat):
     require([line for line in text.splitlines() if line.startswith("[ActorBench] pregame ")] ==
             ["[ActorBench] pregame start=1 pause=0 catcher=0"], "missing or failed benchmark Start")
     rec = inspect(text, case, count, args.seed, args.duration + args.warmup, args.warmup,
-                  getattr(args, "commands", "legacy") == "fixed")
+                  getattr(args, "commands", "legacy") == "fixed",
+                  getattr(args, "commands", "legacy") == "stationary", getattr(args, "clock_offset", 0))
     rec.update(case=case, count=count, repeat=repeat, maps=pair)
     if not args.profile:
         frames = frame_times(text, *rec["window"])
@@ -389,8 +406,10 @@ def run(args):
                  settings={k: getattr(args,k) for k in ("duration", "warmup", "seed", "resolution", "cap",
                                                        "profile", "software")},
                  source=args.source, archives=original, trials=records)
-    if args.commands == "fixed":
+    if args.commands != "legacy":
         bench["settings"]["commands"] = args.commands
+    if args.clock_offset:
+        bench["settings"]["clock_offset"] = args.clock_offset
     if args.retry:
         old = args.retry["matrix"]
         require(all(bench[k] == old[k] for k in ("files", "archives", "platform", "cpu")),
@@ -440,8 +459,10 @@ def options(argv=None):
     p.add_argument("--resolution", type=resolution, default=(960, 540))
     p.add_argument("--cap", type=int, default=60)
     p.add_argument("--profile", type=int, choices=range(4), default=0)
-    p.add_argument("--commands", choices=("fixed", "legacy"), default="fixed",
-                   help="fixed player input per tick, or legacy client input for earlier builds")
+    p.add_argument("--commands", choices=("fixed", "legacy", "stationary"), default="fixed",
+                   help="fixed input per tick, stationary leader even in follow, or legacy client input")
+    p.add_argument("--clock-offset", type=int, default=0,
+                   help="add this many ms to the initial fresh benchmark clock (0..3600000, step 50)")
     p.add_argument("--timeout", type=int, default=480)
     for k in ("software", "visible", "hash-pk3", "fail-fast"):
         p.add_argument("--"+k, action="store_true")
@@ -464,6 +485,8 @@ def options(argv=None):
         args.duration = 11000 if "cover" in args.case else 6000
     if not (0 < args.repeat <= 100 and 0 < args.seed < 2**31 and 1 <= args.cap <= 1000 and args.timeout > 0):
         p.error("invalid repeat count, seed, cap or timeout")
+    if not clock_valid(args.clock_offset):
+        p.error("clock offset must be in 0..3600000 ms, aligned to 50 ms")
     if min(args.count) < 0 or max(args.count) > MAX_ACTORS:
         p.error(f"count must be in 0..{MAX_ACTORS}")
     if (args.warmup < 0 or args.duration < 500 or args.duration+args.warmup > 600000

@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+import re
 
 import bench
 import compare
@@ -157,6 +158,14 @@ class ActorTests(unittest.TestCase):
                "[ActorBench] witnesses contact=0 animation=0 playing=0 done=0 hit=0 lastspawn=0 waited=0\n"
                "[ActorBench] end time=1550\n")
         self.assertEqual(bench.inspect(log, "move", 0, 2003, 500, 0)["engine_tick_ms"]["mean"], 2.5)
+        receipt = "[ActorBench] clock offset=117300\n"
+        replay = re.sub(r"time=(\d+)", lambda m: "time=" + str(int(m[1]) + 117300), log)
+        self.assertEqual(bench.inspect(receipt + replay, "move", 0, 2003, 500, 0,
+                                       clock_offset=117300)["window"], [118400, 118850])
+        for prefix, body, offset in (("", replay, 117300), (receipt * 2, replay, 117300),
+                                     (receipt, log, 0), (receipt, log, 117300)):
+            with self.assertRaises(ValueError):
+                bench.inspect(prefix + body, "move", 0, 2003, 500, 0, clock_offset=offset)
         for text, count in [(log, 1), (log[:-7], 0), (log.replace("time=1400", "time=1350"), 0),
                             (log.replace("actions ", "absent "), 0),
                             (log.replace("shots=0", "shots=0 shots=0"), 0)]:
@@ -198,6 +207,30 @@ class ActorTests(unittest.TestCase):
                 verify(data)
         with self.assertRaises(ValueError):
             verify(ok, False)
+
+    def test_stationary_follow(self):
+        opts = ["--port", ".", "--game", ".", "--out", ".", "--source", "test",
+                "--commands", "stationary", "--clock-offset", "117300",
+                "--profile", "3", "--software", "--warmup", "1000", "--duration", "31000"]
+        args = bench.options(opts)
+        cmd = bench.command(args, args.out, "follow", 16)
+        for key, value in {"ab_fixed": 2, "ab_clockOffset": 117300, "ab_from": 119350,
+                           "ab_duration": 32000, "g_syncronousClients": 1}.items():
+            self.assertEqual(cmd[cmd.index(key)+1], str(value))
+        self.assertLessEqual(cmd.count("+set") + 2, 32)
+        self.assertEqual(cmd[-2:], ["+spmap", "actor_benchmark"])
+        w = dict.fromkeys(bench.WITNESSES, 0)
+        a = dict(dict.fromkeys(bench.ACTIONS, 0), follow_bound=16, follow_goal=16,
+                 follow_route=16, follow_moved=16)
+        lead = dict(steps=640, inputs=0, moved=0, turns=0, state="abc12345")
+        def verify(actions, leader):
+            bench.validate_actions("follow", 16, dict(born=16), w, actions, leader, 32000,
+                                   stationary=True)
+        verify(a, lead)
+        for actions, leader in ((a, None), (a, dict(lead, inputs=90)), (a, dict(lead, steps=639)),
+                                (dict(a, follow_moved=0), lead)):
+            with self.assertRaises(ValueError):
+                verify(actions, leader)
 
     def test_real_actions(self):
         def check(case, count=2, **updates):
