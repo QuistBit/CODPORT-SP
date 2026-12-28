@@ -89,6 +89,9 @@ class Profile:
         self.hist = defaultdict(Counter)
         self.edges = {}
         self.frames, self.steps, self.tail = [], [], {}
+        # The merged step can span multiple displayed frames. Keep the
+        # original charge on each frame even when its step never matures.
+        self.slices = defaultdict(list)
         path = Path(path)
         with (gzip.open if path.suffix == ".gz" else open)(path, "rb") as f:
             self.read(f)
@@ -126,6 +129,7 @@ class Profile:
                 self.frames.append(Sample(frame, time, wall, cycles, cpu, rows, peak, foreign))
                 seq = None
             else:
+                self.slices[frame].append((time, kind == 2, wall))
                 if time in self.tail:
                     self.tail[time].add(frame, wall, cycles, cpu, rows)
                 else:
