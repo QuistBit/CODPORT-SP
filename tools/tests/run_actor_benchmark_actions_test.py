@@ -5,6 +5,7 @@ import posixpath
 import re
 import subprocess
 import tempfile
+import sys
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -102,9 +103,22 @@ CASE = r'''
 level_locals_t level;
 gentity_t g_entities[MAX_GENTITIES];
 static gclient_t client;
+vmCvar_t g_syncronousClients;
+static const char *trace_request;
+static int requests;
+void trap_Cvar_VariableStringBuffer(const char *name,char *out,int n){
+ assert(!strcmp(name,"ab_trace")&&n>1);
+ ++requests;
+ snprintf(out,n,"%s",trace_request?trace_request:"");
+}
 static int lines;
 static char action[1024];
 void QDECL G_Printf(const char*fmt,...){
+ if(trace_request){
+    char row[1024];va_list ap;int count;
+    va_start(ap,fmt);count=vsnprintf(row,sizeof(row),fmt,ap);va_end(ap);
+    assert(count>=0&&count<(int)sizeof(row));fputs(row,stdout);
+ }
  if(strstr(fmt,"[ActorBench] actions")){
     va_list ap;va_start(ap,fmt);++lines;
     vsnprintf(action,sizeof(action),fmt,ap);va_end(ap);
@@ -146,7 +160,32 @@ static void step(int tick,int x,int last){
  G_Cod1ActorBenchmarkSample(tick-1000,last);
  assert(!memcmp(&prior,a,sizeof(prior))&&!memcmp(&sprior,s,sizeof(sprior))&&!memcmp(&tprior,t,sizeof(tprior))&&!memcmp(&eprior,e,sizeof(eprior)));
 }
-int main(void){
+static int trace_case(const char*request,int variant){
+ setup();G_Cod1ActorBenchmarkReset(1);trace_request=request;
+ puts("[ActorBench] begin time=1000 seed=2003");
+ for(int n=0;n<=40;n++){
+    int ms=50*n;
+    uint32_t bank[98]={0};
+    gclient_t old;
+    e->s.cod1TurretActorVersion=n==2?0:29;
+    bank[0]=0x3f800000u;bank[97]=0x80000000u;
+    if(n==3)for(int j=0;j<98;j++)bank[j]=0x3e000000u+j;
+    client.ps.commandTime=ms+1000+(variant==1&&n==21);
+    client.pers.cmd.wbuttons=(variant==1&&n==22)?64:0;
+    client.ps.origin[0]=variant==1&&n==23?5:0;
+    if(n==24&&variant==2)bank[59]^=1;
+    if(n==24&&variant==3)bank[97]=0;
+    if(n==24&&variant==4)e->r.currentAngles[2]=30;
+    if(n==24&&variant==5)e->health=11;
+    memcpy(e->s.cod1TurretActorGenericCurrent,bank,sizeof(bank));
+    memcpy(&old,&client,sizeof(old));
+    step(1000+ms,(variant==1&&n==24)?3:0,n==40);
+    assert(!memcmp(&old,&client,sizeof(old)));
+ }
+ assert(requests==1);return 0;
+}
+int main(int argc,char **argv){
+ if(argc==3)return trace_case(argv[1],atoi(argv[2]));
  int16_t one=1;float target=20;
  unsigned char *p=(unsigned char*)a->defaults.pathWords;
  gentity_t *event=g_entities+2;
@@ -195,6 +234,46 @@ int main(void){
 '''
 
 
+def test_trace(path):
+    sys.path.insert(0, str(ROOT / "tools/actor_benchmark"))
+    from first_delta import difference, verify
+
+    def capture(window, variant=0):
+        raw = subprocess.check_output([path / "case.exe", window, str(variant)], cwd=path)
+        return raw.decode("ascii").replace("\r\n", "\n")
+
+    baseline = capture("0")
+    assert "[ABTrace]" not in baseline
+    for invalid in ("25-100", "100-50", "0-2050", "0-50x", "600000-600050", "0-"+"9"*60):
+        assert "[ABTrace] invalid" in capture(invalid)
+    full = capture("0-2000")
+    assert [s for s in full.splitlines() if not s.startswith("[ABTrace]")] == baseline.splitlines()
+    base = verify(full)
+    assert len(base["ticks"]) == 41 and len(verify(capture("50-50"))["ticks"]) == 1
+    assert not base["ticks"][100][0][0][2]
+    assert all(base["ticks"][150][0][0][2])
+    assert base["ticks"][200][0][0][2][97] == 0x80000000
+    control = capture("1050-2000")
+    t = verify(control)
+    assert not difference(t, t)
+    for i, label in enumerate(("origin.x", "weight[59]", "phase[37]", "angles.z", "health"), 1):
+        diff = difference(t, verify(capture("1050-2000", i)))
+        assert "elapsed=1200 GAME=2200" in diff["actor"] and label in diff["actor"]
+        if i == 1:
+            assert all(diff[key].startswith(f"elapsed={ms} ") for key, ms in
+                       (("timing",1050), ("input",1100), ("player",1150)))
+    for bad in (control.replace("[ABTrace] a 1050", "[ABTrace] a 1100", 1),
+                control.replace("80000000", "00000000", 1),
+                control.replace("[ABTrace] s 1050 2050 1 ", "[ABTrace] s 1050 2050 2 ", 1),
+                "\n".join(s for s in control.splitlines() if not s.startswith("[ABTrace] s 2000"))):
+        try:
+            verify(bad)
+        except ValueError:
+            continue
+        raise AssertionError("altered trace passed")
+    print("PASS bounded trace, unchanged samples, sparse + dense wire and first differing tick")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--asan", action="store_true")
@@ -211,6 +290,7 @@ def main():
                         "/Isrc/game", "/Isrc/game/gsc_host", *flags, "case.c", "/link",
                         "/incremental:no", "/OPT:REF", "/stack:8388608"], cwd=path, check=True)
         subprocess.run([path / "case.exe"], cwd=path, check=True)
+        test_trace(path)
 
 
 if __name__ == "__main__":

@@ -2649,6 +2649,99 @@ static void C1AB_Finish(void) {
              c1ab.bound,c1ab.pending,c1ab.goals,c1ab.routes,c1ab.moved,c1ab.arrived,c1ab.changes);
 }
 
+/* Optional evidence for a short interval of an actual Actor Benchmark.
+ * Begin reads ab_trace once. No reference into gameplay survives a sample.
+ * The five local signatures restart at the requested window. The ordinary
+ * simulation signature keeps its own initial value and update order. */
+typedef struct {
+    int first,last;
+    uint32_t roll[5];
+} C1ABTrace;
+
+static int C1AB_TraceMs(const char **at) {
+    const char *s=*at;
+    int n=0;
+    while(*s>='0'&&*s<='9'&&(s - *at)<6)n=n*10+(*s++-'0');
+    if(s==*at||n>600000||n%50)return -1;
+    *at=s;
+    return n;
+}
+
+static void C1AB_TraceInit(C1ABTrace *t) {
+    char text[32];
+    const char *s=text;
+    int lo,hi;
+    t->last=-1;
+    if(!c1ab.active)return;
+    trap_Cvar_VariableStringBuffer("ab_trace",text,sizeof(text));
+    if(!*s||!strcmp(s,"0"))return;
+    if((lo=C1AB_TraceMs(&s))<0||*s++!='-'||(hi=C1AB_TraceMs(&s))<lo||*s||hi-lo>2000){
+        G_Printf("[ABTrace] invalid ab_trace, use elapsed ms e.g. 1050-2000 (50 ms steps, span <= 2000)\n");
+        return;
+    }
+    t->first=lo;t->last=hi;
+    for(int k=0;k<5;k++)t->roll[k]=2166136261u;
+}
+
+/* Log bit patterns even for -0. Each word has eight lower-case hex digits. */
+static char *C1AB_TraceHex(char *dst,uint32_t x) {
+    for(int n=28;n>=0;n-=4)*dst++="0123456789abcdef"[(x>>n)&15];
+    return dst;
+}
+
+static void C1AB_TraceActor(C1ABTrace *t,int ms,const uint32_t fields[15],const entityState_t *s) {
+    uint32_t words[98],mask[4]={0};
+    unsigned version=s->cod1TurretActorTick==level.time?(unsigned)s->cod1TurretActorVersion:0;
+    char data[8*(15+1+4+98)+1],*at=data;
+    _Static_assert(sizeof(words)==sizeof(s->cod1TurretActorGenericCurrent),"Actor Benchmark wire changed");
+    _Static_assert(sizeof(data)+48<1024,"G_Printf buffer");
+    for(unsigned i=0;i<15;i++){
+        unsigned k=i<9?0:i<12?1:2;
+        t->roll[k]=(t->roll[k]^fields[i])*16777619u;
+        at=C1AB_TraceHex(at,fields[i]);
+    }
+    at=C1AB_TraceHex(at,version);
+    if(version){
+        const unsigned char *p=(const unsigned char *)s->cod1TurretActorGenericCurrent;
+        memcpy(words,p,sizeof(words));
+        /* Version 29 stores 60 weights followed by the first 38 phases
+         * in the measured bank. Other versions keep their raw offsets. */
+        for(unsigned i=0;i<sizeof(words);i++){
+            unsigned k=i<60*4?3:4;
+            t->roll[k]=(t->roll[k]^p[i])*16777619u;
+        }
+        for(unsigned i=0;i<98;i++)if(words[i])mask[i/32]|=1u<<(i%32);
+        for(unsigned i=0;i<4;i++)at=C1AB_TraceHex(at,mask[i]);
+        for(unsigned i=0;i<98;i++)if(words[i])at=C1AB_TraceHex(at,words[i]);
+    }
+    *at=0;
+    G_Printf("[ABTrace] a %d %s\n",ms,data);
+}
+
+static void C1AB_TraceTick(C1ABTrace *t,int ms,unsigned population,unsigned signature) {
+    char data[32*8+1],*at=data;
+    const gclient_t *cl=level.num_entities>0&&g_entities[0].inuse?g_entities[0].client:NULL;
+    if(cl){
+        const usercmd_t *cmd=&cl->pers.cmd;
+        const playerState_t *ps=&cl->ps;
+        uint32_t p[32]={
+            ps->commandTime,cmd->serverTime,cl->lastCmdTime,
+            cmd->buttons,cmd->wbuttons,cmd->weapon,
+            cmd->forwardmove,cmd->rightmove,cmd->upmove,
+            cmd->angles[0],cmd->angles[1],cmd->angles[2],
+            ps->pm_type,ps->pm_flags,ps->groundEntityNum,ps->viewheight,
+            ps->weapon,ps->weaponstate,g_entities[0].health,ps->eFlags
+        };
+        memcpy(p+20,ps->origin,12);memcpy(p+23,ps->velocity,12);
+        memcpy(p+26,ps->viewangles,12);memcpy(p+29,g_entities[0].r.currentOrigin,12);
+        for(int i=0;i<32;i++)at=C1AB_TraceHex(at,p[i]);
+    }else *at++='-';
+    *at=0;
+    for(int k=0;k<5;k++)t->roll[k]=(t->roll[k]^population)*16777619u;
+    G_Printf("[ABTrace] s %d %d %u %08x %08x%08x%08x%08x%08x %s\n",
+        ms,level.time,population,signature,t->roll[0],t->roll[1],t->roll[2],t->roll[3],t->roll[4],data);
+}
+
 /* Read-only check of the population actually reached by the benchmark.
  * No per-entity scans in ordinary levels. No VM reads, plays or pose calls.
  * The rolling signature covers logical simulation fields, never addresses,
@@ -2658,11 +2751,17 @@ void G_Cod1ActorBenchmarkSample(int elapsed,int last) {
         unsigned hash,steps,peak,born,moved,hurt,died,acquired,poses;
         struct {uint64_t serial; vec3_t pos; int hp,alive,enemy;} prior[COD1_ACTOR_CAPACITY];
     } run;
+    static C1ABTrace window={0,-1,{0}};
+    int tracing;
     unsigned i,k,population=0,live=0,visible=0,moving=0,enemies=0;
     if(!elapsed){
         memset(&run,0,sizeof(run));
         run.hash=2166136261u;
+        C1AB_TraceInit(&window);
     }
+    tracing=c1ab.active&&elapsed>=window.first&&elapsed<=window.last;
+    if(tracing&&elapsed==window.first)
+        G_Printf("[ABTrace] begin %d %d %08x %d\n",window.first,window.last,run.hash,g_syncronousClients.integer);
     run.steps++;
     for(i=0;i<COD1_ACTOR_CAPACITY;i++){
         const cod1ActorRecord_t *a=cod1Actors+i;
@@ -2710,8 +2809,10 @@ void G_Cod1ActorBenchmarkSample(int elapsed,int last) {
             for(k=0;k<sizeof(e->s.cod1TurretActorGenericCurrent);k++)
                 run.hash=(run.hash^p[k])*16777619u;
         }
+        if(tracing)C1AB_TraceActor(&window,elapsed,fields,&e->s);
     }
     run.hash=(run.hash^population)*16777619u;
+    if(tracing)C1AB_TraceTick(&window,elapsed,population,run.hash);
     if(population>run.peak)run.peak=population;
     if(last||!(elapsed%1000))
         G_Printf("[ActorBench] sample ms=%d steps=%u actors=%u live=%u wire=%u moving=%u enemies=%u peak=%u born=%u moved=%u hurt=%u died=%u acquired=%u poses=%u state=%08x\n",
