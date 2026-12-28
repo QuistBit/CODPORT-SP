@@ -1,0 +1,92 @@
+[
+  {
+    "path": "game/gsc_host/g_cod1_weapon_registration.inc",
+    "name": "G_Cod1ReadWeaponRegistration",
+    "group": "GAME",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/gsc_host/g_cod1_weapon_registration.inc",
+    "name": "G_Cod1WeaponRegistrationCurrent",
+    "group": "GAME",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/gsc_host/g_cod1_weapon_registration.inc",
+    "name": "WeaponRegistrationScope",
+    "group": "GAME",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/gsc_host/g_cod1_weapon_registration.inc",
+    "name": "WeaponRegistrationProject",
+    "group": "GAME",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/gsc_host/g_cod1_weapon_registration.inc",
+    "name": "WeaponRegistrationMarker",
+    "group": "GAME",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/gsc_host/g_cod1_weapon_registration.inc",
+    "name": "WeaponRegistrationFindModelSlot",
+    "group": "GAME",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/gsc_host/g_cod1_weapon_registration.inc",
+    "name": "WeaponRegistrationGet",
+    "group": "GAME",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/gsc_host/g_cod1_weapon_registration.inc",
+    "name": "WeaponRegistrationModel",
+    "group": "GAME",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/bg_cod1_ammo_registry.h",
+    "name": "CAR_Build",
+    "group": "GAME",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/bg_cod1_ammo_registry.h",
+    "name": "CAR_Current",
+    "group": "GAME",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/bg_cod1_ammo_registry.h",
+    "name": "CAR_CacheMatches",
+    "group": "GAME",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "    return CW_RegistryRevision()==carCurrentCache.revision && CW_Count()==carCurrentCache.count;",
+        "before": "    C1PERF_WORK(\"registry_matched_definitions\",carCurrentCache.count);\n"
+      }
+    ]
+  },
+  {
+    "path": "game/bg_cod1_ammo_registry.h",
+    "name": "CAR_BuildFull",
+    "group": "GAME",
+    "actor": "-1",
+    "hot": true
+  }
+]
