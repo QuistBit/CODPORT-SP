@@ -20,7 +20,7 @@ static GscTestLoopFxRow *GscTestLoopRow(const GscEntityRef*r){
  return r&&r->slot<MAX_GENTITIES&&gscTestLoops[r->slot].present&&
   GscTestLoopRef(r,&gscTestLoops[r->slot].entity)?gscTestLoops+r->slot:NULL;
 }
-static int GscTestLoopBody(const GscTestLoopFxRow*r){
+static int GscTestLoopBodyCheck(const GscTestLoopFxRow*r,int checkChildren){
  gentity_t expected;int i;
  if(!r||!r->present||!G_Cod1EntitySameAllocation(&r->entity))return 0;
  expected=r->body;
@@ -28,9 +28,12 @@ static int GscTestLoopBody(const GscTestLoopFxRow*r){
  expected.r.linked=g_entities[r->entity.slot].r.linked;
  if(expected.r.linked!=qtrue&&expected.r.linked!=qfalse)return 0;
  if(memcmp(&expected,g_entities+r->entity.slot,sizeof(expected)))return 0;
- for(i=0;i<level.num_entities;i++)if(g_entities[i].inuse&&g_entities[i].tagParent==g_entities+r->entity.slot)return 0;
+ if(checkChildren)for(i=0;i<level.num_entities;i++)if(g_entities[i].inuse&&g_entities[i].tagParent==g_entities+r->entity.slot)return 0;
  return !expected.neverFree&&!expected.client&&!expected.r.bmodel&&
   expected.classname==gscTestLoopClass&&!expected.item&&!expected.aiCharacter;
+}
+static int GscTestLoopBody(const GscTestLoopFxRow*r){
+ return GscTestLoopBodyCheck(r,1);
 }
 static int GscTestLoopScene(const GscTestFxScene*s){
  return GscTestFxSceneSame(s)&&s->session==gscTestFx.session&&s->id==gscTestFx.id&&
@@ -39,16 +42,25 @@ static int GscTestLoopScene(const GscTestFxScene*s){
 /* An active loop has no trace contents. Its VM operation and map
  * allocation must still be the same at each movement world check.
  * Client publication is independent of the committed server entity. */
-uint64_t G_Cod1LoopFxNavigation(const GscEntityRef*ref){
+static uint64_t GscTestLoopNavigation(const GscEntityRef*ref,int checkChildren){
  const GscTestLoopFxRow*r=GscTestLoopRow(ref);
  const gentity_t*e;
  if(!r||gscTestLoopBusy||gscTestLoopFreeBusy||!r->committed||r->retiring||r->death||
     !r->request.runtime||!r->request.operation||r->scene.map_epoch!=ref->epoch||
-    !GscTestLoopScene(&r->scene)||!GscTestLoopBody(r))return 0;
+    !GscTestLoopScene(&r->scene)||!GscTestLoopBodyCheck(r,checkChildren))return 0;
  e=g_entities+ref->slot;
  if(!e->r.linked||e->r.contents||e->r.bmodel||e->s.eType!=ET_GENERAL||
     e->r.svFlags!=SVF_NOCLIENT||e->touch||e->use||e->takedamage)return 0;
  return r->request.operation;
+}
+uint64_t G_Cod1LoopFxNavigation(const GscEntityRef*ref){
+ return GscTestLoopNavigation(ref,1);
+}
+/* Private GAME data for the navigation sweep. The operation alone does
+ * not authorize a row. Its caller must separately prove that no live
+ * entity has this slot as its tag parent. No traps or host callbacks. */
+uint64_t G_Cod1LoopFxNavigationCandidate(const GscEntityRef*ref){
+ return GscTestLoopNavigation(ref,0);
 }
 static int GscTestLoopResource(const GscTestFxScene*s,int index,int now){
  char actual[MAX_STRING_CHARS],expected[MAX_STRING_CHARS];uint64_t revision=gscTestFx.revision;

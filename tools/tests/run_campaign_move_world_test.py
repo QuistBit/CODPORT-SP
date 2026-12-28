@@ -932,7 +932,7 @@ def main():
         path = Path(temp)
         fx = (GAME / "gsc_host/g_cod1_loop_fx_host.inc").read_text(encoding="utf-8")
         loop = fx[fx.index("static const char gscTestLoopClass"):fx.index("static int GscTestLoopScene(")]
-        loop += fx[fx.index("uint64_t G_Cod1LoopFxNavigation("):fx.index("static int GscTestLoopResource(")]
+        loop += fx[fx.index("static uint64_t GscTestLoopNavigation("):fx.index("static int GscTestLoopResource(")]
         (path / "loop.inc").write_text(loop, encoding="utf-8")
         runtime = (GAME / "gsc_host/g_cod1_script_model_thread.inc").read_text(encoding="utf-8")
         i = runtime.index("static int ScriptModelThreadCurrent(")

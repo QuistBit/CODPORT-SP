@@ -9,6 +9,10 @@
 #include "bg_cod1_grenade_terminal.h"
 int G_Cod1TurretNavigationMask(const GscEntityRef*,unsigned*);
 uint64_t G_Cod1LoopFxNavigation(const GscEntityRef*);
+/* Paired with the local GAME owner. A standalone provider only has the
+ * complete single-row call and cannot participate in ordered reads. */
+#define C1NW_LOCAL_LOOP_READ 1
+uint64_t G_Cod1LoopFxNavigationCandidate(const GscEntityRef*);
 int G_Cod1RuntimeScriptContents(const GscEntityRef*);
 typedef struct {int active,kind;GscEntityRef ref;unsigned flags,nativeContents;union {uint64_t bodyModel,loopOperation;};uint64_t itemSelection,itemSerial;cod1PlayerLifetime_t player;cod1ActorPathView_t actor;entityShared_t shape;entityState_t state;} C1NWRow;
 /* The serialized entity state precedes the shared collision block in
@@ -207,6 +211,30 @@ static int C1NW_SpanClear(const unsigned char*p){
  return !memcmp(p,zero,sizeof(zero));
 }
 #endif
+#ifdef C1NW_LOCAL_LOOP_READ
+/* Minimum address-equal parent in [start,count), or count if none.
+ * Do not consult a parent's number, allocation, role or generation here.
+ * Even an otherwise invalid live child disqualifies its parent. A stale
+ * or unaligned pointer can never match by quotient alone. */
+static unsigned C1NW_FirstFxWithChild(unsigned start,unsigned count){
+ const uintptr_t base=(uintptr_t)(g_entities+start);
+ unsigned limit=count;
+ for(unsigned i=0;i<count;i++){
+  const gentity_t*parent;
+  uintptr_t d;
+  if(!g_entities[i].inuse||!(parent=g_entities[i].tagParent))continue;
+  d=(uintptr_t)parent-base;
+  if(d<(limit-start)*sizeof(gentity_t)){
+   unsigned slot=start+(unsigned)(d/sizeof(gentity_t));
+   if(parent==g_entities+slot){
+    if(slot==start)return start;
+    limit=slot;
+   }
+  }
+ }
+ return limit;
+}
+#endif
 /* Keep the original constructor receipt. Only the exact makeFakeAI
  * shape contributes the additional 8000 to current excluded-mask reads. */
 static int Cod1NavigationModelMask(const GscEntityRef*ref,unsigned mask,unsigned*out){
@@ -300,6 +328,9 @@ static int Cod1NavigationObserveRun(unsigned slot,unsigned mask,C1NWRow*out,cons
  static const C1NWRow empty={0};
  C1NWRow v;
  C1NWAmmoRead ammo={0};
+#ifdef C1NW_LOCAL_LOOP_READ
+ unsigned nextFx=MAX_GENTITIES,firstTagged=0;
+#endif
 #ifdef C1WM_NAVIGATION_READ
  C1NWFirstRead*first=walk&&action!=C1NW_ROW&&cod1NavigationWorld.first.phase==action?
      &cod1NavigationWorld.first:NULL;
@@ -346,6 +377,11 @@ static int Cod1NavigationObserveRun(unsigned slot,unsigned mask,C1NWRow*out,cons
   *checked=0;checked=NULL;
  }
 #endif
+#ifdef C1NW_LOCAL_LOOP_READ
+ /* Qualify before any competing role probe. A returning provider must
+  * not join two runs by clearing its own event flag or changing type. */
+ const int localFx=!e->neverFree&&!e->freeAfterEvent&&e->s.eType==ET_GENERAL;
+#endif
  /* Reject impossible classes before their sidecar probes. The reserve
   * and camera compare the complete constructor body. A class match is
   * never enough to grant a row without the original owner checks. */
@@ -359,11 +395,34 @@ static int Cod1NavigationObserveRun(unsigned slot,unsigned mask,C1NWRow*out,cons
   v.nativeContents=(unsigned)e->r.contents;v.flags=kind==1?0x1000u:0;
  }
  else if(e->classname&&!strcmp(e->classname,"cod1_loop_fx")){
-#ifdef C1WM_NAVIGATION_READ
-  /* The FX scene is owned by a different session provider. */
-  if(first){first->phase=C1NW_ROW;first=NULL;}
+#ifdef C1NW_LOCAL_LOOP_READ
+  /* Only immediately adjacent, ordinary FX rows have a callback-free
+   * route from capture to this local GAME reader. Every row still checks
+   * the current operation, scene, allocation and complete body. A gap,
+   * another role or an ambiguous event ends the run by slot identity. */
+  if(walk&&action!=C1NW_ROW&&localFx&&
+     level.num_entities==cod1NavigationWorld.count&&(unsigned)level.num_entities<=MAX_GENTITIES){
+   /* Do not pay for an ordered search for a solitary effect. A hint
+    * about the next slot never qualifies its owner or body. */
+   if(slot!=nextFx&&(slot+1>=(unsigned)level.num_entities||!g_entities[slot+1].inuse||
+      g_entities[slot+1].classname!=e->classname)){
+    v.loopOperation=G_Cod1LoopFxNavigation(&v.ref);
+   }else{
+    v.loopOperation=G_Cod1LoopFxNavigationCandidate(&v.ref);
+    if(!v.loopOperation)return 0;
+    if(slot!=nextFx)firstTagged=C1NW_FirstFxWithChild(slot,(unsigned)level.num_entities);
+    if(slot>=firstTagged)return 0;
+    nextFx=slot+1;
+   }
+  }else
 #endif
-  v.loopOperation=G_Cod1LoopFxNavigation(&v.ref);
+  {
+#ifdef C1WM_NAVIGATION_READ
+   /* Only the paired reader above is known to be free of callbacks. */
+   if(first){first->phase=C1NW_ROW;first=NULL;}
+#endif
+   v.loopOperation=G_Cod1LoopFxNavigation(&v.ref);
+  }
   if(!v.loopOperation)return 0;
   v.kind=C1NW_LOOP_FX;
  }
