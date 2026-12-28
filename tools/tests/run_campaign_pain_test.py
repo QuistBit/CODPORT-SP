@@ -529,7 +529,7 @@ def main():
     pain = (HOST / "g_cod1_actor_map_pain.inc").read_text(encoding="utf-8")
     def function(text, name):
         import re
-        start = re.search(r"^static (?:void|int) " + name + r"\([^;\n]*\)\s*\{", text, re.M).start()
+        start = re.search(r"^static (?:void|int) " + name + r"\([^;{}]*\)\s*\{", text, re.M).start()
         return text[start:text.index("\n}", start)+2]
     actual = "\n".join((function(controller, "ActorControllerActualRead"),
                        function(controller, "ActorControllerActualCommit"),
@@ -551,6 +551,8 @@ def main():
     code = code.replace("@MOVE_TYPES@", fields)
     code = code.replace("@MOVE@", "\n".join((function(selector, "ActorMapControllerPath"),
                                               function(step, "ActorMapMovementState"),
+                                              function(selector, "ActorMapCombatRoot"),
+                                              function(step, "ActorMapReleasedFacing"),
                                               function(step, "ActorMapMovementCheck"),
                                               function(step, "ActorMapMovementCurrent"))))
     with tempfile.TemporaryDirectory() as work:

@@ -45,12 +45,15 @@ static float ActorFloatFromBits(uint32_t x){float y;memcpy(&y,&x,4);return y;}
 typedef struct {float pitch,yaw,yawCopy;} cod1ActorOrientationDefaults_t;
 enum { COD1_SENTIENT_CAPACITY=4,COD1_ACTOR_LEASE_ACTOR=2,COD1_ACTOR_LEASE_PLAYER=1 };
 typedef struct {uint64_t epoch;unsigned slot,generation;} Ref;
+typedef Ref GscEntityRef;
+enum { COD1_CRITICAL_STATE=8 };
 typedef struct {Ref owner;uint64_t serial;} Cod1ObservationTarget;
 typedef struct {Ref entity;uint64_t serial;unsigned sentientIndex,kind;} cod1ActorLease_t;
 typedef struct {
  Cod1ObservationTarget observationTargets[COD1_SENTIENT_CAPACITY];
  struct {struct {uint32_t word[16];} row[COD1_SENTIENT_CAPACITY];} observations;
  int alive;
+ struct {int currentTop,currentStack[2];}turretMount;
  struct {int source,category;}mapPath;
  struct {int active;Ref enemy;} combat;
  struct {struct {int cell0120,cell0134;} allocation;} defaults;
@@ -77,6 +80,7 @@ static int SentientLeaseForEntity(const Ref*r,cod1ActorLease_t*t){
 CALL=r"""
 typedef struct {
  uint32_t offset130,overrideMode;
+ int releasedFacing;
  cod1ActorLease_t target;
  C1PathHeading history;
  unsigned char path[C1PF_BYTES];
@@ -84,14 +88,28 @@ typedef struct {
  @SIGHT_FIELD@
 } C1MapMovement;
 @TRAVEL@
+static int rootValid,query,requests;
+static int ActorMapCombatRoot(const cod1ActorRecord_t*a){return rootValid&&a->alive&&a->combat.active;}
+@RELEASED@
 static int current(const C1MapMovement*c,const cod1ActorRecord_t*a,const cod1ActorLease_t*l){
+ if(c->target.serial){
  @LIVE@
+ }else return 0;
  return 1;
 }
 static cod1ActorRecord_t actor;
 static C1MapMovement bound;
 static C1PredictionMotion result;
 static const char*headingRefused;
+static int ActorInterestPoint(C1MapMovement*c,float origin[3],const float**point){
+ assert(c->releasedFacing&&!c->target.serial);
+ requests++;*point=NULL;
+ if(query==15)cod1Sentients[0].enemy=opponent.entity;
+ if(query==14)return 0;
+ if(query==13){origin[0]=10;origin[1]=65;origin[2]=5;*point=origin;}
+ return 1;
+}
+static int ActorMapMovementCurrent(C1MapMovement*c){return current(c,&actor,&owner);}
 static int exercise(unsigned team,int action,unsigned age,int fraction,int category,int remaining,
                     int aiming,int orientation,int mode,int fault){
  const int dying=0,pain=0,combat=1,cover=0,traversal=0;
@@ -122,6 +140,17 @@ static int exercise(unsigned team,int action,unsigned age,int fraction,int categ
  C1PFSetWord(c.path,0x3bc,q->now-3000);
  C1PFSetShort(c.path,0x380,remaining);
  c.history.direction[0][0]=-1;
+ query=fault;requests=0;rootValid=1;
+ if(fault>=12){
+  a->turretMount.currentTop=1;a->turretMount.currentStack[1]=8;
+  a->combat.enemy=cod1Sentients[0].enemy=(Ref){0};
+  if(fault==16)a->combat.enemy.slot=1;
+  if(fault==17)cod1Sentients[0].enemy.generation=1;
+  if(fault==18)cod1Sentients[0].enemyKnown=0;
+  if(fault==19)rootValid=0;
+  if(fault==20)a->turretMount.currentStack[1]=7;
+  if(fault==21)a->turretMount.currentTop=0;
+ }
  switch(fault){
  case 1:a->observationTargets[1].serial++;break;
  case 2:a->observationTargets[1].owner.generation++;break;
@@ -139,7 +168,7 @@ static int exercise(unsigned team,int action,unsigned age,int fraction,int categ
  bound=c;
  if(!current(&c,a,l))goto fail;
  if(aiming){
-  C1PredictionFacing f={0};
+  C1PredictionFacing f={0};float interestOrigin[3];
   const cod1ActorOrientationDefaults_t*o=&a->nativeData.orientation;
   f.base[0]=o->pitch;f.base[1]=o->yaw;f.base[2]=o->yawCopy;
   memcpy(f.alternate,a->orientAngles138,12);f.now=q->now;f.from=position;f.enemy=c.enemy;
@@ -193,6 +222,25 @@ int main(void){
  STALE(cod1Sentients[0].defaults.team=1,cod1Sentients[0].defaults.team=2);
  STALE(alive=0,alive=1);
  STALE(level.time+=401,level.time-=401);
+ assert(exercise(2,101,0,0,3,0,1,1,3,12)&&same()&&requests==1&&result.desired==171);
+ assert(!memcmp(result.base,(float[]){5,38,39},12)&&!memcmp(result.alternate,(float[]){10,170,171},12));
+ STALE(++actor.combat.enemy.generation,--actor.combat.enemy.generation);
+ STALE(++cod1Sentients[0].enemy.slot,--cod1Sentients[0].enemy.slot);
+ STALE(--cod1Sentients[0].enemyKnown,++cod1Sentients[0].enemyKnown);
+ STALE(--actor.turretMount.currentTop,++actor.turretMount.currentTop);
+ STALE(++actor.turretMount.currentStack[1],--actor.turretMount.currentStack[1]);
+ STALE(++actor.defaults.allocation.cell0120,--actor.defaults.allocation.cell0120);
+ STALE(--actor.defaults.allocation.cell0134,++actor.defaults.allocation.cell0134);
+ STALE(rootValid=0,rootValid=1);
+ assert(exercise(2,101,0,0,3,0,1,1,3,13)&&requests==1&&fabsf(result.desired-90.f)<.01f&&result.base[2]==39);
+ assert(exercise(2,200,0,0,7,0,1,3,0,13)&&requests==1&&fabsf(result.desired-90.f)<.01f&&result.alternate[2]==171);
+ for(int k=14;k<=21;k++){
+  assert(!exercise(2,101,0,0,3,0,1,1,3,k));
+  assert(requests==(k==14||k==15));
+ }
+ assert(!exercise(2,101,0,0,3,0,0,1,3,12)&&!requests);
+ assert(!exercise(2,101,0,0,3,0,1,1,1,12)&&!requests);
+ assert(!exercise(2,202,0,0,7,0,1,4,0,12)&&!requests);
  #undef STALE
  assert(exercise(2,202,800,1,7,0,1,4,0,0)&&!invariant()&&fabsf(result.desired-90.f)<.01f);
  assert(exercise(2,202,50,0,7,0,1,3,0,0)&&fabsf(result.desired-90.f)<.01f);
@@ -246,6 +294,7 @@ def source():
               " }else if(a->combat.active&&a->alive&&a->mapPath.source!=GSC_MAP_PAIN)")
     angles=take(step,"  f.useAlternate=c.overrideMode!=0;","  memcpy(plan.path,c.path,sizeof(plan.path));")
     code=CALL.replace("@SIGHT_FIELD@","C1MapHeadingSight sight;")
+    code=code.replace("@RELEASED@",fn(step,"ActorMapReleasedFacing"))
     code=code.replace("@TRAVEL@",direct).replace("@LIVE@",live).replace("@GATE@",target).replace("@ANGLE@",angles)
     return "\n".join((HEAD,fn(read(prefix+"registry.inc"),"ActorQuantizeAngle"),facing,
                       fn(read(prefix+"map_combat.inc"),"ActorMapSightFraction"),notice,watch,code))

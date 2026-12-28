@@ -107,6 +107,7 @@ typedef struct {
  cod1ActorLease_t target,contact;
  float enemy[3],neighbour[3];
  uint32_t offset130,overrideMode;
+ int releasedFacing;
  C1AIRecord immediate;
  int count;
 } C1MapMovement;
@@ -283,6 +284,20 @@ static int ActorMapStepObstacles(const cod1ActorLease_t*l,const cod1ActorRecord_
  return a->mapPath.timeout<=now||waiting||ActorMapStopDelay(a,now);
 }
 static int ActorMapPositionOnGraph(const cod1ActorLease_t*,const cod1ActorRecord_t*,uint64_t);
+/* A critical animation may retain the selected combat root after
+ * Sentient retirement cleared both enemy references. 55840 dispatches
+ * a direct request to 55560, which uses 553E0 without a current enemy.
+ * A missing lease for a nonempty reference is never this transition. */
+static int ActorMapReleasedFacing(const cod1ActorRecord_t*a,const cod1SentientRecord_t*t,
+                                  int orientation,unsigned mode){
+ const GscEntityRef empty={0};
+ return (mode==3||(!mode&&orientation==3))&&
+   (orientation==1||orientation==3||orientation==4)&&
+   a->defaults.allocation.cell0120==orientation&&a->defaults.allocation.cell0134==mode&&
+   t->enemyKnown&&ActorRefEqual(&t->enemy,&empty)&&ActorRefEqual(&a->combat.enemy,&empty)&&
+   a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==COD1_CRITICAL_STATE&&
+   ActorMapCombatRoot(a);
+}
 static int ActorMapMovementCheck(const C1MapMovement*c,uint64_t interestGraph){
  const cod1ActorLease_t*l=&c->owner->clock.owner.lease;
  const unsigned i=l->actorIndex;
@@ -335,6 +350,8 @@ static int ActorMapMovementCheck(const C1MapMovement*c,uint64_t interestGraph){
    C1MapHeadingSight live;
    if(!ActorMapHeadingSight(l,a,&current,level.time,&live)||memcmp(&live,&c->sight,sizeof(live)))return 0;
   }
+ }else if(c->releasedFacing){
+  if(!ActorMapReleasedFacing(a,cod1Sentients+l->sentientIndex,c->releasedFacing,c->overrideMode))return 0;
  }else if(a->combat.active&&a->alive&&a->mapPath.source!=GSC_MAP_PAIN)return 0;
  ActorReserveTransfer(&f,r,0);
  return !memcmp(&f,&c->fields,sizeof(f));
@@ -568,14 +585,14 @@ static int ActorInterestTrace(void*ctx,const float*a,const float*mins,const floa
  return graph&&ActorInterestCurrent(q,graph)&&ActorRouteSight(NULL,a,mins,maxs,b,pass,pass2,mask,blocked)&&
    ActorInterestCurrent(q,graph);
 }
-static int ActorInterestFacing(C1MapMovement*c,const float*from,float angles[3]){
+static int ActorInterestPoint(C1MapMovement*c,float origin[3],const float**point){
  const cod1ActorLease_t*l=&c->owner->clock.owner.lease;
  const int now=c->owner->request.now;
  C1MapInterestRead q={0};
  C1EnemyNodeResult result;
  cod1ActorLease_t after;
  int selected=-1;
- float origin[3];
+ *point=NULL;
  q.motion=c;
  if(!ActorInterestTarget(l,&q.target))return 0;
  if(!q.target.serial)return 1;
@@ -593,9 +610,9 @@ static int ActorInterestFacing(C1MapMovement*c,const float*from,float angles[3])
   if(result.replace[j])s->observation54=result.slot[j];
   s->observation59=result.fallback[j];s->observation58=1;
  }
- if(selected>=0&&!ActorVisibleAngles(from,origin,0,angles))return 0;
- if(g_debugMove.integer>1)G_Printf("[map interest] owner=%u tick=%d target=%u nodes=%d/%d selected=%d yaw=%.3f\n",
-    l->entity.slot,now,q.target.entity.slot,(int)result.slot[0]-1,(int)result.slot[1]-1,selected,angles[2]);
+ if(selected>=0)*point=origin;
+ if(g_debugMove.integer>1)G_Printf("[map interest] owner=%u tick=%d target=%u nodes=%d/%d selected=%d\n",
+    l->entity.slot,now,q.target.entity.slot,(int)result.slot[0]-1,(int)result.slot[1]-1,selected);
  return 1;
 }
 #include "../bg_cod1_actor_path_wall.h"
@@ -1027,14 +1044,18 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
  }
  if(combat){
   const cod1SentientRecord_t*from=cod1Sentients+l->sentientIndex;
-  if(!from->enemyKnown||!ActorRefEqual(&a->combat.enemy,&from->enemy)||
-     !SentientLeaseForEntity(&from->enemy,&c.target)||!c.target.serial){headingRefused="target";goto fail;}
-  if(!c.overrideMode&&orientation==4&&from->defaults.team==2&&a->scriptedController.timer28!=211&&
-     !ActorMapHeadingSight(l,a,&c.target,q->now,&c.sight)){headingRefused="sight";goto fail;}
-  if(aiming&&!c.sight.path&&(c.overrideMode==3||(!cover&&!c.overrideMode))&&
-     !ActorMapDirectFacing(q->now,c.path,a->observations.row[c.target.sentientIndex].word)){headingRefused="direct";goto fail;}
-  c.offset130=a->orientWord130;
-  memcpy(c.enemy,g_entities[c.target.entity.slot].r.currentOrigin,12);
+  if(!from->enemy.epoch&&aiming&&ActorMapReleasedFacing(a,from,orientation,c.overrideMode)){
+   c.releasedFacing=orientation;
+  }else{
+   if(!from->enemyKnown||!ActorRefEqual(&a->combat.enemy,&from->enemy)||
+      !SentientLeaseForEntity(&from->enemy,&c.target)||!c.target.serial){headingRefused="target";goto fail;}
+   if(!c.overrideMode&&orientation==4&&from->defaults.team==2&&a->scriptedController.timer28!=211&&
+      !ActorMapHeadingSight(l,a,&c.target,q->now,&c.sight)){headingRefused="sight";goto fail;}
+   if(aiming&&!c.sight.path&&(c.overrideMode==3||(!cover&&!c.overrideMode))&&
+      !ActorMapDirectFacing(q->now,c.path,a->observations.row[c.target.sentientIndex].word)){headingRefused="direct";goto fail;}
+   c.offset130=a->orientWord130;
+   memcpy(c.enemy,g_entities[c.target.entity.slot].r.currentOrigin,12);
+  }
  }
  ActorReserveTransfer(&c.fields,r,0);
  if(c.count<0||c.count>10||c.history.next>=10||C1APU(life,0x3c)!=l->entity.slot||
@@ -1074,14 +1095,18 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
  if(rootMotion){
   const cod1ActorOrientationDefaults_t*o=&a->nativeData.orientation;
   C1PredictionFacing f={0};
-  float root[3];
+  float root[3],interestOrigin[3];
   memcpy(root,t->root.translation,12);
   f.base[0]=o->pitch;f.base[1]=o->yaw;f.base[2]=o->yawCopy;
   memcpy(f.alternate,a->orientAngles138,12);memcpy(f.look,c.look,8);
   f.body=e->r.currentAngles[YAW];f.disabled=c.turn[0];f.start=c.turn[1];
   f.duration=c.turn[2];f.now=q->now;f.from=position;f.enemy=c.enemy;
   f.useAlternate=c.overrideMode!=0;
-  if(c.overrideMode==2){
+  if(c.releasedFacing){
+   /* Resolve the point before the x87 calculation. The angle producer
+    * runs after applying the root rotation, even with no point selected. */
+   if(!ActorInterestPoint(&c,interestOrigin,&f.enemy)||!ActorMapMovementCurrent(&c))goto fail;
+  }else if(c.overrideMode==2){
    if(!C1PathHeldHeading(&c.history,c.path,category,f.alternate))goto fail;
    f.enemy=NULL;
   }else if(c.sight.path){
@@ -1151,7 +1176,10 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
   }else if(!plan.traverse&&interest){
    const cod1ActorOrientationDefaults_t*o=&a->nativeData.orientation;
    t->base[0]=o->pitch;t->base[1]=o->yaw;t->base[2]=o->yawCopy;
-   if(!ActorInterestFacing(&c,position,t->base)||!ActorMapMovementCurrent(&c))goto fail;
+   float origin[3];
+   const float*point;
+   if(!ActorInterestPoint(&c,origin,&point)||!ActorMapMovementCurrent(&c)||
+      (point&&!ActorVisibleAngles(position,point,0,t->base)))goto fail;
    t->desired=t->base[2];
   }
   /* Body and look use the selected facing independently of the stride. */
