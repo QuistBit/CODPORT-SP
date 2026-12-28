@@ -508,6 +508,25 @@ char *FS_BuildOSPath( const char *base, const char *game, const char *qpath ) {
 		game = fs_gamedir;
 	}
 
+	/* Keep the exact two-slot lifetime and the original overflow
+	 * diagnostics. Both input and output slots can refer to an earlier
+	 * return. Build in temp before touching either static slot. Only
+	 * the suffix ever has its separators replaced. */
+	if ( base && qpath ) {
+		size_t b = strlen( base ), g = strlen( game ), q = strlen( qpath );
+		if ( b < sizeof( temp ) && g < sizeof( temp ) && q < sizeof( temp ) &&
+		     b + g + q + 2 < sizeof( temp ) ) {
+			memcpy( temp, base, b );
+			temp[b] = '/';
+			memcpy( temp + b + 1, game, g );
+			temp[b + 1 + g] = '/';
+			memcpy( temp + b + 2 + g, qpath, q + 1 );
+			FS_ReplaceSeparators( temp + b );
+			Q_strncpyz( ospath[toggle], temp, sizeof( ospath[0] ) );
+			return ospath[toggle];
+		}
+	}
+
 	Com_sprintf( temp, sizeof( temp ), "/%s/%s", game, qpath );
 	FS_ReplaceSeparators( temp );
 	Com_sprintf( ospath[toggle], sizeof( ospath[0] ), "%s%s", base, temp );
