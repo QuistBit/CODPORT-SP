@@ -92,6 +92,7 @@ static int r237_dispatch_task53(GscRuntime *r,Task *chosen,int *budget,uint64_t 
   r237_profile_end53(p,GSC53_TASK_GUARD,t);
   if(!ok)return 0;
   if(chosen->status!=TASK_DEAD){
+   const uint64_t dispatched_serial=chosen->serial;
    array_task_ready(r,chosen);
    if(chosen->event_scope==EVENT_ENTITY)clear_wait_owner(chosen);
    r->executing_task=chosen;
@@ -111,6 +112,7 @@ static int r237_dispatch_task53(GscRuntime *r,Task *chosen,int *budget,uint64_t 
    if(!ok&&!(r->state_enabled&&chosen->status==TASK_DEAD&&!r->error[0]))return 0;
    if(chosen->status==TASK_READY)return rfail(r,0,"R237 continuation returned without a suspension");
    if(!stack_wait_queue_suspend(r,chosen,stamp)||!stack_event_queue_suspend(r,chosen,stamp))return 0;
+   if(ok)task_results_suspend(r,chosen,dispatched_serial);
   }
   if(r->resources_enabled&&chosen->serial==r->resources_entry_serial)r->resources_closed=1;
   if(chosen->status==TASK_DEAD) {

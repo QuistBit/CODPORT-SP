@@ -847,8 +847,108 @@ static void check_field_bits(void){
     state_fields_release(&v);
     printf("PASS physical field roots, 384 indexed walks, %d live array checks\n",used);
 }
+/* A wait keeps its roots in the physical task. Compare the live handles,
+ * COW counts and queue fields before and after recycling the expression
+ * workspace, then give that workspace to another invocation. */
+static void check_wait_workspace(void){
+    static ResultsTask before,zero,occupied;
+    static Task saved,other;
+    unsigned passed=0,rejected=0;
+    for(int status=TASK_SLEEP;status<=TASK_EVENT;status++){
+        for(int variant=0;variant<4;variant++){
+            Task *t=wait_owner(status);
+            const int roots=variant&1;
+            const int child=variant&2;
+            uint64_t serial=t->serial;
+            int n=(variant&2)?RESULTS_EXPR_CAPACITY:4;
+            t->depth=(variant&2)?MAX_FRAMES:1;
+            t->frame_sequence=t->depth;
+            t->wake_ms=3800;t->r237_insertion=29;
+            t->event_count=status==TASK_EVENT;
+            t->event_slots[0]=23;
+            strcpy(t->event,"wait_workspace");
+            t->endon_count=1;
+            strcpy(t->endon[0].event,"cancel");
+            if(roots)reference(&t->frames[t->depth-1].self,N);
+            result.written_frames=(unsigned char)t->depth;
+            result.written_nodes=(unsigned char)n;
+            for(int j=0;j<n;j++){
+                ResultsNode *node=result.nodes+j;
+                node->argument=j%(MAX_PARAMS+1);
+                node->expression=15;
+                reference(&node->receiver,N-1);
+                for(int k=0;k<node->argument;k++)reference(node->args+k,N-2);
+            }
+            suspend_owner(t,!roots);
+            v.executing_task=t;
+            results_mark_suspension(&v,t);
+            assert(result.suspended_frames==t->depth&&result.suspended_nodes==n);
+            result.completed_wait=1;
+            v.executing_task=NULL;
+            wait_compare(t,roots);
+            memcpy(&saved,t,sizeof(saved));
+            memcpy(&before,&result,sizeof(result));
+            memset(&other,0,sizeof(other));other.serial=serial+1;
+            other.status=TASK_READY;
+            if(child)v.executing_task=&other;
+#define KEEP(change,undo) do{change;task_results_suspend(&v,t,serial);undo; \
+    assert(!v.results_spare&&!memcmp(t,&saved,sizeof(saved))&&!memcmp(&before,&result,sizeof(result))); \
+    ++rejected;}while(0)
+            KEEP(t->host_entry_pins=1,t->host_entry_pins=0);
+            KEEP(t->retained_owner_refs=1,t->retained_owner_refs=0);
+            KEEP(t->retained_archive_refs=1,t->retained_archive_refs=0);
+            KEEP(t->initial_thread_result=&other.initial_self,t->initial_thread_result=NULL);
+            KEEP(t->delivery_next=&other,t->delivery_next=NULL);
+            KEEP(t->context_retired=1,t->context_retired=0);
+            KEEP(t->retired_depth=1,t->retired_depth=0);
+            KEEP(t->status=TASK_READY,t->status=status);
+            KEEP(t->status=TASK_DEAD,t->status=status);
+            KEEP(v.error[0]='x',v.error[0]=0);
+            KEEP(v.executing_task=t,v.executing_task=child?&other:NULL);
+            KEEP(v.array_dispatch_root=t,v.array_dispatch_root=NULL);
+            KEEP(v.map_model_start_root=t,v.map_model_start_root=NULL);
+            KEEP(v.native_readonly_scan=0,v.native_readonly_scan=1);
+            KEEP(v.map_actor_animations_enabled=0,v.map_actor_animations_enabled=1);
+            KEEP(v.r237_frame_buckets_enabled=0,v.r237_frame_buckets_enabled=1);
+            KEEP(v.expand_map_tasks=0,v.expand_map_tasks=1);
+            KEEP(v.lifetime_enabled=0,v.lifetime_enabled=1);
+            KEEP(result.active[0]=1,result.active[0]=0);
+            KEEP(result.active[MAX_FRAMES-1]=1,result.active[MAX_FRAMES-1]=0);
+            KEEP(result.node_count=1,result.node_count=0);
+            KEEP(result.completed_wait=0,result.completed_wait=1);
+            KEEP(result.suspended_nodes--,result.suspended_nodes++);
+            KEEP(result.suspended_frames--,result.suspended_frames++);
+            KEEP(t->frame_sequence--,t->frame_sequence++);
+            KEEP(t->serial++,t->serial--);
+            v.results_spare=&occupied;
+            task_results_suspend(&v,t,serial);
+            assert(v.results_spare==&occupied&&!memcmp(t,&saved,sizeof(saved))&&!memcmp(&before,&result,sizeof(result)));
+            ++rejected;
+            v.results_spare=NULL;
+#undef KEEP
+            task_results_suspend(&v,t,serial);
+            assert(!t->results&&v.results_spare==&result&&!memcmp(&zero,&result,sizeof(result)));
+            saved.results=NULL;
+            assert(!memcmp(&saved,t,sizeof(saved)));
+            assert(runtime_private_overlap(&v,(const char*)&result+sizeof(result)-1,1));
+            assert(!gsc_runtime_r243_controller_storage_separate(&v,&result,1));
+            v.executing_task=NULL;
+            wait_compare(t,roots);
+            results_take_spare(&v,&other);
+            assert(!v.results_spare&&other.results==&result);
+            other.results->nodes[0].expression=29;
+            assert(!memcmp(&saved,t,sizeof(saved)));
+            if(roots){
+                assert(array_collect_safe_point(&v)&&v.array_count==1);
+                assert(t->frames[t->depth-1].self.array==1);
+            }
+            ++passed;
+        }
+    }
+    printf("PASS workspace transfers %u protected %u bytes %zu\n",passed,rejected,sizeof(result));
+}
 int main(void){
-    check_wait_result_groups();check_field_bits();check_pair_store();check_cow_directory();check_wait_directory();check_empty_wait();check_identity();check_tail();check_move();check_invalid();check_interleaved();check_root_log();check_pending();
+    check_wait_workspace();check_wait_result_groups();check_field_bits();check_pair_store();check_cow_directory();check_wait_directory();check_empty_wait();check_identity();check_tail();check_move();check_invalid();check_interleaved();check_root_log();check_pending();
     puts("PASS array roots identity tail compaction sparse remap validation pins");return 0;
 }
 """

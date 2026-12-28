@@ -6226,6 +6226,7 @@ static int push_frame_cells(GscRuntime *r,Task *task,int fn,const StackValue *re
 }
 #include "gsc_vm_lifetime.inc"
 static void task_results_finish(GscRuntime *r, Task *task);
+static void task_results_suspend(GscRuntime *r, Task *task, uint64_t serial);
 #include "gsc_vm_r243_thread_start.inc"
 #include "gsc_vm_r243_staged_init.inc"
 #include "gsc_vm_placed_return.inc"

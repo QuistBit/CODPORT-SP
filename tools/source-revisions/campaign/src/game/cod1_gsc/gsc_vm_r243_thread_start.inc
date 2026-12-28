@@ -201,5 +201,6 @@ done:
   * ResultsPending/stack operands remain borrowed until normal caller unwind. */
  if(ok&&child&&(!stack_wait_queue_suspend_child(r,child,child_serial,parent,parent_serial,time_root)||
                !stack_event_queue_suspend_child(r,child,child_serial,parent,parent_serial,time_root)))ok=0;
+ if(ok&&ran&&child)task_results_suspend(r,child,child_serial);
  return ok||(!r->error[0]&&parent->status==TASK_DEAD);
 }

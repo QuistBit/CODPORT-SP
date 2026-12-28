@@ -305,6 +305,23 @@
   },
   {
     "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "task_results_suspend",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "    s=task->results;",
+        "before": "    C1PERF_WORK(\"results_offer\",1);\n"
+      },
+      {
+        "anchor": "    task->results=NULL;",
+        "before": "    C1PERF_WORK(\"results_detached\",1);C1PERF_WORK(\"results_detached_bytes\",sizeof(*s));\n    if(r->executing_task){C1PERF_WORK(\"results_child_handoff\",1);}else{C1PERF_WORK(\"results_dispatch_handoff\",1);}\n    if(task->status==TASK_EVENT){C1PERF_WORK(\"results_detached_event\",1);}else{C1PERF_WORK(\"results_detached_sleep\",1);}\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
     "name": "run_task_results",
     "group": "VM",
     "actor": "(task && task->initial_self.kind == V_ENTITY ? (int)task->initial_self.entity.slot : -1)",

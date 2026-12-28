@@ -329,8 +329,12 @@ static void recycled_slots(int method,int count){
  * Keep the method one level below the root so its popped argument array
  * is still physically present when the second wait reuses node zero. */
 enum { CANCEL_PARTIAL, CANCEL_TIMER, CANCEL_EVENT, CANCEL_DELIVERED };
-static void cancel_recycled(int method,int count,int phase) {
+enum { KEEP_WORKSPACE, CANCEL_DETACHED, WAKE_SPARE, WAKE_FRESH };
+static void cancel_recycled(int method,int count,int phase,int transfer) {
+    static ResultsTask occupied;
+    static Task other;
     const int resume=phase!=CANCEL_PARTIAL;
+    assert(!transfer||resume);
     static char modules[1][MAX_MODULE_PATH]={"fixture"};
     static const ResultsTask clean;
     GscRuntime *r=&runtime;
@@ -387,19 +391,32 @@ static void cancel_recycled(int method,int count,int phase) {
     if(resume){
         Value garbage;
         assert(gsc_r237_frame_begin(r,1001,&frame));
+        /* Keep the original retained cancellation and prefix-reset cases:
+         * the VM cannot accept a second spare. Also exercise the actual
+         * dispatch with a free slot, including both ways of waking. */
+        assert(!r->results_spare);
+        if(!transfer)r->results_spare=&occupied;
         assert(gsc_r237_run_current_bucket(r,frame)&&gsc_r237_advance_exclusive(r,frame));
-        assert(t->depth==1&&t->results==s);
+        assert(t->depth==1&&t->serial==serial);
+        if(transfer)assert(!t->results&&r->results_spare==s&&!memcmp(s,&clean,sizeof(*s)));
+        else{
+            assert(t->results==s&&r->results_spare==&occupied&&!memcmp(&occupied,&clean,sizeof(occupied)));
+            r->results_spare=NULL;
+        }
         if(phase==CANCEL_TIMER){
             assert(t->status==TASK_SLEEP&&t->wake_ms==2000);
             assert(t->r237_enqueued&&t->r237_insertion>issued);
         }else assert(t->status==TASK_EVENT&&!t->r237_enqueued&&t->event_count==1);
-        assert(s->completed_wait==1&&s->suspended_frames==2&&!s->node_count);
-        assert(!memcmp(s->pending,clean.pending,sizeof(s->pending)));
-        if(method)assert(s->nodes[1].argument==count&&last->kind==V_ARRAY&&last->array==1);
+        if(!transfer){
+            assert(s->completed_wait==1&&s->suspended_frames==2&&!s->node_count);
+            assert(!memcmp(s->pending,clean.pending,sizeof(s->pending)));
+            if(method)assert(s->nodes[1].argument==count&&last->kind==V_ARRAY&&last->array==1);
+        }
         /* Dead physical operands must not retain an array on the next sweep. */
         while(r->array_count<GSC_ARRAY_CONTAINER_CAPACITY/2)assert(array_new(r,0,&garbage));
         assert(array_collect_safe_point(r)&&!r->array_count&&!r->array_entry_count);
-        if(method)assert(last->kind==V_ARRAY&&last->array==1);
+        if(method&&!transfer)assert(last->kind==V_ARRAY&&last->array==1);
+        if(transfer)assert(!t->results&&r->results_spare==s&&!memcmp(s,&clean,sizeof(*s)));
     }
     if(phase==CANCEL_DELIVERED){
         /* An event writes the reserved frame local, never the cleared args. */
@@ -410,12 +427,31 @@ static void cancel_recycled(int method,int count,int phase) {
         assert(t->status==TASK_READY&&t->r237_enqueued&&t->r237_insertion>issued);
         assert(frame_local_read(r,t->frames,local,&received));
         assert(received.kind==V_NUMBER&&received.number==37);
-        assert(s->completed_wait==1&&!memcmp(s->pending,clean.pending,sizeof(s->pending)));
+        if(transfer)assert(!t->results&&r->results_spare==s&&!memcmp(s,&clean,sizeof(*s)));
+        else assert(s->completed_wait==1&&!memcmp(s->pending,clean.pending,sizeof(s->pending)));
+    }
+    if(transfer>=WAKE_SPARE){
+        assert(phase==CANCEL_TIMER||phase==CANCEL_DELIVERED);
+        if(transfer==WAKE_FRESH){
+            memset(&other,0,sizeof(other));other.serial=r->next_serial++;other.status=TASK_READY;
+            results_take_spare(r,&other);assert(other.results==s&&!r->results_spare);
+            other.results->nodes[0].expression=123;
+        }
+        assert(gsc_r237_frame_begin(r,phase==CANCEL_TIMER?2001:1002,&frame));
+        assert(gsc_r237_run_current_bucket(r,frame)&&gsc_r237_advance_exclusive(r,frame));
+        assert(!r->error[0]&&t->serial==serial&&t->status==TASK_DEAD&&!t->depth&&!t->results);
+        assert(!t->r237_enqueued&&r->results_spare&&!memcmp(r->results_spare,&clean,sizeof(clean)));
+        if(transfer==WAKE_FRESH){
+            assert(r->results_spare!=s&&other.results==s&&s->nodes[0].expression==123);
+            task_results_clear(&other);
+        }else assert(r->results_spare==s);
+        GSC_RUNTIME_FREE(r->results_spare);r->results_spare=NULL;
+        goto teardown;
     }
     assert(notify_internal(r,"drop"));
     assert(t->status==TASK_DEAD&&t->context_retired&&t->retired_depth==(resume?1:2));
-    assert(t->results==s&&(phase==CANCEL_EVENT?!t->r237_enqueued:task_cancelled_queue_key(r,t)));
-    assert((results_reclaim_prefix(r,t,&head,&tail)!=NULL)==resume);
+    assert(t->results==(transfer?NULL:s)&&(phase==CANCEL_EVENT?!t->r237_enqueued:task_cancelled_queue_key(r,t)));
+    assert((results_reclaim_prefix(r,t,&head,&tail)!=NULL)==(resume&&!transfer));
     assert(task_acquire(r,0)==t&&!t->serial&&!t->results&&!t->r237_enqueued);
     if(resume){
         assert(r->results_spare==s&&!memcmp(s,&clean,sizeof(*s)));
@@ -423,6 +459,7 @@ static void cancel_recycled(int method,int count,int phase) {
         results_take_spare(r,t);
         assert(t->results==s&&!r->results_spare&&!memcmp(t->results,&clean,sizeof(*s)));
     }else assert(!r->results_spare);
+teardown:
     assert(!r->error[0]&&r243_time_root_free_begin(r));
     r243_time_root_release_mains(r);
     task_results_clear(t);GSC_RUNTIME_FREE(t);
@@ -432,14 +469,21 @@ static void cancel_recycled(int method,int count,int phase) {
 }
 static void cancelled_recycled_cases(void){
     for(int resume=CANCEL_PARTIAL;resume<=CANCEL_TIMER;resume++){
-        cancel_recycled(0,0,resume);
+        cancel_recycled(0,0,resume,KEEP_WORKSPACE);
         for(int method=0;method<=1;method++){
-            cancel_recycled(method,3,resume);
-            cancel_recycled(method,MAX_PARAMS,resume);
+            cancel_recycled(method,3,resume,KEEP_WORKSPACE);
+            cancel_recycled(method,MAX_PARAMS,resume,KEEP_WORKSPACE);
         }
     }
-    cancel_recycled(1,MAX_PARAMS,CANCEL_EVENT);
-    cancel_recycled(1,MAX_PARAMS,CANCEL_DELIVERED);
+    cancel_recycled(1,MAX_PARAMS,CANCEL_EVENT,KEEP_WORKSPACE);
+    cancel_recycled(1,MAX_PARAMS,CANCEL_DELIVERED,KEEP_WORKSPACE);
+    for(int phase=CANCEL_TIMER;phase<=CANCEL_DELIVERED;phase++){
+        cancel_recycled(1,MAX_PARAMS,phase,CANCEL_DETACHED);
+        if(phase==CANCEL_EVENT)continue;
+        for(int transfer=WAKE_SPARE;transfer<=WAKE_FRESH;transfer++)
+            cancel_recycled(1,MAX_PARAMS,phase,transfer);
+    }
+    puts("PASS 3 detached cancellations and 4 timer/payload wakes with spare or fresh allocation");
     puts("PASS endon during partial call or store, GC, timer, waittill, delivered payload and slot transfer");
 }
 

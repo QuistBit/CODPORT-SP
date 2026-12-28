@@ -135,9 +135,8 @@ static void results_mark_suspension(const GscRuntime *r,Task *task) {
     s->suspended_nodes=s->written_nodes;
     s->suspended_frames=s->written_frames;
 }
-/* Only task_acquire may transfer a detached, unpinned and unreferenced
- * block. Recheck both high-water marks and inactivity before exposing the
- * same zero-initialized storage to the next owner. */
+/* task_acquire reclaims cancelled work after retirement. Recheck both
+ * high-water marks and inactivity before exposing zeroed storage. */
 static void *results_reclaim_prefix(const GscRuntime *r,const Task *task,
                                     size_t *head,size_t *tail) {
     ResultsTask *s=task->results;
@@ -150,10 +149,8 @@ static void *results_reclaim_prefix(const GscRuntime *r,const Task *task,
     return s->pending;
 }
 
-/* One zeroed block per map VM. Only the same terminal safe points which
- * previously freed this storage can donate it. No pending task, wait or
- * borrowed continuation participates. Keep suspension, cancellation and
- * the legacy allocator path unchanged. */
+/* Terminal dispatches may supply the same spare as empty waits or
+ * retired cancellations. Never transfer live operands or borrowed storage. */
 static void task_results_finish(GscRuntime *r,Task *task) {
     if(task->results && !task->stack && !task->wait_archive && !r->results_spare && r->lifetime_enabled && r->expand_map_tasks &&
        !r->error[0] && task->status==TASK_DEAD && !task->context_retired &&
@@ -362,6 +359,35 @@ static void results_reset_suspension(ResultsTask *state,size_t head,size_t tail)
     }
     memset(state,0,head);
     memset(state->pending,0,tail);
+}
+/* Frames, locals, wait payloads, notification subscriptions and the queue
+ * key belong to Task. An expression-free wait needs none of the much larger
+ * Results workspace. Only the scheduler can hand it back, after the source
+ * stack and all child borrows have unwound. A wake enters run_task_results
+ * through its normal zeroed workspace acquisition. Never detach a partially
+ * evaluated expression or an active statement in an older frame. */
+static void task_results_suspend(GscRuntime *r,Task *task,uint64_t serial) {
+    ResultsTask *s;
+    size_t head,tail;
+    if(!serial||task->serial!=serial||task==r->executing_task||
+       (task->status!=TASK_SLEEP&&task->status!=TASK_EVENT)||
+       task->host_entry_pins||task->context_retired||task->retired_depth||
+       task->retained_owner_refs||task->retained_archive_refs||
+       task->initial_thread_result||task->delivery_next||
+       task==r->array_dispatch_root||task==r->map_model_start_root||
+       r->results_spare||!task->results)return;
+    s=task->results;
+    if(s->completed_wait!=1||s->suspended_frames!=s->written_frames||
+       s->suspended_nodes!=s->written_nodes||
+       !results_inactive_prefix(r,task,task->depth))return;
+    /* The interpreter cleared every statement before setting completed_wait.
+     * Reuse the same prefix reset as a detached, cancelled suspension.
+     * No callback, allocation or collector runs during this transfer. */
+    head=offsetof(ResultsTask,nodes)+(size_t)s->written_nodes*sizeof(*s->nodes);
+    tail=(size_t)s->written_frames*sizeof(*s->pending);
+    task->results=NULL;
+    results_reset_suspension(s,head,tail);
+    r->results_spare=s;
 }
 /* A complete statement owns a contiguous argument prefix. Keep every
  * operand live through a yield. At completion reset the prefix, loop
