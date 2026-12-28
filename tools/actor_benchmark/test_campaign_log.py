@@ -41,6 +41,38 @@ class ConsoleTimingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 parse(bad)
 
+    def test_tick_phases_use_complete_cycles_and_absolute_time(self):
+        def sample(i, cost, cpu, cycles):
+            return tick(1050 + 50*i, cost).rstrip() + (
+                f" thread_100ns={cpu} thread_cycles={cycles}\n").encode()
+        data = b"".join(sample(i, 60000 if i in (3, 7, 8) else 12000,
+                               -1 if i == 3 else 0 if i == 7 else 156250,
+                               -1 if i == 7 else 10+i) for i in range(9))
+        r = parse(data, period=200)["observed"]
+        self.assertEqual(r["engine_tick_ms"]["over_50ms"], 3)
+        f = r["tick_phases"]
+        self.assertEqual(f["window_ms"], [1050, 1450])
+        self.assertEqual((f["trimmed"], f["cycles"]), (1, 2))
+        self.assertEqual([x["offset_ms"] for x in f["phases"]], [0, 50, 100, 150])
+        self.assertEqual([x["engine_tick_ms"]["over_50ms"] for x in f["phases"]], [2, 0, 0, 0])
+        hot = f["phases"][0]["thread_ticks"]
+        self.assertEqual(hot["cpu_ms"]["unavailable"], 1)
+        self.assertEqual(hot["cpu_ms"]["zero"], 1)
+        self.assertEqual(hot["cycles"]["unavailable"], 1)
+        self.assertEqual(hot["cycles"]["observed"]["sum"], 13)
+        self.assertNotIn("tick_phases", parse(data)["observed"])
+
+    def test_period_from_plain_ticks(self):
+        data = b"".join(tick(t) for t in range(1000, 1300, 50))
+        f = parse(data, start=1050, stop=1250, period=100)["observed"]["tick_phases"]
+        self.assertEqual((f["trimmed"], f["cycles"]), (0, 2))
+        for phase in f["phases"]:
+            self.assertNotIn("thread_ticks", phase)
+            self.assertEqual(phase["engine_tick_ms"]["n"], 2)
+        for period in (0, -50, 50, 51, 350, 100.0, True):
+            with self.assertRaises(ValueError):
+                parse(data, period=period)
+
     def test_complete_loops_are_separate(self):
         observe = parse(tick(1000, 11500) + frame(1000, 1) + frame(1000, 2) +
                         tick(1050) + frame(1050, 3) + tick(1100, 70000), stop=1100)

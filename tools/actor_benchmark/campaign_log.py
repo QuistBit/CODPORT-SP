@@ -220,7 +220,32 @@ def thread_distribution(series):
     return out
 
 
-def interval(record, start, stop):
+def phase_counts(rows, clocks, step, period):
+    """Match complete cycles from the left edge, using absolute map time."""
+    require(isinstance(period, int) and not isinstance(period, bool) and
+            period > step > 0 and not period % step,
+            "period must span at least two whole simulation steps")
+    width = period // step
+    length = len(rows) - len(rows) % width
+    require(length, "phase window contains no complete cycle")
+    require(len(rows) == len(clocks), "unaligned thread and tick samples")
+    groups = {}
+    for tick, sample in zip(rows[:length], clocks[:length]):
+        selected, counters = groups.setdefault(tick[0] % period, ([], []))
+        selected.append(tick)
+        counters.append(sample)
+    phases = []
+    for offset, (selected, counters) in sorted(groups.items()):
+        row = dict(offset_ms=offset, engine_tick_ms=distribution(selected, True))
+        stats_for_thread = thread_distribution(counters)
+        if stats_for_thread:
+            row["thread_ticks"] = stats_for_thread
+        phases.append(row)
+    return dict(period_ms=period, cycles=length // width, trimmed=len(rows) - length,
+                window_ms=[rows[0][0], rows[length - 1][0] + step], phases=phases)
+
+
+def interval(record, start, stop, period=None):
     ticks = [x for x in record["ticks"] if start <= x[0] < stop]
     frames = [x for x in record["frames"] if start <= x[0] < stop]
     require(ticks, "empty simulation interval")
@@ -238,10 +263,12 @@ def interval(record, start, stop):
         counts = thread_distribution(series)
         if counts:
             result["thread_"+key] = counts
+        if key == "ticks" and period is not None:
+            result["tick_phases"] = phase_counts(ticks, series, step, period)
     return result
 
 
-def extract(data, name, platform, run=None, start=None, stop=None, deployment=False):
+def extract(data, name, platform, run=None, start=None, stop=None, deployment=False, period=None):
     require(platform in PLATFORMS and re.fullmatch(MAP, name), "invalid platform or map")
     name = name.lower()
     records, bad_lines = read_log(data, name)
@@ -260,14 +287,14 @@ def extract(data, name, platform, run=None, start=None, stop=None, deployment=Fa
     if deployment:
         require(rec["deploy"], "no SWAP PARACHUTES followed by an active tick")
         zero = rec["deploy"][0]
-        result["before"] = interval(rec, zero-14000, zero-400)
-        result["after"] = interval(rec, zero+6250, zero+19850)
+        result["before"] = interval(rec, zero-14000, zero-400, period)
+        result["after"] = interval(rec, zero+6250, zero+19850, period)
         require(result["before"]["step_ms"] == result["after"]["step_ms"] == 50,
                 "deployment comparison requires 50 ms simulation steps")
     else:
         first, last = rec["ticks"][0], rec["ticks"][-1]
         result["observed"] = interval(rec, first[0] if start is None else start,
-                                      last[0]+last[2] if stop is None else stop)
+                                      last[0]+last[2] if stop is None else stop, period)
     return result
 
 
@@ -280,11 +307,12 @@ def main():
     parser.add_argument("--start", type=int)
     parser.add_argument("--stop", type=int, help="first tick excluded, in simulation milliseconds")
     parser.add_argument("--deployment", action="store_true")
+    parser.add_argument("--period", type=int, help="group ticks by absolute map time modulo this period in ms")
     parser.add_argument("--run", type=int, help="one-based map load / active segment")
     args = parser.parse_args()
     try:
         summary = extract(args.log.read_bytes(), args.map, args.platform,
-                          args.run, args.start, args.stop, args.deployment)
+                          args.run, args.start, args.stop, args.deployment, args.period)
         output = json.dumps(summary, indent=2, allow_nan=False) + "\n"
         with args.out.open("x", encoding="utf-8", newline="\n") as f:
             f.write(output)
