@@ -199,6 +199,8 @@ static int ActorControllerExitNine(C1ControllerOperation*o){return !o->recordPoi
 typedef struct {uint64_t identity;C1MapQueued queued;} C1MapStartSeal;
 static int ActorMapQueuedTree(const C1MapQueued*q,const cod1ActorLease_t*l,
  const C1GARecord*r,uint64_t id,uint64_t frame){return 0;}
+/* Issued replacement and EXIT9 ownership have a dedicated fixture in position_restart. */
+static int ActorMapQueuedSelection(const C1ControllerOperation*o,const C1GARecord*r){return 0;}
 @SCRIPTED@
 /* VM instruction and face-clock leases are tested separately. With an
  * ordinary stack already rejected, only the queued predecessor may pass
@@ -1134,7 +1136,7 @@ def main():
         "ActorMapScriptedBase", "ActorMapScriptedStack", "ActorMapScriptedClockOwner",
         "ActorControllerFreshDomain", "ActorMapScriptedGoal", "ActorMapScriptedStartDomain",
         "ActorMapFirstRecordGoal", "ActorMapRecordGoal", "ActorMapRouteScriptOwner", "ActorMapMovementBeforePush", "ActorMapRouteScript",
-        "ActorMapRouteEnter", "ActorControllerRecordDomain",
+        "ActorMapRouteEnter", "ActorMapRestartPosition", "ActorMapRestartSelection", "ActorControllerRecordDomain",
         "ActorControllerRouteEmptyEnter", "ActorControllerStateCallback")) + "\n" + function(route, "ActorMapScriptedResumeOwner"))
     code = code.replace("@COMMAND@", function(route, "ActorMapPathCommandCurrent"))
     with tempfile.TemporaryDirectory() as temp:

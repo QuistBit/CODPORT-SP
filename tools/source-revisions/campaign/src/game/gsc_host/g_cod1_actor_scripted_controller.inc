@@ -700,11 +700,43 @@ static int ActorMapRouteEnter(const C1ControllerOperation*o,cod1ActorRecord_t*a)
  a->mapPath.releasedSelection=a->mapPath.releasedSerial=a->mapPath.releasedLeaf=0;
  return ActorControllerUnrouted(a);
 }
+/* An INIT position can outlive its first scripted MAIN. Keep the
+ * original unrouted placed Actor and the live position graph. A new
+ * goal, a retained route, a follow target or a claim has no such proof. */
+static int ActorMapRestartPosition(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ const cod1SentientRecord_t*s;
+ if(a->goal.assigned||!a->positionAssignment||a->initialGoalAssignment!=a->positionAssignment||
+    a->spawnCompletion.operation||!a->placedTargetApplied||a->turretMount.currentStack[0]!=4||
+    a->scriptedAux.link!=FRESH_LINK_UNATTACHED||
+    a->mapPath.push.selection||a->mapPath.push.frame||a->mapPath.push.tree||
+    a->mapPath.push.registration||a->mapPath.push.lower||!ActorMapScriptedGoal(l,a))return 0;
+ s=cod1Sentients+l->sentientIndex;
+ return !s->rawGoal.entityGoal.epoch&&!s->followPending&&!s->rawGoal.node0040&&!s->claimGraph;
+}
+static int ActorMapQueuedSelection(const C1ControllerOperation*,const C1GARecord*);
+/* Before EXIT9 the previous record and the replace command still exist.
+ * After EXIT9 only this operation may use the released row and aux+1.
+ * Keep both checks on the live selection, also when validating the stage. */
+static int ActorMapRestartSelection(const C1ControllerOperation*o,const cod1ActorRecord_t*a){
+ const cod1ActorLease_t*l=&o->lease;
+ const cod1ActorRecord_t*live;
+ if(o->kind!=C1CTRL_SELECT||!o->map.bank.program||o->epoch!=o->map.bank.epoch||
+    l->entity.epoch!=o->epoch||l->actorIndex>=COD1_ACTOR_CAPACITY||!o->before||
+    o->q.step.locomotion_source||!o->map.queued.selection)return 0;
+ live=cod1Actors+l->actorIndex;
+ return (a==live||(a==o->stage&&!memcmp(a,live,sizeof(*a))))&&
+    !memcmp(&a->goal,&o->before->goal,sizeof(a->goal))&&
+    a->positionAssignment==o->before->positionAssignment&&
+    a->initialGoalAssignment==o->before->initialGoalAssignment&&
+    a->goalGraphReceipt==o->before->goalGraphReceipt&&ActorMapRestartPosition(l,a)&&
+    ActorMapQueuedSelection(o,cod1GenericActors+l->actorIndex);
+}
 static int ActorControllerRecordDomain(const C1ControllerOperation*o,const cod1ActorRecord_t*a){
  if(o->map.bank.program&&a->scriptedController.currentSource>=1&&a->scriptedController.currentSource<=3)
   return ActorMapRouteScript(o,a);
  if(a->turretMount.currentStack[0]==2)return ActorMapRecordGoal(o,a,0);
- return ActorControllerFreshDomain(a)||ActorMapFirstRecordGoal(o,a)||ActorMapRecordGoal(o,a,0);
+ return ActorControllerFreshDomain(a)||ActorMapFirstRecordGoal(o,a)||ActorMapRecordGoal(o,a,0)||
+    (o->map.bank.program&&o->map.queued.selection&&ActorMapRestartSelection(o,a));
 }
 /* After a grounded first goal, the empty native path and real script record still own row4/9 transitions. */
 static int TrainingJumperLanding(const C1ControllerOperation *o,const cod1ActorRecord_t *a){

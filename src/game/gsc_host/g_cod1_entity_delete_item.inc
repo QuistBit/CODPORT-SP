@@ -13,7 +13,9 @@ typedef struct {
 static int DeleteItemCapture(const GscEntityRef *ref,Cod1DeleteItem *snap){
     unsigned key,n=0;
     memset(snap,0,sizeof(*snap));
-    if(!G_Cod1ContactItemRead(ref,&snap->link))return 0;
+    /* Static ammo has a world snapshot but no immediate-item DELETE edge. */
+    if(!ref||ref->slot>=MAX_GENTITIES||cod1LiveItems.rows[ref->slot].immediate!=1||
+       !G_Cod1ContactItemRead(ref,&snap->link))return 0;
     snap->owner=cod1LiveItems.rows[ref->slot];
     snap->services=cod1LiveItems.services;
     /* ContactItemRead already proved a finite, current list and exactly one

@@ -52,6 +52,9 @@ static int ScriptModelThreadBody(const GscEntityRef *ref){
     if(!ref||!ActorOwnerAllowed(ref,0))return 0;
     return ScriptModelThreadKind(g_entities+ref->slot);
 }
+/* A placed model may own an explicitly selected tree without acquiring
+ * a dynamic spawn receipt or the corresponding thread and hull rights. */
+enum { SCRIPT_TREE_PLACED = 4 };
 /* Use the same receiver roles for BSP and spawned objects (1 model,
  * 2 origin). Only the BSP constructor records a placed role. This does
  * not register a dynamic tree or make a model out of an origin. */
@@ -60,7 +63,7 @@ int G_Cod1PlacedModelThreadRole(const GscEntityRef *ref){
     if(!G_Cod1EntitySameAllocation(ref) || ref->slot<MAX_CLIENTS ||
        ref->slot>=ENTITYNUM_MAX_NORMAL)return 0;
     dynamic=scriptModelThreads+ref->slot;
-    if((dynamic->born || dynamic->tree.key.lease) &&
+    if((dynamic->born || (dynamic->tree.key.lease && dynamic->kind!=SCRIPT_TREE_PLACED)) &&
        !memcmp(&dynamic->owner,ref,sizeof(*ref)))return 0;
     if(level.spawning)return ScriptModelThreadKind(g_entities+ref->slot);
     return ScriptModelThreadBody(ref);
@@ -87,7 +90,7 @@ static void ScriptModelThreadBorn(const GscEntityRef *ref){
     }
     row=scriptModelThreads+ref->slot;
     /* A second birth cannot replace/revive an existing receipt for this allocation. */
-    if(row->born&&!memcmp(&row->owner,ref,sizeof(*ref)))return;
+    if((row->born||row->kind==SCRIPT_TREE_PLACED)&&!memcmp(&row->owner,ref,sizeof(*ref)))return;
     memset(row,0,sizeof(*row));row->owner=*ref;row->born=1;row->kind=kind;row->nativeContents=kind==1?C1SM_MODEL_CONTENTS:0;
 }
 static int ScriptModelThreadCurrent(const GscEntityRef *ref,uint64_t serial){
@@ -139,6 +142,19 @@ static int ScriptTreeRelease(const GscEntityRef *ref) {
     return 1;
 }
 
+static int ScriptTreeOwnerCurrent(const GscEntityRef *ref) {
+    const ScriptModelThreadOwner *r;
+    if(!ref||ref->slot>=MAX_GENTITIES)return 0;
+    r=scriptModelThreads+ref->slot;
+    if(r->kind!=SCRIPT_TREE_PLACED)
+        return ScriptModelThreadCurrent(ref,ref->generation)&&r->kind==1;
+    return !r->born&&!r->broken&&!memcmp(ref,&r->owner,sizeof(*ref))&&
+        r->tree.key.lease&&r->tree.key.epoch==ref->epoch&&
+        r->tree.key.slot==ref->slot&&r->tree.key.generation==ref->generation&&
+        G_Cod1PlacedModelThreadCurrent(ref,ref->generation)&&
+        ScriptModelThreadKind(g_entities+ref->slot)==1;
+}
+
 static int ScriptTreeRefresh(const GscEntityRef *ref,ScriptModelThreadOwner *r) {
     cod1ScriptComposition_t request={0};
     cod1ScriptModelRequest_t *q=&request.base;
@@ -147,7 +163,7 @@ static int ScriptTreeRefresh(const GscEntityRef *ref,ScriptModelThreadOwner *r) 
     gentity_t *ent;
     int status,frame=level.framenum;
     if (r->loading || r->releasing || !r->tree.key.lease || !G_Cod1ScriptFrameEntered() ||
-        !ScriptModelThreadCurrent(ref,ref->generation) || r->kind!=1) return 0;
+        !ScriptTreeOwnerCurrent(ref)) return 0;
     ent=g_entities+ref->slot;
     q->version=COD1_TREE_API;q->bytes=sizeof(*q);q->key=r->tree.key;
     q->gameTime=level.time;q->topology=r->tree.topology;q->expected=r->tree.revision;
@@ -169,7 +185,7 @@ static int ScriptTreeRefresh(const GscEntityRef *ref,ScriptModelThreadOwner *r) 
     r->loading=0;
     if (status!=COD1_DOBJ_OK || !G_Cod1ScriptFrameEntered() ||
         level.time!=q->gameTime || level.framenum!=frame ||
-        !ScriptModelThreadCurrent(ref,ref->generation) ||
+        !ScriptTreeOwnerCurrent(ref) ||
         memcmp(&r->parts,&request.parts,sizeof(r->parts)) ||
         (unsigned)ent->s.modelindex!=q->modelIndex ||
         strcmp(ent->model ? ent->model : "",q->path) ||
@@ -188,9 +204,9 @@ static int ScriptTreeRefresh(const GscEntityRef *ref,ScriptModelThreadOwner *r) 
 
 int G_Cod1ScriptTreeCurrent(const GscEntityRef *ref,const GscTreeModel *model) {
     ScriptModelThreadOwner *r;
-    if (!ref || !model || !ScriptModelThreadCurrent(ref,ref->generation)) return 0;
+    if (!model || !ScriptTreeOwnerCurrent(ref)) return 0;
     r=scriptModelThreads+ref->slot;
-    return r->kind==1 && &r->tree==model && !r->loading && !r->releasing &&
+    return &r->tree==model && !r->loading && !r->releasing &&
         model->key.lease && model->revision && model->script &&
         (!!model->topology == !!g_entities[ref->slot].s.modelindex);
 }
@@ -233,6 +249,34 @@ GscTreeModel *G_Cod1ScriptTreeAcquire(const GscEntityRef *input) {
         }
     }
     return G_Cod1ScriptTreeCurrent(&ref,&r->tree) ? &r->tree : NULL;
+}
+
+/* Only the VM tree selector can start a placed model lease. A clear can
+ * reuse an existing lease but cannot construct one. Render/link callers
+ * retain their previous dynamic-only entry point. */
+GscTreeModel *G_Cod1ScriptTreeSelectAcquire(const GscEntityRef *input,int select) {
+    GscEntityRef ref;
+    ScriptModelThreadOwner *r;
+    const gentity_t *body;
+    if(!input||input->slot>=MAX_GENTITIES)return NULL;
+    ref=*input;r=scriptModelThreads+ref.slot;
+    if(r->born&&!memcmp(&r->owner,&ref,sizeof(ref)))return G_Cod1ScriptTreeAcquire(input);
+    if(!G_Cod1ScriptFrameEntered()||r->loading||r->releasing||r->editing)return NULL;
+    if(r->tree.key.lease)
+        return r->kind==SCRIPT_TREE_PLACED&&G_Cod1ScriptTreeCurrent(&ref,&r->tree)?&r->tree:NULL;
+    if(!select||(!memcmp(&r->owner,&ref,sizeof(ref))&&r->broken)||
+       !G_Cod1PlacedModelThreadCurrent(&ref,ref.generation))return NULL;
+    body=g_entities+ref.slot;
+    if(ScriptModelThreadKind(body)!=1||body->s.modelindex<=0||body->s.modelindex>=MAX_MODELS||
+       !body->model||!*body->model||strlen(body->model)>=sizeof(((cod1ScriptModelRequest_t*)0)->path))return NULL;
+    memset(r,0,sizeof(*r));r->owner=ref;r->kind=SCRIPT_TREE_PLACED;
+    if(!ScriptTreeBeginLease(&ref,r))return NULL;
+    if(!ScriptTreeRefresh(&ref,r)){
+        if(!r->tree.revision&&!memcmp(&r->owner,&ref,sizeof(ref))&&!r->broken)
+            memset(&r->tree,0,sizeof(r->tree));
+        return NULL;
+    }
+    return G_Cod1ScriptTreeCurrent(&ref,&r->tree)?&r->tree:NULL;
 }
 
 /* Caller owns the script action or entity update. This read does not

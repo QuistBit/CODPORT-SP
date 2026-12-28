@@ -31,6 +31,7 @@ GscTreeModel *G_Cod1ScriptTreePlaying(const GscEntityRef *);
 GscTreeModel *G_Cod1ScriptTreeSelected(const GscEntityRef *);
 GscScriptPlayback *G_Cod1ScriptPlayback(const GscEntityRef *,const GscTreeModel *);
 GscTreeModel *G_Cod1ScriptTreeAcquire(const GscEntityRef *);
+GscTreeModel *G_Cod1ScriptTreeSelectAcquire(const GscEntityRef *,int);
 int G_Cod1ScriptTreeCurrent(const GscEntityRef *,const GscTreeModel *);
 int G_Cod1ScriptRelink(const GscEntityRef *,const GscTreeModel *);
 #include "g_cod1_actor.h"

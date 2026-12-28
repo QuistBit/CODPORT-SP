@@ -167,6 +167,9 @@ static int delete_transaction_returning(DeleteTransactionLease *l){
     t->returned_body=l->body;t->returned_serial=l->serial;
     return 1;
 }
+/* Only the executing interpreter can prove that a nested receiver has
+ * finished its final use. The proof needs the active continuation layout. */
+static void delete_transaction_drop_final_self(const DeleteTransactionLease *);
 static int delete_transaction_call(GscRuntime *r,const Value *receiver,int line,Value *out,int vehicle) {
     DeleteTransactionLease lease;GscDeleteTransactionRequest request,expected;
     GscDeleteTransactionServices services,original;char why[384];int ok=0,accepted,alive,finished;
@@ -188,6 +191,9 @@ static int delete_transaction_call(GscRuntime *r,const Value *receiver,int line,
     lease.line=line;lease.active=1;lease.owner=request.entity;lease.map=lease.task->map_certificate;
     lease.request=&request;lease.services=&services;
     services.context=&lease;services.current=delete_transaction_current;services.notify_death=delete_transaction_death;original=services;
+    /* A live notify can consume a death subscription in-place. Keep
+     * the original retirement path for that owner even after delivery. */
+    const int deathEndon=endon_matches(r,lease.task,&lease.owner,"death");
     r->delete_transaction_scope=&lease;why[0]=0;
     accepted=r->delete_transactions.invoke(r->delete_transactions.user,&request,&services,why,sizeof(why));why[sizeof(why)-1]=0;
     if(r->error[0])goto done;
@@ -212,6 +218,7 @@ static int delete_transaction_call(GscRuntime *r,const Value *receiver,int line,
     /* Host/death/current/absence proofs and owner-thread retirement finished.
      * No borrowed host state or provider call crosses this field-root commit. */
     if(ok)state_fields_retire_entity(r,&lease.owner);
+    if(ok&&!vehicle&&!deathEndon)delete_transaction_drop_final_self(&lease);
 done:
     lease.active=0;r->delete_transaction_scope=NULL;r->entity_method_busy=0;
     if(ok&&r->executing_task&&!refresh_state_context(r,r->executing_task))return 0;

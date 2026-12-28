@@ -53,6 +53,61 @@ struct ResultsTask {
     ResultsPending pending[MAX_FRAMES];
 };
 
+/* A synchronous method may consume its own receiver as its last
+ * statement. After the death notification and proven free, the retired
+ * allocation must not own the invoking level task. Drop just the expended
+ * reference. Neither interpreter skips the implicit return, budget charge
+ * or caller validation. There must be no code left to observe this self. */
+static void delete_transaction_drop_final_self(const DeleteTransactionLease *l) {
+    GscRuntime *r=l->runtime;
+    const GscProgram *g=r->program;
+    Task *t=l->task;
+    Frame *f,*parent;
+    const Func *fn;
+    const Instr *call,*op;
+    int k,n;
+    if(!l->notified||!l->map.receipt||!r->state_enabled||!r->r237_frame_buckets_enabled||
+       r->r243s_profile.enabled||r->executing_task!=t||t->serial!=l->serial||
+       t->status!=TASK_READY||t->context_retired||t->initial_thread_result||t->initial_self.kind!=V_LEVEL||
+       t->returned_body.serial||t->certificate.serial||t->depth<2||t->depth>MAX_FRAMES||
+       memcmp(&t->map_certificate,&l->map,sizeof(l->map)))return;
+    n=t->depth-1;
+    for(k=0;k<n;k++)if(t->frames[k].self.kind!=V_LEVEL)return;
+    f=t->frames+n;parent=f-1;
+    if(f->self.kind!=V_ENTITY||!state_ref_equal(&f->self.entity,&l->owner)||f->loop_count||
+       f->fn<0||f->fn>=g->func_count||f->pc<=0||f->pc>g->code_count||
+       parent->pc<=0||parent->pc>g->code_count)return;
+    fn=g->funcs+f->fn;
+    if(f->pc!=fn->end||r243_postinit_return(r,fn))return;
+    call=g->code+parent->pc-1;op=g->code+f->pc-1;
+    if(call->kind!=I_METHOD||call->receiver_script_target!=f->fn||
+       (call->receiver_binding_kind!=GSC_RECEIVER_TARGET_LOCAL_SCRIPT&&
+        call->receiver_binding_kind!=GSC_RECEIVER_TARGET_QUALIFIED_SCRIPT)||
+       op->kind!=I_METHOD||op->argc||op->line!=l->line||
+       op->receiver_binding_kind!=GSC_RECEIVER_TARGET_ENTITY_NATIVE||
+       op->receiver_native_target!=ENTITY_OP_DELETE||op->receiver<0||op->receiver>=g->expr_count||
+       g->expr[op->receiver].kind!=E_VAR||strcmp(g->expr[op->receiver].name,"self"))return;
+    if(t->stack){
+        const StackFrame *top=t->stack->frames+n;
+        const StackProgram *code=&r->stack_program;
+        /* A statement can run beneath a pending expression in an older
+         * frame. Match the other interpreter's whole-task node_count
+         * check, including frames restored after a wait. */
+        for(k=0;k<=n;k++)if(t->stack->frames[k].wants_result)return;
+        if(t->results||top->pc<=0||top->pc>=code->count||!code->words||
+           SB_OP(code->words[top->pc-1])!=SB_CALL_STMT||SB_ARG(code->words[top->pc-1])!=f->pc-1||
+           SB_OP(code->words[top->pc])!=SB_RETURN||SB_ARG(code->words[top->pc]))return;
+    }else{
+        const ResultsTask *s=t->results;
+        const ResultsPending *p;
+        if(!s||s->node_count||!s->active[n]||s->active[n-1])return;
+        p=s->pending+n;
+        if(p->instruction!=f->pc-1||p->expression_active||!p->receiver_guard||
+           p->receiver.kind!=V_ENTITY||!state_ref_equal(&p->receiver.entity,&l->owner))return;
+    }
+    memset(&f->self,0,sizeof(f->self));
+}
+
 static size_t results_task_bytes(void) {return sizeof(ResultsTask);}
 
 /* A clean wait has no borrowed expression or pending statement. Growth

@@ -1,0 +1,328 @@
+"""Verify retained INIT position across an issued state-9 replacement and exact EXIT ownership."""
+import argparse
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+
+FIXTURE = r"""
+#include <assert.h>
+#include <math.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#include "g_cod1_actor_state_consumer_core.h"
+#include "g_cod1_actor_scripted_queue_core.h"
+enum { COD1_ACTOR_CAPACITY=1,C1GA_COUNT=4,COD1_ACTOR_LEASE_ACTOR=1,C1CTRL_SELECT=1,C1CTRL_UPDATE=2,
+ FRESH_LINK_UNATTACHED=1,FRESH_PREFIX_QUEUE_COMMITTED=1,FRESH_AUX_EMPTY=1,FRESH_AUX_OWNED=2,C1XANIM_SET=1 };
+typedef uint64_t U;
+typedef struct {U epoch;unsigned slot,generation;} GscEntityRef;
+typedef struct {U epoch;unsigned index,generation;} GscNodeRef;
+typedef struct {GscEntityRef entity;unsigned actorIndex,sentientIndex;U serial;int kind;} cod1ActorLease_t;
+typedef struct {int record,admitted,link,prefix;U actorSerial,revision;} cod1ActorScriptedAux_t;
+typedef struct {int initialized,entered,invalid,resumed4,force250,currentSource;
+ U actorSerial,runtime,catalog,initTask,selectionSerial,lastSelectionFrame;} cod1ActorScriptedController_t;
+typedef struct {int assigned,changed;U assignment;GscNodeRef node;float position[3];} cod1ActorGoalSnapshot_t;
+typedef struct {
+ struct {GscEntityRef entityGoal;unsigned node0040,node004c;float position[3];} rawGoal;
+ U claimGraph,chainGraph;int followPending,enemyKnown;GscEntityRef enemy;
+ struct {float cell0020,goalradius;} defaults;
+} cod1SentientRecord_t;
+typedef struct {
+ U serial,positionAssignment,initialGoalAssignment,goalGraphReceipt,pathGraphReceipt;
+ int positionPostinit,targetAttempted,placedTargetApplied,dynamicTargetApplied,stationaryGoal,pathPlanning,scriptStateBusy;
+ struct {int busy,model,active;} motion;
+ struct {int present;} dobj;struct {U operation,serial;} spawnCompletion;
+ struct {struct {unsigned nativeEntityFlags;} entity;} nativeData;
+ struct {int currentTop,currentStack[4],claimedNode40;} turretMount;
+ struct {int active;U receipt;GscEntityRef enemy;} combat;
+ struct {unsigned pathWords[246],cell0774;} defaults;
+ struct {U frame,goal,source;struct {U serial;} contact;
+  struct {U selection,frame,tree,registration;unsigned lower;} push;} mapPath;
+ GscEntityRef owner;cod1ActorGoalSnapshot_t goal;
+ cod1ActorCriticalState_t critical;
+ cod1ActorScriptedController_t scriptedController;cod1ActorScriptedAux_t scriptedAux;
+} cod1ActorRecord_t;
+typedef struct {unsigned token;int cursor,descendant;} Flag;
+typedef struct {float goalWeight,currentWeight,rate,phase,oldPhase;int cycle,oldCycle;} Clock;
+typedef struct {U generation,registrationGeneration;unsigned ordinal,slot;Flag flag;Clock server,client;} c1XAnimRow_t;
+typedef struct {U revision;unsigned live,capacity,count;c1XAnimRow_t rows[C1GA_COUNT];} c1XAnimTree_t;
+typedef struct {int importChecked,importedRevision,commandBaseValid,closureBaseValid;c1XAnimTree_t tree;} C1ActorXAnim;
+typedef struct {U serial,ownerIdentity,generation[C1GA_COUNT],pending[C1GA_COUNT];
+ int pendingTick[C1GA_COUNT];unsigned nameCount;Flag flags[C1GA_COUNT];} Notify;
+typedef struct {U runtime,catalog,revision;int tick;Notify*notify;Clock*nodes;char (*names)[64];} C1GARecord;
+typedef struct {int firstUpdate;unsigned clip;} Record;
+typedef struct {int present,created,updated;U revision,mapSlot,mapRegistration,mapSelection,mapIdentity,resources,runtime,catalog;
+ U endOrdinal,endFrame,endSlot,endSelection,endTree,endRegistration,clockSelection;
+ unsigned clipNative;Record value;cod1ActorLease_t lease;} C1NormalRecord;
+typedef struct {U identity,frame,runtime,catalog;int selected,scripted,poisoned,count,nextNote,tick,gameFrame,open,done;cod1ActorLease_t lease;} C1FaceFrame;
+typedef struct {int now,previousTime,gameFrame;U epoch,session,generation;} cod1ActorReadPhase_t;
+typedef struct {U lease,identity,frame,selection,registration,slot,record,aux;unsigned ordinal;} C1MapQueued;
+typedef struct {U identity;C1MapQueued queued;} C1MapStartSeal;
+typedef struct {cod1ActorLease_t lease;const C1NormalRecord*previousRecord;U previousRevision,scriptedRevision,treeIdentity;unsigned previousClip;} FreshPrefixCall;
+typedef struct {unsigned ordinal;int present,created;c1XAnimRow_t row;} c1XAnimChange_t;
+typedef struct {int type;unsigned ordinal,root,token;float weight,blend,rate;int restart;} c1XAnimCommand_t;
+typedef struct {c1XAnimTree_t*tree;U revision;unsigned count;int failed;c1XAnimChange_t changes[1];} c1XAnimTxn_t;
+typedef struct {C1NormalRecord record;C1FaceFrame frame;c1XAnimRow_t row;U dispatch;struct {c1XAnimTxn_t tx;} review;} C1MapPrevious;
+typedef struct {
+ struct {struct {U frame_generation,runtime_identity,catalog_identity;int locomotion_source;}step;} q;
+ struct {struct {U epoch,program;} bank;C1MapQueued queued;int exited9;} map;
+ int kind,replacing9,now;U epoch,resourceRevision,treeOwnerIdentity;
+ cod1ActorLease_t lease;C1NormalRecord recordBefore,*recordPointerBefore;cod1ActorRecord_t *stage,*before;
+} C1ControllerOperation;
+static struct {int time,previousTime,framenum;} level={7000,6950,136};
+static struct {int busy;} actorStop,cod1ControllerOperation;
+static struct {U id;} cod1GenericMapOwner;
+static struct {struct {C1MapQueued queued;U tree,record;} projection[1];} cod1MapTrees;
+static struct {int children;} cod1GenericDefinitions[C1GA_COUNT];
+static struct {unsigned order[C1GA_COUNT];} cod1GenericSourceOrder;
+static struct {int metadata;} cod1LocoResources;
+static cod1ActorRecord_t cod1Actors[1];
+static cod1SentientRecord_t cod1Sentients[1];
+static C1NormalRecord *cod1NormalRecords[1];
+static C1FaceFrame cod1FaceFrames[1];
+static C1ActorXAnim cod1ActorXAnim[1];
+static C1GARecord cod1GenericActors[1];
+static int cod1ActorGoalBusy,cod1ActorCriticalBusy,invalidLease,expiredLink,releases,negative;
+static U graph=1;
+static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return a->epoch==b->epoch&&a->slot==b->slot&&a->generation==b->generation;}
+static int ActorLeaseValid(const cod1ActorLease_t*l){return !invalidLease&&l->kind==1&&!l->sentientIndex&&!l->actorIndex;}
+static int ActorControllerMobileBase(const cod1ActorRecord_t*a){return !a->motion.active;}
+static int EntityLinkScripted(const cod1ActorRecord_t*a){return !expiredLink&&a->scriptedAux.link==FRESH_LINK_UNATTACHED;}
+static U G_Cod1PositionGoalGraph(U epoch){return epoch==1?graph:0;}
+static int C1MMP14_Vec(const float*v){return isfinite(v[0])&&isfinite(v[1])&&isfinite(v[2]);}
+static void*ActorFollowTarget(const cod1SentientRecord_t*s){return (void*)s;}
+typedef struct {int status;U receipt;float position[3],yaw;} cod1NodeGoalSource_t;
+static cod1NodeGoalSource_t G_Cod1NodeActorGoalSource(const GscNodeRef*n){
+ assert(!"a retained vector is never a node lookup");return (cod1NodeGoalSource_t){0};
+}
+#define FreshBootstrapTarget(...) 0
+static int ActorMapStoredGoal(const cod1ActorLease_t*,const cod1ActorRecord_t*);
+static int ActorMapQueuedSelection(const C1ControllerOperation*,const C1GARecord*);
+#define ActorMapRouteScript(...) 0
+#define ActorMapRouteEnter(...) 0
+#define ActorMapRecordGoal(...) 0
+#define ActorMapFirstRecordGoal(...) 0
+#define TrainingJumperLanding(...) 0
+#define FoleyArrivedSelect(...) 0
+#define FoleyArrivedBody(...) 0
+#define ActorMapBeforeBody(...) 0
+#define ActorMapFaceTrack(...) 0
+#define ActorMapOutsideClock() 1
+#define ActorControllerAnimationMutationAllowed() 1
+#define ActorControllerForeignMutationAllowed() 1
+#define G_Cod1GscActorReadPhase(...) 0
+#define G_Cod1GscMapTriggerPhase(...) 0
+#define ActorCriticalReady(l) ActorLeaseValid(l)
+static const c1XAnimRow_t*C1XAnimGet(const c1XAnimTree_t*t,unsigned n){return n<C1GA_COUNT?t->rows+n:NULL;}
+static const char*ActorGenericName(const C1GARecord*r,unsigned n){return r->names[n];}
+static int C1ASR14_Record(const Record*r){return r->clip!=0;}
+/* Isolate the native queue, ownership and state consumer from the animation allocator. */
+static cod1ActorCriticalState_t ActorStateQueueKernel(const cod1ActorRecord_t*a){return a->critical;}
+static void ActorStateQueueCommit(cod1ActorRecord_t*a,const cod1ActorCriticalState_t*s){a->critical=*s;}
+static int C1XAnimCommandStage(c1XAnimTxn_t*t,const c1XAnimCommand_t*c,int unused){
+ c1XAnimChange_t*e=t->changes;
+ assert(c->type==C1XANIM_SET&&!c->token&&c->weight==1&&c->rate==1&&c->blend==.2f&&!c->restart);
+ e->ordinal=c->ordinal;e->present=1;e->row=*C1XAnimGet(t->tree,c->ordinal);
+ e->row.flag=(Flag){0,-1,0};t->count=1;return 1;
+}
+static c1XAnimRow_t*C1XAnimEdit(c1XAnimTxn_t*t,unsigned n){return t->changes->ordinal==n?&t->changes->row:NULL;}
+static int C1XAnimValidClock(const Clock*c){return c->goalWeight==1&&c->rate==1;}
+static int C1XAnimApply(c1XAnimTxn_t*t){t->tree->rows[t->changes->ordinal]=t->changes->row;++t->tree->revision;return 1;}
+static void ActorXAnimFrameMirror(C1GARecord*r,c1XAnimTxn_t*t,int unused){r->notify->flags[t->changes->ordinal]=t->changes->row.flag;}
+static void ActorGenericNamedCancelCell(C1GARecord*r,unsigned n){r->notify->generation[n]=0;r->names[n][0]=0;--r->notify->nameCount;}
+static int ActorControllerScope(const C1ControllerOperation*);
+static void ActorNormalReleaseOwned(unsigned i,cod1ActorScriptedAux_t*aux){
+ assert(i==0&&cod1NormalRecords[i]&&aux->record==FRESH_AUX_OWNED);
+ ++releases;cod1NormalRecords[i]=NULL;aux->record=FRESH_AUX_EMPTY;++aux->revision;
+}
+@BODY@
+static int ActorControllerScope(const C1ControllerOperation*o){
+ return !memcmp(o->before,cod1Actors,sizeof(*o->before))&&ActorControllerRecordDomain(o,cod1Actors);
+}
+
+#define DENY(expr,x) do{++(x);assert(!(expr));--(x);++negative;}while(0)
+int main(void){
+ const unsigned n=2; /* Stand-in for a named leaf, independent of any particular catalog size. */
+ cod1ActorRecord_t*a=cod1Actors,stage={0},before={0};
+ cod1SentientRecord_t*s=cod1Sentients;
+ cod1ActorScriptedController_t*m=&a->scriptedController;
+ cod1ActorScriptedAux_t*aux=&a->scriptedAux;
+ cod1ActorLease_t lease={{1,630,1},0,0,1,COD1_ACTOR_LEASE_ACTOR};
+ C1NormalRecord rec={0};
+ C1FaceFrame*f=cod1FaceFrames;
+ C1GARecord*r=cod1GenericActors;
+ C1ActorXAnim*x=cod1ActorXAnim;
+ c1XAnimRow_t*row=x->tree.rows+n;
+ Notify notes={0};Clock nodes[C1GA_COUNT]={0};char names[C1GA_COUNT][64]={0};
+ FreshPrefixCall c={0};C1MapPrevious old={0};C1ControllerOperation o={0};
+ C1MapQueued*q=&o.map.queued;C1MapStartSeal seal={0};
+ cod1ActorActualState_t actual={{4,9},1,1400};
+ cod1ActorCriticalState_t queue;
+ cod1ActorStateCallbacks_t callbacks={&o,ActorControllerStateCallback};
+ int admitted=0;
+ c.lease=lease;c.scriptedRevision=12;c.treeIdentity=1;
+ a->owner=lease.entity;a->serial=lease.serial;
+ a->positionPostinit=a->targetAttempted=a->placedTargetApplied=1;
+ a->goal.changed=a->goal.assignment=a->initialGoalAssignment=a->positionAssignment=a->goalGraphReceipt=1;
+ s->rawGoal.position[0]=a->goal.position[0]=-23.3f;
+ s->rawGoal.position[1]=a->goal.position[1]=-19468.8f;
+ s->rawGoal.position[2]=a->goal.position[2]=-1.2f;
+ a->nativeData.entity.nativeEntityFlags=0x28000;a->dobj.present=1;
+ a->critical.native_cell02a4=1;a->critical.top=a->turretMount.currentTop=1;
+ a->critical.stack[0]=a->turretMount.currentStack[0]=4;
+ a->critical.stack[1]=a->turretMount.currentStack[1]=9;
+ aux->actorSerial=1;aux->link=FRESH_LINK_UNATTACHED;aux->revision=3;aux->record=FRESH_AUX_OWNED;
+ m->initialized=m->entered=m->actorSerial=m->initTask=m->selectionSerial=m->lastSelectionFrame=1;
+ m->currentSource=4;
+ m->runtime=f->runtime=rec.runtime=r->runtime=14;m->catalog=f->catalog=rec.catalog=r->catalog=15;
+ f->selected=f->scripted=f->open=1;f->tick=r->tick=level.time;f->gameFrame=level.framenum;
+ f->frame=113;f->identity=1;f->lease=lease;
+ cod1NormalRecords[0]=&rec;rec.lease=lease;rec.present=1;rec.revision=113;
+ rec.mapIdentity=rec.mapSelection=rec.mapRegistration=1;rec.mapSlot=6;rec.created=1400;rec.updated=6950;
+ rec.resources=c.scriptedRevision;rec.value.firstUpdate=1;rec.value.clip=n;rec.clipNative=cod1GenericSourceOrder.order[n]=73;
+ r->nodes=nodes;r->names=names;r->notify=&notes;r->revision=1;
+ notes.ownerIdentity=notes.serial=notes.generation[n]=notes.nameCount=1;
+ strcpy(names[n],"done");notes.flags[n].token=n+1;
+ nodes[n].currentWeight=nodes[n].goalWeight=nodes[n].rate=nodes[n].phase=1;
+ x->tree.live=x->tree.capacity=x->tree.count=C1GA_COUNT;x->tree.revision=1;
+ row->ordinal=n;row->generation=6;row->registrationGeneration=1;row->server=nodes[n];row->flag=notes.flags[n];
+ assert(!ActorControllerFreshDomain(a)&&ActorMapRestartPosition(&lease,a));
+#define BAD_POS(x) DENY(ActorMapRestartPosition(&lease,a),x)
+ BAD_POS(a->goal.assigned);BAD_POS(a->goal.assignment);BAD_POS(a->goalGraphReceipt);
+ BAD_POS(a->positionAssignment);BAD_POS(a->initialGoalAssignment);BAD_POS(a->goal.position[0]);
+ BAD_POS(a->spawnCompletion.operation);BAD_POS(a->dynamicTargetApplied);BAD_POS(a->scriptedAux.link);
+ BAD_POS(a->mapPath.push.selection);BAD_POS(a->mapPath.push.frame);BAD_POS(a->mapPath.push.tree);
+ BAD_POS(a->mapPath.push.registration);BAD_POS(a->mapPath.push.lower);BAD_POS(a->pathGraphReceipt);
+ BAD_POS(a->mapPath.contact.serial);BAD_POS(a->mapPath.goal);BAD_POS(a->mapPath.source);BAD_POS(a->mapPath.frame);
+ BAD_POS(a->critical.stack[0]);BAD_POS(a->turretMount.currentStack[0]);BAD_POS(a->motion.active);
+ BAD_POS(a->motion.busy);BAD_POS(a->motion.model);BAD_POS(a->combat.active);BAD_POS(a->stationaryGoal);
+ BAD_POS(a->pathPlanning);BAD_POS(a->goal.node.generation);BAD_POS(a->owner.generation);BAD_POS(a->serial);
+ BAD_POS(s->rawGoal.node0040);BAD_POS(s->rawGoal.node004c);BAD_POS(s->claimGraph);BAD_POS(s->followPending);
+ BAD_POS(s->rawGoal.position[1]);BAD_POS(s->rawGoal.entityGoal.slot);BAD_POS(invalidLease);BAD_POS(graph);
+ BAD_POS(cod1ActorGoalBusy);BAD_POS(a->defaults.pathWords[(0x6f4-0x374)/4]);
+ s->rawGoal.entityGoal.epoch=s->chainGraph=1;assert(!ActorMapRestartPosition(&lease,a));
+ s->rawGoal.entityGoal.epoch=s->chainGraph=0;
+ a->positionAssignment=a->initialGoalAssignment=0;assert(ActorControllerFreshDomain(a));
+ a->positionAssignment=a->initialGoalAssignment=1;
+ assert(ActorMapPreviousOwner(&c,&old,0)&&c.previousRecord==&rec&&old.dispatch==113);
+#define BAD_PRE(x) DENY(ActorMapPreviousOwner(&c,&old,1),x)
+ BAD_PRE(graph);BAD_PRE(a->initialGoalAssignment);BAD_PRE(a->critical.command_count);
+ BAD_PRE(rec.updated);BAD_PRE(rec.revision);BAD_PRE(rec.endOrdinal);BAD_PRE(rec.lease.entity.generation);
+ BAD_PRE(rec.mapSlot);BAD_PRE(rec.mapSelection);BAD_PRE(rec.mapRegistration);BAD_PRE(rec.resources);
+ BAD_PRE(notes.pending[n]);BAD_PRE(notes.pendingTick[n]);BAD_PRE(notes.generation[n]);BAD_PRE(notes.flags[n].token);
+ BAD_PRE(f->count);BAD_PRE(f->nextNote);BAD_PRE(f->identity);BAD_PRE(row->generation);
+ BAD_PRE(row->registrationGeneration);BAD_PRE(cod1MapTrees.projection[0].queued.selection);
+ cod1NormalRecords[0]=NULL;assert(!ActorMapPreviousOwner(&c,&old,1));cod1NormalRecords[0]=&rec;
+ assert(ActorMapPreviousOwner(&c,&old,1));
+ old.review.tx.tree=&x->tree;old.review.tx.revision=x->tree.revision;
+ assert(ActorMapPreviousCommit(&c,&old,&admitted)&&admitted==1);
+ assert(!ActorMapPreviousOwner(&c,&old,1)&&cod1NormalRecords[0]==&rec);
+ assert(a->critical.command_count==1&&a->critical.commands[0].operation==1&&a->critical.commands[0].state==9);
+ assert(!notes.nameCount&&!notes.generation[n]&&!row->registrationGeneration&&row->server.phase==1);
+ aux->prefix=FRESH_PREFIX_QUEUE_COMMITTED;aux->admitted=1;++aux->revision;
+ f->open=0;f->done=1;
+ o.lease=lease;o.epoch=o.map.bank.epoch=1;o.map.bank.program=19;o.kind=C1CTRL_SELECT;o.now=level.time;
+ o.q.step.frame_generation=f->frame;o.q.step.runtime_identity=r->runtime;o.q.step.catalog_identity=r->catalog;
+ o.resourceRevision=rec.resources;o.treeOwnerIdentity=1;o.recordPointerBefore=&rec;o.recordBefore=rec;
+ o.before=&before;o.stage=&stage;stage=before=*a;*q=cod1MapTrees.projection[0].queued;
+ assert(q->selection==1&&q->ordinal==n&&q->aux==4&&q->record==113);
+ {cod1ActorRecord_t fresh=*a;
+  fresh.positionAssignment=0;
+  assert(ActorControllerFreshDomain(&fresh)&&ActorControllerRecordDomain(&o,&fresh));
+  o.map.bank.program=0;o.before=NULL;
+  assert(ActorControllerRecordDomain(&o,&fresh)&&!ActorControllerRecordDomain(&o,a));
+  o.before=&before;o.map.bank.program=19;
+ }
+ assert(ActorControllerRecordDomain(&o,a)&&ActorControllerRecordDomain(&o,&stage)&&ActorMapReplaceRow(&o,&stage));
+#define BAD_Q(x) DENY(ActorControllerRecordDomain(&o,a),x)
+ BAD_Q(o.kind);BAD_Q(o.q.step.locomotion_source);BAD_Q(o.map.bank.epoch);BAD_Q(o.q.step.frame_generation);
+ BAD_Q(o.lease.entity.generation);BAD_Q(o.lease.serial);BAD_Q(o.treeOwnerIdentity);BAD_Q(o.resourceRevision);
+ BAD_Q(o.map.exited9);BAD_Q(before.goal.assignment);BAD_Q(before.initialGoalAssignment);
+ BAD_Q(before.positionAssignment);BAD_Q(before.goalGraphReceipt);BAD_Q(before.goal.position[2]);
+ BAD_Q(q->ordinal);BAD_Q(q->record);BAD_Q(q->frame);BAD_Q(q->registration);BAD_Q(q->slot);BAD_Q(q->aux);
+ /* Keep the queue and its projection in agreement while invalidating a single issuer field. */
+#define BAD_ISSUE(x) do{++q->x;++cod1MapTrees.projection[0].queued.x;assert(!ActorControllerRecordDomain(&o,a)); \
+ --q->x;--cod1MapTrees.projection[0].queued.x;++negative;}while(0)
+ BAD_ISSUE(lease);BAD_ISSUE(identity);BAD_ISSUE(frame);BAD_ISSUE(selection);BAD_ISSUE(registration);
+ BAD_ISSUE(slot);BAD_ISSUE(record);BAD_ISSUE(aux);BAD_ISSUE(ordinal);
+ BAD_Q(aux->revision);BAD_Q(aux->record);BAD_Q(expiredLink);BAD_Q(m->selectionSerial);BAD_Q(m->force250);
+ BAD_Q(a->critical.command_count);BAD_Q(a->critical.commands[0].operation);BAD_Q(a->critical.commands[0].state);
+ BAD_Q(notes.generation[n]);BAD_Q(notes.pending[n]);BAD_Q(row->generation);BAD_Q(row->registrationGeneration);
+ BAD_Q(rec.lease.entity.generation);BAD_Q(rec.revision);BAD_Q(rec.updated);BAD_Q(rec.endFrame);BAD_Q(graph);
+ DENY(ActorControllerRecordDomain(&o,&stage),stage.goal.assignment);
+ cod1NormalRecords[0]=NULL;assert(!ActorControllerRecordDomain(&o,a));cod1NormalRecords[0]=&rec;
+ o.recordPointerBefore=NULL;assert(!ActorControllerRecordDomain(&o,a));o.recordPointerBefore=&rec;
+ queue=a->critical;o.replacing9=1;
+ assert(Cod1ActorStateConsume(&actual,&queue,o.now,&callbacks));
+ assert(releases==1&&o.map.exited9&&!o.replacing9&&!cod1NormalRecords[0]&&!o.recordPointerBefore);
+ assert(actual.top==1&&actual.stack[0]==4&&actual.stack[1]==9&&!queue.command_count);
+ assert(stage.scriptedController.force250&&stage.scriptedAux.record==FRESH_AUX_EMPTY&&stage.scriptedAux.revision==5);
+ stage.critical=queue;*a=before=stage;
+ assert(ActorControllerRecordDomain(&o,a)&&!ActorMapReplaceRow(&o,&stage));
+ {int out=0;o.replacing9=1;
+  assert(!ActorControllerStateCallback(&o,COD1_ACTOR_STATE_EXIT,9,9,&out)&&releases==1);
+  o.replacing9=0;
+ }
+ BAD_Q(a->critical.command_count);BAD_Q(aux->record);BAD_Q(aux->revision);BAD_Q(notes.pending[n]);
+ BAD_Q(o.lease.entity.generation);BAD_Q(graph);BAD_Q(expiredLink);BAD_Q(before.goal.position[0]);
+ cod1NormalRecords[0]=&rec;assert(!ActorControllerRecordDomain(&o,a));cod1NormalRecords[0]=NULL;
+ o.recordPointerBefore=&rec;assert(!ActorControllerRecordDomain(&o,a));o.recordPointerBefore=NULL;
+ o.map.exited9=0;assert(!ActorControllerRecordDomain(&o,a));o.map.exited9=1;
+ m->force250=0;before=stage=*a;assert(ActorControllerRecordDomain(&o,a));
+ seal.identity=o.treeOwnerIdentity;seal.queued=*q;
+ assert(!ActorMapStartPredecessor(&seal,&lease,a,r,f));
+ ++m->selectionSerial;m->lastSelectionFrame=f->frame;
+ assert(!ActorControllerRecordDomain(&o,a)&&ActorMapStartPredecessor(&seal,&lease,a,r,f));
+ assert(ActorMapRestartPosition(&lease,a)&&a->goal.assignment==1&&a->initialGoalAssignment==1);
+ DENY(ActorMapStartPredecessor(&seal,&lease,a,r,f),seal.queued.selection);
+ DENY(ActorMapStartPredecessor(&seal,&lease,a,r,f),aux->revision);
+ DENY(ActorMapStartPredecessor(&seal,&lease,a,r,f),row->generation);
+ cod1MapTrees.projection[0].queued=(C1MapQueued){0};
+ assert(!ActorMapStartPredecessor(&seal,&lease,a,r,f)&&releases==1);
+ printf("PASS retained INIT position, queued 9 -> EXIT9 -> ENTER9 -> next MAIN, %d rejected mutations\n",negative);
+ return 0;
+}
+"""
+
+def source():
+    def function(text, name):
+        start = re.search(r"^static (?:int|void|uint64_t) " + name + r"\([^;]*\)\s*\{", text, re.M).start()
+        return text[start:text.index("\n}", start) + 2]
+
+    def read(name):
+        rel = Path("src/game/gsc_host") / ("g_cod1_actor_" + name + ".inc")
+        path = ROOT / "tools/source-revisions/campaign" / rel
+        return (path if path.exists() else ROOT / rel).read_text(encoding="utf-8")
+
+    parts = []
+    for name, functions in (
+        ("scripted_controller", "ActorControllerUnrouted ActorMapScriptedBase ActorMapRawGoalCurrent ActorControllerFreshDomain ActorMapScriptedGoal ActorMapRestartPosition ActorMapRestartSelection ActorControllerRecordDomain"),
+        ("map_route", "ActorMapPositionFields ActorMapPositionOnGraph ActorMapPositionBound ActorMapStoredGoal"),
+        ("map_update", "ActorMapRecordTracks"),
+        ("map_previous", "ActorMapPrefixFrame ActorMapPreviousOwner ActorMapPreviousCommit"),
+        ("map_queued", "ActorMapQueuedTree ActorMapQueuedSelection ActorMapReplaceRow"),
+        ("scripted_controller", "ActorControllerRouteEmptyEnter ActorControllerExitNine ActorControllerStateCallback"),
+        ("map_record", "ActorMapStartPredecessor"),
+    ):
+        text = read(name)
+        parts.extend(function(text, item) for item in functions.split())
+    return FIXTURE.replace("@BODY@", "\n".join(parts))
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    args = parser.parse_args()
+    flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
+    with tempfile.TemporaryDirectory() as temp:
+        path = Path(temp)
+        (path / "work.c").write_text(source(), encoding="utf-8")
+        subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W2", "/fp:precise",
+                        "/I" + str(ROOT / "src/game"), *flags, "work.c",
+                        "/link", "/incremental:no"], cwd=path, check=True)
+        subprocess.run([path / "work.exe"], cwd=path, check=True)
+
+if __name__ == "__main__":
+    main()

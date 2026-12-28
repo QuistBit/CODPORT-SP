@@ -25,6 +25,9 @@ static int r243_init_return_current(void*context){
  if(ok){r->entity_certificate_busy=1;ok=l->certificate.current(&l->certificate.owner,l->certificate.serial)==1;r->entity_certificate_busy=0;}
  l->checking=0;return ok&&r243_init_return_scope(l);
 }
+static int r243_postinit_return(const GscRuntime *r,const Func *fn){
+ return r->r243_controller_enabled&&!strcmp(r->program->modules[fn->module],"animscripts/init")&&!strcmp(fn->name,"main");
+}
 static int r243_pop_normal_frame(GscRuntime*r,Task*t,int line){
  Frame*f;const Func*fn;R243InitReturnLease l;Value self;char error[384];int ok;
  if(!r||!t||t->status!=TASK_READY||t->depth<=0)return rfail(r,line,"normal return has no live frame");
@@ -43,7 +46,7 @@ static int r243_pop_normal_frame(GscRuntime*r,Task*t,int line){
   frame_release(f);--t->depth;return 1;
  }
  if(placed_return_matches(r,t,f->fn))return placed_return_pop(r,t,line);
- if(!r->r243_controller_enabled||strcmp(r->program->modules[fn->module],"animscripts/init")||strcmp(fn->name,"main")){
+ if(!r243_postinit_return(r,fn)){
   frame_release(f);--t->depth;return 1;
  }
  if(r->r243_controller_callback_busy||r->entity_method_busy||r->entity_field_busy||

@@ -431,7 +431,7 @@ static int GscEntityTreeApply(const GscSession *s,const GscEntityTreeRequest *q,
     /* Acquiring a script_model can load resources, so keep its own
      * pre-acquisition callback. Vehicles already own the resident model. */
     if(current(ctx,q)!=1||!gsc_session_entity_tree_physical(s,q,current,ctx,level.time,0))return 0;
-    model=G_Cod1ScriptTreeAcquire(&q->entity);
+    model=G_Cod1ScriptTreeSelectAcquire(&q->entity,q->definition_identity!=0);
     return model && GscTreeModelApply(model,NULL,s,q,current,ctx);
 }
 

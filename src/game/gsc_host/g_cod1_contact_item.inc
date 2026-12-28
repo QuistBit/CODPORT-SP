@@ -1,7 +1,53 @@
-/* Internal structural proof for the NPC area, after immediate creation.
+/* Internal structural proof for the NPC area.
  * No acquisition, model sampling, trajectory write or external callback.
  * An attached item may still be stationary until its first parent visit. */
 #include "../g_cod1_contact_world.h"
+/* The static type-2 initializer writes native 407C0108 and handler 7
+ * (CIS_PrepareAmmoSpawnNativeState). Unlike an immediate weapon it has
+ * no structural link. Reuse the complete live body and current registry,
+ * including its binding to the actual interaction item. No pickup, link
+ * publication or resource query can run in a movement snapshot. */
+static int ContactStaticAmmo(const GscEntityRef*ref,const Cod1LiveItem*row,C1CWItem*out){
+ static const C1EntityLink noEdge={0};
+ static const GscEntityRef noParent={0};
+ static const C1LinkTag noTag={0};
+ const unsigned s=ref->slot;
+ const gentity_t*e=g_entities+s;
+ const cod1AmmoRegistryReceipt_t*r=&cod1LiveItems.registry;
+ const cod1AmmoRegistryBinding_t*b;
+ const cod1ModelResourceReference_t*m=&row->resource;
+ const ScriptModelThreadOwner*old=scriptModelThreads+s;
+ C1CWItem v;
+ int i;
+ if(row->immediate||row->ordinary||row->descriptor.dynamic||row->descriptor.type!=2||
+    (row->descriptor.index!=65&&row->descriptor.index!=66)||
+    !cod1LiveItems.serial||row->serial<=cod1LiveItems.serial||row->serial>cod1LiveItemSerial||
+    !LiveItemBody(ref)||row->wp!=WP_GRENADE_LAUNCHER||row->count<1||
+    (row->flags!=0&&row->flags!=1)||row->ground<0||row->ground>=MAX_GENTITIES||
+    (row->flags&&row->ground)||e->cod1DroppedAmmo||e->tagParent||e->tagName||
+    e->teamchain||e->teammaster||(e->flags&FL_TEAMSLAVE))return 0;
+ if(memcmp(cod1EntityLinks+s,&noEdge,sizeof(noEdge))||cod1EntityLinkHeads[s]||
+    memcmp(cod1EntityLinkParents+s,&noParent,sizeof(noParent))||
+    memcmp(cod1LinkTags+s,&noTag,sizeof(noTag))||EntityLinkSame(ref,&old->owner)||
+    old->tree.key.lease||old->loading||old->editing||old->releasing)return 0;
+ b=r->bindings+(row->descriptor.index-65);
+ if(b->itemIndex!=row->descriptor.index||b->weaponIndex!=row->cap||!b->clipOnly||
+    row->cap<1||row->cap>r->weaponCount||r->weapons[row->cap].familyRoot!=CW_WeaponRoot(row->wp)||
+    bg_numItems<=0||bg_numItems>MAX_ITEMS||row->itemIndex>=bg_numItems||
+    row->modelSlot<=0||row->modelSlot>=MAX_MODELS||!m->slot||!m->scene||m->reserved||
+    m->version!=COD1_MODEL_RESOURCE_REFERENCE_VERSION||m->bytes!=sizeof(*m)||
+    m->operation!=COD1_MODEL_RESOURCE_VALIDATE||!memchr(m->name,0,sizeof(m->name))||
+    strcmp(m->name,row->descriptor.models[0]))return 0;
+ /* GscMapItemInteraction selects the first matching weapon row. */
+ for(i=1;i<bg_numItems;++i)
+    if(bg_itemlist[i].classname&&bg_itemlist[i].giType==IT_WEAPON&&bg_itemlist[i].giTag==row->wp)break;
+ if(i!=row->itemIndex||(uintptr_t)(bg_itemlist+i)!=row->itemRow)return 0;
+ memset(&v,0,sizeof(v));
+ v.selection=cod1LiveItems.serial;v.serial=row->serial;v.registry=r->registryRevision;
+ v.index=row->descriptor.index;v.weapon=row->wp;v.model=m->slot;v.revision=m->scene;
+ *out=v;
+ return 1;
+}
 int G_Cod1ContactItemRead(const GscEntityRef*input,C1CWItem*out){
  C1CWItem v;
  const Cod1LiveItem*row;
@@ -14,9 +60,10 @@ int G_Cod1ContactItemRead(const GscEntityRef*input,C1CWItem*out){
     !LiveItemBuffers(input,sizeof(*input),out,sizeof(*out),NULL,0)||
     EntityLinkPrivate(out,sizeof(*out)))return 0;
  ref=*input;
- if(ref.slot<MAX_CLIENTS||ref.slot>=ENTITYNUM_MAX_NORMAL||!EntityLinkOwner(&ref)||
-    !ScriptItemBody(&ref))return 0;
+ if(ref.slot<MAX_CLIENTS||ref.slot>=ENTITYNUM_MAX_NORMAL)return 0;
  row=cod1LiveItems.rows+ref.slot;
+ if(!row->immediate)return ContactStaticAmmo(&ref,row,out);
+ if(!EntityLinkOwner(&ref)||!ScriptItemBody(&ref))return 0;
  if(!cod1LiveItems.serial||row->immediate!=1||row->descriptor.type!=1||!row->descriptor.dynamic||
     row->cap!=row->descriptor.index||row->cap!=row->descriptor.weapon_index+1||
     row->wp<=0||row->wp>=WP_NUM_WEAPONS||CW_WeaponRoot(row->wp)!=row->descriptor.weapon_index||

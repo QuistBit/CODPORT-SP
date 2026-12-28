@@ -13,12 +13,20 @@ TEST = r"""
 static int scenario,threadOwners,deathNotifies;
 static int retire(void*u,const GscDeleteTransactionRequest*q,const GscDeleteTransactionServices*h,char*err,size_t n){
  if(q->vehicle_program||!EntityDeleteEligible(&q->entity)||!h->current(h->context))return 0;
+ if(scenario==21)return 1; /* Refuse a host that omitted death. */
  if(!h->notify_death(h->context,err,n)||!h->current(h->context))return 0;
  deathNotifies++;
- return EntityDeleteInvoke(NULL,&q->entity,q->now_ms,err,n,h->current,h->context);
+ if(scenario==22)return 0; /* Refuse a host that signalled death but did not free. */
+ if(!EntityDeleteInvoke(NULL,&q->entity,q->now_ms,err,n,h->current,h->context))return 0;
+ if(scenario==23){
+  GscEntityRef next;float point[3]={13,17,19};
+  if(!EntitySpawnWithFlags(NULL,"script_model",point,0,&next,err,n))return 0;
+  if(next.slot!=q->entity.slot||next.generation<=q->entity.generation)return 0;
+ }
+ return 1;
 }
 static int unusedAngles(void*u,const GscEntityRef*e,const float*x,char*m,size_t n){abort();return 0;}
-static int cert(uint64_t n){return n==51;}
+static int cert(uint64_t n){return n==51&&!(scenario==24&&freed);}
 static int resolve(void*u,const GscEntityRef*e,GscEntityExecutionCertificate*out,char*err,size_t n){
  if(!ScriptModelThreadCurrent(e,e->generation))return 0;
  memset(out,0,sizeof(*out));out->owner=*e;out->serial=e->generation;
@@ -51,9 +59,68 @@ static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n)
   "main(){e=spawn(\"sound_blend\",(0,0,0));e setSoundBlend(\"b_low\",\"b\",1);}",
   "main(){e=spawn(\"sound_blend\",(0,0,0));e setSoundBlend(\"b_low\",\"b\",1);}",
   "main(){e=spawn(\"sound_blend\",(0,0,0));e setSoundBlend(\"b_low\",\"b\",1);}"};
- if(!strcmp(path,"maps/leaving.gsc"))text=entry[scenario];
+ static const char*cleanup[]={
+  "main(){loader();r=spawn(\"script_origin\",(2,7,9));}"
+  "loader(){e=spawn(\"script_model\",(0,0,0));e maps\\mixer::prune();}",
+  "main(){for(i=0;i<6;i++){e=spawn(\"script_model\",(0,0,0));e maps\\mixer::prune();}"
+  "r=spawn(\"script_origin\",(2,7,9));}",
+  "main(){e=spawn(\"sound_blend\",(0,0,0));e maps\\mixer::late();r=spawn(\"script_origin\",(2,7,9));}",
+  "main(){e=spawn(\"sound_blend\",(0,0,0));e maps\\mixer::cancel();r=spawn(\"script_origin\",(2,7,9));}",
+  "main(){e=spawn(\"sound_blend\",(0,0,0));e thread maps\\mixer::prune();}",
+  "main(){e=spawn(\"sound_blend\",(0,0,0));e maps\\mixer::outer();r=spawn(\"script_origin\",(2,7,9));}",
+  "main(){e=spawn(\"sound_blend\",(0,0,0));e maps\\mixer::again();r=spawn(\"script_origin\",(2,7,9));}",
+  "main(){e=spawn(\"sound_blend\",(0,0,0));x=e maps\\mixer::prune();r=spawn(\"script_origin\",(2,7,9));}",
+  "main(){e=spawn(\"sound_blend\",(0,0,0));e maps\\mixer::alias(e);r=spawn(\"script_origin\",(2,7,9));}",
+  "main(){e=spawn(\"script_model\",(0,0,0));e maps\\mixer::prune();wait 0.05;}",
+  "main(){e=spawn(\"script_model\",(0,0,0));e maps\\mixer::later();r=spawn(\"script_origin\",(2,7,9));}",
+  "main(){e=spawn(\"script_model\",(0,0,0));e local();r=spawn(\"script_origin\",(2,7,9));}"
+  "local(){self delete();}",
+  "main(){e=spawn(\"sound_blend\",(0,0,0));e maps\\mixer::stale();r=spawn(\"script_origin\",(2,7,9));}"};
+ /* The receiver's own call is a statement in every case below.
+  * Only statements with no expression continuation may drop self. */
+ static const char *continuations[]={
+  /* 28 and 29. The caller of invoker is awaiting a value. */
+  "main(){x=invoker();r=spawn(\"script_origin\",(2,7,9));}"
+  "invoker(){e=spawn(\"script_model\",(0,0,0));e maps\\mixer::prune();return 1;}",
+  "main(){if(isdefined(invoker()))r=spawn(\"script_origin\",(2,7,9));}"
+  "invoker(){e=spawn(\"script_model\",(0,0,0));e maps\\mixer::prune();return 1;}",
+  /* 30. Even the direct parent has no result destination. */
+  "main(){x=invoker();r=spawn(\"script_origin\",(2,7,9));}"
+  "invoker(){loader();return 1;}"
+  "loader(){e=spawn(\"script_model\",(0,0,0));e maps\\mixer::prune();}",
+  /* 31. Only the now-stale caller alias is passed to isdefined. */
+  "main(){e=spawn(\"script_model\",(0,0,0));e maps\\mixer::prune();"
+  "if(!isdefined(e))r=spawn(\"script_origin\",(2,7,9));}",
+  /* 32. The result destination of an inline thread is outside its stack. */
+  "main(){x=thread invoker();if(!isdefined(x))r=spawn(\"script_origin\",(2,7,9));}"
+  "invoker(){e=spawn(\"script_model\",(0,0,0));e maps\\mixer::prune();return 1;}",
+  /* 33. Same slot, distinct generations. */
+  "main(){e=spawn(\"script_model\",(0,0,0));e maps\\mixer::prune();"
+  "r=spawn(\"script_origin\",(2,7,9));if(isdefined(e))r.origin=(2,1,0);}",
+  /* 34. A death subscription registered by the caller is still binding. */
+  "main(){e=spawn(\"script_model\",(0,0,0));e endon(\"death\");"
+  "e maps\\mixer::prune();r=spawn(\"script_origin\",(2,7,9));}",
+  /* 35. Calling the same invoker as a statement may continue. */
+  "main(){invoker();r=spawn(\"script_origin\",(2,7,9));}"
+  "invoker(){e=spawn(\"script_model\",(0,0,0));e maps\\mixer::prune();return 1;}",
+  /* 36. A suspended continuation must still remember its result owner. */
+  "main(){x=invoker();r=spawn(\"script_origin\",(2,7,9));}"
+  "invoker(){e=spawn(\"script_model\",(0,0,0));e maps\\mixer::later();return 1;}"};
+ if(!strcmp(path,"maps/leaving.gsc")){
+  if(scenario>=28)text=continuations[scenario-28];
+  else if(scenario<12)text=entry[scenario];
+  else text=cleanup[scenario==23?9:scenario>=25?scenario-15:scenario>=21?0:scenario-12];
+ }
  if(!strcmp(path,"maps/mixer.gsc"))
-  text="fade(name){self endon(\"death\");a=name+\"_low\";self setSoundBlend(a,name,0);self waittill(\"go\");"
+  text="prune(){self delete();}"
+       "later(){wait 0.05;self delete();}"
+       "stale(){self delete();return self;}"
+       "late(){self delete();x=spawn(\"script_origin\",(0,0,0));}"
+       "cancel(){self endon(\"death\");self delete();}"
+       "outer(){self prune();}"
+       "again(){while(1){self delete();}}"
+       "alias(e){e delete();}"
+       "fade(name){self endon(\"death\");a=name+\"_low\";self setSoundBlend(a,name,0);self waittill(\"go\");"
        "self setSoundBlend(a,name,0.25,99);wait 0.05;self setSoundBlend(a,name,1);wait 0.05;self delete();}"
   "listen(){level waittill(\"unrelated\");self setSoundBlend(\"late\",\"call\",1);}"
   "awaitspawn(e){e waittill(\"spawned\");e setSoundBlend(\"late\",\"call\",1);}"
@@ -108,7 +175,38 @@ static void trial(int stack,int bad){
   if(stack)MUST(gsc_session_select_stack_vm(s,id,error,sizeof(error)));
   ok=gsc_session_start(s,id,level.time,error,sizeof(error));
  }
- if(bad<2){
+ if(bad>=12){
+  GscSessionSnapshot view;
+  if(bad==23){
+   MUST(ok&&freed==1&&deathNotifies==1);
+   MUST(g_entities[SLOT].inuse&&g_entities[SLOT].s.origin[1]==17);
+   MUST(gsc_session_snapshot(s,&view)&&view.active_threads==1);
+  }else if(bad==24){
+   MUST(freed==1&&deathNotifies==1&&!g_entities[SLOT].inuse);
+   MUST(!ok?error[0]:gsc_session_snapshot(s,&view)&&!view.active_threads);
+  }else if(bad==21||bad==22){
+   MUST(!ok&&error[0]&&freed==0&&deathNotifies==(bad==22));
+  }else{
+   int count=bad==13?6:1;
+   if(bad==25||bad==36){
+    MUST(ok&&!freed&&gsc_session_snapshot(s,&view)&&view.active_threads==1);
+    /* Exclusive advance positions the cursor at the next bucket. */
+    for(int pass=0;pass<2;pass++){
+    level.time+=50;
+    MUST(gsc_session_r237_frame_begin(s,id,level.time,&generation,error,sizeof(error)));
+    MUST(gsc_session_r237_run_current_bucket(s,id,generation,error,sizeof(error)));
+    MUST(gsc_session_r237_advance_exclusive(s,id,generation,error,sizeof(error)));
+     if(!pass)MUST(!freed);
+    }
+   }
+   MUST(ok&&deathNotifies==count&&freed==count);
+   MUST(gsc_session_snapshot(s,&view)&&!view.active_threads);
+   if(bad==12||bad==13||bad==25||bad==26||bad==31||bad==32||bad==33||bad==35){
+    MUST(g_entities[SLOT].inuse&&g_entities[SLOT].classname&&!strcmp(g_entities[SLOT].classname,"script_origin"));
+    MUST(g_entities[SLOT].s.origin[1]==7);
+   }else MUST(!g_entities[SLOT].inuse);
+  }
+ }else if(bad<2){
   float fractions[]={0,.25f,1};int events=0;
   MUST(ok);
   for(i=0;i<6;i++){
@@ -143,7 +241,9 @@ static void trial(int stack,int bad){
  MUST(G_Cod1LoopSoundMapCleanup());GscLoopDeliveryReset();
 }
 int main(void){
- int i,j;for(i=0;i<2;i++)for(j=0;j<12;j++)trial(i,j);
+ int i,j;for(i=0;i<2;i++)for(j=0;j<37;j++)trial(i,j);
+ puts("PASS 2 VM lanes preserve ancestor results, thread results, delayed calls and stale aliases");
+ puts("PASS 2 VM lanes, terminal nested delete and repeated allocation, stale receivers and transaction failures");
  puts("PASS 2 VM lanes cancel event owner and suspended self, retain death and unrelated observers");
  puts("PASS 2 VM lanes, 4 linked GSC fades with notify, wait, endon, death, slot reuse and 20 refusals");
  return 0;

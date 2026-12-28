@@ -39,7 +39,8 @@ static int ActorMapPreviousOwner(FreshPrefixCall*c,C1MapPrevious*old,int finish)
  if(!p)return !old&&!c->previousRecord&&a->scriptedAux.record==FRESH_AUX_EMPTY;
  if(!old||!(dispatch=ActorMapPrefixFrame(f))||cod1ControllerOperation.busy||!ActorMapOutsideClock()||actorStop.busy||
     !ActorControllerAnimationMutationAllowed()||!ActorControllerForeignMutationAllowed()||
-    !ActorControllerFreshDomain(a)||a->scriptStateBusy||!a->dobj.present||
+    (!ActorControllerFreshDomain(a)&&!ActorMapRestartPosition(l,a))||
+    a->scriptStateBusy||!a->dobj.present||
     a->scriptedAux.record!=FRESH_AUX_OWNED||a->scriptedAux.revision>=UINT64_MAX-2||
     !m->initialized||!m->entered||!m->initTask||m->invalid||m->resumed4||m->force250||
     m->actorSerial!=l->serial||m->runtime!=r->runtime||m->catalog!=r->catalog||

@@ -27,7 +27,7 @@ typedef struct {int client,aiCharacter,neverFree,touch,use;
  const char *classname,*model;
 }gentity_t;
 typedef struct {GscEntityRef entity;int birth,present,kind,flags,modelThread;} C1PathEntityRecord;
-typedef struct {int born;GscEntityRef owner;struct {struct {int lease;}key;}tree;} ScriptModelThreadOwner;
+typedef struct {int born,kind;GscEntityRef owner;struct {struct {int lease;}key;}tree;} ScriptModelThreadOwner;
 static struct {int spawning,restarted;} level;
 static int g_cod1MapEntities=1;
 static gentity_t g_entities[MAX_GENTITIES];

@@ -16,7 +16,7 @@ FIXTURE = r"""
 #include "gsc_session.h"
 #include <stdarg.h>
 #include "gsc_string_cast.inc"
-enum { V_NUMBER=1,V_VECTOR,V_STRING,V_LOCALIZED_STRING,V_ENTITY,TASK_DEAD=7 };
+enum { V_UNDEFINED,V_NUMBER=1,V_VECTOR,V_STRING,V_LOCALIZED_STRING,V_ENTITY,TASK_DEAD=7 };
 typedef struct { int kind,integer; float number;char str[128];float vector[3];GscEntityRef entity; } Value;
 struct GscProgram { int carbine_items_selected,r232_source_float_selected; };
 typedef struct { int status; } Task;
@@ -83,6 +83,32 @@ static int issue(int kind,const Value*args,int n){
  ok=console_statement(&r,kind,args,n,95);
  assert(!r.entity_prepare_busy&&ok==!r.error[0]);
  return ok;
+}
+static void missing(void){
+ Value a[3]={{0}},copy[3];GscStringCastValue cast={0};GscStringCastResult result;
+ char error[80]={0};
+ a[0].kind=V_STRING;strcpy(a[0].str,"thrower is ");
+ a[1].kind=V_UNDEFINED;strcpy(a[1].str,"stale payload");a[1].entity.generation=3;
+ a[2].kind=V_NUMBER;a[2].integer=1;a[2].number=42;
+ memcpy(copy,a,sizeof(a));
+ assert(!issue(GSC_CONSOLE_PRINTLN,a,3)&&sinks==1);
+ r.state_enabled=1;r.program->r232_source_float_selected=0;
+ assert(!issue(GSC_CONSOLE_PRINTLN,a,3)&&sinks==1);
+ r.program->r232_source_float_selected=1;
+ assert(issue(GSC_CONSOLE_PRINTLN,a,3)&&entry==1&&sinks==4&&
+        !strcmp(events[0].text,"thrower is ")&&events[1].phase==GSC_CONSOLE_ARGUMENT&&
+        events[1].argument_index==1&&!events[1].entity.generation&&events[1].length==9&&
+        !strcmp(events[1].text,"undefined")&&!strcmp(events[2].text,"42")&&
+        events[3].phase==GSC_CONSOLE_NEWLINE&&!strcmp(events[3].text,"\n"));
+ assert(issue(GSC_CONSOLE_PRINT,a+1,1)&&!entry&&sinks==1&&
+        !events[0].argument_index&&!strcmp(events[0].text,"undefined"));
+ block=1;assert(issue(GSC_CONSOLE_PRINTLN,a,3)&&!sinks);block=0;
+ admitted=0;assert(issue(GSC_CONSOLE_PRINTLN,a,3)&&sinks==1&&events[0].phase==GSC_CONSOLE_NEWLINE);
+ admitted=1;refuse=2;assert(!issue(GSC_CONSOLE_PRINTLN,a,3)&&sinks==2);refuse=0;
+ assert(!memcmp(copy,a,sizeof(a)));
+ assert(GscStringCast(&cast,&result,error,sizeof(error))==-1&&strstr(error,"undefined"));
+ a[1].kind=99;assert(!issue(GSC_CONSOLE_PRINTLN,a,3)&&sinks==1);
+ r.state_enabled=0;
 }
 static void refs(void){
  Value a[3]={{0}},copy[3];GscConsoleEvent bad={0};char error[80]={0};
@@ -183,7 +209,7 @@ int main(void){
  p.carbine_items_selected=0;p.r232_source_float_selected=1;
  { unsigned bits=0x7f800000u;memcpy(&a[1].number,&bits,4); }
  assert(!issue(GSC_CONSOLE_PRINTLN,a,3)&&sinks==1);
- refs();
+ missing();refs();
  puts("PASS console vector, float, localized display, ordering, gates, rounding, rejections and newline");
  return 0;
 }

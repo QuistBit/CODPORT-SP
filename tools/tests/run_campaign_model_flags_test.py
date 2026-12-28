@@ -205,6 +205,7 @@ def source():
         routine(host, "static int EntityGetAngles("),
         routine(host, "static int EntitySetAngles("),
         routine(host, "static int EntitySetVisible("),
+        routine(model, "static int ScriptTreeOwnerCurrent("),
         routine(model, "int G_Cod1ScriptTreeCurrent("),
         routine(model, "static int ScriptTreeBeginLease("),
         routine(host, "static int ScriptSetModelReady("),

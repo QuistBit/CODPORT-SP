@@ -120,19 +120,45 @@ static const GscEntityFieldHost *GscMapItemFieldHost(void) {
         GscMapItemFieldRead,GscMapItemFieldWrite};return &host;
 }
 
-/* count is a native field for both owners. On a composed Actor map the
+/* count is a native field. On a composed Actor map the
  * Session forwards every spelling of it to this host before Actor dispatch.
  * A missing, stale or ambiguous allocation is never a script variable. */
 #include "../g_cod1_spawner.h"
-enum { MAP_COUNT_NONE, MAP_COUNT_ITEM, MAP_COUNT_SPAWNER };
+#include "../g_cod1_path_entity_host.h"
+enum { MAP_COUNT_NONE, MAP_COUNT_ITEM, MAP_COUNT_SPAWNER, MAP_COUNT_MULTIPLE };
 static int GscMapCountOwner(const GscEntityRef *ref) {
-    int item,spawner;
-    if(!ref||!GscMapItemCurrent(NULL)||!gscOrdinaryBspSelected||
-       !G_Cod1EntitySameAllocation(ref))return MAP_COUNT_NONE;
-    item=G_Cod1ItemLifecycleOwns(ref)!=0;
-    spawner=G_Cod1SpawnerIntakeIdentity(ref)!=0;
-    if(item==spawner)return MAP_COUNT_NONE;
-    return item?MAP_COUNT_ITEM:MAP_COUNT_SPAWNER;
+    GscEntityRef key;
+    const gentity_t *body;
+    int item,spawner,multiple;
+    if(!ref)return MAP_COUNT_NONE;
+    key=*ref;
+    if(!GscMapItemCurrent(NULL)||!gscOrdinaryBspSelected||
+       memcmp(ref,&key,sizeof(key))||!G_Cod1EntitySameAllocation(&key))return MAP_COUNT_NONE;
+    body=g_entities+key.slot;
+    multiple=body->classname&&!strcmp(body->classname,"trigger_multiple");
+    if(multiple){
+        const GscEntityHost *entities=G_Cod1EntityHost();
+        if(!entities||!entities->validate||entities->validate(entities->user,&key)!=1||
+           memcmp(ref,&key,sizeof(key))||!G_Cod1EntitySameAllocation(&key)||
+           !gscOrdinaryBspSelected||level.spawning||level.restarted||
+           !body->classname||strcmp(body->classname,"trigger_multiple")||
+           G_Cod1PathTriggerRole(&key)!=2)return MAP_COUNT_NONE;
+    }
+    item=G_Cod1ItemLifecycleOwns(&key)!=0;
+    spawner=G_Cod1SpawnerIntakeIdentity(&key)!=0;
+    if(item+spawner+multiple!=1)return MAP_COUNT_NONE;
+    return multiple?MAP_COUNT_MULTIPLE:item?MAP_COUNT_ITEM:MAP_COUNT_SPAWNER;
+}
+/* Trigger_multiple has a live native int32 count. Role 2 also covers
+ * trigger_once, so the exact class and completed BSP registration both
+ * matter. The absence of a map key leaves the zero-initialized field. */
+static int GscMapMultipleBuffers(const GscEntityRef *ref,const GscStringCastValue *v,
+    const char *error,size_t size) {
+    return !GscMapItemStorageProtected(v,sizeof(*v))&&
+        !CAR_Overlap(v,sizeof(*v),g_entities,sizeof(g_entities))&&
+        !CAR_Overlap(v,sizeof(*v),&level,sizeof(level))&&
+        !CAR_Overlap(v,sizeof(*v),ref,sizeof(*ref))&&
+        !CAR_Overlap(v,sizeof(*v),error,size);
 }
 static int GscMapCountClassify(void *user,const GscEntityRef *ref,
     const char *name,char *error,size_t size) {
@@ -147,15 +173,30 @@ static int GscMapCountRead(void *user,const GscEntityRef *ref,
     switch(GscMapCountOwner(ref)){
     case MAP_COUNT_ITEM:return GscMapItemFieldRead(user,ref,name,out,error,size);
     case MAP_COUNT_SPAWNER:return G_Cod1SpawnerCountRead(ref,out,error,size);
+    case MAP_COUNT_MULTIPLE:
+        if(!GscMapMultipleBuffers(ref,out,error,size))return 0;
+        memset(out,0,sizeof(*out));out->type=5;out->integer=g_entities[ref->slot].count;
+        return 1;
     default:return 0;
     }
 }
 static int GscMapCountWrite(void *user,const GscEntityRef *ref,
     const char *name,const GscStringCastValue *value,char *error,size_t size) {
+    GscStringCastValue copy;
     if(!name||strcmp(name,"count")||!value)return 0;
+    memcpy(&copy,value,sizeof(copy));
     switch(GscMapCountOwner(ref)){
     case MAP_COUNT_ITEM:return GscMapItemFieldWrite(user,ref,name,value,error,size);
     case MAP_COUNT_SPAWNER:return G_Cod1SpawnerCountWrite(ref,value,error,size);
+    case MAP_COUNT_MULTIPLE:{
+        int32_t count;
+        if(!GscMapMultipleBuffers(ref,value,error,size)||memcmp(&copy,value,sizeof(copy)))return 0;
+        if(copy.type==5)count=copy.integer;
+        else if(copy.type==4&&isfinite(copy.number)&&copy.number>=-2147483648.0&&
+                copy.number<2147483648.0)count=(int32_t)copy.number;
+        else return 0;
+        g_entities[ref->slot].count=count;return 1;
+    }
     default:return 0;
     }
 }
