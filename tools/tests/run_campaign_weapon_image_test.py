@@ -67,6 +67,24 @@ static int WRRead(void*u,const char*path,char*out,int cap){
 
 
 DRIVER = r"""
+static int compare_image(const c1CWImage_t*w,const cwDef_t*d){
+ static const unsigned char blank[CW_TEXT_SIZE]={0};
+ const unsigned char*p=(const unsigned char*)d;
+ unsigned i=w->prefix;
+ int result=C1CWI_Equal(w,d);
+ if((i^w->complement)!=65535u||i<C1CWI_TEXT||i>C1CWI_END||(i-C1CWI_TEXT)%C1CWI_BLOCK){
+    CHECK(!result);return 0;
+ }
+ CHECK(result==(!memcmp(p,w->packed,i)&&!memcmp(p+i,blank,C1CWI_END-i)&&
+    !memcmp(p+C1CWI_END,w->packed+i,C1CWI_TAIL)));
+#if C1EXACT242_VECTOR_PATH || defined(__SSE2__)
+ CHECK(result==C1CWI_EqualSSE2(p,w->packed,i));
+#endif
+#if defined(_MSC_VER) && _MSC_VER>=1800 && (defined(_M_IX86)||defined(_M_X64))
+ if(R325_HasAvx2())CHECK(result==C1CWI_EqualAVX2(p,w->packed,i));
+#endif
+ return result;
+}
 static void images(void){
  static cwDef_t live;
  static c1CWImage_t image;
@@ -75,25 +93,38 @@ static void images(void){
  for(unsigned tail=0;tail<=CW_TEXT_SIZE;tail+=128){
   memset(&live,0x55,sizeof(live));memset(live.text+tail,0,CW_TEXT_SIZE-tail);
   C1CWI_Capture(&image,&live);
-  CHECK(image.prefix==C1CWI_TEXT+tail&&C1CWI_Equal(&image,&live));
+  CHECK(image.prefix==C1CWI_TEXT+tail&&compare_image(&image,&live));
   for(i=0;i<5;i++){
    unsigned edge[]={0,image.prefix-1,image.prefix,C1CWI_END-1,sizeof(live)-1};
-   j=edge[i];p[j]^=1;CHECK(!C1CWI_Equal(&image,&live));p[j]^=1;
+   j=edge[i];p[j]^=1;CHECK(!compare_image(&image,&live));p[j]^=1;
   }
-  image.complement^=1;CHECK(!C1CWI_Equal(&image,&live));image.complement^=1;
-  image.packed[image.prefix]^=1;CHECK(!C1CWI_Equal(&image,&live));image.packed[image.prefix]^=1;
-  CHECK(C1CWI_Equal(&image,&live));
+  image.complement^=1;CHECK(!compare_image(&image,&live));image.complement^=1;
+  image.packed[image.prefix]^=1;CHECK(!compare_image(&image,&live));image.packed[image.prefix]^=1;
+  CHECK(compare_image(&image,&live));
  }
  memset(&live,0,sizeof(live));live.text[4083]=42;
  C1CWI_Capture(&image,&live);
  for(i=0;i<sizeof(live);i++){
-  p[i]^=1;CHECK(!C1CWI_Equal(&image,&live));p[i]^=1;++changed;
+  p[i]^=1;CHECK(!compare_image(&image,&live));p[i]^=1;++changed;
  }
- CHECK(C1CWI_Equal(&image,&live));
+ CHECK(compare_image(&image,&live));
+ /* Mutate every retained byte in a partial image. The unselected bytes
+  * after its tail do not confer ownership of any part of the live span. */
+ for(i=0;i<sizeof(image.packed);i++){
+  image.packed[i]^=7;
+  CHECK(compare_image(&image,&live)==(i>=image.prefix+C1CWI_TAIL));
+  image.packed[i]^=7;
+ }
+ memset(&live,0x5c,sizeof(live));C1CWI_Capture(&image,&live);
+ for(i=0;i<sizeof(live);i++){
+  p[i]^=0x40;CHECK(!compare_image(&image,&live));p[i]^=0x40;
+ }
+ CHECK(compare_image(&image,&live));
+ printf("PASS paired scalar and vector comparisons for every live byte and retained boundary\n");
  for(i=0;i<3;i++){
   const unsigned invalid[]={C1CWI_TEXT-1,C1CWI_TEXT+1,C1CWI_END+128};
   image.prefix=(unsigned short)invalid[i];image.complement=(unsigned short)~invalid[i];
-  CHECK(!C1CWI_Equal(&image,&live));
+  CHECK(!compare_image(&image,&live));
  }
  printf("PASS %u live bytes, zero blocks, full text and malformed snapshots\n",changed);
 }
@@ -105,7 +136,7 @@ int main(int argc,char**argv){
   CHECK(WRRegistryFingerprint(&families)==0x56ad0aa0u&&families==43);
   for(unsigned i=0;i<48;i++){
    unsigned char*p=(unsigned char*)cwDefs[i].text+CW_TEXT_SIZE-1;
-   CHECK(C1CWI_Equal(&carCurrentCache.definitions[i],cwDefs+i));
+   CHECK(compare_image(&carCurrentCache.definitions[i],cwDefs+i));
    *p^=1;
    CHECK(!Cod1WeaponRegistrySnapshot(CW_RegistryRevision(),CW_Count()));
    CHECK(!WRMask()&&!CAR_CacheMatches());
