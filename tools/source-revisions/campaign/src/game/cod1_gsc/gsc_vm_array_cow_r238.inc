@@ -172,16 +172,27 @@ static int r238_cow_references(GscRuntime*r,const ArrayLvalue*path,int*refs,int 
   R238_COUNT(&t->initial_self);
   for(k=0;k<t->event_filter_count;k++)R238_COUNT(&t->event_filters[k]);
   if(!array_task_handles(r,t,r238_count_task_handle,&task_refs))goto original;
+  const unsigned groups=array_wait_result_groups(t);
+  if(!groups)continue;
   s=t->results;if(!s)continue;
-  for(k=0;k<s->node_count;k++){
-   ResultsNode*node=s->nodes+k;R238_COUNT(&node->a);R238_COUNT(&node->b);R238_COUNT(&node->receiver);
-   for(j=0;j<MAX_PARAMS;j++)R238_COUNT(&node->args[j]);
+  if(groups&WAIT_NODE_ARRAYS){
+   for(k=0;k<s->node_count;k++){
+    ResultsNode*node=s->nodes+k;
+    if(groups&WAIT_NODE_VALUES){R238_COUNT(&node->a);R238_COUNT(&node->b);R238_COUNT(&node->receiver);}
+    if(groups&WAIT_NODE_ARGS)for(j=0;j<MAX_PARAMS;j++)R238_COUNT(&node->args[j]);
+   }
   }
+  if(!(groups&WAIT_PENDING_ARRAYS))continue;
   for(f=0;f<t->depth;f++)if(s->active[f]){
-   ResultsPending*p=s->pending+f;R238_COUNT(&p->owner);R238_COUNT(&p->receiver);
-   R238_COUNT(&p->value);R238_COUNT(&p->path.owner);
-   {int count_capture=&p->path!=path;R600_VISIT(&p->current,count_capture);R600_VISIT(&p->path.base,count_capture);for(j=0;j<48;j++)R600_VISIT(&p->ancestors[j],count_capture);}
-   for(j=0;j<MAX_PARAMS;j++)R238_COUNT(&p->args[j]);
+   ResultsPending*p=s->pending+f;
+   const int count_capture=&p->path!=path;
+   if(groups&WAIT_PENDING_VALUES){
+    R238_COUNT(&p->owner);R238_COUNT(&p->receiver);
+    R238_COUNT(&p->value);R238_COUNT(&p->path.owner);
+    R600_VISIT(&p->current,count_capture);R600_VISIT(&p->path.base,count_capture);
+   }
+   if(groups&WAIT_PENDING_ANCESTORS)for(j=0;j<48;j++)R600_VISIT(&p->ancestors[j],count_capture);
+   if(groups&WAIT_PENDING_ARGS)for(j=0;j<MAX_PARAMS;j++)R238_COUNT(&p->args[j]);
   }
  }
  if(!stack_wait_archive_handles(r,r238_count_task_handle,&task_refs))goto original;

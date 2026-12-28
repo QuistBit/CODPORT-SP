@@ -14,6 +14,7 @@ static Task *task_at(const GscRuntime *r,int n) {
  * Unindexed tasks never set a bit, including tasks past NOTIFY_SLOTS. */
 static void array_task_dirty(GscRuntime *r,Task *t){
     unsigned n;
+    t->wait_result_arrays=0;
     if(!t->wait_without_arrays)return;
     n=(unsigned)t->notify_slot-1u;
     if(n<NOTIFY_SLOTS)r->array_empty_wait[n>>5]&=~((uint32_t)1<<(n&31));
@@ -35,7 +36,7 @@ static void array_task_store(GscRuntime *r,const Frame *f){
     }
     for(n=0;n<r->task_count;n++){
         t=task_at(r,n);
-        if(t->wait_without_arrays&&(uintptr_t)f-(uintptr_t)t->frames<sizeof(t->frames)){
+        if((t->wait_without_arrays||t->wait_result_arrays)&&(uintptr_t)f-(uintptr_t)t->frames<sizeof(t->frames)){
             array_task_dirty(r,t);return;
         }
     }
@@ -54,7 +55,7 @@ static int task_member(const GscRuntime *r,const Task *task) {
     return 0;
 }
 static void task_results_clear(Task *task) {
-    task->wait_without_arrays=0;
+    task->wait_without_arrays=task->wait_result_arrays=0;
     task_frames_clear(task);
     if(task->results)GSC_RUNTIME_FREE(task->results);
     task->results=NULL;

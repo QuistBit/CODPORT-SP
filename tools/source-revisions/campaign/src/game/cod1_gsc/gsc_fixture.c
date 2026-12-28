@@ -293,7 +293,7 @@ typedef struct {
     union {GscEntityRef owner;GscVehicleNodeRef vehicle;};
     char event[128];
 } EndonSubscription;
-typedef struct GscEventTask { int status, depth, retired_depth, wake_ms,cadence_event_resume; struct GscEventTask *delivery_next; uint64_t serial,frame_sequence; int r237_enqueued; uint16_t wait_without_arrays,notify_slot; uint64_t r237_insertion,r243_time_root_incarnation; char event[128];
+typedef struct GscEventTask { int status, depth, retired_depth, wake_ms,cadence_event_resume; struct GscEventTask *delivery_next; uint64_t serial,frame_sequence; int r237_enqueued; uint8_t wait_without_arrays,wait_result_arrays; uint16_t notify_slot; uint64_t r237_insertion,r243_time_root_incarnation; char event[128];
                  int event_scope; uint32_t event_struct_id;
                  union {GscEntityRef event_owner;GscVehicleNodeRef event_vehicle;};
                  Value initial_self;

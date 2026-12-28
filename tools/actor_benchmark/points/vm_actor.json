@@ -455,6 +455,13 @@
   },
   {
     "path": "game/cod1_gsc/gsc_vm_array_collect.inc",
+    "name": "array_task_suspend",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_array_collect.inc",
     "name": "array_collect_roots",
     "group": "VM",
     "actor": "-1",
@@ -494,6 +501,21 @@
       {
         "anchor": "    c->record=NULL;",
         "before": "C1PERF_WORK(\"gc_task_visit\",c1Visit[6]); C1PERF_WORK(\"gc_omitted_slots\",r->task_count-c1Visit[6]); C1PERF_WORK(\"gc_live\",c1Visit[0]); C1PERF_WORK(\"gc_empty_wait\",c1Visit[5]-c1Visit[0]); C1PERF_WORK(\"gc_frames\",c1Visit[1]); C1PERF_WORK(\"gc_nodes\",c1Visit[2]); C1PERF_WORK(\"gc_pending\",c1Visit[3]); C1PERF_WORK(\"gc_events\",c1Visit[4]);"
+      },
+      {
+        "anchor": "    int n,f,k,j;Task *task;ResultsTask *s;",
+        "hot": true,
+        "after": " unsigned c1Partial=0,c1NoResults=0;"
+      },
+      {
+        "anchor": "if(!groups)continue;",
+        "hot": true,
+        "before": "c1Partial+=groups!=WAIT_RESULT_ARRAYS; c1NoResults+=!groups; "
+      },
+      {
+        "anchor": "    if(!stack_wait_archive_handles(r,array_collect_handle,c))c->failed=1;",
+        "hot": true,
+        "before": "C1PERF_WORK(\"gc_partial_wait\",c1Partial); C1PERF_WORK(\"gc_no_results\",c1NoResults); "
       }
     ]
   },
@@ -603,6 +625,21 @@
       {
         "anchor": "original:",
         "after": "C1PERF_END();"
+      },
+      {
+        "anchor": " ArrayCollection c;int n,k,f,j;Task*t;ResultsTask*s;",
+        "hot": true,
+        "after": " unsigned c1Partial=0,c1NoResults=0;"
+      },
+      {
+        "anchor": "if(!groups)continue;",
+        "hot": true,
+        "before": "c1Partial+=groups!=WAIT_RESULT_ARRAYS; c1NoResults+=!groups; "
+      },
+      {
+        "anchor": " for(k=0;k<c.count;k++)for(n=first[c.queue[k]-1];n>=0;n=next[n])R238_COUNT(&r->array_entries[n].value);",
+        "hot": true,
+        "before": "C1PERF_WORK(\"cow_partial_wait\",c1Partial); C1PERF_WORK(\"cow_no_results\",c1NoResults); "
       }
     ]
   },

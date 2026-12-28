@@ -427,19 +427,108 @@ static void wait_compare(Task *t,int roots){
     ArrayCollection a={0},b={0};
     ArrayRootLog one={0},two={0};
     int before[GSC_ARRAY_CONTAINER_STORAGE],after[GSC_ARRAY_CONTAINER_STORAGE],saved=t->wait_without_arrays;
+    const uint8_t groups=t->wait_result_arrays;
     a.record=&one;b.record=&two;
     array_collect_roots(&v,&a);
     assert(r238_cow_references(&v,NULL,after,1));
-    t->wait_without_arrays=0;
+    t->wait_result_arrays=t->wait_without_arrays=0;
     array_collect_roots(&v,&b);
     assert(r238_cow_references_reference(&v,NULL,before,1));
-    t->wait_without_arrays=saved;
+    t->wait_result_arrays=groups;t->wait_without_arrays=(uint8_t)saved;
     assert(!v.error[0]&&one.count==roots&&two.count==roots);
     assert(!memcmp(one.slots,two.slots,(size_t)roots*sizeof(*one.slots)));
     assert(a.count==b.count&&!a.failed&&!b.failed&&!a.record&&!b.record);
     assert(!memcmp(a.marked,b.marked,sizeof(a.marked))&&!memcmp(a.queue,b.queue,sizeof(a.queue)));
     assert(!memcmp(before,after,sizeof(before)));
 }
+/* Mixed waiters keep real, mutable handles. Check all group combinations
+ * against a forced full walk, including COW's excluded lvalue captures. */
+static void check_wait_result_groups(void){
+    int before[GSC_ARRAY_CONTAINER_STORAGE],after[GSC_ARRAY_CONTAINER_STORAGE];
+    for(int status=TASK_SLEEP;status<=TASK_EVENT;status++)for(unsigned bits=0;bits<32;bits++){
+        Task *t=wait_owner(status);
+        ResultsPending *p=result.pending+MAX_FRAMES-1;
+        ResultsNode *node=result.nodes+RESULTS_EXPR_CAPACITY-1;
+        int roots=1;
+        reference(&t->frames[0].self,N);
+        result.active[0]=result.active[MAX_FRAMES-1]=1;result.node_count=RESULTS_EXPR_CAPACITY;
+        if(bits&1){reference(&result.nodes[0].a,N-1);roots++;}
+        if(bits&2){reference(&node->args[MAX_PARAMS-1],N-2);roots++;}
+        if(bits&4){
+            reference(&p->current,N-3);reference(&p->value,N-4);
+            reference(&p->path.base,N-5);roots+=3;
+        }
+        if(bits&8){reference(&result.pending[0].args[MAX_PARAMS-1],N-6);roots++;}
+        if(bits&16){
+            p->ancestors[47].kind=V_ARRAY;p->ancestors[47].array=N-7;
+            p->ancestors[47].object_token=v.array_token;roots++;
+        }
+        suspend_owner(t,0);
+        assert(t->wait_result_arrays&&array_wait_result_groups(t)==bits*4);
+        wait_compare(t,roots);
+        assert(r238_cow_references(&v,&p->path,after,1));
+        assert(r238_cow_references_reference(&v,&p->path,before,1));
+        assert(!memcmp(before,after,sizeof(before)));
+        if(bits&4)assert(after[N-4]==1&&after[N-5]==2&&after[N-6]==1);
+        if(bits&16)assert(after[N-8]==1);
+        assert(array_collect_safe_point(&v)&&v.array_count==roots);
+        assert(t->frames[0].self.array==(unsigned)roots&&array_wait_result_groups(t)==bits*4);
+        wait_compare(t,roots);
+        t->status=status==TASK_SLEEP?TASK_EVENT:TASK_SLEEP;
+        assert(array_wait_result_groups(t)==WAIT_RESULT_ARRAYS);
+        reference(&result.nodes[1].receiver,1);wait_compare(t,roots+1);
+        t->results=NULL;task_results_clear(t);assert(!t->wait_result_arrays);
+    }
+    {
+        /* Too many aliases to log. The remap must revisit every occurrence. */
+        ArrayCollection c={0};ArrayRootLog log={0};
+        Task *t=wait_owner(TASK_EVENT);
+        reference(&t->frames[0].self,N);
+        result.node_count=RESULTS_EXPR_CAPACITY;
+        for(int i=0;i<RESULTS_EXPR_CAPACITY;i++)
+            for(int j=0;j<MAX_PARAMS;j++)reference(&result.nodes[i].args[j],N);
+        for(int i=0;i<MAX_FRAMES;i++){
+            result.active[i]=1;
+            for(int j=0;j<MAX_PARAMS;j++)reference(&result.pending[i].args[j],N);
+        }
+        suspend_owner(t,0);
+        assert(array_wait_result_groups(t)==(WAIT_NODE_ARGS|WAIT_PENDING_ARGS));
+        c.record=&log;array_collect_roots(&v,&c);
+        assert(!c.failed&&log.count==-1);
+        assert(array_collect_safe_point(&v)&&v.array_count==1&&t->frames[0].self.array==1);
+        for(int i=0;i<RESULTS_EXPR_CAPACITY;i++)
+            for(int j=0;j<MAX_PARAMS;j++)assert(result.nodes[i].args[j].array==1);
+        for(int i=0;i<MAX_FRAMES;i++)
+            for(int j=0;j<MAX_PARAMS;j++)assert(result.pending[i].args[j].array==1);
+    }
+    for(int mode=0;mode<5;mode++){
+        Task *t=wait_owner(mode==3?TASK_EVENT:TASK_SLEEP);
+        Frame *f=t->frames;Value a={0};
+        f->classic=GSC_RUNTIME_CALLOC(1,sizeof(*f->classic));assert(f->classic);
+        f->local_count=1;f->classic_nonarrays=UINT32_MAX;
+        reference(&f->self,N);reference(&a,N);
+        suspend_owner(t,0);assert(t->wait_result_arrays&&!array_wait_result_groups(t));
+        if(mode==0)array_task_ready(&v,t);
+        else if(mode<3){
+            v.executing_task=mode==1?t:t+1;
+            assert(frame_local_store(&v,f,0,&a,1));v.executing_task=NULL;
+        }else if(mode==3){
+            t->event_scope=EVENT_LEVEL;strcpy(t->event,"arrived");
+            t->event_count=1;t->event_slots[0]=0;t->event_frame=0;
+            v.r237_next_insertion=1;t->blast_wait_serial=1;v.next_blast_wait_serial=2;
+            assert(payload_deliver(&v,NULL,"arrived",&a,1,1)==1&&t->status==TASK_READY);
+        }else{
+            int budget=0;t->status=TASK_READY;
+            assert(!run_task_results(&v,t,&budget));v.error[0]=0;
+        }
+        assert(!t->wait_result_arrays&&array_wait_result_groups(t)==WAIT_RESULT_ARRAYS);
+        result.node_count=1;reference(&result.nodes[0].a,N);
+        wait_compare(t,mode==0||mode==4?2:3);
+        frame_release(f);
+    }
+    puts("PASS 64 suspended result masks, capture exclusions, overflow remap and invalidation");
+}
+
 static void check_wait_directory(void){
     int i,slot,n;
     Task *t;
@@ -759,7 +848,7 @@ static void check_field_bits(void){
     printf("PASS physical field roots, 384 indexed walks, %d live array checks\n",used);
 }
 int main(void){
-    check_field_bits();check_pair_store();check_cow_directory();check_wait_directory();check_empty_wait();check_identity();check_tail();check_move();check_invalid();check_interleaved();check_root_log();check_pending();
+    check_wait_result_groups();check_field_bits();check_pair_store();check_cow_directory();check_wait_directory();check_empty_wait();check_identity();check_tail();check_move();check_invalid();check_interleaved();check_root_log();check_pending();
     puts("PASS array roots identity tail compaction sparse remap validation pins");return 0;
 }
 """

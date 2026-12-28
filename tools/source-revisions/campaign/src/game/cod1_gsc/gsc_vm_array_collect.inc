@@ -54,17 +54,31 @@ static int array_task_handles(GscRuntime *r,Task *t,ArrayTaskHandleVisit visit,v
     }
     return 1;
 }
-/* Zero means walk every root. A completed wait has no writer until its
- * dispatch or event delivery. Record only the absence of array handles.
- * Never infer completeness from a slot number, time, or count of arrays.
- * Leave the stack interpreter and archives on the full walker. Inspect
- * all captured slots, including trailing arguments and hidden ancestors.
- * Any array kind, even with an invalid ID or token, needs the full walk. */
+/* Only the results interpreter writes its pending operands and revokes
+ * this mask before running. Event delivery and task reuse revoke it too.
+ * Collection can remap an existing array ID but never changes a kind.
+ * Inspect every member at suspension, including unused argument and
+ * ancestor slots. Any array kind, even with an invalid ID or token,
+ * keeps its entire group on both ordered walks. Never save an address,
+ * an ID or a token. Locals and event filters stay on their own walkers. */
+enum {
+    WAIT_ARRAY_STATUS=3, WAIT_NODE_VALUES=4, WAIT_NODE_ARGS=8,
+    WAIT_PENDING_VALUES=16, WAIT_PENDING_ARGS=32, WAIT_PENDING_ANCESTORS=64,
+    WAIT_NODE_ARRAYS=WAIT_NODE_VALUES|WAIT_NODE_ARGS,
+    WAIT_PENDING_ARRAYS=WAIT_PENDING_VALUES|WAIT_PENDING_ARGS|WAIT_PENDING_ANCESTORS,
+    WAIT_RESULT_ARRAYS=WAIT_NODE_ARRAYS|WAIT_PENDING_ARRAYS
+};
+_Static_assert(TASK_SLEEP==1 && TASK_EVENT==2,"waiting status bits");
+static unsigned array_wait_result_groups(const Task *t){
+    const unsigned groups=t->wait_result_arrays;
+    return groups && (groups&WAIT_ARRAY_STATUS)==(unsigned)t->status ?
+        groups&WAIT_RESULT_ARRAYS : WAIT_RESULT_ARRAYS;
+}
 static int array_task_reject_handle(GscRuntime *r,uint32_t *id,const uint64_t *token,void *context){
     (void)r;(void)id;(void)token;(void)context;return 0;
 }
 static void array_task_suspend(GscRuntime *r,Task *t){
-    int i,j;ResultsTask *s=t->results;
+    int i,j,frame_arrays;unsigned groups=0;ResultsTask *s=t->results;
     array_task_dirty(r,t);
     if(!map_continuation_storage(r)||r->native_readonly_scan!=1||
        !r->map_actor_animations_enabled||r->r55_breakdown_scope||r->placed_cohort||
@@ -75,20 +89,24 @@ static void array_task_suspend(GscRuntime *r,Task *t){
        (unsigned)t->event_filter_count>GSC_EVENT_PAYLOAD_CAPACITY)return;
     for(i=0;i<t->event_filter_count;i++)if(t->event_filters[i].kind==V_ARRAY)return;
     for(i=0;i<t->depth;i++)if(t->frames[i].compact)return;
-    if(!array_task_handles(r,t,array_task_reject_handle,NULL))return;
+    frame_arrays=!array_task_handles(r,t,array_task_reject_handle,NULL);
     for(i=0;i<s->node_count;i++){
         const ResultsNode *node=s->nodes+i;
-        if(node->a.kind==V_ARRAY||node->b.kind==V_ARRAY||node->receiver.kind==V_ARRAY)return;
-        for(j=0;j<MAX_PARAMS;j++)if(node->args[j].kind==V_ARRAY)return;
+        if(node->a.kind==V_ARRAY||node->b.kind==V_ARRAY||node->receiver.kind==V_ARRAY)groups|=WAIT_NODE_VALUES;
+        for(j=0;j<MAX_PARAMS;j++)if(node->args[j].kind==V_ARRAY)groups|=WAIT_NODE_ARGS;
     }
     for(i=0;i<t->depth;i++)if(s->active[i]){
         const ResultsPending *p=s->pending+i;
         if(p->owner.kind==V_ARRAY||p->receiver.kind==V_ARRAY||p->current.kind==V_ARRAY||
-           p->value.kind==V_ARRAY||p->path.owner.kind==V_ARRAY||p->path.base.kind==V_ARRAY)return;
-        for(j=0;j<MAX_PARAMS;j++)if(p->args[j].kind==V_ARRAY)return;
-        for(j=0;j<48;j++)if(p->ancestors[j].kind==V_ARRAY)return;
+           p->value.kind==V_ARRAY||p->path.owner.kind==V_ARRAY||p->path.base.kind==V_ARRAY)groups|=WAIT_PENDING_VALUES;
+        for(j=0;j<MAX_PARAMS;j++)if(p->args[j].kind==V_ARRAY)groups|=WAIT_PENDING_ARGS;
+        for(j=0;j<48;j++)if(p->ancestors[j].kind==V_ARRAY)groups|=WAIT_PENDING_ANCESTORS;
     }
-    t->wait_without_arrays=t->status;
+    if(frame_arrays||groups){
+        t->wait_result_arrays=(uint8_t)(groups|(unsigned)t->status);
+        return;
+    }
+    t->wait_without_arrays=(uint8_t)t->status;
     i=(int)t->notify_slot-1;
     if((unsigned)i<NOTIFY_SLOTS&&r->lifetime_enabled&&r->expand_map_tasks&&
        i<r->task_count&&task_at(r,i)==t)
@@ -200,20 +218,31 @@ static void array_collect_roots(GscRuntime *r,ArrayCollection *c) {
         array_collect_value(r,c,&task->initial_self);
         for(k=0;k<task->event_filter_count;k++)array_collect_value(r,c,&task->event_filters[k]);
         if(!array_task_handles(r,task,array_collect_handle,c))return;
+        const unsigned groups=fast?array_wait_result_groups(task):WAIT_RESULT_ARRAYS;
+        if(!groups)continue;
         s=task->results;if(!s)continue;
-        for(k=0;k<s->node_count;k++) {
-            ResultsNode *node=&s->nodes[k];
-            array_collect_value(r,c,&node->a);array_collect_value(r,c,&node->b);
-            array_collect_value(r,c,&node->receiver);
-            for(j=0;j<MAX_PARAMS;j++)array_collect_value(r,c,&node->args[j]);
+        if(groups&WAIT_NODE_ARRAYS){
+            for(k=0;k<s->node_count;k++) {
+                ResultsNode *node=&s->nodes[k];
+                if(groups&WAIT_NODE_VALUES){
+                    array_collect_value(r,c,&node->a);array_collect_value(r,c,&node->b);
+                    array_collect_value(r,c,&node->receiver);
+                }
+                if(groups&WAIT_NODE_ARGS)
+                    for(j=0;j<MAX_PARAMS;j++)array_collect_value(r,c,&node->args[j]);
+            }
         }
+        if(!(groups&WAIT_PENDING_ARRAYS))continue;
         for(f=0;f<task->depth;f++)if(s->active[f]) {
             ResultsPending *p=&s->pending[f];
-            array_collect_value(r,c,&p->owner);array_collect_value(r,c,&p->receiver);
-            array_collect_value(r,c,&p->current);array_collect_value(r,c,&p->value);
-            array_collect_value(r,c,&p->path.owner);array_collect_value(r,c,&p->path.base);
-            for(j=0;j<MAX_PARAMS;j++)array_collect_value(r,c,&p->args[j]);
-            for(j=0;j<48;j++) {
+            if(groups&WAIT_PENDING_VALUES){
+                array_collect_value(r,c,&p->owner);array_collect_value(r,c,&p->receiver);
+                array_collect_value(r,c,&p->current);array_collect_value(r,c,&p->value);
+                array_collect_value(r,c,&p->path.owner);array_collect_value(r,c,&p->path.base);
+            }
+            if(groups&WAIT_PENDING_ARGS)
+                for(j=0;j<MAX_PARAMS;j++)array_collect_value(r,c,&p->args[j]);
+            if(groups&WAIT_PENDING_ANCESTORS)for(j=0;j<48;j++) {
                 ResultsAncestor *ref=&p->ancestors[j];
                 if(ref->kind==V_ARRAY)array_collect_reference(r,c,&ref->array,&ref->object_token);
             }
