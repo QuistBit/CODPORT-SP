@@ -28,6 +28,7 @@ typedef struct {
     int *before,*stage,*recordPointerBefore,*expected;
     struct {int present,updated;}recordBefore;
     C1ControllerFrame frameBefore;
+    cod1ActorLease_t lease;
     int (*current)(void*);
     void *context;
 } C1ControllerOperation;
@@ -41,6 +42,18 @@ static struct {int busy;} cod1GenericOperation,cod1NormalUpdate;
 static struct {int parent,pending;} cod1ControllerProviderGate;
 static int cod1PlacedInitBusy,cod1FaceFrameOperation;
 static C1FaceFrame live,reference,restored;
+static struct {int base;} cod1TurretWatches[2];
+typedef struct {
+    C1SightClock clock;
+    C1SightNotes notes;
+    cod1ActorLease_t observer;
+    C1MapPerception*update;
+    int script,initial;
+} C1ActorSight;
+static unsigned rescans;
+#define cod1FaceFrames (&live)
+@OBSERVER@
+#undef cod1FaceFrames
 static int ActorMapPathSightSame(const C1MapPathOperation*p){abort();}
 static int ActorControllerScope(const C1ControllerOperation*o){
     return o==&cod1ControllerOperation&&o->busy&&!o->cancelled&&
@@ -118,6 +131,51 @@ static void compare(int mode){
     f.nonzero=n+1;
     CHECK(!ActorControllerFrameSame(&f,&live));
 }
+static void observer(C1MapPerception*p,int mode){
+    static C1ActorSight o;
+    static C1ControllerOperation other;
+    C1ControllerOperation*owner=&cod1ControllerOperation;
+    C1MapPathOperation path=0;
+    for(int guard=0;guard<10;guard++){
+        memset(&o,0,sizeof(o));o.update=p;o.observer=owner->lease;
+        p->owner=owner;p->path=NULL;
+        ActorSightClockStore(&o.clock,&o.notes,&live);
+        cod1TurretWatches[0].base=guard==1;
+        cod1TurretWatches[1].base=guard==2;
+        if(guard==3)o.script=1;
+        if(guard==4)o.initial=1;
+        if(guard==5)o.update=NULL;
+        if(guard==6)p->owner=&other;
+        if(guard==7)p->path=&path;
+        if(guard==8)++o.observer.serial;
+        rescans=0;
+        CHECK(ActorSightObserverClock(&o,&live,guard!=9));
+        CHECK(rescans==!!(guard||mode));
+        o.clock.head[0]^=1;
+        CHECK(!ActorSightObserverClock(&o,&live,guard!=9));
+        o.clock.head[0]^=1;
+        if(mode){
+            o.notes.bytes[sizeof(o.notes.bytes)-1]^=1;
+            CHECK(!ActorSightObserverClock(&o,&live,guard!=9));
+        }
+        ++checks;
+    }
+    p->owner=owner;p->path=NULL;
+    cod1TurretWatches[0].base=cod1TurretWatches[1].base=0;
+    if(!mode){
+        /* An empty sight image and a retained controller image require
+         * a fresh tail comparison even when both headers agree. */
+        const size_t last=sizeof(C1FaceFrame)-1;
+        ((unsigned char*)&live)[last]=1;
+        ActorControllerFrameStore(&owner->frameBefore,&live);
+        CHECK(ActorControllerFrameSame(&owner->frameBefore,&live));
+        rescans=0;
+        CHECK(!ActorSightObserverClock(&o,&live,1)&&rescans==1);
+        ((unsigned char*)&live)[last]=0;
+        ActorControllerFrameStore(&owner->frameBefore,&live);
+        ++checks;
+    }
+}
 static void callbacks(int mode){
     static C1MapPerception p;
     C1ControllerOperation*o=&cod1ControllerOperation;
@@ -137,6 +195,7 @@ static void callbacks(int mode){
         CHECK(ActorMapPerceptionCurrent(&p)==(edit==0));
         CHECK(calls==1&&!o->checking&&o->cancelled==(edit==7));
         if(edit==0){
+            observer(&p,mode);
             ++live.tick;
             CHECK(!ActorMapPerceptionCurrent(&p)&&calls==1);
             --live.tick;
@@ -178,7 +237,12 @@ def fixture():
     frame = "\n".join(definition(code, name) for code, name in (
         (ref, "GscEntityRef"), (lease, "cod1ActorLease_t"),
         (note, "cod1ActorFaceNote_t"), (face, "C1FaceFrame")))
-    zero = sight[sight.index("/* A bitwise OR detects"):sight.index("static int ActorSightNotesEmpty(")]
+    zero = sight[sight.index("typedef struct {\n unsigned char head[offsetof(C1FaceFrame,notes)];"):sight.index("static int ActorSightClockTick(")]
+    probe = function(sight, "static int ActorSightObserverClock(")
+    assert probe.count("return ActorSightClockSame(") == 1
+    probe = probe.replace("return ActorSightClockSame(", "++rescans;return ActorSightClockSame(")
+    assert "ActorControllerFrameSame(&o->frameBefore,cod1FaceFrames+o->lease.actorIndex)" in function(controller, "static int ActorControllerSnapshotStable(")
+    assert "ActorControllerSnapshotStable(o)" in function(controller, "static int ActorControllerScopeGraph(")
     storage = controller[controller.index("typedef struct {\n unsigned char head[offsetof(C1FaceFrame,notes)]"):
                          controller.index("typedef struct {\n int busy,cancelled,checking,kind,now,replacing9;")]
     calls = [function(controller, "static void ActorControllerHold("),
@@ -191,7 +255,7 @@ def fixture():
     assert "ActorControllerHold(o,&p.seal,&p.notes)" in function(perception, "static int ActorMapPerceptionRun(")
     structure = function(perception, "struct C1MapPerception {") + ";"
     return (FIXTURE.replace("@FRAME@", frame).replace("@ZERO@", zero).replace("@STORAGE@", storage)
-            .replace("@PERCEPTION@", structure).replace("@CALLS@", "\n".join(calls)))
+            .replace("@PERCEPTION@", structure).replace("@CALLS@", "\n".join(calls)).replace("@OBSERVER@", probe))
 
 
 def main():

@@ -198,16 +198,41 @@ typedef struct {
  C1SightNotes notes;
 } C1ActorSight;
 static C1ActorSight*cod1Sight;
+/* The sole active sample owns both images until it unwinds. Keep the
+ * entire storage private even between calls. A reset during a provider
+ * cancels the sample without releasing either image to a second reader. */
+static struct {
+ C1ActorSight sample;
+ C1SightPeer peer;
+} cod1SightStorage;
 #include "g_cod1_actor_map_perception.inc"
 static int ActorSightPrivate(const void*p,size_t n){
  return ActorOverlap(p,n,&cod1TargetScan,sizeof(cod1TargetScan))||
   (cod1TargetScan&&ActorOverlap(p,n,cod1TargetScan,sizeof(*cod1TargetScan)))||
   ActorOverlap(p,n,&cod1Sight,sizeof(cod1Sight))||
-  (cod1Sight&&(ActorOverlap(p,n,cod1Sight,sizeof(*cod1Sight)+(cod1Sight->pair?sizeof(C1SightPeer):0))||
-    (cod1Sight->script&&ActorOverlap(p,n,cod1Sight->script,sizeof(*cod1Sight->script)))||
+  ActorOverlap(p,n,&cod1SightStorage,sizeof(cod1SightStorage))||
+  (cod1Sight&&((cod1Sight->script&&ActorOverlap(p,n,cod1Sight->script,sizeof(*cod1Sight->script)))||
     (cod1Sight->update&&ActorOverlap(p,n,cod1Sight->update,sizeof(*cod1Sight->update)))));
 }
 static void ActorSightCancel(void){if(cod1Sight)cod1Sight->cancelled=1;}
+/* Preserve the layout and every cleared control byte. The Actor image
+ * is overwritten in full on capture before any reader can see it. Use
+ * memcpy for the payload so padding is also taken from the live Actor. */
+static void ActorSightClear(void*storage,size_t actor,size_t bytes){
+ const size_t end=actor+sizeof(cod1ActorRecord_t);
+ memset(storage,0,actor);
+ memset((unsigned char*)storage+end,0,bytes-end);
+}
+static void ActorSightRelease(int peer){
+ C1ActorSight*o=&cod1SightStorage.sample;
+ C1SightPeer*p=&cod1SightStorage.peer;
+ /* Every acquired sample exits here, even after cancellation. Clear
+  * borrowed pointers and all retained notes before returning ownership.
+  * A zero clock never writes the private notes image. */
+ if(peer)ActorSightClear(p,offsetof(C1SightPeer,actor),p->clock.full?sizeof(*p):offsetof(C1SightPeer,notes));
+ ActorSightClear(o,offsetof(C1ActorSight,actor),o->clock.full?sizeof(*o):offsetof(C1ActorSight,notes));
+ cod1Sight=NULL;
+}
 static int ActorSightPeerCurrent(const C1ActorSight*o){
  const C1SightPeer*p=o->pair;
  const cod1ActorLease_t*t=&o->target;
@@ -269,7 +294,21 @@ static int ActorScriptSightOwner(C1ALCall*c,const cod1ActorLease_t*l,const cod1A
     q->runtime_identity==r->runtime&&q->catalog_identity==r->catalog&&
     ActorRefEqual(&q->entity,&l->entity)&&ActorRefEqual(&q->argument,&t->entity);
 }
-static int ActorSightSame(const C1ActorSight*o){
+/* Only the successful, just-returned UPDATE controller can have checked
+ * this live notes tail. ActorMapPerceptionSnapshot and the observer lease
+ * comparison below also bind the current controller to its copied seal.
+ * No check survives a provider. Compare the independent sight header and
+ * retain the full comparison whenever either clock has saved notes. */
+static int ActorSightObserverClock(const C1ActorSight*o,const C1FaceFrame*c,int returned){
+ const C1ControllerOperation*owner=&cod1ControllerOperation;
+ if(returned&&!o->script&&!o->initial&&o->update&&!o->update->path&&o->update->owner==owner&&
+    !o->clock.full&&!owner->frameBefore.nonzero&&!cod1TurretWatches[0].base&&!cod1TurretWatches[1].base&&
+    !memcmp(&o->observer,&owner->lease,sizeof(o->observer))&&c==cod1FaceFrames+o->observer.actorIndex){
+  return R242ExactATRBytesEqual(c,o->clock.head,sizeof(o->clock.head));
+ }
+ return ActorSightClockSame(c,&o->clock,&o->notes);
+}
+static int ActorSightSame(const C1ActorSight*o,int returned){
  const C1SpawnControllerScope*f=&cod1SpawnControllerScope;
  const cod1ActorLease_t*l=&o->observer,*t=&o->target;
  unsigned i=l->actorIndex;
@@ -314,7 +353,7 @@ static int ActorSightSame(const C1ActorSight*o){
     m->runtime!=r->runtime||m->catalog!=r->catalog||
     !c->selected||!c->scripted||(c->open&&(!o->script||!o->script->eye.partial))||
     c->tick!=o->now||c->gameFrame!=o->frame||
-    c->identity!=o->identity||memcmp(&c->lease,l,sizeof(*l))||!ActorSightClockSame(c,&o->clock,&o->notes)||
+    c->identity!=o->identity||memcmp(&c->lease,l,sizeof(*l))||!ActorSightObserverClock(o,c,returned)||
     !r->used||r->detachedMG||r->tick!=o->now||memcmp(&r->lease,l,sizeof(*l))||
     !ActorGenericReadOwnerCurrent(r,&o->graph,o->identity)||o->identity!=cod1ActorXAnim[i].identity||
     !r->revision||r->revision!=cod1MapTrees.projection[i].record||!ActorReserveProjection(r)||
@@ -348,12 +387,15 @@ static int ActorSightCurrent(void*ctx){
   * of a player obstruction or a writable catalog under WriteWatch.
   * Classify before the first read. A callback can change the route. */
  int local=ActorSightLocalPath(o);
- ok=ActorSightSame(o);
- if(ok&&!local)ok=(o->script?ActorLookFence(o->script):
-    o->initial?ActorTargetScanCurrent(o->initial,&o->observer):
-    o->update?(o->update->path?ActorMapPerceptionCurrent(o->update):
-               ActorControllerCurrent(o->update->owner)):
-    ActorSpawnControllerCurrent(&cod1SpawnControllerScope))&&ActorSightSame(o);
+ ok=ActorSightSame(o,0);
+ if(ok&&!local){
+  const int controller=!o->script&&!o->initial&&o->update&&!o->update->path;
+  ok=(o->script?ActorLookFence(o->script):
+      o->initial?ActorTargetScanCurrent(o->initial,&o->observer):
+      o->update?(o->update->path?ActorMapPerceptionCurrent(o->update):
+                 ActorControllerCurrent(o->update->owner)):
+      ActorSpawnControllerCurrent(&cod1SpawnControllerScope))&&ActorSightSame(o,controller);
+ }
  o->checking=0;
  return ok;
 }
@@ -425,7 +467,7 @@ static int ActorSightPeerEye(C1ActorSight*o,C1ActorEyeCache*out,int*held){
  float matrix[16];
  const cod1ActorLease_t*t=&o->target;
  if(!eye.valid||!eye.direction||eye.tick!=o->now||memcmp(&eye.lease,t,sizeof(*t))){
-  int read;
+  int read,local;
   if(!o->now||(!*held&&!ActorSightCurrent(o)))return 0;
   *held=0;
   p->reading=1;
@@ -433,8 +475,12 @@ static int ActorSightPeerEye(C1ActorSight*o,C1ActorEyeCache*out,int*held){
   p->reading=0;
   if(!read||!ActorEyeMatrixOrigin(matrix,eye.origin)||!ActorEyeHeading(matrix,eye.forward))return 0;
   eye.tick=o->now;eye.valid=eye.direction=1;eye.lease=*t;
- }
- if(!*held&&!ActorSightCurrent(o))return 0;
+  /* The matrix consumed the old check. Reclassify before the fresh
+   * check. Only a cached observer eye can reuse it on return. */
+  local=ActorSightSynchronous(o);
+  if(!ActorSightCurrent(o))return 0;
+  *held=local;
+ }else if(!*held&&!ActorSightCurrent(o))return 0;
  *out=eye;return 1;
 }
 /* Other live assignments do not turn an unrelated opponent into the
@@ -478,10 +524,9 @@ static int ActorSightSample(const C1VisibilityPlan*p,const cod1ActorLease_t*t,ch
  }
  a=cod1Actors+i;
  if(!ActorVisibilityBinding(a,t)||a->nativeVisibilityQueriesF0!=p->queries)return 0;
- /* Both note buffers stay inside the original one-shot private
-  * allocation. Only a selected buffer can be read after capture. */
- o=malloc(sizeof(*o)+(isPeer?sizeof(C1SightPeer):0));if(!o)return 0;
- memset(o,0,offsetof(C1ActorSight,notes));
+ /* Static initialization and ActorSightRelease clear all control
+  * fields. Capture contains no provider before publication. */
+ o=&cod1SightStorage.sample;
  if(script)o->script=script;
  else if(!update&&cod1TargetScan)o->initial=cod1TargetScan;
  else if(!update)o->scope=cod1SpawnControllerScope;
@@ -490,18 +535,19 @@ static int ActorSightSample(const C1VisibilityPlan*p,const cod1ActorLease_t*t,ch
  o->loco=cod1LocoResources.revision;o->look=cod1GenericLookRevision;
  o->face=cod1FaceResources.revision;o->scripted=cod1ScriptedResources.revision;
  o->identity=cod1ActorXAnim[i].identity;o->tree=cod1ActorXAnim[i].tree;
- ActorSightClockStore(&o->clock,&o->notes,cod1FaceFrames+i);o->graph=cod1GenericActors[i];o->actor=*a;
+ ActorSightClockStore(&o->clock,&o->notes,cod1FaceFrames+i);o->graph=cod1GenericActors[i];
+ memcpy(&o->actor,a,sizeof(o->actor));
  o->from=cod1Sentients[l->sentientIndex];o->to=cod1Sentients[j];
  o->body=g_entities[ref.slot];o->targetBody=g_entities[t->entity.slot];
  o->cache=cod1ActorEyes[i];o->ref=&ref;cod1Sight=o;
  if(isPeer){
   unsigned k=t->actorIndex;
-  C1SightPeer*peer=o->pair=(C1SightPeer*)(o+1);
-  memset(peer,0,offsetof(C1SightPeer,notes));
+  C1SightPeer*peer=o->pair=&cod1SightStorage.peer;
   why="target clock";
   peer->ref=&targetRef;peer->identity=cod1ActorXAnim[k].identity;
   peer->graph=cod1GenericActors[k];peer->tree=cod1ActorXAnim[k].tree;
-  ActorSightClockStore(&peer->clock,&peer->notes,cod1FaceFrames+k);peer->actor=cod1Actors[k];peer->cache=cod1ActorEyes[k];
+  ActorSightClockStore(&peer->clock,&peer->notes,cod1FaceFrames+k);
+  memcpy(&peer->actor,cod1Actors+k,sizeof(peer->actor));peer->cache=cod1ActorEyes[k];
   if(ActorSightClockTick(&peer->clock)<o->now){
    if(!ActorPoseReadBeginMode(&targetRef,o->now,&prior,peer->actor.alive?0:C1_POSE_DEATH_SIGHT))goto done;
    peer->prior=&prior;
@@ -535,12 +581,18 @@ static int ActorSightSample(const C1VisibilityPlan*p,const cod1ActorLease_t*t,ch
  }
  if(!eye.direction||(!held&&!ActorSightCurrent(o)))goto done;
  why="fog";
- if(d->maxsightdistsqrd&&(!G_Cod1DirectFogVisibility(&fog)||!ActorSightCurrent(o)))goto done;
+ if(d->maxsightdistsqrd){
+  /* The configstring read can change the owner. Establish a new
+   * local check only after it returns, before the pure FOV math. */
+  if(!G_Cod1DirectFogVisibility(&fog))goto done;
+  held=ActorSightSynchronous(o);
+  if(!ActorSightCurrent(o))goto done;
+ }
  required=ActorSightRequired(&eye,end,d->fovcosine,d->maxsightdistsqrd,fog.squared,enemy||favorite);
  if(required<0)goto done;
  if(required){
   why="ENGINE point sight query refused";
-  if(!ActorSightQuery(o,&eye,end,&hit))goto done;
+  if(!ActorSightQuery(o,&eye,end,&hit,held))goto done;
  }
  why="changed owner";
  if(d->maxsightdistsqrd&&(!G_Cod1DirectFogVisibility(&after)||memcmp(&fog,&after,sizeof(fog))))goto done;
@@ -568,7 +620,7 @@ static int ActorSightSample(const C1VisibilityPlan*p,const cod1ActorLease_t*t,ch
     l->entity.slot,t->entity.slot,o->now,o->pair->actor.turretMount.currentStack[0],ActorSightClockTick(&o->pair->clock));
  ok=1;
 done:
- cod1Sight=NULL;free(o);
+ ActorSightRelease(isPeer);
  if(!ok){
   char message[192];
   Com_sprintf(message,sizeof(message),"%s native6A2B0 %s: observer=%u target=%u index=%u now=%d",

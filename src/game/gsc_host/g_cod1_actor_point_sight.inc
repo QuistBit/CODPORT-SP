@@ -2,12 +2,15 @@
  * The counter changes before entering ENGINE and stops the scan even on
  * wrap. The row, cache and goal are held until the final owner check. */
 static int ActorSightQuery(C1ActorSight *o,const C1ActorEyeCache *eye,
- const float end[3],uint32_t *hit){
+ const float end[3],uint32_t *hit,int held){
  cod1SpatialTraceQuery_t q={0},sent;
  cod1ActorRecord_t *a;
  int status,previous,result=INT_MIN;
  unsigned j;
- if(!o||o!=cod1Sight||o->queryIssued||!eye||!hit||!end||!ActorSightCurrent(o))return 0;
+ if(!o||o!=cod1Sight||o->queryIssued||!eye||!hit||!end)return 0;
+ /* The sole caller may already have checked this local pair before
+  * ActorSightRequired. Never reuse that check across the ENGINE call. */
+ if((!held||!ActorSightSynchronous(o))&&!ActorSightCurrent(o))return 0;
  a=cod1Actors+o->observer.actorIndex;
  j=o->target.sentientIndex;
  if(!ActorVisibilityBinding(a,&o->target)||!eye->valid||!eye->direction||

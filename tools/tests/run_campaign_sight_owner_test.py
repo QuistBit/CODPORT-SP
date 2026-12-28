@@ -70,12 +70,13 @@ static int ActorMapPerceptionSnapshot(const C1MapPerception*p){
  }
  return (p->path?!p->owner:!!p->owner)&&ready;
 }
-static int ActorSightSame(const C1ActorSight*o){
+static int ActorSightSame(const C1ActorSight*o,int returned){
+ if(returned)assert(o->update&&o->update->owner&&!o->update->path&&!o->script&&!o->initial&&scopes>=2);
  ++reads;
  return !o->cancelled&&ready&&moving==snapshot&&
   (o->initial?!o->update:!o->update||ActorMapPerceptionSnapshot(o->update));
 }
-static int matrix,attack;
+static int matrix,attack,watchOnRead;
 static int ActorFaceTagMatrixRead(const int*ptr,const char*name,int now,float*m,int(*current)(void*),void*ctx,void*prior){
  int ref=*ptr;
  C1ActorSight*o=ctx;
@@ -85,6 +86,7 @@ static int ActorFaceTagMatrixRead(const int*ptr,const char*name,int now,float*m,
  if(attack==1)++moving;
  if(attack==2)o->cancelled=1;
  if(attack==3)return 0;
+ if(watchOnRead)cod1TurretWatches[1].base=1;
  m[0]=(float)ref;return 1;
 }
 static int ActorEyeMatrixOrigin(const float*m,float*out){out[0]=m[0];return 1;}
@@ -146,10 +148,26 @@ static void eyeCases(void){
   assert(hit[1]==(!attack||!matrixCount[1]));
   if(hit[1])assert(value[1]==1+peer*2&&matrixCount[1]==!!(miss%5)+(peer&&miss/5));
   if(local&&!matrixCount[1])assert(readCount[1]==1&&readCount[0]==2+peer);
+  if(local&&peer&&!attack&&miss>=5&&!(miss%5))assert(readCount[1]==2);
   saved+=readCount[0]-readCount[1];++count;
  }
  cod1TurretWatches[0].base=0;
  assert(saved>0);
+ /* A previously local peer may install a watch during a matrix read. */
+ {
+  Path path={0};
+  C1MapPerception p={0,&path};
+  Pair pair={0};
+  C1ActorSight o={0};
+  C1ActorEyeCache eye={0};
+  int held=1;
+  o.now=100;o.update=&p;o.pair=&pair;o.target=2;cod1Sight=&o;
+  pair.ref=&o.target;pair.actor.alive=1;
+  ready=valid=watchOnRead=1;attack=moving=snapshot=reads=behavior=0;
+  assert(ActorSightSynchronous(&o)&&ActorSightCurrent(&o));
+  assert(ActorSightPeerEye(&o,&eye,&held)&&!held&&!pair.reading&&reads==3);
+  watchOnRead=cod1TurretWatches[1].base=0;
+ }
  for(int edit=0;edit<16;edit++){
   Path path={0};C1MapPerception p={0,&path};C1ActorSight o={0};
   C1FActorTagCall c={2,1,0,0,{1},ActorSightCurrent,&o};
@@ -393,7 +411,11 @@ def main():
     assert "enclosed=ActorMapSightEnclosed(c)" in core
     before, after = function(controller, "ActorControllerCurrent").split("o->current(o->context)")
     assert "ActorControllerScope(o)" in before and "ActorControllerScope(o)" in after
-    assert "ActorMapPerceptionSnapshot(o->update)" in function(sight, "ActorSightSame")
+    same = function(sight, "ActorSightSame")
+    assert same.index("ActorMapPerceptionSnapshot(o->update)") < same.index("ActorSightObserverClock(o,c,returned)")
+    check = function(sight, "ActorSightCurrent")
+    assert check.index("ActorSightSame(o,0)") < check.index("ActorControllerCurrent(o->update->owner)") < check.index("ActorSightSame(o,controller)")
+    assert sight.count("ActorSightSame(") == 3
     code = "\n".join((function(sense, "ActorMapPerceptionSame"),
                       function(sense, "ActorMapPerceptionCurrent"),
                       function(sight, "ActorSightLocalPath"), function(sight, "ActorSightCurrent"),

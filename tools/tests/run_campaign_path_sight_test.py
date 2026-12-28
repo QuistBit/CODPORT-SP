@@ -32,6 +32,8 @@ typedef struct {
 static cod1ActorRecord_t cod1Actors[2];
 static C1ActorSight*cod1Sight;
 static int mutate,calls,check,first;
+static int local,changed;
+static int ActorSightSynchronous(const C1ActorSight*o){return o==cod1Sight&&local;}
 static uint32_t expected;
 static int ActorVisibilityBinding(cod1ActorRecord_t*a,const Lease*t){
  assert(a==cod1Actors+1&&t==&cod1Sight->target);
@@ -39,7 +41,7 @@ static int ActorVisibilityBinding(cod1ActorRecord_t*a,const Lease*t){
 }
 static int ActorSightCurrent(C1ActorSight*o){
  ++check;
- return o==cod1Sight&&!(mutate==1&&check==1)&&!(mutate==9&&check==2);
+ return o==cod1Sight&&!changed&&!(mutate==1&&check==1)&&!(mutate==9&&check==2);
 }
 static int trap_Cod1SpatialPointSight(cod1SpatialTraceQuery_t*q,int previous,int*result){
  C1ActorSight*o=cod1Sight;
@@ -52,20 +54,21 @@ static int trap_Cod1SpatialPointSight(cod1SpatialTraceQuery_t*q,int previous,int
  assert(q->start[2]==71&&q->end[1]==45&&previous==first);
  if(mutate==7)q->start[1]++;
  if(mutate==8)o->queryIssued=0;
+ if(mutate==12)changed=1;
  *result=mutate==6?-2:first;
  return mutate==5?COD1_SPATIAL_OK+1:COD1_SPATIAL_OK;
 }
 #include "g_cod1_actor_point_sight.inc"
 int main(void){
  int n=0,fails=0;
- for(first=-1;first<=2;first++)for(mutate=0;mutate<12;mutate++){
+ for(int route=0;route<3;route++)for(first=-1;first<=2;first++)for(mutate=0;mutate<13;mutate++){
   Path path={0};
   Perception p={0,&path};
   C1ActorSight o={0};
   C1ActorEyeCache eye={0};
   float end[3]={10,45,19};
   uint32_t hit=12345,start=first<0?UINT32_MAX:98;
-  calls=check=0;cod1Sight=&o;expected=start+1;
+  calls=check=changed=0;cod1Sight=&o;expected=start+1;local=route==1;
   o.observer.actorIndex=1;o.observer.entity.slot=17;o.target.sentientIndex=2;
   o.now=3000;o.update=&p;
   eye.lease=o.observer;eye.valid=eye.direction=1;eye.tick=o.now;eye.origin[2]=71;
@@ -76,13 +79,19 @@ int main(void){
   cod1Actors[1].nativeVisibilityQueriesF0=start;
   memcpy(&cod1Actors[1].observations.row[2].word[4],&first,4);
   path.actor=o.actor=cod1Actors[1];
+  /* route 0 has no proof. Route 1 starts local and route 2
+   * loses its local classification before entering the query. */
+  int held=route!=0;
+  int ok=(!held||ActorSightCurrent(&o))&&ActorSightQuery(&o,&eye,end,&hit,held);
   if(!mutate){
-   assert(ActorSightQuery(&o,&eye,end,&hit)&&hit==(uint32_t)first&&calls==1);
-   assert(!ActorSightQuery(&o,&eye,end,&hit)&&calls==1);
+   assert(ok&&hit==(uint32_t)first&&calls==1&&check==2+(route==2));
+   assert(!ActorSightQuery(&o,&eye,end,&hit,0)&&calls==1);
    ++n;
   }else{
-   assert(!ActorSightQuery(&o,&eye,end,&hit)&&hit==12345);
-   assert(calls==(mutate>=5&&mutate<=9));++fails;
+   assert(!ok&&hit==12345);
+   int sent=(mutate>=5&&mutate<=9)||mutate==12;
+   if(route==2&&mutate==9)sent=0;
+   assert(calls==sent);++fails;
   }
   assert(cod1Actors[1].nativeVisibilityQueriesF0==(calls?expected:start));
   assert(!memcmp(&cod1Actors[1],&path.actor,sizeof(path.actor)));
@@ -98,6 +107,15 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--asan", action="store_true")
     args = parser.parse_args()
+    sight = (HOST / "g_cod1_actor_spawn_sight.inc").read_text(encoding="utf-8")
+    sample = sight[sight.index("static int ActorSightSample("):sight.index("static int ActorSpawnSight(")]
+    # Only the local arithmetic may separate a post-fog check from the trace.
+    fog = sample[sample.index(' why="fog";'):sample.index(' why="changed owner";')]
+    assert fog.index("G_Cod1DirectFogVisibility(&fog)") < fog.index("held=ActorSightSynchronous(o)")
+    assert fog.index("held=ActorSightSynchronous(o)") < fog.index("!ActorSightCurrent(o)")
+    assert fog.index("!ActorSightCurrent(o)") < fog.index("required=ActorSightRequired(")
+    assert fog.index("required=ActorSightRequired(") < fog.index("!ActorSightQuery(o,&eye,end,&hit,held)")
+    assert sight.count("ActorSightQuery(") == 1
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "sight.c").write_text(CHECK, encoding="utf-8")

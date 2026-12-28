@@ -349,16 +349,54 @@
   },
   {
     "path": "game/gsc_host/g_cod1_actor_spawn_sight.inc",
+    "name": "ActorSightObserverClock",
+    "group": "Sentient",
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "return R242ExactATRBytesEqual(c,o->clock.head,sizeof(o->clock.head));",
+        "before": "C1PERF_WORK(\"sight_controller_tail_reused\",sizeof(o->notes.bytes));"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_spawn_sight.inc",
     "name": "ActorSightSame",
     "group": "Sentient",
-    "actor": "(o?(int)(o->observer.entity.slot):-1)"
+    "actor": "(o?(int)(o->observer.entity.slot):-1)",
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "const c1XAnimTree_t*tree;",
+        "after": "if(o->update&&o->update->owner&&!o->update->path){C1PERF_WORK(\"sight_controller_sample\",1);}if(o->update&&o->update->path&&!o->update->owner){C1PERF_WORK(\"sight_path_sample\",1);}"
+      }
+    ]
   },
   {
     "path": "game/gsc_host/g_cod1_actor_spawn_sight.inc",
     "name": "ActorSightPeerCurrent",
     "group": "Sentient",
     "actor": "(o?(int)(o->observer.entity.slot):-1)",
-    "hot": true
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "cod1ActorLease_t dying;",
+        "after": "if(p&&p->prior){C1PERF_WORK(\"sight_peer_prior\",1);}if(p&&!p->actor.alive){C1PERF_WORK(\"sight_peer_dying\",1);if(p->prior){C1PERF_WORK(\"sight_peer_prior_dying\",1);}}"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_spawn_sight.inc",
+    "name": "ActorSightClockSame",
+    "group": "Sentient",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "if(!c->full)return ActorSightNotesEmpty(tail);",
+        "before": "C1PERF_WORK(\"sight_clock_tail_bytes\",sizeof(notes->bytes));if(c->full){C1PERF_WORK(\"sight_clock_retained\",1);}"
+      }
+    ]
   },
   {
     "path": "game/gsc_host/g_cod1_actor_spawn_sight.inc",
@@ -375,6 +413,23 @@
       {
         "anchor": "p->reading=1;",
         "before": "C1PERF_WORK(\"sight_peer_eye_miss\",1);"
+      },
+      {
+        "anchor": "*held=local;",
+        "after": "if(local){C1PERF_WORK(\"sight_peer_rechecked_local\",1);}"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_spawn_sight.inc",
+    "name": "ActorSightClear",
+    "group": "Sentient",
+    "wrap": false,
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "memset(storage,0,actor);",
+        "before": "C1PERF_WORK(\"sight_clear_bytes\",bytes-sizeof(cod1ActorRecord_t));"
       }
     ]
   },
@@ -408,6 +463,10 @@
     "group": "Sentient",
     "actor": "(o?(int)(o->observer.entity.slot):-1)",
     "metrics": [
+      {
+        "anchor": "a=cod1Actors+o->observer.actorIndex;",
+        "before": "if(held&&ActorSightSynchronous(o)){C1PERF_WORK(\"sight_query_prechecked\",1);}"
+      },
       {
         "anchor": "status=trap_Cod1SpatialPointSight(&sent,previous,&result);",
         "before": "C1PERF_WORK(\"sight_issued\",1);{uint32_t c1los[12]={q.contentsMask,(uint32_t)q.passEntity[0],(uint32_t)q.passEntity[1],o->observer.entity.generation,o->target.entity.generation,(uint32_t)previous};memcpy(c1los+6,q.start,12);memcpy(c1los+9,q.end,12);C1PERF_QUERY(\"sight_request\",o->observer.entity.slot,c1los,sizeof(c1los));}"

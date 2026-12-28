@@ -200,6 +200,19 @@
     "actor": "(o ? (int)o->lease.entity.slot : -1)"
   },
   {
+    "path": "game/gsc_host/g_cod1_actor_scripted_controller.inc",
+    "name": "ActorControllerFrameSame",
+    "group": "Actor",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "if(!saved->nonzero)return ActorSightZeroBytes(p,n);",
+        "before": "C1PERF_WORK(\"controller_clock_tail_bytes\",n);if(saved->nonzero){C1PERF_WORK(\"controller_clock_retained\",1);}"
+      }
+    ]
+  },
+  {
     "path": "game/gsc_host/g_cod1_actor_placed_init.inc",
     "name": "ActorControllerMapCapture",
     "group": "Actor",
