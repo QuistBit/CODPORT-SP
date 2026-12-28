@@ -98,6 +98,49 @@ static void check_lookup_lifetime(void){
     puts("PASS 11938 hash inputs and live names, case, collisions, inserts, updates and restart");
 }
 
+static void check_read_miss(void){
+    char query[265],*saved;
+    cvar_t *a,*b,*head,live;
+    int count=0;
+    memset(&live,0,sizeof(live));
+    /* The same caller changes exactly one byte after a miss. Insert
+     * only in the changed spelling's bucket to detect stale hash use,
+     * including names at either end of the short-key boundary. */
+    for(int n=1;n<=260;++n){
+        memset(query,'a',n);query[n]=0;
+        for(int i=0;i<n;++i){
+            assert(!Cvar_FindReadVar(query));
+            assert(!Cvar_FindReadVar(query));
+            query[i]='b';
+            long hash=reference_hash(query);
+            head=hashTable[hash];live.name=query;live.hashNext=head;
+            hashTable[hash]=&live;
+            assert(Cvar_FindReadVar(query)==&live);
+            hashTable[hash]=head;
+            memset(cvarReadLookups,0,sizeof(cvarReadLookups));
+            query[i]='a';++count;
+        }
+    }
+    strcpy(query,"developer_script");
+    a=Cvar_Set2(query,"1",qfalse);
+    b=Cvar_Set2("g_redlimbotime","2",qfalse);
+    assert(a&&b&&b!=a&&reference_hash(query)==reference_hash(b->name));
+    assert(Cvar_FindReadVar(query)==a);
+    saved=b->name;
+    /* Use separate storage for the overlay spelling so the mutable
+     * request can miss four times before the duplicate lookup. */
+    b->name="developer_script";
+    strcpy(query,"missing_setting");
+    for(int i=0;i<4;i++)assert(!Cvar_FindReadVar(query));
+    strcpy(query,"developer_script");
+    assert(Cvar_FindReadVar(query)==b&&reference_find(query)==b);
+    b->name=saved;
+    assert(Cvar_FindReadVar(query)==a);
+    Cvar_Restart_f();
+    assert(!Cvar_FindReadVar(query));
+    printf("PASS %d mutated misses, replacement order and live chain precedence\n",count);
+}
+
 static cvar_t *declare(char*name){
     long hash=generateHashValue(name);
     cvar_t*var=cvar_indexes+cvar_numIndexes++;
@@ -203,6 +246,7 @@ int main(void){
     invalid(query,-1);invalid(query,0);
     entry->string=NULL;invalid(query,256);
     check_lookup_lifetime();
+    check_read_miss();
     compare_live_program();
     assert(short_calls==9*11*32);
     printf("PASS %d Cvar buffer comparisons, %d short reads, mutable name, misses and invalid input\n",count,short_calls);

@@ -36,7 +36,7 @@
   },
   {
     "path": "qcommon/cvar.c",
-    "name": "Cvar_FindVar",
+    "name": "Cvar_FindRecord",
     "group": "ENGINE",
     "actor": "-1",
     "hot": true,
@@ -45,6 +45,10 @@
       {
         "anchor": "hash = generateHashValue( var_name );",
         "after": "\n\tif(var_name&&var_name[0]=='d'&&!strcmp(var_name,\"developer_script\")){C1PERF_WORK(\"cv_dev_hash\",hashTable[hash]!=NULL);}"
+      },
+      {
+        "anchor": "hash = key->hash;",
+        "after": "\n\tif(var_name&&var_name[0]=='d'&&!strcmp(var_name,\"developer_script\")){C1PERF_WORK(\"cv_dev_hash_reuse\",hashTable[hash]!=NULL);}"
       }
     ]
   }

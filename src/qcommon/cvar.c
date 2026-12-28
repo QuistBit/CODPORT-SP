@@ -96,14 +96,23 @@ static qboolean Cvar_ValidateString( const char *s ) {
 
 /*
 ============
-Cvar_FindVar
+Cvar_FindRecord
 ============
 */
-static cvar_t *Cvar_FindVar( const char *var_name ) {
+/* A spelling is only a way to recompute the bucket. Never retain
+ * absence, a value or a chain pointer here. Even on a spelling hit the
+ * chain below must be consulted in full, in its current order. */
+typedef struct { char name[256]; long hash, pending; } cvarReadHash_t;
+static cvar_t *Cvar_FindRecord( const char *var_name, cvarReadHash_t *key ) {
 	cvar_t  *var;
 	long hash;
 
-	hash = generateHashValue( var_name );
+	if ( key && key->name[0] && var_name && !strcmp( var_name, key->name ) ) {
+		hash = key->hash;
+		key = NULL;
+	} else {
+		hash = generateHashValue( var_name );
+	}
 
 	for ( var = hashTable[hash] ; var ; var = var->hashNext ) {
 		/* Q_stricmp only folds ASCII letters. A different first
@@ -114,7 +123,38 @@ static cvar_t *Cvar_FindVar( const char *var_name ) {
 		}
 	}
 
+	/* Cold misses should not copy a key or rescan a long name.
+	 * A repeated bucket only permits considering a spelling for
+	 * admission. It never suffices to reuse the bucket itself. */
+	if ( key && key->pending != hash+1 ) {
+		/* Do not rescan an ineligible spelling on every other miss
+		 * in the same bucket. A different hash rearms admission. */
+		if ( key->pending != -(hash+1) ) key->pending = hash+1;
+		return NULL;
+	}
+	if ( key ) {
+		key->pending = -(hash+1);
+		/* Cache only short names for which generateHashValue never
+		 * calls tolower. The caller may reuse a mutable buffer. */
+		size_t i;
+		for ( i = 0 ; i < sizeof(key->name) ; ++i ) {
+			unsigned c = (unsigned char)var_name[i];
+			if ( !c ) {
+				if ( i ) {
+					memcpy( key->name, var_name, i+1 );
+					key->hash = hash;
+					key->pending = 0;
+				}
+				break;
+			}
+			if ( c-'a' >= 26u && c!='_' && c-'0' >= 10u ) break;
+		}
+	}
 	return NULL;
+}
+
+static cvar_t *Cvar_FindVar( const char *var_name ) {
+	return Cvar_FindRecord( var_name, NULL );
 }
 
 /*
@@ -151,17 +191,22 @@ typedef struct {
  * every time. Existing creation/restart invalidation clears whole buckets. */
 typedef struct { cvarReadLookup_t ways[4]; unsigned next; } cvarReadBucket_t;
 static cvarReadBucket_t cvarReadLookups[256];
+/* Kept separate so ordinary hits and whole-table invalidation keep their
+ * previous working set. A key never depends on registration lifetime. */
+static cvarReadHash_t cvarReadHashes[16];
 
 static cvar_t *Cvar_FindReadVar( const char *var_name ) {
  cvar_t *var;unsigned i;size_t address=(size_t)var_name;
- cvarReadBucket_t *bucket=&cvarReadLookups[((address>>2)^(address>>10))&255];
+ unsigned index=((address>>2)^(address>>10))&255;
+ cvarReadBucket_t *bucket=&cvarReadLookups[index];
  cvarReadLookup_t *entry;
  for(i=0;i<4;i++){
   entry=bucket->ways+i;
   if(entry->record && entry->queryAddress==address && !strcmp(var_name,entry->record->name))
    return entry->record;
  }
- var=Cvar_FindVar(var_name);
+ var=Cvar_FindRecord(var_name,cvarReadHashes+(index&15));
+ /* A failed query must still advance the original replacement order. */
  entry=bucket->ways+(bucket->next++&3);
  entry->queryAddress=address;entry->record=var;
  return var;
