@@ -13,6 +13,7 @@ PREFIX = r"""
 #define qfalse 0
 #define CS_SCREENFADE 1
 typedef int qboolean;
+static qboolean g_actorBenchmarkActive;
 typedef int fileHandle_t;
 typedef int gclient_t;
 typedef struct { int integer,modificationCount; char string[64]; } vmCvar_t;
@@ -84,7 +85,11 @@ int main(void) {
     g_entities[0].client=&cl;
     enter(1); enter(1);
     assert(!G_SaveGame(NULL) && !G_SaveGame("manual") && !G_SavePersistant("next"));
+    g_actorBenchmarkActive=1;
+    enter(0);
+    assert(!G_SaveGame(NULL) && !G_SaveGame("manual") && !G_SavePersistant("next"));
     assert(!working && !automatic && !manual && !persistent && !restore && !loads && !stats && !events);
+    g_actorBenchmarkActive=0;
     enter(0);
     assert(working==1 && automatic==1 && restore==1 && stats==3 && events==1);
     assert(G_SaveGame("manual") && G_SavePersistant("next"));
