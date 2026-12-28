@@ -32,6 +32,38 @@ class ConsoleTimingTests(unittest.TestCase):
         self.assertEqual(q["frame_ms"]["over_60hz"], 3)
         self.assertEqual(q["engine_tick_ms"]["peak_at_ms"], 1000)
 
+    def test_completed_ticks_by_log_order(self):
+        rows = (tick(500) + frame(500, 48) + frame(500, 49) +
+                tick(550, 2100, due=2) + tick(600, 4500, due=2, n=2) +
+                frame(600, 50).replace(b"17500.125", b"23900.500") + frame(600, 51))
+        q = parse(rows)["observed"]["frame_work"]
+        self.assertEqual(q["frames"], 4)
+        self.assertEqual(q["by_completed_ticks"], {"0": 2, "2": 1})
+        self.assertEqual(q["unmatched"], {"no_preceding_frame": 1})
+        peak = q["worst"][0]
+        self.assertEqual([x["time_ms"] for x in peak["ticks"]], [550, 600])
+        self.assertEqual(peak["frame"], 50)
+        self.assertAlmostEqual(peak["wall_ms"], 23.9005)
+        self.assertAlmostEqual(peak["completed_ms"], 6.6)
+        cropped = parse(rows, start=600)["observed"]["frame_work"]
+        self.assertEqual(cropped["frames"], 2)
+        self.assertEqual(cropped["worst"][0], peak)
+        self.assertIsNone(parse(tick(500))["observed"]["frame_work"])
+
+    def test_frame_without_match_keeps_the_wall_sample(self):
+        prev = tick(500) + frame(500, 42)
+        for reason, extra in (
+                ("split_tick", tick(550).replace(b"split=0", b"split=1").replace(
+                    b"segments=1", b"segments=2") + frame(550, 43)),
+                ("clock_mismatch", tick(550) + frame(500, 43)),
+                ("tick_sum_exceeds_wall", tick(550, 20000) + frame(550, 43))):
+            with self.subTest(reason=reason):
+                q = parse(prev + extra)["observed"]["frame_work"]
+                self.assertEqual(q["frames"], 2)
+                self.assertEqual(q["unmatched"][reason], 1)
+                self.assertNotIn("completed_ms", q["worst"][1])
+                self.assertEqual(q["worst"][1]["unmatched"], reason)
+
     def test_matched_deployment(self):
         rows = [b"[CODPORT] WolfSP engine E0737 (campaign)\r\n", b"MODE: -1, 960 x 540 windowed hz:60\n",
                 b"GL_RENDERER: llvmpipe\n"]
@@ -68,6 +100,8 @@ class ConsoleTimingTests(unittest.TestCase):
     def test_refusals(self):
         for data in (b"^5 SWAP PARACHUTES\n", tick(50, name="training"),
                      tick(50) + tick(150), tick(1000, n=2, due=1),
+                     tick(50).replace(b"split=0", b"split=2"),
+                     tick(50).replace(b"segments=1", b"segments=2"),
                      tick(50) + frame(50, 18) + frame(50, 20),
                      tick(50) + b"[GSC_TICK_INVALID] broken\n",
                      tick(50).replace(b"total_us=1000", b"total_us=nan"),

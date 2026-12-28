@@ -83,12 +83,13 @@ def read_log(data, wanted):
         stamp = int(m[3] if step else m[2])
         if step:
             if window is None or (window["ticks"] and stamp <= window["ticks"][-1][0]):
-                window = {"ticks": [], "frames": [], "deploy": [],
+                window = {"ticks": [], "frames": [], "tick_ends": [], "deploy": [],
                           "meta": meta.copy()}
                 records.append(window)
             dt, n, due, split = map(int, m.group(4, 5, 6, 7))
             total, publish, idle = map(float, m.group(8, 9, 10))
-            if dt < 1 or n < 1 or due < n or total <= 0 or int(m[12]) < 1 or publish > total+.001:
+            if (dt < 1 or n < 1 or due < n or total <= 0 or publish > total+.001 or
+                    int(m[12]) < 1 or split not in (0, 1) or bool(split) != (int(m[12]) > 1)):
                 errors.append(ix)
             if markers:
                 window["deploy"].extend([stamp] * markers)
@@ -99,6 +100,7 @@ def read_log(data, wanted):
             if not wall:
                 errors.append(ix)
             window["frames"].append((stamp, wall, int(m[3])))
+            window["tick_ends"].append(len(window["ticks"]))
     return records, errors
 
 
@@ -118,6 +120,50 @@ def distribution(rows, server):
     return out
 
 
+def completed_steps(record, start, stop, limit=5):
+    """Match closed, unsplit server ticks by log order, even at repeated times.
+
+    Wall time encloses the measured ticks. Other work can include a fraction
+    of a later tick, waiting, input, presentation or diagnostic output.
+    Nothing from idle_us or publish_us should be added to the tick sample.
+    """
+    frames, ends = record["frames"], record["tick_ends"]
+    if not frames:
+        return None
+    samples = []
+    skipped = Counter()
+    groups = Counter()
+    for i, (stamp, wall, number) in enumerate(frames):
+        if not start <= stamp < stop:
+            continue
+        row = dict(frame=number, time_ms=stamp, wall_ms=wall*.001)
+        samples.append(row)
+        first = ends[i-1] if i else 0
+        steps = record["ticks"][first:ends[i]]
+        if not i or frames[i-1][2]+1 != number:
+            reason = "no_preceding_frame"
+        elif any(t[5] for t in steps):
+            reason = "split_tick"
+        elif (frames[i-1][0] + sum(t[2] for t in steps) != stamp or
+              any(t[0] != (frames[i-1][0] if not j else steps[j-1][0])+t[2]
+                  for j, t in enumerate(steps))):
+            reason = "clock_mismatch"
+        elif sum(t[1] for t in steps) > wall + .001*(len(steps)+1):
+            reason = "tick_sum_exceeds_wall"
+        else:
+            row.update(ticks=[dict(time_ms=t[0], cost_ms=t[1]*.001) for t in steps],
+                       completed_ms=sum(t[1] for t in steps)*.001)
+            groups[str(len(steps))] += 1
+            continue
+        row["unmatched"] = reason
+        skipped[reason] += 1
+    if not samples:
+        return None
+    samples.sort(key=lambda s: -s["wall_ms"])
+    return dict(frames=len(samples), by_completed_ticks=dict(sorted(groups.items())),
+                unmatched=dict(sorted(skipped.items())), worst=samples[:limit])
+
+
 def interval(record, start, stop):
     ticks = [x for x in record["ticks"] if start <= x[0] < stop]
     frames = [x for x in record["frames"] if start <= x[0] < stop]
@@ -129,7 +175,7 @@ def interval(record, start, stop):
     require(all(b[2] == a[2]+1 and b[0] >= a[0] for a, b in zip(frames, frames[1:])),
             "frame sequence interrupted")
     return dict(window_ms=[start, stop], step_ms=step, engine_tick_ms=distribution(ticks, True),
-                frame_ms=distribution(frames, False))
+                frame_ms=distribution(frames, False), frame_work=completed_steps(record, start, stop))
 
 
 def extract(data, name, platform, run=None, start=None, stop=None, deployment=False):
