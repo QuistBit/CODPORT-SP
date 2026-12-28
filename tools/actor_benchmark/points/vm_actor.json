@@ -1010,9 +1010,27 @@
     "actor": "-1",
     "metrics": [
       {
-        "anchor": "if(task->results)GSC_RUNTIME_FREE(task->results);",
-        "before": "C1PERF_BEGIN(\"VM\",\"result_free\",-1);",
-        "after": "C1PERF_END();"
+        "anchor": "GSC_RUNTIME_FREE(task->results);",
+        "before": "{C1PERF_BEGIN(\"VM\",\"result_free_actual\",-1);",
+        "after": "C1PERF_END();}"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_endon.inc",
+    "name": "endon_collect_retired",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "if(!r->endon_enabled||r->executing_task||r->entity_entry_depth)return;",
+        "after": "\n    C1PERF_WORK(\"retire_safe_entries\",1);C1PERF_WORK(\"retire_directory\",r->task_count);C1PERF_WORK(\"retire_visited\",r->task_count);"
+      },
+      {
+        "anchor": "task_results_clear(task);",
+        "before": "{\n                C1PERF_WORK(\"retire_clear_calls\",1);\n                C1PERF_WORK(\"retire_has_storage\",task->results||task->stack||task->wait_archive||task->depth||task->retired_depth||task->wait_without_arrays||task->wait_result_arrays);\n                ",
+        "after": "\n            }"
       }
     ]
   },
