@@ -214,12 +214,12 @@ void C1Perf_Begin(unsigned id,int actor){
     if(++depth>peak)peak=depth;
     v->start=now(0);
 }
-void C1Perf_End(void){
+static U64 endSpan(void){
     Scope *v;
     Clock duration,own;
-    if(!active())return;
-    if(!depth){fault|=UNBALANCED;return;}
-    if(--depth>=STACK)return;
+    if(!active())return 0;
+    if(!depth){fault|=UNBALANCED;return 0;}
+    if(--depth>=STACK)return 0;
     v=&stack[depth];
     duration=sub(now(0),v->start);
     own=sub(duration,v->child);
@@ -236,7 +236,12 @@ void C1Perf_End(void){
     record(&frame,v,duration,own);
     if(openSteps)record(&step,v,duration,own);
     sample(v->id,duration.time);
+    return duration.time;
 }
+void C1Perf_End(void){ (void)endSpan(); }
+#ifdef C1PERF_DRAW_HOT
+#include "c1draw_hot.inc"
+#endif
 void C1Perf_Work(unsigned site,U64 n){
     if(!active())return;
     if(site>=C1_SITE_COUNT){fault|=OVERFLOW;return;}
@@ -316,6 +321,9 @@ static int openTrace(const char*home){
     stream=_fdopen(fd,"wb");if(!stream){_close(fd);return 0;}
     setvbuf(stream,ioBuffer,_IOFBF,sizeof(ioBuffer));
     QueryPerformanceFrequency(&hz);
+#ifdef C1PERF_DRAW_HOT
+    drawOpen(home,(U64)hz.QuadPart);
+#endif
     pre[0]=0x31504241;pre[1]=mode;pre[2]=sizeof(c1Metadata)-1;pre[3]=BINS;
     return writeBytes(pre,sizeof(pre))&&writeBytes(&hz.QuadPart,sizeof(hz.QuadPart))&&
            writeBytes(c1Metadata,sizeof(c1Metadata)-1);
@@ -330,6 +338,9 @@ void C1Perf_Close(void){
     /* Quit can occur inside the next command frame. Only previously
      * sealed display frames contribute samples to the distributions. */
     settle(0);
+#ifdef C1PERF_DRAW_HOT
+    drawClose();
+#endif
     end.kind=4;end.flags=fault;end.peak=maxDepth;end.seq=seq;
     for(i=0;i<C1_SITE_COUNT;i++){
         for(j=0;j<BINS;j++)if(histogram[i][j])end.count++;
@@ -400,5 +411,8 @@ void C1Perf_Finish(void){
     encode(&frame,1,lastTime);
     if(fault||!writeBytes(batch,offset)){C1Perf_Abort();return;}
     settle(1);
+#ifdef C1PERF_DRAW_HOT
+    drawCommit();
+#endif
 }
 #endif

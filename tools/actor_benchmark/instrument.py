@@ -310,6 +310,72 @@ def boundaries(path, text):
     return text
 
 
+def draw_overlay(changes):
+    """Attach the exact measured draw to its stage and its tessellated inputs."""
+    shade, surface, submit = ("renderer/" + name for name in
+                              ("tr_shade.c", "tr_surface.c", "tr_cod1_turret_actor_submission.inc"))
+    if not {shade, surface, submit}.issubset(changes):
+        raise ValueError("the hot draw probe requires the matching renderer capture and backend")
+    text = changes[shade].decode("utf8")
+    mark = '#include "tr_local.h"'
+    text = once(text, mark, mark + '\n#include "c1draw_renderer.inc"')
+    mark = 'void RB_BeginSurface( shader_t *shader, int fogNum ) {'
+    text = once(text, mark, mark + "\n    C1Draw_Clear();")
+    # Keep the inner function and timing entirely intact. Only the generated
+    # wrapper receives the caller's stage and pass. Refuse unlabeled sites.
+    mark = 'static void R_DrawElements( int numIndexes, const glIndex_t *indexes ) {'
+    text = once(text, mark, mark.replace(" ) {", ", int c1Stage, const char *c1Pass ) {"))
+    mark = 'C1Measured_R_DrawElements(numIndexes, indexes);\n    C1Perf_End();'
+    text = once(text, mark, mark.replace('C1Perf_End();',
+                                         'C1Draw_Record(numIndexes, indexes, c1Stage, c1Pass);'))
+    calls = re.compile(r'\bR_DrawElements\( ([\w>.-]+, [\w>.-]+) \);')
+    labeled = 0
+    for func, stage, kind, expected in (
+        ("DrawTris", -1, "wire", 1),
+        ("C1Measured_DrawMultitextured", "stage", "multi", 1),
+        ("ProjectDlightTexture", -1, "dlight", 3),
+        ("RB_FogPass", -1, "fog", 1),
+        ("C1Measured_RB_IterateStagesGeneric", "stage", "generic", 1),
+        ("C1Measured_RB_StageIteratorVertexLitTexture", 0, "vertex", 1),
+        ("C1Measured_RB_StageIteratorLightmappedMultitexture", 0, "lightmap", 1),
+    ):
+        *_, start, end = definition(text, func)
+        body = text[start:end]
+        matches = list(calls.finditer(blank(body)))
+        count = len(matches)
+        for hit in reversed(matches):
+            i = hit.end(1)
+            body = body[:i] + f', {stage}, "{kind}"' + body[i:]
+        if count != expected:
+            raise ValueError(f"{func} has {count} draw sites, expected {expected}")
+        text = text[:start] + body + text[end:]
+        labeled += count
+    if len(re.findall(r'\bR_DrawElements\s*\(', blank(text))) != labeled + 1:
+        raise ValueError("unlabeled R_DrawElements call")
+    changes[shade] = text.encode("utf8")
+
+    text = changes[surface].decode("utf8")
+    for mark, var in (("RB_CHECKOVERFLOW(surface->numVerts, surface->numIndexes);", "surface"),
+                      ("RB_CHECKOVERFLOW( srf->numVerts, srf->numIndexes );", "srf")):
+        text = once(text, mark, mark + f"\n    C1Draw_Append({var}, {var}->numIndexes);")
+    changes[surface] = text.encode("utf8")
+
+    text = changes[submit].decode("utf8")
+    mark = "entity.cod1TurretActorSubmission=snapshot;*out=entity;return 1;"
+    text = once(text, mark, """for(i=0;i<capture->surfaceCount;i++){
+  const c1aa14Surface_t *s = &capture->surface[i];
+  const void *surface = compact ? (const void *)(snapshot->compact+i) : (const void *)(snapshot->geometry+i);
+  C1Draw_Source(surface, state.ownerNum, state.epochLo, state.epochHi, state.generation,
+                state.sampleTick, state.hModel, s->part, s->lod, s->localSurface,
+                snapshot->shader[i]->index, model->cod1TurretActor->definition.model[s->part]);
+ }
+ """ + mark)
+    changes[submit] = text.encode("utf8")
+    changes["renderer/c1draw_renderer.inc"] = (HERE / "c1draw_renderer.inc").read_bytes()
+    for name in ("c1draw_hot.h", "c1draw_hot.inc"):
+        changes["qcommon/" + name] = (HERE / name).read_bytes()
+
+
 def staging(root, points, *, hot=False, trace_memory=True):
     paths = defaultdict(list)
     for spec in points:
@@ -329,6 +395,8 @@ def staging(root, points, *, hot=False, trace_memory=True):
         text = boundaries(path, text)
         include = posixpath.relpath("qcommon/c1perf.h", posixpath.dirname(path))
         changes[path] = (f'#include "{include}"\n' + text).encode("utf-8")
+    if hot and "R_DrawElements" in sites.labels:
+        draw_overlay(changes)
     return changes, sites, original
 
 
@@ -360,6 +428,9 @@ def main():
             dest.write_bytes(data)
         header = args.out / "src/qcommon/c1perf.h"
         shutil.copyfile(HERE / header.name, header)
+        if "qcommon/c1draw_hot.h" in changes:
+            with header.open("ab") as out:
+                out.write(b'\n#include "c1draw_hot.h"\n')
         metadata = dict(version=1, sealed_edges=True, sites=sites.rows, hot=args.hot, memory=not args.no_memory,
                         inputs=original)
         blob = json.dumps(metadata, separators=(",", ":"), sort_keys=True)
