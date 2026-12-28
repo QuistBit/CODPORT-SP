@@ -45,6 +45,10 @@ static int G_Cod1ItemLifecycleOwns(const GscEntityRef*r){return 0;}
 static int G_Cod1ItemLifecycleSetOrigin(const GscEntityRef*r,const float*o,char*err,size_t n){assert(0);return 0;}
 static int EntityDeleteTriggerEligible(const GscEntityRef*r,const gentity_t*e){return 0;}
 static int EntityControlInlineModel(const gentity_t*e){return 0;}
+/* This fixture has no script-created health owner. */
+#define G_Cod1ScriptHealthOwner(r) 0
+#define G_Cod1ScriptHealthBody(r) (assert(0),0)
+#define G_Cod1ScriptHealthPose(...) (assert(0),0)
 static int ScriptItemBody(const GscEntityRef*r){return 0;}
 static void EntityError(char*e,size_t n,const char*m){if(n)snprintf(e,n,"%s",m);}
 static int lease(void*current){return current==&active&&active;}

@@ -12,6 +12,11 @@ int G_Cod1PathSpawnPointBorn(gentity_t *,const GscEntityRef *);
 void G_Cod1SpawnPointThink(gentity_t *);
 int G_Cod1SpawnPointCurrent(const GscEntityRef *);
 int G_Cod1PathSpawnWorldReady(void);
+/* Typed script constructor. A script kit owns no ammo, delayed think or BSP birth. */
+int G_Cod1ScriptHealthInstall(const GscEntityRef*,gitem_t*,int,const float[3],int);
+int G_Cod1ScriptHealthOwner(const GscEntityRef*);
+int G_Cod1ScriptHealthBody(const GscEntityRef*);
+int G_Cod1ScriptHealthPose(const GscEntityRef*,const float[3],int);
 /* Actual static-health BSP constructor/finish phases, filter-only ownership. */
 int G_Cod1PathHealthStart(gentity_t*,gitem_t*,GscEntityRef*);
 void G_Cod1PathHealthPending(gentity_t*,const GscEntityRef*);

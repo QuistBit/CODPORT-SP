@@ -628,6 +628,10 @@ static int EntitySetOrigin( void *user, const GscEntityRef *ref,
         return 0;
     }
     ent = &g_entities[ref->slot];
+    if ( ent->s.eType==ET_ITEM && G_Cod1ScriptHealthOwner(ref) ) {
+        if ( G_Cod1ScriptHealthPose(ref,origin,0) ) return 1;
+        EntityError(error,size,"script health position lost its live owner");return 0;
+    }
     blend=G_Cod1SoundBlendCurrent(ref);
     if ( !origin || !ent->classname || !C1SM_ScriptHull(ent) || ent->r.bmodel ||
          (ent->r.contents && strcmp(ent->classname,"script_model")) ||
@@ -1021,6 +1025,10 @@ static int EntitySetAngles( void *user, const GscEntityRef *ref,
         return 0;
     }
     ent = &g_entities[ref->slot];
+    if ( ent->s.eType==ET_ITEM && G_Cod1ScriptHealthOwner(ref) ) {
+        if ( G_Cod1ScriptHealthPose(ref,angles,1) ) return 1;
+        EntityError(error,size,"script health angles lost their live owner");return 0;
+    }
     turret=G_Cod1TurretFactoryOwns(ref);
     if(!angles||!ent->classname||ent->r.bmodel||
        !(turret||(C1SM_ScriptHull(ent)&&ent->s.eType==ET_GENERAL&&

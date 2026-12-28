@@ -8,9 +8,10 @@
 #include "g_cod1_item_lifecycle.h"
 void Use_Item(gentity_t*,gentity_t*,gentity_t*);
 typedef struct {
- gentity_t snapshot;gitem_t item;int phase,modelIndex,itemIndex,due;
+ gentity_t snapshot;gitem_t item;int phase,modelIndex,itemIndex,due,script;
  const char*name;char nameText[128],modelText[MAX_QPATH],classText[MAX_QPATH];
 } C1HealthMask;
+enum { C1_HEALTH_SCRIPT_START = 5 };
 static C1HealthMask cod1HealthMasks[MAX_GENTITIES];
 static int cod1HealthReadBusy;
 static int Cod1HealthSnapshotMatches(const gentity_t*e,const C1HealthMask*h){
@@ -154,8 +155,15 @@ void G_Cod1PathHealthPending(gentity_t*e,const GscEntityRef*ref){
 int G_Cod1PathHealthFinishStart(gentity_t*e,GscEntityRef*out){
  GscEntityRef ref;C1HealthMask*h;C1PathEntityRecord*r;gentity_t expected;
  if(!out||!G_Cod1EntityCapture(e,&ref))return 0;r=cod1PathEntities+ref.slot;h=cod1HealthMasks+ref.slot;
- if((r->kind!=8&&r->kind!=9)||r->entity.epoch!=ref.epoch||r->entity.generation!=ref.generation||
-    r->birth!=3||!r->present||h->phase!=2)return 0;
+ if((r->kind!=8&&r->kind!=9)||r->entity.epoch!=ref.epoch||r->entity.generation!=ref.generation)return 0;
+ if(h->script){
+  /* A live script invokes 1C080 in this dispatch. Never turn a refused
+   * immediate body into either a delayed BSP item or a legacy item. */
+  if(r->kind!=8||r->birth!=C1_HEALTH_SCRIPT_START||r->present||h->phase!=1||
+     memcmp(e,&h->snapshot,sizeof(*e))||!Cod1HealthResource(&ref))return -1;
+  h->phase=3;*out=ref;return 1;
+ }
+ if(r->birth!=3||!r->present||h->phase!=2)return 0;
  expected=h->snapshot;expected.nextthink=0;expected.scriptStatusCurrent=expected.scriptStatus;
  if(level.time<h->due||memcmp(e,&expected,sizeof(expected))||memcmp(e->item,&h->item,sizeof(h->item))){
   r->present=0;h->phase=-1;return -1;
@@ -174,9 +182,10 @@ void G_Cod1PathHealthFinished(gentity_t*e,const GscEntityRef*ref){
     e->item!=bg_itemlist+h->itemIndex||memcmp(e->item,&h->item,sizeof(h->item))||
     !e->r.linked||e->r.contents!=(CONTENTS_TRIGGER|CONTENTS_ITEM)||e->s.eType!=ET_ITEM||
     e->s.modelindex!=h->itemIndex||e->s.modelindex2!=h->modelIndex||e->client||
-    e->think!=FinishSpawningItem||e->nextthink||e->touch!=Touch_Item_Auto||e->use!=Use_Item)return;
+    (h->script?(r->kind!=8||r->birth!=C1_HEALTH_SCRIPT_START||e->think!=NULL):e->think!=FinishSpawningItem)||
+    e->nextthink||e->touch!=Touch_Item_Auto||e->use!=Use_Item)return;
  if(!Cod1HealthResource(ref))return;
- h->snapshot=*e;h->phase=4;r->present=1;
+ h->snapshot=*e;h->phase=4;r->present=1;if(h->script)r->birth=3;
 }
 void G_Cod1PathHealthHandoff(const GscEntityRef*ref){
  C1PathEntityRecord*r;C1HealthMask*h;gentity_t*e;

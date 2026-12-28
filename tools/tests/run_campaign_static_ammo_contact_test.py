@@ -184,6 +184,12 @@ static int G_Cod1VehicleScriptTree(const GscEntityRef *q,GscTreeModel *tree){
 #define ItemPreparedMutation() 1
 #define ScriptItemService() 1
 #define ScriptItemClass(...) (-1)
+/* Only static ammunition is requested here. A health resource query
+ * or a commit on this path would indicate cross-class dispatch. */
+#define ScriptHealthClass(n,r) (strncmp(n,"item_health",11)?-1:(abort(),0))
+#define LiveItemModelResource(...) (abort(),0)
+#define G_Cod1ScriptHealthInstall(...) (abort(),0)
+#define G_Cod1ScriptHealthBody(...) (abort(),0)
 #define LiveItemCurrent(p) ((p)->active)
 #define LiveItemBegin(a,b) (cod1LiveItemGuard.active=1)
 #define LiveItemEnd() (cod1LiveItemGuard.active=0)

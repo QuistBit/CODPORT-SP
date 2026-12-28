@@ -1196,6 +1196,7 @@ Parses textual entity definitions out of an entstring and spawns gentities.
 ==============
 */
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+#include "g_cod1_script_health.inc"
 #include "g_cod1_render_bsp_spawn.inc"
 #define RT_BSP_VIEWER (rtBsp.active)
 #else

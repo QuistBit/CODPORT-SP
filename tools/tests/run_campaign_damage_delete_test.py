@@ -79,6 +79,10 @@ static int EntityTriggerOriginEligible(const gentity_t*e){return 0;}
 static int G_Cod1SoundBlendCurrent(const GscEntityRef*r){return 0;}
 static int EntityVisibilityEligible(const gentity_t*e){return 0;}
 static int G_Cod1ItemLifecycleOwns(const GscEntityRef*r){return item;}
+/* This fixture has no script-created health owner. */
+#define G_Cod1ScriptHealthOwner(r) 0
+#define G_Cod1ScriptHealthBody(r) (assert(0),0)
+#define G_Cod1ScriptHealthPose(...) (assert(0),0)
 static int ScriptItemBody(const GscEntityRef*r){assert(0);return 0;}
 #define G_Cod1TriggerMultipleTouch 41
 typedef struct {

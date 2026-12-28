@@ -329,13 +329,9 @@ static int LiveItemClass(const char *name,Cod1LiveItem *out) {
     memset(&r,0,sizeof(r));r.cap=cap;r.wp=wp;r.descriptor=d;
     r.count=d.quantity>0?d.quantity:1;*out=r;return 1;
 }
-static int LiveItemResource(Cod1LiveItem *row) {
+static int LiveItemModelResource(Cod1LiveItem *row) {
     cod1ModelPrecache_t precache;cod1ModelResourceReference_t query,result;
     char name[MAX_STRING_CHARS];int i,empty=0,slot;
-    if(!LiveItemCurrent(&cod1LiveItemGuard)||
-       cod1LiveItemGuard.services.interaction_item(cod1LiveItemGuard.services.user,row->wp,
-            &row->itemIndex,&row->itemRow)!=1 || !LiveItemCurrent(&cod1LiveItemGuard)||
-       row->itemIndex<1||row->itemIndex>=MAX_ITEMS||!row->itemRow)return 0;
     memset(&precache,0,sizeof(precache));precache.version=COD1_PRECACHE_VERSION;precache.bytes=sizeof(precache);
     Q_strncpyz(precache.name,row->descriptor.models[0],sizeof(precache.name));
     if(!LiveItemCurrent(&cod1LiveItemGuard))return 0;
@@ -364,6 +360,34 @@ static int LiveItemResource(Cod1LiveItem *row) {
     trap_GetConfigstring(CS_MODELS+empty,name,sizeof(name));
     if(!LiveItemCurrent(&cod1LiveItemGuard)||strcmp(name,precache.name))return 0;
     row->modelSlot=empty;return 1;
+}
+static int LiveItemResource(Cod1LiveItem *row) {
+    if(!LiveItemCurrent(&cod1LiveItemGuard)||
+       cod1LiveItemGuard.services.interaction_item(cod1LiveItemGuard.services.user,row->wp,
+            &row->itemIndex,&row->itemRow)!=1 || !LiveItemCurrent(&cod1LiveItemGuard)||
+       row->itemIndex<1||row->itemIndex>=MAX_ITEMS||!row->itemRow)return 0;
+    return LiveItemModelResource(row);
+}
+
+/* Only a miss in the ordered dynamic registration search reaches the
+ * compiled item table. The transport index identifies an IT_HEALTH row,
+ * never an inventory weapon slot. No pickup quantity comes from that row. */
+static int ScriptHealthClass(const char *name,Cod1LiveItem *row) {
+    cod1ItemDescriptor_t descriptor;
+    int i,k=!strcmp(name,"item_health_small")?67:!strcmp(name,"item_health")?68:
+        !strcmp(name,"item_health_large")?69:0;
+    if(!k)return -1;
+    if(!CI_Descriptor(k,&descriptor)||descriptor.index!=k||descriptor.dynamic||
+       descriptor.type!=3||strcmp(descriptor.classname,name)||
+       descriptor.quantity!=(k==67?10:k==68?25:50)||
+       !descriptor.model_present[0]||!descriptor.models[0][0]||
+       bg_numItems<=0||bg_numItems>MAX_ITEMS)return 0;
+    for(i=1;i<bg_numItems;i++)if(bg_itemlist[i].classname&&!strcmp(bg_itemlist[i].classname,name)){
+        if(bg_itemlist[i].giType!=IT_HEALTH)return 0;
+        memset(row,0,sizeof(*row));
+        row->descriptor=descriptor;row->itemIndex=i;return 1;
+    }
+    return 0;
 }
 static int LiveItemResourceCurrent(const Cod1LiveItem *row) {
     cod1ModelResourceReference_t query=row->resource,expected,result;
@@ -465,7 +489,7 @@ refuse:if(!ok)LiveItemError(error,size,"R216 item adoption lost exact map, class
 int G_Cod1ItemLifecycleSpawn(const char *input,const float position[3],int32_t flags,
     GscEntityRef *out,char *error,size_t size) {
     char classname[64];vec3_t origin,angles={0,0,0};Cod1LiveItem row;
-    GscEntityRef ref;gentity_t *e=NULL;int ok=0,selected=-1;size_t length;
+    GscEntityRef ref;gentity_t *e=NULL;int ok=0,selected=-1,health=-1;size_t length;
     const char *why="item spawn requires a complete current linked item";
     if(!ItemPreparedMutation())return 0;
     if(!LiveItemBuffers(input,64,out,sizeof(*out),error,size)||
@@ -478,16 +502,21 @@ int G_Cod1ItemLifecycleSpawn(const char *input,const float position[3],int32_t f
     if(ScriptItemService()){
         selected=ScriptItemClass(classname,&row,error,size);
         if(!selected)return 0;
-        if(selected<0)why="script item class has no registered match";
+        if(selected<0){
+            health=ScriptHealthClass(classname,&row);
+            if(!health){why="script health has no current static item binding";goto refuse;}
+            why="script item class has no registered match";
+        }
     }
-    if(selected<0&&!LiveItemClass(classname,&row))goto refuse;
+    if(selected<0&&health<0&&!LiveItemClass(classname,&row))goto refuse;
     why="item spawn lacks a current map and registry";
     if(!LiveItemBegin(NULL,NULL))goto refuse;
     cod1LiveItemGuard.sourceClass=input;cod1LiveItemGuard.sourceClassBytes=length+1;
     memcpy(cod1LiveItemGuard.sourceClassCopy,classname,length+1);
     cod1LiveItemGuard.sourceVector=position;memcpy(cod1LiveItemGuard.sourceVectorCopy,origin,sizeof(origin));
     why="item spawn lacks a current interaction row, model or slot";
-    if(!LiveItemResource(&row)||!LiveItemCurrent(&cod1LiveItemGuard)||
+    if(!(health>0?LiveItemModelResource(&row):LiveItemResource(&row))||
+       !LiveItemCurrent(&cod1LiveItemGuard)||
        cod1LiveItemSerial==UINT64_MAX||level.num_entities>ENTITYNUM_MAX_NORMAL||
        (level.num_entities==ENTITYNUM_MAX_NORMAL&&!G_EntitiesFree()))goto done;
     if(row.immediate){
@@ -504,7 +533,13 @@ int G_Cod1ItemLifecycleSpawn(const char *input,const float position[3],int32_t f
     if(!LiveItemCurrent(&cod1LiveItemGuard)||!G_Cod1EntitySameAllocation(&ref))goto cleanup;
     e->classname=G_NewString(classname);
     if(!LiveItemCurrent(&cod1LiveItemGuard)||!G_Cod1EntitySameAllocation(&ref))goto cleanup;
-    ok=LiveItemInstall(&ref,&row,flags,origin,angles,row.count);
+    if(health>0){
+        why="script health requires a registered model and current linked world item";
+        ok=LiveItemResourceCurrent(&row)&&G_Cod1EntitySameAllocation(&ref)&&
+            row.itemIndex<bg_numItems&&
+            G_Cod1ScriptHealthInstall(&ref,&bg_itemlist[row.itemIndex],row.modelSlot,origin,flags)&&
+            LiveItemResourceCurrent(&row)&&G_Cod1ScriptHealthBody(&ref);
+    }else ok=LiveItemInstall(&ref,&row,flags,origin,angles,row.count);
     if(ok&&row.immediate)ok=ScriptItemLinkBorn(&ref);
     if(ok&&LiveItemBuffers(position,sizeof(vec3_t),out,sizeof(*out),error,size))*out=ref;
     else ok=0;
