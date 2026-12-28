@@ -306,6 +306,10 @@
         "before": "C1PERF_WORK(\"statement_enter\",1);"
       },
       {
+        "anchor": "        nextRead=0;",
+        "before": "        if(entryRead){C1PERF_WORK(\"gs_local_next\",1);}\n"
+      },
+      {
         "anchor": "    else array_task_suspend(r,task);",
         "after": "if(task->status==TASK_SLEEP) C1PERF_WORK(\"results_sleep\",1); if(task->status==TASK_EVENT) C1PERF_WORK(\"results_wait_event\",1);"
       },

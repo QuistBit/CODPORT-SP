@@ -717,8 +717,78 @@ static void composite_program_cases(void){
     memset(&program,0,sizeof(program));
     puts("PASS paired developer program, 13 independent fallback cases and immediate owner retirement");
 }
+static int program_pair(uint64_t token,uint64_t epoch,uint64_t id){
+    assert(!"a statement read cannot call the Session shortcut");
+    return 0;
+}
+static Counts statement_trial(int effect,int link,int watch,int amount){
+    Task*t=setup_pair();
+    GscBreakdown55 scope={0};
+    int budget=amount;
+    DevBlock skip={0};Value result={0};
+    assemble(EMPTY_RETURN);
+    if(link)runtime.readonly_context.developer_after_program=program_pair;
+    scope.clock=clock_read;runtime.r55_breakdown_scope=watch?&scope:NULL;
+    t->initial_thread_result=&result;
+    /* Exercise a sequence with identical work on both sides. */
+    instructions[1].kind=I_JZ;instructions[1].expr=1;instructions[1].dest=4;
+    instructions[2].kind=I_JUMP;instructions[2].dest=3;
+    instructions[3].kind=I_EMPTY;instructions[4].kind=I_SET;
+    instructions[4].expr=1;strcpy(instructions[4].name,"x");
+    if(effect==1){
+        skip.code_start=2;skip.code_end=4;program.dev_blocks=&skip;program.dev_count=1;
+    }
+    if(effect==2||effect==3){
+        instructions[4].expr=5;
+        instructions[5].expr=0;
+        fail_read=effect==3;
+    }
+    if(effect==4){instructions[3].kind=I_WAIT;instructions[3].expr=0;}
+    if(effect==5){runtime.readonly_context.developer_program.receipt=13;}
+    if(effect==6){t->certificate.serial=0;}
+    if(effect==7){runtime.native_readonly_scan=0;}
+    if(effect==8){t->map_certificate=runtime.anim_data;}
+    if(effect==9){t->map_certificate.receipt=0;}
+    if(effect==10){instructions[2].kind=I_JZ;instructions[2].expr=0;instructions[2].dest=4;}
+    if(effect==11){expressions[0].number=0;expressions[0].integer_value=0;}
+    if(effect==12){instructions[1].kind=I_CALL;instructions[1].target=1;instructions[1].argc=0;}
+    assert(push_frame(&runtime,t,0,NULL,0,&t->initial_self,0));
+    if(amount==2){
+        assert(!run_task_results(&runtime,t,&budget)&&runtime.error[0]&&budget==-1);
+    }else{
+        assert(run_task_results(&runtime,t,&budget)==(effect!=3));
+        if(effect==4){
+            int before=actors;
+            assert(t->status==TASK_SLEEP);live=0;t->status=TASK_READY;
+            assert(!run_task_results(&runtime,t,&budget)&&actors>before);
+        }
+        assert(!t->depth&&t->status==TASK_DEAD&&!runtime.error[0]);
+        if(effect==3||effect==4)assert(t->context_retired&&result.kind==V_UNDEFINED);
+        else assert(result.kind==V_NUMBER&&result.number==(effect==11?0:1));
+        assert(host_reads==((effect==2||effect==3)?1:0));
+        assert(watch?(ticks>0&&!scope.failures):!ticks);
+    }
+    t->initial_thread_result=NULL;
+    runtime.r55_breakdown_scope=NULL;
+    program.dev_blocks=NULL;program.dev_count=0;
+    return (Counts){owners,actors,allocations,amount-budget};
+}
+static void statement_cases(void){
+    for(int k=0;k<=12;k++) {
+        Counts a=statement_trial(k,0,0,8000),b=statement_trial(k,1,0,8000);
+        Counts c=statement_trial(k,0,1,8000),d=statement_trial(k,1,1,8000);
+        assert(a.steps==b.steps&&a.steps==c.steps&&c.steps==d.steps);
+        assert(!memcmp(&c,&d,sizeof(c)));
+        if(k==5||k==6||k==7)assert(!memcmp(&a,&b,sizeof(a)));
+        else assert(a.certs>b.certs&&a.reads>b.reads);
+        printf("edge=%d steps=%d certificates=%d/%d reads=%d/%d\n",k,a.steps,a.certs,b.certs,a.reads,b.reads);
+    }
+    statement_trial(0,0,0,2);statement_trial(0,1,0,2);
+    puts("PASS actor statements, branch, skip, call, wait, owner loss, callbacks, budget and fallback");
+}
 int main(void){
     int m,one=0;
+    statement_cases();
     composite_program_cases();
     actor_bound_cases();
     numeric_cases();

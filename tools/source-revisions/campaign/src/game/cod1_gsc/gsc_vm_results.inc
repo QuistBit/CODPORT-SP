@@ -1254,10 +1254,41 @@ static int array_container_scan_threshold(const GscRuntime *r) {
 }
 static int array_collect_at_boundary(GscRuntime *,Task *);
 static void array_task_suspend(GscRuntime *,Task *);
+/* A successful native read may cover the next dispatch in this same
+ * loop. The GAME actor and program bindings have no side effects on
+ * success. No other entity provider, observer, callback or suspended
+ * continuation can inherit the read. The caller only crosses local PC
+ * changes, statement cleanup and, for SET, a plain current-frame store. */
+static int results_actor_statement(GscRuntime *r,Task *task,const ResultsTask *state,int checked){
+    const GscReadOnlyContext *c=&r->readonly_context;
+    return results_native_entry(r,task,checked)&&task->results==state&&
+        r->entities_enabled&&r->entities.user==r->readonly_entity_user&&
+        r->entities.validate==r->readonly_entity_validate&&r->anim_data_enabled&&
+        r->animation_namespace_enabled&&!r->animation_refs_enabled&&
+        task->certificate.serial&&task->certificate.current&&
+        task->certificate.current==c->actor_current&&c->developer_after_program&&
+        r->map_actor_animations_enabled&&!r->program->developer_value_only&&
+        readonly_developer_selected(r,c)&&
+        readonly_certificate_matches(&r->anim_data,&c->developer_program)&&
+        readonly_certificate_matches(&r->anim_data,&c->animation)&&
+        (!task->map_certificate.receipt||
+         readonly_certificate_matches(&task->map_certificate,&c->map)||
+         readonly_certificate_matches(&task->map_certificate,&c->animation));
+}
+static int results_plain_local(const GscRuntime *r,const Frame *f,const Instr *i,const Value *v){
+    /* assignment validates some identity types through a provider.
+     * Only these classic stores leave all other frames' captures alone.
+     * The current statement has ended and cannot own a pending path. */
+    return f->classic&&!f->compact&&
+        (v->kind==V_UNDEFINED||v->kind==V_NUMBER||v->kind==V_STRING||
+         v->kind==V_LOCALIZED_STRING||v->kind==V_VECTOR||
+         v->kind==V_ENTITY||v->kind==V_LEVEL)&&!game_array_selected(r,i->name);
+}
 static int run_task_results(GscRuntime *r,Task *task,int *budget) {
     const GscProgram *g=r->program;const Instr *i;const Func *fun;
     ResultsTask *state;ResultsPending *p;Frame *f;int status,n,target,delay,passes;
     double ms;
+    int nextRead=0;
     array_task_dirty(r,task);
     results_take_spare(r,task);
     if(!task->results) {
@@ -1268,8 +1299,10 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
     state=task->results;
     state->suspended_frames=state->suspended_nodes=0;
     while(task->status==TASK_READY&&task->depth) {
-        int entryRead=0,statementFrame;
-        if(!flow_budget(r,budget,0)||!R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,0,&entryRead)))return 0;
+        int entryRead=nextRead,statementFrame;
+        nextRead=0;
+        if(!flow_budget(r,budget,0)||
+           (!entryRead&&!R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,0,&entryRead))))return 0;
         statementFrame=task->depth-1;
         if(task->depth>state->written_frames)state->written_frames=(unsigned char)task->depth;
         f=&task->frames[statementFrame];fun=&g->funcs[f->fn];p=&state->pending[statementFrame];
@@ -1297,14 +1330,21 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
                 Value undefined;memset(&undefined,0,sizeof(undefined));
                 if(!results_return(r,task,&undefined,0,entryRead))return 0;
                 continue;
-            } else {int next_pc=developer_skip_region(g,f->pc);if(next_pc!=f->pc){f->pc=next_pc;continue;}state->active[statementFrame]=1;p->instruction=f->pc++;}
+            } else {
+                int next_pc=developer_skip_region(g,f->pc);
+                if(next_pc!=f->pc){
+                    nextRead=results_actor_statement(r,task,state,entryRead);
+                    f->pc=next_pc;continue;
+                }
+                state->active[statementFrame]=1;p->instruction=f->pc++;
+            }
         }
         i=&g->code[p->instruction];status=1;
         if(p->boundary)status=results_loop(r,task,f,p,i->line,budget,entryRead);
         else switch(i->kind) {
           case I_EMPTY:break;
           case I_SET:
-            status=R55B_CALL(r,R55B_EVAL,results_eval_checked(r,task,f,i->expr,&p->value,i->line,budget,entryRead));
+            status=results_eval_data(r,task,f,i->expr,&p->value,i->line,budget,&entryRead);
             if(status==1&&!assignment(r,f,i->name,p->value,i->line))return 0;
             break;
           case I_GAME_SET:case I_MUTATE:
@@ -1341,7 +1381,9 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
                     NULL,p->args,i->args,i->argc,i->line))return 0;
                 break;
             }
-            status=R55B_CALL(r,R55B_EVAL,results_eval_checked(r,task,f,i->expr,&p->value,i->line,budget,entryRead));
+            if(i->kind==I_JZ){
+                status=results_eval_data(r,task,f,i->expr,&p->value,i->line,budget,&entryRead);
+            }else status=R55B_CALL(r,R55B_EVAL,results_eval_checked(r,task,f,i->expr,&p->value,i->line,budget,entryRead));
             if(status!=1)break;
             if(i->kind==I_JZ) {
                 if(!results_condition(r,&p->value,i->line,&passes))return 0;
@@ -1507,6 +1549,13 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
         /* A completed assignment has cleared path. Only ancestors below
          * key_index have been written. Keep them as roots through a yielding
          * loop condition, then clear them with the rest of this statement. */
+        /* I_JZ and I_SET use the final read after expression evaluation,
+         * never the guard preceding a host call. All other effects and
+         * every frame push, pop, yield or loop boundary discard the read. */
+        if(!p->boundary&&entryRead&&
+           (i->kind==I_EMPTY||i->kind==I_JUMP||i->kind==I_BREAK||i->kind==I_CONTINUE||
+            i->kind==I_JZ||(i->kind==I_SET&&results_plain_local(r,f,i,&p->value))))
+            nextRead=results_actor_statement(r,task,state,entryRead);
         results_clear_statement(state,statementFrame);
     }
     if(!task->depth)task->status=TASK_DEAD;
