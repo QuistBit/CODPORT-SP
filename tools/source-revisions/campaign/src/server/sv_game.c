@@ -32,6 +32,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "../qcommon/cod1_program_controls.h"
 #include "../qcommon/cod1_capsule_read.h"
 #include "../qcommon/cod1_registration_read.h"
+#include "../qcommon/cod1_sound_catalog.h"
 #include "sv_cod1_shared_api.h"
 #include "sv_cod1_dobj_pose.h"
 #include "sv_cod1_location_trace.h"
@@ -507,6 +508,12 @@ int SV_GameSystemCalls( int *args ) {
 		Cbuf_ExecuteText( args[1], VMA( 2 ) );
 		return 0;
 
+	case G_COD1_ALIAS_TABLES:
+		if (!gvm || currentVM != gvm || !gvm->dllHandle || !gvm->entryPoint) return 0;
+		return FS_Cod1AliasTables(VMA(1), args[2]);
+	case G_COD1_ALIAS_WAVES:
+		if (!gvm || currentVM != gvm || !gvm->dllHandle || !gvm->entryPoint) return 0;
+		return FS_Cod1AliasWaves(VMA(1), args[2]);
 	case G_FS_FOPEN_FILE:
 		return FS_FOpenFileByMode( VMA( 1 ), VMA( 2 ), args[3] );
 	case G_FS_READ:
@@ -1253,6 +1260,10 @@ static void SV_InitGameVM( qboolean restart ) {
 	/* Independent offer. An old module never sends this command. */
 	VM_Call(gvm, GAME_COD1_STATE_ABI, COD1_CAPSULE_READ_API,
 	        COD1_SPATIAL_VERSION, sizeof(cod1SpatialTraceQuery_t), sizeof(trace_t));
+
+	/* The native module can fall back to ordinary FS operations on every query. */
+	VM_Call(gvm, GAME_COD1_STATE_ABI, COD1_SOUND_CATALOG_API,
+	        G_COD1_ALIAS_TABLES, sizeof(cod1AliasCatalog_t), sizeof(cod1AliasWaves_t));
 
 	/* ABI checked; register before any GAME_INIT resource/registry intake. */
 	SV_Cod1NavigationBeginGameModule();

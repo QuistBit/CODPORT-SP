@@ -76,7 +76,7 @@ static int GscLoopSoundResolve(void*u,const char*alias){
  if(!GscLoopSoundCurrent(u))return -1;
  memset(&f,0,sizeof(f));f.user=u;f.current=GscLoopSoundCurrent;
  f.list=GscSoundList;f.read=GscSoundRead;f.release=GscSoundRelease;f.exists=GscSoundExists;
- status=Cod1LoopSoundResolve(&f,alias,s->map,&s->plan->first,&s->diag);
+ status=GscCatalogResolve(&f,alias,s->map,&s->plan->first,&s->diag,0,1,NULL);
  /* Commit exactly one descriptor. The client must confirm actual output. */
  if(status==COD1_SS_RESOURCE_READY&&(s->plan->first.count!=1||!GscLoopSoundProfile(s->plan->first.variants))){s->diag.reason=COD1_SS_REASON_UNSUPPORTED;return -1;}
  /* HELD resource admission is NOT a claim that the original alias is absent. */
@@ -106,9 +106,9 @@ static int GscLoopBlendPrepare(GscLoopSoundStage*s,const Cod1ScriptSoundOps*ops)
   s->plan=calloc(1,sizeof(*s->plan));if(!s->plan)return 0;
   memset(&f,0,sizeof(f));f.user=ops->user;f.current=GscLoopSoundCurrent;
   f.list=GscSoundList;f.read=GscSoundRead;f.release=GscSoundRelease;f.exists=GscSoundExists;
-  if(Cod1ScriptSoundResolveModeCached56(&f,q->alias,s->map,&s->plan->first,&s->diag,0,
+  if(GscCatalogResolve(&f,q->alias,s->map,&s->plan->first,&s->diag,0,
        COD1_SS_BLEND_LOOP,&gscSoundAbsence56)!=COD1_SS_RESOURCE_READY||s->plan->first.count!=1||
-     Cod1ScriptSoundResolveModeCached56(&f,q->second,s->map,&other,&s->diag,0,
+     GscCatalogResolve(&f,q->second,s->map,&other,&s->diag,0,
        COD1_SS_BLEND_LOOP,&gscSoundAbsence56)!=COD1_SS_RESOURCE_READY||other.count!=1)return 0;
   s->plan->second=other.variants[0];strcpy(s->plan->secondAlias,other.alias);
   r->plan=s->plan;

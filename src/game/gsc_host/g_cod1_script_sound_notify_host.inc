@@ -18,6 +18,12 @@ static int gscSoundStreamedSelected;
 static Cod1SSAbsentCache56 gscSoundAbsence56;
 #include "bg_cod1_sound_read56.inc"
 static Cod1SSReadBuffer56 gscSoundRead56;
+#ifdef COD1_SOUND_CATALOG_H
+#include "g_cod1_sound_catalog.inc"
+#else
+#define GscCatalogResolve Cod1ScriptSoundResolveModeCached56
+#define GscSoundCatalogReset() ((void)0)
+#endif
 static int GscSoundCurrent(void *user) {
  GscSoundCall *c=user;
  return c&&GscTestQuakeCurrent(&c->scene)&&G_Cod1EntitySameAllocation(&c->owner)&&
@@ -129,7 +135,7 @@ static int GscSoundResolve(void *user,const char *alias) {
     c->request.notify_valid &&
     G_Cod1GscFeature47(C1CP47_F_CAPTIONS)==1)
   profile=COD1_SS_LOADED_CAPTION_PROFILE;
- status=Cod1ScriptSoundResolveModeCached56(&files,alias,c->map,&c->plan,&c->diag,profile,0,&gscSoundAbsence56);
+ status=GscCatalogResolve(&files,alias,c->map,&c->plan,&c->diag,profile,0,&gscSoundAbsence56);
  if(status==COD1_SS_RESOURCE_READY){unsigned i;if(c->argc==1&&gscSoundOwners[c->owner.slot].pending.pending&&(gscSoundOwners[c->owner.slot].voiced||gscSoundOwners[c->owner.slot].loadedCaption||c->plan.variants[0].streamed)&&!GscSoundIndependentVoice(c)&&!GscSoundSeparateEffect(c)&&!GscSoundAutoOverlap(c)){c->diag.reason=COD1_SS_REASON_UNSUPPORTED;return -1;}for(i=1;i<c->plan.count;i++)if(c->plan.variants[i].streamed!=c->plan.variants[0].streamed || !!c->plan.variants[i].subtitle[0]!=!!c->plan.variants[0].subtitle[0]){c->diag.reason=COD1_SS_REASON_UNSUPPORTED;return -1;}}
  return status==COD1_SS_RESOURCE_READY?1:status==COD1_SS_RESOURCE_NONE?0:-1;
 }
@@ -205,7 +211,7 @@ static void GscSoundAutoSweep(int all){
    GscSoundStopPacket(id);
  }
 }
-static void GscSoundNotifyReset(void){unsigned i;GscSoundAutoSweep(1);Cod1SS_ReadReset56(&gscSoundRead56);Cod1SS_AbsentReset56(&gscSoundAbsence56);gscSoundNotifySelected=0;gscSoundStreamedSelected=0;for(i=0;i<MAX_GENTITIES;i++)GscSoundVoiceStop(&gscSoundOwners[i]);memset(gscSoundOwners,0,sizeof(gscSoundOwners));memset(gscSoundEvents,0,sizeof(gscSoundEvents));gscSoundEventCount=0;}
+static void GscSoundNotifyReset(void){unsigned i;GscSoundAutoSweep(1);GscSoundCatalogReset();Cod1SS_ReadReset56(&gscSoundRead56);Cod1SS_AbsentReset56(&gscSoundAbsence56);gscSoundNotifySelected=0;gscSoundStreamedSelected=0;for(i=0;i<MAX_GENTITIES;i++)GscSoundVoiceStop(&gscSoundOwners[i]);memset(gscSoundOwners,0,sizeof(gscSoundOwners));memset(gscSoundEvents,0,sizeof(gscSoundEvents));gscSoundEventCount=0;}
 static int GscSoundNotifyFlush(int now,char *error,size_t cap){
  unsigned i,count;int awakened;C1NOps ops=GscSoundNotifyOps();GscSoundEvent event;
  GscSoundAutoSweep(0);
@@ -327,7 +333,7 @@ static int GscSoundInvokeSelected(void *user,const GscEntityRef *owner,const cha
     !GscTestQuakeCurrent(&c.scene)||!c.scene.marker_ready||!G_Cod1EntitySameAllocation(owner)||owner->slot>=MAX_GENTITIES)goto refuse;
  c.owner=*owner;strcpy(c.alias,alias);c.argc=argc;if(request)c.request=*request;
  if(!G_Cod1EntityCapture(&g_entities[0],&c.recipient)||!GscTestQuakePlayerCurrent(&c.recipient))goto refuse;
- if(gscSoundEpoch!=owner->epoch){Cod1SS_ReadReset56(&gscSoundRead56);Cod1SS_AbsentReset56(&gscSoundAbsence56);GscSoundAutoSweep(1);gscSoundEpoch=owner->epoch;memset(gscSoundIndices,0,sizeof(gscSoundIndices));memset(gscSoundOwners,0,sizeof(gscSoundOwners));gscSoundRandom=1;}
+ if(gscSoundEpoch!=owner->epoch){GscSoundCatalogReset();Cod1SS_ReadReset56(&gscSoundRead56);Cod1SS_AbsentReset56(&gscSoundAbsence56);GscSoundAutoSweep(1);gscSoundEpoch=owner->epoch;memset(gscSoundIndices,0,sizeof(gscSoundIndices));memset(gscSoundOwners,0,sizeof(gscSoundOwners));gscSoundRandom=1;}
  trap_Cvar_VariableStringBuffer("mapname",c.map,sizeof(c.map));if(!GscSoundCurrent(&c))goto refuse;
  side=&gscSoundOwners[owner->slot];
  if(side->owner.epoch!=owner->epoch||side->owner.generation!=owner->generation){GscSoundVoiceStop(side);memset(side,0,sizeof(*side));side->owner=*owner;}

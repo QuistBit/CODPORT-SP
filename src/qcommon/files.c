@@ -2977,6 +2977,8 @@ qboolean FS_ComparePaks( char *neededpaks, int len, qboolean dlstring ) {
 	return qfalse; // We have them all
 }
 
+#include "fs_cod1_sound_catalog.inc"
+
 /*
 ================
 FS_Shutdown
@@ -2998,6 +3000,9 @@ void FS_Shutdown( qboolean closemfp ) {
 	}
 
 	// free everything
+#ifdef COD1_SOUND_CATALOG_H
+    FS_FreeAliasCatalog();
+#endif
     unzResetSoundAliasTables();
     for ( p = fs_searchpaths ; p ; p = next ) {
 		next = p->next;

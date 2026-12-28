@@ -320,6 +320,7 @@ static int GscTestCombatSourceCurrent(const GscCombatEventTicket*);
 #include "g_cod1_hud_elements_host.inc"
 #include "../g_cod1_r200_collision.h"
 #include "g_cod1_r200_collision_host.inc"
+#include "../../qcommon/cod1_sound_catalog.h"
 #include "g_cod1_script_sound_notify_host.inc"
 static int gscVehicleFramesSelected;
 static int gscOrdinaryBspSelected;

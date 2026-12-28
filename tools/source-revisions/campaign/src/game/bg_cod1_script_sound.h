@@ -296,8 +296,9 @@ static int Cod1SS_Basename(const char *s) {
 /* Full table scan, fail-closed on cross-table ambiguity. Original table merge/
  * override order has NOT been recovered. All eligible variants must exist;
  * there is no first-four truncation, direct-file shortcut, or RTCW fallback. */
-static Cod1SSResourceStatus Cod1ScriptSoundResolveModeCached56(const Cod1SSFiles *files,const char *alias,
- const char *map,Cod1SSPlan *out,Cod1SSDiagnostic *diag,int allowVoice,int loopMode,Cod1SSAbsentCache56 *cache) {
+static Cod1SSResourceStatus Cod1ScriptSoundResolveModeSource56(const Cod1SSFiles *files,const char *alias,
+ const char *map,Cod1SSPlan *out,Cod1SSDiagnostic *diag,int allowVoice,int loopMode,Cod1SSAbsentCache56 *cache,
+ int (*batch)(void *,const Cod1SSPlan *)) {
  char names[COD1_SS_LIST_BYTES],path[COD1_SS_PATH_BYTES],*data;size_t offsets[COD1_SS_TABLES],at=0,n,size;int count,i,j,read_ok,status,found=0,current;
  Cod1SSPlan result,candidate;Cod1SSDiagnostic detail;
  if(diag){diag->reason=COD1_SS_REASON_NONE;diag->line=0;}
@@ -324,12 +325,22 @@ static Cod1SSResourceStatus Cod1ScriptSoundResolveModeCached56(const Cod1SSFiles
   if(status==COD1_SS_RESOURCE_READY){if(found)return Cod1SS_Fail(diag,COD1_SS_REASON_AMBIGUOUS,0);result=candidate;strcpy(result.table,path);found=1;}
  }
  if(!found)return COD1_SS_RESOURCE_NONE;
+ if(batch){
+  if(files->current(files->user)!=1)return Cod1SS_Fail(diag,COD1_SS_REASON_STALE,0);
+  status=batch(files->user,&result);
+  if(files->current(files->user)!=1)return Cod1SS_Fail(diag,COD1_SS_REASON_STALE,0);
+  if(status==1){*out=result;return COD1_SS_RESOURCE_READY;}
+ }
  for(i=0;i<(int)result.count;++i){if(files->current(files->user)!=1)return Cod1SS_Fail(diag,COD1_SS_REASON_STALE,0);status=files->exists(files->user,result.variants[i].path);
   if(files->current(files->user)!=1)return Cod1SS_Fail(diag,COD1_SS_REASON_STALE,0);
   if(status!=1)return Cod1SS_Fail(diag,COD1_SS_REASON_MISSING_FILE,0);
  }
  if(files->current(files->user)!=1)return Cod1SS_Fail(diag,COD1_SS_REASON_STALE,0);
  *out=result;return COD1_SS_RESOURCE_READY;
+}
+static Cod1SSResourceStatus Cod1ScriptSoundResolveModeCached56(const Cod1SSFiles *files,const char *alias,
+ const char *map,Cod1SSPlan *out,Cod1SSDiagnostic *diag,int allowVoice,int loopMode,Cod1SSAbsentCache56 *cache) {
+ return Cod1ScriptSoundResolveModeSource56(files,alias,map,out,diag,allowVoice,loopMode,cache,NULL);
 }
 static Cod1SSResourceStatus Cod1ScriptSoundResolveMode(const Cod1SSFiles *files,const char *alias,
  const char *map,Cod1SSPlan *out,Cod1SSDiagnostic *diag,int allowVoice,int loopMode) {

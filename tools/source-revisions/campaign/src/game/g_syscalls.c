@@ -32,6 +32,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "../qcommon/cod1_program_controls.h"
 #include "../qcommon/cod1_capsule_read.h"
 #include "../qcommon/cod1_registration_read.h"
+#include "../qcommon/cod1_sound_catalog.h"
 #include "../qcommon/cod1_shared_dobj.h"
 #include "../qcommon/cod1_model_configstring_r50.h"
 
@@ -46,6 +47,7 @@ static int ( QDECL * syscall )( int arg, ... ) = ( int ( QDECL * )( int, ... ) )
 static int cod1ProgramControls;
 static int cod1ProgramValues;
 static int cod1ModelReads,cod1CapsuleReads;
+static int cod1AliasCatalogActive;
 static int cod1RegistrationReads;
 void dllEntry( int ( QDECL *syscallptr )( int arg,... ) ) {
 #if defined( __MACOS__ )
@@ -54,6 +56,7 @@ void dllEntry( int ( QDECL *syscallptr )( int arg,... ) ) {
 	cod1ProgramControls = 0;
 	cod1ProgramValues = 0;
 	cod1ModelReads = cod1CapsuleReads = 0;
+	cod1AliasCatalogActive = 0;
 	cod1RegistrationReads = 0;
 	syscall = syscallptr;
 }
@@ -230,6 +233,23 @@ int G_Cod1CapsuleReadsActive(void) {
 int trap_Cod1NavigationCapsule(const cod1SpatialTraceQuery_t *query,trace_t *result) {
     if(!G_Cod1CapsuleReadsActive())return COD1_SPATIAL_UNAVAILABLE;
     return syscall(G_COD1_NAVIGATION_CAPSULE,query,result);
+}
+
+int G_Cod1AcceptAliasCatalog(int marker, int tables, int waves) {
+    cod1AliasCatalogActive = marker == G_COD1_ALIAS_TABLES &&
+        tables == sizeof(cod1AliasCatalog_t) && waves == sizeof(cod1AliasWaves_t);
+    return cod1AliasCatalogActive ? COD1_SOUND_CATALOG_API : -1;
+}
+int G_Cod1AliasCatalogActive(void) {
+    return cod1AliasCatalogActive;
+}
+int trap_Cod1AliasTables(cod1AliasCatalog_t *out, int bytes) {
+    if (!cod1AliasCatalogActive || !out || bytes != sizeof(*out)) return 0;
+    return syscall(G_COD1_ALIAS_TABLES, out, bytes) == 1;
+}
+int trap_Cod1AliasWaves(const cod1AliasWaves_t *in, int bytes) {
+    if (!cod1AliasCatalogActive || !in || bytes != sizeof(*in)) return 0;
+    return syscall(G_COD1_ALIAS_WAVES, in, bytes) == 1;
 }
 
 int G_Cod1AcceptRegistrationReads(int marker, int version, int bytes) {
