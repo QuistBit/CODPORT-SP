@@ -2188,7 +2188,47 @@ static void operand_cases(void){
     puts("PASS nested operands, full push equivalence, short circuit, quotas, receivers and first-use guards");
 }
 
+/* A native child with N arguments leaves N dormant values when the
+ * next simple unary operand is delivered directly. Cancelling its wait
+ * must clear the full block, including every argument of the older call. */
+static void operand_cancellation_cases(void){
+    static const ResultsTask clean={0};
+    for(int refs=0;refs<2;refs++)for(int n=0;n<=MAX_PARAMS;n++){
+        Task *t=setup_pair();
+        ResultsTask *s=t->results;
+        GscRuntime *r=&runtime;
+        int budget=8000;
+        size_t head=0,tail=0;
+        assemble(NUMBER_FOUR);
+        expressions[6].argc=n;
+        for(int k=0;k<n;k++)expressions[6].args[k]=refs?4:0;
+        expressions[7]=(Expr){.kind=E_UNARY,.op='-',.a=6};
+        expressions[2]=(Expr){.kind=E_UNARY,.op='-',.a=0};
+        instructions[0].expr=7;
+        instructions[1].expr=2;
+        instructions[2]=(Instr){.kind=I_WAIT,.expr=0};
+        assert(push_frame(r,t,0,NULL,0,&t->initial_self,0));
+        r->lifetime_enabled=r->expand_map_tasks=r->r243_thread_start_enabled=1;
+        r->r237_frame_buckets_enabled=r->r238_array_value_cow_enabled=1;
+        r->lifetime_tasks[0]=t;r->r237_next_insertion=1;t->notify_slot=1;
+        assert(run_task_results(r,t,&budget)&&t->status==TASK_SLEEP&&t->wake_ms==1000);
+        assert(!r->error[0]&&s->completed_wait&&s->suspended_nodes==3&&!s->node_count);
+        assert(s->suspended_frames==1&&!s->active[0]&&s->nodes[1].argument==n);
+        for(int k=0;k<n;k++)assert(s->nodes[1].args[k].kind==(refs?V_ENTITY:V_NUMBER));
+        assert(t->depth==1&&t->frames->local_count==1&&t->frames->classic);
+        assert(t->frames->classic->locals[0].value.kind==V_NUMBER&&
+               t->frames->classic->locals[0].value.number==-1);
+        entity_task_retire(t);
+        assert(results_reclaim_prefix(r,t,&head,&tail)==s->pending);
+        results_reset_suspension(s,head,tail);assert(!memcmp(s,&clean,sizeof(*s)));
+        task_frames_clear(t);
+    }
+    memset(&runtime,0,sizeof(runtime));memset(&program,0,sizeof(program));
+    puts("PASS nested numeric and receiver arguments through wait cancellation and full block reset");
+}
+
 int main(void){
+    operand_cancellation_cases();
     direct_root_cases();
     operand_cases();
     fresh_checks();
