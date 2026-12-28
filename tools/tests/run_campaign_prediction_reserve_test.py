@@ -108,6 +108,10 @@ typedef struct {
  C1GARecord*tree,saved;
  c1XAnimTxn_t*xanim;
 } C1FaceFrameCall;
+/* Reserved prediction owns no map clock callback. */
+#define ActorMapClockInput(c) NULL
+#define ActorMapClockCommitOwner(c,checked) NULL
+#define ActorMapClockFrameAfter(c,checked) ActorMapClockFrame(c)
 static int ActorFaceFrameReadCurrent(C1FaceFrameCall*c){
  return c->tree==cod1GenericActors&&!memcmp(c->tree,&c->saved,sizeof(c->saved));
 }

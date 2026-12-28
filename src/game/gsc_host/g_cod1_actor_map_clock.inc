@@ -110,6 +110,15 @@ static int ActorMapClockCallBound(const C1FaceFrameCall*c){
 static const void*ActorMapClockInput(const C1FaceFrameCall*c){
     return c->current==ActorMapClockCurrent&&c->ctx==cod1MapActorCall?cod1MapActorCall:NULL;
 }
+/* Only the clock's own current callback ends in ActorMapClockOwner.
+ * The successful frame fence checks the entire actor, frame and graph.
+ * Up to the change walk only local reads follow. Keep both frame checks,
+ * including the borrowed allocation and the full tree. Do not retain a
+ * result across a write, provider, watched bank, mount or death lease. */
+static const void*ActorMapClockCommitOwner(const C1FaceFrameCall*c,const void*checked){
+    return checked&&checked==ActorMapClockInput(c)&&c->actor&&c->actor->alive&&
+        !c->actor->turretMount.mounted&&!cod1TurretWatches[0].base&&!cod1TurretWatches[1].base?checked:NULL;
+}
 static int ActorMapClockFrameAfter(const C1FaceFrameCall*c,const void*checked){
     if(!cod1MapActorCall)return ActorMapStepFrame(c)||ActorMapUpdateFrame(c);
     return c&&cod1FaceFrameOperation==c&&cod1GenericOperation.busy&&!cod1GenericOperation.cancelled&&
@@ -152,9 +161,9 @@ static int ActorMapClockRead(const C1FaceFrameCall*c,const C1GARecord*r){
     else if(memcmp(&cod1ControllerOperation.map.tree,&x->tree,sizeof(x->tree)))return 0;
     return ActorMapRowsCurrent(x,r);
 }
-static int ActorMapClockChanges(const C1FaceFrameCall*c,const c1XAnimTxn_t*tx){
+static int ActorMapClockChanges(const C1FaceFrameCall*c,const c1XAnimTxn_t*tx,const void*checked){
     unsigned i;
-    if(!ActorMapClockFrame(c)||tx!=c->xanim||tx->tree!=&cod1ActorXAnim[c->lease.actorIndex].tree||
+    if(!ActorMapClockFrameAfter(c,checked)||tx!=c->xanim||tx->tree!=&cod1ActorXAnim[c->lease.actorIndex].tree||
        tx->tree->revision!=tx->revision||tx->failed)return 0;
     for(i=0;i<tx->count;i++){
         const c1XAnimChange_t*e=tx->changes+i;

@@ -89,7 +89,8 @@ static int ActorGoalBuffers(const void*p,size_t n,void*t,size_t m,char*error,siz
 #define ActorGenericNameSet(...) abort()
 #define ActorReserveFrameMetadata(...) 1
 #define ActorXAnimAcceptMetadata(...) ((void)0)
-#define ActorMapClockChanges(c,t) 1
+#define ActorMapClockCommitOwner(c,checked) NULL
+#define ActorMapClockChanges(c,t,checked) 1
 #define ActorXAnimFrameMirror(...) ((void)0)
 #define G_Cod1ActorReserveSettled() 1
 #define ActorReserveExchange(...) (abort(),0)

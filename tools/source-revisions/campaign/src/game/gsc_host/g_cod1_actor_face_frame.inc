@@ -351,9 +351,10 @@ static int ActorMapClockPrivate(const void*,size_t);
 static int ActorMapClockCallBound(const C1FaceFrameCall*);
 static int ActorMapClockFrame(const C1FaceFrameCall*);
 static const void*ActorMapClockInput(const C1FaceFrameCall*);
+static const void*ActorMapClockCommitOwner(const C1FaceFrameCall*,const void*);
 static int ActorMapClockFrameAfter(const C1FaceFrameCall*,const void*);
 static int ActorMapClockRead(const C1FaceFrameCall*,const C1GARecord*);
-static int ActorMapClockChanges(const C1FaceFrameCall*,const c1XAnimTxn_t*);
+static int ActorMapClockChanges(const C1FaceFrameCall*,const c1XAnimTxn_t*,const void*);
 static int ActorFaceFramePrivate(const void *p,size_t n){
  if(ActorMapClockPrivate(p,n))return 1;
 #if defined(_MSC_VER) && defined(_M_IX86) && _M_IX86_FP >= 2
@@ -591,10 +592,14 @@ static int ActorReserveClock(C1GARecord *r,uint64_t frame,c1XAnimTxn_t *tx) {
 static int ActorXAnimFrameCommit(C1FaceFrameCall *c,const C1FaceFrame *next,c1XAnimTxn_t *tx,int zeroNotes) {
  C1GARecord *r=cod1GenericActors+c->lease.actorIndex;
  unsigned i;int previous,map;
+ /* Capture the callback identity before it runs. A foreign provider may
+  * rewrite the call, including its current function and context. */
+ const void*checked=ActorMapClockInput(c);
  if(!ActorFaceFrameReadCurrent(c) || tx->failed || tx->revision!=tx->tree->revision||
     next->count>sizeof(next->notes)/sizeof(next->notes[0]))return 0;
- map=ActorMapClockFrame(c);
- if(map&&!ActorMapClockChanges(c,tx))return 0;
+ checked=ActorMapClockCommitOwner(c,checked);
+ map=ActorMapClockFrameAfter(c,checked);
+ if(map&&!ActorMapClockChanges(c,tx,checked))return 0;
  for(i=0;i<tx->count;i++){
   const c1XAnimChange_t *e=tx->changes+i;
   if(!e->present && r->notify->pending[e->ordinal])return 0;
