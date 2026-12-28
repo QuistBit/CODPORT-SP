@@ -336,7 +336,11 @@ static int ActorGenericPrivate(const void *p,size_t n) {
     ActorOverlap(p,n,&cod1GenericReceipt,sizeof(cod1GenericReceipt))||ActorOverlap(p,n,&cod1GenericNotifyIdentity,sizeof(cod1GenericNotifyIdentity))||
     ActorOverlap(p,n,&cod1GenericOperation,sizeof(cod1GenericOperation))||
     ActorOverlap(p,n,cod1GenericOperation.stage,cod1GenericOperation.bytes)||ActorOverlap(p,n,cod1GenericOperation.nameStage,cod1GenericOperation.nameBytes)||ActorOverlap(p,n,cod1GenericOperation.notifyStage,cod1GenericOperation.notifyBytes))return 1;
- for(i=0;i<COD1_ACTOR_CAPACITY;i++)if((cod1NativeAnimEnabled&&ActorXAnimStoragePrivate(i,p,n))||ActorGenericNamesPrivate(p,n,cod1GenericActors+i)||ActorOverlap(p,n,cod1GenericActors[i].nodes,
+ /* For a nonempty span on a ready map, ActorMapTreeStorage has already
+  * checked every XAnim allocation for this exact p,n. Only address
+  * comparisons have occurred since. No decision survives this call. */
+ const int checkXAnim=cod1NativeAnimEnabled&&!(p&&n&&cod1MapTrees.ready);
+ for(i=0;i<COD1_ACTOR_CAPACITY;i++)if((checkXAnim&&ActorXAnimStoragePrivate(i,p,n))||ActorGenericNamesPrivate(p,n,cod1GenericActors+i)||ActorOverlap(p,n,cod1GenericActors[i].nodes,
      cod1GenericActors[i].nodes?C1GA_COUNT*sizeof(c1atl14Node_t):0)||ActorOverlap(p,n,cod1GenericActors[i].notify,cod1GenericActors[i].notify?sizeof(C1GANotifyState):0))return 1;
  if(cod1GenericLookEpoch && p && n){
   const uintptr_t address=(uintptr_t)p;
