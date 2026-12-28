@@ -288,6 +288,15 @@ _Static_assert(MAX_LOCALS<=32,"classic array root mask width");
 enum { TASK_READY, TASK_SLEEP, TASK_EVENT, TASK_DEAD };
 enum { EVENT_LEVEL=0, EVENT_ENTITY, EVENT_STRUCT, EVENT_VEHICLE_NODE };
 typedef struct ResultsTask ResultsTask;
+#define R243_THREAD_DEPTH 32u
+/* One empty interpreter workspace per observed, concurrent native level.
+ * A suspended expression never enters the pool. The array owns pointers
+ * only, no call eagerly allocates storage to reach this capacity. */
+typedef struct {
+    ResultsTask *empty[1u+R243_THREAD_DEPTH];
+    unsigned count, peak;
+    ControllerOwners spans;
+} ResultsPool;
 typedef struct {
     int scope;uint32_t struct_id;
     union {GscEntityRef owner;GscVehicleNodeRef vehicle;};
@@ -478,7 +487,7 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; Stac
                     Task *executing_task;
                     StateField *state_fields;int state_field_capacity,state_field_scan_end_plus1;uint32_t state_field_limit;int state_arena_busy;void *state_scratch;size_t state_scratch_bytes;
                     void *r329_cow_scratch;size_t r329_cow_scratch_bytes;
-                    ResultsTask *results_spare;
+                    ResultsPool results_pool;
                     ClassicFrameStorage *classic_spare;
                     ControllerOwners task_owners;
                     ControllerOwners stack_name_owners;
@@ -604,6 +613,37 @@ static int stack_frame_owners_private(const GscRuntime*,const void*,size_t);
 static int native_turret_storage_overlap(const GscRuntime*,const void*,size_t);
 static int prepared_entry_script_scope_private(const GscRuntime*,const void*,size_t);
 static size_t results_task_bytes(void);
+static GSC_STATE_INLINE int results_pool_overlap(const GscRuntime *r,const void *p,size_t n) {
+    const ResultsPool *pool=&r->results_pool;
+    unsigned i;
+    if(!pool->count)return 0;
+    if(pool->count==1)return Cod1ModelStringOverlap(p,n,pool->empty[0],results_task_bytes());
+    if(!controller_owners_may_overlap(&pool->spans,(int)pool->count,p,n))return 0;
+    for(i=0;i<pool->count;i++)
+        if(Cod1ModelStringOverlap(p,n,pool->empty[i],results_task_bytes()))return 1;
+    return 0;
+}
+static GSC_STATE_INLINE int results_pool_room(const GscRuntime *r) {
+    return r->results_pool.count<=r->results_pool.peak &&
+           r->results_pool.peak<=R243_THREAD_DEPTH;
+}
+/* Only a caller with room and exclusive ownership of a zero block
+ * enters here. No callback or heap operation occurs during transfer. */
+static void results_push_empty(GscRuntime *r,ResultsTask *storage) {
+    ResultsPool *pool=&r->results_pool;
+    pool->empty[pool->count++]=storage;
+    controller_owners_extend(&pool->spans,storage,results_task_bytes());
+    pool->spans.tracked=(int)pool->count;
+}
+/* Remove the complete ownership record before any disposal callback.
+ * A wide stale address interval can only trigger an exact scan. */
+static ResultsTask *results_pop_empty(GscRuntime *r) {
+    ResultsPool *pool=&r->results_pool;
+    ResultsTask *storage=pool->empty[--pool->count];
+    pool->empty[pool->count]=NULL;
+    pool->spans.tracked=(int)pool->count;
+    return storage;
+}
 static size_t task_directory_bytes(int);
 static GSC_STATE_INLINE int runtime_private_overlap(const GscRuntime*r,const void*p,size_t bytes){
  if(!r||!bytes)return 0;
@@ -617,7 +657,7 @@ static GSC_STATE_INLINE int runtime_private_overlap(const GscRuntime*r,const voi
   (r->state_fields&&Cod1ModelStringOverlap(p,bytes,r->state_fields,(size_t)r->state_field_capacity*sizeof(*r->state_fields)))||
   (r->state_scratch&&Cod1ModelStringOverlap(p,bytes,r->state_scratch,r->state_scratch_bytes))||
   (r->r329_cow_scratch&&Cod1ModelStringOverlap(p,bytes,r->r329_cow_scratch,r->r329_cow_scratch_bytes))||
-  (r->results_spare&&Cod1ModelStringOverlap(p,bytes,r->results_spare,results_task_bytes()))||
+  results_pool_overlap(r,p,bytes)||
   (r->classic_spare&&Cod1ModelStringOverlap(p,bytes,r->classic_spare,sizeof(*r->classic_spare)))||
   stack_frame_owners_private(r,p,bytes);
 }
@@ -8109,9 +8149,8 @@ void gsc_runtime_free(GscRuntime *runtime) {
         runtime->classic_spare=NULL;
         GSC_RUNTIME_FREE(spare);
     }
-    if(runtime->results_spare) {
-        ResultsTask *spare=runtime->results_spare;
-        runtime->results_spare=NULL;
+    while(runtime->results_pool.count) {
+        ResultsTask *spare=results_pop_empty(runtime);
         GSC_RUNTIME_FREE(spare);
     }
     dynamic_actor_release(&runtime->animation_namespace.actorIndex);

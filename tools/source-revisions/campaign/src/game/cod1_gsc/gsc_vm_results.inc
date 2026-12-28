@@ -149,10 +149,25 @@ static void *results_reclaim_prefix(const GscRuntime *r,const Task *task,
     return s->pending;
 }
 
-/* Terminal dispatches may supply the same spare as empty waits or
- * retired cancellations. Never transfer live operands or borrowed storage. */
+/* One running script plus the genuine nested thread starts observed
+ * in this VM. No block is allocated to fill the reserve. Only a
+ * verified empty suspension or a normal terminal dispatch can grow
+ * it. Partial expressions remain owned in place by their tasks. */
+static void results_note_depth(GscRuntime *r,const Task *task) {
+    unsigned level=r->r243_thread_start_depth;
+    if(level>r->results_pool.peak&&level<=R243_THREAD_DEPTH&&
+       r->executing_task==task&&task->status==TASK_READY&&
+       map_continuation_storage(r)&&r->native_readonly_scan==1&&
+       r->map_actor_animations_enabled&&!r->r55_breakdown_scope&&!r->placed_cohort&&
+       !r->stack_program.words&&!r->error[0]) {
+        r->results_pool.peak=level;
+    }
+}
+
+/* Only terminal points which used to release storage can donate here.
+ * Waits and cancelled tasks have separate eligibility checks. */
 static void task_results_finish(GscRuntime *r,Task *task) {
-    if(task->results && !task->stack && !task->wait_archive && !r->results_spare && r->lifetime_enabled && r->expand_map_tasks &&
+    if(task->results && !task->stack && !task->wait_archive && results_pool_room(r) && r->lifetime_enabled && r->expand_map_tasks &&
        !r->error[0] && task->status==TASK_DEAD && !task->context_retired &&
        !task->retained_owner_refs && !task->retained_archive_refs) {
         ResultsTask *storage=task->results;
@@ -167,16 +182,15 @@ static void task_results_finish(GscRuntime *r,Task *task) {
             memset(storage,0,offsetof(ResultsTask,nodes)+nodes*sizeof(ResultsNode));
             if(frames)memset(storage->pending,0,frames*sizeof(ResultsPending));
         }
-        r->results_spare=storage;
+        results_push_empty(r,storage);
     }
     task_results_clear(task);
 }
 
 static void results_take_spare(GscRuntime *r,Task *task) {
-    if(!task->results && r->results_spare) {
-        task->results=r->results_spare;
+    if(!task->results && r->results_pool.count) {
+        task->results=results_pop_empty(r);
         controller_owners_extend(&r->task_owners,task->results,sizeof(*task->results));
-        r->results_spare=NULL;
     }
 }
 static int results_same_value(const Value *a,const Value *b) {
@@ -375,7 +389,7 @@ static void task_results_suspend(GscRuntime *r,Task *task,uint64_t serial) {
        task->retained_owner_refs||task->retained_archive_refs||
        task->initial_thread_result||task->delivery_next||
        task==r->array_dispatch_root||task==r->map_model_start_root||
-       r->results_spare||!task->results)return;
+       !results_pool_room(r)||!task->results)return;
     s=task->results;
     if(s->completed_wait!=1||s->suspended_frames!=s->written_frames||
        s->suspended_nodes!=s->written_nodes||
@@ -387,7 +401,7 @@ static void task_results_suspend(GscRuntime *r,Task *task,uint64_t serial) {
     tail=(size_t)s->written_frames*sizeof(*s->pending);
     task->results=NULL;
     results_reset_suspension(s,head,tail);
-    r->results_spare=s;
+    results_push_empty(r,s);
 }
 /* A complete statement owns a contiguous argument prefix. Keep every
  * operand live through a yield. At completion reset the prefix, loop
@@ -1543,6 +1557,7 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
     double ms;
     int nextRead=0;
     array_task_dirty(r,task);
+    results_note_depth(r,task);
     results_take_spare(r,task);
     if(!task->results) {
         task->results=GSC_RUNTIME_CALLOC(1,sizeof(*task->results));

@@ -16,6 +16,13 @@ TEST = r"""
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include "gsc_fixture.c"
+/* These fixtures do not enter nested R243 dispatch. Retain the exact
+ * single-block checks including a null slot after a transfer. */
+static ResultsTask *single_empty(const GscRuntime *r){
+    const ResultsPool *pool=&r->results_pool;
+    assert(pool->count<=1 && (pool->empty[0]!=NULL)==(pool->count!=0));
+    return pool->empty[0];
+}
 void G_Printf(const char*fmt,...) {(void)fmt;}
 
 static GscProgram *program;
@@ -104,7 +111,7 @@ int main(void) {
     t=task_at(vm,0);other=task_at(vm,tasks-1);
     assert(run_task_results(vm,t,&budget));held=t->results;
     span(held,sizeof(*held));
-    task_results_finish(vm,t);assert(!t->results&&vm->results_spare==held);
+    task_results_finish(vm,t);assert(!t->results&&single_empty(vm)==held);
     span(held,sizeof(*held));
     assert(run_task_results(vm,other,&budget)&&other->results==held);
     span(held,sizeof(*held));

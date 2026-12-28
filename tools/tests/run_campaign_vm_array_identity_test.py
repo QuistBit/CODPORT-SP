@@ -892,7 +892,7 @@ static void check_wait_workspace(void){
             other.status=TASK_READY;
             if(child)v.executing_task=&other;
 #define KEEP(change,undo) do{change;task_results_suspend(&v,t,serial);undo; \
-    assert(!v.results_spare&&!memcmp(t,&saved,sizeof(saved))&&!memcmp(&before,&result,sizeof(result))); \
+    assert(!v.results_pool.count&&!memcmp(t,&saved,sizeof(saved))&&!memcmp(&before,&result,sizeof(result))); \
     ++rejected;}while(0)
             KEEP(t->host_entry_pins=1,t->host_entry_pins=0);
             KEEP(t->retained_owner_refs=1,t->retained_owner_refs=0);
@@ -920,14 +920,14 @@ static void check_wait_workspace(void){
             KEEP(result.suspended_frames--,result.suspended_frames++);
             KEEP(t->frame_sequence--,t->frame_sequence++);
             KEEP(t->serial++,t->serial--);
-            v.results_spare=&occupied;
+            results_push_empty(&v,&occupied);
             task_results_suspend(&v,t,serial);
-            assert(v.results_spare==&occupied&&!memcmp(t,&saved,sizeof(saved))&&!memcmp(&before,&result,sizeof(result)));
+            assert(v.results_pool.count==1&&v.results_pool.empty[0]==&occupied&&!memcmp(t,&saved,sizeof(saved))&&!memcmp(&before,&result,sizeof(result)));
             ++rejected;
-            v.results_spare=NULL;
+            assert(results_pop_empty(&v)==&occupied);
 #undef KEEP
             task_results_suspend(&v,t,serial);
-            assert(!t->results&&v.results_spare==&result&&!memcmp(&zero,&result,sizeof(result)));
+            assert(!t->results&&v.results_pool.count==1&&v.results_pool.empty[0]==&result&&!memcmp(&zero,&result,sizeof(result)));
             saved.results=NULL;
             assert(!memcmp(&saved,t,sizeof(saved)));
             assert(runtime_private_overlap(&v,(const char*)&result+sizeof(result)-1,1));
@@ -935,7 +935,7 @@ static void check_wait_workspace(void){
             v.executing_task=NULL;
             wait_compare(t,roots);
             results_take_spare(&v,&other);
-            assert(!v.results_spare&&other.results==&result);
+            assert(!v.results_pool.count&&other.results==&result);
             other.results->nodes[0].expression=29;
             assert(!memcmp(&saved,t,sizeof(saved)));
             if(roots){
@@ -947,8 +947,90 @@ static void check_wait_workspace(void){
     }
     printf("PASS workspace transfers %u protected %u bytes %zu\n",passed,rejected,sizeof(result));
 }
+/* Only a genuine running invocation can extend the observed depth.
+ * Alternate clean suspensions and normal completion. Partial tasks,
+ * the first block beyond capacity and aliased host buffers stay private. */
+static void check_results_depth(void){
+    static const ResultsTask clean;
+    static Task recipient;
+    ResultsTask *blocks[R243_THREAD_DEPTH+2];
+    int levels[]={0,1,2,7,R243_THREAD_DEPTH};
+    unsigned i,k,moves=0;
+    for(k=0;k<sizeof(levels)/sizeof(*levels);k++){
+        const unsigned level=(unsigned)levels[k];
+        Task *t=wait_owner(TASK_READY);
+        t->results=NULL;t->depth=1;t->frame_sequence=1;
+        v.r243_thread_start_depth=R243_THREAD_DEPTH+1;
+        v.executing_task=t;
+        results_note_depth(&v,t);assert(!v.results_pool.peak);
+        v.r243_thread_start_depth=level;
+        v.native_readonly_scan=0;
+        results_note_depth(&v,t);assert(!v.results_pool.peak);
+        v.native_readonly_scan=1;
+        v.executing_task=NULL;
+        results_note_depth(&v,t);assert(!v.results_pool.peak);
+        v.executing_task=t;
+        results_note_depth(&v,t);assert(v.results_pool.peak==level);
+        v.r243_thread_start_depth=0;
+        results_note_depth(&v,t);assert(v.results_pool.peak==level);
+        v.executing_task=NULL;
+        /* Finish releases every frame of the previous task. Each donor
+         * here is a distinct invocation, including the overflow refusal. */
+        for(i=0;i<level+2;i++){
+            assert(!t->results);
+            memset(t,0,sizeof(*t));
+            t->serial=i+2;t->depth=1;t->frame_sequence=1;
+            ResultsTask *s=GSC_RUNTIME_CALLOC(1,sizeof(*s));assert(s);blocks[i]=s;
+            s->nodes[0].argument=MAX_PARAMS;
+            s->nodes[0].args[MAX_PARAMS-1].kind=V_LEVEL;
+            s->written_nodes=s->written_frames=1;t->results=s;
+            if((i&1)&&i<=level){
+                t->status=TASK_DEAD;
+                task_results_finish(&v,t);
+            }else{
+                t->status=i?TASK_EVENT:TASK_SLEEP;
+                v.executing_task=t;results_mark_suspension(&v,t);v.executing_task=NULL;
+                assert(s->suspended_frames==1&&s->suspended_nodes==1);
+                s->completed_wait=1;
+                s->active[MAX_FRAMES-1]=1;task_results_suspend(&v,t,t->serial);
+                assert(t->results==s&&s->nodes[0].args[MAX_PARAMS-1].kind==V_LEVEL);
+                s->active[MAX_FRAMES-1]=0;
+                task_results_suspend(&v,t,t->serial);
+            }
+            if(i<=level){
+                assert(!t->results&&v.results_pool.count==i+1&&v.results_pool.empty[i]==s);
+                assert(!memcmp(s,&clean,sizeof(*s)));
+            }else{
+                assert(t->results==s&&v.results_pool.count==level+1&&v.results_pool.empty[level]==blocks[level]);
+                assert(s->nodes[0].args[MAX_PARAMS-1].kind==V_LEVEL&&!results_pool_room(&v));
+                t->results=NULL;GSC_RUNTIME_FREE(s);
+            }
+        }
+        for(i=0;i<=level;i++){
+            const char *p=(const char*)blocks[i];
+            assert(runtime_private_overlap(&v,p,1));
+            assert(runtime_private_overlap(&v,p+sizeof(clean)-1,1));
+            assert(!gsc_runtime_r243_controller_storage_separate(&v,p+sizeof(clean)-1,1));
+        }
+        assert(!runtime_private_overlap(&v,&clean,sizeof(clean)));
+        for(i=level+1;i>0;i--){
+            memset(&recipient,0,sizeof(recipient));
+            recipient.serial=100+i;recipient.status=TASK_READY;
+            results_take_spare(&v,&recipient);
+            assert(recipient.results==blocks[i-1]&&!memcmp(recipient.results,&clean,sizeof(clean)));
+            assert(!runtime_private_overlap(&v,recipient.results,sizeof(clean)));
+            assert(v.results_pool.count==i-1);
+            assert(!v.results_pool.empty[i-1]);
+            task_results_clear(&recipient);++moves;
+        }
+        assert(!v.results_pool.count);
+        for(i=0;i<=R243_THREAD_DEPTH;i++)assert(!v.results_pool.empty[i]);
+        assert(!v.error[0]);
+    }
+    printf("PASS nesting up to %d, %u private Results workspaces, LIFO and overflow\n",R243_THREAD_DEPTH,moves);
+}
 int main(void){
-    check_wait_workspace();check_wait_result_groups();check_field_bits();check_pair_store();check_cow_directory();check_wait_directory();check_empty_wait();check_identity();check_tail();check_move();check_invalid();check_interleaved();check_root_log();check_pending();
+    check_results_depth();check_wait_workspace();check_wait_result_groups();check_field_bits();check_pair_store();check_cow_directory();check_wait_directory();check_empty_wait();check_identity();check_tail();check_move();check_invalid();check_interleaved();check_root_log();check_pending();
     puts("PASS array roots identity tail compaction sparse remap validation pins");return 0;
 }
 """

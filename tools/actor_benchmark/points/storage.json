@@ -1,12 +1,51 @@
 [
   {
     "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_note_depth",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "        r->results_pool.peak=level;",
+        "before": "C1PERF_WORK(\"results_depth_gain\",level-r->results_pool.peak);"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_fixture.c",
+    "name": "results_push_empty",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "    pool->empty[pool->count++]=storage;",
+        "before": "C1PERF_WORK(\"results_nested_saved\",pool->count!=0);C1PERF_WORK(\"results_depth_after_save\",1u+pool->count);C1PERF_WORK(\"results_depth_3plus\",pool->count>=2);C1PERF_WORK(\"results_depth_5plus\",pool->count>=4);"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_fixture.c",
+    "name": "results_pop_empty",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "    ResultsTask *storage=pool->empty[--pool->count];",
+        "before": "C1PERF_WORK(\"results_nested_reused\",pool->count>1);C1PERF_WORK(\"results_depth_before_reuse\",pool->count);"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
     "name": "task_results_finish",
     "group": "VM",
     "actor": "-1",
     "metrics": [
       {
-        "anchor": "        r->results_spare=storage;",
+        "anchor": "        results_push_empty(r,storage);",
         "before": "C1PERF_WORK(\"results_saved\",1);C1PERF_WORK(\"results_written_nodes\",nodes);C1PERF_WORK(\"results_written_frames\",frames);"
       }
     ]
@@ -18,7 +57,7 @@
     "actor": "-1",
     "metrics": [
       {
-        "anchor": "        task->results=r->results_spare;",
+        "anchor": "        task->results=results_pop_empty(r);",
         "after": "C1PERF_WORK(\"results_reused\",1);"
       }
     ]
@@ -46,7 +85,7 @@
       {
         "hot": true,
         "anchor": "        task_results_clear(task);\n    }",
-        "before": "        /* Each refusal has one reason. Units also count occupied spare slots. */\n        if(task->results) {\n            int occupied=r->results_spare!=NULL;\n            if(!r->expand_map_tasks||r->error[0]||task->status!=TASK_DEAD){\n                C1PERF_WORK(\"rs_skip_state\",occupied);\n            }else if(task->stack||task->wait_archive){\n                C1PERF_WORK(\"rs_skip_archive\",occupied);\n            }else if(task->initial_thread_result){\n                C1PERF_WORK(\"rs_skip_initial\",occupied);\n            }else if(task->r237_enqueued){\n                C1PERF_WORK(\"rs_skip_queue\",occupied);\n            }else if(task->delivery_next){\n                C1PERF_WORK(\"rs_skip_delivery\",occupied);\n            }else if(task==r->array_dispatch_root||task==r->map_model_start_root){\n                C1PERF_WORK(\"rs_skip_roots\",occupied);\n            }else if(occupied){\n                C1PERF_WORK(\"rs_skip_occupied\",1);\n            }\n        }\n"
+        "before": "        /* Each refusal has one reason. Units also count occupied spare slots. */\n        if(task->results) {\n            int occupied=r->results_pool.count!=0;\n            if(!r->expand_map_tasks||r->error[0]||task->status!=TASK_DEAD){\n                C1PERF_WORK(\"rs_skip_state\",occupied);\n            }else if(task->stack||task->wait_archive){\n                C1PERF_WORK(\"rs_skip_archive\",occupied);\n            }else if(task->initial_thread_result){\n                C1PERF_WORK(\"rs_skip_initial\",occupied);\n            }else if(task->r237_enqueued){\n                C1PERF_WORK(\"rs_skip_queue\",occupied);\n            }else if(task->delivery_next){\n                C1PERF_WORK(\"rs_skip_delivery\",occupied);\n            }else if(task==r->array_dispatch_root||task==r->map_model_start_root){\n                C1PERF_WORK(\"rs_skip_roots\",occupied);\n            }else if(occupied){\n                C1PERF_WORK(\"rs_skip_occupied\",1);\n            }\n        }\n"
       },
       {
         "hot": true,
@@ -55,7 +94,7 @@
       },
       {
         "hot": true,
-        "anchor": "                else r->results_spare=released;",
+        "anchor": "                else results_push_empty(r,released);",
         "after": "\n                /* Use the same outgoing serial as the pre-reset sample.\n                 * Verify the complete physical block, including padding. */\n                if(task->serial&&task->serial%37u==0){\n                    const unsigned char *rsData=(const unsigned char *)released;\n                    size_t rsSize=results_task_bytes(),rsAt;\n                    for(rsAt=0;rsAt<rsSize&&!rsData[rsAt];rsAt++){}\n                    C1PERF_WORK(\"rs_residual_sample\",rsAt!=rsSize);\n                }"
       }
     ]

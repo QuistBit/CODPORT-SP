@@ -142,7 +142,7 @@ static Task *task_acquire(GscRuntime *r,int line) {
         /* At physical reuse even a cancelled continuation may be discarded.
          * The selection above excludes live, executing, pinned and retained
          * tasks. An interrupted or unverified run needs the full reset. */
-        if(task->results && !r->results_spare && r->expand_map_tasks && !r->error[0] &&
+        if(task->results && !r->results_pool.count && r->expand_map_tasks && !r->error[0] &&
            task->status==TASK_DEAD && !task->stack && !task->wait_archive &&
            !task->initial_thread_result && !task->delivery_next &&
            task!=r->array_dispatch_root && task!=r->map_model_start_root) {
@@ -161,7 +161,7 @@ static Task *task_acquire(GscRuntime *r,int line) {
                     memset(released,0,results_task_bytes());
                 }
                 if(queued)cancelled=released;
-                else r->results_spare=released;
+                else results_push_empty(r,released);
             }
         }
         task_retirement_reuse(r,(unsigned)n);
@@ -172,7 +172,7 @@ static Task *task_acquire(GscRuntime *r,int line) {
     task->directory_slot=r->lifetime_enabled?(unsigned)n+1u:(unsigned)r->task_count;
     /* Publish only after the old frames, queue metadata and serial are gone.
      * No script, provider or queue dispatch intervenes. */
-    if(cancelled)r->results_spare=cancelled;
+    if(cancelled)results_push_empty(r,cancelled);
     if(r->lifetime_enabled&&r->expand_map_tasks&&n<NOTIFY_SLOTS) {
         unsigned i;
         /* Reuse is possible only for an unpinned dead slot. */

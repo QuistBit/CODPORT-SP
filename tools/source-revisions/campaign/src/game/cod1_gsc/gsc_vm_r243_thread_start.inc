@@ -140,7 +140,7 @@ static int r243_spawn_initial(GscRuntime*r,int fn,const Value*args,int argc,cons
  unsigned joined=0;int ok=0,ran=0;uint64_t parent_serial,child_serial=0,time_root=r237_owner_stamp(r);
  if(!parent||parent->status!=TASK_READY||!r->advancing||!r->execution_budget||
     argc<0||argc>MAX_PARAMS||(!args&&argc)||!self)return rfail(r,line,"R243 thread start requires active owned arguments");
- if(r->r243_thread_start_depth>=32||parent->host_entry_pins==UINT_MAX)
+ if(r->r243_thread_start_depth>=R243_THREAD_DEPTH||parent->host_entry_pins==UINT_MAX)
   return rfail(r,line,"R243 thread start depth/pin limit");
  if(!r237_owner_current(r,time_root))return rfail(r,line,"R243 child entry has no current time-root");
  parent_serial=parent->serial;

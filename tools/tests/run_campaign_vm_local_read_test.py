@@ -11,6 +11,13 @@ CHECK = r"""
 #include <stdio.h>
 #include <string.h>
 #include "gsc_fixture.c"
+/* These fixtures do not enter nested R243 dispatch. Retain the exact
+ * single-block checks including a null slot after a transfer. */
+static ResultsTask *single_empty(const GscRuntime *r){
+    const ResultsPool *pool=&r->results_pool;
+    assert(pool->count<=1 && (pool->empty[0]!=NULL)==(pool->count!=0));
+    return pool->empty[0];
+}
 
 void __cdecl G_Printf(const char*fmt,...){(void)fmt;}
 
@@ -394,14 +401,14 @@ static void cancel_recycled(int method,int count,int phase,int transfer) {
         /* Keep the original retained cancellation and prefix-reset cases:
          * the VM cannot accept a second spare. Also exercise the actual
          * dispatch with a free slot, including both ways of waking. */
-        assert(!r->results_spare);
-        if(!transfer)r->results_spare=&occupied;
+        assert(!single_empty(r));
+        if(!transfer)results_push_empty(r,&occupied);
         assert(gsc_r237_run_current_bucket(r,frame)&&gsc_r237_advance_exclusive(r,frame));
         assert(t->depth==1&&t->serial==serial);
-        if(transfer)assert(!t->results&&r->results_spare==s&&!memcmp(s,&clean,sizeof(*s)));
+        if(transfer)assert(!t->results&&single_empty(r)==s&&!memcmp(s,&clean,sizeof(*s)));
         else{
-            assert(t->results==s&&r->results_spare==&occupied&&!memcmp(&occupied,&clean,sizeof(occupied)));
-            r->results_spare=NULL;
+            assert(t->results==s&&single_empty(r)==&occupied&&!memcmp(&occupied,&clean,sizeof(occupied)));
+            assert(results_pop_empty(r)==&occupied);
         }
         if(phase==CANCEL_TIMER){
             assert(t->status==TASK_SLEEP&&t->wake_ms==2000);
@@ -416,7 +423,7 @@ static void cancel_recycled(int method,int count,int phase,int transfer) {
         while(r->array_count<GSC_ARRAY_CONTAINER_CAPACITY/2)assert(array_new(r,0,&garbage));
         assert(array_collect_safe_point(r)&&!r->array_count&&!r->array_entry_count);
         if(method&&!transfer)assert(last->kind==V_ARRAY&&last->array==1);
-        if(transfer)assert(!t->results&&r->results_spare==s&&!memcmp(s,&clean,sizeof(*s)));
+        if(transfer)assert(!t->results&&single_empty(r)==s&&!memcmp(s,&clean,sizeof(*s)));
     }
     if(phase==CANCEL_DELIVERED){
         /* An event writes the reserved frame local, never the cleared args. */
@@ -427,25 +434,25 @@ static void cancel_recycled(int method,int count,int phase,int transfer) {
         assert(t->status==TASK_READY&&t->r237_enqueued&&t->r237_insertion>issued);
         assert(frame_local_read(r,t->frames,local,&received));
         assert(received.kind==V_NUMBER&&received.number==37);
-        if(transfer)assert(!t->results&&r->results_spare==s&&!memcmp(s,&clean,sizeof(*s)));
+        if(transfer)assert(!t->results&&single_empty(r)==s&&!memcmp(s,&clean,sizeof(*s)));
         else assert(s->completed_wait==1&&!memcmp(s->pending,clean.pending,sizeof(s->pending)));
     }
     if(transfer>=WAKE_SPARE){
         assert(phase==CANCEL_TIMER||phase==CANCEL_DELIVERED);
         if(transfer==WAKE_FRESH){
             memset(&other,0,sizeof(other));other.serial=r->next_serial++;other.status=TASK_READY;
-            results_take_spare(r,&other);assert(other.results==s&&!r->results_spare);
+            results_take_spare(r,&other);assert(other.results==s&&!single_empty(r));
             other.results->nodes[0].expression=123;
         }
         assert(gsc_r237_frame_begin(r,phase==CANCEL_TIMER?2001:1002,&frame));
         assert(gsc_r237_run_current_bucket(r,frame)&&gsc_r237_advance_exclusive(r,frame));
         assert(!r->error[0]&&t->serial==serial&&t->status==TASK_DEAD&&!t->depth&&!t->results);
-        assert(!t->r237_enqueued&&r->results_spare&&!memcmp(r->results_spare,&clean,sizeof(clean)));
+        assert(!t->r237_enqueued&&single_empty(r)&&!memcmp(single_empty(r),&clean,sizeof(clean)));
         if(transfer==WAKE_FRESH){
-            assert(r->results_spare!=s&&other.results==s&&s->nodes[0].expression==123);
+            assert(single_empty(r)!=s&&other.results==s&&s->nodes[0].expression==123);
             task_results_clear(&other);
-        }else assert(r->results_spare==s);
-        GSC_RUNTIME_FREE(r->results_spare);r->results_spare=NULL;
+        }else assert(single_empty(r)==s);
+        GSC_RUNTIME_FREE(results_pop_empty(r));
         goto teardown;
     }
     assert(notify_internal(r,"drop"));
@@ -454,11 +461,11 @@ static void cancel_recycled(int method,int count,int phase,int transfer) {
     assert((results_reclaim_prefix(r,t,&head,&tail)!=NULL)==(resume&&!transfer));
     assert(task_acquire(r,0)==t&&!t->serial&&!t->results&&!t->r237_enqueued);
     if(resume){
-        assert(r->results_spare==s&&!memcmp(s,&clean,sizeof(*s)));
+        assert(single_empty(r)==s&&!memcmp(s,&clean,sizeof(*s)));
         t->serial=r->next_serial++;assert(t->serial!=serial);
         results_take_spare(r,t);
-        assert(t->results==s&&!r->results_spare&&!memcmp(t->results,&clean,sizeof(*s)));
-    }else assert(!r->results_spare);
+        assert(t->results==s&&!single_empty(r)&&!memcmp(t->results,&clean,sizeof(*s)));
+    }else assert(!single_empty(r));
 teardown:
     assert(!r->error[0]&&r243_time_root_free_begin(r));
     r243_time_root_release_mains(r);
@@ -554,7 +561,7 @@ static void nested_event_case(int which){
         if(which==NESTED_RESUME){
             assert(gsc_r237_frame_begin(r,1,&frame));
             assert(gsc_r237_run_current_bucket(r,frame)&&gsc_r237_advance_exclusive(r,frame));
-            assert(t->status==TASK_DEAD&&!t->results&&r->results_spare==s);
+            assert(t->status==TASK_DEAD&&!t->results&&single_empty(r)==s);
             assert(!memcmp(s,&clean,sizeof(*s)));
             goto done;
         }
@@ -578,7 +585,7 @@ static void nested_event_case(int which){
     if(which==NESTED_PIN){
         Task *other;
         t->host_entry_pins++;
-        other=task_acquire(r,0);assert(other&&other!=t&&t->results==s&&!r->results_spare);
+        other=task_acquire(r,0);assert(other&&other!=t&&t->results==s&&!single_empty(r));
         t->host_entry_pins--;
         assert(r->task_count==2&&r->lifetime_tasks[1]==other);
         GSC_RUNTIME_FREE(other);r->lifetime_tasks[1]=NULL;r->task_count=1;
@@ -588,17 +595,17 @@ static void nested_event_case(int which){
     assert(!results_reclaim_prefix(r,t,&head,&tail));
     if(which!=NESTED_DELIVER)((unsigned char *)s)[sizeof(*s)-1]=0x4d;
     assert(task_acquire(r,0)==t&&!t->results&&!t->serial);
-    if(which==NESTED_DELIVER)assert(!r->results_spare);
+    if(which==NESTED_DELIVER)assert(!single_empty(r));
     else{
-        assert(r->results_spare==s&&!memcmp(s,&clean,sizeof(*s)));
+        assert(single_empty(r)==s&&!memcmp(s,&clean,sizeof(*s)));
         t->serial=r->next_serial++;assert(t->serial!=serial);
-        results_take_spare(r,t);assert(t->results==s&&!r->results_spare);
+        results_take_spare(r,t);assert(t->results==s&&!single_empty(r));
     }
 done:
     assert(!r->error[0]&&r243_time_root_free_begin(r));
     r243_time_root_release_mains(r);
     task_results_clear(t);GSC_RUNTIME_FREE(t);
-    if(r->results_spare){GSC_RUNTIME_FREE(r->results_spare);r->results_spare=NULL;}
+    if(single_empty(r)){GSC_RUNTIME_FREE(results_pop_empty(r));}
     r->lifetime_tasks[0]=NULL;r->task_count=0;
     r243_time_root_free_end(r);
     assert(!r->error[0]&&!r243_time_root_find(r));

@@ -775,7 +775,7 @@
     "actor": "-1",
     "metrics": [
       {
-        "anchor": " if(r->results_spare&&Cod1ModelStringOverlap(p,n,r->results_spare,sizeof(*r->results_spare)))return 0;",
+        "anchor": " if(results_pool_overlap(r,p,n))return 0;",
         "before": "C1PERF_WORK(\"storage_program_visit\",i);"
       },
       {

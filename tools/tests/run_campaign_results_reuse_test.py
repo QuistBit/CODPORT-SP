@@ -25,19 +25,62 @@ static void *allocate_block(size_t n,size_t size) {
     }
     return calloc(n,size);
 }
+static void check_free(void *data);
 static void free_block(void *data) {
+    check_free(data);
     if(tracked && data==tracked) {++frees;tracked=NULL;}
     free(data);
 }
 #define GSC_RUNTIME_CALLOC allocate_block
 #define GSC_RUNTIME_FREE free_block
 #include "gsc_fixture.c"
+/* These fixtures do not enter nested R243 dispatch. Retain the exact
+ * single-block checks including a null slot after a transfer. */
+static ResultsTask *single_empty(const GscRuntime *r){
+    const ResultsPool *pool=&r->results_pool;
+    assert(pool->count<=1 && (pool->empty[0]!=NULL)==(pool->count!=0));
+    return pool->empty[0];
+}
 void G_Printf(const char*fmt,...) {(void)fmt;}
 static GscProgram program;
 static Task task,other;
 static GscRuntime *vm;
 static ResultsTask clean;
 static int budget=512;
+
+static ResultsTask *held[R243_THREAD_DEPTH+1];
+static int retiring;
+static void check_free(void *data) {
+    unsigned i;
+    if(!retiring || !data)return;
+    for(i=0;i<=R243_THREAD_DEPTH;i++)if(data==held[i]){
+        /* The allocator must no longer see this block or a stale slot.
+         * All remaining blocks still belong to the same VM. */
+        assert(retiring==(int)i+1 && vm->results_pool.count==i);
+        assert(!vm->results_pool.empty[i] && !results_pool_overlap(vm,data,1));
+        if(i)assert(results_pool_overlap(vm,(char*)held[0]+block-1,1));
+        held[i]=NULL;--retiring;
+        return;
+    }
+}
+static void shutdown_full_pool(void){
+    unsigned i;
+    vm=calloc(1,sizeof(*vm));assert(vm);
+    vm->program=&program;
+    vm->lifetime_enabled=vm->expand_map_tasks=1;
+    vm->results_pool.peak=R243_THREAD_DEPTH;
+    for(i=0;i<=R243_THREAD_DEPTH;i++){
+        held[i]=calloc(1,block);assert(held[i]);
+        assert(results_pool_room(vm));
+        results_push_empty(vm,held[i]);
+    }
+    assert(!results_pool_room(vm));
+    retiring=R243_THREAD_DEPTH+1;
+    gsc_runtime_free(vm);
+    assert(!retiring);
+    for(i=0;i<=R243_THREAD_DEPTH;i++)assert(!held[i]);
+    puts("PASS 33 private slots retired before their allocator callbacks");
+}
 
 static void acquire(Task *t) {
     t->status=TASK_READY;
@@ -55,10 +98,10 @@ static void check(void) {
     acquire(&task);tracked=first=task.results;
     memset(first,0x55,block);
     task_results_finish(vm,&task);
-    assert(!task.results && vm->results_spare==first && !memcmp(first,&clean,block));
+    assert(!task.results && single_empty(vm)==first && !memcmp(first,&clean,block));
     assert(runtime_private_overlap(vm,(char*)first+block-1,1));
     acquire(&other);
-    assert(other.results==first&&!vm->results_spare&&allocs==1&&!frees);
+    assert(other.results==first&&!single_empty(vm)&&allocs==1&&!frees);
     other.results->active[3]=1;
     other.results->node_count=2;
     other.results->nodes[0].phase=23;
@@ -67,7 +110,7 @@ static void check(void) {
     assert(task.results!=first&&allocs==2);
     memset(task.results,0xab,block);
     task_results_finish(vm,&task);
-    assert(vm->results_spare && vm->results_spare!=first);
+    assert(single_empty(vm) && single_empty(vm)!=first);
     other.status=TASK_EVENT;
     results_take_spare(vm,&other);
     assert(other.results==first&&other.results->active[3]&&other.results->node_count==2);
@@ -76,7 +119,7 @@ static void check(void) {
     task_results_finish(vm,&other);
     assert(frees==1&&!other.results);
     acquire(&task);
-    assert(!memcmp(task.results,&clean,block)&&!vm->results_spare);
+    assert(!memcmp(task.results,&clean,block)&&!single_empty(vm));
     /* Dirty every byte of both prefixes, including inactive nodes, stale
      * argument tails, ancestors, the last frame and all popped operands. */
     for(i=0;i<=RESULTS_EXPR_CAPACITY;i++) {
@@ -88,7 +131,7 @@ static void check(void) {
             s->written_nodes=(unsigned char)i;s->written_frames=(unsigned char)f;
             memset(s->active,1,f);
             task_results_finish(vm,&task);
-            assert(!task.results&&vm->results_spare==s);
+            assert(!task.results&&single_empty(vm)==s);
             acquire(&task);
             assert(task.results==s&&!memcmp(task.results,&clean,block));
         }
@@ -100,17 +143,17 @@ static void check(void) {
         task.retained_owner_refs=i==2;task.retained_archive_refs=i==3;
         task.context_retired=i==4;vm->error[0]=i==5?'e':0;
         task_results_finish(vm,&task);
-        assert(!task.results&&!vm->results_spare&&frees==old+1);
+        assert(!task.results&&!single_empty(vm)&&frees==old+1);
         vm->expand_map_tasks=vm->lifetime_enabled=1;
         task.retained_owner_refs=task.retained_archive_refs=task.context_retired=0;vm->error[0]=0;
         acquire(&task);
     }
     tracked=task.results;old=frees;
     task_results_finish(vm,&task);
-    assert(vm->results_spare==tracked);
+    assert(single_empty(vm)==tracked);
     vm->origin_method_busy=1;
     gsc_runtime_free(vm);
-    assert(vm->error[0]&&vm->results_spare==tracked&&frees==old);
+    assert(vm->error[0]&&single_empty(vm)==tracked&&frees==old);
     vm->origin_method_busy=0;vm->error[0]=0;
     gsc_runtime_free(vm);
     assert(!tracked&&frees==old+1);
@@ -118,7 +161,7 @@ static void check(void) {
     vm->program=&program;vm->lifetime_enabled=vm->expand_map_tasks=1;
     reject=1;
     assert(!run_task_results(vm,&task,&budget));
-    assert(strstr(vm->error,"continuation allocation failed")&&!task.results&&!vm->results_spare);
+    assert(strstr(vm->error,"continuation allocation failed")&&!task.results&&!single_empty(vm));
     reject=0;
     gsc_runtime_free(vm);
 }
@@ -145,14 +188,14 @@ static void reclaim_check(void) {
         vm->executing_task=i==3?slot:NULL;
         slot->status=i==4?TASK_EVENT:TASK_DEAD;
         next=task_acquire(vm,0);
-        assert(next && next!=slot && !vm->results_spare && slot->results==tracked);
+        assert(next && next!=slot && !single_empty(vm) && slot->results==tracked);
         assert(((unsigned char*)p)[block-1]==0x55);
         next->status=TASK_DEAD;
     }
     slot->status=TASK_DEAD;
     old=frees;prior=allocs;
     assert(task_acquire(vm,0)==slot);
-    assert(!slot->results && p==vm->results_spare && tracked==p && frees==old);
+    assert(!slot->results && p==single_empty(vm) && tracked==p && frees==old);
     assert(!memcmp(p,&clean,block));
     assert(runtime_private_overlap(vm,p,1));
     assert(runtime_private_overlap(vm,(char*)p+block-1,1));
@@ -160,7 +203,7 @@ static void reclaim_check(void) {
     owner=task_acquire(vm,0);assert(owner && owner!=slot);
     reject=1;
     acquire(owner);reject=0;
-    assert(owner->results==p && !vm->results_spare && allocs==prior);
+    assert(owner->results==p && !single_empty(vm) && allocs==prior);
     owner->results->active[0]=1;owner->status=TASK_EVENT;
     acquire(slot);
     assert(slot->results!=p && owner->results->active[0]==1);
@@ -174,10 +217,11 @@ static void reclaim_check(void) {
         slot->delivery_next=i==4?owner:NULL;
         vm->array_dispatch_root=i==5?slot:NULL;
         vm->map_model_start_root=i==6?slot:NULL;
-        spare=vm->results_spare=i==7?calloc(1,block):NULL;
+        spare=i==7?calloc(1,block):NULL;
+        if(i==7){assert(spare);results_push_empty(vm,spare);}
         assert(i!=7 || spare);
         assert(task_acquire(vm,0)==slot);
-        assert(!tracked && old+1==frees && !slot->results && vm->results_spare==spare);
+        assert(!tracked && old+1==frees && !slot->results && single_empty(vm)==spare);
         vm->error[0]=0;vm->expand_map_tasks=1;
         vm->array_dispatch_root=vm->map_model_start_root=NULL;
         acquire(slot);
@@ -194,7 +238,7 @@ static void reclaim_check(void) {
     tracked=p=slot->results;old=frees;
     memset(p,0xa5,block);
     slot->context_retired=1;
-    assert(task_acquire(vm,0)==slot && vm->results_spare==p);
+    assert(task_acquire(vm,0)==slot && single_empty(vm)==p);
     assert(!memcmp(p,&clean,block) && owner->results->active[0]==1);
     gsc_runtime_free(vm);
     assert(!tracked && old+1==frees);
@@ -241,7 +285,7 @@ static void suspension_check(void) {
         assert(results_reclaim_prefix(vm,slot,&first,&last)==s->pending);
         assert(first==offsetof(ResultsTask,nodes)+n*sizeof(s->nodes[0]));
         assert(last==f*sizeof(s->pending[0]));
-        assert(task_acquire(vm,0)==slot&&vm->results_spare==s);
+        assert(task_acquire(vm,0)==slot&&single_empty(vm)==s);
         assert(!memcmp(s,&clean,block));
     }
     for(i=0;i<16;++i){
@@ -272,7 +316,7 @@ static void suspension_check(void) {
         }
         ((unsigned char*)s)[block-1]=0x7d;
         assert(!results_reclaim_prefix(vm,slot,&first,&last));
-        assert(task_acquire(vm,0)==slot&&vm->results_spare==s);
+        assert(task_acquire(vm,0)==slot&&single_empty(vm)==s);
         assert(!memcmp(s,&clean,block));
         vm->native_readonly_scan=vm->map_actor_animations_enabled=vm->r237_frame_buckets_enabled=1;
     }
@@ -287,7 +331,7 @@ static void suspension_check(void) {
     slot->status=TASK_SLEEP;vm->executing_task=NULL;
     results_mark_suspension(vm,slot);assert(!s->suspended_frames);
     slot->status=TASK_DEAD;task_retire_frames(slot);slot->context_retired=1;
-    assert(task_acquire(vm,0)==slot&&vm->results_spare==s);
+    assert(task_acquire(vm,0)==slot&&single_empty(vm)==s);
     assert(!memcmp(s,&clean,block));
     gsc_runtime_free(vm);
     puts("PASS interrupted vs completed suspension, all high-water marks and final bytes");
@@ -360,7 +404,7 @@ static void queue_check(void) {
             case 20:vm->native_readonly_scan=0;break;
             case 21:slot->context_retired=0;break;
             case 22:vm->r243_thread_start_enabled=0;break;
-            case 23:occupied=vm->results_spare=calloc(1,block);assert(occupied);break;
+            case 23:occupied=calloc(1,block);assert(occupied);results_push_empty(vm,occupied);break;
         }
         assert(task_acquire(vm,0)==slot);
         assert(!slot->results&&!slot->serial&&!slot->r237_enqueued&&
@@ -369,9 +413,9 @@ static void queue_check(void) {
         vm->array_dispatch_root=vm->map_model_start_root=NULL;
         vm->native_readonly_scan=vm->r243_thread_start_enabled=1;
         if(i<3){
-            assert(tracked==released&&frees==old&&vm->results_spare==released);
+            assert(tracked==released&&frees==old&&single_empty(vm)==released);
             assert(!memcmp(released,&clean,block));
-        }else assert(!tracked&&frees==old+1&&vm->results_spare==occupied);
+        }else assert(!tracked&&frees==old+1&&single_empty(vm)==occupied);
         /* Its new birth takes a different deadline. The live peer must
          * retain its own queue identity across both the old and new birth. */
         slot->status=TASK_SLEEP;slot->serial=vm->next_serial++;
@@ -383,7 +427,7 @@ static void queue_check(void) {
         if(i<3){
             nested=task_acquire(vm,0);assert(nested&&nested!=slot&&nested!=peer);
             prior=allocs;reject=1;acquire(nested);reject=0;
-            assert(nested->results==released&&allocs==prior&&!vm->results_spare&&!slot->results);
+            assert(nested->results==released&&allocs==prior&&!single_empty(vm)&&!slot->results);
             task_results_clear(nested);assert(!tracked&&frees==old+1);
         }
         entity_task_retire(vm,slot);assert(task_acquire(vm,0)==slot);
@@ -422,6 +466,7 @@ int main(void) {
     reclaim_check();
     suspension_check();
     queue_check();
+    shutdown_full_pool();
     puts("PASS map continuation ownership, dirty frames, nested tasks, refused teardown, allocation failure");
 #ifndef __SANITIZE_ADDRESS__
     for(i=0;i<7;i++){bench(i&1);bench(!(i&1));}
