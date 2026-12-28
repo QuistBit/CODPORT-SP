@@ -1159,7 +1159,7 @@ separate file or a ZIP file.
 extern qboolean com_fullyInitialized;
 static int FS_IsSoundAliasTable( const char *path );
 
-int FS_FOpenFileRead( const char *filename, fileHandle_t *file, qboolean uniqueFILE ) {
+static int FS_FOpenFileReadInternal( const char *filename, fileHandle_t *file, qboolean uniqueFILE, qboolean probeWav ) {
 	searchpath_t    *search;
 	char            *netpath;
 	pack_t          *pak;
@@ -1352,7 +1352,18 @@ int FS_FOpenFileRead( const char *filename, fileHandle_t *file, qboolean uniqueF
 					// open the file in the zip
 					if ( uniqueFILE && ( FS_IsSoundAliasTable( filename ) ||
 					     ( l > 10 && !strncmp( filename, "sound/", 6 ) && !Q_stricmp( filename + l - 4, ".wav" ) ) ) ) {
-						unzOpenSoundFile( fsh[*file].handleFiles.file.z );
+						/* Only the private, immediately closed WAV length probe
+						 * can omit the member stream. The ordinary return value
+						 * below is the signed directory size even on a bad local
+						 * header. Retain the live reopen and directory read, all
+						 * search policies and every open with an exposed handle. */
+						if ( !probeWav || fs_debug->integer || !zfi->current_file_ok ||
+						     zfi->pfile_in_zip_read || !zfi->cur_file_info.compressed_size ||
+						     (int)zfi->cur_file_info.uncompressed_size <= 0 ||
+						     ( zfi->cur_file_info.compression_method != 0 && zfi->cur_file_info.compression_method != 8 ) ||
+						     l <= 10 || strncmp( filename, "sound/", 6 ) || Q_stricmp( filename + l - 4, ".wav" ) ) {
+							unzOpenSoundFile( fsh[*file].handleFiles.file.z );
+						}
 					} else {
 						unzOpenCurrentFile( fsh[*file].handleFiles.file.z );
 					}
@@ -1433,6 +1444,10 @@ int FS_FOpenFileRead( const char *filename, fileHandle_t *file, qboolean uniqueF
 #endif
 	*file = 0;
 	return -1;
+}
+
+int FS_FOpenFileRead( const char *filename, fileHandle_t *file, qboolean uniqueFILE ) {
+	return FS_FOpenFileReadInternal( filename, file, uniqueFILE, qfalse );
 }
 
 
@@ -3559,12 +3574,21 @@ Handle based file calls for virtual machines
 */
 
 int     FS_FOpenFileByMode( const char *qpath, fileHandle_t *f, fsMode_t mode ) {
+	fileHandle_t probe = 0;
 	int r;
 	qboolean sync;
 
 	sync = qfalse;
 
 	switch ( mode ) {
+	case FS_PROBE_SOUND:
+		if ( f ) {
+			Com_Error( ERR_FATAL, "FS_PROBE_SOUND requires a NULL handle" );
+			return -1;
+		}
+		f = &probe;
+		r = FS_FOpenFileReadInternal( qpath, f, qtrue, qtrue );
+		break;
 	case FS_READ:
 		r = FS_FOpenFileRead( qpath, f, qtrue );
 		break;
@@ -3628,6 +3652,9 @@ int     FS_FOpenFileByMode( const char *qpath, fileHandle_t *f, fsMode_t mode ) 
 //		}
 	}
 	fsh[*f].handleSync = sync;
+	if ( probe ) {
+		FS_FCloseFile( probe );
+	}
 
 	return r;
 }

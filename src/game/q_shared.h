@@ -687,8 +687,12 @@ typedef enum {
 	FS_READ,
 	FS_WRITE,
 	FS_APPEND,
-	FS_APPEND_SYNC
+	FS_APPEND_SYNC,
+	FS_PROBE_SOUND /* Private open/close; NULL handle, return signed size. */
 } fsMode_t;
+
+/* The impact major version stays 1 for cgame modules using atoi(). */
+#define COD1_IMPACT_WAV_PROTOCOL "1.1"
 
 typedef enum {
 	FS_SEEK_CUR,

@@ -16,7 +16,7 @@
 typedef struct { sfxHandle_t handle; cwSoundAliasVariant native; } ciSoundVariant;
 typedef struct { ciSoundVariant variant[CI_SOUND_VARIANTS];int count; } ciSound;
 static struct {
-    int prepared,capable,tableFiles,tableErrors,unknown,missing;
+    int prepared,capable,wavProbe,tableFiles,tableErrors,unknown,missing;
     ciTable table;int effect[4][CI_MATERIALS],warned[4][CI_MATERIALS],soundWarned[2][CI_MATERIALS];
     ciSound sound[2][CI_MATERIALS];
     unsigned events,visuals,sounds,suppressed,unsupported,seed;
@@ -51,7 +51,13 @@ static int ciFileNames(const char *folder,char (*names)[MAX_QPATH]) {
     free(buf);qsort(names,(size_t)out,MAX_QPATH,ciNameCompare);return out;
 }
 static int ciFileExists(const char *path) {
-    fileHandle_t f=0;int n=trap_FS_FOpenFile(path,&f,FS_READ);
+    fileHandle_t f=0;int n;
+    if(ciState.wavProbe && path && !strncmp(path,"sound/",6)) {
+        size_t length=strlen(path);
+        if(length>10 && !Q_stricmp(path+length-4,".wav"))
+            return trap_FS_FOpenFile(path,NULL,FS_PROBE_SOUND)>0;
+    }
+    n=trap_FS_FOpenFile(path,&f,FS_READ);
     if(f)trap_FS_FCloseFile(f);return f && n>0;
 }
 /* ciLoadSounds queries every impact alias in a single immutable CSV. Only a
@@ -187,6 +193,9 @@ void CG_Cod1ImpactPrepare(void) {
     if(atoi(value)!=COD1_IMPACT_VERSION) {
         CG_Printf("CoD1 IMPACT_R1: matching WolfSP.exe required; keeping legacy impacts.\n");return;
     }
+    /* CL_InitCGame force-sets the ROM value before CG_INIT. Previous
+     * engines publish "1" and require the open plus close path. */
+    ciState.wavProbe=!strcmp(value,COD1_IMPACT_WAV_PROTOCOL);
     ciState.capable=1;
     names=(char (*)[MAX_QPATH])malloc(CI_FILES*MAX_QPATH);
     pending=(ciTable *)malloc(sizeof(*pending));

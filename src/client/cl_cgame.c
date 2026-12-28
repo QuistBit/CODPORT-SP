@@ -1086,7 +1086,7 @@ void CL_InitCGame( void ) {
 
 	t1 = Sys_Milliseconds();
     Cvar_Get("com_cod1ImpactProtocol","0",CVAR_ROM);
-    Cvar_Set("com_cod1ImpactProtocol","1");
+    Cvar_Set("com_cod1ImpactProtocol",COD1_IMPACT_WAV_PROTOCOL);
     Cvar_Get("com_cod1BrassProtocol","0",CVAR_ROM);
     Cvar_Set("com_cod1BrassProtocol","1");
 

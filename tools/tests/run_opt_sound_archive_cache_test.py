@@ -95,8 +95,8 @@ def source(files,unzip,header,match):
     code+=unzip.replace(target,'++decodes;'+target)+'\n'
     filesRegion=files[files.index('#define MAX_SEARCH_PATHS'):files.index('#define MAX_SEARCH_PATHS')+files[files.index('#define MAX_SEARCH_PATHS'):].index('static int fs_numServerReferencedPaks;')]
     code+=filesRegion+'\n'+match+'\n'
-    for name in ('FS_PakIsPure FS_HashFileNameRaw FS_HashFileName FS_HandleForFile FS_FileForHandle FS_filelength FS_FCloseFile FS_FilenameCompare FS_ShiftedStrStr FS_IsSoundAliasTable FS_FOpenFileRead FS_Read FS_LoadZipFile FS_ReturnPath FS_AddFileToList FS_ListFilteredFiles FS_ListFiles FS_FreeFileList FS_GetFileList FS_Shutdown').split():
-        if name=='FS_IsSoundAliasTable' and name not in files:continue
+    for name in ('FS_PakIsPure FS_HashFileNameRaw FS_HashFileName FS_HandleForFile FS_FileForHandle FS_filelength FS_FCloseFile FS_FilenameCompare FS_ShiftedStrStr FS_IsSoundAliasTable FS_FOpenFileReadInternal FS_FOpenFileRead FS_Read FS_LoadZipFile FS_ReturnPath FS_AddFileToList FS_ListFilteredFiles FS_ListFiles FS_FreeFileList FS_GetFileList FS_Shutdown').split():
+        if name in ('FS_IsSoundAliasTable','FS_FOpenFileReadInternal') and name not in files:continue
         part=fn(name)
         if name=='FS_ListFilteredFiles':
             part=part.replace('name = buildBuffer[i].name;','++packedNames;name = buildBuffer[i].name;')
