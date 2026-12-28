@@ -1,0 +1,2450 @@
+{
+  "source": "ebac809d99a31ee8090346b72e35359a2c60a10f",
+  "trial": "damage-32-00",
+  "trace_sha256": "396b3bfa1398927deb9abe41c69ded4dd3d09fab3dcefb418f894e3746eb6b48",
+  "profiled": true,
+  "death_frame": 34,
+  "worst_frames": [
+    {
+      "frame": 34,
+      "simulation_ms": 4150,
+      "wall_ms": 1450.8312,
+      "cpu_ms": 1421.875,
+      "groups_ms": {
+        "VM": 515.2533000000001,
+        "ENGINE": 319.9152,
+        "Actor": 145.25480000000002,
+        "Renderer": 141.4289,
+        "GAME": 88.2026,
+        "Sound": 50.958200000000005,
+        "DObj": 47.9849,
+        "CGAME": 40.9942,
+        "XAnim": 36.319900000000004,
+        "PathNodes": 25.7021,
+        "Wait": 13.3064,
+        "Motion": 10.4976,
+        "Collision": 7.660200000000001,
+        "Snapshots": 6.092300000000001,
+        "Sentient": 0.6886,
+        "SERVER": 0.5654,
+        "Unscoped": 0.0066
+      },
+      "functions": [
+        {
+          "name": "VfsDirTry",
+          "group": "ENGINE",
+          "calls": 2080,
+          "self_ms": 126.0827
+        },
+        {
+          "name": "entity_certificate_current",
+          "group": "VM",
+          "calls": 47110,
+          "self_ms": 63.325300000000006
+        },
+        {
+          "name": "RE_RegisterCod1TurretActor",
+          "group": "Renderer",
+          "calls": 32,
+          "self_ms": 54.0097
+        },
+        {
+          "name": "VfsInflate",
+          "group": "ENGINE",
+          "calls": 1040,
+          "self_ms": 52.371500000000005
+        },
+        {
+          "name": "results_eval_continuation",
+          "group": "VM",
+          "calls": 24448,
+          "self_ms": 49.913900000000005
+        },
+        {
+          "name": "CAR_CacheMatches",
+          "group": "GAME",
+          "calls": 768,
+          "self_ms": 40.1755
+        },
+        {
+          "name": "unzOpenCurrentFile",
+          "group": "ENGINE",
+          "calls": 1040,
+          "self_ms": 38.2367
+        },
+        {
+          "name": "session_r237_frame_resources_current",
+          "group": "VM",
+          "calls": 25706,
+          "self_ms": 35.266400000000004
+        },
+        {
+          "name": "run_task_results",
+          "group": "VM",
+          "calls": 506,
+          "self_ms": 35.0175
+        },
+        {
+          "name": "Cvar_Cod1ProgramControls",
+          "group": "ENGINE",
+          "calls": 82981,
+          "self_ms": 31.6747
+        }
+      ],
+      "actor_scopes": [
+        {
+          "slot": 227,
+          "calls": 28940,
+          "self_ms": 56.584700000000005
+        },
+        {
+          "slot": 234,
+          "calls": 31908,
+          "self_ms": 56.396100000000004
+        },
+        {
+          "slot": 221,
+          "calls": 30743,
+          "self_ms": 55.9919
+        },
+        {
+          "slot": 229,
+          "calls": 31893,
+          "self_ms": 53.2654
+        },
+        {
+          "slot": 224,
+          "calls": 28937,
+          "self_ms": 52.8292
+        }
+      ],
+      "charged_server_ms": 965.1400000000001,
+      "outside_slices_ms": 485.69120000000004,
+      "slices": [
+        {
+          "target_ms": 4050,
+          "completed": true,
+          "wall_ms": 223.22390000000001
+        },
+        {
+          "target_ms": 4100,
+          "completed": true,
+          "wall_ms": 697.2985
+        },
+        {
+          "target_ms": 4150,
+          "completed": true,
+          "wall_ms": 44.6176
+        }
+      ]
+    },
+    {
+      "frame": 22,
+      "simulation_ms": 2600,
+      "wall_ms": 413.7182,
+      "cpu_ms": 390.625,
+      "groups_ms": {
+        "VM": 217.9093,
+        "Sound": 48.0666,
+        "Actor": 47.6269,
+        "Wait": 20.01,
+        "Renderer": 19.5239,
+        "ENGINE": 19.1124,
+        "XAnim": 11.300600000000001,
+        "PathNodes": 10.8902,
+        "CGAME": 7.5227,
+        "Snapshots": 3.1834000000000002,
+        "Motion": 2.9213,
+        "DObj": 2.6344000000000003,
+        "Collision": 1.7054,
+        "Sentient": 0.8073,
+        "GAME": 0.2513,
+        "SERVER": 0.22110000000000002,
+        "Unscoped": 0.031400000000000004
+      },
+      "functions": [
+        {
+          "name": "entity_certificate_current",
+          "group": "VM",
+          "calls": 18293,
+          "self_ms": 28.0379
+        },
+        {
+          "name": "FS_Cod1AliasTables",
+          "group": "Sound",
+          "calls": 32,
+          "self_ms": 25.4086
+        },
+        {
+          "name": "results_eval_continuation",
+          "group": "VM",
+          "calls": 10915,
+          "self_ms": 20.968
+        },
+        {
+          "name": "wgl_swap",
+          "group": "Wait",
+          "calls": 1,
+          "self_ms": 18.4825
+        },
+        {
+          "name": "run_task_results",
+          "group": "VM",
+          "calls": 256,
+          "self_ms": 17.288
+        },
+        {
+          "name": "Cvar_Cod1ProgramControls",
+          "group": "ENGINE",
+          "calls": 31421,
+          "self_ms": 13.480400000000001
+        },
+        {
+          "name": "session_r237_frame_resources_current",
+          "group": "VM",
+          "calls": 9542,
+          "self_ms": 13.2344
+        },
+        {
+          "name": "FS_Cod1AliasWaves",
+          "group": "Sound",
+          "calls": 32,
+          "self_ms": 11.7788
+        },
+        {
+          "name": "R_DrawElements",
+          "group": "Renderer",
+          "calls": 596,
+          "self_ms": 9.7795
+        },
+        {
+          "name": "session_map_actor_animation_current",
+          "group": "VM",
+          "calls": 3424,
+          "self_ms": 8.942400000000001
+        }
+      ],
+      "actor_scopes": [
+        {
+          "slot": 203,
+          "calls": 9486,
+          "self_ms": 18.586100000000002
+        },
+        {
+          "slot": 204,
+          "calls": 9385,
+          "self_ms": 12.976500000000001
+        },
+        {
+          "slot": 214,
+          "calls": 9344,
+          "self_ms": 12.8168
+        },
+        {
+          "slot": 221,
+          "calls": 9300,
+          "self_ms": 12.638900000000001
+        },
+        {
+          "slot": 209,
+          "calls": 9394,
+          "self_ms": 12.3731
+        }
+      ],
+      "charged_server_ms": 355.3295,
+      "outside_slices_ms": 58.3887,
+      "slices": [
+        {
+          "target_ms": 2600,
+          "completed": true,
+          "wall_ms": 355.3295
+        }
+      ]
+    },
+    {
+      "frame": 32,
+      "simulation_ms": 3800,
+      "wall_ms": 282.8512,
+      "cpu_ms": 218.75,
+      "groups_ms": {
+        "VM": 125.53580000000001,
+        "Actor": 38.7132,
+        "ENGINE": 29.0851,
+        "Wait": 20.9859,
+        "DObj": 20.361700000000003,
+        "Renderer": 17.405,
+        "PathNodes": 10.2894,
+        "XAnim": 9.3009,
+        "Motion": 3.6218000000000004,
+        "CGAME": 2.7168,
+        "Collision": 1.9285,
+        "Sentient": 1.346,
+        "Snapshots": 0.7689,
+        "GAME": 0.4998,
+        "SERVER": 0.28800000000000003,
+        "Unscoped": 0.0031000000000000003,
+        "Sound": 0.0013000000000000002
+      },
+      "functions": [
+        {
+          "name": "wgl_swap",
+          "group": "Wait",
+          "calls": 1,
+          "self_ms": 19.4664
+        },
+        {
+          "name": "entity_certificate_current",
+          "group": "VM",
+          "calls": 10038,
+          "self_ms": 14.1683
+        },
+        {
+          "name": "results_eval_continuation",
+          "group": "VM",
+          "calls": 5517,
+          "self_ms": 13.056000000000001
+        },
+        {
+          "name": "run_task_results",
+          "group": "VM",
+          "calls": 84,
+          "self_ms": 9.661200000000001
+        },
+        {
+          "name": "VfsDirTry",
+          "group": "ENGINE",
+          "calls": 100,
+          "self_ms": 9.4551
+        },
+        {
+          "name": "R_DrawElements",
+          "group": "Renderer",
+          "calls": 585,
+          "self_ms": 8.5599
+        },
+        {
+          "name": "Cvar_Cod1ProgramControls",
+          "group": "ENGINE",
+          "calls": 17928,
+          "self_ms": 7.5174
+        },
+        {
+          "name": "ActorFaceTagCurrent",
+          "group": "DObj",
+          "calls": 456,
+          "self_ms": 6.7502
+        },
+        {
+          "name": "session_r237_frame_resources_current",
+          "group": "VM",
+          "calls": 4546,
+          "self_ms": 6.5981000000000005
+        },
+        {
+          "name": "ActorFaceTagResource",
+          "group": "DObj",
+          "calls": 14,
+          "self_ms": 5.0038
+        }
+      ],
+      "actor_scopes": [
+        {
+          "slot": 211,
+          "calls": 11887,
+          "self_ms": 29.020200000000003
+        },
+        {
+          "slot": 204,
+          "calls": 12542,
+          "self_ms": 17.9827
+        },
+        {
+          "slot": 208,
+          "calls": 11824,
+          "self_ms": 17.2289
+        },
+        {
+          "slot": 207,
+          "calls": 11724,
+          "self_ms": 16.915
+        },
+        {
+          "slot": 212,
+          "calls": 11750,
+          "self_ms": 14.6136
+        }
+      ],
+      "charged_server_ms": 236.2547,
+      "outside_slices_ms": 46.5965,
+      "slices": [
+        {
+          "target_ms": 3750,
+          "completed": true,
+          "wall_ms": 29.132900000000003
+        },
+        {
+          "target_ms": 3800,
+          "completed": true,
+          "wall_ms": 207.1218
+        }
+      ]
+    },
+    {
+      "frame": 36,
+      "simulation_ms": 4550,
+      "wall_ms": 218.71560000000002,
+      "cpu_ms": 171.875,
+      "groups_ms": {
+        "Actor": 50.1385,
+        "PathNodes": 31.867700000000003,
+        "VM": 22.8225,
+        "GAME": 20.1263,
+        "Sound": 16.5095,
+        "XAnim": 14.2954,
+        "Renderer": 13.7027,
+        "Wait": 13.143600000000001,
+        "Motion": 12.598700000000001,
+        "Collision": 7.8677,
+        "DObj": 7.3308,
+        "ENGINE": 3.9436,
+        "CGAME": 2.1186000000000003,
+        "Snapshots": 1.5462,
+        "SERVER": 0.6992,
+        "Unscoped": 0.0046
+      },
+      "functions": [
+        {
+          "name": "G_Cod1NavigationWorldCurrent",
+          "group": "PathNodes",
+          "calls": 256,
+          "self_ms": 18.051000000000002
+        },
+        {
+          "name": "G_Cod1NavigationWorldBegin",
+          "group": "PathNodes",
+          "calls": 128,
+          "self_ms": 13.7047
+        },
+        {
+          "name": "wgl_swap",
+          "group": "Wait",
+          "calls": 1,
+          "self_ms": 11.981200000000001
+        },
+        {
+          "name": "DropBody",
+          "group": "GAME",
+          "calls": 13518,
+          "self_ms": 10.524600000000001
+        },
+        {
+          "name": "ActorMapClockOwner",
+          "group": "XAnim",
+          "calls": 8888,
+          "self_ms": 9.0101
+        },
+        {
+          "name": "FS_Cod1AliasTables",
+          "group": "Sound",
+          "calls": 13,
+          "self_ms": 8.3922
+        },
+        {
+          "name": "G_Cod1ActorFaceFrameStep",
+          "group": "Actor",
+          "calls": 141,
+          "self_ms": 7.0278
+        },
+        {
+          "name": "Cod1ContactSweep",
+          "group": "Motion",
+          "calls": 512,
+          "self_ms": 6.9169
+        },
+        {
+          "name": "G_Cod1ActorFaceFrameBegin",
+          "group": "Actor",
+          "calls": 128,
+          "self_ms": 6.8502
+        },
+        {
+          "name": "R_DrawElements",
+          "group": "Renderer",
+          "calls": 573,
+          "self_ms": 6.8147
+        }
+      ],
+      "actor_scopes": [
+        {
+          "slot": 203,
+          "calls": 1780,
+          "self_ms": 9.960700000000001
+        },
+        {
+          "slot": 204,
+          "calls": 2150,
+          "self_ms": 7.9957
+        },
+        {
+          "slot": 206,
+          "calls": 2144,
+          "self_ms": 7.0956
+        },
+        {
+          "slot": 208,
+          "calls": 2144,
+          "self_ms": 6.9236
+        },
+        {
+          "slot": 218,
+          "calls": 2128,
+          "self_ms": 6.8792
+        }
+      ],
+      "charged_server_ms": 184.3317,
+      "outside_slices_ms": 34.383900000000004,
+      "slices": [
+        {
+          "target_ms": 4400,
+          "completed": true,
+          "wall_ms": 60.923
+        },
+        {
+          "target_ms": 4450,
+          "completed": true,
+          "wall_ms": 46.9716
+        },
+        {
+          "target_ms": 4500,
+          "completed": true,
+          "wall_ms": 33.0478
+        },
+        {
+          "target_ms": 4550,
+          "completed": true,
+          "wall_ms": 43.3893
+        }
+      ]
+    },
+    {
+      "frame": 37,
+      "simulation_ms": 4750,
+      "wall_ms": 183.7136,
+      "cpu_ms": 171.875,
+      "groups_ms": {
+        "Actor": 36.4517,
+        "PathNodes": 21.236700000000003,
+        "VM": 19.9293,
+        "Sound": 19.292,
+        "Wait": 17.607,
+        "Renderer": 16.4779,
+        "GAME": 12.415700000000001,
+        "XAnim": 11.3522,
+        "Motion": 8.015500000000001,
+        "DObj": 6.105700000000001,
+        "Collision": 5.5746,
+        "ENGINE": 4.2023,
+        "CGAME": 3.0013,
+        "Snapshots": 1.4625000000000001,
+        "SERVER": 0.5862,
+        "Unscoped": 0.003
+      },
+      "functions": [
+        {
+          "name": "wgl_swap",
+          "group": "Wait",
+          "calls": 1,
+          "self_ms": 16.604400000000002
+        },
+        {
+          "name": "G_Cod1NavigationWorldCurrent",
+          "group": "PathNodes",
+          "calls": 232,
+          "self_ms": 12.1327
+        },
+        {
+          "name": "FS_Cod1AliasTables",
+          "group": "Sound",
+          "calls": 25,
+          "self_ms": 9.46
+        },
+        {
+          "name": "G_Cod1NavigationWorldBegin",
+          "group": "PathNodes",
+          "calls": 116,
+          "self_ms": 9.028400000000001
+        },
+        {
+          "name": "R_DrawElements",
+          "group": "Renderer",
+          "calls": 573,
+          "self_ms": 7.8805000000000005
+        },
+        {
+          "name": "ActorMapClockOwner",
+          "group": "XAnim",
+          "calls": 9059,
+          "self_ms": 7.230700000000001
+        },
+        {
+          "name": "DropBody",
+          "group": "GAME",
+          "calls": 11920,
+          "self_ms": 7.213900000000001
+        },
+        {
+          "name": "FS_Cod1AliasWaves",
+          "group": "Sound",
+          "calls": 25,
+          "self_ms": 5.3809000000000005
+        },
+        {
+          "name": "G_Cod1ActorFaceFrameBegin",
+          "group": "Actor",
+          "calls": 128,
+          "self_ms": 5.264
+        },
+        {
+          "name": "G_Cod1ActorFaceFrameStep",
+          "group": "Actor",
+          "calls": 134,
+          "self_ms": 4.6161
+        }
+      ],
+      "actor_scopes": [
+        {
+          "slot": 203,
+          "calls": 2125,
+          "self_ms": 6.6374
+        },
+        {
+          "slot": 204,
+          "calls": 1931,
+          "self_ms": 5.2123
+        },
+        {
+          "slot": 213,
+          "calls": 2117,
+          "self_ms": 5.0440000000000005
+        },
+        {
+          "slot": 233,
+          "calls": 2133,
+          "self_ms": 5.0282
+        },
+        {
+          "slot": 225,
+          "calls": 2117,
+          "self_ms": 5.0182
+        }
+      ],
+      "charged_server_ms": 140.64520000000002,
+      "outside_slices_ms": 43.068400000000004,
+      "slices": [
+        {
+          "target_ms": 4600,
+          "completed": true,
+          "wall_ms": 37.3986
+        },
+        {
+          "target_ms": 4650,
+          "completed": true,
+          "wall_ms": 24.7478
+        },
+        {
+          "target_ms": 4700,
+          "completed": true,
+          "wall_ms": 32.3785
+        },
+        {
+          "target_ms": 4750,
+          "completed": true,
+          "wall_ms": 46.1203
+        }
+      ]
+    },
+    {
+      "frame": 33,
+      "simulation_ms": 4000,
+      "wall_ms": 176.0805,
+      "cpu_ms": 156.25,
+      "groups_ms": {
+        "Actor": 42.813900000000004,
+        "VM": 29.8595,
+        "Wait": 28.107000000000003,
+        "Renderer": 19.3351,
+        "XAnim": 13.3024,
+        "PathNodes": 11.1776,
+        "DObj": 8.1563,
+        "Motion": 7.7133,
+        "ENGINE": 4.5246,
+        "CGAME": 4.2454,
+        "Sentient": 2.3028,
+        "Collision": 2.2199,
+        "GAME": 1.0338,
+        "Snapshots": 0.6975,
+        "SERVER": 0.5872,
+        "Unscoped": 0.003,
+        "Sound": 0.0012000000000000001
+      },
+      "functions": [
+        {
+          "name": "wgl_swap",
+          "group": "Wait",
+          "calls": 1,
+          "self_ms": 26.745800000000003
+        },
+        {
+          "name": "R_DrawElements",
+          "group": "Renderer",
+          "calls": 585,
+          "self_ms": 8.8186
+        },
+        {
+          "name": "ActorMapClockOwner",
+          "group": "XAnim",
+          "calls": 6276,
+          "self_ms": 7.1523
+        },
+        {
+          "name": "G_Cod1NavigationWorldBegin",
+          "group": "PathNodes",
+          "calls": 56,
+          "self_ms": 6.640700000000001
+        },
+        {
+          "name": "find_func",
+          "group": "VM",
+          "calls": 4756,
+          "self_ms": 6.509
+        },
+        {
+          "name": "G_Cod1MapActorRoute",
+          "group": "Actor",
+          "calls": 128,
+          "self_ms": 5.7622
+        },
+        {
+          "name": "ActorPublishUnmounted",
+          "group": "DObj",
+          "calls": 128,
+          "self_ms": 5.3067
+        },
+        {
+          "name": "ActorMapPublishCurrent",
+          "group": "Actor",
+          "calls": 3792,
+          "self_ms": 5.0102
+        },
+        {
+          "name": "G_Cod1ActorFaceFrameBegin",
+          "group": "Actor",
+          "calls": 128,
+          "self_ms": 4.59
+        },
+        {
+          "name": "G_Cod1ActorFaceFrameStep",
+          "group": "Actor",
+          "calls": 142,
+          "self_ms": 4.3991
+        }
+      ],
+      "actor_scopes": [
+        {
+          "slot": 203,
+          "calls": 1324,
+          "self_ms": 7.966500000000001
+        },
+        {
+          "slot": 226,
+          "calls": 2563,
+          "self_ms": 7.3032
+        },
+        {
+          "slot": 233,
+          "calls": 2563,
+          "self_ms": 6.2544
+        },
+        {
+          "slot": 215,
+          "calls": 1324,
+          "self_ms": 6.0826
+        },
+        {
+          "slot": 204,
+          "calls": 2563,
+          "self_ms": 5.2735
+        }
+      ],
+      "charged_server_ms": 118.1881,
+      "outside_slices_ms": 57.8924,
+      "slices": [
+        {
+          "target_ms": 3850,
+          "completed": true,
+          "wall_ms": 19.345000000000002
+        },
+        {
+          "target_ms": 3900,
+          "completed": true,
+          "wall_ms": 30.680300000000003
+        },
+        {
+          "target_ms": 3950,
+          "completed": true,
+          "wall_ms": 26.8384
+        },
+        {
+          "target_ms": 4000,
+          "completed": true,
+          "wall_ms": 41.324400000000004
+        }
+      ]
+    },
+    {
+      "frame": 35,
+      "simulation_ms": 4350,
+      "wall_ms": 173.2601,
+      "cpu_ms": 140.625,
+      "groups_ms": {
+        "Actor": 37.812400000000004,
+        "Wait": 25.5002,
+        "Renderer": 18.761100000000003,
+        "VM": 17.381,
+        "GAME": 15.443800000000001,
+        "PathNodes": 13.0852,
+        "XAnim": 11.3145,
+        "Motion": 11.0534,
+        "DObj": 6.7404,
+        "Collision": 6.5804,
+        "ENGINE": 3.6688,
+        "CGAME": 3.6184000000000003,
+        "Snapshots": 1.5372000000000001,
+        "SERVER": 0.7541,
+        "Unscoped": 0.008,
+        "Sound": 0.0012000000000000001
+      },
+      "functions": [
+        {
+          "name": "wgl_swap",
+          "group": "Wait",
+          "calls": 1,
+          "self_ms": 24.1915
+        },
+        {
+          "name": "R_DrawElements",
+          "group": "Renderer",
+          "calls": 583,
+          "self_ms": 8.9116
+        },
+        {
+          "name": "G_Cod1NavigationWorldCurrent",
+          "group": "PathNodes",
+          "calls": 104,
+          "self_ms": 7.125500000000001
+        },
+        {
+          "name": "Cod1ContactSweep",
+          "group": "Motion",
+          "calls": 512,
+          "self_ms": 7.093
+        },
+        {
+          "name": "ActorMapClockOwner",
+          "group": "XAnim",
+          "calls": 8348,
+          "self_ms": 6.983700000000001
+        },
+        {
+          "name": "G_Cod1NavigationWorldBegin",
+          "group": "PathNodes",
+          "calls": 52,
+          "self_ms": 5.906000000000001
+        },
+        {
+          "name": "G_Cod1ActorFaceFrameBegin",
+          "group": "Actor",
+          "calls": 128,
+          "self_ms": 5.3826
+        },
+        {
+          "name": "DropBody",
+          "group": "GAME",
+          "calls": 6244,
+          "self_ms": 5.0564
+        },
+        {
+          "name": "ActorMapPublishCurrent",
+          "group": "Actor",
+          "calls": 5660,
+          "self_ms": 4.7584
+        },
+        {
+          "name": "DropScope",
+          "group": "GAME",
+          "calls": 4096,
+          "self_ms": 4.6157
+        }
+      ],
+      "actor_scopes": [
+        {
+          "slot": 204,
+          "calls": 1828,
+          "self_ms": 5.0917
+        },
+        {
+          "slot": 203,
+          "calls": 1364,
+          "self_ms": 4.9739
+        },
+        {
+          "slot": 234,
+          "calls": 1819,
+          "self_ms": 4.6109
+        },
+        {
+          "slot": 232,
+          "calls": 1828,
+          "self_ms": 4.5360000000000005
+        },
+        {
+          "slot": 206,
+          "calls": 1828,
+          "self_ms": 4.4467
+        }
+      ],
+      "charged_server_ms": 118.7676,
+      "outside_slices_ms": 54.4925,
+      "slices": [
+        {
+          "target_ms": 4200,
+          "completed": true,
+          "wall_ms": 32.661
+        },
+        {
+          "target_ms": 4250,
+          "completed": true,
+          "wall_ms": 27.642000000000003
+        },
+        {
+          "target_ms": 4300,
+          "completed": true,
+          "wall_ms": 25.1914
+        },
+        {
+          "target_ms": 4350,
+          "completed": true,
+          "wall_ms": 33.2732
+        }
+      ]
+    },
+    {
+      "frame": 24,
+      "simulation_ms": 3000,
+      "wall_ms": 164.1012,
+      "cpu_ms": 156.25,
+      "groups_ms": {
+        "Actor": 44.6477,
+        "VM": 23.3277,
+        "Wait": 21.1434,
+        "PathNodes": 18.5412,
+        "Renderer": 18.241,
+        "XAnim": 11.157200000000001,
+        "DObj": 7.1172,
+        "Motion": 6.1947,
+        "ENGINE": 4.0783000000000005,
+        "Collision": 2.6647000000000003,
+        "CGAME": 2.5009,
+        "Sentient": 2.1511,
+        "GAME": 0.9972000000000001,
+        "Snapshots": 0.7218,
+        "SERVER": 0.6111,
+        "Unscoped": 0.0044,
+        "Sound": 0.0016
+      },
+      "functions": [
+        {
+          "name": "wgl_swap",
+          "group": "Wait",
+          "calls": 1,
+          "self_ms": 20.3689
+        },
+        {
+          "name": "G_Cod1NavigationWorldCurrent",
+          "group": "PathNodes",
+          "calls": 200,
+          "self_ms": 9.8184
+        },
+        {
+          "name": "R_DrawElements",
+          "group": "Renderer",
+          "calls": 585,
+          "self_ms": 9.1998
+        },
+        {
+          "name": "GscMapClockAdvance",
+          "group": "Actor",
+          "calls": 4,
+          "self_ms": 7.644900000000001
+        },
+        {
+          "name": "G_Cod1NavigationWorldBegin",
+          "group": "PathNodes",
+          "calls": 100,
+          "self_ms": 6.9331000000000005
+        },
+        {
+          "name": "find_func",
+          "group": "VM",
+          "calls": 6016,
+          "self_ms": 6.4797
+        },
+        {
+          "name": "ActorMapClockOwner",
+          "group": "XAnim",
+          "calls": 5932,
+          "self_ms": 6.3852
+        },
+        {
+          "name": "G_Cod1ActorFaceFrameBegin",
+          "group": "Actor",
+          "calls": 128,
+          "self_ms": 5.2295
+        },
+        {
+          "name": "ActorXAnimRunFrame",
+          "group": "Actor",
+          "calls": 256,
+          "self_ms": 4.445
+        },
+        {
+          "name": "ActorPublishUnmounted",
+          "group": "DObj",
+          "calls": 128,
+          "self_ms": 4.3898
+        }
+      ],
+      "actor_scopes": [
+        {
+          "slot": 203,
+          "calls": 1498,
+          "self_ms": 5.2769
+        },
+        {
+          "slot": 207,
+          "calls": 1459,
+          "self_ms": 5.1026
+        },
+        {
+          "slot": 221,
+          "calls": 1499,
+          "self_ms": 4.1468
+        },
+        {
+          "slot": 220,
+          "calls": 1499,
+          "self_ms": 4.1183000000000005
+        },
+        {
+          "slot": 213,
+          "calls": 1499,
+          "self_ms": 3.9921
+        }
+      ],
+      "charged_server_ms": 117.75120000000001,
+      "outside_slices_ms": 46.35,
+      "slices": [
+        {
+          "target_ms": 2850,
+          "completed": true,
+          "wall_ms": 30.844
+        },
+        {
+          "target_ms": 2900,
+          "completed": true,
+          "wall_ms": 30.8029
+        },
+        {
+          "target_ms": 2950,
+          "completed": true,
+          "wall_ms": 34.4572
+        },
+        {
+          "target_ms": 3000,
+          "completed": true,
+          "wall_ms": 21.647100000000002
+        }
+      ]
+    },
+    {
+      "frame": 23,
+      "simulation_ms": 2800,
+      "wall_ms": 160.48420000000002,
+      "cpu_ms": 140.625,
+      "groups_ms": {
+        "Actor": 35.6856,
+        "VM": 27.9389,
+        "PathNodes": 21.2252,
+        "Renderer": 18.1431,
+        "Wait": 17.084400000000002,
+        "XAnim": 11.649000000000001,
+        "DObj": 6.666300000000001,
+        "Motion": 6.3861,
+        "ENGINE": 4.466600000000001,
+        "CGAME": 2.9171,
+        "Collision": 2.6896,
+        "Sentient": 2.6086,
+        "Snapshots": 1.4392,
+        "GAME": 0.9662000000000001,
+        "SERVER": 0.6134000000000001,
+        "Unscoped": 0.0036000000000000003,
+        "Sound": 0.0013000000000000002
+      },
+      "functions": [
+        {
+          "name": "wgl_swap",
+          "group": "Wait",
+          "calls": 1,
+          "self_ms": 15.5623
+        },
+        {
+          "name": "G_Cod1NavigationWorldCurrent",
+          "group": "PathNodes",
+          "calls": 256,
+          "self_ms": 11.819
+        },
+        {
+          "name": "G_Cod1NavigationWorldBegin",
+          "group": "PathNodes",
+          "calls": 128,
+          "self_ms": 8.601
+        },
+        {
+          "name": "R_DrawElements",
+          "group": "Renderer",
+          "calls": 596,
+          "self_ms": 8.533800000000001
+        },
+        {
+          "name": "find_func",
+          "group": "VM",
+          "calls": 6016,
+          "self_ms": 6.144
+        },
+        {
+          "name": "ActorMapClockOwner",
+          "group": "XAnim",
+          "calls": 6016,
+          "self_ms": 6.0821000000000005
+        },
+        {
+          "name": "G_Cod1ActorFaceFrameBegin",
+          "group": "Actor",
+          "calls": 128,
+          "self_ms": 4.8212
+        },
+        {
+          "name": "ActorXAnimRunFrame",
+          "group": "Actor",
+          "calls": 256,
+          "self_ms": 4.4104
+        },
+        {
+          "name": "ActorPublishUnmounted",
+          "group": "DObj",
+          "calls": 128,
+          "self_ms": 3.8617000000000004
+        },
+        {
+          "name": "G_Cod1ActorFaceFrameStep",
+          "group": "Actor",
+          "calls": 128,
+          "self_ms": 3.8057000000000003
+        }
+      ],
+      "actor_scopes": [
+        {
+          "slot": 234,
+          "calls": 1757,
+          "self_ms": 6.0738
+        },
+        {
+          "slot": 224,
+          "calls": 1757,
+          "self_ms": 4.7153
+        },
+        {
+          "slot": 229,
+          "calls": 1757,
+          "self_ms": 4.663600000000001
+        },
+        {
+          "slot": 233,
+          "calls": 1757,
+          "self_ms": 4.653300000000001
+        },
+        {
+          "slot": 226,
+          "calls": 1757,
+          "self_ms": 4.4273
+        }
+      ],
+      "charged_server_ms": 116.1083,
+      "outside_slices_ms": 44.3759,
+      "slices": [
+        {
+          "target_ms": 2650,
+          "completed": true,
+          "wall_ms": 39.6381
+        },
+        {
+          "target_ms": 2700,
+          "completed": true,
+          "wall_ms": 23.1507
+        },
+        {
+          "target_ms": 2750,
+          "completed": true,
+          "wall_ms": 21.0115
+        },
+        {
+          "target_ms": 2800,
+          "completed": true,
+          "wall_ms": 32.308
+        }
+      ]
+    },
+    {
+      "frame": 39,
+      "simulation_ms": 5050,
+      "wall_ms": 148.2537,
+      "cpu_ms": 125.0,
+      "groups_ms": {
+        "Renderer": 29.3962,
+        "Actor": 26.645300000000002,
+        "PathNodes": 18.822,
+        "Wait": 16.485200000000003,
+        "VM": 12.896500000000001,
+        "ENGINE": 11.010900000000001,
+        "GAME": 9.5195,
+        "XAnim": 7.408,
+        "Motion": 4.0123,
+        "DObj": 3.9711000000000003,
+        "Collision": 3.6501,
+        "CGAME": 3.0506,
+        "Snapshots": 0.8036000000000001,
+        "SERVER": 0.5779000000000001,
+        "Unscoped": 0.0034000000000000002,
+        "Sound": 0.0011
+      },
+      "functions": [
+        {
+          "name": "R_DrawElements",
+          "group": "Renderer",
+          "calls": 572,
+          "self_ms": 15.0753
+        },
+        {
+          "name": "wgl_swap",
+          "group": "Wait",
+          "calls": 1,
+          "self_ms": 14.807
+        },
+        {
+          "name": "G_Cod1NavigationWorldCurrent",
+          "group": "PathNodes",
+          "calls": 114,
+          "self_ms": 10.3831
+        },
+        {
+          "name": "G_Cod1NavigationWorldBegin",
+          "group": "PathNodes",
+          "calls": 57,
+          "self_ms": 7.6863
+        },
+        {
+          "name": "G_Cod1MapActorRoute",
+          "group": "Actor",
+          "calls": 70,
+          "self_ms": 5.9932
+        },
+        {
+          "name": "DropBody",
+          "group": "GAME",
+          "calls": 5919,
+          "self_ms": 4.645700000000001
+        },
+        {
+          "name": "VfsDirTry",
+          "group": "ENGINE",
+          "calls": 76,
+          "self_ms": 4.5995
+        },
+        {
+          "name": "RB_BeginDrawingView",
+          "group": "Renderer",
+          "calls": 4,
+          "self_ms": 4.4708000000000006
+        },
+        {
+          "name": "ActorMapClockOwner",
+          "group": "XAnim",
+          "calls": 4326,
+          "self_ms": 3.9987000000000004
+        },
+        {
+          "name": "G_Cod1ActorFaceFrameBegin",
+          "group": "Actor",
+          "calls": 70,
+          "self_ms": 3.1384000000000003
+        }
+      ],
+      "actor_scopes": [
+        {
+          "slot": 203,
+          "calls": 1330,
+          "self_ms": 5.3197
+        },
+        {
+          "slot": 211,
+          "calls": 1339,
+          "self_ms": 4.4951
+        },
+        {
+          "slot": 205,
+          "calls": 1339,
+          "self_ms": 3.8863000000000003
+        },
+        {
+          "slot": 213,
+          "calls": 1330,
+          "self_ms": 3.5172000000000003
+        },
+        {
+          "slot": 226,
+          "calls": 1339,
+          "self_ms": 3.5051
+        }
+      ],
+      "charged_server_ms": 94.11290000000001,
+      "outside_slices_ms": 54.140800000000006,
+      "slices": [
+        {
+          "target_ms": 4950,
+          "completed": true,
+          "wall_ms": 45.286500000000004
+        },
+        {
+          "target_ms": 5000,
+          "completed": true,
+          "wall_ms": 24.6145
+        },
+        {
+          "target_ms": 5050,
+          "completed": true,
+          "wall_ms": 24.2119
+        }
+      ]
+    }
+  ],
+  "worst_ticks": [
+    {
+      "frame": 34,
+      "simulation_ms": 4100,
+      "wall_ms": 697.2985,
+      "cpu_ms": 687.5,
+      "groups_ms": {
+        "VM": 370.6625,
+        "Actor": 100.2967,
+        "GAME": 83.46350000000001,
+        "Sound": 50.953700000000005,
+        "DObj": 25.0389,
+        "ENGINE": 24.7588,
+        "XAnim": 21.0164,
+        "PathNodes": 12.443900000000001,
+        "Motion": 4.4677,
+        "Collision": 4.1656,
+        "SERVER": 0.0281,
+        "Unscoped": 0.0027
+      },
+      "functions": [
+        {
+          "name": "entity_certificate_current",
+          "group": "VM",
+          "calls": 33647,
+          "self_ms": 46.6023
+        },
+        {
+          "name": "CAR_CacheMatches",
+          "group": "GAME",
+          "calls": 768,
+          "self_ms": 40.1755
+        },
+        {
+          "name": "results_eval_continuation",
+          "group": "VM",
+          "calls": 17152,
+          "self_ms": 35.952400000000004
+        },
+        {
+          "name": "FS_Cod1AliasTables",
+          "group": "Sound",
+          "calls": 38,
+          "self_ms": 26.7182
+        },
+        {
+          "name": "session_r237_frame_resources_current",
+          "group": "VM",
+          "calls": 19892,
+          "self_ms": 26.710700000000003
+        },
+        {
+          "name": "DropActorScope",
+          "group": "Actor",
+          "calls": 3140,
+          "self_ms": 26.615000000000002
+        },
+        {
+          "name": "run_task_results",
+          "group": "VM",
+          "calls": 353,
+          "self_ms": 24.9948
+        },
+        {
+          "name": "Cvar_Cod1ProgramControls",
+          "group": "ENGINE",
+          "calls": 60012,
+          "self_ms": 23.2988
+        },
+        {
+          "name": "DropBody",
+          "group": "GAME",
+          "calls": 36174,
+          "self_ms": 14.2028
+        },
+        {
+          "name": "result_calloc",
+          "group": "VM",
+          "calls": 76,
+          "self_ms": 14.1349
+        }
+      ],
+      "actor_scopes": [
+        {
+          "slot": 234,
+          "calls": 19410,
+          "self_ms": 33.0503
+        },
+        {
+          "slot": 221,
+          "calls": 18346,
+          "self_ms": 30.493100000000002
+        },
+        {
+          "slot": 208,
+          "calls": 17229,
+          "self_ms": 26.557100000000002
+        },
+        {
+          "slot": 229,
+          "calls": 19370,
+          "self_ms": 26.390500000000003
+        },
+        {
+          "slot": 209,
+          "calls": 17555,
+          "self_ms": 24.4477
+        }
+      ],
+      "parts": 1
+    },
+    {
+      "frame": 22,
+      "simulation_ms": 2600,
+      "wall_ms": 355.3295,
+      "cpu_ms": 343.75,
+      "groups_ms": {
+        "VM": 217.9093,
+        "Sound": 48.0647,
+        "Actor": 47.6269,
+        "ENGINE": 13.480400000000001,
+        "PathNodes": 10.8902,
+        "XAnim": 9.6973,
+        "Motion": 2.9213,
+        "DObj": 1.9712,
+        "Collision": 1.6841000000000002,
+        "Sentient": 0.8073,
+        "GAME": 0.2513,
+        "SERVER": 0.022600000000000002,
+        "Unscoped": 0.0029000000000000002
+      },
+      "functions": [
+        {
+          "name": "entity_certificate_current",
+          "group": "VM",
+          "calls": 18293,
+          "self_ms": 28.0379
+        },
+        {
+          "name": "FS_Cod1AliasTables",
+          "group": "Sound",
+          "calls": 32,
+          "self_ms": 25.4086
+        },
+        {
+          "name": "results_eval_continuation",
+          "group": "VM",
+          "calls": 10915,
+          "self_ms": 20.968
+        },
+        {
+          "name": "run_task_results",
+          "group": "VM",
+          "calls": 256,
+          "self_ms": 17.288
+        },
+        {
+          "name": "Cvar_Cod1ProgramControls",
+          "group": "ENGINE",
+          "calls": 31421,
+          "self_ms": 13.480400000000001
+        },
+        {
+          "name": "session_r237_frame_resources_current",
+          "group": "VM",
+          "calls": 9542,
+          "self_ms": 13.2344
+        },
+        {
+          "name": "FS_Cod1AliasWaves",
+          "group": "Sound",
+          "calls": 32,
+          "self_ms": 11.7788
+        },
+        {
+          "name": "session_map_actor_animation_current",
+          "group": "VM",
+          "calls": 3424,
+          "self_ms": 8.942400000000001
+        },
+        {
+          "name": "G_Cod1NavigationWorldBegin",
+          "group": "PathNodes",
+          "calls": 32,
+          "self_ms": 7.2862
+        },
+        {
+          "name": "results_guard_read",
+          "group": "VM",
+          "calls": 6437,
+          "self_ms": 6.9923
+        }
+      ],
+      "actor_scopes": [
+        {
+          "slot": 203,
+          "calls": 9349,
+          "self_ms": 15.646500000000001
+        },
+        {
+          "slot": 214,
+          "calls": 9295,
+          "self_ms": 12.462100000000001
+        },
+        {
+          "slot": 221,
+          "calls": 9251,
+          "self_ms": 12.3282
+        },
+        {
+          "slot": 204,
+          "calls": 9270,
+          "self_ms": 11.720500000000001
+        },
+        {
+          "slot": 209,
+          "calls": 9323,
+          "self_ms": 11.623000000000001
+        }
+      ],
+      "parts": 1
+    },
+    {
+      "frame": 34,
+      "simulation_ms": 4050,
+      "wall_ms": 223.22390000000001,
+      "cpu_ms": 218.75,
+      "groups_ms": {
+        "VM": 131.3656,
+        "Actor": 33.6154,
+        "DObj": 18.521,
+        "ENGINE": 16.8759,
+        "PathNodes": 9.475100000000001,
+        "XAnim": 7.9938,
+        "Motion": 2.7857000000000003,
+        "Collision": 1.6296000000000002,
+        "Sentient": 0.6886,
+        "GAME": 0.258,
+        "SERVER": 0.0112,
+        "Unscoped": 0.004
+      },
+      "functions": [
+        {
+          "name": "entity_certificate_current",
+          "group": "VM",
+          "calls": 12692,
+          "self_ms": 15.423900000000001
+        },
+        {
+          "name": "results_eval_continuation",
+          "group": "VM",
+          "calls": 7077,
+          "self_ms": 13.5821
+        },
+        {
+          "name": "run_task_results",
+          "group": "VM",
+          "calls": 108,
+          "self_ms": 9.6288
+        },
+        {
+          "name": "ActorFaceTagResource",
+          "group": "DObj",
+          "calls": 18,
+          "self_ms": 7.564
+        },
+        {
+          "name": "Cvar_Cod1ProgramControls",
+          "group": "ENGINE",
+          "calls": 21166,
+          "self_ms": 7.5124
+        },
+        {
+          "name": "session_r237_frame_resources_current",
+          "group": "VM",
+          "calls": 5168,
+          "self_ms": 7.3078
+        },
+        {
+          "name": "ActorImmediateInvoke",
+          "group": "Actor",
+          "calls": 216,
+          "self_ms": 5.782900000000001
+        },
+        {
+          "name": "ActorFaceTagCurrent",
+          "group": "DObj",
+          "calls": 322,
+          "self_ms": 4.7978000000000005
+        },
+        {
+          "name": "G_Cod1NavigationWorldBegin",
+          "group": "PathNodes",
+          "calls": 32,
+          "self_ms": 4.7437000000000005
+        },
+        {
+          "name": "VfsDirTry",
+          "group": "ENGINE",
+          "calls": 36,
+          "self_ms": 4.6732000000000005
+        }
+      ],
+      "actor_scopes": [
+        {
+          "slot": 224,
+          "calls": 11116,
+          "self_ms": 14.462800000000001
+        },
+        {
+          "slot": 213,
+          "calls": 11342,
+          "self_ms": 13.133700000000001
+        },
+        {
+          "slot": 217,
+          "calls": 11279,
+          "self_ms": 12.7208
+        },
+        {
+          "slot": 223,
+          "calls": 11216,
+          "self_ms": 12.2933
+        },
+        {
+          "slot": 203,
+          "calls": 11341,
+          "self_ms": 11.9557
+        }
+      ],
+      "parts": 1
+    },
+    {
+      "frame": 32,
+      "simulation_ms": 3800,
+      "wall_ms": 207.1218,
+      "cpu_ms": 171.875,
+      "groups_ms": {
+        "VM": 119.30760000000001,
+        "Actor": 28.3713,
+        "ENGINE": 25.773100000000003,
+        "DObj": 17.4133,
+        "PathNodes": 6.1391,
+        "XAnim": 6.102200000000001,
+        "Motion": 2.0198,
+        "Collision": 1.1667,
+        "Sentient": 0.6049,
+        "GAME": 0.21380000000000002,
+        "SERVER": 0.007500000000000001,
+        "Unscoped": 0.0025
+      },
+      "functions": [
+        {
+          "name": "entity_certificate_current",
+          "group": "VM",
+          "calls": 10038,
+          "self_ms": 14.1683
+        },
+        {
+          "name": "results_eval_continuation",
+          "group": "VM",
+          "calls": 5517,
+          "self_ms": 13.056000000000001
+        },
+        {
+          "name": "run_task_results",
+          "group": "VM",
+          "calls": 84,
+          "self_ms": 9.661200000000001
+        },
+        {
+          "name": "VfsDirTry",
+          "group": "ENGINE",
+          "calls": 96,
+          "self_ms": 9.1057
+        },
+        {
+          "name": "Cvar_Cod1ProgramControls",
+          "group": "ENGINE",
+          "calls": 16992,
+          "self_ms": 7.0716
+        },
+        {
+          "name": "ActorFaceTagCurrent",
+          "group": "DObj",
+          "calls": 456,
+          "self_ms": 6.7502
+        },
+        {
+          "name": "session_r237_frame_resources_current",
+          "group": "VM",
+          "calls": 4156,
+          "self_ms": 5.8161000000000005
+        },
+        {
+          "name": "ActorFaceTagResource",
+          "group": "DObj",
+          "calls": 14,
+          "self_ms": 5.0038
+        },
+        {
+          "name": "results_guard_read",
+          "group": "VM",
+          "calls": 3826,
+          "self_ms": 3.9544
+        },
+        {
+          "name": "session_actor_map_current",
+          "group": "VM",
+          "calls": 10218,
+          "self_ms": 3.4638
+        }
+      ],
+      "actor_scopes": [
+        {
+          "slot": 211,
+          "calls": 11520,
+          "self_ms": 28.081500000000002
+        },
+        {
+          "slot": 208,
+          "calls": 11457,
+          "self_ms": 16.3149
+        },
+        {
+          "slot": 204,
+          "calls": 12131,
+          "self_ms": 16.102
+        },
+        {
+          "slot": 207,
+          "calls": 11357,
+          "self_ms": 16.0974
+        },
+        {
+          "slot": 212,
+          "calls": 11383,
+          "self_ms": 13.690800000000001
+        }
+      ],
+      "parts": 1
+    },
+    {
+      "frame": 36,
+      "simulation_ms": 4400,
+      "wall_ms": 60.923,
+      "cpu_ms": 62.5,
+      "groups_ms": {
+        "Actor": 14.5776,
+        "Sound": 9.5976,
+        "PathNodes": 9.1605,
+        "VM": 8.3335,
+        "GAME": 5.8216,
+        "XAnim": 4.8208,
+        "Motion": 3.6173,
+        "Collision": 2.3369,
+        "DObj": 2.0005,
+        "ENGINE": 0.6316,
+        "SERVER": 0.021400000000000002,
+        "Unscoped": 0.0037
+      },
+      "functions": [
+        {
+          "name": "G_Cod1NavigationWorldCurrent",
+          "group": "PathNodes",
+          "calls": 64,
+          "self_ms": 5.3887
+        },
+        {
+          "name": "FS_Cod1AliasTables",
+          "group": "Sound",
+          "calls": 6,
+          "self_ms": 5.1145000000000005
+        },
+        {
+          "name": "G_Cod1NavigationWorldBegin",
+          "group": "PathNodes",
+          "calls": 32,
+          "self_ms": 3.7437
+        },
+        {
+          "name": "ActorMapClockOwner",
+          "group": "XAnim",
+          "calls": 2288,
+          "self_ms": 3.0053
+        },
+        {
+          "name": "DropBody",
+          "group": "GAME",
+          "calls": 3376,
+          "self_ms": 2.9074
+        },
+        {
+          "name": "G_Cod1ActorFaceFrameStep",
+          "group": "Actor",
+          "calls": 38,
+          "self_ms": 2.6839
+        },
+        {
+          "name": "FS_Cod1AliasWaves",
+          "group": "Sound",
+          "calls": 6,
+          "self_ms": 2.353
+        },
+        {
+          "name": "Cod1ContactSweep",
+          "group": "Motion",
+          "calls": 128,
+          "self_ms": 2.0871
+        },
+        {
+          "name": "G_Cod1ActorFaceFrameBegin",
+          "group": "Actor",
+          "calls": 32,
+          "self_ms": 1.7736
+        },
+        {
+          "name": "ActorMapPublishCurrent",
+          "group": "Actor",
+          "calls": 1472,
+          "self_ms": 1.7035
+        }
+      ],
+      "actor_scopes": [
+        {
+          "slot": 204,
+          "calls": 805,
+          "self_ms": 4.293
+        },
+        {
+          "slot": 218,
+          "calls": 795,
+          "self_ms": 3.7248
+        },
+        {
+          "slot": 234,
+          "calls": 795,
+          "self_ms": 3.6539
+        },
+        {
+          "slot": 208,
+          "calls": 799,
+          "self_ms": 3.4497
+        },
+        {
+          "slot": 220,
+          "calls": 795,
+          "self_ms": 2.9747000000000003
+        }
+      ],
+      "parts": 1
+    },
+    {
+      "frame": 40,
+      "simulation_ms": 5200,
+      "wall_ms": 47.3939,
+      "cpu_ms": 62.5,
+      "groups_ms": {
+        "Sound": 19.782,
+        "Actor": 7.6035,
+        "VM": 7.2,
+        "PathNodes": 5.1367,
+        "GAME": 2.3686000000000003,
+        "XAnim": 2.2937000000000003,
+        "Motion": 0.9802000000000001,
+        "Collision": 0.7761,
+        "DObj": 0.7608,
+        "ENGINE": 0.48040000000000005,
+        "SERVER": 0.0081,
+        "Unscoped": 0.0038
+      },
+      "functions": [
+        {
+          "name": "FS_Cod1AliasWaves",
+          "group": "Sound",
+          "calls": 19,
+          "self_ms": 9.5839
+        },
+        {
+          "name": "FS_Cod1AliasTables",
+          "group": "Sound",
+          "calls": 19,
+          "self_ms": 6.8175
+        },
+        {
+          "name": "G_Cod1NavigationWorldCurrent",
+          "group": "PathNodes",
+          "calls": 38,
+          "self_ms": 2.9759
+        },
+        {
+          "name": "G_Cod1NavigationWorldBegin",
+          "group": "PathNodes",
+          "calls": 19,
+          "self_ms": 1.9611
+        },
+        {
+          "name": "G_Cod1ActorFaceFrameStep",
+          "group": "Actor",
+          "calls": 38,
+          "self_ms": 1.5193
+        },
+        {
+          "name": "Cod1SS_ParseCached56",
+          "group": "Sound",
+          "calls": 114,
+          "self_ms": 1.2414
+        },
+        {
+          "name": "ActorMapClockOwner",
+          "group": "XAnim",
+          "calls": 1729,
+          "self_ms": 1.2348000000000001
+        },
+        {
+          "name": "DropBody",
+          "group": "GAME",
+          "calls": 1976,
+          "self_ms": 1.2085000000000001
+        },
+        {
+          "name": "GscSoundInvokeSelected",
+          "group": "Sound",
+          "calls": 19,
+          "self_ms": 0.9464
+        },
+        {
+          "name": "ActorXAnimRunFrame",
+          "group": "Actor",
+          "calls": 57,
+          "self_ms": 0.7963
+        }
+      ],
+      "actor_scopes": [
+        {
+          "slot": 205,
+          "calls": 798,
+          "self_ms": 8.4704
+        },
+        {
+          "slot": 203,
+          "calls": 798,
+          "self_ms": 3.0441000000000003
+        },
+        {
+          "slot": 207,
+          "calls": 798,
+          "self_ms": 2.6867
+        },
+        {
+          "slot": 223,
+          "calls": 795,
+          "self_ms": 2.0373
+        },
+        {
+          "slot": 230,
+          "calls": 795,
+          "self_ms": 1.9697
+        }
+      ],
+      "parts": 1
+    },
+    {
+      "frame": 36,
+      "simulation_ms": 4450,
+      "wall_ms": 46.9716,
+      "cpu_ms": 31.25,
+      "groups_ms": {
+        "Actor": 16.2563,
+        "PathNodes": 8.908100000000001,
+        "VM": 5.0608,
+        "GAME": 4.9325,
+        "XAnim": 3.7135000000000002,
+        "Motion": 3.5740000000000003,
+        "Collision": 2.2218,
+        "DObj": 1.8307,
+        "ENGINE": 0.45420000000000005,
+        "SERVER": 0.0134,
+        "Unscoped": 0.0063
+      },
+      "functions": [
+        {
+          "name": "G_Cod1NavigationWorldCurrent",
+          "group": "PathNodes",
+          "calls": 64,
+          "self_ms": 4.6812000000000005
+        },
+        {
+          "name": "G_Cod1NavigationWorldBegin",
+          "group": "PathNodes",
+          "calls": 32,
+          "self_ms": 4.1982
+        },
+        {
+          "name": "DropBody",
+          "group": "GAME",
+          "calls": 3376,
+          "self_ms": 2.8851
+        },
+        {
+          "name": "G_Cod1ActorFaceFrameBegin",
+          "group": "Actor",
+          "calls": 32,
+          "self_ms": 2.7603
+        },
+        {
+          "name": "ActorControllerBegin",
+          "group": "Actor",
+          "calls": 32,
+          "self_ms": 2.5575
+        },
+        {
+          "name": "ActorMapClockOwner",
+          "group": "XAnim",
+          "calls": 2144,
+          "self_ms": 2.3266
+        },
+        {
+          "name": "G_Cod1MapActorPublish",
+          "group": "Actor",
+          "calls": 32,
+          "self_ms": 2.1361
+        },
+        {
+          "name": "Cod1ContactSweep",
+          "group": "Motion",
+          "calls": 128,
+          "self_ms": 1.9672
+        },
+        {
+          "name": "G_Cod1ActorFaceFrameStep",
+          "group": "Actor",
+          "calls": 32,
+          "self_ms": 1.7053
+        },
+        {
+          "name": "ActorMapPublishCurrent",
+          "group": "Actor",
+          "calls": 1472,
+          "self_ms": 1.4517
+        }
+      ],
+      "actor_scopes": [
+        {
+          "slot": 203,
+          "calls": 435,
+          "self_ms": 4.63
+        },
+        {
+          "slot": 219,
+          "calls": 435,
+          "self_ms": 2.857
+        },
+        {
+          "slot": 204,
+          "calls": 435,
+          "self_ms": 1.7331
+        },
+        {
+          "slot": 206,
+          "calls": 435,
+          "self_ms": 1.6539000000000001
+        },
+        {
+          "slot": 213,
+          "calls": 435,
+          "self_ms": 1.5341
+        }
+      ],
+      "parts": 1
+    },
+    {
+      "frame": 37,
+      "simulation_ms": 4750,
+      "wall_ms": 46.1203,
+      "cpu_ms": 46.875,
+      "groups_ms": {
+        "Sound": 14.1851,
+        "Actor": 9.4694,
+        "VM": 8.2332,
+        "PathNodes": 4.3626000000000005,
+        "GAME": 2.7026000000000003,
+        "XAnim": 2.5414000000000003,
+        "Motion": 1.6907,
+        "Collision": 1.2217,
+        "DObj": 1.2,
+        "ENGINE": 0.4998,
+        "SERVER": 0.01,
+        "Unscoped": 0.0038
+      },
+      "functions": [
+        {
+          "name": "FS_Cod1AliasTables",
+          "group": "Sound",
+          "calls": 19,
+          "self_ms": 6.815300000000001
+        },
+        {
+          "name": "FS_Cod1AliasWaves",
+          "group": "Sound",
+          "calls": 19,
+          "self_ms": 4.1799
+        },
+        {
+          "name": "G_Cod1NavigationWorldCurrent",
+          "group": "PathNodes",
+          "calls": 52,
+          "self_ms": 2.4831000000000003
+        },
+        {
+          "name": "G_Cod1NavigationWorldBegin",
+          "group": "PathNodes",
+          "calls": 26,
+          "self_ms": 1.8651
+        },
+        {
+          "name": "ActorMapClockOwner",
+          "group": "XAnim",
+          "calls": 2405,
+          "self_ms": 1.615
+        },
+        {
+          "name": "DropBody",
+          "group": "GAME",
+          "calls": 2684,
+          "self_ms": 1.4586000000000001
+        },
+        {
+          "name": "G_Cod1ActorFaceFrameBegin",
+          "group": "Actor",
+          "calls": 32,
+          "self_ms": 1.2059
+        },
+        {
+          "name": "G_Cod1ActorFaceFrameStep",
+          "group": "Actor",
+          "calls": 32,
+          "self_ms": 1.175
+        },
+        {
+          "name": "GscSoundInvokeSelected",
+          "group": "Sound",
+          "calls": 19,
+          "self_ms": 1.0862
+        },
+        {
+          "name": "ActorMapPublishCurrent",
+          "group": "Actor",
+          "calls": 1486,
+          "self_ms": 1.0223
+        }
+      ],
+      "actor_scopes": [
+        {
+          "slot": 233,
+          "calls": 779,
+          "self_ms": 2.4594
+        },
+        {
+          "slot": 203,
+          "calls": 775,
+          "self_ms": 2.3355
+        },
+        {
+          "slot": 205,
+          "calls": 779,
+          "self_ms": 2.1497
+        },
+        {
+          "slot": 213,
+          "calls": 775,
+          "self_ms": 2.1113
+        },
+        {
+          "slot": 223,
+          "calls": 775,
+          "self_ms": 2.0847
+        }
+      ],
+      "parts": 1
+    },
+    {
+      "frame": 39,
+      "simulation_ms": 4950,
+      "wall_ms": 45.286500000000004,
+      "cpu_ms": 46.875,
+      "groups_ms": {
+        "Actor": 13.8039,
+        "ENGINE": 8.0366,
+        "VM": 6.617,
+        "PathNodes": 6.4378,
+        "GAME": 3.2789,
+        "XAnim": 2.6702,
+        "Collision": 1.6072000000000002,
+        "Motion": 1.5922,
+        "DObj": 1.2261,
+        "SERVER": 0.012100000000000001,
+        "Unscoped": 0.0045000000000000005
+      },
+      "functions": [
+        {
+          "name": "G_Cod1MapActorRoute",
+          "group": "Actor",
+          "calls": 32,
+          "self_ms": 4.9408
+        },
+        {
+          "name": "VfsDirTry",
+          "group": "ENGINE",
+          "calls": 76,
+          "self_ms": 4.5995
+        },
+        {
+          "name": "G_Cod1NavigationWorldCurrent",
+          "group": "PathNodes",
+          "calls": 38,
+          "self_ms": 3.2521
+        },
+        {
+          "name": "G_Cod1NavigationWorldBegin",
+          "group": "PathNodes",
+          "calls": 19,
+          "self_ms": 2.9798
+        },
+        {
+          "name": "ActorMapClockOwner",
+          "group": "XAnim",
+          "calls": 1780,
+          "self_ms": 1.6404
+        },
+        {
+          "name": "DropBody",
+          "group": "GAME",
+          "calls": 1973,
+          "self_ms": 1.6383
+        },
+        {
+          "name": "G_Cod1ActorFaceFrameBegin",
+          "group": "Actor",
+          "calls": 32,
+          "self_ms": 1.1976
+        },
+        {
+          "name": "unzOpenCurrentFile",
+          "group": "ENGINE",
+          "calls": 38,
+          "self_ms": 1.0386
+        },
+        {
+          "name": "G_Cod1ActorFaceFrameStep",
+          "group": "Actor",
+          "calls": 32,
+          "self_ms": 1.0166
+        },
+        {
+          "name": "ActorXAnimRunFrame",
+          "group": "Actor",
+          "calls": 64,
+          "self_ms": 0.9477000000000001
+        }
+      ],
+      "actor_scopes": [
+        {
+          "slot": 210,
+          "calls": 516,
+          "self_ms": 2.6413
+        },
+        {
+          "slot": 204,
+          "calls": 573,
+          "self_ms": 2.3284000000000002
+        },
+        {
+          "slot": 208,
+          "calls": 567,
+          "self_ms": 2.1404
+        },
+        {
+          "slot": 211,
+          "calls": 433,
+          "self_ms": 2.0893
+        },
+        {
+          "slot": 212,
+          "calls": 489,
+          "self_ms": 2.0645000000000002
+        }
+      ],
+      "parts": 1
+    },
+    {
+      "frame": 34,
+      "simulation_ms": 4150,
+      "wall_ms": 44.6176,
+      "cpu_ms": 46.875,
+      "groups_ms": {
+        "VM": 13.225200000000001,
+        "Actor": 11.3427,
+        "GAME": 4.4811000000000005,
+        "XAnim": 3.8919,
+        "PathNodes": 3.7831,
+        "Motion": 3.2442,
+        "DObj": 1.9317000000000002,
+        "Collision": 1.8428,
+        "ENGINE": 0.8635,
+        "SERVER": 0.0089,
+        "Unscoped": 0.0025
+      },
+      "functions": [
+        {
+          "name": "G_Cod1NavigationWorldCurrent",
+          "group": "PathNodes",
+          "calls": 26,
+          "self_ms": 2.1938
+        },
+        {
+          "name": "Cod1ContactSweep",
+          "group": "Motion",
+          "calls": 128,
+          "self_ms": 2.0982000000000003
+        },
+        {
+          "name": "ActorMapClockOwner",
+          "group": "XAnim",
+          "calls": 2113,
+          "self_ms": 2.0095
+        },
+        {
+          "name": "DropBody",
+          "group": "GAME",
+          "calls": 1568,
+          "self_ms": 1.6223
+        },
+        {
+          "name": "G_Cod1NavigationWorldBegin",
+          "group": "PathNodes",
+          "calls": 13,
+          "self_ms": 1.5772000000000002
+        },
+        {
+          "name": "ActorMapPublishCurrent",
+          "group": "Actor",
+          "calls": 1441,
+          "self_ms": 1.5356
+        },
+        {
+          "name": "DropScope",
+          "group": "GAME",
+          "calls": 1024,
+          "self_ms": 1.3139
+        },
+        {
+          "name": "entity_certificate_current",
+          "group": "VM",
+          "calls": 771,
+          "self_ms": 1.2991000000000001
+        },
+        {
+          "name": "G_Cod1ActorFaceFrameBegin",
+          "group": "Actor",
+          "calls": 32,
+          "self_ms": 1.2884
+        },
+        {
+          "name": "session_r237_frame_resources_current",
+          "group": "VM",
+          "calls": 646,
+          "self_ms": 1.2479
+        }
+      ],
+      "actor_scopes": [
+        {
+          "slot": 234,
+          "calls": 892,
+          "self_ms": 2.7673
+        },
+        {
+          "slot": 208,
+          "calls": 890,
+          "self_ms": 2.0574
+        },
+        {
+          "slot": 218,
+          "calls": 892,
+          "self_ms": 1.7055
+        },
+        {
+          "slot": 220,
+          "calls": 884,
+          "self_ms": 1.6175000000000002
+        },
+        {
+          "slot": 203,
+          "calls": 558,
+          "self_ms": 1.5432000000000001
+        }
+      ],
+      "parts": 1
+    }
+  ]
+}
