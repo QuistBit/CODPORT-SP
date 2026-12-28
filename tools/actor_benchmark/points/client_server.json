@@ -725,7 +725,7 @@
       {
         "anchor": "if (!shown) return NULL;",
         "before": "C1PERF_WORK(\"r_lod_hidden\",(!shown));C1PERF_WORK(\"r_lod_parts_visible\",(shown));",
-        "after": "{if ((unsigned)submission->state.ownerNum<MAX_GENTITIES) {const unsigned c1q902[]={(unsigned)(submission->state.ownerNum),(unsigned)(submission->state.generation),(unsigned)(submission->state.epochLo),(unsigned)(submission->state.epochHi),(unsigned)(submission->state.sampleTick),(unsigned)(submission->state.hModel),(unsigned)(resource->resource->partCount),(unsigned)(levels[0]),(unsigned)(levels[1]),(unsigned)(levels[2]),(unsigned)(levels[3]),(unsigned)(levels[4]),(unsigned)(levels[5]),(unsigned)(levels[6]),(unsigned)(levels[7])};C1PERF_QUERY(\"r_lod_identity\",(submission->state.ownerNum),c1q902,sizeof(c1q902));}}"
+        "after": "{if ((unsigned)submission->state.ownerNum<MAX_GENTITIES) {const unsigned c1q902[]={(unsigned)(submission->state.ownerNum),(unsigned)(submission->state.generation),(unsigned)(submission->state.epochLo),(unsigned)(submission->state.epochHi),(unsigned)(submission->state.sampleTick),(unsigned)(submission->state.hModel),(unsigned)(R_ActorCount(resource)),(unsigned)(levels[0]),(unsigned)(levels[1]),(unsigned)(levels[2]),(unsigned)(levels[3]),(unsigned)(levels[4]),(unsigned)(levels[5]),(unsigned)(levels[6]),(unsigned)(levels[7])};C1PERF_QUERY(\"r_lod_identity\",(submission->state.ownerNum),c1q902,sizeof(c1q902));}}"
       },
       {
         "anchor": "if (!memcmp(variant->levels, levels, sizeof(levels))) return variant;",
