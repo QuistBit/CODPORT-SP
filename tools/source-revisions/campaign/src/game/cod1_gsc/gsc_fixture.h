@@ -1448,7 +1448,8 @@ int gsc_runtime_select_entity_fields(GscRuntime *,const GscEntityFieldHost *);
  * Exact local script candidates retain precedence; these native methods are
  * ordinary statement-only VOID calls, never threads or function references.
  * Receiver and operands are copied, with full epoch/slot/generation identity.
- * Native arguments evaluate left to right, including ignored extras. args is
+ * Arguments evaluate right to left before the receiver, including ignored
+ * extras. The host sees the original source order. args is
  * a complete argc-cell frame (0..16); attach/detach export only the first two
  * consumed cells, and ignored cells are undefined. detachAll exports none.
  * Semantic tags follow the field host (object/function rejection tags 7/9),
@@ -1469,7 +1470,8 @@ int gsc_program_select_entity_model_methods(GscProgram *);
 int gsc_runtime_select_entity_methods(GscRuntime *,const GscEntityMethodHost *);
 /* R180 independent selected VOID setspawnerteam route. Only copied plain
  * string argument0 is admitted; missing/wrong kinds refuse, ignored extras
- * still evaluate left to right. No actor/model method host is implied. */
+ * still evaluate right to left before the receiver. This selector does not
+ * enable an actor/model method host. */
 typedef struct {
     void *user;
     int (*validate)(void *,const GscEntityRef *,char *,size_t);

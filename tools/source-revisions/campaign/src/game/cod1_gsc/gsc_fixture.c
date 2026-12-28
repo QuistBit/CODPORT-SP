@@ -6506,8 +6506,8 @@ static int run_task(GscRuntime *r,Task *task,int *budget) {
             if(i->receiver_binding_kind==GSC_RECEIVER_TARGET_HUDELEM_NATIVE) {
                 int method=hud_elem_method(g,i->name);
                 if(!method||i->receiver_native_target!=method||i->receiver_script_target!=-1||i->receiver_event_target!=-1||i->module[0]||!hud_elem_argc_valid(method,i->argc))return rfail(r,i->line,"invalid HUD method binding");
+                for(n=i->argc-1;n>=0;n--)if(!eval(r,f,i->args[n],0,&args[n],i->line))return 0;
                 if(!eval(r,f,i->receiver,0,&v,i->line))return 0;
-                for(n=0;n<i->argc;n++)if(!eval(r,f,i->args[n],0,&args[n],i->line))return 0;
                 if(!hud_method_invoke(r,&v,method,args,i->argc,i->line))return 0;break;
             }
             if(i->receiver_binding_kind==GSC_RECEIVER_TARGET_ENTITY_EVENT) {
@@ -6530,12 +6530,10 @@ static int run_task(GscRuntime *r,Task *task,int *budget) {
                 !(entity_callback_method(descriptor))&&
                 (player_method_kind(descriptor)?!player_method_arguments(r->program,descriptor,i->argc):(map_turret_command(turret_method_kind(descriptor))||(r->program->map_turret_events&&turret_method_kind(descriptor)==GSC_TURRET_SHOOT)||descriptor==COD1_ALLOWED_STANCES_METHOD||descriptor==R243_STANCE_METHOD||entity_normal_method(descriptor)||entity_motion_command(descriptor)||descriptor==ENTITY_METHOD_SCRIPTED_START||descriptor==ENTITY_METHOD_SCRIPT_STATE||descriptor==ENTITY_METHOD_SCRIPTED_PREFIX||descriptor==ENTITY_METHOD_ACTOR_DROP||actor_method_kind(descriptor)||descriptor==ENTITY_METHOD_DO_DAMAGE||descriptor==ENTITY_METHOD_MAP_HINT||entity_link_method(descriptor)||vehicle_method_kind(descriptor)||descriptor==GSC_USE_BY_METHOD||GSC_MODEL_FLAGS_METHOD(descriptor))?!entity_method_argc_valid(descriptor,i->argc):i->argc!=entity_method_arity(descriptor))))
                 return rfail(r,i->line,"unsupported receiver method/thread");
-            if(descriptor==ENTITY_METHOD_DO_DAMAGE){
-                for(n=i->argc;n>0;n--)if(!eval(r,f,i->args[n-1],0,&args[n-1],i->line))return 0;
-            }
+            /* Ordinary native method opcode 0x23. The direct evaluator
+             * has no suspended operand, but follows the same source order. */
+            for(n=i->argc-1;n>=0;n--)if(!eval(r,f,i->args[n],0,&args[n],i->line))return 0;
             if(!eval(r,f,i->receiver,0,&v,i->line))return 0;
-            if(descriptor!=ENTITY_METHOD_DO_DAMAGE)
-                for(n=0;n<i->argc;n++)if(!eval(r,f,i->args[n],0,&args[n],i->line))return 0;
             if(!refresh_state_context(r,task))return 0;
             if(task->status==TASK_DEAD)return 1;
             if(!(entity_normal_method(descriptor)?entity_tree_invoke(r,&v,descriptor,args,i->argc,i->line):descriptor==ENTITY_METHOD_SCRIPTED_START?r243_scripted_start_invoke(r,&v,args,i->argc,i->line):descriptor==ENTITY_METHOD_SCRIPT_STATE?r243_script_state_invoke(r,&v,args,i->argc,i->line):descriptor==ENTITY_METHOD_SCRIPTED_PREFIX?r243_scripted_prefix_invoke(r,&v,args,i->argc,i->line):R243ActorFloatMask(descriptor)?r243_actor_float_call(r,&v,descriptor,i->argc,i->line,NULL):descriptor==COD1_ALLOWED_STANCES_METHOD?cod1_stance_invoke(r,&v,args,i->argc,i->line,NULL,1):descriptor==R243_STANCE_METHOD?r243_stance_call(r,&v,args,i->argc,i->line,NULL):descriptor==R243_ANIMTIME_METHOD?r243_animtime_call(r,&v,args,i->argc,i->line,NULL):descriptor==ENTITY_METHOD_ACTOR_DROP?actor_drop_invoke(r,&v,args,i->argc,i->line):actor_method_kind(descriptor)?actor_method_vm_invoke(r,&v,descriptor,args,i->argc,i->line,NULL):actor_look_kind(descriptor)?actor_look_invoke(r,&v,descriptor,args,i->argc,i->line,NULL):actor_animation_kind(descriptor)?actor_animation_invoke(r,&v,descriptor,args,i->argc,i->line):turret_animation_kind(descriptor)?turret_animation_invoke(r,&v,descriptor,args,i->argc,i->line):turret_method_kind(descriptor)?turret_invoke(r,&v,descriptor,args,i->argc,i->line,NULL):

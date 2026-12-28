@@ -11,6 +11,7 @@ CHECK = r"""
 #define main standalone_main
 #include "gsc_stack_compare.c"
 #undef main
+#include "gsc_native_method_order.inc"
 
 int queue_probe(GscRuntime *,int,int);
 int containers(GscRuntime *);
@@ -31,14 +32,14 @@ static void suspended_order(int stack){
     require(&t,t.count==2,"return values and side effects once");
     finish(&t);
     /* 457447 emits arguments before the receiver (457453).
-     * Results retains the legacy order. Neither path may replay a wait. */
+     * Both paths must preserve the order across a wait without replay. */
     prepare(&t,
         "main(){level.order=0;receiver() setorigin(argument());report(level.order);}"
         "receiver(){level.order=level.order*10+1;wait .001;return getent(\"probe\",\"targetname\");}"
         "argument(){level.order=level.order*10+2;wait .001;return (9,0,0);}",stack);
     require(&t,gsc_start(t.vm),"start method argument chain");
     frame(&t,2);require(&t,!t.count,"no early host command");frame(&t,3);
-    expect(&t,0,9);expect(&t,1,stack?21:12);
+    expect(&t,0,9);expect(&t,1,21);
     require(&t,t.count==2,"one native invocation");
     finish(&t);
 }
@@ -107,8 +108,10 @@ static void roots(int stack,int cancel){
 int main(void){
     int stack;
     continuation_layout();
+    direct_order();
     for(stack=0;stack<=1;stack++){
-        relay(stack,0);relay(stack,1);order(stack);suspended_order(stack);
+        relay(stack,0);relay(stack,1);order_profile(stack,21);suspended_order(stack);
+        order_case(stack);
         vector_order(stack);index_order(stack);plain_store_order(stack);
         events(stack);trigger_activations(stack);animation_events(stack);
         repeated_payload_slots(stack);event_evaluation(stack);live_self(stack);
@@ -193,6 +196,7 @@ def main():
         path = Path(temp)
         stage(path)
         for name in ("tools/tests/gsc_stack_compare.c", "tools/tests/gsc_stack_roots.inc",
+                     "tools/tests/gsc_native_method_order.inc",
                      "src/game/g_cod1_trigger_queue.h"):
             target = path / name
             target.parent.mkdir(parents=True, exist_ok=True)

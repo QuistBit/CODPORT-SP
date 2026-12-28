@@ -137,6 +137,9 @@ static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n)
   if(fault==38)text="run(h){h setShader(\"HudIcon\",1);}";
   if(fault==39)text="run(h){h setShader(\"HudIcon\",5,6);h setShader(\"HudIcon\");}";
   if(fault==37)text="run(h){h setShader(\"HudIcon\");}";
+  if(fault==40)text="run(h){level.order=0;target(h) moveOverTime(arg(2,2),arg(3,77));h.x=level.order;}"
+                    "target(h){level.order=level.order*10+1;return h;}"
+                    "arg(n,v){level.order=level.order*10+n;return v;}";
  }
  if(!text)return 0;
  src->data=text;src->size=strlen(text);src->token=NULL;return 1;
@@ -225,6 +228,7 @@ static void trial(int stack,int bad){
    if(bad==22||bad==26)MUST(writes==1&&!strcmp(table[bad==26?MAX_COD1_SHADERS-1:1],MATERIAL)&&
        last.content==1&&!strcmp(last.text,MATERIAL)&&last.width==64&&last.height==64);
    if(bad==23||bad==25||bad==35)MUST(writes==1&&!strcmp(table[1],"HudIcon")&&!Q_stricmp(last.text,"hudicon"));
+   if(bad==40)MUST(last.move_ms==2000&&last.x==321);
    if(bad==39)MUST(writes==1&&last.content==1&&!last.width&&!last.height);
    if(bad==37)MUST(!writes&&reads==MAX_COD1_SHADERS-1&&!strcmp(last.text,"HudIcon"));
    if(bad==16)MUST(packets==256&&last.index==255);
@@ -260,8 +264,8 @@ static void check_packet(void){
 int main(void){
  check_packet();
  for(int stack=0;stack<2;stack++){
-  for(int bad=0;bad<=39;bad++)trial(stack,bad);
-  printf("PASS mode=%d 40 linked HUD cases, shared shader table, 256 slots, countdown, countup, labels, position, fade, retirement\n",stack);
+  for(int bad=0;bad<=40;bad++)trial(stack,bad);
+  printf("PASS mode=%d 41 linked HUD cases, shared shader table, 256 slots, countdown, countup, labels, position, fade, retirement\n",stack);
  }
  return 0;
 }

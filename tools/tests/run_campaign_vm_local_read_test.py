@@ -148,6 +148,13 @@ static void assemble(int mode){
     fn[2].start=7;fn[2].end=9;
 }
 typedef struct {int maps,certs,reads,steps;} Counts;
+/* A four-argument native call is sleeping inside source argument 2.
+ * Slot 3 is complete, slot 2 is reserved and the receiver is unread. */
+static void expect_pending_number(const ResultsNode *call){
+    assert(!call->phase&&!call->receiver_guard&&call->receiver.kind==V_UNDEFINED);
+    assert(call->argument==2&&call->args[3].kind==V_NUMBER&&call->args[3].number==1);
+    for(int k=0;k<3;k++)assert(call->args[k].kind==V_UNDEFINED);
+}
 static Counts check(int mode,int native,int observe,int retire){
     Task*t=bind_task(native);
     GscBreakdown55 scope={0};
@@ -169,8 +176,7 @@ static Counts check(int mode,int native,int observe,int retire){
         if(map_continuation_storage(&runtime))assert(t->wait_without_arrays==((native&&!observe)?TASK_SLEEP:0));
         if(mode==NUMBER_WAIT){
             const ResultsNode *call=continuation.nodes;
-            assert(call->receiver_guard&&call->receiver.kind==V_ENTITY&&call->receiver.entity.slot==5);
-            assert(call->argument==3&&call->args[0].number==1&&call->args[1].number==1);
+            expect_pending_number(call);
         }else{
             assert(continuation.pending[0].argument==1);
             assert(continuation.pending[0].args[3].number==1);
@@ -727,7 +733,7 @@ static void retire_receiver(int native,int observe){
     assert(push_frame(&runtime,t,0,NULL,0,&t->initial_self,0));
     assert(assignment(&runtime,t->frames,"peer",peer,0));
     assert(run_task_results(&runtime,t,&budget)&&t->status==TASK_SLEEP);
-    assert(continuation.nodes[0].receiver_guard&&continuation.nodes[0].receiver.entity.slot==6);
+    expect_pending_number(continuation.nodes);
     stale_peer=1;t->status=TASK_READY;
     assert(!run_task_results(&runtime,t,&budget)&&live);
     assert(strstr(runtime.error,"state receiver is stale or missing"));
@@ -1228,8 +1234,7 @@ static Counts capture_sequence(int mode,int own,int lane,int retire){
         const ResultsNode *call=continuation.nodes;
         int previous=actors;
         assert(t->depth==2&&t->status==TASK_SLEEP&&t->wake_ms==1000);
-        assert(call->receiver_guard&&call->receiver.kind==V_ENTITY&&call->receiver.entity.slot==5);
-        assert(call->argument==3&&call->args[0].number==1&&call->args[1].number==1);
+        expect_pending_number(call);
         live=!retire;t->status=TASK_READY;
         assert(run_task_results(&runtime,t,&budget)==!retire&&actors>previous);
     }
@@ -1250,8 +1255,10 @@ static void capture_cases(void){
         int mode=modes[k];
         for(int retire=0;retire<=(mode==NUMBER_WAIT||mode==NUMBER_FIELD);retire++){
             Counts a=capture_sequence(mode,0,lane,retire),b=capture_sequence(mode,1,lane,retire);
-            int saved=lane||mode==NUMBER_ZERO||mode==FOUR_ARGUMENTS?0:
-                mode==NUMBER_WAIT||mode==NUMBER_FIELD?1:4;
+            /* A native method captures its receiver after the operands.
+             * No earlier argument can reuse an actor capture. Script methods
+             * and field stores still reuse their own dispatch guard. */
+            int saved=!lane&&(mode==EMPTY_RETURN||mode==FIELD_STORE)?4:0;
             assert(a.steps==b.steps&&a.maps-b.maps==saved&&a.certs-b.certs==saved);
             assert(saved?a.reads>b.reads:a.reads==b.reads);
             ++pairs;

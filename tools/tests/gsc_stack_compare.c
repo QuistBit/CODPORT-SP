@@ -146,7 +146,7 @@ static void relay(int stack, int equal) {
     finish(&t);
 }
 
-static void order(int stack) {
+static void order_profile(int stack, int expected_method_order) {
     Trial t;
     prepare(&t,
             "main(){level.order=0;receiver() setorigin(argument());report(level.order);}"
@@ -155,8 +155,8 @@ static void order(int stack) {
             stack);
     require(&t, gsc_start(t.vm), "run native method");
     expect(&t, 0, 9);
-    /* ENGINE 457447 emits args before receiver (457453). Control is pinned to its known difference. */
-    expect(&t, 1, stack ? 21 : 12);
+    /* ENGINE 457447 emits args before receiver (457453). */
+    expect(&t, 1, expected_method_order);
     require(&t, t.count == 2, "method called once");
     finish(&t);
 
@@ -169,6 +169,11 @@ static void order(int stack) {
     expect(&t, 0, 8);
     expect(&t, 1, stack ? 21 : 12);
     finish(&t);
+}
+
+/* Standalone Results is a separate, unchanged source profile. */
+static void order(int stack) {
+    order_profile(stack, stack ? 21 : 12);
 }
 
 static int map_current(uint64_t id) {

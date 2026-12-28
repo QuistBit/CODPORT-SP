@@ -841,46 +841,38 @@ script_call:
                 done=1;break;
             }
             if(node->phase==RESULTS_CALL_WAIT)return rfail(r,line,"callee result is unavailable");
-            /* Native method/vector argument order retains its older bounded
-             * policy. R122 changes only selected script call evaluation. */
-            if(!script&&e->kind==E_METHOD_CALL&&node->phase==0) {
-                /* Neither the initial receiver expression nor its empty
-                 * stack slot has captured the receiver yet. */
-                node->phase=1;if(!results_operand(r,task,f,frame,e->a,-3,line,budget,nativeRead))return 0;
-                continuationChecked=results_local_read(r,nativeRead);continue;
-            }
-            if(!script&&e->kind==E_METHOD_CALL&&!node->receiver_guard) {
-                /* New native arguments still evaluate before a nonentity
-                 * receiver error. Captured ENTITY guards remain the existing
-                 * bounded port lifetime policy, not native callee-order proof. */
-                int defer=r->actor_spawners_enabled&&
-                    e->receiver_binding_kind==GSC_RECEIVER_TARGET_ENTITY_NATIVE&&
-                    actor_spawn_native_descriptor(e->receiver_native_target)&&node->receiver.kind!=V_ENTITY;
-                if(!defer) {
-                    if(!results_actor_capture(r,task,&node->receiver,line,&nativeRead))return 0;
-                    node->receiver_guard=1;
-                }else nativeRead=0;
-            }
+            /* ENGINE 457447 emits native method arguments through 456930
+             * (right to left) before 457453 emits the receiver. Keep the
+             * destination in source order. The cursor reserves a child;
+             * the receiver remains uncaptured while any argument sleeps.
+             * Free native functions and vector operands have separate paths. */
             argc=e->kind==E_ISDEFINED?1:e->argc;
             if(argc<0||argc>MAX_PARAMS)return rfail(r,line,"invalid expression arity");
             if(node->argument<argc) {
-                k=script?argc-1-node->argument++:node->argument++;
+                k=(script||e->kind==E_METHOD_CALL)?argc-1-node->argument++:node->argument++;
                 if(!results_operand(r,task,f,frame,e->kind==E_ISDEFINED?e->a:e->args[k],k,line,budget,nativeRead))return 0;
-                /* Script arguments precede their receiver. For a native
-                 * method only a receiver already checked on entry can
-                 * survive the push of an empty argument node. */
                 continuationChecked=nativeRead &&
                     (e->kind!=E_METHOD_CALL||results_local_read(r,nativeRead));
                 continue;
             }
-            if(script&&e->kind==E_METHOD_CALL) {
+            if(e->kind==E_METHOD_CALL) {
                 if(node->phase==0) {
                     node->phase=1;if(!results_operand(r,task,f,frame,e->a,-3,line,budget,nativeRead))return 0;
                     continuationChecked=results_local_read(r,nativeRead);continue;
                 }
                 if(!node->receiver_guard) {
-                    if(!results_capture_receiver(r,task,&node->receiver,line,nativeRead))return 0;
-                    node->receiver_guard=1;
+                    if(script) {
+                        if(!results_capture_receiver(r,task,&node->receiver,line,nativeRead))return 0;
+                        node->receiver_guard=1;
+                    } else if(r->actor_spawners_enabled&&
+                              e->receiver_binding_kind==GSC_RECEIVER_TARGET_ENTITY_NATIVE&&
+                              actor_spawn_native_descriptor(e->receiver_native_target)&&node->receiver.kind!=V_ENTITY) {
+                        /* The selected spawn method owns its nonentity diagnostic. */
+                        nativeRead=0;
+                    } else {
+                        if(!results_actor_capture(r,task,&node->receiver,line,&nativeRead))return 0;
+                        node->receiver_guard=1;
+                    }
                 }
             }
             memset(&value,0,sizeof(value));
@@ -1720,11 +1712,13 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
                 i->kind==I_THREAD?0:
                 (i->receiver_binding_kind==GSC_RECEIVER_TARGET_LOCAL_SCRIPT||
                  i->receiver_binding_kind==GSC_RECEIVER_TARGET_QUALIFIED_SCRIPT)?0:-1;
-            /* The native DoDamage command also consumes point, amount,
-             * then receiver. Keep the saved argument cursor across waits. */
+            /* The ordinary method opcode evaluates arguments right to
+             * left before the receiver (457447, 457453), including DoDamage.
+             * The statement cursor advances only after completion. Event
+             * opcodes have their own operands and waittill output slots. */
             if(target>=0||(i->kind==I_METHOD&&
-               i->receiver_binding_kind==GSC_RECEIVER_TARGET_ENTITY_NATIVE&&
-               i->receiver_native_target==ENTITY_METHOD_DO_DAMAGE)) {
+               (i->receiver_binding_kind==GSC_RECEIVER_TARGET_ENTITY_NATIVE||
+                i->receiver_binding_kind==GSC_RECEIVER_TARGET_HUDELEM_NATIVE))) {
                 while(p->argument<i->argc) {
                     n=i->argc-1-p->argument;
                     status=results_eval_data(r,task,f,i->args[n],&p->args[n],i->line,budget,&entryRead);
