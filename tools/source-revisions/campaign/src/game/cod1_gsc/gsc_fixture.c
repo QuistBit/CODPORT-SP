@@ -481,6 +481,8 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; Stac
                     ResultsTask *results_spare;
                     ClassicFrameStorage *classic_spare;
                     ControllerOwners task_owners;
+                    ControllerOwners stack_name_owners;
+                    const StackLocalLayout *stack_owner_layouts;
                     uint32_t notify_sources[NOTIFY_GROUPS][NOTIFY_SLOTS/32];
                     uint32_t array_empty_wait[NOTIFY_SLOTS/32];
                     int notify_untracked;
@@ -6656,6 +6658,22 @@ int gsc_runtime_select_stack_vm(GscRuntime *r, char *error, size_t cap) {
     if (!stack_compile(r->program, &r->stack_program, &literals, error, cap)) {
         stack_strings_destroy(&literals);
         return 0;
+    }
+    /* The compiler alone grows local-name directories. Its published
+     * layouts and their capacities are immutable until stack_code_free.
+     * Save conservative address bounds, never a caller's permission. */
+    {
+        const StackProgram *code=&r->stack_program;
+        ControllerOwners owners={0};
+        int i;
+        controller_owners_extend(&owners,code->locals,(size_t)code->function_count*sizeof(*code->locals));
+        for(i=0;i<code->function_count;i++){
+            const StackLocalLayout *layout=code->locals+i;
+            controller_owners_extend(&owners,layout->names,(size_t)layout->capacity*sizeof(*layout->names));
+            ++owners.tracked;
+        }
+        r->stack_name_owners=owners;
+        r->stack_owner_layouts=code->locals;
     }
     r->stack_strings = literals;
     return 1;

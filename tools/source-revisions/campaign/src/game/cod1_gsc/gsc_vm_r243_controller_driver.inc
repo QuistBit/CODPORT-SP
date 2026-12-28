@@ -16,10 +16,15 @@ int gsc_runtime_r243_controller_storage_separate(const GscRuntime*r,const void*p
  C1CTRL_BANK(whiles,while_capacity);C1CTRL_BANK(do_whiles,do_while_capacity);C1CTRL_BANK(switches,switch_capacity);C1CTRL_BANK(cases,case_capacity);
  C1CTRL_BANK(funcs,func_capacity);C1CTRL_BANK(modules,module_capacity);C1CTRL_BANK(dev_blocks,dev_capacity);C1CTRL_BANK(strings,string_capacity);
 #undef C1CTRL_BANK
- /* Stack-VM local names have their own ownership. For that backend and
-  * for incomplete or intersecting directories use the original walk. */
+ /* An address outside both allocation ranges cannot intersect any
+  * parameter or local-name bank. Keep the exact walk for holes, a changed
+  * or incomplete directory and every ambiguous range. */
  i=0;
- if(r->stack_program.function_count||controller_owners_may_overlap(&g->parameter_owners,g->func_count,p,n))
+ if(controller_owners_may_overlap(&g->parameter_owners,g->func_count,p,n)||
+    (r->stack_program.function_count&&
+     (r->stack_program.function_count!=g->func_count||
+      r->stack_owner_layouts!=r->stack_program.locals||
+      controller_owners_may_overlap(&r->stack_name_owners,r->stack_program.function_count,p,n))))
  for(i=0;i<g->func_count;i++){
   if(Cod1ModelStringOverlap(p,n,g->funcs[i].params,(size_t)g->funcs[i].params_capacity*sizeof(*g->funcs[i].params)))return 0;
   if(i<r->stack_program.function_count){
