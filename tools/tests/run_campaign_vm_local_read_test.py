@@ -959,7 +959,127 @@ static Task *setup_pair(void){
     programLive=1;
     return t;
 }
+static int query_case,query_count,query_validations;
+static GscBreakdown55 query_observer;
+static Task *query_directory[NOTIFY_SLOTS],*query_replaced[NOTIFY_SLOTS];
+static int query_pair(uint64_t a,uint64_t b,uint64_t c){
+    (void)a;(void)b;(void)c;assert(!"no Session shortcut in a VM read");return 0;
+}
+static int query_validate(void *arg,const GscEntityRef *ref){
+    ++query_validations;
+    assert(!arg&&ref&&ref->generation==1);
+    if(query_case==14)runtime.now_ms++;
+    return query_case!=15;
+}
+static int query_pulse(int (*current)(void*),void *context,int steps){
+    ++query_count;
+    if(query_case==9)live=0;
+    if(query_case==10)programLive=0;
+    if(query_case==11)runtime.executing_task->frames[0].pc++;
+    if(query_case==12)runtime.executing_task->serial++;
+    if(query_case==13)runtime.lifetime_tasks[0]=NULL;
+    if(query_case==16)runtime.extra_tasks=query_replaced;
+    if(query_case==17){runtime.extra_tasks=query_replaced;query_replaced[2]=runtime.executing_task;}
+    if(query_case==18)runtime.task_count=1;
+    if(query_case==19)runtime.readonly_context.developer_after_program=NULL;
+    if(query_case==20)runtime.readonly_context.actor_current=NULL;
+    if(query_case==21)runtime.readonly_context.frame_active=inactive;
+    while(steps--)if(!current(context))return 0;
+    return 1;
+}
+static int query_float(void *arg,const R243ActorFloatRequest *q,R243ActorFloatReply *reply,
+                       char *error,size_t cap,int (*current)(void*),void *context){
+    (void)arg;(void)error;(void)cap;assert(q->method==R243_ACTOR_FLOAT_PATH||
+        q->method==R243_ACTOR_FLOAT_ENEMY||q->method==COD1_ACTOR_MOTION_ANGLE);
+    if(!query_pulse(current,context,3))return 0;
+    reply->bits=0x40a00000;reply->kind=COD1_FLOAT_VALUE;
+    return 1;
+}
+static int query_stance(void *arg,const R243StanceRequest *q,R243StanceReply *reply,
+                        char *error,size_t cap,int (*current)(void*),void *context){
+    (void)arg;(void)error;(void)cap;
+    assert(q->bit==2&&q->writeCount<=1);
+    if(!query_pulse(current,context,4))return 0;
+    reply->allowed=1;
+    return 1;
+}
+static Task *query_prepare(int action,int slot){
+    Task *t=setup_pair();
+    GscRuntime *r=&runtime;
+    query_case=action;query_count=query_validations=stale_peer=reader_case=0;
+    r->readonly_context.developer_after_program=query_pair;
+    t->depth=1;t->frames[0].self=t->initial_self;
+    if(slot>0){
+        memset(query_directory,0,sizeof(query_directory));
+        memset(query_replaced,0,sizeof(query_replaced));
+        r->lifetime_enabled=r->expand_map_tasks=1;r->task_count=slot;
+        r->extra_capacity=NOTIFY_SLOTS;r->extra_tasks=query_directory;
+        if(slot<=GSC_LIFETIME_TASK_CAPACITY)r->lifetime_tasks[slot-1]=t;
+        else query_directory[slot-1-GSC_LIFETIME_TASK_CAPACITY]=t;
+        if(slot<=NOTIFY_SLOTS)t->notify_slot=(uint16_t)slot;
+    }
+    r->actor_float_enabled=1;r->actor_float_mask=program.actor_float_selected=7;
+    r->actor_float_host.validate=query_validate;r->actor_float_host.query=query_float;
+    r->stance_enabled=1;program.stance_selected=2;
+    r->stance_host.allowWrite=1;r->stance_host.validate=query_validate;r->stance_host.query=query_stance;
+    switch(action){
+    case 1:r->native_readonly_scan=0;break;
+    case 2:query_observer.clock=clock_read;r->r55_breakdown_scope=&query_observer;break;
+    case 3:t->initial_self.entity.slot=6;break;
+    case 4:r->readonly_context.developer_after_program=NULL;break;
+    case 5:r->readonly_context.developer_program.receipt++;break;
+    case 6:t->notify_slot=5;break;
+    case 7:stale_peer=1;t->initial_self.entity.slot=t->certificate.owner.slot=6;break;
+    case 8:reader_case=5;r->entities.validate=r->readonly_entity_validate=borrowed_actor_read;break;
+    case 22:t->notify_slot=0;break;
+    case 23:t->notify_slot=UINT16_MAX;break;
+    }
+    return t;
+}
+static void query_cases(void){
+    Value out,arg={0};
+    static const int methods[]={R243_ACTOR_FLOAT_PATH,R243_ACTOR_FLOAT_ENEMY,COD1_ACTOR_MOTION_ANGLE};
+    static const int slots[]={0,1,128,129,700,1024,1025};
+    arg.kind=V_STRING;strcpy(arg.str,"crouch");
+    for(int k=0;k<5;k++)for(int x=0;x<24;x++)for(int j=0;j<7;j++){
+        int slot=slots[j];
+        if((x==13&&slot!=1)||((x>=16&&x<=18)&&slot<=GSC_LIFETIME_TASK_CAPACITY+3))continue;
+        Task *t=query_prepare(x,slot);
+        int checks=k<3?5:6;
+        int ok,optimized=k!=4&&(x==0||x==6||x==17||x>=22);
+        memset(&out,0x71,sizeof(out));
+        ok=k<3?r243_actor_float_call(&runtime,&t->initial_self,methods[k],0,81,&out):
+            cod1_stance_invoke(&runtime,&t->initial_self,&arg,1,81,&out,k==4);
+        assert(!runtime.entity_method_busy&&!runtime.actor_float_busy&&!runtime.stance_busy);
+        assert(!r243ActorFloatActive&&!r243StanceActive);
+        if((x>=7&&x<=16)||x==18){
+            assert(!ok&&(runtime.error[0]||t->context_retired));
+            for(unsigned i=0;i<sizeof(out);i++)assert(((unsigned char*)&out)[i]==0x71);
+            if(x==7)assert(allocations==1&&actors>=3&&!query_count);
+            if(x==8)assert(strstr(runtime.error,"mutated its borrowed identity"));
+            if(x==9)assert(t->context_retired&&query_count==1&&query_validations==1);
+            if(x==10)assert(strstr(runtime.error,"developer_script")&&query_validations==1);
+            if(x>=11&&x<=13)assert(query_count==1&&query_validations==1);
+            if(x==14||x==15)assert(!query_count&&query_validations==1);
+        }else{
+            int expected=optimized?checks:checks*2;
+            if(k!=4&&(x==19||x==20||x==21))expected--;
+            /* Losing a frame or Actor reader restores the post-read fences. */
+            if(x==20||x==21)expected+=2*(checks-1);
+            if(x==1)expected+=2*checks;
+            assert(ok&&!runtime.error[0]&&query_count==1&&query_validations==checks);
+            assert(allocations==checks&&owners==expected&&actors==expected);
+            assert(out.kind==V_NUMBER&&out.number==(k<3?5.0f:1.0f));
+            if(optimized)assert(compositeReads==checks&&developerReads==checks);
+        }
+    }
+    stale_peer=reader_case=0;
+    memset(&runtime,0,sizeof(runtime));memset(&program,0,sizeof(program));
+    puts("PASS native Actor query reads, slot hints, directory relocation, call exits and stale owners");
+}
+
 static void composite_program_cases(void){
+    query_cases();
     Task *t;
     GscRuntime *r=&runtime;
     GscReadOnlyContext *scan=&r->readonly_context;

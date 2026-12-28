@@ -1,7 +1,7 @@
 typedef struct {
  GscRuntime*r;const GscProgram*g;Task*t;Frame*f;
  uint64_t serial,program,runtime,catalog,timeRoot,call;
- int now,depth,fn,pc;GscMapExecutionCertificate map;R243StanceHost host;
+ int now,depth,fn,pc;unsigned slot;GscMapExecutionCertificate map;R243StanceHost host;
 } R243StanceIdentity;
 typedef struct {
  R243StanceIdentity id,seal;R243StanceRequest q,expected;
@@ -43,7 +43,7 @@ static int r243_stance_scope(R243StanceCall*c){
     r->array_token!=i->runtime||r->now_ms!=i->now||r->executing_task!=t||!animation_namespace_scope(r)||
     r->animation_namespace.identity!=i->catalog||!r237_owner_current(r,i->timeRoot)||
     memcmp(&r->stance_host,&i->host,sizeof(i->host))||memcmp(&r->anim_data,&i->map,sizeof(i->map)))return 0;
- found=task_member(r,t);
+ found=actor_query_member(r,t,i->slot);
  return found&&t&&t->serial==i->serial&&t->status==TASK_READY&&!t->context_retired&&t->depth==i->depth&&
   t->depth>0&&t->depth<=MAX_FRAMES&& &t->frames[t->depth-1]==i->f&&i->f->fn==i->fn&&i->f->pc==i->pc;
 }
@@ -52,9 +52,13 @@ static int r243_stance_scope(R243StanceCall*c){
 static int r243_stance_current_validated(R243StanceCall*c){
  GscRuntime*r;int ok;
  if(c->checking){c->cancelled=1;return 0;}c->checking=1;r=c->seal.r;
- ok=entity_task_current(r)&&r243_stance_scope(c)&&anim_data_current(r,c->seal.t)&&r243_stance_scope(c)&&
-  state_entity_live(r,&c->expected.entity)==1&&r243_stance_scope(c)&&
-  c->seal.host.validate(c->seal.host.user,&c->q.entity)==1&&r243_stance_scope(c);
+ ok=entity_task_current(r)&&r243_stance_scope(c);
+ if(ok){
+  int entered=!c->expected.writeCount&&actor_query_entry(r,c->seal.t,&c->expected.entity);
+  ok=(entered||(anim_data_current(r,c->seal.t)&&r243_stance_scope(c)))&&
+   state_entity_live_read(r,&c->expected.entity,entered)==1&&r243_stance_scope(c)&&
+   c->seal.host.validate(c->seal.host.user,&c->q.entity)==1&&r243_stance_scope(c);
+ }
  c->checking=0;if(!ok)c->cancelled=1;return ok;
 }
 static int r243_stance_current(void*opaque){
@@ -104,7 +108,7 @@ R243StanceCall c;Value value;int i,accepted=0,ok=0;
     r->entity_prepare_busy||r->entity_certificate_busy||r->entity_sequence_busy)return rfail(r,line,"isStanceAllowed callback reentered");
  if(r243StanceCallNonce>=UINTPTR_MAX||!r->executing_task||r->executing_task->depth<1||r->executing_task->depth>MAX_FRAMES)
   return rfail(r,line,"isStanceAllowed genuine executing call unavailable");
- c.id.r=r;c.id.g=r->program;c.id.t=r->executing_task;c.id.serial=c.id.t->serial;
+ c.id.r=r;c.id.g=r->program;c.id.t=r->executing_task;c.id.serial=c.id.t->serial;c.id.slot=c.id.t->notify_slot;
  c.id.f=&c.id.t->frames[c.id.t->depth-1];c.id.depth=c.id.t->depth;c.id.fn=c.id.f->fn;c.id.pc=c.id.f->pc;
  c.id.program=r->program->function_program_token;c.id.runtime=r->array_token;c.id.catalog=r->animation_namespace.identity;
  c.id.timeRoot=r237_owner_stamp(r);c.id.call=++r243StanceCallNonce;c.id.now=r->now_ms;c.id.map=r->anim_data;c.id.host=r->stance_host;

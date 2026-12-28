@@ -107,17 +107,17 @@ static int entity_task_current(GscRuntime *r) {
     return !r->executing_task||entity_certificate_current(r,r->executing_task);
 }
 static int readonly_context_selected(const GscRuntime *,const Task *);
-static int entity_validate_read(GscRuntime *r,const GscEntityRef *ref,int *current) {
+static int entity_validate_read(GscRuntime *r,const GscEntityRef *ref,int *current,int entered) {
     GscEntityRef original,borrowed;int alive,native;
     if(!ref)return 0;
     original=*ref;borrowed=original;
-    if(r->executing_task&&(r->anim_data_enabled||r->executing_task->certificate.serial||r->executing_task->map_certificate.receipt)&&
+    if(!entered&&r->executing_task&&(r->anim_data_enabled||r->executing_task->certificate.serial||r->executing_task->map_certificate.receipt)&&
        !entity_certificate_current(r,r->executing_task))return 0;
     /* Only the bound GAME allocator is read synchronously after the entry
      * certificate. Generic hosts and failed reads retain the ordered fences. */
-    native=current && r->native_readonly_scan && r->executing_task &&
+    native=entered || (current && r->native_readonly_scan && r->executing_task &&
            r->executing_task->status!=TASK_DEAD && r->readonly_context.frame_active &&
-           readonly_context_selected(r,r->executing_task);
+           readonly_context_selected(r,r->executing_task));
     alive=r->entities.validate(r->entities.user,&borrowed);
     if(!state_ref_equal(&borrowed,&original))
         return rfail(r,0,"entity validator mutated its borrowed identity");
@@ -127,20 +127,34 @@ static int entity_validate_read(GscRuntime *r,const GscEntityRef *ref,int *curre
     return alive;
 }
 static int entity_validate(GscRuntime *r,const GscEntityRef *ref) {
-    return entity_validate_read(r,ref,NULL);
+    return entity_validate_read(r,ref,NULL,0);
 }
-static int state_entity_live(GscRuntime *r,const GscEntityRef *ref) {
+static int state_entity_live_read(GscRuntime *r,const GscEntityRef *ref,int entered) {
     GscEntityRef copy;int alive,current=0;
     if(!ref||!ref->epoch||!ref->generation)return 0;
-    copy=*ref;alive=entity_validate_read(r,&copy,&current)==1;
+    copy=*ref;alive=entity_validate_read(r,&copy,&current,entered)==1;
     if(current)return 1;
     if(r->executing_task&&!entity_certificate_current(r,r->executing_task)&&r->error[0])return -1;
     return r->error[0]?-1:alive;
+}
+static int state_entity_live(GscRuntime *r,const GscEntityRef *ref) {
+    return state_entity_live_read(r,ref,0);
 }
 static int refresh_state_context(GscRuntime *,Task *);
 static int readonly_receivers_live(GscRuntime *,Task *,int *);
 #include "gsc_vm_entity_fields.inc"
 #include "gsc_vm_entity_methods.inc"
+/* The captured physical slot is only a hint. Re-read the current
+ * directory on every scope check, before dereferencing a borrowed Task.
+ * Never retain an address in extra_tasks across an allocation. */
+static int actor_query_member(const GscRuntime *r,const Task *t,unsigned slot){
+    if(slot && slot<=NOTIFY_SLOTS && r->lifetime_enabled && r->expand_map_tasks &&
+       r->task_count>0 && slot<=(unsigned)r->task_count &&
+       (slot<=GSC_LIFETIME_TASK_CAPACITY || (r->extra_tasks && r->extra_capacity>0 &&
+        slot-GSC_LIFETIME_TASK_CAPACITY<=(unsigned)r->extra_capacity)) &&
+       task_at(r,(int)slot-1)==t)return 1;
+    return task_member(r,t);
+}
 /* The caller owns an immediately preceding task certificate. The
  * receiver itself is still a new value and must be checked live. */
 static int state_receiver_after_entry(GscRuntime *r,const Value *receiver,int line) {
@@ -416,6 +430,18 @@ static int readonly_context_selected(const GscRuntime *r, const Task *task) {
          (actor && (!task->map_certificate.receipt ||
                     readonly_certificate_matches(&task->map_certificate,&c->animation)))) &&
         readonly_certificate_matches(&r->anim_data,&c->animation);
+}
+static int actor_same_native_reader(const GscRuntime *,const Task *,const GscEntityRef *);
+/* Immediately after entity_task_current and a successful scope check.
+ * A native campaign certificate already covers this animation namespace,
+ * map and Actor. Only the exact same receiver and synchronous allocation
+ * reader can use it. The allocation itself, the host validation and both
+ * failure fences remain live. A new current() starts from scratch. */
+static int actor_query_entry(const GscRuntime *r,const Task *t,const GscEntityRef *ref){
+    const GscReadOnlyContext *c=&r->readonly_context;
+    return actor_same_native_reader(r,t,ref)&&c->actor_current&&c->developer_after_program&&
+        readonly_certificate_matches(&c->developer_program,&r->anim_data)&&
+        readonly_context_selected(r,t);
 }
 /* The selected Session validator only reads its state and the actual GAME
  * allocation table. No script, trap or event dispatch occurs inside this
