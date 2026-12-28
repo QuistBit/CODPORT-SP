@@ -1,21 +1,22 @@
-/* Input playback for the automated follow case. The runner explicitly
+/* Input playback for automated cases. The runner explicitly
  * enables synchronous user commands in its own fresh process. Only the
  * local player's command is supplied here. ClientThink_real, movement,
  * collision and all AI see the normal player and the normal 50 ms tick. */
 #include "bg_cod1_stance.h"
 
 static struct {
-    int enabled, direction;
+    int enabled, follow, direction;
     unsigned steps, inputs, moved, turns, hash;
 } abLeader;
 
 static void ActorBenchmarkLeaderInit(const char *mode) {
     memset(&abLeader,0,sizeof(abLeader));
-    if(mode&&!strcmp(mode,"follow")&&
-       trap_Cvar_VariableIntegerValue("ab_batch")==1&&
+    if(mode&&*mode&&trap_Cvar_VariableIntegerValue("ab_batch")==1&&
        trap_Cvar_VariableIntegerValue("ab_exit")==1&&
-       trap_Cvar_VariableIntegerValue("g_syncronousClients")==1){
+       trap_Cvar_VariableIntegerValue("g_syncronousClients")==1&&
+       (!strcmp(mode,"follow")||trap_Cvar_VariableIntegerValue("ab_fixed")==1)){
         abLeader.enabled=1;
+        abLeader.follow=!strcmp(mode,"follow");
         abLeader.hash=2166136261u;
     }
 }
@@ -30,7 +31,9 @@ static void ActorBenchmarkRunLeader(gentity_t *ent) {
     int direction;
     /* The anchor chain runs along X. Let the initial orders settle,
      * walk towards the group, reverse, then approach once more. */
-    if(elapsed>1500&&elapsed<=6000)
+    /* Other scenarios keep a neutral command. Movement imposed by
+     * damage or contact is still integrated by the regular client. */
+    if(abLeader.follow&&elapsed>1500&&elapsed<=6000)
         input.forwardmove=elapsed<=3000||elapsed>4500?127:-127;
     /* CL_Cod1StanceMove also marks a neutral standing command. Without
      * that bit Pmove clears the eye target and takes the legacy movement

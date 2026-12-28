@@ -112,6 +112,7 @@ class StartTests(unittest.TestCase):
         self.save(legacy=True)
         before = self.matrix.read_bytes()
         args = bench.options(self.command)
+        self.assertEqual(args.commands, "legacy")
         self.assertEqual((args.case,args.count,args.repeat,args.duration,args.cap),
                          (["follow"],[2],1,11000,51))
         with patch.object(bench, "identify", return_value={}), patch.object(bench, "assets", return_value={}), \
@@ -127,6 +128,20 @@ class StartTests(unittest.TestCase):
         self.assertEqual((args.out/new["retry"]["matrix"]).resolve(), self.matrix)
         self.assertEqual(new["retry"]["matrix_sha256"], bench.digest(self.matrix))
         self.assertEqual(self.matrix.read_bytes(), before)
+
+    def test_retry_commands(self):
+        old = self.save()
+        old["settings"]["commands"] = "fixed"
+        bench.store(self.matrix, old)
+        args = bench.options(self.command)
+        self.assertEqual(args.commands, "fixed")
+        with contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit):
+                bench.options(self.command + ["--commands", "legacy"])
+            old["settings"]["commands"] = "unrecognised"
+            bench.store(self.matrix, old)
+            with self.assertRaises(SystemExit):
+                bench.options(self.command)
 
     def test_closed_failures(self):
         with contextlib.redirect_stderr(io.StringIO()):

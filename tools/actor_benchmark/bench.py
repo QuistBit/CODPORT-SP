@@ -87,7 +87,7 @@ def frame_times(text, start, stop):
     return stats(series, .001)
 
 
-def validate_actions(case, count, last, w, a, leader, length):
+def validate_actions(case, count, last, w, a, leader, length, fixed=False):
     require(all(v in (0, 1) for v in w.values()), "invalid script evidence")
     require(a["fireevents"] <= a["shots"], "weapon event without a shot")
     require(a["cover_switch"] <= a["cover_hold"] <= a["cover_arrive"] <= a["cover_claim"],
@@ -111,6 +111,11 @@ def validate_actions(case, count, last, w, a, leader, length):
                 "leader did not follow the prescribed route")
         if count:
             require(a["follow_moved"], "no assigned follower advanced along a route")
+    elif fixed:
+        # External forces can move the player even with all axes neutral.
+        require(leader and leader["steps"] == length // 50 and leader["inputs"] == 0
+                and 0 <= leader["turns"] <= leader["moved"] <= leader["steps"],
+                "missing or invalid neutral player command sequence")
     else:
         require(leader is None, "unexpected player input playback")
 
@@ -151,6 +156,8 @@ def retry_start(args):
         setattr(args, field, conf[field])
     require(type(conf["software"]) is bool and args.profile in range(4), "invalid saved profile")
     args.software = conf["software"]
+    args.commands = conf.get("commands", "legacy")
+    require(args.commands in ("legacy", "fixed"), "unknown player command mode")
     args.resolution = resolution("x".join(map(str, conf["resolution"])))
     args.case, args.count, args.repeat = [case], [count], 1
     args.hash_pk3 = any("sha256" in info for info in old["archives"].values())
@@ -179,7 +186,7 @@ def retry_start(args):
     return dict(link=link, repeat=repeat, maps=launch["maps"], matrix=old)
 
 
-def inspect(text, case, count, seed, length, warmup):
+def inspect(text, case, count, seed, length, warmup, fixed=False):
     start = re.findall(r"^\[ActorBench\] begin time=(\d+) seed=(\d+)", text, re.M)
     end = re.findall(r"^\[ActorBench\] end time=(\d+)", text, re.M)
     require(len(start) == len(end) == 1, "incomplete or restarted benchmark")
@@ -199,7 +206,7 @@ def inspect(text, case, count, seed, length, warmup):
     leaders = [fields(x, LEADER) for x in re.findall(r"^\[ActorBench\] leader (.*)", text, re.M)]
     require(len(actions) == 1 and len(leaders) <= 1, "missing or duplicated action data")
     leader = leaders[0] if leaders else None
-    validate_actions(case, count, last, w, actions[0], leader, length)
+    validate_actions(case, count, last, w, actions[0], leader, length, fixed)
     require(last["peak"] == count and last["born"] == count, "actor creation count mismatch")
     if case == "spawn":
         require(not count or w["lastspawn"], "spawn sequence did not finish")
@@ -252,6 +259,8 @@ def command(args, folder, case, count):
                ab_duration=args.warmup + args.duration)
     if case == "follow":
         cfg.update(g_syncronousClients=1)  # Spelling in the engine's cvar table.
+    elif getattr(args, "commands", "legacy") == "fixed":
+        cfg.update(g_syncronousClients=1, ab_fixed=1)
     if args.software:
         cfg.update(r_allowSoftwareGL=1, r_glDriver=args.port/"opengl32.dll")
     if args.profile:
@@ -342,7 +351,8 @@ def trial(args, folder, case, count, repeat):
     text = execute(args, folder, cmd)
     require([line for line in text.splitlines() if line.startswith("[ActorBench] pregame ")] ==
             ["[ActorBench] pregame start=1 pause=0 catcher=0"], "missing or failed benchmark Start")
-    rec = inspect(text, case, count, args.seed, args.duration + args.warmup, args.warmup)
+    rec = inspect(text, case, count, args.seed, args.duration + args.warmup, args.warmup,
+                  getattr(args, "commands", "legacy") == "fixed")
     rec.update(case=case, count=count, repeat=repeat, maps=pair)
     if not args.profile:
         frames = frame_times(text, *rec["window"])
@@ -379,6 +389,8 @@ def run(args):
                  settings={k: getattr(args,k) for k in ("duration", "warmup", "seed", "resolution", "cap",
                                                        "profile", "software")},
                  source=args.source, archives=original, trials=records)
+    if args.commands == "fixed":
+        bench["settings"]["commands"] = args.commands
     if args.retry:
         old = args.retry["matrix"]
         require(all(bench[k] == old[k] for k in ("files", "archives", "platform", "cpu")),
@@ -428,6 +440,8 @@ def options(argv=None):
     p.add_argument("--resolution", type=resolution, default=(960, 540))
     p.add_argument("--cap", type=int, default=60)
     p.add_argument("--profile", type=int, choices=range(4), default=0)
+    p.add_argument("--commands", choices=("fixed", "legacy"), default="fixed",
+                   help="fixed player input per tick, or legacy client input for earlier builds")
     p.add_argument("--timeout", type=int, default=480)
     for k in ("software", "visible", "hash-pk3", "fail-fast"):
         p.add_argument("--"+k, action="store_true")

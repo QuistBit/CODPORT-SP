@@ -19,10 +19,11 @@ typedef struct {
 typedef struct {struct {usercmd_t cmd;} pers;struct {float origin[3];int weapon;} ps;} gclient_t;
 typedef struct {gclient_t *client;} gentity_t;
 static struct {int time;} level;
-static int g_actorBenchmarkStart,batch,stop,sync,block,calls,logged;
+static int g_actorBenchmarkStart,batch,stop,sync,block,calls,logged,fixed,neutral;
 static int trap_Cvar_VariableIntegerValue(const char *k){
     if(!strcmp(k,"ab_batch"))return batch;
     if(!strcmp(k,"ab_exit"))return stop;
+    if(!strcmp(k,"ab_fixed"))return fixed;
     assert(!strcmp(k,"g_syncronousClients"));
     return sync;
 }
@@ -36,8 +37,9 @@ static void G_RunClient(gentity_t *e){
     usercmd_t *c=&e->client->pers.cmd;
     int tick=++calls;
     assert(c->weapon==5&&!c->rightmove&&!c->upmove&&!c->buttons&&c->wbuttons==WBUTTON_COD1_STANCE);
-    assert(c->forwardmove==((tick<=30||tick>120)?0:tick<=60||tick>90?127:-127));
+    assert(c->forwardmove==((neutral||tick<=30||tick>120)?0:tick<=60||tick>90?127:-127));
     if(!block)e->client->ps.origin[0]+=(float)c->forwardmove;
+    if(neutral&&tick==28)e->client->ps.origin[0]+=3.5f;
 }
 #include "g_cod1_actor_benchmark_input.inc"
 static unsigned play(int blocked,int epoch){
@@ -75,7 +77,29 @@ int main(void){
     }
     ActorBenchmarkLeaderInit("standing");
     assert(!abLeader.enabled&&!abLeader.steps&&!abLeader.hash);
-    puts("PASS 24 playback admission cases and 420 commands with movement and obstruction");
+    fixed=1;
+    for(i=0;i<8;i++){
+        batch=i&1;stop=(i>>1)&1;sync=(i>>2)&1;
+        for(j=0;j<4;j++){
+            ActorBenchmarkLeaderInit(j==0?NULL:j==1?"":j==2?"combat":"follow");
+            assert(abLeader.enabled==(i==7&&j>=2));
+            assert(abLeader.follow==(i==7&&j==3));
+        }
+    }
+    {
+        gclient_t cl={0};gentity_t e={&cl};
+        cl.ps.weapon=5;calls=logged=block=0;neutral=1;
+        ActorBenchmarkLeaderInit("combat");
+        for(i=1;i<=240;i++){
+            memset(&cl.pers.cmd,0x6a,sizeof(cl.pers.cmd));
+            level.time=g_actorBenchmarkStart+i*50;ActorBenchmarkRunLeader(&e);
+        }
+        assert(calls==240&&abLeader.steps==240&&!abLeader.inputs&&abLeader.moved==1);
+        assert(cl.ps.origin[0]==3.5f&&!abLeader.turns);
+        ActorBenchmarkLeaderReport();assert(logged==1);
+        fixed=0;ActorBenchmarkLeaderInit("combat");assert(!abLeader.enabled&&!abLeader.hash);
+    }
+    puts("PASS 56 playback admission cases and 660 movement, obstruction and neutral commands");
     return 0;
 }
 """

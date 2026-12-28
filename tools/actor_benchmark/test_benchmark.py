@@ -172,6 +172,33 @@ class ActorTests(unittest.TestCase):
         self.assertEqual(duration("--case", "move", "standing"), 6000)
         self.assertEqual(duration("--case", "cover", "--duration", "3000"), 3000)
 
+    def test_neutral_player(self):
+        opts = ["--port", ".", "--game", ".", "--out", ".", "--source", "test"]
+        fixed = bench.options(opts)
+        older = bench.options(opts + ["--commands", "legacy"])
+        self.assertEqual(fixed.commands, "fixed")
+        folder = fixed.out
+        a = bench.command(fixed, folder, "combat", 1)
+        b = bench.command(older, folder, "combat", 1)
+        for name in ("g_syncronousClients", "ab_fixed"):
+            self.assertEqual(a[a.index(name)+1], "1")
+            self.assertNotIn(name, b)
+        self.assertEqual(bench.command(fixed, folder, "follow", 1),
+                         bench.command(older, folder, "follow", 1))
+        w = dict.fromkeys(bench.WITNESSES, 0)
+        actions = dict.fromkeys(bench.ACTIONS, 0)
+        ok = dict(steps=240, inputs=0, moved=1, turns=0, state="abc12345")
+        def verify(data, enabled=True):
+            bench.validate_actions("combat", 1, dict(born=1), w, actions, data, 12000, enabled)
+        verify(ok)
+        verify(None, False)
+        for data in (None, dict(ok, inputs=1), dict(ok, steps=239),
+                     dict(ok, turns=2), dict(ok, moved=241)):
+            with self.assertRaises(ValueError):
+                verify(data)
+        with self.assertRaises(ValueError):
+            verify(ok, False)
+
     def test_real_actions(self):
         def check(case, count=2, **updates):
             w = dict.fromkeys(bench.WITNESSES, 0)
