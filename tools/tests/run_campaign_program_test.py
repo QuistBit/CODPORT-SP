@@ -37,7 +37,8 @@ static int GscVehicleMapCurrent(uint64_t e){
  return epoch==e&&ready&&bsp&&g_gametype.integer==GT_SINGLE_PLAYER&&!level.spawning&&!level.restarted;
 }
 static int G_Cod1GscFeature47(unsigned k){(void)k;return 1;}
-static int native(void*u,uint64_t e,uint64_t r){return !u&&e==epoch&&r==17&&valid;}
+static unsigned imageChecks,ownerChecks;
+static int native(void*u,uint64_t e,uint64_t r){++ownerChecks;return !u&&e==epoch&&r==17&&valid;}
 static int custom(void*u,uint64_t e,uint64_t r){return ready&&native(u,e,r);}
 int G_Cod1NativeProgramReader(int(*fn)(void*,uint64_t,uint64_t),void*u){
  return fn==native&&!u;
@@ -93,9 +94,38 @@ static void GscConfigString47(unsigned key,char*out,int cap){
 /* The control import is selected separately from the native owner.
  * An older engine always returns -1 from its local GAME wrapper. */
 #include "cod1_program_controls.h"
+/* The negotiated path uses the real GAME dispatcher and ENGINE
+ * comparison against a small lookup table. The callback provider below
+ * has no such contract, even when it happens to reply 1. */
+#include <stdarg.h>
+#define QDECL __cdecl
+static int (QDECL *syscall)(int arg,...);
+typedef struct {const char *string;} cvar_t;
+static int engineCalls,lookups,badSlot;
+static cvar_t *Cvar_FindReadVar(const char *name){
+ static const char *names[]={"developer_script","savegame_loading","mapname",
+                             "g_cod1GscFloat32RandomFloat","g_cod1GscDeclarationTrees"};
+ static cvar_t values[]={{"1"},{"1"},{"pathfinder"},{"1"},{"1"}};
+ assert(lookups<5&&!strcmp(names[lookups],name));++lookups;
+ return lookups==badSlot?NULL:values+lookups-1;
+}
+#include "native_import.inc"
+static int QDECL dispatch(int arg,...){
+ va_list ap;const char *values[5];
+ assert(arg==G_COD1_PROGRAM_CONTROLS);
+ va_start(ap,arg);
+ for(int i=0;i<5;i++)values[i]=va_arg(ap,const char*);
+ va_end(ap);
+ ++engineCalls;lookups=0;
+ return Cvar_Cod1ProgramControls(values[0],values[1],values[2],values[3],values[4]);
+}
 static int controlsMode,bulkReads;
 int trap_Cod1ProgramControls(const char *developer,const char *save,const char *map,
                              const char *randomFloat,const char *trees){
+ if(G_Cod1ProgramControlsActive()){
+  assert(!controlsMode);
+  return nativeControls(developer,save,map,randomFloat,trees);
+ }
  if(!controlsMode)return -1;
  ++bulkReads;
  assert(!strcmp(developer,"1")&&!strcmp(save,"1")&&!strcmp(map,"pathfinder"));
@@ -186,6 +216,74 @@ static void reset(int alt){
  assert(alt?!gscNativeProgram.epoch:(gscNativeProgram.epoch==epoch&&gscNativeProgram.count==4));
  memset(counts,0,sizeof(counts));reads=0;
 }
+static int substitute(void *u,uint64_t e,uint64_t r){
+ /* The first owner itself was a callback, even though the next selection
+  * sees the native reader and the negotiated ENGINE comparison succeeds. */
+ gscTestEarlyProgram.current=native;
+ return native(u,e,r);
+}
+static int QDECL revoke(int arg,...){
+ assert(arg==G_COD1_PROGRAM_CONTROLS);
+ dllEntry(dispatch);mutate_seal();return 1;
+}
+static int QDECL unsupported(int arg,...){
+ assert(arg==G_COD1_PROGRAM_CONTROLS);return -1;
+}
+static void check_pure(void){
+ unsigned i,n=(unsigned)sizeof(gscNativeProgram.image);
+ controlsMode=0;dllEntry(dispatch);G_Cod1AcceptProgramControls(1);
+ reset(0);engineCalls=0;imageChecks=ownerChecks=0;
+ for(i=0;i<10;i++){
+  assert(GscCampaignProgramCurrent(epoch)&&lookups==5);
+  assert(!gscTestEarlyProgram.busy&&!gscTestEarlyProgram.cancelled);
+ }
+ assert(engineCalls==10&&!reads&&ownerChecks==20&&imageChecks==10);
+ for(i=0;i<n;++i){
+  flipAt=i;mutate_seal();assert(!GscCampaignProgramCurrent(epoch));mutate_seal();
+ }
+ assert(engineCalls==10&&ownerChecks==20&&imageChecks==10+n);
+ for(badSlot=1;badSlot<=5;badSlot++){
+  reset(0);imageChecks=ownerChecks=0;
+  assert(!GscCampaignProgramCurrent(epoch)&&lookups==badSlot);
+  assert(gscTestEarlyProgram.cancelled&&!gscTestEarlyProgram.busy);
+  assert(imageChecks==1&&ownerChecks==1);
+ }
+ badSlot=0;reset(0);engineCalls=0;imageChecks=0;
+ gscTestEarlyProgram.current=substitute;
+ memcpy(gscNativeProgram.image,&gscTestEarlyProgram,n);
+ assert(!GscCampaignProgramCurrent(epoch)&&engineCalls==1&&imageChecks==2);
+ /* If a host revokes the contract during the call, a successful reply
+  * still requires the second full comparison. */
+ reset(0);flipAt=n-1;imageChecks=0;
+ dllEntry(revoke);G_Cod1AcceptProgramControls(1);
+ assert(!GscCampaignProgramCurrent(epoch)&&imageChecks==2);mutate_seal();
+ assert(!G_Cod1ProgramControlsActive());
+ /* A declined import or changed key order keeps all five legacy reads
+  * even after a successful offer. The last callback changes the seal. */
+ for(i=0;i<2;i++){
+  unsigned temp;
+  reset(0);dllEntry(i?dispatch:unsupported);G_Cod1AcceptProgramControls(1);
+  if(i){
+   temp=gscNativeProgram.live[0];
+   gscNativeProgram.live[0]=gscNativeProgram.live[1];
+   gscNativeProgram.live[1]=temp;
+  }
+  engineCalls=0;imageChecks=0;which=C1CP47_K_DECLARATION_TREES;mode=19;
+  assert(!GscCampaignProgramCurrent(epoch)&&!engineCalls&&imageChecks==2&&reads==5);
+  mutate_seal();
+ }
+ /* Rebinding revokes the negotiated contract. Reject changes made by a
+  * callback returning success, including every padding and tail byte. */
+ dllEntry(dispatch);assert(!G_Cod1ProgramControlsActive());
+ reset(0);controlsMode=9;bulkReads=0;imageChecks=0;
+ for(i=0;i<n;++i){
+  flipAt=i;assert(!GscCampaignProgramCurrent(epoch));mutate_seal();
+ }
+ assert((unsigned)bulkReads==n&&imageChecks==2*n);
+ controlsMode=0;imageChecks=0;
+ assert(GscCampaignProgramCurrent(epoch)&&imageChecks==2&&reads==5);
+ printf("PASS program read contract, %u entry and callback mutations per side\n",n);
+}
 static void check_layout(void){
  unsigned i;
  GscEarlySeal seal;
@@ -245,6 +343,7 @@ void check_map_owner(void);
 int main(void){
  int n,m,cases=0;
  check_map_owner();
+ check_pure();
  check_live_match();
  /* Exercise the actual GAME developer callback that vouches for the
   * animation program. Check order, cancellation and repeated reads. */
@@ -358,7 +457,17 @@ def main():
             src[src.index("/* Compilation resources"):])
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
+        assert keep.count("return R242ExactATRBytesEqual(") == 1
+        keep = keep.replace("return R242ExactATRBytesEqual(", "++imageChecks;return R242ExactATRBytesEqual(")
         (path / "handoff.inc").write_text(keep, encoding="utf-8")
+        game = (CAMPAIGN.parent / "g_syscalls.c").read_text(encoding="utf-8")
+        engine = (ROOT / "src/qcommon/cvar.c").read_text(encoding="utf-8")
+        dispatch = game[game.index("static int cod1ProgramControls;"):game.index("int PASSFLOAT(")]
+        start = engine.index("static int Cvar_ProgramTextMatches(")
+        stop = engine.index("\n}", engine.index("int Cvar_Cod1ProgramControls(", start)) + 2
+        (path / "native_import.inc").write_text(
+            dispatch.replace("trap_Cod1ProgramControls(", "nativeControls(") + engine[start:stop],
+            encoding="utf-8")
         developer = (HOST / "g_cod1_map_developer.inc").read_text(encoding="utf-8")
         (path / "developer.inc").write_text(developer[:developer.index("static int GscMapDeveloperSelect(")],
                                              encoding="utf-8")

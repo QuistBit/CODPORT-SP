@@ -795,7 +795,7 @@
     "hot": true,
     "metrics": [
       {
-        "anchor": " return epoch==gscNativeProgram.epoch&&gscNativeProgram.profile==gscCampaignOwner47.profile&&",
+        "anchor": " return GscNativeProgramScope(epoch)&&",
         "before": "C1PERF_WORK(\"program_same\",1);"
       }
     ]

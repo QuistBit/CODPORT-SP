@@ -150,18 +150,21 @@ static void GscNativeProgramBind(void){
  gscNativeProgram.profile=gscCampaignOwner47.profile;gscNativeProgram.session=gscTestSession;
  gscNativeProgram.id=gscTestId;gscNativeProgram.epoch=gscTestEarlyProgram.epoch;
 }
-/* Every byte of the sealed declaration, including padding and strings, is
- * checked at both boundaries. This image is several KiB on Windows x86. */
+/* Every admission and every possible callback boundary includes all bytes
+ * of the sealed declaration, including padding and unused string tails. */
 #include "../../qcommon/cod1_exact_bytes_r242.h"
 static int GscProgramImageEqual(const void*left,const void*right,size_t size){
  return R242ExactATRBytesEqual(left,right,size);
 }
 
-static int GscNativeProgramSame(uint64_t epoch){
+static int GscNativeProgramScope(uint64_t epoch){
  return epoch==gscNativeProgram.epoch&&gscNativeProgram.profile==gscCampaignOwner47.profile&&
     gscTestSession==gscNativeProgram.session&&gscTestId==gscNativeProgram.id&&
     !gscTestPreparingEarly&&!level.spawning&&!level.restarted&&!gscTestStopRequested&&
-    GscCampaignLane47()==1&&GscVehicleMapCurrent(epoch)&&
+    GscCampaignLane47()==1&&GscVehicleMapCurrent(epoch);
+}
+static int GscNativeProgramSame(uint64_t epoch){
+ return GscNativeProgramScope(epoch)&&
     GscProgramImageEqual(&gscTestEarlyProgram,gscNativeProgram.image,sizeof(gscTestEarlyProgram));
 }
 /* Require equal live bytes through the first terminator within the
@@ -194,8 +197,18 @@ static int GscNativeProgramCurrent(uint64_t epoch){
  char value[MAX_CVAR_VALUE_STRING],trees[C1DT45_READ_CAPACITY];
  unsigned n;
  int now=level.time,count=level.num_entities,ok=1;
+#if defined(COD1_PROGRAM_CONTROLS_API)
+ int nativeOwner,readOnly=0;
+#endif
  if(gscTestEarlyProgram.busy){gscTestEarlyProgram.cancelled=1;return 0;}
- if(!GscNativeProgramSame(epoch)||!GscTestEarlyOwner())return 0;
+ if(!GscNativeProgramSame(epoch))return 0;
+#if defined(COD1_PROGRAM_CONTROLS_API)
+ /* Establish the exact reader before invoking the first owner. A matching
+  * reply alone cannot vouch for a substitute or an earlier callback. */
+ nativeOwner=G_Cod1ProgramControlsActive()==1&&
+     G_Cod1NativeProgramReader(gscTestEarlyProgram.current,gscTestEarlyProgram.user);
+#endif
+ if(!GscTestEarlyOwner())return 0;
  gscTestEarlyProgram.busy=1;
 #if defined(COD1_PROGRAM_CONTROLS_API)
  /* The bound native reader and the negotiated ENGINE comparison are
@@ -212,6 +225,7 @@ static int GscNativeProgramCurrent(uint64_t epoch){
                                    randomFloat,gscTestEarlyProgram.declarationTrees);
   if(same!=-1){
    ok=same==1&&C1CP47_Float32RandomFloatValue(randomFloat)>=0&&GscTestEarlyOwner();
+   readOnly=ok&&nativeOwner&&G_Cod1ProgramControlsActive()==1;
    goto checked;
   }
  }
@@ -232,7 +246,14 @@ checked:
 #endif
  if(!ok)gscTestEarlyProgram.cancelled=1;
  gscTestEarlyProgram.busy=0;
- return ok&&now==level.time&&count==level.num_entities&&GscNativeProgramSame(epoch);
+ if(!ok||now!=level.time||count!=level.num_entities)return 0;
+#if defined(COD1_PROGRAM_CONTROLS_API)
+ /* The bound Actor reader and the negotiated ENGINE comparison cannot
+  * call back or write either image. Only busy changed, now restored to
+  * its entry value. Still recheck the full dynamic scope on return. */
+ if(readOnly)return GscNativeProgramScope(epoch);
+#endif
+ return GscNativeProgramSame(epoch);
 }
 #endif
 
