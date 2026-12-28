@@ -165,12 +165,37 @@ static int entity_field_read_reference(GscRuntime *r,const GscEntityRef *owner,
     *out=result;
     return 1;
 }
+/* The VM passes its own copies to the Session. Seal the exact invoking
+ * frame across that call, including task-slot and stack-frame reuse. */
+typedef struct {
+ const GscRuntime*r;const Task*task;uint64_t serial,allocation;
+ int depth,fn,pc;
+ const GscEntityRef*entity;const GscStringCastValue*value;
+} R243PoseField;
+static const R243PoseField*r243PoseField;
+static int r243_pose_field_call(GscRuntime*r,GscEntityRef*ref,char*name,GscStringCastValue*value,
+ char*error,size_t size){
+ const Task*t=r->executing_task;
+ const R243PoseField*previous=r243PoseField;
+ R243PoseField call;
+ int result;
+ r243PoseField=NULL;
+ if(!strcmp(name,"anim_pose")&&t&&task_member(r,t)&&t->depth>0&&t->depth<=MAX_FRAMES){
+  const Frame*f=t->frames+t->depth-1;
+  call.r=r;call.task=t;call.serial=t->serial;call.depth=t->depth;
+  call.allocation=f->allocation;call.fn=f->fn;call.pc=f->pc;
+  call.entity=ref;call.value=value;r243PoseField=&call;
+ }
+ result=r->entity_fields.write(r->entity_fields.user,ref,name,value,error,size);
+ r243PoseField=previous;
+ return result;
+}
 static int entity_field_write(GscRuntime *r,const GscEntityRef *owner,const char *name,const Value *input,int line) {
     GscEntityRef ref=*owner;GscStringCastValue value;char copied[128],error[256];int ok,finished;
     if(!animation_value_exportable(r,input)||!entity_field_export(input,&value))return rfail(r,line,"native field operand is outside the admitted domain");
     str_copy(copied,sizeof(copied),name);memset(error,0,sizeof(error));
     if(!entity_field_begin(r,line))return 0;
-    ok=r->entity_fields.write(r->entity_fields.user,&ref,copied,&value,error,sizeof(error));
+    ok=r243_pose_field_call(r,&ref,copied,&value,error,sizeof(error));
     r->entity_field_busy=0;error[sizeof(error)-1]=0;
     if(r->error[0])return 0;
     if(!entity_task_current(r))return !r->error[0];

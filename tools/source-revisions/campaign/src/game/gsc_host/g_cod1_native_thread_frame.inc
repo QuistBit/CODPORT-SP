@@ -125,6 +125,27 @@ extern int G_Cod1ActorMapPredictionRead(const GscEntityRef*,const C1MCRequest*,
  C1MCPrepared*,uint64_t*,uint64_t*);
 extern int64_t MapSessionPrediction(GscSession*,uint64_t,uint64_t,GscEntityClock,
  const GscActorMethodRequest*,int(*)(void*),void*,uint64_t,uint64_t,uint64_t,uint64_t);
+/* During the current VM wave the prefix has stepped, and the cursor
+ * still points at another owner's partial. Never admit the suffix as
+ * a completed row, or use a suspended cursor after the callback. */
+extern int MapSessionPoseWrite(const void*,uint64_t,int,const GscEntityRef*,
+ const GscStringCastValue*,uint64_t,uint64_t,uint64_t,uint64_t,uint64_t,int,uint64_t);
+int G_Cod1GscMapPoseStore(const cod1ActorLease_t*l,uint64_t identity,const GscEntityRef*entity,
+ const GscStringCastValue*value,uint64_t runtime,uint64_t catalog,uint64_t selection,
+ uint64_t frame,int source,uint64_t selected){
+ const C1MCBinding*b=&gscMapClockBinding;
+ GscSessionTiming t;
+ if(!entity||!value||!runtime||!catalog||!G_Cod1ScriptFrameEntered()||
+    !gscVehicleFramesSelected||g_gametype.integer!=GT_SINGLE_PLAYER||
+    gscTestMapEpoch!=b->bank.epoch||gscFrameCursor.nativeStage!=NATIVE_BEGIN||
+    frame!=GscActorMethodFrame()||b->key.runtime!=runtime||b->key.catalog!=catalog||
+    !GscMapSteppedActor(l,identity,frame)||memcmp(entity,&l->entity,sizeof(*entity))||
+    !gsc_session_timing(gscTestSession,&t)||t.session_id!=gscTestId||!t.busy||t.has_error||
+    t.state!=GSC_SESSION_RUNNING||t.last_host_ms!=level.time||t.origin_host_ms<0||
+    level.time-t.origin_host_ms!=t.logical_ms)return 0;
+ return MapSessionPoseWrite(gscTestSession,gscTestId,t.logical_ms,entity,value,runtime,
+    catalog,l->serial,selection,frame,source,selected);
+}
 /* The ordinary map has its own cursor. Check the physical row independently
  * of the task. An open clock still needs the in-progress STEP bucket. */
 static int GscMapPredictionFrame(const GscEntityRef*entity,uint64_t runtime,

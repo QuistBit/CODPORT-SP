@@ -288,11 +288,39 @@ static int session_actor_read_reference(void *user,const GscEntityRef *ref,const
     *out=result;
     return 1;
 }
+/* The Session exports copies, so pair the provider's borrowed addresses
+ * with the VM's original addresses only for this callback. */
+typedef struct {
+ GscSession*s;const GscEntityRef*entity,*owner;const GscStringCastValue*value,*source;
+} SessionActorFieldWrite;
+static const SessionActorFieldWrite*sessionActorFieldWrite;
+extern int R243MapPoseWrite(GscRuntime*,const GscEntityRef*,const GscStringCastValue*,
+ int,uint64_t,uint64_t,uint64_t,uint64_t,uint64_t,int,uint64_t,GscMapExecutionCertificate);
+int MapSessionPoseWrite(const void*instance,uint64_t id,int logical,const GscEntityRef*entity,
+ const GscStringCastValue*value,uint64_t runtime,uint64_t catalog,uint64_t serial,
+ uint64_t selection,uint64_t frame,int source,uint64_t selected){
+ const SessionActorFieldWrite*l=sessionActorFieldWrite;
+ const GscSession*s;
+ if(!l||!(s=l->s)||s!=instance||!id||id!=s->view.session_id||logical!=s->view.logical_ms||
+    !s->busy||s->abort_requested||s->view.state!=GSC_SESSION_RUNNING||!s->actor_bootstrap_enabled||
+    !s->r243_controller_enabled||!s->r237_frame_buckets_enabled||!s->actor_construct_complete||
+    !s->actor_cache_ready||!s->script_roots_ready||s->actor_cache_program!=s->script_roots_program||
+    entity!=l->entity||value!=l->value||!session_actor_ref_same(entity,l->owner)||
+    memcmp(value,l->source,sizeof(*value)))return 0;
+ return R243MapPoseWrite(s->runtime,l->owner,l->source,logical,runtime,catalog,serial,selection,
+     frame,source,selected,s->actor_bootstrap.map_certificate);
+}
 static int session_actor_write(void *user,const GscEntityRef *ref,const char *name,const GscStringCastValue *value,char *error,size_t cap) {
     GscSession *s=user;GscEntityRef copy;GscStringCastValue borrowed,original;char field[128],expected[128];int ok;
     if(!ref||!value||!session_actor_name(name,field)||!session_actor_ready(s))return session_reject(error,cap,"actor field write outside current Session");
     copy=*ref;borrowed=*value;original=borrowed;memcpy(expected,field,sizeof(field));
-    ok=s->actor_bootstrap.fields.write(s->actor_bootstrap.fields.user,&copy,field,&borrowed,error,cap);
+    {
+        const SessionActorFieldWrite*previous=sessionActorFieldWrite;
+        const SessionActorFieldWrite call={s,&copy,ref,&borrowed,value};
+        sessionActorFieldWrite=&call;
+        ok=s->actor_bootstrap.fields.write(s->actor_bootstrap.fields.user,&copy,field,&borrowed,error,cap);
+        sessionActorFieldWrite=previous;
+    }
     if(ok!=1||!session_actor_ready(s))return 0;
     if(!session_actor_ref_same(&copy,ref)||memcmp(field,expected,sizeof(field))||memcmp(&borrowed,&original,sizeof(borrowed)))return session_reject(error,cap,"actor field writer mutated borrowed input");
     return 1;

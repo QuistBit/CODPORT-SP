@@ -14,15 +14,16 @@ FIXTURE = r"""
 #define GSC_FRAME_NATIVE 1
 #define GSC53_CURRENT 2
 typedef struct { uint64_t epoch,program,id; } cod1ActorBankOwner_t;
-typedef struct { uint64_t epoch,program; } GscEntityClock;
-typedef struct { unsigned slot,generation; uint64_t epoch,serial; } cod1ActorLease_t;
+typedef struct { uint64_t epoch,program,runtime,catalog; } GscEntityClock;
+typedef struct { unsigned slot,generation;uint64_t epoch; } GscEntityRef;
+typedef struct { GscEntityRef entity;uint64_t serial; } cod1ActorLease_t;
 typedef struct { uint64_t epoch; int (*current)(void); } GscMapExecutionCertificate;
 typedef struct { int session,id,generation; } GscVehicleSessionFrame;
 /* cursor */
-static struct { int stage,sessionId; C1MCCursor mapClock; } gscFrameCursor;
+static struct { int stage,sessionId,nativeStage; C1MCCursor mapClock; } gscFrameCursor;
 static int gscMapClockCall,gscTestId=12,gscTestCompleted,gscTestStopRequested;
 static struct { int restarted,spawning,previousTime,time,framenum; } level={0,0,500,550,11};
-static C1MCBinding gscMapClockBinding={{1,2,3,4,5,6},{7,8,9},{7,8}};
+static C1MCBinding gscMapClockBinding={{1,2,3,4,5,6},{7,8,9},{7,8,21,31}};
 static C1MCResources live;
 static uint64_t gscVehicleBankEpoch=7;
 static int current=1;
@@ -37,7 +38,33 @@ static int GscProfilePhase53(int,int,int,int,void*,char*,size_t,int);
 static unsigned checks,visits;
 static GscVehicleSessionFrame call={5,12,10};
 static int result;
-static C1MCPrepared owner={{41,3,7,101},88};
+static C1MCPrepared owner={{{41,3,7},101},88};
+#define NATIVE_BEGIN 0
+#define GT_SINGLE_PLAYER 2
+#define GSC_SESSION_RUNNING 3
+typedef struct {int type;} GscStringCastValue;
+typedef struct {int session_id,busy,has_error,state,last_host_ms,origin_host_ms,logical_ms;} GscSessionTiming;
+static GscSessionTiming timing={12,1,0,GSC_SESSION_RUNNING,550,100,450};
+static void*gscTestSession=&timing;
+static int gscVehicleFramesSelected=1,entered=1;
+static uint64_t gscTestMapEpoch=7;
+static struct { int integer; } g_gametype={GT_SINGLE_PLAYER};
+static int G_Cod1ScriptFrameEntered(void){return entered;}
+static uint64_t GscActorMethodFrame(void){return gscFrameCursor.mapClock.q.generation;}
+static int gsc_session_timing(void*session,GscSessionTiming*out){
+ if(session!=&timing)return 0;*out=timing;return 1;
+}
+static int MapSessionPoseWrite(const void*s,uint64_t id,int logical,const GscEntityRef*e,
+ const GscStringCastValue*v,uint64_t runtime,uint64_t catalog,uint64_t serial,
+ uint64_t selection,uint64_t frame,int source,uint64_t selected){
+ return s==&timing&&id==12&&logical==450&&e->slot==41&&v->type==1&&runtime==21&&catalog==31&&
+    serial==101&&selection==3&&frame==10&&source==2&&selected==9;
+}
+/* pose store */
+static int stepped(void){
+ GscStringCastValue v={1};
+ return G_Cod1GscMapPoseStore(&owner.lease,80,&owner.lease.entity,&v,21,31,3,10,2,9);
+}
 static int match(void){return G_Cod1GscMapPathPartial(&owner.lease,owner.identity,10);}
 #define REJECT(x,val) do { \
  unsigned char keep[sizeof(x)];memcpy(keep,&(x),sizeof(x));(x)=(val);++checks; \
@@ -47,6 +74,18 @@ static int GscProfilePhase53(int s,int id,int gen,int exclusive,void*p,char*err,
  C1MCCursor*w=&gscFrameCursor.mapClock;C1MCRequest*q=&w->q;
  ++visits;
  assert(s==5&&id==12&&gen==10&&!exclusive&&!p&&!err&&!cap&&phase==GSC53_CURRENT);
+ assert(stepped()&&!GscMapSteppedActor(&owner.lease,81,10)&&!GscMapSteppedActor(&owner.lease,88,10));
+#define CLOSED(x,y) do{unsigned char orig[sizeof(x)];memcpy(orig,&(x),sizeof(x)); \
+ (x)=(y);assert(!stepped());memcpy(&(x),orig,sizeof(x));assert(stepped());}while(0)
+ CLOSED(w->owners[0].body,1);CLOSED(w->owners[0].identity,99);CLOSED(w->owners[0].lease.serial,102);
+ CLOSED(w->owners[0].lease.entity.generation,2);CLOSED(w->next,0);CLOSED(w->next,3);
+ CLOSED(q->generation,11);CLOSED(q->stage,0);CLOSED(q->expected.identity,1234);
+ CLOSED(entered,0);CLOSED(gscMapClockCall,1);CLOSED(gscFrameCursor.nativeStage,1);
+ CLOSED(gscVehicleFramesSelected,0);CLOSED(g_gametype.integer,0);CLOSED(gscTestMapEpoch,6);
+ CLOSED(timing.busy,0);CLOSED(timing.has_error,1);CLOSED(timing.logical_ms,500);
+ CLOSED(timing.last_host_ms,555);CLOSED(timing.origin_host_ms,-1);CLOSED(timing.session_id,13);
+ CLOSED(gscMapClockBinding.key.runtime,22);CLOSED(gscMapClockBinding.key.catalog,32);
+#undef CLOSED
  assert(match()&&!GscMapRunCurrentBucket(&call,w,NULL,0)&&match());
  assert(G_Cod1GscMapPathPartial(&w->owners[1].lease,w->owners[1].identity,10));
  assert(!G_Cod1GscMapPathPartial(&w->owners[0].lease,w->owners[0].identity,10));
@@ -63,8 +102,8 @@ static int GscProfilePhase53(int s,int id,int gen,int exclusive,void*p,char*err,
  REJECT(q->binding.bank.id,99);REJECT(gscVehicleBankEpoch,8);REJECT(current,0);
  ++checks;gscMapClockBinding.key.program=q->binding.key.program=99;
  assert(!match());gscMapClockBinding.key.program=q->binding.key.program=8;assert(match());
- REJECT(owner.identity,89);REJECT(owner.lease.slot,1);REJECT(owner.lease.generation,33);
- REJECT(owner.lease.serial,102);REJECT(owner.lease.epoch,8);
+ REJECT(owner.identity,89);REJECT(owner.lease.entity.slot,1);REJECT(owner.lease.entity.generation,33);
+ REJECT(owner.lease.serial,102);REJECT(owner.lease.entity.epoch,8);
  return result;
 }
 int main(void){
@@ -77,8 +116,9 @@ int main(void){
  q->binding=gscMapClockBinding;live=gscMapClockBinding.resources;
  for(result=0;result<2;result++){
   assert(!match()&&GscMapRunCurrentBucket(&call,w,NULL,0)==result&&!match());
-  assert(!gscMapClockBucket&&visits==result+1);
+  assert(!gscMapClockBucket&&visits==result+1&&!stepped());
  }
+ puts("PASS pending pose on the completed prefix only during a live STEP callback");
  printf("PASS map partial mutations=%u, active, later, closed, nested and failed bucket\n",checks);
  return 0;
 }
@@ -95,6 +135,10 @@ def main():
     bucket = source[source.index("static const C1MCCursor *gscMapClockBucket"):
                     source.index("static int GscMapClockAdvance(")]
     program = FIXTURE.replace("/* cursor */", declarations).replace("/* bucket */", bucket)
+    active = HOST.parents[2] / "tools/source-revisions/campaign/src/game/gsc_host"
+    native = (active / "g_cod1_native_thread_frame.inc").read_text(encoding="utf-8")
+    a = native.index("int G_Cod1GscMapPoseStore(")
+    program = program.replace("/* pose store */", native[a:native.index("\n}",a)+2])
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)

@@ -20,7 +20,10 @@ typedef struct { GscEntityRef entity; unsigned actorIndex,sentientIndex,kind; ui
 typedef struct {
  int timer28,entered,invalid,currentSource,nativeClass268;
  uint64_t lastSelectionFrame,selectionSerial,actorSerial;
+ int initialized,initTask;
+ uint64_t runtime,catalog;
 } cod1ActorScriptedController_t;
+typedef struct {int posePresent;char pose[32];} cod1ActorScriptStrings_t;
 typedef struct {
  int alive,nativeDataInitialized,dataInitialized,initialized,modelBusy,modelMethodBusy;
  GscEntityRef owner;
@@ -32,10 +35,10 @@ typedef struct {
  cod1ActorCriticalState_t critical;
  int allowDeathCC;
  struct { struct { int health;unsigned nativeEntityFlags; } entity;
-  struct { int dontavoidplayer,dropweapon,drawoncompass,pacifist; uint16_t chainfallback; uint8_t useable; } actor;
+  struct { int dontavoidplayer,dropweapon,drawoncompass,pacifist; uint16_t chainfallback; uint8_t useable;uint32_t zeroCells[6]; } actor;
  } nativeData;
  struct { int linked,busy; } spatial;
- struct { int busy; } dobj,motion;
+ struct { int busy,active,model; } dobj,motion;
  struct { unsigned lifeWords[32],pathWords[256]; struct { int followmin,followmax,cell0120; } allocation; } defaults;
  struct { int active; uint64_t receipt; GscEntityRef enemy; } combat;
  struct { int assigned,changed,assignment; } goal;
@@ -44,6 +47,7 @@ typedef struct {
  uint64_t goalGraphReceipt,pathGraphReceipt;
  int pathPlanning;
  uint32_t nativeMode264;
+ cod1ActorScriptStrings_t scriptStrings;
 } cod1ActorRecord_t;
 static unsigned cod1ActorByEntity[MAX_GENTITIES];
 static cod1ActorRecord_t cod1Actors[1];
@@ -70,13 +74,13 @@ static int ActorMapPendingNode(const cod1ActorRecord_t*a,const GscActorAnimation
 }
 static int unbound;
 static int ActorMapFaceBound(unsigned i){return !i&&!unbound;}
-typedef struct {uint64_t frame;int done,open,suppressed,count,nextNote;} C1FaceFrame;
+typedef struct {uint64_t frame;int done,open,suppressed,count,nextNote;int tick,gameFrame;uint64_t runtime,catalog,identity;} C1FaceFrame;
 static C1FaceFrame cod1FaceFrames[1];
 static int C1PFShort(const unsigned char*p,int offset){
  int16_t n;memcpy(&n,p+offset,sizeof(n));return n;
 }
 static int cod1EntityReady=1;
-static struct { int spawning,restarted; } level;
+static struct { int spawning,restarted,time,framenum; } level;
 static uint64_t cod1ActorEngineSceneBusyEpoch;
 static struct {struct {unsigned team;} defaults;} cod1Sentients[8];
 enum { C1_POSE_DEATH_SIGHT=2 };
@@ -123,9 +127,84 @@ static void check_heading(void){
  v[0]=NAN;assert(!ActorFloatRouteAngle(0,aim,v,0,&x));
 }
 #define Q_stricmp _stricmp
-typedef struct { int type; int32_t integer; } GscStringCastValue;
+typedef struct { int type; int32_t integer;char string[32]; } GscStringCastValue;
 static int ActorPoseLease(const GscEntityRef*r,cod1ActorLease_t*l){return ActorGoalLease(r,l);}
 @FIELDS@
+typedef struct {
+ struct {int linked,contents,bmodel,svFlags;} r;
+ int clipmask,client,physicsObject,neverFree;
+} gentity_t;
+static gentity_t g_entities[MAX_GENTITIES];
+enum{SVF_CASTAI=2,SVF_BOT=4};
+static int poseOwned;
+static int ActorArguments(const void*p,size_t n,void*d,size_t m,char*e,size_t z){return p&&n&&!d&&!m&&!e&&!z;}
+static int ScriptSentientProtected(const void*p,size_t n){return 0;}
+static int ActorOverlap(const void*p,size_t n,const void*q,size_t z){return p==q;}
+static void EntityError(char*e,size_t n,const char*m){assert(!e&&!n&&m);}
+static int ActorMapSuppressedDeath(const cod1ActorRecord_t*a,const C1FaceFrame*f){assert(0);return 0;}
+static int G_Cod1GscMapPathPartial(const cod1ActorLease_t*l,uint64_t id,uint64_t frame){assert(0);return 0;}
+int G_Cod1GscMapPoseStore(const cod1ActorLease_t*l,uint64_t id,const GscEntityRef*r,
+ const GscStringCastValue*v,uint64_t runtime,uint64_t catalog,uint64_t selection,
+ uint64_t frame,int source,uint64_t selected){
+ return poseOwned&&ActorLeaseValid(l)&&id==92&&G_Cod1EntitySameAllocation(r)&&v&&runtime==11&&
+    catalog==23&&selection==93&&frame==10&&source==2&&selected==9;
+}
+@POSE@
+static void pose_writes(GscEntityRef ref,cod1ActorRecord_t*a){
+ cod1ActorRecord_t saved=*a;
+ C1FaceFrame*f=cod1FaceFrames,old=*f;
+ cod1ActorScriptedController_t*m=&a->scriptedController;
+ GscStringCastValue v={1,0,"crouch"};
+ gentity_t*e=&g_entities[ref.slot];
+ m->actorSerial=a->serial;m->initialized=m->initTask=1;
+ m->runtime=f->runtime=11;m->catalog=f->catalog=23;
+ f->frame=10;f->identity=92;f->done=1;f->open=f->suppressed=f->count=f->nextNote=0;
+ f->tick=level.time=10900;f->gameFrame=level.framenum=214;
+ e->r.linked=1;poseOwned=1;
+#define WRITE_POSE G_Cod1ActorWriteMapPoseField(&ref,&v,NULL,0)
+#define DENY_POSE(x,y) do{unsigned char orig[sizeof(x)];cod1ActorRecord_t snapshot; \
+ memcpy(orig,&(x),sizeof(x));(x)=(y);memcpy(&snapshot,a,sizeof(snapshot)); \
+ assert(!WRITE_POSE&&!memcmp(&snapshot,a,sizeof(snapshot)));memcpy(&(x),orig,sizeof(x));}while(0)
+ assert(WRITE_POSE&&a->scriptStrings.posePresent&&!strcmp(a->scriptStrings.pose,"crouch"));
+ strcpy(v.string,"stand");
+ assert(!ActorPoseWrite(NULL,&ref,"anim_pose",&v,NULL,0));
+ assert(!ActorPoseWriteSelected(1,&ref,"anim_movement",&v,NULL,0));
+ DENY_POSE(ref.epoch,9);DENY_POSE(ref.generation,20);DENY_POSE(ref.slot,21);
+ DENY_POSE(a->serial,124);DENY_POSE(m->actorSerial,124);DENY_POSE(m->runtime,12);
+ DENY_POSE(m->catalog,24);DENY_POSE(m->initTask,0);DENY_POSE(m->initialized,0);
+ DENY_POSE(m->selectionSerial,94);DENY_POSE(m->invalid,1);DENY_POSE(a->mapPath.frame,8);
+ DENY_POSE(a->combat.active,0);DENY_POSE(a->combat.receipt,103);
+ DENY_POSE(a->critical.command_count,0);DENY_POSE(a->critical.commands[0].operation,2);
+ DENY_POSE(a->critical.commands[0].state,5);DENY_POSE(a->critical.stack[0],1);
+ DENY_POSE(a->turretMount.currentStack[0],6);DENY_POSE(a->turretMount.mounted,1);
+ DENY_POSE(a->dobj.busy,1);DENY_POSE(a->spatial.busy,1);DENY_POSE(a->modelBusy,1);
+ DENY_POSE(a->modelMethodBusy,1);DENY_POSE(a->motion.active,1);DENY_POSE(a->motion.busy,1);
+ DENY_POSE(a->motion.model,1);DENY_POSE(a->spatial.linked,0);DENY_POSE(e->r.linked,0);
+ DENY_POSE(e->r.contents,1);DENY_POSE(e->clipmask,1);DENY_POSE(e->client,1);
+ DENY_POSE(e->r.svFlags,SVF_CASTAI);DENY_POSE(e->r.bmodel,1);DENY_POSE(e->physicsObject,1);
+ DENY_POSE(cod1ActorEngineSceneBusyEpoch,ref.epoch);DENY_POSE(level.restarted,1);
+ DENY_POSE(f->done,0);DENY_POSE(f->open,1);DENY_POSE(f->suppressed,1);DENY_POSE(f->count,1);
+ DENY_POSE(f->nextNote,1);DENY_POSE(f->tick,10850);DENY_POSE(f->gameFrame,213);
+ DENY_POSE(f->frame,9);DENY_POSE(f->frame,11);DENY_POSE(f->identity,91);DENY_POSE(unbound,1);
+ DENY_POSE(poseOwned,0);DENY_POSE(v.type,2);DENY_POSE(a->nativeData.actor.zeroCells[4],1);
+ assert(!strcmp(a->scriptStrings.pose,"crouch"));
+ assert(WRITE_POSE&&!strcmp(a->scriptStrings.pose,"stand"));
+ memset(v.string,'x',sizeof(v.string));assert(!WRITE_POSE);
+ strcpy(v.string,"prone");assert(!WRITE_POSE&&!strcmp(a->scriptStrings.pose,"stand"));
+ a->nativeData.actor.zeroCells[4]=1;assert(WRITE_POSE&&!strcmp(a->scriptStrings.pose,"prone"));
+ DENY_POSE(a->nativeData.actor.zeroCells[5],UINT32_MAX);
+ /* Transfer to state 6 retires this route even when the actor's
+  * allocation and its row survive. Death has its own setter. */
+ a->turretMount.currentStack[0]=6;a->critical.command_count=0;
+ assert(ActorDeathLifetime(a)&&!WRITE_POSE);
+ poseOwned=0;m->currentSource=a->mapPath.source=GSC_MAP_DEATH;
+ m->nativeClass268=a->mapPath.kind=0;m->lastSelectionFrame=a->mapPath.frame=f->frame;
+ assert(ActorMapDeathSource(a)&&WRITE_POSE);
+ *a=saved;*f=old;
+#undef DENY_POSE
+#undef WRITE_POSE
+ puts("PASS genuine anim_pose store before SET 6, prone conflicts, owner and phase refusals, normal death route");
+}
 static void flags(const GscEntityRef*r,cod1ActorRecord_t*a){
  const char*names[]={"DropWeapon","pacifist","dontAvoidPlayer","drawONcompass"};
  const char*denied[]={"allowdeath","weapon","name","team","health","useable","chainfallback",
@@ -215,6 +294,7 @@ int main(void){
    cod1ActorScriptedController_t *m=&a->scriptedController;
    m->lastSelectionFrame=a->mapPath.frame;m->selectionSerial=93;m->entered=1;
    m->currentSource=a->mapPath.source=2;m->nativeClass268=a->mapPath.kind=1;
+   pose_writes(ref,a);
    cod1ActorRecord_t pending=*a;
    assert(!ActorMapDeathBlendLease(&ref,&k));
 #define ANGLE ActorFloatReceiver(&ref,COD1_ACTOR_MOTION_ANGLE,&k)
@@ -294,6 +374,8 @@ def main():
     lease = goal[goal.index("static int ActorClockLease("):]
     lease = lease[:lease.index("\n}", lease.index("static int ActorGoalLease(")) + 2]
     fields = (HOST / "g_cod1_actor_script_fields.inc").read_text(encoding="utf-8")
+    setters = fields[fields.index("static int ActorPoseWriteSelected("):
+                     fields.index("const GscEntityFieldHost *G_Cod1ActorPoseFieldHost(void) {")]
     team = fields[fields.index("static const char *ActorScriptTeamName("):]
     team = team[:team.index("\n}") + 2]
     cells = fields[fields.index("static void *ActorScriptFlagCell("):]
@@ -314,6 +396,9 @@ def main():
     pending = placed[placed.index("static int ActorMapPendingCommand(const cod1ActorRecord_t*a,"):]
     pending = pending[:pending.index("\n}") + 2]
     ready = (ROOT / "src/game/gsc_host/g_cod1_actor_map_ready.inc").read_text(encoding="utf-8")
+    p = ready.index("static int ActorMapPendingPoseWrite(")
+    death = ready[ready.index("static int ActorMapDeathClockLease("):ready.index("extern int G_Cod1GscMapPoseStore(")]
+    code = code.replace("@POSE@", death + ready[p:ready.index("\n}", p)+2] + "\n" + setters)
     tags = ready[ready.index("static int ActorMapPendingTagLease("):]
     tags = tags[:tags.index("\n}") + 2]
     sight = (ROOT / "src/game/gsc_host/g_cod1_actor_spawn_sight.inc").read_text(encoding="utf-8")

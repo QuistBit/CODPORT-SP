@@ -68,13 +68,12 @@ static int GscMapClockRefuse(const C1MCRequest*q,const char*phase,char*error,siz
  * bucket every still prepared row belongs to this same map generation.
  * Command validation must finish before the loop resumes its partial. */
 static const C1MCCursor *gscMapClockBucket;
-int G_Cod1GscMapPathPartial(const cod1ActorLease_t*l,uint64_t identity,uint64_t frame){
+static const C1MCCursor*GscMapStepBucket(const cod1ActorLease_t*l,uint64_t identity,uint64_t frame){
  const C1MCCursor*w=gscMapClockBucket;
  const C1MCRequest*q;
  const C1MCBinding*b=&gscMapClockBinding;
  GscMapExecutionCertificate map={G_Cod1EntityMapEpoch(),GscCampaignProgramCurrent};
  C1MCResources resources=G_Cod1ActorMapClockResources();
- unsigned i;
  if(!l||!identity||!frame||w!=&gscFrameCursor.mapClock||gscMapClockCall||
     w->next>=w->count||w->count>C1MC_CAPACITY||gscFrameCursor.stage!=GSC_FRAME_NATIVE||
     gscFrameCursor.sessionId!=gscTestId||gscTestCompleted||gscTestStopRequested||
@@ -86,6 +85,20 @@ int G_Cod1GscMapPathPartial(const cod1ActorLease_t*l,uint64_t identity,uint64_t 
     memcmp(&resources,&b->resources,sizeof(resources))||memcmp(b,&q->binding,sizeof(*b))||
     b->bank.epoch!=gscVehicleBankEpoch||b->bank.program!=b->key.program||
     !GscMapReceiverScope(&b->bank,map))return 0;
+ return w;
+}
+static int GscMapSteppedActor(const cod1ActorLease_t*l,uint64_t identity,uint64_t frame){
+ const C1MCCursor*w=GscMapStepBucket(l,identity,frame);
+ unsigned i;
+ if(!w)return 0;
+ for(i=0;i<w->next;i++)
+  if(!w->owners[i].body&&w->owners[i].identity==identity&&!memcmp(l,&w->owners[i].lease,sizeof(*l)))return 1;
+ return 0;
+}
+int G_Cod1GscMapPathPartial(const cod1ActorLease_t*l,uint64_t identity,uint64_t frame){
+ const C1MCCursor*w=GscMapStepBucket(l,identity,frame);
+ unsigned i;
+ if(!w)return 0;
  for(i=w->next;i<w->count;i++)
   if(!w->owners[i].body&&w->owners[i].identity==identity&&!memcmp(l,&w->owners[i].lease,sizeof(*l)))return 1;
  return 0;

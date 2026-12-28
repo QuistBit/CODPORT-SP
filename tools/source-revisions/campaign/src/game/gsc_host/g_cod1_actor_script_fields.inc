@@ -569,20 +569,17 @@ int G_Cod1ActorReadMapPoseField(const GscEntityRef *ref,GscStringCastValue *out,
     if(ScriptSentientProtected(out,sizeof(*out))||ScriptSentientProtected(error,size))return 0;
     return ActorPoseReadSelected(1,ref,"anim_pose",out,error,size);
 }
-int G_Cod1ActorWriteMapPoseField(const GscEntityRef *ref,const GscStringCastValue *value,char *error,size_t size){
-    if(ScriptSentientProtected(value,sizeof(*value))||ScriptSentientProtected(error,size)||
-       ActorOverlap(ref,sizeof(*ref),value,sizeof(*value)))return 0;
-    return G_Cod1ActorPoseFieldHost()->write(NULL,ref,"anim_pose",value,error,size);
-}
 static int ActorMapDeathPoseLease(const GscEntityRef*,cod1ActorLease_t*);
-static int ActorPoseWrite(void *user,const GscEntityRef *input,const char *name,
+static int ActorMapPendingPoseWrite(const GscEntityRef*,const GscStringCastValue*,cod1ActorLease_t*);
+static int ActorPoseWriteSelected(int map,const GscEntityRef *input,const char *name,
     const GscStringCastValue *source,char *error,size_t size) {
     cod1ActorLease_t lease;GscStringCastValue value;cod1ActorScriptStrings_t *strings;
-    const uint32_t *cells;int32_t phase;int active;(void)user;
+    const uint32_t *cells;int32_t phase;int active;
     if(!name||Q_stricmp(name,"anim_pose")||!input||!source||
        !ActorArguments(input,sizeof(*input),NULL,0,error,size)||
        !ActorArguments(source,sizeof(*source),NULL,0,error,size)||
-       (!ActorPoseLease(input,&lease)&&!ActorMapDeathPoseLease(input,&lease)))return 0;
+       (!ActorPoseLease(input,&lease)&&!ActorMapDeathPoseLease(input,&lease)&&
+        (!map||!ActorMapPendingPoseWrite(input,source,&lease))))return 0;
     value=*source;
     if(value.type!=1||!memchr(value.string,0,sizeof(value.string))){EntityError(error,size,"native anim_pose requires an admitted plain string");return 0;}
     cells=cod1Actors[lease.actorIndex].nativeData.actor.zeroCells;
@@ -590,6 +587,15 @@ static int ActorPoseWrite(void *user,const GscEntityRef *input,const char *name,
     if((!strcmp(value.string,"prone"))!=active){EntityError(error,size,"native anim_pose conflicts with the current prone state");return 0;}
     strings=&cod1Actors[lease.actorIndex].scriptStrings;
     memset(strings->pose,0,sizeof(strings->pose));strcpy(strings->pose,value.string);strings->posePresent=1;return 1;
+}
+static int ActorPoseWrite(void *user,const GscEntityRef *input,const char *name,
+    const GscStringCastValue *source,char *error,size_t size) {
+    (void)user;return ActorPoseWriteSelected(0,input,name,source,error,size);
+}
+int G_Cod1ActorWriteMapPoseField(const GscEntityRef *ref,const GscStringCastValue *value,char *error,size_t size){
+    if(ScriptSentientProtected(value,sizeof(*value))||ScriptSentientProtected(error,size)||
+       ActorOverlap(ref,sizeof(*ref),value,sizeof(*value)))return 0;
+    return ActorPoseWriteSelected(1,ref,"anim_pose",value,error,size);
 }
 const GscEntityFieldHost *G_Cod1ActorPoseFieldHost(void) {
     static const GscEntityFieldHost host={NULL,ActorScriptClassify,ActorPoseRead,ActorPoseWrite,ActorScriptReadReference};return &host;

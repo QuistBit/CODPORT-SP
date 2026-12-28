@@ -19,6 +19,12 @@ enum {TASK_READY, TASK_SLEEP, TASK_EVENT, TASK_DEAD};
 enum {V_ENTITY=7};
 typedef struct { uint64_t epoch; unsigned slot,generation; } Ref;
 typedef Ref GscEntityRef;
+enum { MAX_FRAMES=8, GSC_SESSION_RUNNING=1 };
+typedef struct { uint64_t allocation;int fn,pc;struct {int kind;Ref entity;}self; } Frame;
+typedef struct { int type;char string[16]; } GscStringCastValue;
+typedef struct {
+ void*user;int(*write)(void*,const GscEntityRef*,const char*,const GscStringCastValue*,char*,size_t);
+} GscEntityFieldHost;
 typedef struct {
  uint64_t serial,map_path_main;
  int status,depth,context_retired,kill,endon_count,r237_enqueued,wake_ms;
@@ -29,6 +35,7 @@ typedef struct {
  int event_scope;Ref event_owner;char event[32];
  struct {uint64_t serial;Ref owner;int(*current)(void);} certificate;
  struct {uint64_t receipt;int(*current)(void);} map_certificate;
+ Frame frames[MAX_FRAMES];
 } Task;
 typedef struct { uint64_t receipt; int(*current)(void); } GscMapExecutionCertificate;
 typedef struct { uint64_t serial;Ref owner;int(*current)(void); } GscEntityExecutionCertificate;
@@ -39,7 +46,7 @@ typedef struct {
 } R243ControllerMainOwner;
 typedef struct {
  int task_count;Task *executing_task; unsigned r243_thread_start_depth; Task *actors[3];
- int map_actor_animations_enabled,r243_select_with_cleanup,entity_method_busy,r243_controller_enabled;
+ int map_actor_animations_enabled,r243_select_with_cleanup,entity_method_busy,entity_field_busy,r243_controller_enabled;
  int r243_controller_busy,entity_entry_depth,r243_actor_script_scope,r243_source_step_active;
  void *r243_controller_capture;
  int advancing,started,r237_frame_open,r237_frame_target_ms,now_ms,r243_previous_host_ms;
@@ -49,6 +56,7 @@ typedef struct {
  int event_payloads_enabled,endon_enabled,r237_frame_buckets_enabled;
  char error[1];
  R243ControllerMainOwner r243_controller_main[32];
+ GscEntityFieldHost entity_fields;
 } GscRuntime;
 typedef struct { Ref entity;int now_ms;uint64_t runtime_identity,catalog_identity; } GscActorAnimationRequest;
 typedef struct { GscRuntime*runtime; int checking; } TestLease;
@@ -121,6 +129,40 @@ static int entity_notify_internal(GscRuntime*r,const Ref*entity,const char*name)
  return 0;
 }
 /* checks */
+typedef struct {
+ GscRuntime*runtime;
+ int busy,abort_requested,actor_bootstrap_enabled,r243_controller_enabled,r237_frame_buckets_enabled;
+ int actor_construct_complete,actor_cache_ready,script_roots_ready,actor_cache_program,script_roots_program;
+ struct {int state;uint64_t session_id;int logical_ms;} view;
+ struct {GscEntityFieldHost fields;GscMapExecutionCertificate map_certificate;} actor_bootstrap;
+} GscSession;
+static int session_actor_ready(GscSession*s){return s&&s->busy;}
+static int session_reject(char*e,size_t size,const char*reason){return 0;}
+/* field writers */
+static int copied_session_write(void*user,const GscEntityRef*e,const char*n,const GscStringCastValue*v,char*err,size_t cap){
+ GscEntityRef copy=*e;
+ return session_actor_write(user,&copy,n,v,err,cap);
+}
+static int pose_callback(void*ctx,const GscEntityRef*e,const char*n,const GscStringCastValue*v,char*err,size_t cap){
+ GscSession*s=ctx;
+ GscRuntime*r=s->runtime;
+ Task*t=r->executing_task;
+ GscStringCastValue alias=*v;
+ GscEntityRef copy=*e;
+#define STORE(a,b) MapSessionPoseWrite(s,27,23800,a,b,7,9,9,4,476,2,472)
+ if(!STORE(e,v))return 0;
+ assert(!STORE(&copy,v)&&!STORE(e,&alias));
+#define CHECK_SCOPE(x,y) do{unsigned char orig[sizeof(x)];memcpy(orig,&(x),sizeof(x)); \
+  (x)=(y);assert(!STORE(e,v));memcpy(&(x),orig,sizeof(x));assert(STORE(e,v));}while(0)
+ CHECK_SCOPE(t->serial,400);CHECK_SCOPE(t->depth,2);CHECK_SCOPE(t->frames[0].allocation,7);
+ CHECK_SCOPE(t->frames[0].fn,7);CHECK_SCOPE(t->frames[0].pc,7);
+ CHECK_SCOPE(r->executing_task,r->actors[0]);CHECK_SCOPE(r->entity_method_busy,1);
+ CHECK_SCOPE(s->view.session_id,34);CHECK_SCOPE(s->abort_requested,1);
+ CHECK_SCOPE(s->view.logical_ms,23900);CHECK_SCOPE(s->actor_bootstrap.map_certificate.receipt,37);
+#undef CHECK_SCOPE
+#undef STORE
+ return 1;
+}
 static int mutations;
 static void resumed(Task parent,Task child){
  GscRuntime r={0};
@@ -182,6 +224,39 @@ static void resumed(Task parent,Task child){
  r.r243_controller_main[4].used=0;
  parent.status=TASK_DEAD;parent.depth=0;r.task_count=3;
  assert(CALL&&r243_map_returned_main(&r,&parent,5));
+ /* A returned root and its executing child have distinct task receipts. */
+ {
+  GscStringCastValue v={1,"stand"};
+  GscSession s={0};
+  s.runtime=&r;s.busy=s.actor_bootstrap_enabled=s.r243_controller_enabled=s.r237_frame_buckets_enabled=1;
+  s.actor_construct_complete=s.actor_cache_ready=s.script_roots_ready=s.actor_cache_program=s.script_roots_program=1;
+  s.view.state=GSC_SESSION_RUNNING;s.view.session_id=27;s.view.logical_ms=23800;
+  s.actor_bootstrap.fields=(GscEntityFieldHost){&s,pose_callback};s.actor_bootstrap.map_certificate=map;
+  child.frames[0].allocation=5;child.frames[0].self.kind=V_ENTITY;child.frames[0].self.entity=q.entity;
+  r.entity_fields=(GscEntityFieldHost){&s,copied_session_write};
+#define POSE(n) r243_pose_field_call(&r,&q.entity,n,&v,NULL,0)
+#define NO_POSE(x,y) do{unsigned char orig[sizeof(x)];memcpy(orig,&(x),sizeof(x)); \
+  (x)=(y);assert(!POSE("anim_pose"));memcpy(&(x),orig,sizeof(x));assert(POSE("anim_pose"));}while(0)
+  assert(!POSE("anim_pose"));r.entity_field_busy=1;assert(!POSE("anim_pose"));r.entity_method_busy=0;
+  assert(POSE("anim_pose")&&!CALL);
+  assert(!POSE("anim_movement")&&!POSE("anim_alertness")&&!POSE("not_pose"));
+  assert(!r243PoseField&&!sessionActorFieldWrite&&!pose_callback(&s,&q.entity,"anim_pose",&v,NULL,0));
+  assert(!session_actor_write(&s,&q.entity,"anim_pose",&v,NULL,0));
+  NO_POSE(r.entity_field_busy,0);NO_POSE(r.executing_task,NULL);NO_POSE(r.actors[1],NULL);
+  NO_POSE(parent.retained_owner_refs,0);NO_POSE(parent.serial,321);NO_POSE(parent.depth,1);
+  NO_POSE(child.frames[0].self.kind,0);NO_POSE(child.frames[0].self.entity.generation,77);
+  NO_POSE(child.frames[0].allocation,0);
+  NO_POSE(child.map_path_main,0);NO_POSE(child.context_retired,1);NO_POSE(child.status,TASK_EVENT);
+  NO_POSE(child.certificate.serial,0);NO_POSE(child.map_certificate.current,other);NO_POSE(child.depth,0);
+  NO_POSE(q.entity.generation,5);NO_POSE(o->selection,7);NO_POSE(o->last_frame,473);
+  NO_POSE(r.r237_frame_generation,475);NO_POSE(r.r243_controller_busy,1);NO_POSE(r.r243_actor_script_scope,1);
+  NO_POSE(r.advancing,0);NO_POSE(r.r237_frame_open,0);
+  r.entity_field_busy=0;r.entity_method_busy=1;assert(CALL&&!POSE("anim_pose"));
+  assert(!r243PoseField&&!sessionActorFieldWrite);r.entity_fields=(GscEntityFieldHost){0};
+#undef NO_POSE
+#undef POSE
+  puts("PASS pending pose provenance through original VM and Session callbacks, stale frames and foreign tasks");
+ }
  assert(!r243_map_returned_main(&r,&parent,4));
  {
   Task waiter=child,otherChild=child;
@@ -691,6 +766,16 @@ def main():
     source = (ROOT / "src/game/cod1_gsc/gsc_map_ordinary_source.h").read_text(encoding="utf-8")
     path = ROOT / "src/game/cod1_gsc/gsc_vm_map_main.inc"
     resume_owner = read_function(path, "static int r243_map_path_resume_owner(")
+    pose = read_function(path, "int R243MapPoseWrite(")
+    field = (CAMPAIGN / "gsc_vm_entity_fields.inc").read_text(encoding="utf-8")
+    first = field.rindex("typedef struct {", 0, field.index("} R243PoseField;"))
+    pose_call = field[first:field.index("static int entity_field_write(", first)]
+    host = CAMPAIGN / "gsc_session_actor_bootstrap.inc"
+    body = host.read_text(encoding="utf-8")
+    first = body.rindex("typedef struct {", 0, body.index("} SessionActorFieldWrite;"))
+    writers = "\n".join((read_function(host, "static int session_actor_name("),
+                         read_function(host, "static int session_actor_ref_same("),
+                         body[first:body.index('#include "gsc_session_map_attachment.inc"', first)]))
     family = read_function(path, "static int r243_map_family_member(")
     returned = read_function(path, "static int r243_map_returned_main(")
     finished_pain = read_function(path, "static int r243_map_overlay_finished(")
@@ -703,7 +788,8 @@ def main():
     death = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_scripted_death(")
     returned_death = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_death_returned(")
     end_death = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_end_death(")
-    fixture = FIXTURE.replace("/* checks */", "\n".join((source, death, binding, running, family, returned_death, end_death, returned, finished_pain, pain_status, transfer, drain, resume_owner, resumed, kill)))
+    fixture = FIXTURE.replace("/* checks */", "\n".join((source, death, binding, running, family, returned_death, end_death, returned, finished_pain, pain_status, transfer, drain, resume_owner, pose_call, pose, resumed, kill)))
+    fixture = fixture.replace("/* field writers */", writers)
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)

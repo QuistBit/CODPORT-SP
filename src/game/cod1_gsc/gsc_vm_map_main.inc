@@ -170,13 +170,14 @@ static int r243_map_overlay_finished(const GscRuntime*r,const Task*root,int sour
 }
 static int r243_map_path_resume_owner(GscRuntime*r,const GscEntityRef*entity,int now,
  uint64_t runtime,uint64_t catalog,uint64_t serial,uint64_t selection,uint64_t frame,
- int source,uint64_t selected,GscMapExecutionCertificate map){
+ int source,uint64_t selected,GscMapExecutionCertificate map,int field){
  const R243ControllerMainOwner*owner=NULL;
  const Task*t=NULL,*root;
  const char*reason;
  unsigned i;
  if(!r||!entity||!serial||!selection||!selected||selected>=frame||!GscMapControllerSource(source)||
-    !r->map_actor_animations_enabled||!r->r243_select_with_cleanup||!r->entity_method_busy||
+    !r->map_actor_animations_enabled||!r->r243_select_with_cleanup||
+    (field?(!r->entity_field_busy||r->entity_method_busy):!r->entity_method_busy)||
     !r->r243_controller_enabled||r->r243_controller_busy||r->r243_controller_capture||
     r->r243_actor_script_scope||r->r243_source_step_active||!r->advancing||!r->started||
     !r->r237_frame_open||r->r237_frame_generation!=frame||r->r237_frame_target_ms!=r->now_ms||
@@ -222,6 +223,24 @@ refused:
     (unsigned long long)selected,(unsigned long long)(owner?owner->last_frame:0));
  return 0;
 }
+/* Unlike a method, this borrows an entity field write. Only the exact
+ * resumed instruction in the retained MAIN family may authorize it. */
+int R243MapPoseWrite(GscRuntime*r,const GscEntityRef*entity,const GscStringCastValue*value,int now,
+ uint64_t runtime,uint64_t catalog,uint64_t serial,uint64_t selection,uint64_t frame,
+ int source,uint64_t selected,GscMapExecutionCertificate map){
+ const R243PoseField*p=r243PoseField;
+ const Task*t;
+ const Frame*f;
+ /* Map item routing copies the receiver, preserving the original value pointer. */
+ if(!r||!p||r!=p->r||!entity||!state_ref_equal(entity,p->entity)||value!=p->value||r->error[0]||
+    !(t=r->executing_task)||t!=p->task||!task_member(r,t)||t->serial!=p->serial||
+    t->depth!=p->depth||!GscMapOrdinarySource(source)||source==GSC_MAP_DEATH)return 0;
+ f=t->frames+t->depth-1;
+ return f->self.kind==V_ENTITY&&state_ref_equal(&f->self.entity,entity)&&
+    f->allocation&&f->allocation==p->allocation&&f->fn==p->fn&&f->pc==p->pc&&
+    r243_map_path_resume_owner(r,entity,now,runtime,catalog,serial,selection,
+     frame,source,selected,map,1);
+}
 int R243MapPathResume(GscRuntime*r,const GscActorAnimationRequest*q,
  int(*current)(void*),void*ctx,uint64_t serial,uint64_t selection,uint64_t frame,
  int source,uint64_t selected,GscMapExecutionCertificate map){
@@ -229,7 +248,7 @@ int R243MapPathResume(GscRuntime*r,const GscActorAnimationRequest*q,
  if(!r||!q||!m||!m->lease||m->request!=q||m->current!=current||m->context!=ctx||
     m->lease->runtime!=r||!actor_animation_scope(m->lease)||m->lease->checking)return 0;
  return r243_map_path_resume_owner(r,&q->entity,q->now_ms,q->runtime_identity,q->catalog_identity,
-    serial,selection,frame,source,selected,map);
+    serial,selection,frame,source,selected,map,0);
 }
 /* Look has its own instruction lease and arguments. Only the ordinary
  * task and controller receipts are common with animation commands. */
@@ -242,7 +261,7 @@ int R243MapPathAim(GscRuntime*r,const GscActorLookRequest*q,
  if(selected==frame)return r243_map_path_entry_owner(r,&q->entity,q->now_ms,q->runtime_identity,
     q->catalog_identity,serial,selection,frame,source);
  return r243_map_path_resume_owner(r,&q->entity,q->now_ms,q->runtime_identity,q->catalog_identity,
-    serial,selection,frame,source,selected,map);
+    serial,selection,frame,source,selected,map,0);
 }
 /* Prediction and contact queries have the Actor method lease, not an
  * animation command lease. Keep the two packets distinct while sharing
@@ -258,5 +277,5 @@ int R243MapPrediction(GscRuntime*r,const GscActorMethodRequest*q,
  if(selected==frame)return r243_map_path_entry_owner(r,&q->entity,q->now_ms,
     q->runtime_identity,catalog,serial,selection,frame,GSC_MAP_DEATH);
  return r243_map_path_resume_owner(r,&q->entity,q->now_ms,q->runtime_identity,
-    catalog,serial,selection,frame,GSC_MAP_DEATH,selected,map);
+    catalog,serial,selection,frame,GSC_MAP_DEATH,selected,map,0);
 }

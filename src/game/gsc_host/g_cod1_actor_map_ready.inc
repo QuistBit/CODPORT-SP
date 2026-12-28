@@ -176,6 +176,31 @@ static int ActorMapDeathClockLease(const GscEntityRef*ref,cod1ActorLease_t*l,uin
 static int ActorMapDeathPoseLease(const GscEntityRef*ref,cod1ActorLease_t*l){
  return ActorMapDeathClockLease(ref,l,0);
 }
+/* A lethal hit clears the body before SET 6 replaces the previous
+ * selection. Only its still-executing script may finish the pose store.
+ * Do not change the tree, the queued state, or the actor clock. */
+extern int G_Cod1GscMapPoseStore(const cod1ActorLease_t*,uint64_t,const GscEntityRef*,
+ const GscStringCastValue*,uint64_t,uint64_t,uint64_t,uint64_t,int,uint64_t);
+static int ActorMapPendingPoseWrite(const GscEntityRef*ref,const GscStringCastValue*value,cod1ActorLease_t*l){
+ const cod1ActorRecord_t*a;
+ const cod1ActorScriptedController_t*m;
+ const C1FaceFrame*f;
+ const gentity_t*e;
+ if(!cod1EntityReady||level.spawning||level.restarted||!ActorClockLease(ref,l)||
+    cod1ActorEngineSceneBusyEpoch==ref->epoch)return 0;
+ a=cod1Actors+l->actorIndex;f=cod1FaceFrames+l->actorIndex;m=&a->scriptedController;
+ e=g_entities+ref->slot;
+ if(a->alive||!ActorMapPendingCommand(a,NULL)||!a->spatial.linked||!e->r.linked||
+    e->r.contents||e->clipmask||e->client||e->r.bmodel||e->physicsObject||e->neverFree||
+    (e->r.svFlags&(SVF_CASTAI|SVF_BOT))||a->turretMount.mounted||
+    a->motion.busy||a->motion.active||a->motion.model||
+    !m->initialized||!m->initTask||m->actorSerial!=l->serial||m->runtime!=f->runtime||m->catalog!=f->catalog||
+    !ActorMapFaceBound(l->actorIndex)||f->suppressed||f->count||f->nextNote||
+    f->open||!f->done||f->tick!=level.time||f->gameFrame!=level.framenum||
+    f->frame<=m->lastSelectionFrame||f->frame-m->lastSelectionFrame!=1)return 0;
+ return G_Cod1GscMapPoseStore(l,f->identity,ref,value,m->runtime,m->catalog,
+     m->selectionSerial,f->frame,m->currentSource,m->lastSelectionFrame);
+}
 /* Only a selected death MAIN can predict movement of a dead Actor.
  * A corpse, a reused slot or a queued transition is not that controller. */
 int G_Cod1ActorMapPredictionRead(const GscEntityRef*ref,const C1MCRequest*q,
