@@ -22,7 +22,7 @@ def source(override=None):
         function(state,"void CG_CheckPlayerstateEvents_wolf("),
         function(state,"void CG_CheckPlayerstateEvents("),
         function(state,"void CG_CheckChangedPredictableEvents("),
-        function(pred,"static qboolean CG_Cod1NewWeaponPickup("),
+        function(pred,"static qboolean CG_Cod1NewNativePickup("),
         TEST))
 
 HEAD=r"""
@@ -55,6 +55,7 @@ void CG_EntityEvent(centity_t *c,vec3_t pos){
     events[calls]=c->currentState.event;items[calls++]=c->currentState.eventParm;
 }
 int CG_Cod1WeaponPickupItem(int i){++lookups;return i==74||i==23;}
+int CG_Cod1AliasPickupItem(int i){return CG_Cod1WeaponPickupItem(i)||i==3;}
 """
 
 TEST=r"""
@@ -89,7 +90,7 @@ static void delivered(int count,int skipped,int n,int event,int item){
     for(int i=1;i<n;i++)put(&p,EV_GENERAL_SOUND,i);
     if(n)put(&p,event,item);
     playerState_t saved=p;
-    assert(!!CG_Cod1NewWeaponPickup(&p,&old)==!!n);
+    assert(!!CG_Cod1NewNativePickup(&p,&old)==!!n);
     assert(lookups==!!n);
     CG_CheckPlayerstateEvents(&p,&old);
     assert(!memcmp(&saved,&p,sizeof(p)));
@@ -101,7 +102,7 @@ static void delivered(int count,int skipped,int n,int event,int item){
     }
     traceReset();
     CG_CheckPlayerstateEvents(&p,&p);CG_CheckChangedPredictableEvents(&p);
-    assert(!CG_Cod1NewWeaponPickup(&p,&p)&&!calls&&!fixed&&!issued&&!lookups);
+    assert(!CG_Cod1NewNativePickup(&p,&p)&&!calls&&!fixed&&!issued&&!lookups);
     ++checks;
 }
 static void fade(int reader){
@@ -147,11 +148,11 @@ static void initial(int count){
     assert(!memcmp(p.eventParms,cg.predictedPlayerState.eventParms,sizeof(p.eventParms)));
     assert(p.eventSequence==cg.predictedPlayerState.eventSequence);
     CG_CheckPlayerstateEvents(&p,&cg.predictedPlayerState);CG_CheckChangedPredictableEvents(&p);
-    assert(!issued&&!fixed&&!calls&&!CG_Cod1NewWeaponPickup(&p,&cg.predictedPlayerState));
+    assert(!issued&&!fixed&&!calls&&!CG_Cod1NewNativePickup(&p,&cg.predictedPlayerState));
     cg.validPPS=qfalse;old=cg.predictedPlayerState;put(&p,EV_ITEM_PICKUP,23);
     CG_Cod1InitialEvents(&p);
     assert(!memcmp(&old,&cg.predictedPlayerState,sizeof(old)));
-    cg.mapRestart=qtrue;assert(!CG_Cod1NewWeaponPickup(&p,&old));
+    cg.mapRestart=qtrue;assert(!CG_Cod1NewNativePickup(&p,&old));
     ++checks;
 }
 static void untouched(int mode){
@@ -171,6 +172,7 @@ int main(void){
     const int codes[]={EV_ITEM_PICKUP,EV_ITEM_PICKUP_QUIET,EV_COD1_WEAPON_AMMO_PICKUP,EV_COD1_WEAPON_AMMO_PICKUP_QUIET};
     for(size_t j=0;j<sizeof(counts)/sizeof(counts[0]);j++){
         initial(counts[j]);
+        for(int e=0;e<2;e++)delivered(counts[j],1,1,codes[e],3);
         for(size_t k=0;k<sizeof(skip)/sizeof(skip[0]);k++)
             for(int n=0;n<=MAX_EVENTS;n++)for(int e=0;e<4;e++)for(int w=0;w<2;w++)
                 delivered(counts[j],skip[k],n,codes[e],w?74:23);

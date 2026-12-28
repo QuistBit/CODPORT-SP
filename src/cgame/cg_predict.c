@@ -526,11 +526,11 @@ static qboolean CG_ReadPredictionCommands( int cmdNum, usercmd_t *cmd, usercmd_t
 }
 
 
-/* Native weapon pickups are never guessed by CG_TouchItem. A newly
- * acknowledged command can carry a pickup even when no unacknowledged
- * movement remains. Only a new event in this local player's lifetime
- * can admit that transition. Leave rollbacks and corrections alone. */
-static qboolean CG_Cod1NewWeaponPickup(const playerState_t *ps,const playerState_t *old) {
+/* Manual USE can reach a health kit beyond the automatic contact
+ * volume. A pickup can therefore arrive unpredicted with the last
+ * acknowledged command, just like a weapon. Only admit new slots in
+ * this local player's lifetime; a predicted touch already owns its slot. */
+static qboolean CG_Cod1NewNativePickup(const playerState_t *ps,const playerState_t *old) {
     int i,slot,event;
     if (!cgs.cod1MapEntities || cgs.gametype != GT_SINGLE_PLAYER || cg.mapRestart ||
         ps->clientNum != cg.clientNum || old->clientNum != ps->clientNum ||
@@ -545,8 +545,9 @@ static qboolean CG_Cod1NewWeaponPickup(const playerState_t *ps,const playerState
     for (; i < ps->eventSequence; ++i) {
         slot = i & (MAX_EVENTS - 1);
         event = ps->events[slot];
-        if ((event == EV_ITEM_PICKUP || event == EV_ITEM_PICKUP_QUIET ||
-             event == EV_COD1_WEAPON_AMMO_PICKUP || event == EV_COD1_WEAPON_AMMO_PICKUP_QUIET) &&
+        if ((event == EV_ITEM_PICKUP || event == EV_ITEM_PICKUP_QUIET) &&
+            CG_Cod1AliasPickupItem(ps->eventParms[slot])) return qtrue;
+        if ((event == EV_COD1_WEAPON_AMMO_PICKUP || event == EV_COD1_WEAPON_AMMO_PICKUP_QUIET) &&
             CG_Cod1WeaponPickupItem(ps->eventParms[slot])) return qtrue;
     }
     return qfalse;
@@ -856,7 +857,7 @@ void CG_PredictPlayerState( void ) {
 	if ( !moved ) {
 		/* The next frame takes its old state from this prediction.
 		 * Deliver the ordered event list now, without another Pmove. */
-		if (CG_Cod1NewWeaponPickup(&cg.predictedPlayerState,&oldPlayerState))
+		if (CG_Cod1NewNativePickup(&cg.predictedPlayerState,&oldPlayerState))
 			CG_TransitionPlayerState(&cg.predictedPlayerState,&oldPlayerState);
 		if ( cg_showmiss.integer ) {
 			CG_Printf( "not moved\n" );

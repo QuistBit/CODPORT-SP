@@ -94,6 +94,7 @@ void QDECL Com_Error(int level,const char*msg,...){
 void CG_TransitionPlayerState(playerState_t *ps,playerState_t *ops){transitions++;}
 #ifndef CG_TEST_NATIVE_PICKUPS
 int CG_Cod1WeaponPickupItem(int index){abort();return 0;}
+int CG_Cod1AliasPickupItem(int index){abort();return 0;}
 #endif
 int trap_GetCurrentCmdNumber(void){return latest;}
 qboolean trap_GetUserCmd(int n,usercmd_t*out){
