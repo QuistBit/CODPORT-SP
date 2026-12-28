@@ -285,6 +285,46 @@ class ActorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             bench.frame_times(rows+record.format(1100, 5), 1050, 1150)
 
+    def test_compare_thread_counters(self):
+        from campaign_log import thread_distribution
+        a = matrix()
+        self.assertNotIn("thread_ticks", compare.compare(a, a)["evidence"][0])
+        a["settings"]["thread_clock"] = True
+        x = next(iter(a["trials"].values()))
+        with self.assertRaises(ValueError):
+            compare.compare(a, a)
+        x["thread_ticks"] = thread_distribution([(0, 100), (10000, 200), (20000, 300)])
+        x["thread_frames"] = thread_distribution([(0, -1), (30000, -1), (60000, -1)])
+        b = copy.deepcopy(a)
+        y = next(iter(b["trials"].values()))
+        y["thread_ticks"] = thread_distribution([(0, 50), (10000, 100), (20000, 150)])
+        y["thread_frames"] = thread_distribution([(10000, 1), (-1, 2), (70000, 3)])
+        d = compare.compare(a, b, minimum=1)
+        self.assertEqual(d["verdict"], "WITHIN_GATE")
+        rec = d["evidence"][0]
+        ticks = rec["thread_ticks"]
+        self.assertTrue(ticks["cycles"]["comparable"])
+        self.assertEqual(ticks["cycles"]["statistics"]["mean"],
+                         dict(before=200, after=100, saved=100, reduction_pct=50))
+        self.assertEqual(ticks["cpu_ms"]["samples"][0][0]["zero"], 1)
+        self.assertEqual(ticks["cpu_ms"]["statistics"]["mean"]["before"], 1.0)
+        self.assertEqual(ticks["cpu_ms"]["statistics"]["p95"]["after"], 2.0)
+        for unit in ("cpu_ms", "cycles"):
+            self.assertFalse(rec["thread_frames"][unit]["comparable"])
+            self.assertFalse(rec["thread_frames"][unit]["statistics"])
+        self.assertEqual(rec["thread_frames"]["cycles"]["samples"][0][0]["unavailable"], 3)
+        self.assertEqual(rec["thread_frames"]["cpu_ms"]["samples"][1][0]["unavailable"], 1)
+        for path, key, value in [((), "samples", 4), (("cycles",), "zero", 4),
+                                 (("cpu_ms",), "unavailable", 1),
+                                 (("cycles", "observed"), "mean", float("nan"))]:
+            bad = copy.deepcopy(b)
+            domain = next(iter(bad["trials"].values()))["thread_ticks"]
+            for part in path:
+                domain = domain[part]
+            domain[key] = value
+            with self.assertRaises(ValueError):
+                compare.compare(a, bad)
+
     def test_gate(self):
         a = matrix()
         self.assertEqual(compare.compare(a, a)["verdict"], "INSUFFICIENT")

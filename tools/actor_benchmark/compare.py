@@ -41,6 +41,46 @@ def checks(a, b):
     return grouped
 
 
+def thread_costs(xs, ys, domain, timing):
+    """Only compare complete series. Some systems lack one of the counters."""
+    result = {}
+    groups = []
+    for series in (xs, ys):
+        runs = []
+        for x in series:
+            clock = x.get(domain)
+            require(clock and clock["samples"] == x[timing]["n"] > 0, f"{domain} sample mismatch")
+            runs.append(clock)
+        groups.append(runs)
+    for unit in ("cpu_ms", "cycles"):
+        counts = []
+        for series in groups:
+            samples = []
+            for run in series:
+                counter = run[unit]
+                observed = counter["observed"]
+                n = observed["n"] if observed is not None else 0
+                missing = counter["unavailable"]
+                zero = counter["zero"]
+                require(0 <= zero <= n and 0 <= missing <= run["samples"] and
+                        n + missing == run["samples"] and (observed is None) == (n == 0),
+                        f"{domain}.{unit} inconsistent counts")
+                if n:
+                    require(all(0 <= observed[k] < float("inf") for k in STATISTICS),
+                            f"{domain}.{unit} invalid timing")
+                samples.append(dict(n=n, unavailable=missing, zero=zero))
+            counts.append(samples)
+        paired = not any(c["unavailable"] for side in counts for c in side)
+        rows = {}
+        if paired:
+            for k in STATISTICS:
+                old, new = (median(run[unit]["observed"][k] for run in seq) for seq in groups)
+                rows[k] = dict(before=old, after=new, saved=old-new,
+                               reduction_pct=(old-new)*100/old if old else None)
+        result[unit] = dict(comparable=paired, samples=counts, statistics=rows)
+    return result
+
+
 def compare(a, b, relative=0.1, tick_floor=0.2, frame_floor=1.0, minimum=3):
     groups = checks(a, b)
     evidence = []
@@ -84,6 +124,10 @@ def compare(a, b, relative=0.1, tick_floor=0.2, frame_floor=1.0, minimum=3):
                 if after > before + max(floor, before*relative):
                     regressions.append(f"{name} {domain}.{g}")
             trial[domain+"_self"] = costs
+        if a["settings"].get("thread_clock"):
+            trial["thread_ticks"] = thread_costs(xs, ys, "thread_ticks", "engine_tick_ms")
+            if "frame_ms" in domains:
+                trial["thread_frames"] = thread_costs(xs, ys, "thread_frames", "frame_ms")
         evidence.append(trial)
     return dict(schema="actor-comparison-v1", source=[a["source"], b["source"]],
                 settings=a["settings"], policy=dict(relative=relative, tick_floor=tick_floor,
