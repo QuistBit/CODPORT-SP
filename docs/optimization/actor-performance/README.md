@@ -1,5 +1,7 @@
 # Производительность Actor на Windows x86
 
+[64 запуска после изменений VM, Follow 16 и регрессия в движении](2026-12-28-tick-cost/README.md)
+
 [Все 89 запусков Actor Benchmark в E0739](2026-12-28-matrix/README.md)
 
 [Follow и ранения, E0739, цена движения и два отказа Actor](2026-12-28-follow/README.md)
