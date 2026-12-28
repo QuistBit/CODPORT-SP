@@ -36,7 +36,7 @@ def check(ok, where):
 
 def check_flags(builder):
     for options in (["--actor-profile"], ["--campaign", "--actor-hot"],
-                    ["--campaign", "--actor-no-memory"]):
+                    ["--campaign", "--actor-no-memory"], ["--campaign", "--campaign-route"]):
         error = io.StringIO()
         with patch.object(sys, "argv", ["build_windows.py", *options]), contextlib.redirect_stderr(error):
             try:
@@ -177,6 +177,14 @@ def check_recipe(builder, build, options, msvc, *, campaign=True):
     metadata = json.loads((overlay / "profile.json").read_text("ascii"))
     check(metadata["hot"] == ("--actor-hot" in options), "hot probes")
     check(metadata["memory"] == ("--actor-no-memory" not in options), "memory probes")
+    route = "--campaign-route" in options
+    check(("campaign_input" in metadata) == route, "campaign route metadata")
+    for path, marker in (("client/cl_input.c", b"C1RouteClient(cmd);"),
+                         ("server/sv_client.c", b"C1RouteAccepted(cl,cmd);"),
+                         ("game/g_main.c", b"(unsigned)randomSeed!=g_profileMapSeed")):
+        check(((inputs / "src" / path).read_bytes().count(marker)) == int(route), path)
+        if route:
+            check(path in metadata["inputs"], ("missing input", path))
     table = (overlay / "table.h").read_text("ascii")
     check(table.startswith(f'#define C1_SITE_COUNT {len(metadata["sites"])}\n'), "site count")
     print("verified", len(metadata["inputs"]), "sources and", len(metadata["sites"]), "sites")
@@ -190,7 +198,8 @@ def main():
     check_flags(builder)
     with tempfile.TemporaryDirectory() as output:
         check_recipe(builder, Path(output).resolve(), [], args.msvc, campaign=False)
-    for options in ([], ["--actor-profile"], ["--actor-profile", "--actor-hot", "--actor-no-memory"]):
+    for options in ([], ["--actor-profile"], ["--actor-profile", "--actor-hot", "--actor-no-memory"],
+                    ["--actor-profile", "--campaign-route"]):
         with tempfile.TemporaryDirectory() as output:
             check_recipe(builder, Path(output).resolve(), options, args.msvc)
     print("PASS actor profile Windows recipes")

@@ -22,7 +22,7 @@ def run(tool, arguments, directory, label):
         raise SystemExit(f"{tool} failed. See {log.name}")
 
 
-def stage_actor_profile(inputs, targets, hot=False, trace_memory=True):
+def stage_actor_profile(inputs, targets, hot=False, trace_memory=True, campaign_route=False):
     """Add probes after selecting the campaign sources, before header revisions."""
     tools = ROOT / "tools/actor_benchmark"
     overlay = inputs / "actor-profile"
@@ -34,6 +34,8 @@ def stage_actor_profile(inputs, targets, hot=False, trace_memory=True):
         command.append("--hot")
     if not trace_memory:
         command.append("--no-memory")
+    if campaign_route:
+        command.append("--campaign-route")
     subprocess.run(command, check=True)
     shutil.copytree(overlay / "src", inputs / "src", dirs_exist_ok=True)
 
@@ -61,6 +63,8 @@ def main():
                         help="Use the matched campaign ENGINE/GAME 86 and CGAME/UI 61 source revisions.")
     parser.add_argument("--actor-profile", action="store_true",
                         help="Instrument a --campaign build for the actor benchmark.")
+    parser.add_argument("--campaign-route", action="store_true",
+                        help="Include local campaign command capture and replay in --actor-profile.")
     parser.add_argument("--actor-hot", action="store_true",
                         help="Include high frequency probes in --actor-profile.")
     parser.add_argument("--actor-no-memory", action="store_true",
@@ -72,6 +76,8 @@ def main():
     args = parser.parse_args()
     if args.actor_profile and not args.campaign:
         parser.error("--actor-profile requires --campaign")
+    if args.campaign_route and not args.actor_profile:
+        parser.error("--campaign-route requires --campaign and --actor-profile")
     if (args.actor_hot or args.actor_no_memory) and not args.actor_profile:
         parser.error("--actor-hot and --actor-no-memory require --actor-profile")
     for supplied in (args.game_pgd, args.openal):
@@ -116,7 +122,7 @@ def main():
 
     overlay = None
     if args.actor_profile:
-        overlay = stage_actor_profile(inputs, targets, args.actor_hot, not args.actor_no_memory)
+        overlay = stage_actor_profile(inputs, targets, args.actor_hot, not args.actor_no_memory, args.campaign_route)
         print(f"Actor profile metadata: {overlay / 'profile.json'}", flush=True)
 
     def source(path):
