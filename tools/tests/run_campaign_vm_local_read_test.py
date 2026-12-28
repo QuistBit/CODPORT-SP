@@ -1366,7 +1366,94 @@ static Counts queue_trial(int link,int stale){
     listener->initial_thread_result=NULL;task_results_clear(listener);task_results_clear(sender);
     return (Counts){owners,actors,allocations,steps+MAX_STEPS-r->r237_frame_budget};
 }
+static int payload_test_mode,held_reads;
+static int held_event_body(const GscEntityRef *q,uint64_t serial){
+    ++held_reads;
+    return serial==29&&q->slot==5&&payload_test_mode!=10;
+}
+static void event_owner_cases(void){
+    static const char *names[]={"death","damage","change"};
+    static const int methods[]={ENTITY_EVENT_NOTIFY,ENTITY_EVENT_WAITTILL,ENTITY_EVENT_ENDON};
+    for(int name=0;name<3;name++)for(int k=0;k<3;k++)for(int mode=0;mode<15;mode++){
+        Task *t=setup_pair();
+        GscRuntime *r=&runtime;
+        GscBreakdown55 scope={0};
+        Value event={0},self=t->initial_self;
+        int args[]={0},ok;
+        event.kind=V_STRING;strcpy(event.str,names[name]);
+        payload_test_mode=mode;held_reads=reader_case=stale_peer=0;
+        r->events_enabled=r->event_payloads_enabled=r->endon_enabled=1;
+        r->readonly_context.developer_after_program=program_pair;
+        t->depth=1;t->frames[0].self=self;
+        if(mode==1)r->native_readonly_scan=0;
+        if(mode==2){scope.clock=clock_read;r->r55_breakdown_scope=&scope;}
+        if(mode==3)self.entity.slot=6;
+        if(mode==4)live=0;
+        if(mode==5){stale_peer=1;self.entity.slot=t->certificate.owner.slot=6;}
+        if(mode==6||mode==7){
+            reader_case=mode==6?5:9;
+            if(mode==7)r->native_readonly_scan=0;
+            r->entities.validate=r->readonly_entity_validate=borrowed_actor_read;
+        }
+        if(mode==8||mode==9||mode==10){
+            t->returned_body=t->certificate;t->returned_body.serial=29;
+            t->returned_body.current=held_event_body;t->returned_serial=t->serial;
+            live=0;
+            if(mode==9)self.entity.generation=2;
+        }
+        if(mode==11)r->readonly_context.developer_after_program=NULL;
+        if(mode==12)r->readonly_context.frame_active=inactive;
+        if(mode==13||mode==14){t->retained_owner_refs=1;if(mode==14)live=0;}
+        ok=run_payload_event(r,t,t->frames,methods[k],&self,&event,args,1,77);
+        if(mode==4||mode==5||mode==6||mode==7||mode==9||mode==10||mode==14){
+            assert(!ok&&(r->error[0]||t->context_retired)&&!t->endon_count&&t->status!=TASK_EVENT);
+            if(mode==4||mode==14)assert(!allocations&&t->context_retired);
+            if(mode==5)assert(allocations==1&&actors==3&&strstr(r->error,"stale"));
+            if(mode==6)assert(strstr(r->error,"mutated its borrowed identity"));
+            if(mode==7)assert(allocations==1&&t->context_retired);
+            if(mode==9)assert(held_reads==3&&!actors&&allocations==1&&strstr(r->error,"stale"));
+            if(mode==10)assert(t->context_retired&&held_reads==1&&!allocations);
+        }else{
+            int checks=mode==0||mode==13?1:3;
+            assert(ok&&!r->error[0]&&!t->context_retired&&allocations==1&&owners==checks);
+            if(mode==8)assert(!actors&&held_reads==3);
+            else assert(actors==checks&&!held_reads);
+            if(k==0)assert(t->status==TASK_READY&&!t->endon_count);
+            if(k==1)assert(t->status==TASK_EVENT&&!strcmp(t->event,event.str));
+            if(k==2)assert(t->status==TASK_READY&&t->endon_count==1);
+        }
+        if(mode==13||mode==14)assert(t->retained_owner_refs==1);
+    }
+    /* The event source is live. A separate death waiter must still
+     * lose its own context if its old allocation has been replaced. */
+    for(int stale=0;stale<2;stale++){
+        Task *sender=setup_pair(),*waiter=runtime.tasks+1;
+        Value event={0};
+        int args[]={0};
+        runtime.readonly_context.developer_after_program=program_pair;
+        runtime.events_enabled=runtime.event_payloads_enabled=runtime.endon_enabled=1;
+        runtime.owned_wait_delivery_enabled=1;
+        runtime.task_count=2;sender->depth=waiter->depth=1;
+        waiter->serial=2;waiter->status=TASK_EVENT;
+        waiter->map_certificate=sender->map_certificate;
+        waiter->certificate=sender->certificate;
+        if(stale)waiter->certificate.owner.generation++;
+        event.kind=V_STRING;strcpy(event.str,"death");
+        waiter->event_scope=EVENT_ENTITY;waiter->event_owner=sender->initial_self.entity;
+        strcpy(waiter->event,event.str);
+        assert(run_payload_event(&runtime,sender,sender->frames,ENTITY_EVENT_NOTIFY,
+                                 &sender->initial_self,&event,args,1,77));
+        assert(!runtime.error[0]&&sender->status==TASK_READY&&!sender->context_retired);
+        assert(waiter->status==(stale?TASK_DEAD:TASK_READY)&&waiter->context_retired==stale);
+        assert(owners==2&&actors==2&&allocations==1);
+    }
+    reader_case=stale_peer=0;
+    memset(&runtime,0,sizeof(runtime));memset(&program,0,sizeof(program));
+    puts("PASS 135 actor event source checks, 2 waiter checks, death, retained and returned body, refusal and observer");
+}
+
 static void boundary_cases(void){
+    event_owner_cases();
     for(int k=0;k<4;k++){
         Counts a=transfer_trial(0,k,8000),b=transfer_trial(1,k,8000);
         assert(a.steps==b.steps&&a.certs>b.certs);

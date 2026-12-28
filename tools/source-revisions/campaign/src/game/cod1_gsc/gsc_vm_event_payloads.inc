@@ -243,8 +243,22 @@ static int run_payload_event(GscRuntime *r,Task *task,Frame *frame,int descripto
        !event_string(r,values[0],event,sizeof(event),line))return 0;
     if(receiver) {
         if(receiver->kind==V_ENTITY) {
-            source=event_source(&receiver->entity,0);alive=event_owner_live(r,&source.entity);
-            if(!entity_task_current(r))return 0;
+            int checked=0;
+            source=event_source(&receiver->entity,0);
+            /* This is only the event source, never a waiter or a body
+             * certificate. Reuse the opening check only after a successful
+             * native allocation read on the exact executing Actor. Failed
+             * validation keeps both post-read fences in the original order. */
+            if(r->events_enabled&&source.entity.epoch&&source.entity.generation&&
+               task&&task==r->executing_task&&task->status==TASK_READY&&!task->context_retired&&
+               !r->state_arena_busy&&!r->entity_prepare_busy&&!r->entity_certificate_busy&&
+               r->readonly_context.developer_after_program&&r->readonly_context.actor_current&&
+               readonly_certificate_matches(&r->readonly_context.developer_program,&r->anim_data)&&
+               actor_same_native_reader(r,task,&source.entity)){
+                alive=entity_validate_read(r,&source.entity,&checked,0)==1;
+                if(r->error[0])alive=-1;
+            }else alive=event_owner_live(r,&source.entity);
+            if(!checked&&!entity_task_current(r))return 0;
             if(alive<0)return 0;
             if(!alive)return rfail(r,line,"entity event owner is stale or missing");
         } else if(receiver->kind==V_STRUCT) {
