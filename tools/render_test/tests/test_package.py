@@ -43,15 +43,36 @@ class PackageTests(unittest.TestCase):
         finally:
             sys.path.remove(str(HERE.parent))
         original = {"qagamex86.dll": b"[ActorBench] actions ",
-                    "uix86.dll": b"[ActorBench] pregame ", "README.txt": b"render"}
+                    "uix86.dll": b"[ActorBench] pregame ", "README.txt": b"render",
+                    **package.launchers(self.command)}
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp)
             build.install(path / "main")
             data = original.copy()
             package.add_actor_benchmark(data, path)
             self.assertEqual(set(data) - set(original),
-                             {"ActorBenchmark.cmd", "main/maps/actor_benchmark.bsp", "main/maps/actor_benchmark.gsc"})
+                             {"ActorBenchmark.cmd", "main/maps/actor_benchmark.bsp",
+                              "main/maps/actor_benchmark.gsc", "PathfinderProfile.cmd",
+                              "main/actor_profile.cfg"})
             self.assertIn(b"+spmap actor_benchmark", data["ActorBenchmark.cmd"])
+            self.assertEqual(data["main/actor_profile.cfg"].splitlines(),
+                             [b"set logfile 1", b"set sv_gscTickProfile 1", b"set com_speeds 4"])
+            cmd = data["PathfinderProfile.cmd"]
+            self.assertIn(b'set "home=%~dp0profile-pathfinder-timing"', cmd)
+            self.assertIn(b'+exec actor_profile.cfg +spmap pathfinder\r\n', cmd)
+            self.assertIn(b'if not exist "%~dp0main\\actor_profile.cfg"', cmd)
+            self.assertEqual(cmd.count(b"+exec "), 1)
+            self.assertEqual(cmd.count(b"+spmap "), 1)
+            self.assertNotIn(b"r_cod1NativeXModel", cmd)
+            self.assertNotIn(b"render_test", cmd)
+            self.assertNotIn(b"+god", cmd)
+            self.assertNotIn(b"\n", cmd.replace(b"\r\n", b""))
+            for key in ("ActorBenchmark.cmd", "RenderTest.cmd", "Pathfinder.cmd"):
+                self.assertNotIn(b"actor_profile", data[key])
+                self.assertNotIn(b"sv_gscTickProfile", data[key])
+                self.assertNotIn(b"com_speeds", data[key])
+                if key in original:
+                    self.assertEqual(original[key], data[key])
             self.assertNotIn(b"\n", data["ActorBenchmark.cmd"].replace(b"\r\n", b""))
             with self.assertRaises(ValueError):
                 package.add_actor_benchmark({**original, "uix86.dll": b"old"}, path)

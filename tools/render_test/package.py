@@ -80,6 +80,22 @@ def add_actor_benchmark(data, binary):
             "+set ab_exit 0" not in launcher or "ui_e0337ClickPregame" in launcher):
         raise ValueError("unexpected manual benchmark controls")
     data["ActorBenchmark.cmd"] = launcher.replace("\n", "\r\n").encode("ascii")
+    # Keep diagnostics opt-in. The same file works with +exec on an EXE-only
+    # launcher. These settings are transient and change no renderer or AI cvar.
+    data["main/actor_profile.cfg"] = (b"set logfile 1\r\n"
+                                      b"set sv_gscTickProfile 1\r\n"
+                                      b"set com_speeds 4\r\n")
+    cmd = data["Pathfinder.cmd"].decode("ascii")
+    home = 'set "home=%~dp0profile"'
+    if cmd.count(home) != 1 or cmd.count("+spmap pathfinder") != 1:
+        raise ValueError("unexpected campaign controls")
+    data["PathfinderProfile.cmd"] = (
+        cmd.replace(home, 'set "home=%~dp0profile-pathfinder-timing"')
+           .replace('if not exist "%~dp0main\\maps\\render_test.bsp" goto incomplete',
+                    'if not exist "%~dp0main\\actor_profile.cfg" goto incomplete')
+           .replace("+spmap pathfinder", "+exec actor_profile.cfg +spmap pathfinder")
+           .replace("Loading Pathfinder.", "Timing Pathfinder. See main\\console.log in the profile.")
+           .replace("before starting render_test.", "before timing Pathfinder.").encode("ascii"))
     guide = (HERE.parent/"actor_benchmark/LITE.md").read_text(encoding="utf-8").strip()
     data["README.txt"] = (guide+"\n\n"+data["README.txt"].decode("utf-8-sig")).encode("utf-8-sig")
 
