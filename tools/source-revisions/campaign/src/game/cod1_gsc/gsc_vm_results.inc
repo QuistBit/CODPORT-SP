@@ -510,6 +510,11 @@ static int results_capture_receiver(GscRuntime *r,Task *task,const Value *receiv
  * in the source arithmetic profile use only the two numeric payloads. */
 static int results_binary_data(const GscRuntime *r,const Expr *e,const Value *a,const Value *b,int nativeRead){
     if(e->kind==E_INDEX)return 1;
+    /* Both the legacy and the selected scalar evaluator use strcmp for
+     * equality of two owned strings. No cast, resolver or host is involved.
+     * Keep the ordered exit guard for observers and every mixed pair. */
+    if(a->kind==V_STRING&&b->kind==V_STRING&&e->kind==E_BINARY&&
+       (e->op==T_EQ||e->op==T_NE))return results_local_read(r,nativeRead);
     if(a->kind!=V_NUMBER||b->kind!=V_NUMBER)return 0;
     if(a->integer&&b->integer)return 1;
     if(!results_local_read(r,nativeRead))return 0;

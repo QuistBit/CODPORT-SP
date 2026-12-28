@@ -1278,8 +1278,56 @@ static void statement_cases(void){
     statement_trial(0,0,0,2);statement_trial(0,1,0,2);
     puts("PASS actor statements, branch, skip, call, wait, owner loss, callbacks, budget and fallback");
 }
+/* A pure two-string comparison may carry the entry read, even when
+ * the numeric selector is set. Verify exact Values against the original
+ * copying evaluator, plus guard counts in a full expression return. */
+static void string_comparison_cases(void) {
+    for(int lane=0;lane<3;lane++)for(int s=0;s<2;s++)
+    for(int ar=0;ar<3;ar++)for(int neg=0;neg<2;neg++)for(int pair=0;pair<4;pair++){
+        Task *t=setup_pair();
+        GscRuntime *r=&runtime;
+        GscBreakdown55 scope={0};
+        int budget=8000,op=neg?T_NE:T_EQ,checks;
+        Value a={0},b={0},expected,actual,ret={0};
+        Expr *e=&expressions[2];
+        assemble(EMPTY_RETURN);
+        r->scalar_switch_enabled=s;
+        r->native_readonly_scan=lane!=1;
+        r->readonly_context.developer_after_program=program_pair;
+        scope.clock=clock_read;r->r55_breakdown_scope=lane==2?&scope:NULL;
+        a.kind=b.kind=V_STRING;
+        if(pair){
+            strcpy(a.str,"Actor");strcpy(b.str,pair==1?"Actor":pair==2?"actor":"Actors");
+        }
+        expressions[0].kind=E_VAR;strcpy(expressions[0].name,"y");
+        e->kind=E_BINARY;e->a=1;e->b=0;e->op=op;e->float_arithmetic=ar;
+        assert(results_binary_data(r,e,&a,&b,1)==(lane==0));
+        assert(!results_binary_data(r,e,&a,&b,0));
+        assert(results_operator(r,e,a,b,19,&expected));
+        memset(&actual,0xa5,sizeof(actual));
+        assert(results_binary56(r,e,&a,&b,19,&actual)&&!memcmp(&expected,&actual,sizeof(actual)));
+        assert(actual.kind==V_NUMBER&&actual.integer&&actual.number==(neg^(pair<2)));
+        functions[0].end=1;instructions[0].kind=I_RETURN;instructions[0].expr=2;
+        t->initial_thread_result=&ret;
+        assert(push_frame(r,t,0,NULL,0,&t->initial_self,0));
+        assert(assignment(r,t->frames,"x",a,0)&&assignment(r,t->frames,"y",b,0));
+        checks=actors;
+        assert(run_task_results(r,t,&budget)&&!r->error[0]&&t->status==TASK_DEAD);
+        assert(!memcmp(&expected,&ret,sizeof(ret)));
+        assert(lane?actors>checks+1:actors==checks+1);
+        assert(lane==2?(ticks>0&&!scope.failures):!ticks);
+        t->initial_thread_result=NULL;r->r55_breakdown_scope=NULL;
+        a.kind=V_UNDEFINED;assert(!results_binary_data(r,e,&a,&b,1));
+        a.kind=V_ENTITY;assert(!results_binary_data(r,e,&a,&b,1));
+        a.kind=V_NUMBER;assert(!results_binary_data(r,e,&a,&b,1));
+        a.kind=V_LOCALIZED_STRING;assert(!results_binary_data(r,e,&a,&b,1));
+        a.kind=V_STRING;e->op='+';assert(!results_binary_data(r,e,&a,&b,1));
+    }
+    puts("PASS 144 exact string comparisons with both scalar modes and ordered observers");
+}
 int main(void){
     int m,one=0;
+    string_comparison_cases();
     boundary_cases();
     statement_cases();
     composite_program_cases();
