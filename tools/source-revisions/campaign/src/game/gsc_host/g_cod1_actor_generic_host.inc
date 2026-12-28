@@ -1075,8 +1075,10 @@ typedef struct C1ActorMapCommand C1ActorMapCommand;
 static int ActorMapReceiverValidate(const GscEntityRef*,uint64_t,int,int(*)(void*),void*,const GscActorAnimationRequest*,C1ActorMapCommand*);
 static int ActorGenericValidate(void *unused,const GscEntityRef *input,uint64_t runtime,int now,char *error,size_t cap,int (*current)(void*),void *ctx) {
  GscEntityRef owner;cod1ActorLease_t lease,after;int ok=0;(void)unused;
+ /* The full input is already covered by ActorGoalBuffers through
+  * TurretStoragePrivate and ActorGenericPrivate, before any callback. */
  if(!input||!runtime||now!=level.time||!current||cod1GenericOperation.busy||
-    !ActorGoalBuffers(input,sizeof(*input),NULL,0,error,cap)||ActorGenericPrivate(input,sizeof(*input)))return 0;
+    !ActorGoalBuffers(input,sizeof(*input),NULL,0,error,cap))return 0;
  if(MapSessionValidationCaller(current))return cod1GenericMapOwner.program&&ActorMapReceiverValidate(input,runtime,now,current,ctx,NULL,NULL);
  if(!ActorGenericBuild())return 0;
  owner=*input;cod1GenericOperation.busy=1;cod1GenericOperation.cancelled=0;

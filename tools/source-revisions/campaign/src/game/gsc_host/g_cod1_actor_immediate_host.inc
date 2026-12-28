@@ -242,13 +242,18 @@ static int ActorMapPathFieldsAtClock(C1ActorMapCommand*m){
 }
 static int ActorImmediateInvoke(void*unused,const GscActorAnimationRequest*input,char*error,size_t cap,int(*current)(void*),void*ctx){
  GscActorAnimationRequest q;int owned,ok,kind=4;C1ActorMapCommand scope,*mapCommand=NULL;
- if(!input||!current||!ActorGoalBuffers(input,sizeof(*input),NULL,0,error,cap)||ActorImmediatePrivate(input,sizeof(*input))||ActorImmediatePrivate(error,cap))return 0;
+ /* ActorGoalBuffers checks both nonempty spans through TurretStoragePrivate,
+  * including ActorImmediatePrivate and ActorGenericPrivate. The Session
+  * selector below compares pointers only. Keep the zero-length checks and
+  * do not carry the proof into MapSessionBeginCommand. */
+ if(!input||!current||!ActorGoalBuffers(input,sizeof(*input),NULL,0,error,cap)||
+    (!cap&&ActorImmediatePrivate(error,cap)))return 0;
  /* The command has its own one-shot borrow. Reacquire the live Actor
   * and resources around current() before any ordinary map dispatch.
   * The existing mutation and frame checks still apply independently. */
  if(MapSessionValidationCaller(current)){
   if(cod1GenericOperation.busy||!cod1GenericMapOwner.program||input->now_ms!=level.time||
-     ActorGenericPrivate(input,sizeof(*input))||ActorGenericPrivate(error,cap)||
+     (!cap&&ActorGenericPrivate(error,cap))||
      !MapSessionBeginCommand(input,current,ctx))return 0;
   if(!ActorMapReceiverValidate(&input->entity,input->runtime_identity,input->now_ms,current,ctx,input,&scope)){
    if(error&&cap&&!error[0])snprintf(error,cap,"animation command receiver tick=%d",level.time);
