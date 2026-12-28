@@ -259,6 +259,24 @@
   },
   {
     "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_operand",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "    ResultsTask *s=task->results;",
+        "after": "\n    C1PERF_WORK(\"gs_operand_tried\",1);"
+      },
+      {
+        "anchor": "            const Value *source=slot;",
+        "before": "            {\n                C1PERF_WORK(\"gs_operand_direct\",1);\n                if(destination>=0){C1PERF_WORK(\"gs_operand_argument\",1);}\n                else if(destination==-3){C1PERF_WORK(\"gs_operand_receiver\",1);}\n                else if(destination==-2){C1PERF_WORK(\"gs_operand_b\",1);}\n                else{C1PERF_WORK(\"gs_operand_a\",1);}\n                if(r->program->expr[expression].kind==E_VAR){C1PERF_WORK(\"gs_operand_var\",1);}\n            }\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
     "name": "results_node_push",
     "group": "VM",
     "actor": "-1",

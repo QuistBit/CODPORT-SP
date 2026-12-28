@@ -2084,8 +2084,113 @@ static void direct_root_cases(void){
     puts("PASS 168 direct root comparisons, 7 boundaries and dormant GC, COW and cancellation");
 }
 
+/* Compare directly delivered children to a forced full push. A placed
+ * witness disallows all direct operands. Use only a local expression so
+ * both executions can carry the same entry guard throughout. */
+static void operand_cases(void){
+    enum {ADD,NEGATE,DISJUNCT,UNDEF,TRIPLE};
+    for(int kind=ADD;kind<=TRIPLE;kind++)for(int nested=0;nested<2;nested++)for(int quota=0;quota<=8;quota++){
+        ResultsNode expected[4];
+        int count=0,steps=0,ok=0,exit=0,read=0,cert=0;
+        Value answer={0};
+        char error[sizeof(runtime.error)]={0};
+        for(int fast=0;fast<=1;fast++){
+            Task *t=atom_task(nested,1);
+            ResultsTask *s=t->results;
+            GscRuntime *r=&runtime;
+            PlacedCohortWitness witness={0};
+            Expr *e=expressions+7;
+            int entry=0,leave=-1,budget=quota;
+            Value out;
+            ResultsNode *child=s->nodes+nested+1;
+            *child=s->nodes[nested];child->expression=5;
+            s->written_nodes++;
+            ResultsNode prior=*child;
+            if(kind!=TRIPLE){
+                e->kind=kind==NEGATE?E_UNARY:E_BINARY;
+                e->op=kind==NEGATE?'-':kind==DISJUNCT?T_OR:'+';
+                e->a=kind==UNDEF?1:0;e->b=kind==DISJUNCT?8:0;
+            }
+            memset(&out,0x33,sizeof(out));
+            assert(results_guard_read(r,t,17,&entry)&&entry);
+            if(!fast)r->placed_cohort=&witness;
+            int success=results_eval_continuation(r,t,t->frames+nested,7,&out,17,&budget,entry,&leave);
+            if(!fast){
+                count=s->node_count;steps=budget;ok=success;exit=leave;read=owners;cert=actors;
+                memcpy(expected,s->nodes,sizeof(expected));answer=out;strcpy(error,r->error);
+            }else{
+                assert(success==ok&&leave==exit&&steps==budget&&read==owners&&cert==actors);
+                assert(!memcmp(&answer,&out,sizeof(out))&&!strcmp(error,r->error));
+                assert(count==s->node_count&&count<=4&&!memcmp(expected,s->nodes,count*sizeof(*expected)));
+                if(quota!=1&&!(kind==TRIPLE&&quota==5)&&!((kind==ADD||kind==TRIPLE)&&quota==3))
+                    assert(!memcmp(child,&prior,sizeof(prior)));
+                if(success){
+                    assert(count==nested&&!s->pending[nested].expression_active&&leave);
+                    assert(quota-budget==(kind==ADD?5:kind==TRIPLE?7:3));
+                    if(kind==TRIPLE)assert(out.kind==V_VECTOR&&out.vector[0]==1&&out.vector[1]==1&&out.vector[2]==1);
+                    else assert(out.kind==V_NUMBER&&out.number==(kind==NEGATE?-1:kind==ADD?2:1));
+                }else assert(s->pending[nested].expression_active&&error[0]);
+            }
+            r->placed_cohort=NULL;task_frames_clear(t);
+        }
+    }
+    enum {DIRECT,GENERIC,OBSERVED,UNCHECKED,COHORT,FIRST,BAD_FRAME,INACTIVE,NO_BUDGET,
+          GUARDED,LOCALIZED_OFF,ANIM,GAME,HEAP,BAD_INDEX,FULL};
+    for(int mode=DIRECT;mode<=FULL;mode++)for(int dest=-3;dest<MAX_PARAMS;dest++){
+        Task *t=atom_task(0,1);
+        ResultsTask *s=t->results;
+        ResultsNode *p=s->nodes,*child=p+1;
+        GscRuntime *r=&runtime;
+        Frame *f=t->frames;
+        GscBreakdown55 scope={0};
+        PlacedCohortWitness witness={0};
+        Expr *e=expressions+1;
+        int budget=mode==NO_BUDGET?0:1,index=mode==BAD_INDEX?8:1;
+        *child=*p;memset(p,0,sizeof(*p));
+        s->node_count=1;s->pending[0].expression_active=1;
+        s->written_nodes=mode==FIRST?1:2;
+        if(mode==FIRST)memset(child,0,sizeof(*child));
+        if(dest>=0)p->argument=dest+1;else p->phase=1;
+        if(mode==INACTIVE)s->active[0]=0;
+        if(mode==GENERIC)r->native_readonly_scan=0;
+        if(mode==COHORT)r->placed_cohort=&witness;
+        if(mode==OBSERVED){scope.clock=clock_read;r->r55_breakdown_scope=&scope;}
+        if(mode==BAD_FRAME)p->frame=1;
+        if(mode==GUARDED){p->receiver_guard=1;p->receiver=t->initial_self;}
+        if(mode==LOCALIZED_OFF){e->kind=E_LOCALIZED_STRING;r->objectives_enabled=0;}
+        if(mode==ANIM)strcpy(e->name,"anim");
+        if(mode==GAME){strcpy(e->name,"game");r->game_array_enabled=1;}
+        if(mode==HEAP)e->kind=E_EMPTY_ARRAY;
+        if(mode==FULL)s->node_count=s->written_nodes=RESULTS_EXPR_CAPACITY;
+        f->local_count=1;
+        Local *v=f->classic->locals;strcpy(v->name,"x");v->value.kind=V_ARRAY;v->value.array=2;
+        ResultsNode expected=*p,prior=*child;
+        int reads=owners,certs=actors;
+        int result=results_operand(r,t,f,0,index,dest,17,&budget,mode!=UNCHECKED);
+        assert(reads==owners&&certs==actors);
+        if(mode==DIRECT||(mode==GUARDED&&dest!=-3)){
+            Value *slot=dest==-1?&expected.a:dest==-2?&expected.b:dest==-3?&expected.receiver:expected.args+dest;
+            *slot=v->value;
+            assert(result&&s->node_count==1&&!budget&&!memcmp(child,&prior,sizeof(prior)));
+            assert(results_node_push(r,t,0,1,dest,17));
+            expect_zero(&child->a,sizeof(child->a));expect_zero(&child->b,sizeof(child->b));
+            expect_zero(&child->receiver,sizeof(child->receiver));expect_zero(child->args,sizeof(child->args));
+        }else if(mode==FULL||mode==BAD_INDEX){
+            assert(!result&&budget==1&&strstr(r->error,"resumable expression nesting limit"));
+        }else{
+            assert(result&&s->node_count==2&&budget==(mode==NO_BUDGET?0:1));
+            assert(child->expression==index&&child->destination==dest);
+        }
+        assert(!memcmp(p,&expected,sizeof(expected)));
+        r->r55_breakdown_scope=NULL;r->placed_cohort=NULL;task_frames_clear(t);
+    }
+    memset(&runtime,0,sizeof(runtime));memset(&program,0,sizeof(program));
+    puts("PASS nested operands, full push equivalence, short circuit, quotas, receivers and first-use guards");
+}
+
 int main(void){
     direct_root_cases();
+    operand_cases();
     fresh_checks();
     lexical_reads();
     int m,one=0;
