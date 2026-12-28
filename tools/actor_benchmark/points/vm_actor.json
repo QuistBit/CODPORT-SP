@@ -955,6 +955,16 @@
       {
         "anchor": "            if(nativeRead)*nativeRead=eligible==1;",
         "before": "C1PERF_WORK(\"guard_eligible\",1);"
+      },
+      {
+        "anchor": "        int alive,eligible;",
+        "before": "        C1PERF_WORK(\"guard_scan\",1);\n",
+        "hot": true
+      },
+      {
+        "anchor": "    return refresh_state_context(r,task)&&task->status!=TASK_DEAD;",
+        "before": "    C1PERF_WORK(\"guard_tail_refresh\",1);\n",
+        "hot": true
       }
     ]
   },

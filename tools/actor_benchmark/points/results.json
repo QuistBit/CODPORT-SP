@@ -213,7 +213,24 @@
     "path": "game/cod1_gsc/gsc_vm_state.inc",
     "name": "refresh_state_context",
     "group": "VM",
-    "actor": "-1"
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "    if (!task->returned_body.serial&&readonly_context_selected(r,task)) {",
+        "before": "    if(task->returned_body.serial){C1PERF_WORK(\"refresh_retained_body\",1);}\n    else if(task->certificate.serial&&task->certificate.current==r->readonly_context.actor_current){C1PERF_WORK(\"refresh_actor\",1);}\n    else if(task->certificate.serial){C1PERF_WORK(\"refresh_other_owner\",1);}\n    else{C1PERF_WORK(\"refresh_ownerless\",1);}\n",
+        "hot": true
+      },
+      {
+        "anchor": "        int read_any = 0;",
+        "before": "        C1PERF_WORK(\"refresh_native_entry\",1);\n",
+        "hot": true
+      },
+      {
+        "anchor": "    if(task->initial_self.kind==V_ENTITY&&!returning_self(r,task,&task->initial_self.entity)) {",
+        "before": "    C1PERF_WORK(\"refresh_slow_frames\",task->depth);\n",
+        "hot": true
+      }
+    ]
   },
   {
     "path": "game/cod1_gsc/gsc_fixture.c",
