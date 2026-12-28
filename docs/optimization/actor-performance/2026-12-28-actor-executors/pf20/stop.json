@@ -1,0 +1,61 @@
+{
+  "branch": "experimental/actor-runtime-architecture",
+  "executor": "results",
+  "source": "38175ac2654da25a8307b9e048b41e40b33c4ed4",
+  "module_hashes": {
+    "cgamex86.dll": {
+      "bytes": 1380864,
+      "sha256": "2cb41d98c36f05a492e50eec66976586dbc7895bf7f2c07b256b75adc74b4a42"
+    },
+    "libgallium_wgl.dll": {
+      "bytes": 52116480,
+      "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887"
+    },
+    "opengl32.dll": {
+      "bytes": 105472,
+      "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc"
+    },
+    "qagamex86.dll": {
+      "bytes": 5790208,
+      "sha256": "7b4319986773ab3b0406045236ebeaa2ab2a87c0f3f76e5167334d05eab544df"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+    },
+    "WolfSP.exe": {
+      "bytes": 2272256,
+      "sha256": "0e5eea00aa38a8fc8119d02770a3523509e155f91786170560f7088ba0ef7e46"
+    }
+  },
+  "console": {
+    "bytes": 1967483,
+    "sha256": "d3d3df2ee2977a5659ee00534418b9eba23229f81c0115c9a49ca17c1822d889"
+  },
+  "armed_interval_ms": [
+    165800,
+    286800
+  ],
+  "input_count": 412,
+  "input_sha256": "deb8caedecbdf2974569dcdaa9680f421141e6975d8671bb3f364cf526ad5ca9",
+  "logged_swaps": 6,
+  "initial_seed": "clock-unobserved",
+  "second_activate_ms": 163800,
+  "god": true,
+  "last_game_tick": 211800,
+  "result": "CAMPAIGN_FAILED",
+  "stop": [
+    {
+      "line": 19292,
+      "text": "[map step] refused owner=558 tick=211850 stage=4 lease=1 source=1 class=0 category=7 mode=0 orient=4/0 peer=2047 until=212000 slot=558 ms=50 mask=2820011 life=1 same=1 ground=2046/0 hit=2047 root=0.000000 1.000000 stride=0.0000 length=33.645"
+    },
+    {
+      "line": 19296,
+      "text": "ERROR: Campaign Actor controller failed at 211850 (entity 558) - actor 558/3 movement 4: heading or navigation"
+    },
+    {
+      "line": 19299,
+      "text": "[GSC_TICK_ABORT] time=211850"
+    }
+  ]
+}
