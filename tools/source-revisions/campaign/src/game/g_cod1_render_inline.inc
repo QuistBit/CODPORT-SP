@@ -21,6 +21,7 @@ static int RT_BspBrush(RT_Object *o,int model,vec3_t center,vec3_t view,int *dis
     int j;
     float t=.001f*rt.now;
     vec3_t angles,basis[3],mid,half;
+    int centered=(o->spec.zone==1 && !p->hasOrigin);
     gentity_t *e=G_Spawn();
     if (!e || !G_Cod1EntityCapture(e,&o->owner)) return 0;
     o->active=1;
@@ -33,28 +34,45 @@ static int RT_BspBrush(RT_Object *o,int model,vec3_t center,vec3_t view,int *dis
     e->moverState=MOVER_POS1;
     VectorCopy(p->origin,o->origin);
     VectorCopy(p->angles,angles);
-    if (o->spec.zone==1) {
-        /* Sample the same deterministic motion as the range's mover demo. */
-        o->origin[0]+=90*sinf(t);
-        angles[YAW]+=25*t;
-    }
+    /* Bind at the source transform first. CM supplies local bounds and
+     * the binding itself can link the entity. Only the diagnostic mover
+     * samples a second transform before the final link. */
     G_SetOrigin(e,o->origin);
     G_SetAngle(e,angles);
     trap_SetBrushModel(e,e->model);
     if (!G_Cod1EntitySameAllocation(&o->owner) || e->s.modelindex!=model || !e->r.bmodel) return 0;
-    e->r.contents=0;
-    trap_LinkEntity(e);
-    if (!G_Cod1EntitySameAllocation(&o->owner) || !e->r.linked || e->s.solid!=SOLID_BMODEL ||
-        !e->r.bmodel || e->s.modelindex!=model) return 0;
-    AnglesToAxis(angles,basis);
-    VectorCopy(o->origin,center);
     for (j=0;j<3;j++) {
         float a=e->r.mins[j],b=e->r.maxs[j];
         if (!(a>=-1000000 && a<=b && b<=1000000)) return 0;
         mid[j]=.5f*(a+b);
         half[j]=.5f*(b-a);
-        VectorMA(center,mid[j],basis[j],center);
     }
+    if (o->spec.zone==1) {
+        o->origin[0]+=90*sinf(t);
+        angles[YAW]+=25*t;
+    }
+    AnglesToAxis(angles,basis);
+    if (centered) {
+        /* No authored origin means the geometry may be in world coordinates.
+         * Keep its midpoint at the source location plus the slide. Rotating
+         * around (0,0,0) would put distant subjects outside the map's PVS. */
+        vec3_t original[3],delta;
+        AnglesToAxis(p->angles,original);
+        for (j=0;j<3;j++) {
+            VectorSubtract(original[j],basis[j],delta);
+            VectorMA(o->origin,mid[j],delta,o->origin);
+        }
+    }
+    if (o->spec.zone==1) {
+        G_SetOrigin(e,o->origin);
+        G_SetAngle(e,angles);
+    }
+    e->r.contents=0;
+    trap_LinkEntity(e);
+    if (!G_Cod1EntitySameAllocation(&o->owner) || !e->r.linked || e->s.solid!=SOLID_BMODEL ||
+        !e->r.bmodel || e->s.modelindex!=model) return 0;
+    VectorCopy(o->origin,center);
+    for (j=0;j<3;j++) VectorMA(center,mid[j],basis[j],center);
     /* The brush pivot need not be at its geometric midpoint. Start normal
      * to the thinner dimension, with enough room for the bounding sphere. */
     VectorSet(view,half[2]<half[0] && half[2]<half[1]?55.0f:5.0f,angles[YAW]+(half[1]<half[0]?90.0f:0.0f),0);
@@ -63,11 +81,11 @@ static int RT_BspBrush(RT_Object *o,int model,vec3_t center,vec3_t view,int *dis
     if (*distance>2800) *distance=2800;
     G_Printf("[render_test] stage=game zone=%c page=%d slot=%d ent=%d type=%d model=%d class=%s "
              "source=%d pose=%s xyz=%.3f,%.3f,%.3f forward=%.4f,%.4f,%.4f angles=%.2f,%.2f,%.2f "
-             "time=%d visible=1 linked=1 name=%s\n",
+             "pivot=%s mid=%.9g,%.9g,%.9g time=%d visible=1 linked=1 name=%s\n",
              'A'+o->spec.zone,o->spec.page,o->spec.slot,e->s.number,e->s.eType,e->s.modelindex,
              p->classname,p->source,o->spec.zone?"move":"source",
              o->origin[0],o->origin[1],o->origin[2],basis[0][0],basis[0][1],basis[0][2],
-             angles[0],angles[1],angles[2],rt.now,e->model);
+             angles[0],angles[1],angles[2],centered?"center":"source",mid[0],mid[1],mid[2],rt.now,e->model);
     return 1;
 }
 

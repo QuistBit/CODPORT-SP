@@ -60,8 +60,8 @@ static void RT_BspFrame(const RT_Choice *desired) {
     trap_Cvar_Set("rt_bspView",va("%d %.4f %.4f %.4f %.4f %.4f %.4f",serial,
         eye[0],eye[1],eye[2],angles[0],angles[1],angles[2]));
     G_Printf("[render_test] stage=bsp_plan zone=%c page=%d slot=%d serial=%d source=%d class=%s "
-             "origin=%.2f,%.2f,%.2f angles=%.2f,%.2f,%.2f eye=%.2f,%.2f,%.2f clear=%d name=%s\n",
+             "origin=%.9g,%.9g,%.9g angles=%.9g,%.9g,%.9g authored=%d eye=%.2f,%.2f,%.2f clear=%d name=%s\n",
              'A'+zone,page,slot,serial,pose.source,pose.classname,pose.origin[0],pose.origin[1],
-             pose.origin[2],pose.angles[0],pose.angles[1],pose.angles[2],eye[0],eye[1],eye[2],clear,o->spec.name);
+             pose.origin[2],pose.angles[0],pose.angles[1],pose.angles[2],pose.hasOrigin,eye[0],eye[1],eye[2],clear,o->spec.name);
     RT_Publish();
 }

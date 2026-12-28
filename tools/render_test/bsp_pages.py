@@ -147,6 +147,18 @@ def float32(value):
     return struct.unpack("<f", struct.pack("<f", value))[0]
 
 
+def brush_axes(angles):
+    """Match the float basis used by GAME for a local-space BSP vertex."""
+    f = float32
+    factor = f(f(math.pi)*2/360)
+    p, y, r = (f(f(value)*factor) for value in angles)
+    sp, sy, sr = (f(math.sin(v)) for v in (p, y, r))
+    cp, cy, cr = (f(math.cos(v)) for v in (p, y, r))
+    return ((f(cp*cy), f(cp*sy), -sp),
+            (f(f(f(sr*sp)*cy)-f(cr*sy)), f(f(f(sr*sp)*sy)+f(cr*cy)), f(sr*cp)),
+            (f(f(f(cr*sp)*cy)+f(sr*sy)), f(f(f(cr*sp)*sy)-f(sr*cy)), f(cr*cp)))
+
+
 def brush_pose(shot, plan, game):
     """Derive the requested pose from the BSP pivot, independently of CGAME."""
     def xyz(record, field):
@@ -163,12 +175,32 @@ def brush_pose(shot, plan, game):
             int(game["source"]) < 1):
         raise ValueError("invalid brush state")
     origin, angles = xyz(plan, "origin"), xyz(plan, "angles")
+    source = angles[:]
+    authored = plan.get("authored")
+    # Older captures use the source pivot exclusively. Never interpret a
+    # truncated new trace as a valid old one.
+    if authored is not None or "pivot" in game or "mid" in game:
+        if authored not in ("0", "1") or (authored == "0" and any(origin)):
+            raise ValueError("invalid source pivot")
+        expected = "center" if shot.zone == "B" and authored == "0" else "source"
+        if game.get("pivot") != expected:
+            raise ValueError("wrong brush pivot")
+        mid = xyz(game, "mid")
+        if any(abs(x) > 1000000 for x in mid):
+            raise ValueError("invalid local bounds")
     if shot.zone == "B":
         # RT_BspBrush uses float seconds and a float sinf argument. Retain
         # that rounding even near the maximum supported time of 24 hours.
         seconds = float32(float32(0.001)*float32(shot.ms))
         origin[0] = float32(origin[0]+float32(90*float32(math.sin(seconds))))
         angles[1] = float32(angles[1]+float32(25*seconds))
+        if authored == "0":
+            # The translated geometric center must stay fixed when the
+            # sample rotates. Never rotate world-space geometry about zero.
+            for length, old, new in zip(mid, brush_axes(source), brush_axes(angles)):
+                for j in range(3):
+                    delta = float32(old[j]-new[j])
+                    origin[j] = float32(origin[j]+float32(float32(length)*delta))
     live = xyz(game, "angles")
     # The source log rounds to .01 units. One further rounding in a large
     # float yaw can cross a bin boundary, so allow one float ulp there.
@@ -203,6 +235,8 @@ def brush_observation(shot, entry, source, section, serial, errors, case_evidenc
         result["flags"].append("brush-pose")
         result["outcome"] = "unavailable"
         return result
+    if view.get("cluster") == "-1" or view.get("cell") == "-1":
+        result["flags"].append("camera-outside-bsp")
     draws = [e for e in section if e["stage"] == "brush_draw" and e.get("serial") == serial
              and e.get("map") == source["path"] and e.get("model") == model
              and e.get("ent") == game.get("ent") and e.get("handle") == client.get("handle")

@@ -2,7 +2,7 @@
 #ifndef G_COD1_RENDER_BSP_H
 #define G_COD1_RENDER_BSP_H
 typedef struct {
-    int source;
+    int source, hasOrigin;
     vec3_t origin,angles;
     char classname[32];
 } RT_BspPose;

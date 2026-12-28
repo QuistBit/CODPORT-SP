@@ -35,6 +35,7 @@ static int RT_BspReadPose(RT_BspPose *p,const char *classname) {
             if (sscanf(value,"%f %c",&p->angles[YAW],&extra)!=1) return 0;
         } else if (!Q_stricmp(key,"origin") || !Q_stricmp(key,"angles")) {
             float *v=!Q_stricmp(key,"origin")?p->origin:p->angles;
+            if (v==p->origin) p->hasOrigin=1;
             if (sscanf(value,"%f %f %f %c",&v[0],&v[1],&v[2],&extra)!=3) return 0;
         }
     }

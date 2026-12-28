@@ -114,6 +114,33 @@ class BSPTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "--inline"):
                 bsp.requested(self.options(*mode, "--inline-range", "256", "509"))
 
+    def test_motion_without_authored_pivot_stays_near_the_subject(self):
+        plan = dict(origin="0,0,0", angles="0,0,0", authored="0")
+        shot = plans.Shot("moving", "B", 2, 1, ms=3600)
+        # Rz(90) sends (10000, -20000, 5) to (20000, 10000, 5).
+        # Compensate that change in addition to the sinusoidal slide.
+        game = dict(source="7", visible="1", linked="1", time="3600",
+                    xyz="-10039.827,-30000,0", angles="0,90,0", forward="0,1,0",
+                    pivot="center", mid="10000,-20000,5")
+        pose = bsp.brush_pose(shot, plan, game)
+        self.assertAlmostEqual(pose["origin"][1], -30000, places=2)
+        authored = dict(game, pivot="source", xyz="-39.827,0,0")
+        self.assertAlmostEqual(bsp.brush_pose(shot, dict(plan, authored="1"), authored)["origin"][0],
+                               -39.827, places=2)
+        for p, sample in ((plan, authored), (dict(plan, authored="1"), game),
+                          (dict(plan, origin="20,0,0"), game), (plan, dict(game, xyz="-39.827,0,0")),
+                          (plan, dict(game, mid="10000,inf,0")), (plan, dict(game, mid="10000,0,0")),
+                          (dict(plan, authored="unknown"), game)):
+            with self.assertRaises((ValueError, KeyError)):
+                bsp.brush_pose(shot, p, sample)
+
+    def test_rotation_cancels_at_zero_even_for_sloped_brush(self):
+        g = dict(source="4", visible="1", linked="1", time="0", xyz="0,0,0",
+                 angles="30,90,40", forward="0,.8660,-.5", pivot="center", mid="70,-4100,22")
+        plan = dict(origin="0,0,0", angles="30,90,40", authored="0")
+        shot = plans.Shot("moving", "B", 1, 2, ms=0)
+        self.assertEqual(bsp.brush_pose(shot, plan, g)["origin"], [0, 0, 0])
+
     def test_inline_motion_uses_bsp_pivot_and_time(self):
         pose = dict(origin="100,20,3", angles="0,90,7")
         g = dict(source="4", visible="1", linked="1", time="1500",
