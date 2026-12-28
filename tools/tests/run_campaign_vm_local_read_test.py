@@ -1147,6 +1147,93 @@ static int foreign_map(uint64_t receipt){
 static int foreign_actor(const GscEntityRef*ref,uint64_t serial){
     assert(ref->slot==5);return actor(ref,serial);
 }
+/* Change only the captured actor, preserving the initial self, expressions
+ * and dispatch order. A non-owner is still a valid script receiver and must
+ * repeat the ordered guard. Each transfer has a real, independent cost. */
+static Counts capture_sequence(int mode,int own,int lane,int retire){
+    Task *t=setup_pair();
+    Value result={0};
+    GscBreakdown55 scope={0};
+    int budget=8000;
+    assemble(mode);
+    if(!own)t->certificate.owner.slot=7;
+    runtime.readonly_context.developer_after_program=program_pair;
+    if(lane==1){scope.clock=clock_read;runtime.r55_breakdown_scope=&scope;}
+    if(lane==2)runtime.native_readonly_scan=0;
+    if(lane==3)runtime.readonly_context.developer_after_program=NULL;
+    if(lane==4)t->map_certificate.current=foreign_map;
+    if(lane==5)runtime.readonly_context.developer_program.receipt++;
+    if(mode==EMPTY_RETURN)for(int n=1;n<5;n++){
+        instructions[n].kind=I_METHOD;
+        instructions[n].receiver=4;
+        instructions[n].receiver_binding_kind=GSC_RECEIVER_TARGET_LOCAL_SCRIPT;
+        instructions[n].receiver_script_target=1;
+    }
+    t->initial_thread_result=&result;
+    assert(push_frame(&runtime,t,0,NULL,0,&t->initial_self,0));
+    fail_read=retire&&mode==NUMBER_FIELD;
+    assert(run_task_results(&runtime,t,&budget)==!fail_read);
+    if(mode==NUMBER_WAIT){
+        const ResultsNode *call=continuation.nodes;
+        int previous=actors;
+        assert(t->depth==2&&t->status==TASK_SLEEP&&t->wake_ms==1000);
+        assert(call->receiver_guard&&call->receiver.kind==V_ENTITY&&call->receiver.entity.slot==5);
+        assert(call->argument==3&&call->args[0].number==1&&call->args[1].number==1);
+        live=!retire;t->status=TASK_READY;
+        assert(run_task_results(&runtime,t,&budget)==!retire&&actors>previous);
+    }
+    if(mode==NUMBER_FIELD)assert(host_reads==1);
+    if(mode==FIELD_STORE)assert(host_reads==5&&fields[0].used&&fields[0].value.number==1);
+    assert(!t->depth&&t->status==TASK_DEAD&&!runtime.error[0]);
+    if(retire)assert(t->context_retired&&result.kind==V_UNDEFINED);
+    else assert(!t->context_retired&&result.kind==V_NUMBER&&result.number==(mode>=NUMBER_ZERO?5:1));
+    assert(lane==1?(ticks>0&&!scope.failures):!ticks);
+    runtime.r55_breakdown_scope=NULL;t->initial_thread_result=NULL;
+    return (Counts){owners,actors,allocations,8000-budget};
+}
+static void capture_cases(void){
+    static const int modes[]={EMPTY_RETURN,FIELD_STORE,NUMBER_ZERO,NUMBER_ONE,NUMBER_FOUR,
+                              NUMBER_WAIT,NUMBER_FIELD,FOUR_ARGUMENTS};
+    int pairs=0;
+    for(int lane=0;lane<6;lane++)for(int k=0;k<8;k++){
+        int mode=modes[k];
+        for(int retire=0;retire<=(mode==NUMBER_WAIT||mode==NUMBER_FIELD);retire++){
+            Counts a=capture_sequence(mode,0,lane,retire),b=capture_sequence(mode,1,lane,retire);
+            int saved=lane||mode==NUMBER_ZERO||mode==FOUR_ARGUMENTS?0:
+                mode==NUMBER_WAIT||mode==NUMBER_FIELD?1:4;
+            assert(a.steps==b.steps&&a.maps-b.maps==saved&&a.certs-b.certs==saved);
+            assert(saved?a.reads>b.reads:a.reads==b.reads);
+            ++pairs;
+        }
+    }
+    for(int k=0;k<10;k++){
+        Task *t=setup_pair();
+        Value target=t->initial_self;
+        int checked=k!=1;
+        runtime.readonly_context.developer_after_program=program_pair;
+        t->depth=1;t->frames[0].self=target;
+        if(k==2)target.kind=V_LEVEL;
+        if(k==3)target.entity.slot=6;
+        if(k==4)target.entity.generation++;
+        if(k==5)runtime.readonly_context.frame_active=inactive;
+        if(k==6)runtime.readonly_context.actor_current=NULL;
+        if(k==7)runtime.readonly_entity_validate=NULL;
+        if(k==8||k==9){
+            runtime.entities.validate=runtime.readonly_entity_validate=borrowed_actor_read;
+            reader_case=k==8?5:6;
+        }
+        int ok=results_actor_capture(&runtime,t,&target,17,&checked);
+        assert(ok==(k!=4&&k!=8)&&checked==(k==0));
+        if(!k)assert(allocations>=2);
+        if(k==4)assert(strstr(runtime.error,"state receiver is stale or missing"));
+        if(k==8)assert(strstr(runtime.error,"mutated its borrowed identity"));
+        if(k==9)assert(runtime.now_ms);
+        reader_case=0;
+    }
+    memset(&runtime,0,sizeof(runtime));
+    memset(&program,0,sizeof(program));
+    printf("PASS %d pairs of captured receiver arguments, assignments, dispatch, waits and 10 guard boundaries\n",pairs);
+}
 static Counts statement_trial(int effect,int link,int watch,int amount){
     Task*t=setup_pair();
     GscBreakdown55 scope={0};
@@ -1841,6 +1928,7 @@ int main(void){
     boundary_cases();
     statement_cases();
     pop_cases();
+    capture_cases();
     composite_program_cases();
     actor_bound_cases();
     numeric_cases();

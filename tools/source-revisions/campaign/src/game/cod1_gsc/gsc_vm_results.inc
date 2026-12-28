@@ -516,7 +516,35 @@ static int results_receiver_entry(GscRuntime *r,Task *task,const Value *receiver
 }
 static int results_capture_receiver(GscRuntime *r,Task *task,const Value *receiver,int line,int checked) {
     return results_receiver_entry(r,task,receiver,checked)?
-        state_receiver_after_entry(r,receiver,line):state_receiver(r,receiver,line);
+        state_receiver_after_entry(r,receiver,line,NULL):state_receiver(r,receiver,line);
+}
+static int results_actor_statement(GscRuntime *,Task *,const ResultsTask *,int);
+/* A receiver is a new guard. Validate it in full. Only a fresh allocation
+ * read of this task's own Actor adds a guard covered by the same native
+ * scan. No provider, argument, mutation or suspension intervenes here.
+ * As for local statements, a returned body, active observer, unpaired
+ * program or captured function must go through the next ordered guard. */
+static int results_actor_capture(GscRuntime *r,Task *task,const Value *receiver,int line,int *checked){
+    int entry=*checked,allocation=0,now=r->now_ms;
+    const ResultsTask *state=task->results;
+    *checked=0;
+    if(!results_receiver_entry(r,task,receiver,entry))
+        return state_receiver(r,receiver,line);
+    if(!state_receiver_after_entry(r,receiver,line,&allocation))return 0;
+    if(allocation&&r->now_ms==now&&!task->context_retired&&
+       actor_same_native_reader(r,task,&receiver->entity)&&
+       results_actor_statement(r,task,state,entry)){
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+        /* In a campaign build require the actual GAME and Session
+         * providers as well as the private scan contract above. */
+        extern int gsc_session_actor_receiver_read(const GscRuntime *,const GscReadOnlyContext *,
+            void *,int (*)(void *,const GscEntityRef *),const GscEntityRef *);
+        if(!gsc_session_actor_receiver_read(r,&r->readonly_context,r->entities.user,
+            r->entities.validate,&receiver->entity))return 1;
+#endif
+        *checked=1;
+    }
+    return 1;
 }
 /* Classify before evaluating. Selected floating-point arithmetic
  * validates the execution context and can call a provider. Comparisons
@@ -618,7 +646,7 @@ static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expre
                     /* Only a level field can use the opening read.
                      * An entity always needs a new, post-callback read. */
                     localOnly=node->a.kind==V_LEVEL;
-                    if(!state_receiver_after_entry(r,&node->a,line)||
+                    if(!state_receiver_after_entry(r,&node->a,line,NULL)||
                        !state_field_value(r,&node->a,e->name,line,&value,property,&fieldRead))return 0;
                 } else if(!state_field_read(r,&node->a,e->name,line,&value))return 0;
             } else {
@@ -734,12 +762,9 @@ script_call:
                     e->receiver_binding_kind==GSC_RECEIVER_TARGET_ENTITY_NATIVE&&
                     actor_spawn_native_descriptor(e->receiver_native_target)&&node->receiver.kind!=V_ENTITY;
                 if(!defer) {
-                    if(!results_capture_receiver(r,task,&node->receiver,line,nativeRead))return 0;
+                    if(!results_actor_capture(r,task,&node->receiver,line,&nativeRead))return 0;
                     node->receiver_guard=1;
-                }
-                /* Never carry an entry read across this capture or a
-                 * deferred attempt, even midway through the arguments. */
-                nativeRead=0;
+                }else nativeRead=0;
             }
             argc=e->kind==E_ISDEFINED?1:e->argc;
             if(argc<0||argc>MAX_PARAMS)return rfail(r,line,"invalid expression arity");
@@ -1090,7 +1115,6 @@ static int results_eval_data(GscRuntime *r,Task *task,Frame *f,int expression,Va
     *entryRead=0;
     return results_eval_continuation(r,task,f,expression,out,line,budget,checked,entryRead);
 }
-static int results_actor_statement(GscRuntime *,Task *,const ResultsTask *,int);
 static int results_return(GscRuntime *r,Task *task,const Value *value,int line,int entryRead,int *nextRead) {
     int ordinary;
     *nextRead=0;
@@ -1229,7 +1253,13 @@ static int results_assign(GscRuntime *r,Task *task,Frame *f,int lhs,int rhs,int 
                 if(status!=1)return status;
                 if(p->owner.kind==V_ARRAY)return rfail(r,line,"array size field is read-only");
                 if(results_receiver_entry(r,task,&p->owner,entryRead)) {
-                    if(!state_receiver_after_entry(r,&p->owner,line))return 0;
+                    /* Only a direct store proceeds to the value phase
+                     * without first reading a field or capturing a path. */
+                    if(e->kind==E_FIELD&&!op){
+                        int capture=entryRead;
+                        if(!results_actor_capture(r,task,&p->owner,line,&capture))return 0;
+                        entryChecked=capture;
+                    }else if(!state_receiver_after_entry(r,&p->owner,line,NULL))return 0;
                 } else if(!state_field_receiver(r,&p->owner,root->name,line))return 0;
                 p->owner_guard=1;
                 if(e->kind==E_INDEX) {
@@ -1608,8 +1638,9 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
                         i->receiver_binding_kind==GSC_RECEIVER_TARGET_ENTITY_NATIVE&&
                         actor_spawn_native_descriptor(i->receiver_native_target)&&p->receiver.kind!=V_ENTITY;
                     if(!defer) {
-                        if(!results_capture_receiver(r,task,&p->receiver,i->line,receiverRead))return 0;
+                        if(!results_actor_capture(r,task,&p->receiver,i->line,&receiverRead))return 0;
                         p->receiver_guard=1;
+                        entryRead=receiverRead;
                     }
                     p->stage=1;
                 }

@@ -157,8 +157,9 @@ static int actor_query_member(const GscRuntime *r,const Task *t,unsigned slot){
 }
 /* The caller owns an immediately preceding task certificate. The
  * receiver itself is still a new value and must be checked live. */
-static int state_receiver_after_entry(GscRuntime *r,const Value *receiver,int line) {
+static int state_receiver_after_entry(GscRuntime *r,const Value *receiver,int line,int *allocationRead) {
     int alive;
+    if(allocationRead)*allocationRead=0;
     if(!r->state_enabled||!receiver)return rfail(r,line,"state receiver is unavailable");
     if(receiver->kind==V_HUDELEM)return hud_receiver(r,receiver,line);
     if(receiver->kind==V_LEVEL)return 1;
@@ -183,7 +184,13 @@ static int state_receiver_after_entry(GscRuntime *r,const Value *receiver,int li
         if(!state_ref_equal(&borrowed,&original))
             return rfail(r,line,"entity validator mutated its borrowed identity");
         if(alive && !r->error[0])owners=readonly_receivers_live(r,task,&read);
-        if(r->native_readonly_scan && alive && owners && !r->error[0])return 1;
+        if(r->native_readonly_scan && alive && owners && !r->error[0]){
+            /* Report only the bound allocation scan, including this new
+             * receiver and every live self. Generic validation, lifetime
+             * loss and the fallback certificate never produce this flag. */
+            if(allocationRead)*allocationRead=1;
+            return 1;
+        }
         if(!entity_certificate_current(r,task)||r->error[0])return 0;
         if(!alive)return rfail(r,line,"state receiver is stale or missing");
         if(!owners){r54_dirty_mark_task(r,task);entity_task_retire(task);}
@@ -195,7 +202,7 @@ static int state_receiver_after_entry(GscRuntime *r,const Value *receiver,int li
     return 1;
 }
 static int state_receiver(GscRuntime *r,const Value *receiver,int line) {
-    return entity_task_current(r)&&state_receiver_after_entry(r,receiver,line);
+    return entity_task_current(r)&&state_receiver_after_entry(r,receiver,line,NULL);
 }
 /* WORLD is issued by the class directory. An old object retains its
  * fields after the cache is retired. A field owner alone never authorizes

@@ -391,6 +391,11 @@
         "anchor": "        nextRead=0;",
         "hot": true,
         "before": "\n        if(!entryRead){\n            switch(abPrevOp){\n            case -1:C1PERF_WORK(\"gp_prev_first\",1);break;\n            case -2:C1PERF_WORK(\"gp_prev_implicit\",1);break;\n            case -3:C1PERF_WORK(\"gp_prev_skipped\",1);break;\n            case -4:C1PERF_WORK(\"gp_prev_boundary\",1);break;\n            case I_METHOD:C1PERF_WORK(\"gp_prev_method\",1);break;\n            case I_SET:C1PERF_WORK(\"gp_prev_set\",1);break;\n            case I_GAME_SET:case I_MUTATE:C1PERF_WORK(\"gp_prev_write\",1);break;\n            case I_JZ:C1PERF_WORK(\"gp_prev_jz\",1);break;\n            case I_CALL:C1PERF_WORK(\"gp_prev_call\",1);break;\n            case I_METHOD_THREAD:case I_THREAD:case I_DYNAMIC_THREAD:C1PERF_WORK(\"gp_prev_thread\",1);break;\n            case I_RETURN:C1PERF_WORK(\"gp_prev_return\",1);break;\n            case I_WHILE:case I_FOR:case I_DO_WHILE:C1PERF_WORK(\"gp_prev_loop\",1);break;\n            case I_NOTIFY:case I_WAITER:C1PERF_WORK(\"gp_prev_event\",1);break;\n            default:C1PERF_WORK(\"gp_prev_other\",1);break;\n            }\n        }\n        abPrevOp=-2;\n"
+      },
+      {
+        "hot": true,
+        "anchor": "                        entryRead=receiverRead;",
+        "after": "\n                        if(receiverRead){C1PERF_WORK(\"guard_self_method\",1);}"
       }
     ]
   },

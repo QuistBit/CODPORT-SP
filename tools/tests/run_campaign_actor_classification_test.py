@@ -187,6 +187,27 @@ static void run(const char *name,int entry,int result,int fences,int expectedSca
 int main(void){
     int c;
     for(c=0;c<=1;++c){
+        /* Only the real allocation and frame readers can cover this capture. */
+        for(int variant=0;variant<14;variant++){
+            reset(c);
+            if(variant==1)s.entities.validate=other_validator;
+            if(variant==2)s.entities.user=&s;
+            if(variant==3)r.readonly_context.actor_current=observer;
+            if(variant==4)r.readonly_context.frame_active=classify_expire;
+            if(variant==5)r.readonly_context.frame_active=active;
+            if(variant==6)cod1ScriptReservation[3]=8;
+            if(variant==7)r.entities.validate=other_validator;
+            if(variant==8)s.abort_requested=1;
+            if(variant==9)s.entities_enabled=0;
+            if(variant==10)s.runtime=NULL;
+            if(variant==11)s.busy=0;
+            if(variant==12)r.readonly_context.map.receipt++;
+            if(variant==13)r.entities.user=NULL;
+            assert(gsc_session_actor_receiver_read(&r,&r.readonly_context,r.entities.user,
+                r.entities.validate,&task.certificate.owner)==(variant==0));
+            assert(!checks&&!scans&&!foreign&&!maps);
+            ++cases;
+        }
         static const char *names[]={"anim_pose","ANIM_POSE","other_field","enemy","grenade","FavoriteEnemy","target","targetname"};
         static const int types[]={1,1,0,2,2,3,1,1};
         unsigned n;
@@ -295,6 +316,7 @@ def body(game):
                  function(source("gsc_vm_state.inc"), "static int readonly_developer_selected("),
                  function(source("gsc_vm_state.inc"), "GscDeveloperAfterProgram gsc_runtime_namespace_developer("),
                  function(boot, "static int session_actor_native_pair("),
+                 function(session, "int gsc_session_actor_receiver_read("),
                  function(session, "int gsc_session_actor_classification("),
                  function(vm, "static int entity_field_begin("),
                  function(vm, "static int entity_field_actor_classification("),

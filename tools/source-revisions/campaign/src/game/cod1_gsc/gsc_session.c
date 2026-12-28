@@ -2279,6 +2279,19 @@ static int session_map_scan_matches(const GscSession*s,const GscReadOnlyContext*
         c->developer.current==s->developer.certificate.current;
 }
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+/* Confirm the private scan really reached the allocation-only reader.
+ * A substituted frame predicate, a reservation or a different entity
+ * provider keeps the full evaluator fence. No callbacks are invoked. */
+int gsc_session_actor_receiver_read(const GscRuntime *runtime,const GscReadOnlyContext *scan,
+    void *user,int (*validate)(void *,const GscEntityRef *),const GscEntityRef *owner){
+    extern int G_Cod1NativeAnimationFrame(const GscReadOnlyContext *);
+    extern int G_Cod1NativeActorReader(const GscEntityHost *,const GscEntityRef *,const GscReadOnlyContext *);
+    const GscSession *s=user;
+    return validate==session_entity_validate&&s&&s->busy&&!s->abort_requested&&!s->view.error[0]&&
+        s->view.state==GSC_SESSION_RUNNING&&s->entities_enabled&&s->runtime==runtime&&
+        G_Cod1NativeAnimationFrame(scan)&&session_map_scan_matches(s,scan)&&
+        G_Cod1NativeActorReader(&s->entities,owner,scan);
+}
 /* Recognize the actual native classifier before dispatch. Both ordered
  * Session map checks still execute. Declaration items, Item.count, plan
  * refreshes and foreign providers must renew the task independently. */
