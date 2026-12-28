@@ -37,6 +37,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "../game/bg_cod1_script_quake.h"
 #include "cg_cod1_footsteps.inc"
 #include "../game/bg_cod1_inventory.h"
+#include "cg_cod1_render_test.h"
 #include "../ui/ui_shared.h" // for Menus_CloseAll()
 
 extern int hWeaponSnd;
@@ -1988,6 +1989,15 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 			// show icon and name on status bar
 			if ( es->number == cg.snap->ps.clientNum ) {
 				CG_ItemPickup( index, event );
+                if(cg_actorDropTrace && item->giType==IT_WEAPON && item->giTag>WP_NONE &&
+                   item->giTag<WP_NUM_WEAPONS && CW_WeaponDef(item->giTag)){
+                    const playerState_t *ps=&cg.snap->ps;
+                    int wp=item->giTag,clip=BG_FindClipForWeapon(wp),stock=BG_PlayerAmmoIndex(ps,wp);
+                    CG_Printf("[ABDrop] stage=event tick=%d item=%d wp=%d ammoOnly=%d owned=%d clip=%d reserve=%d\n",
+                              cg.snap->serverTime,index,wp,cg.cod1WeaponAmmoPickup,!!COM_BitCheck(ps->weapons,wp),
+                              clip>0&&clip<MAX_WEAPONS?ps->ammoclip[clip]:-1,
+                              stock>0&&stock<MAX_WEAPONS?ps->ammo[stock]:-1);
+                }
 			}
 
 //----(SA)	draw the HUD items for a sec since this is a special item

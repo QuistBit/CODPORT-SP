@@ -2,6 +2,8 @@
 #include "cg_cod1_script_fx.h"
 
 qboolean cg_renderTestActive;
+int cg_actorDropTrace, cg_actorDropView;
+static struct { int ent,item,model,frame,rest; unsigned mask; } abShot;
 typedef struct {
     int id,zone,page,slot,rejected,grounded;
     char kind[20],mode[24],name[MAX_QPATH];
@@ -39,6 +41,7 @@ qboolean CG_RenderTestClock(int *time,int *shot) {
     return qtrue;
 }
 void CG_RenderTestStop(void) {
+    cg_actorDropTrace=cg_actorDropView=0;
     if (!cg_renderTestActive) return;
     CG_RenderTestRigsReset();
     memset(&rtc,0,sizeof(rtc));
@@ -50,6 +53,17 @@ void CG_RenderTestStart(void) {
     trap_Cvar_VariableStringBuffer("sv_rtMap",owner,sizeof(owner));
     Com_sprintf(path,sizeof(path),"maps/%s.bsp",owner);
     rtc.installedBsp=*owner && !strcmp(path,cgs.mapname);
+    if(cgs.cod1MapEntities && cgs.gametype==GT_SINGLE_PLAYER && cgs.localServer &&
+       !Q_stricmp(cgs.mapname,"maps/actor_benchmark.bsp")){
+        cg_actorDropTrace=RTC_Read("ab_dropTrace",0,2,0);
+        if(cg_actorDropTrace==2){
+            if(!RTC_Read("ab_batch",0,1,0)||!RTC_Read("ab_exit",0,1,0))cg_actorDropTrace=1;
+            else {
+                memset(&abShot,0,sizeof(abShot));
+                if(!rtc.installedBsp)cg_actorDropView=RTC_Read("ab_dropView",0,2,0);
+            }
+        }
+    }
     if (cgs.cod1MapEntities && cgs.gametype==GT_SINGLE_PLAYER && cgs.localServer &&
         (rtc.installedBsp || !Q_stricmp(cgs.mapname,"maps/render_test.bsp"))) {
         cg_renderTestActive=qtrue;
@@ -224,9 +238,59 @@ static void RTC_Plan(int serial) {
     }
     if (sameFx!=oldFx || sameFx!=newFx) rtc.fxChanged=1;
 }
+/* The command is consumed on a subsequent frame. A request is never
+ * proof of a capture. The report pairs the actual backbuffer receipt with
+ * that frame's CG and renderer records. No console waits or edits to player state. */
+static void CG_ActorDropCapture(const entityState_t *es) {
+    char label[48],path[MAX_QPATH];
+    fileHandle_t file;
+    int length,still=es->pos.trType==TR_STATIONARY&&es->apos.trType==TR_STATIONARY;
+    unsigned bit;
+    if(!es->otherEntityNum2 || !es->modelindex2 || cg_paused.integer)return;
+    if(!abShot.ent){
+        abShot.ent=es->number;abShot.item=es->modelindex;abShot.model=es->modelindex2;
+    }
+    if(abShot.ent!=es->number || abShot.item!=es->modelindex || abShot.model!=es->modelindex2 ||
+       (abShot.mask && cg.clientFrame-abShot.frame<3))return;
+    if(es->pos.trType==TR_GRAVITY && !abShot.mask)bit=1u;
+    else if(still && cgs.scrFadeAlphaCurrent<=.001f && cg.viewFade<=.001f){
+        if(!(abShot.mask&2u)){bit=2u;abShot.rest=cg.time;}
+        else if(!(abShot.mask&4u) && cg.time-abShot.rest>=1500)bit=4u;
+        else return;
+    }else return;
+    abShot.mask|=bit;abShot.frame=cg.clientFrame;
+    Com_sprintf(label,sizeof(label),"abdrop_%d_%s",es->number,bit==1?"throw":bit==2?"ground":"late");
+    Com_sprintf(path,sizeof(path),"screenshots/%s.jpg",label);
+    length=trap_FS_FOpenFile(path,&file,FS_READ);
+    if(length>=0){
+        trap_FS_FCloseFile(file);
+        CG_Printf("[ABDrop] stage=skip label=%s reason=existing-file\n",label);
+        return;
+    }
+    CG_Printf("[ABDrop] stage=request label=%s frame=%d ent=%d\n",label,cg.time,es->number);
+    if(bit==2u)trap_SendConsoleCommand("entitylist\n");
+    trap_SendConsoleCommand(va("rt_capture %s\n",label));
+}
+
 static void CG_RenderTestObserved(const centity_t *cent,const char *stage,int handle,int submitted) {
     int id=cent->currentState.number;
     RTC_Sample *s;
+    if(cg_actorDropTrace && cg.snap && cent->currentState.eType==ET_ITEM){
+        const entityState_t *es=&cent->currentState;
+        const char *world=es->modelindex2>0&&es->modelindex2<MAX_MODELS ?
+            CG_ConfigString(CS_MODELS+es->modelindex2):NULL;
+        CG_Printf("[ABDrop] stage=client tick=%d frame=%d ent=%d item=%d model=%d marked=%d "
+                  "start=%d move=%d still=%d route=%s handle=%d submitted=%d world=%s "
+                  "base=%.3f,%.3f,%.3f xyz=%.3f,%.3f,%.3f fade=%.3f,%.3f\n",
+                  cg.snap->serverTime,cg.time,id,es->modelindex,es->modelindex2,es->otherEntityNum2,
+                  es->pos.trTime,es->pos.trType,
+                  es->pos.trType==TR_STATIONARY&&es->apos.trType==TR_STATIONARY,
+                  stage,handle,submitted,world&&*world?world:"-",
+                  es->pos.trBase[0],es->pos.trBase[1],es->pos.trBase[2],
+                  cent->lerpOrigin[0],cent->lerpOrigin[1],cent->lerpOrigin[2],cgs.scrFadeAlphaCurrent,cg.viewFade);
+        if(cg_actorDropTrace==2 && submitted)CG_ActorDropCapture(es);
+        return;
+    }
     if (id<0 || id>=MAX_GENTITIES || !rtc.rowForEntity[id]) return;
     s=rtc.sample+rtc.rowForEntity[id]-1;
     s->seen=1;
@@ -295,11 +359,43 @@ void CG_RenderTestView(void) {
         s->path=NULL;
     }
 }
+static void RTC_CameraAt(const vec3_t center,const vec3_t angles,int dist) {
+    vec3_t forward;
+    AngleVectors(angles,forward,NULL,NULL);
+    VectorMA(center,-(float)dist,forward,cg.refdef.vieworg);
+    VectorCopy(angles,cg.refdefViewAngles);
+    AnglesToAxis(angles,cg.refdef.viewaxis);
+}
+/* Follow only the submitted throw in this capture. Resolve from the current
+ * snapshot on every view, before packet entities or model LOD are sampled.
+ * No range clock, scripted camera, forced LOD or change to the player. */
+static void RTC_DropCamera(void) {
+    int i;
+    const vec3_t angles={65,90,0};
+    if(cg_actorDropTrace!=2 || !cg.snap || !abShot.ent || !(abShot.mask&1u))return;
+    for(i=0;i<cg.snap->numEntities;++i){
+        const entityState_t *es=cg.snap->entities+i;
+        if(es->number!=abShot.ent)continue;
+        if(es->eType!=ET_ITEM || es->modelindex!=abShot.item || es->modelindex2!=abShot.model ||
+           !es->otherEntityNum2 || es->pos.trType!=TR_STATIONARY || es->apos.trType!=TR_STATIONARY)return;
+        RTC_CameraAt(es->pos.trBase,angles,64);
+        if(cg_actorDropView==2)cg.refdef.vieworg[0]+=28.0f;
+        if(!(abShot.mask&8u)){
+            abShot.mask|=8u;
+            CG_Printf("[ABDrop] stage=view ent=%d tick=%d frame=%d target=%.3f,%.3f,%.3f "
+                      "eye=%.3f,%.3f,%.3f angles=65,90,0 fov=%.3f,%.3f\n",
+                      es->number,cg.snap->serverTime,cg.time,es->pos.trBase[0],es->pos.trBase[1],es->pos.trBase[2],
+                      cg.refdef.vieworg[0],cg.refdef.vieworg[1],cg.refdef.vieworg[2],cg.refdef.fov_x,cg.refdef.fov_y);
+        }
+        return;
+    }
+}
 /* Preserve the authored camera placement after the normal player transform.
  * The native ADS root is already part of the sampled tag_torso pose. */
 void CG_RenderTestCamera(void) {
-    vec3_t center,angles,forward;
+    vec3_t center,angles;
     int i,dist,height,yaw,hands=0;
+    if(cg_actorDropView){RTC_DropCamera();return;}
     /* CG_CalcViewValues clears refdef before this hook. Flag the sky,
      * world and subsequent HUD, even when the camera is free. */
     if (rtc.fixedClock) cg.refdef.rdflags|=RDF_COD1_RANGE_CLOCK;
@@ -337,10 +433,7 @@ void CG_RenderTestCamera(void) {
     dist=RTC_Read("rt_distance",64,2800,dist);
     yaw=rtc.cam==2?90:rtc.cam==3?180:rtc.cam==4?-45:0;
     VectorSet(angles,rtc.cam==5?65:rtc.cam==4?22:5,RTC_Read("rt_angle",-360,360,yaw),0);
-    AngleVectors(angles,forward,NULL,NULL);
-    VectorMA(center,-(float)dist,forward,cg.refdef.vieworg);
-    VectorCopy(angles,cg.refdefViewAngles);
-    AnglesToAxis(angles,cg.refdef.viewaxis);
+    RTC_CameraAt(center,angles,dist);
 }
 
 int CG_Cod1RenderTestInG(void) {

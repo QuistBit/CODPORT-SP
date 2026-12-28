@@ -1725,7 +1725,7 @@ static void CG_DrawActiveFrameUntracedR241( int serverTime, stereoFrame_t stereo
         }
         inwater = CG_CalcViewValues();
         CG_CalcShakeCamera();
-        if (cg_renderTestActive) CG_RenderTestCamera();
+        if (cg_renderTestActive || cg_actorDropView) CG_RenderTestCamera();
         CG_ApplyShakeCamera();
         CG_Cod1ScriptQuakeApply();
         CG_FrameTraceLeave(trace, FRAME_PHASE_CAMERA);

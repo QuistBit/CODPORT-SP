@@ -2,6 +2,7 @@
 #ifndef CG_COD1_RENDER_TEST_H
 #define CG_COD1_RENDER_TEST_H
 extern qboolean cg_renderTestActive;
+extern int cg_actorDropTrace, cg_actorDropView;
 void CG_RenderTestStart(void);
 void CG_RenderTestStop(void);
 void CG_RenderTestControls(void);
