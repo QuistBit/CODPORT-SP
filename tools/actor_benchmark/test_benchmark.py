@@ -54,6 +54,26 @@ def matrix():
 
 
 class ActorTests(unittest.TestCase):
+    def test_retired_script_preserves_first_failure(self):
+        early = b"[R227] sound completion failed: voice client failed/cancelled; no dialog_done generated"
+        clean = (b"[R227] voice cancelled owner=209 sequence=17, no live waiter\r\n"
+                 b"[stream auto] cancelled owner=217 generation=1 seq=19 waiting=0\r\n"
+                 b"[R227 ENGINE] seq=14 reason=play\r\n")
+        self.assertIsNone(bench.engine_failure(clean))
+        raw = clean + early + b"\r\n[ActorBench] end time=6550\r\n[GSC_TICK_ABORT] map=actor_benchmark\n"
+        self.assertEqual(bench.engine_failure(raw), early.decode("ascii"))
+        with self.assertRaisesRegex(ValueError, "sound completion failed"):
+            bench.inspect(raw.decode("latin1"), "damage", 16, 2003, 5500, 1000)
+        self.assertIsNone(bench.engine_failure(b"prefix: " + early))
+        self.assertEqual(len(bench.engine_failure(b"ERROR: " + b"!" * 400)), 256)
+        with tempfile.TemporaryDirectory() as output:
+            f = Path(output) / "console.log"
+            progress = bench.Progress()
+            f.write_bytes(clean + early[:12])
+            self.assertIsNone(bench.engine_failure(progress.read(f, 1)))
+            with f.open("ab") as stream:
+                stream.write(early[12:] + b"\n")
+            self.assertEqual(bench.engine_failure(progress.read(f, 2)), early.decode("ascii"))
 
     def test_insertion_does_not_change_control_flow(self):
         inject = 'if (x) C1PERF_WORK("branch",1);'

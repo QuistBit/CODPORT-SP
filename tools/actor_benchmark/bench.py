@@ -25,7 +25,19 @@ from bench_progress import Progress, batches
 from run import MODULES, assets, resolution, store
 
 ERROR = re.compile(rb"^(?:ERROR:|\[GSC\] stack VM compilation failed:|\[GSC R77\].*failed|Campaign GSC.*failed|Com_Error|"
+                   rb"\[R227\] sound completion failed:|\[R229\] finale frame refused:|"
+                   rb"\[R216\] grenade bootstrap/currentness failed:|\[Campaign\] changelevel frame ownership refused|"
+                   rb"\[GSC\] paused frame lost its owner at |\[GSC_TICK_ABORT\]|"
                    rb"\[ActorBench\] pregame Start unavailable|Campaign Actor.*failed|Actor controller failed|drop:|\*+ ERROR:)", re.M)
+
+def engine_failure(raw):
+    """Report the first session failure even after a clean process exit."""
+    problem = ERROR.search(raw)
+    if problem is None:
+        return None
+    return raw[problem.start():problem.start()+256].splitlines()[0].decode("latin1")
+
+
 FIELDS = "ms steps actors live wire moving enemies peak born moved hurt died acquired poses state".split()
 WITNESSES = "contact animation playing done hit lastspawn waited".split()
 ACTIONS = ("shots fireevents cover_claim cover_arrive cover_hold cover_switch follow_bound "
@@ -200,6 +212,8 @@ def retry_start(args):
 
 
 def inspect(text, case, count, seed, length, warmup, fixed=False, stationary=False, clock_offset=0):
+    failure = engine_failure(text.encode("latin1", "replace"))
+    require(failure is None, failure)
     start = re.findall(r"^\[ActorBench\] begin time=(\d+) seed=(\d+)", text, re.M)
     end = re.findall(r"^\[ActorBench\] end time=(\d+)", text, re.M)
     require(len(start) == len(end) == 1, "incomplete or restarted benchmark")
@@ -351,9 +365,8 @@ def execute(args, folder, cmd):
                         why = "timeout"
                         break
                     tail = progress.read(console, elapsed)
-                    problem = ERROR.search(tail)
-                    if problem:
-                        why = tail[problem.start():].splitlines()[0][:256].decode("latin1")
+                    why = engine_failure(tail)
+                    if why:
                         break
                     why = poll_error(progress, args)
                     if why:
@@ -370,7 +383,9 @@ def execute(args, folder, cmd):
             # Include final flushed rows on success and failures between polls.
             # An unreadable final file must not replace the original exit reason.
             try:
-                progress.read(console, elapsed)
+                final = progress.read(console, elapsed)
+                if why is None:
+                    why = engine_failure(final)
                 if why is None and proc.returncode == 0:
                     why = poll_error(progress, args)
             except OSError:
@@ -379,7 +394,8 @@ def execute(args, folder, cmd):
                                               seconds=round(elapsed, 3), progress=progress.snapshot(elapsed)))
     require(why is None and proc.returncode == 0, why or f"exit {proc.returncode}")
     text = console.read_bytes()
-    require(not ERROR.search(text), "engine error")
+    failure = engine_failure(text)
+    require(failure is None, failure)
     return text.decode("latin1")
 
 
