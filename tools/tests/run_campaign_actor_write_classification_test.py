@@ -38,7 +38,7 @@ static int state_entity_live(GscRuntime *v,const GscEntityRef *q){
 }
 static int refresh_state_context(GscRuntime *v,Task *t){return entity_certificate_current(v,t);}
 static void r54_dirty_mark_task(GscRuntime *v,Task *t){(void)v;(void)t;assert(0);}
-static void entity_task_retire(Task *t){t->status=TASK_DEAD;}
+static void entity_task_retire(GscRuntime*v,Task*t){r54_dirty_mark_task(v,t);t->status=TASK_DEAD;}
 static int animation_value_exportable(GscRuntime *v,const Value *value){return v==&r&&value!=NULL;}
 static int entity_field_export(const Value *v,GscStringCastValue *out){
     assert(v);memset(out,0,sizeof(*out));out->type=1;strcpy(out->string,"prone");return 1;

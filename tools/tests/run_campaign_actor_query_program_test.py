@@ -43,8 +43,8 @@ static int r237_owner_enter(GscRuntime*rt,uint64_t*root){*root=77;return rt==&r;
 static int r237_owner_current(GscRuntime*rt,uint64_t root){return root==77&&rt==&r;}
 static int animation_namespace_scope(GscRuntime*rt){return rt==&r&&rt->animation_namespace_enabled;}
 static int anim_data_current(GscRuntime*rt,Task*t){return t==&task&&rt->anim_data.current(rt->anim_data.receipt);}
-static void entity_task_retire(Task*t){t->status=TASK_DEAD;}
 static void r54_dirty_mark_task(GscRuntime*rt,Task*t){assert(rt==&r&&t==&task);}
+static void entity_task_retire(GscRuntime*v,Task*t){r54_dirty_mark_task(v,t);t->status=TASK_DEAD;}
 static int returning_body_current(GscRuntime*rt,Task*t,uint64_t root){assert(0);return 0;}
 static int returning_self(GscRuntime*rt,Task*t,const GscEntityRef*e){assert(0);return 0;}
 static int actor_query_member(GscRuntime*rt,Task*t,unsigned slot){return rt==&r&&t==&task&&slot==1;}
@@ -237,9 +237,10 @@ def main():
         for campaign in (0, 1):
             subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", *flags,
                             "/D_CRT_SECURE_NO_WARNINGS", "/Isrc/game", "/Isrc/game/cod1_gsc",
-                            f"/DCOD1_GSC_TEST_WIP={campaign}", "query_program.c", "/link",
+                            f"/DCOD1_GSC_TEST_WIP={campaign}", f"/Fequery_program_{campaign}.exe",
+                            "query_program.c", "/link",
                             "/incremental:no"], check=True, cwd=path)
-            subprocess.run([path / "query_program.exe"], check=True, cwd=path)
+            subprocess.run([path / f"query_program_{campaign}.exe"], check=True, cwd=path)
 
 
 if __name__ == "__main__":

@@ -522,7 +522,7 @@ static void nested_event_case(int which){
         assert(run_task_results(r,t,&budget)&&!s->completed_wait);
         r->executing_task=NULL;
     }
-    if(which==NESTED_OTHER_RETIRE)entity_task_retire(t);
+    if(which==NESTED_OTHER_RETIRE)entity_task_retire(&runtime,t);
     else assert(notify_internal(r,"drop"));
     assert(t->status==TASK_DEAD&&t->context_retired&&t->retired_depth==2&&t->results==s);
     if(which==NESTED_CHANGED_ENDON)s->written_nodes++;
@@ -591,7 +591,7 @@ static void reset_after_wait(int mode,int argc,int resume) {
         assert(!continuation.completed_wait&&!continuation.suspended_frames);
         return;
     }
-    entity_task_retire(t);
+    entity_task_retire(&runtime,t);
     assert(results_reclaim_prefix(&runtime,t,&head,&tail)==continuation.pending);
     memcpy(&copy,&continuation,sizeof(copy));
     results_reset_suspension(&copy,head,tail);
@@ -2074,7 +2074,7 @@ static void direct_root_cases(void){
         assert(!walk.failed&&!walk.count);
         assert(r238_cow_references(r,NULL,a,17)&&r238_cow_references_reference(r,NULL,b,17));
         assert(!memcmp(a,b,sizeof(a)));
-        entity_task_retire(t);
+        entity_task_retire(&runtime,t);
         assert(results_reclaim_prefix(r,t,&head,&tail)==s->pending);
         static const ResultsTask empty={0};
         results_reset_suspension(s,head,tail);assert(!memcmp(s,&empty,sizeof(*s)));
@@ -2218,7 +2218,7 @@ static void operand_cancellation_cases(void){
         assert(t->depth==1&&t->frames->local_count==1&&t->frames->classic);
         assert(t->frames->classic->locals[0].value.kind==V_NUMBER&&
                t->frames->classic->locals[0].value.number==-1);
-        entity_task_retire(t);
+        entity_task_retire(&runtime,t);
         assert(results_reclaim_prefix(r,t,&head,&tail)==s->pending);
         results_reset_suspension(s,head,tail);assert(!memcmp(s,&clean,sizeof(*s)));
         task_frames_clear(t);

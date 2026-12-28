@@ -298,6 +298,7 @@ typedef struct GscEventTask { int status, depth, retired_depth, wake_ms,cadence_
                  union {GscEntityRef event_owner;GscVehicleNodeRef event_vehicle;};
                  Value initial_self;
                  unsigned host_entry_pins,retained_owner_refs,retained_archive_refs; int context_retired;
+                 unsigned directory_slot; /* Physical index + 1, independent of notify and birth order. */
                  GscEntityExecutionCertificate certificate,returned_body;
                  uint64_t returned_serial,map_path_main;
                  GscMapExecutionCertificate map_certificate;
@@ -445,6 +446,8 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; Stac
                     Task tasks[MAX_THREADS];
                     Task *lifetime_tasks[GSC_LIFETIME_TASK_CAPACITY]; int lifetime_enabled;
                     Task **extra_tasks; int extra_capacity,expand_map_tasks;
+                    uint32_t retire_inline[(GSC_LIFETIME_TASK_CAPACITY+31u)/32u];
+                    unsigned retire_first,retire_end,retire_rescan;
                     char error[256];
                     GscNativeRegistry *native_registry;
                     int native_isdefined_import;
@@ -588,6 +591,7 @@ static int stack_frame_owners_private(const GscRuntime*,const void*,size_t);
 static int native_turret_storage_overlap(const GscRuntime*,const void*,size_t);
 static int prepared_entry_script_scope_private(const GscRuntime*,const void*,size_t);
 static size_t results_task_bytes(void);
+static size_t task_directory_bytes(int);
 static GSC_STATE_INLINE int runtime_private_overlap(const GscRuntime*r,const void*p,size_t bytes){
  if(!r||!bytes)return 0;
  if(r->state_arena_busy){rfail((GscRuntime*)r,0,"state arena allocator reentered");return 1;}
@@ -596,7 +600,7 @@ static GSC_STATE_INLINE int runtime_private_overlap(const GscRuntime*r,const voi
     5u*r->animation_namespace.actorIndex.stride*sizeof(uint16_t)))||
   (r->r54_dirty_scope&&Cod1ModelStringOverlap(p,bytes,r->r54_dirty_scope,r->r54_dirty_scope_bytes))||
   (r->r55_breakdown_scope&&Cod1ModelStringOverlap(p,bytes,r->r55_breakdown_scope,sizeof(*r->r55_breakdown_scope)))||
-  (r->extra_tasks && Cod1ModelStringOverlap(p,bytes,r->extra_tasks,(size_t)r->extra_capacity*sizeof(*r->extra_tasks)))||
+  (r->extra_tasks && Cod1ModelStringOverlap(p,bytes,r->extra_tasks,task_directory_bytes(r->extra_capacity)))||
   (r->state_fields&&Cod1ModelStringOverlap(p,bytes,r->state_fields,(size_t)r->state_field_capacity*sizeof(*r->state_fields)))||
   (r->state_scratch&&Cod1ModelStringOverlap(p,bytes,r->state_scratch,r->state_scratch_bytes))||
   (r->r329_cow_scratch&&Cod1ModelStringOverlap(p,bytes,r->r329_cow_scratch,r->r329_cow_scratch_bytes))||
@@ -5104,6 +5108,7 @@ static int task_directory_limit(const GscRuntime *r){
     return r->lifetime_enabled?GSC_LIFETIME_TASK_CAPACITY+r->extra_capacity:MAX_THREADS;
 }
 static int task_reserve_next(GscRuntime *,int);
+#include "gsc_vm_retirement.inc"
 
 static int r243s_init_private(const GscRuntime*,const void*,size_t);
 #include "gsc_vm_r243_time_root.inc"

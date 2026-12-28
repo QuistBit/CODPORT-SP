@@ -86,7 +86,7 @@ static int entity_certificate_current(GscRuntime*r,Task*t){
  return 0;
 }
 static void r54_dirty_mark_task(GscRuntime*r,Task*t){++retired;}
-static void entity_task_retire(Task*t){t->status=TASK_DEAD;}
+static void entity_task_retire(GscRuntime*v,Task*t){r54_dirty_mark_task(v,t);t->status=TASK_DEAD;}
 static int returning_self(GscRuntime*r,Task*t,const GscEntityRef*q){return 0;}
 static int state_entity_live(GscRuntime*r,const GscEntityRef*q){assert(0);return -1;}
 """
@@ -265,7 +265,12 @@ def main():
     vm = (GAME / "cod1_gsc/gsc_vm_state.inc").read_text(encoding="utf-8")
     code = PRELUDE + function(session, "static int session_map_scan_matches(")
     code += function(vm, "void gsc_runtime_bind_scan(")
-    code += vm[vm.index("static int readonly_certificate_matches("):]
+    # Actor query-program dispatch has its own full fixture. This test
+    # consumes the production certificate and receiver-scan functions.
+    code += vm[vm.index("static int readonly_certificate_matches("):
+               vm.index("static int actor_same_native_reader(")]
+    code += function(vm, "static int readonly_receivers_live(GscRuntime *r,")
+    code += function(vm, "static int refresh_state_context(GscRuntime *r,")
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "scan.c").write_text(code + CHECK, encoding="utf-8")

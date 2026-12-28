@@ -31,7 +31,7 @@
         "before": "C1PERF_WORK(\"endon_cancel_span\",r->task_count);"
       },
       {
-        "anchor": "            task->status=TASK_DEAD;task_retire_frames(task);task->context_retired=1;",
+        "anchor": "            task_retire_context(r,task);",
         "after": "C1PERF_WORK(\"endon_cancelled\",1);"
       }
     ]

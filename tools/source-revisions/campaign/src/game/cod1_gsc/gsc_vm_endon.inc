@@ -143,8 +143,7 @@ static void endon_cancel_source(GscRuntime *r,const VmEventSource *source,const 
             }
             if(source->scope==EVENT_ENTITY)
                 native_turret_endon_cancelled(r,task,&source->entity,event,0);
-            r54_dirty_mark_task(r,task);
-            task->status=TASK_DEAD;task_retire_frames(task);task->context_retired=1;
+            task_retire_context(r,task);
             clear_wait_owner(task);task->blast_wait_serial=0;
             memset(task->endon,0,sizeof(task->endon));task->endon_count=0;
             /* The notifying task or a suspended outer entity-entry caller may
@@ -157,12 +156,39 @@ static void endon_cancel(GscRuntime *r,const GscEntityRef *owner,const char *eve
     VmEventSource source=event_source(owner,0);
     endon_cancel_source(r,&source,event);
 }
+static void endon_retired_slot(GscRuntime *r,unsigned n) {
+    Task *task=task_at(r,(int)n);
+    if(task->status!=TASK_DEAD||!task->context_retired)return;
+    if(task->host_entry_pins) {
+        task_retirement_mark(r,task);
+        return;
+    }
+    task_results_clear(task);
+}
 static void endon_collect_retired(GscRuntime *r) {
-    int n;
+    unsigned i,end;
+    uint32_t *bits;
     if(!r->endon_enabled||r->executing_task||r->entity_entry_depth)return;
-    for(n=0;n<r->task_count;n++) {
-        Task *task=task_at(r,n);
-        if(task->status==TASK_DEAD&&task->context_retired&&!task->host_entry_pins)
-            task_results_clear(task);
+    if(!r->retire_first&&!r->retire_rescan)return;
+    bits=task_retirement_bits(r);
+    i=r->retire_first-1u;end=r->retire_end;
+    r->retire_first=r->retire_end=0;
+    if(r->retire_rescan){
+        r->retire_rescan=0;
+        memset(bits,0,task_retirement_bytes(r->extra_capacity));
+        for(i=0;i<(unsigned)r->task_count;i++)endon_retired_slot(r,i);
+        return;
+    }
+    /* Preserve ascending physical release order. Pinned tasks rearm their
+     * bit for a future boundary. Clear the word before processing it so
+     * these writes cannot be lost or consumed twice in this pass. */
+    for(;i<end;i++) {
+        unsigned n=i*32u;
+        uint32_t pending=bits[i];
+        bits[i]=0;
+        while(pending) {
+            endon_retired_slot(r,n+notify_first_bit(pending));
+            pending&=pending-1u;
+        }
     }
 }

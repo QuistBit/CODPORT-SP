@@ -4,8 +4,16 @@
 static int state_ref_equal(const GscEntityRef *a,const GscEntityRef *b) {
     return a->epoch==b->epoch&&a->slot==b->slot&&a->generation==b->generation;
 }
-static void entity_task_retire(Task *task) {
+static void task_retire_context(GscRuntime *r,Task *task) {
+    /* The only transition into a retired context. Record both the loss
+     * of runnable ownership and the eventual release of backing storage.
+     * No dispatch or external callback occurs while the transition runs. */
+    r54_dirty_mark_task(r,task);
     task->context_retired=1;task_retire_frames(task);task->status=TASK_DEAD;
+    task_retirement_mark(r,task);
+}
+static void entity_task_retire(GscRuntime *r,Task *task) {
+    task_retire_context(r,task);
     task->event_scope=EVENT_LEVEL;
     memset(&task->event_owner,0,sizeof(task->event_owner));task->event[0]=0;
 }
@@ -28,7 +36,7 @@ static int returning_body_current(GscRuntime *r,Task *t,uint64_t root){
         return rfail(r,0,"returned body or VM invocation changed");
     if(ok==1)return 1;
     if(ok!=0)return rfail(r,0,"unexpected retained body result");
-    r54_dirty_mark_task(r,t);entity_task_retire(t);return 0;
+    entity_task_retire(r,t);return 0;
 }
 static int entity_certificate_current(GscRuntime *r,Task *task) {
     GscEntityExecutionCertificate copy;int current;uint64_t time_root;
@@ -82,7 +90,7 @@ static int entity_certificate_current(GscRuntime *r,Task *task) {
         }
         if(r->error[0])return 0;
         if(current!=0&&current!=1)return rfail(r,0,"invalid map execution certificate result");
-        if(!current){r54_dirty_mark_task(r,task);entity_task_retire(task);return 0;}
+        if(!current){entity_task_retire(r,task);return 0;}
     }
     if(task->returned_body.serial){
         if(!returning_body_current(r,task,time_root))return 0;
@@ -98,7 +106,7 @@ static int entity_certificate_current(GscRuntime *r,Task *task) {
     if(!r237_owner_current(r,time_root))return rfail(r,0,"time-root changed during entity execution certificate");
     if(r->error[0])return 0;
     if(current!=0&&current!=1)return rfail(r,0,"invalid entity execution certificate result");
-    if(!current){r54_dirty_mark_task(r,task);entity_task_retire(task);}
+    if(!current){entity_task_retire(r,task);}
     return current;
 }
 static int entity_task_current(GscRuntime *r) {
@@ -193,7 +201,7 @@ static int state_receiver_after_entry(GscRuntime *r,const Value *receiver,int li
         }
         if(!entity_certificate_current(r,task)||r->error[0])return 0;
         if(!alive)return rfail(r,line,"state receiver is stale or missing");
-        if(!owners){r54_dirty_mark_task(r,task);entity_task_retire(task);}
+        if(!owners){entity_task_retire(r,task);}
         return 1;
     }
     alive=state_entity_live(r,&receiver->entity);
@@ -530,6 +538,6 @@ static int refresh_state_context(GscRuntime *r,Task *task) {
     }
     return 1;
 retired:
-    r54_dirty_mark_task(r,task);entity_task_retire(task);
+    entity_task_retire(r,task);
     return 1;
 }

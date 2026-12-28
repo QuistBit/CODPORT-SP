@@ -34,6 +34,7 @@ static int read_developer(uint64_t);
 static int read_owner(const GscEntityRef *,uint64_t);
 static void revoke(int);
 static void prepare(int);
+static void task_retirement_mark(GscRuntime *v,Task *t){assert(v==&r&&t==&task&&t->context_retired&&t->status==TASK_DEAD);}
 static void stack_wait_queue_retire(Task *t){assert(t==&task);++stackCalls;}
 static void r54_dirty_mark_task(GscRuntime *v,Task *t){assert(v==&r&&t==&task);++dirtyCalls;}
 """
@@ -174,7 +175,7 @@ def body(game):
     implementation+=time[time.index("struct R243TimeRoot {"):time.index("static int r237_bucket(")]
     implementation+=function(storage,"static void task_retire_frames(")
     implementation+=function(read("r232_developer"),"static int developer_runtime_current(")
-    implementation+=state[state.index("static void entity_task_retire("):state.index("static int readonly_context_selected(")]
+    implementation+=state[state.index("static void task_retire_context("):state.index("static int readonly_context_selected(")]
     start=code.index("static Outcome run(")
     return code[:start]+implementation+LIFETIME+code[start:]+PROBE
 

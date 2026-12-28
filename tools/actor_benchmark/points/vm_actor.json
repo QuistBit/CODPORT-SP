@@ -1025,7 +1025,33 @@
     "metrics": [
       {
         "anchor": "if(!r->endon_enabled||r->executing_task||r->entity_entry_depth)return;",
-        "after": "\n    C1PERF_WORK(\"retire_safe_entries\",1);C1PERF_WORK(\"retire_directory\",r->task_count);C1PERF_WORK(\"retire_visited\",r->task_count);"
+        "after": "\n    C1PERF_WORK(\"retire_safe_entries\",1);C1PERF_WORK(\"retire_directory\",r->task_count);"
+      },
+      {
+        "anchor": "r->retire_rescan=0;",
+        "before": "C1PERF_WORK(\"retire_rescans\",1);"
+      },
+      {
+        "anchor": "uint32_t pending=bits[i];",
+        "after": "C1PERF_WORK(\"retire_words\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_endon.inc",
+    "name": "endon_retired_slot",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "Task *task=task_at(r,(int)n);",
+        "after": "C1PERF_WORK(\"retire_visited\",1);"
+      },
+      {
+        "anchor": "task_retirement_mark(r,task);",
+        "before": "C1PERF_WORK(\"retire_pinned\",1);"
       },
       {
         "anchor": "task_results_clear(task);",

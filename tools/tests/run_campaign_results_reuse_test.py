@@ -307,7 +307,7 @@ static void queue_cancelled_slot(Task *slot,int wake) {
     vm->executing_task=NULL;
     assert(s->suspended_nodes==3&&s->suspended_frames==2);
     assert(r237_queue_offer(vm,slot,wake,0));
-    entity_task_retire(slot);
+    entity_task_retire(vm,slot);
     assert(slot->status==TASK_DEAD&&slot->context_retired&&slot->retired_depth==1);
     assert(slot->r237_enqueued&&slot->r237_insertion&&slot->r243_time_root_incarnation);
 }
@@ -386,7 +386,7 @@ static void queue_check(void) {
             assert(nested->results==released&&allocs==prior&&!vm->results_spare&&!slot->results);
             task_results_clear(nested);assert(!tracked&&frees==old+1);
         }
-        entity_task_retire(slot);assert(task_acquire(vm,0)==slot);
+        entity_task_retire(vm,slot);assert(task_acquire(vm,0)==slot);
     }
     assert(!vm->error[0]);
     gsc_runtime_free(vm);program.linked=0;

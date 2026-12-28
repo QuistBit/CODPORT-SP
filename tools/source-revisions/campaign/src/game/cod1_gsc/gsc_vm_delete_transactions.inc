@@ -111,7 +111,7 @@ static int delete_transaction_release_main(GscRuntime *r,const GscEntityRef *ent
            !state_ref_equal(&owner->certificate.owner,entity)||
            memcmp(&owner->certificate,&task->certificate,sizeof(owner->certificate)))
             return rfail(r,line,"freed actor MAIN receipt or task identity changed");
-        r54_dirty_mark_task(r,task);entity_task_retire(task);
+        entity_task_retire(r,task);
         task->retained_owner_refs--;
         memset(owner,0,sizeof(*owner));
     }
@@ -133,8 +133,7 @@ static void delete_transaction_retire_waiters(GscRuntime *r,const GscEntityRef *
                 if(t->frames[k].self.kind==V_ENTITY&&entity_ref_equal(&t->frames[k].self.entity,owner))break;
             if(k==t->depth)continue;
         }
-        r54_dirty_mark_task(r,t);
-        entity_task_retire(t);
+        entity_task_retire(r,t);
         clear_wait_owner(t);t->blast_wait_serial=0;
         memset(t->endon,0,sizeof(t->endon));t->endon_count=0;
     }
@@ -201,7 +200,7 @@ static int delete_transaction_call(GscRuntime *r,const Value *receiver,int line,
         rfail(r,line,"delete transaction host mutated borrowed request or services");goto done;
     }
     if(!delete_transaction_current(&lease)) {
-        if(!r->error[0]){r54_dirty_mark_task(r,lease.task);entity_task_retire(lease.task);ok=1;}goto done;
+        if(!r->error[0]){entity_task_retire(r,lease.task);ok=1;}goto done;
     }
     if(accepted!=1){rfail(r,line,"delete transaction refused: %s",why[0]?why:"host callback failed");goto done;}
     if(!lease.notified){rfail(r,line,"delete transaction omitted death notification");goto done;}

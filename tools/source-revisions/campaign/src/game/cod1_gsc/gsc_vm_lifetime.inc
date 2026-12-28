@@ -65,15 +65,18 @@ static void task_results_clear(Task *task) {
  * at stable addresses. The legacy lifetime selection retains its ceiling. */
 static int task_reserve_next(GscRuntime *r,int line){
     int count=r->extra_capacity;
-    Task **directory;
+    Task **directory;size_t bytes;
     if(r->task_count<task_directory_limit(r))return 1;
     if(!r->expand_map_tasks)return rfail(r,line,"task limit");
     if(count>(INT_MAX-GSC_LIFETIME_TASK_CAPACITY)/2)return rfail(r,line,"task directory overflow");
     count=count?count*2:GSC_LIFETIME_TASK_CAPACITY;
-    if((size_t)count>SIZE_MAX/sizeof(*directory))return rfail(r,line,"task directory overflow");
-    directory=GSC_RUNTIME_CALLOC((size_t)count,sizeof(*directory));
+    bytes=task_directory_bytes(count);
+    if(!bytes)return rfail(r,line,"task directory overflow");
+    directory=GSC_RUNTIME_CALLOC(1,bytes);
     if(!directory)return rfail(r,line,"task directory allocation failed");
     if(r->extra_capacity)memcpy(directory,r->extra_tasks,(size_t)r->extra_capacity*sizeof(*directory));
+    if(r->retire_first)
+        memcpy(directory+count,task_retirement_bits(r),task_retirement_bytes(r->extra_capacity));
     GSC_RUNTIME_FREE(r->extra_tasks);r->extra_tasks=directory;r->extra_capacity=count;
     return 1;
 }
@@ -161,10 +164,12 @@ static Task *task_acquire(GscRuntime *r,int line) {
                 else r->results_spare=released;
             }
         }
+        task_retirement_reuse(r,(unsigned)n);
         task_results_clear(task);
     }
     r54_dirty_mark_task(r,task);
     memset(task,0,sizeof(*task));
+    task->directory_slot=r->lifetime_enabled?(unsigned)n+1u:(unsigned)r->task_count;
     /* Publish only after the old frames, queue metadata and serial are gone.
      * No script, provider or queue dispatch intervenes. */
     if(cancelled)r->results_spare=cancelled;
