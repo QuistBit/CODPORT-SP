@@ -4540,6 +4540,30 @@ void BG_AddPredictableEventToPlayerstate( int newEvent, int eventParm, playerSta
 }
 
 
+/* oldEventSequence is local and can start at zero on a new snapshot
+ * while the player event counter spans a whole mission. Advancing by N
+ * inserts overwrites all but the last MAX_EVENTS pairs. Keep the exact
+ * destination count and ring rotation without replaying overwritten pairs. */
+static void BG_CopyPlayerEventRing( playerState_t *ps, entityState_t *s ) {
+	int first = ps->oldEventSequence;
+	int end = ps->eventSequence;
+	unsigned int target = (unsigned int)s->eventSequence;
+	ps->oldEventSequence = end;
+
+	/* A restored or reset player state does not carry a pending prefix. */
+	if ( first < 0 || first >= end ) return;
+	if ( end - first > MAX_EVENTS ) {
+		target += (unsigned int)( end - first - MAX_EVENTS );
+		first = end - MAX_EVENTS;
+	}
+	for ( ; first < end; ++first, ++target ) {
+		int slot = first & ( MAX_EVENTS - 1 );
+		s->events[target & ( MAX_EVENTS - 1 )] = ps->events[slot];
+		s->eventParms[target & ( MAX_EVENTS - 1 )] = ps->eventParms[slot];
+	}
+	s->eventSequence = (int)target;
+}
+
 /*
 ========================
 BG_PlayerStateToEntityState
@@ -4621,15 +4645,7 @@ void BG_PlayerStateToEntityState( playerState_t *ps, entityState_t *s, qboolean 
 		ps->entityEventSequence++;
 	}
 // end
-	// Ridah, now using a circular list of events for all entities
-	// add any new events that have been added to the playerState_t
-	// (possibly overwriting entityState_t events)
-	for ( i = ps->oldEventSequence; i != ps->eventSequence; i++ ) {
-		s->events[s->eventSequence & ( MAX_EVENTS - 1 )] = ps->events[i & ( MAX_EVENTS - 1 )];
-		s->eventParms[s->eventSequence & ( MAX_EVENTS - 1 )] = ps->eventParms[i & ( MAX_EVENTS - 1 )];
-		s->eventSequence++;
-	}
-	ps->oldEventSequence = ps->eventSequence;
+	BG_CopyPlayerEventRing( ps, s );
 
 	s->weapon = ps->weapon;
 	s->groundEntityNum = ps->groundEntityNum;
@@ -4713,18 +4729,7 @@ void BG_PlayerStateToEntityStateExtraPolate( playerState_t *ps, entityState_t *s
 		ps->entityEventSequence++;
 	}
 
-	// Ridah, now using a circular list of events for all entities
-	// add any new events that have been added to the playerState_t
-	// (possibly overwriting entityState_t events)
-	if ( ps->oldEventSequence > ps->eventSequence ) {
-		ps->oldEventSequence = ps->eventSequence;
-	}
-	for ( i = ps->oldEventSequence; i != ps->eventSequence; i++ ) {
-		s->events[s->eventSequence & ( MAX_EVENTS - 1 )] = ps->events[i & ( MAX_EVENTS - 1 )];
-		s->eventParms[s->eventSequence & ( MAX_EVENTS - 1 )] = ps->eventParms[i & ( MAX_EVENTS - 1 )];
-		s->eventSequence++;
-	}
-	ps->oldEventSequence = ps->eventSequence;
+	BG_CopyPlayerEventRing( ps, s );
 
 	s->weapon = ps->weapon;
 	s->groundEntityNum = ps->groundEntityNum;

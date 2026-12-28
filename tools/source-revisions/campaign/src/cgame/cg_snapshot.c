@@ -125,6 +125,20 @@ static void CG_TransitionEntity( centity_t *cent ) {
 }
 
 
+/* A replacement initial snapshot (including a load) can arrive with
+ * validPPS still set. Seed only the local event ring. Keep view/weapon
+ * prediction and interpolation intact. */
+static void CG_Cod1InitialEvents( const playerState_t *ps ) {
+    playerState_t *out = &cg.predictedPlayerState;
+    if ( !cg.validPPS || !cgs.cod1MapEntities || cgs.gametype != GT_SINGLE_PLAYER ||
+         ps->aiChar || out == ps ) return;
+    out->eventSequence = ps->eventSequence;
+    out->oldEventSequence = ps->oldEventSequence;
+    out->entityEventSequence = ps->entityEventSequence;
+    memcpy( out->events, ps->events, sizeof( out->events ) );
+    memcpy( out->eventParms, ps->eventParms, sizeof( out->eventParms ) );
+}
+
 /*
 ==================
 CG_SetInitialSnapshot
@@ -182,6 +196,7 @@ void CG_SetInitialSnapshot( snapshot_t *snap ) {
 	// set our local weapon selection pointer to
 	// what the server has indicated the current weapon is
 	CG_Respawn();
+    CG_Cod1InitialEvents( &cg.snap->ps );
 
 	for ( i = 0 ; i < cg.snap->numEntities ; i++ ) {
 		state = &cg.snap->entities[ i ];

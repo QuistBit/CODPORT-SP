@@ -3014,9 +3014,15 @@ static void G_RunFrameEntity(int i, gentity_t *ent) {
 		if ( ent->client ) {
 			memset( ent->client->ps.events, 0, sizeof( ent->client->ps.events ) );
 			memset( ent->client->ps.eventParms, 0, sizeof( ent->client->ps.eventParms ) );
-			ent->client->ps.eventSequence = 0;
-			ent->client->ps.oldEventSequence = 0;
-			ent->client->ps.entityEventSequence = 0;
+			/* The CoD player's absolute sequence crosses snapshots. Expiry
+			 * removes old payloads, not the identity of the next event.
+			 * A USE edge later this very tick must still advance that cursor. */
+			if ( g_gametype.integer != GT_SINGLE_PLAYER || ent->client->ps.aiChar ||
+			     !G_Cod1MapEntities() ) {
+				ent->client->ps.eventSequence = 0;
+			}
+			ent->client->ps.oldEventSequence = ent->client->ps.eventSequence;
+			ent->client->ps.entityEventSequence = ent->client->ps.eventSequence;
 		}
 		if ( ent->freeAfterEvent ) {
 			// tempEntities or dropped items completely go away after their event

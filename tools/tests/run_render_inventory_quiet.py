@@ -71,7 +71,12 @@ cgs_t cgs;
 vmCvar_t cg_autoswitch,g_gametype;
 gitem_t bg_itemlist[215];
 int bg_numItems=215;
+void QDECL CG_Printf(const char*msg,...){abort();}
 static snapshot_t snap;
+/* No Actor Benchmark capture is active in this inventory test. */
+int cg_actorDropTrace;
+weapon_t BG_PlayerAmmoIndex(const playerState_t *ps,weapon_t w){abort();}
+weapon_t BG_FindClipForWeapon(weapon_t w){abort();}
 static int sounds,ammoSounds,failures,names,wrongSelections,accepted=1;
 static struct {int time;} level;
 typedef struct {playerState_t ps;struct {int predictItemPickup;} pers;} testClient_t;
@@ -92,6 +97,7 @@ int CG_Cod1AliasPickupItem(int index){return 1;}
 void CG_Cod1PlayWeaponAmmoPickup(int index,int entity){ammoSounds++;}
 void CG_PlayItemPickup(int index,int entity){sounds++;}
 int CG_WeaponIndex(int n,int *bank,int *cycle){abort();return 0;}
+#define G_Cod1MapEntities() (cgs.cod1MapEntities)
 #define G_Printf(...) abort()
 #define G_LogPrintf(...) ((void)0)
 #define trap_SendServerCommand(...) abort()

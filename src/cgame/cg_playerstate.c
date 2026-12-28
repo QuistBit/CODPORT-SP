@@ -222,6 +222,17 @@ void CG_Respawn( void ) {
     /* A new player lifetime may reset the producer counter without rewinding
      * render time. Do not carry casing identities across that boundary. */
     CG_Cod1BrassClear();
+    if ( cgs.cod1MapEntities && cgs.gametype == GT_SINGLE_PLAYER ) {
+        /* The first snapshot of a new lifetime is the baseline. Its
+         * existing ring must not sound like corrected prediction. */
+        const playerState_t *ps = cg.snap ? &cg.snap->ps : NULL;
+        int i;
+        memset( cg.predictableEvents, 0, sizeof( cg.predictableEvents ) );
+        cg.eventSequence = ps && ps->eventSequence > 0 ? ps->eventSequence : 0;
+        for ( i = cg.eventSequence - MAX_EVENTS; i < cg.eventSequence; ++i )
+            if ( i >= 0 ) cg.predictableEvents[i & (MAX_PREDICTED_EVENTS - 1)] =
+                ps->events[i & (MAX_EVENTS - 1)];
+    }
 	CG_Cod1DamageReset();
 	CG_Cod1HudModeReset();
 	// no error decay on player movement
@@ -289,6 +300,8 @@ void CG_CheckPlayerstateEvents_wolf( playerState_t *ps, playerState_t *ops ) {
 		if ( ps->events[i & ( MAX_EVENTS - 1 )] != ops->events[i & ( MAX_EVENTS - 1 )]
 			 || i >= ops->eventSequence ) {
 			event = ps->events[ i & ( MAX_EVENTS - 1 ) ];
+            if ( event == EV_NONE && cgs.cod1MapEntities && cgs.gametype == GT_SINGLE_PLAYER &&
+                 !ps->aiChar && ps->clientNum == cg.clientNum ) continue;
 
 			cent->currentState.event = event;
 			cent->currentState.eventParm = ps->eventParms[ i & ( MAX_EVENTS - 1 ) ];
@@ -303,6 +316,8 @@ void CG_CheckPlayerstateEvents( playerState_t *ps, playerState_t *ops ) {
 	int i;
 	int event;
 	centity_t   *cent;
+    const int native = cgs.cod1MapEntities && cgs.gametype == GT_SINGLE_PLAYER &&
+                       !ps->aiChar && ps->clientNum == cg.clientNum;
 
 	if ( ps->externalEvent && ps->externalEvent != ops->externalEvent ) {
 		cent = &cg_entities[ ps->clientNum ];
@@ -314,6 +329,15 @@ void CG_CheckPlayerstateEvents( playerState_t *ps, playerState_t *ops ) {
 	cent = &cg.predictedPlayerEntity; // cg_entities[ ps->clientNum ];
 	// go through the predictable events buffer
 	for ( i = ps->eventSequence - MAX_EVENTS ; i < ps->eventSequence ; i++ ) {
+        /* GAME may retire the payload of an old slot without restarting
+         * the producer. Absence is neither a new event nor a correction. */
+        if ( native ) {
+            if ( i < 0 ) continue;
+            if ( ps->events[i & (MAX_EVENTS - 1)] == EV_NONE ) {
+                cg.predictableEvents[i & (MAX_PREDICTED_EVENTS - 1)] = EV_NONE;
+                continue;
+            }
+        }
 		// if we have a new predictable event
 		if ( i >= ops->eventSequence
 			 // or the server told us to play another event instead of a predicted event we already issued
@@ -329,9 +353,12 @@ void CG_CheckPlayerstateEvents( playerState_t *ps, playerState_t *ops ) {
 
 			cg.predictableEvents[ i & ( MAX_PREDICTED_EVENTS - 1 ) ] = event;
 
-			cg.eventSequence++;
+            if ( !native ) cg.eventSequence++;
 		}
 	}
+    /* Corrections don't consume a new sequence number. Skipping an
+     * expired slot should not shift the numbers of subsequent shots. */
+    if ( native ) cg.eventSequence = ps->eventSequence;
 }
 
 /*
@@ -358,6 +385,11 @@ void CG_CheckChangedPredictableEvents( playerState_t *ps ) {
 				{
 					int oldEvent = cg.predictableEvents[ i & ( MAX_PREDICTED_EVENTS - 1 ) ];
 					event = ps->events[ i & ( MAX_EVENTS - 1 ) ];
+                    if ( event == EV_NONE && cgs.cod1MapEntities && cgs.gametype == GT_SINGLE_PLAYER &&
+                         !ps->aiChar && ps->clientNum == cg.clientNum ) {
+                        if ( i >= 0 ) cg.predictableEvents[i & (MAX_PREDICTED_EVENTS - 1)] = EV_NONE;
+                        continue;
+                    }
 					cent->currentState.event = event;
 					cent->currentState.eventParm = ps->eventParms[ i & ( MAX_EVENTS - 1 ) ];
                     CG_Cod1BrassCorrectionEvent(cent,oldEvent,event,i);

@@ -613,7 +613,14 @@ void CG_PredictPlayerState( void ) {
 	// non-predicting local movement will grab the latest angles
 	if ( cg_nopredict.integer || cg_synchronousClients.integer
 		 || ( cg.snap->ps.eFlags & EF_MG42_ACTIVE ) ) { // RF, somewhat of a hack, but just disable prediction if on MG42, since it's just not very prediction friendly
-		CG_InterpolatePlayerState( qtrue );
+		/* In the automated USE replay GAME supplies the only usercmd.
+		 * CL's idle local command is unrelated. Interpolate the accepted
+		 * view exactly as in demo playback, without inventing a command. */
+		qboolean replay = cg_synchronousClients.integer && cg.cod1ActorDropPlayback &&
+		                  cgs.localServer && cgs.cod1MapEntities && cgs.gametype == GT_SINGLE_PLAYER &&
+		                  cg.snap->ps.clientNum == cg.clientNum && cg.snap->ps.pm_type == PM_NORMAL &&
+		                  !( cg.snap->ps.eFlags & EF_MG42_ACTIVE );
+		CG_InterpolatePlayerState( replay ? qfalse : qtrue );
 		return;
 	}
 

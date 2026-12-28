@@ -17,6 +17,7 @@ CASES = {
     "damage": (1, "m1garand", "weapon_m1garand", "xmodel/weapon_m1garand", 8, 72, 104),
 }
 DURATION = 8000
+USE_DURATION = 20000
 SERIAL = 781
 TR_GRAVITY = 6  # ABI of the port, not the native drop physics kind.
 
@@ -33,6 +34,10 @@ def command(args, folder, case):
         raise ValueError("the drop observer requires 20 Hz server steps")
     cfg.update(ab_dropTrace="2", rt_trace="2", rt_serial=str(SERIAL),
                con_notifytime="0", ab_dropView=str(int(args.near)))
+    if args.pickup:
+        # Keep the ordinary view and reserve the last command slot for USE.
+        cfg.pop("ab_dropView")
+        cfg["ab_dropUse"]="1"
     cmd = [raw[0], *(s for k,v in cfg.items() for s in ("+set",k,v)), *raw[-2:]]
     encoding = "mbcs" if os.name == "nt" else "utf8"
     if len(cfg)+2 > 32 or len(subprocess.list2cmdline(cmd[1:]).encode(encoding)) >= 1024:
@@ -75,9 +80,148 @@ def parse(text, prefix):
             row["_line"]=line
             yield row
 
-def summarize(text, case, main, size, near=0):
+def observe_pickup(result, rows, renderer, clients, main, size, leader, text):
+    """Report only a matched, single real USE edge, exchange, event and raise."""
+    issues=result["issues"]
+    result["pickup_observed"]=False
+    stages=("walk","cursor","press","exchange","release","ready","event","equipped","summary")
+    records={key:[row for row in rows if row.get("stage")==key] for key in stages}
+    if any(row.get("stage")=="refused" for row in rows):
+        issues.append("use-refused")
+    for key,seq in records.items():
+        if len(seq)!=1:
+            issues.append("expected-one-"+key)
+    result["use"]={key:[{k:v for k,v in row.items() if not k.startswith("_")} for row in seq]
+                   for key,seq in records.items()}
+    # Keep these angles separate. The predicted state may use a newer usercmd,
+    # and the rendered view includes camera motion. Neither implies a failed USE.
+    result["aim_delta_degrees"]={}
+    for key in ("cursor","equipped"):
+        if len(records[key])!=1:
+            continue
+        row=records[key][0]
+        try:
+            server=vector(row["serverAim"],2)
+            result["aim_delta_degrees"][key]={
+                target:tuple(round((v-u+180.0)%360.0-180.0,3)
+                             for u,v in zip(server,vector(row[target],2)))
+                for target in ("predictedAim","cameraAim")}
+        except (KeyError,ValueError):
+            issues.append("invalid-"+key+"-angles")
+    if not all(len(seq)==1 for seq in records.values()) or len(leader)!=1:
+        return
+    walk,cursor,press,swap,release,ready,event,equip,summary=(records[key][0] for key in stages)
+    drop=result["drop"]
+    weapon=drop["wp"]
+    source=drop["ent"]
+    out=swap["ent"]
+    edge=int(press["tick"])
+    landed=walk["target"]
+    def require(ok,label):
+        if not ok:
+            issues.append(label)
+    require(all(walk[k]==drop[k] for k in ("ent","gen","wp","item","model")) and
+            any(c["still"]=="1" and same(c["xyz"],landed) for c in clients),"use-source")
+    require(int(walk["tick"])==bench.BEGIN+5600 and int(leader[0]["moved"])>0 and
+            int(summary["walked"])>0 and summary["walked"]==leader[0]["inputs"] and
+            math.dist(vector(walk["xyz"]),vector(press["xyz"]))>1000 and
+            0<float(press["range"])<=72,"use-approach")
+    require(cursor["hint"]==press["hint"] and int(cursor["hint"])>0 and
+            cursor["ent"]==source and cursor["value"]==press["value"]==drop["item"] and
+            cursor["active"]==press["old"]==walk["old"] and
+            cursor["wp"]==press["wp"]==weapon and
+            int(walk["tick"])<int(cursor["tick"])<edge,"use-hint")
+    require(walk["_line"]<cursor["_line"]<press["_line"]<swap["_line"]<release["_line"]<ready["_line"]
+            and swap["_line"]<event["_line"]<equip["_line"]<summary["_line"] and
+            edge==int(swap["tick"])==int(summary["pressed"]) and
+            int(release["tick"])==edge+50 and
+            summary["edges"]==summary["releases"]=="1" and summary["ready"]=="1",
+            "use-button-order")
+    require(swap["source"]==source and int(out)>0 and out!=source and int(swap["gen"])>0 and
+            swap["old"]==walk["old"] and swap["wp"]==weapon and swap["held"] in ("0",weapon) and
+            swap["class"].lower()=="weapon_fg42" and swap["world"].lower()=="xmodel/weapon_fg42" and
+            swap["oldClip"]==walk["oldClip"] and swap["oldReserve"]==walk["oldReserve"] and
+            0<int(swap["oldClip"])<=20 and 0<=int(swap["oldReserve"])<=120 and
+            same(swap["xyz"],landed),"use-exchange")
+    require(not any(r.get("stage")=="server" and r["ent"]==source and int(r["tick"])>=edge for r in rows),
+            "old-item-still-published")
+    require(event["wp"]==weapon and event["item"]==drop["item"] and event["ammoOnly"]=="0" and
+            event["owned"]=="1" and edge<=int(event["tick"])<=int(equip["tick"]),"pickup-event")
+    require(ready["weapon"]==release["requested"]==weapon and
+            walk["slot"]==press["slot"]==ready["slot"] and int(ready["slot"]) in (1,2) and
+            int(ready["tick"])==int(summary["raised"]) and
+            int(release["tick"])<=int(ready["tick"])<=int(equip["tick"]) and
+            equip["predicted"]==equip["selected"]==equip["weapon"]==weapon,"weapon-switch")
+    require(all(r["clip"]==drop["clip"] and r["reserve"]==drop["reserve"]
+                for r in (swap,ready,event,equip)),"use-ammo")
+    require(equip["ent"]==out and equip["old"]==swap["old"] and equip["item"]==swap["item"] and
+            equip["model"]==swap["model"] and equip["defined"].lower()==swap["world"].lower(),
+            "replacement-definition")
+    listed=re.findall(r"(?m)^\s*"+re.escape(out)+r":ET_ITEM\s+(\S+)",text)
+    require(listed and all(name.lower()==swap["class"].lower() for name in listed),"replacement-class")
+    offered={}
+    shown=[]
+    for row in rows:
+        if row.get("ent")!=out or row.get("stage") not in ("server","client"):
+            continue
+        if row["_line"]<=swap["_line"] or int(row["tick"])<edge:
+            continue
+        good=all(row[k]==swap[k] for k in ("item","model","marked")) and row["still"]=="1" and row["move"]=="0"
+        if row["stage"]=="server":
+            require(good and row["visible"]=="1" and same(row["xyz"],landed),"replacement-snapshot")
+            offered[row["tick"]]=row
+        else:
+            packet=offered.get(row["tick"])
+            world=swap["world"].lower() if int(swap["model"])>0 else "-"
+            require(good and packet and same(row["base"],packet["xyz"]) and same(row["xyz"],landed) and
+                    row["route"]=="weapon-world" and row["world"].lower()==world and
+                    row["submitted"]=="1" and int(row["handle"])>0 and row["handle"]==equip["handle"],
+                    "replacement-client")
+            shown.append(row)
+    require(offered and shown and any(row["frame"]==equip["frame"] and row["tick"]==equip["tick"]
+                                     for row in shown),"missing-replacement")
+    def material(c,until):
+        return any(r.get("stage")=="renderer" and r.get("ent")==c["ent"] and r.get("serial")==str(SERIAL)
+                   and c["_line"]<r["_line"]<until and r.get("route")=="surface"
+                   and r["tick"]==c["frame"] and r["handle"]==c["handle"] and same(r["xyz"],c["xyz"])
+                   and r.get("default")=="0" and int(r["material"])>=0 and r.get("shader","-")!="-"
+                   for r in renderer)
+    require(any(material(c,math.inf) for c in shown),"replacement-material")
+    for mode,ent,observed in (("hint",source,clients),("equip",out,shown)):
+        label=f"abdrop_{ent}_{mode}"
+        rel=f"screenshots/{label}.jpg"
+        req=[r for r in rows if r.get("stage")=="request" and r.get("label")==label and r.get("ent")==ent]
+        saved=[r for r in renderer if r.get("stage")=="capture" and r.get("path")==rel]
+        if len(req)!=1 or len(saved)!=1:
+            issues.append(mode+"-request-or-receipt")
+            continue
+        receipt=saved[0]
+        window=[c for c in observed if req[0]["_line"]<c["_line"]<receipt["_line"]]
+        if not window:
+            issues.append(mode+"-no-client-at-capture")
+            continue
+        c=window[-1]
+        require(int(c["frame"])>=int(req[0]["frame"]) and c["still"]=="1" and
+                max(vector(c["fade"],2))<=.001 and
+                (int(c["tick"])<edge if mode=="hint" else int(c["tick"])>=int(ready["tick"]))
+                and (int(receipt["w"]),int(receipt["h"]))==tuple(size),mode+"-frame")
+        try:
+            sha=jpeg(main/rel,size)
+        except (OSError,ValueError):
+            issues.append(mode+"-jpeg")
+            continue
+        result["shots"].append(dict(path=rel,frame=int(c["frame"]),tick=int(c["tick"]),sha256=sha,
+                                    still=1,fade=vector(c["fade"],2),
+                                    material_same_frame=material(c,receipt["_line"])))
+    if not issues:
+        result["pickup_observed"]=True
+        result["pickup"]="PARTIAL"
+
+
+def summarize(text, case, main, size, near=0, pickup=False):
     """Fail closed on recycled identities, missing receipts or unpaired frames."""
-    if near not in (0,1,2):
+    duration=USE_DURATION if pickup else DURATION
+    if near not in (0,1,2) or (pickup and near):
         raise ValueError("unexpected drop camera mode")
     count,name,classname,world,mag,lo,hi = CASES[case]
     result = dict(case=case,count=count,visual="NOT_TESTED",pickup="NOT_TESTED",
@@ -91,14 +235,15 @@ def summarize(text, case, main, size, near=0):
     if len(re.findall(r"(?m)^\[ActorBench\] begin ",text)) != 1 or \
        "[ActorBench] begin time=1050 seed=2003" not in text or \
        "[ActorBench] pregame start=1 pause=0 catcher=0" not in text or \
-       f"[ActorBench] end time={bench.BEGIN+DURATION}" not in text:
+       f"[ActorBench] end time={bench.BEGIN+duration}" not in text:
         issues.append("benchmark-lifetime")
     if len(samples)<2 or samples[0].get("live")!=str(count) or samples[-1].get("died")!="1":
         issues.append("population-or-death-count")
     leader=list(parse(text,"[ActorBench] leader "))
     witness=list(parse(text,"[ActorBench] witnesses "))
     actions=list(parse(text,"[ActorBench] actions "))
-    if len(leader)!=1 or leader[0].get("steps")!=str(DURATION//50) or leader[0].get("inputs")!="0":
+    if (len(leader)!=1 or leader[0].get("steps")!=str(duration//50) or
+        (int(leader[0]["inputs"])<=0 if pickup else leader[0].get("inputs")!="0")):
         issues.append("invalid-player-command-sequence")
     if len(actions)!=1 or len(witness)!=1:
         issues.append("missing-actor-actions")
@@ -255,6 +400,10 @@ def summarize(text, case, main, size, near=0):
     # A usercmd could produce a separate acquisition. Record an event, never infer one.
     if phases("event"):
         result["events"]=[{k:v for k,v in e.items() if not k.startswith("_")} for e in phases("event")]
+    if pickup:
+        observe_pickup(result,rows,renderer,clients,main,size,leader,text)
+    elif any(phases(key) for key in ("walk","press","release","exchange","ready","equipped","summary")):
+        issues.append("unexpected-use")
     result["issues"]=sorted(set(issues))
     result["complete"]=not issues
     return result
@@ -267,7 +416,9 @@ def options(argv=None):
     p.add_argument("--resolution",type=bench.resolution,default=(960,540))
     p.add_argument("--timeout",type=int,default=300)
     p.add_argument("--source",default="unknown")
-    p.add_argument("--near",nargs="?",const=1,default=0,type=int,choices=(1,2),
+    view=p.add_mutually_exclusive_group()
+    view.add_argument("--pickup",action="store_true",help="walk, aim, use once, release and select via usercmd")
+    view.add_argument("--near",nargs="?",const=1,default=0,type=int,choices=(1,2),
                    help="observe a resting weapon directly (1) or shift the eye 28 units on X (2)")
     for name in ("software","visible","prepare-only"):
         p.add_argument("--"+name,action="store_true")
@@ -276,7 +427,7 @@ def options(argv=None):
         p.error("choose unique cases and a timeout of at least five seconds")
     if any(args.out.is_relative_to(x) for x in (args.game,args.port)):
         p.error("use an output directory outside both installations")
-    return argparse.Namespace(**vars(args),duration=DURATION-1000,warmup=1000,profile=0,
+    return argparse.Namespace(**vars(args),duration=(USE_DURATION if args.pickup else DURATION)-1000,warmup=1000,profile=0,
                               seed=2003,cap=60,commands="fixed",clock_offset=0)
 
 def run(args):
@@ -306,7 +457,7 @@ def run(args):
         bench.store(folder/"launch.json",dict(command=cmds[case],maps=names))
         try:
             text=bench.execute(args,folder,cmds[case])
-            rec=summarize(text,case,folder/"main",args.resolution,args.near)
+            rec=summarize(text,case,folder/"main",args.resolution,args.near,args.pickup)
         except (OSError,RuntimeError,ValueError,KeyError,AssertionError) as err:
             print(f"{case}: {err}",file=sys.stderr)
             rec=dict(case=case,complete=False,visual="NOT_TESTED",pickup="NOT_TESTED",issues=[type(err).__name__])

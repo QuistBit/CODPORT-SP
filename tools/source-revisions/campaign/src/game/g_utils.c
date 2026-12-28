@@ -721,6 +721,13 @@ void G_AddPredictableEvent( gentity_t *ent, int event, int eventParm ) {
 		return;
 	}
 	BG_AddPredictableEventToPlayerstate( event, eventParm, &ent->client->ps );
+	/* Cmd_Activate_f can publish a pickup after the last movement stamp.
+	 * Start its lifetime now, even when the previous event just expired. */
+	if ( g_gametype.integer == GT_SINGLE_PLAYER && !ent->client->ps.aiChar &&
+	     G_Cod1MapEntities() ) {
+		ent->eventTime = level.time;
+		ent->r.eventTime = level.time;
+	}
 }
 
 

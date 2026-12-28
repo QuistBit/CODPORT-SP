@@ -116,7 +116,10 @@ centity_t cg_entities[MAX_GENTITIES];
 vmCvar_t cg_gameType,cg_autoswitch,g_gametype,g_weaponTeamRespawn,g_weaponRespawn;
 gitem_t bg_itemlist[MAX_ITEMS];
 int bg_numItems=MAX_ITEMS;
+void QDECL CG_Printf(const char*msg,...){abort();}
 static snapshot_t snap,next;
+/* No Actor Benchmark capture is active in this inventory test. */
+int cg_actorDropTrace;
 static int sounds,ammoSounds,bankCalls,changes,drops;
 static int cases,wrong2,wrong4,bankOnNew,roots,swaps;
 static struct {int time;} level;

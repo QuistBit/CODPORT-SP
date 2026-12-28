@@ -1023,6 +1023,8 @@ typedef struct {
 
 	/* EV_COD1_WEAPON_AMMO_PICKUP uses the weapon item index. */
 	qboolean cod1WeaponAmmoPickup;
+	/* Admitted only for a local Actor Benchmark input replay. */
+	qboolean cod1ActorDropPlayback;
 } cg_t;
 
 #define NUM_FUNNEL_SPRITES  21

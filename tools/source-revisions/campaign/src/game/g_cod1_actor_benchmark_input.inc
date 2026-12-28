@@ -3,6 +3,9 @@
  * local player's command is supplied here. ClientThink_real, movement,
  * collision and all AI see the normal player and the normal 50 ms tick. */
 #include "bg_cod1_stance.h"
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+#include "g_cod1_actor_benchmark_use.inc"
+#endif
 
 static struct {
     int enabled, follow, direction;
@@ -19,6 +22,9 @@ static void ActorBenchmarkLeaderInit(const char *mode) {
         /* Mode 2 keeps the leader neutral even during a follow run. */
         abLeader.follow=!strcmp(mode,"follow")&&trap_Cvar_VariableIntegerValue("ab_fixed")!=2;
         abLeader.hash=2166136261u;
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+        ActorBenchmarkUseInit(mode);
+#endif
     }
 }
 
@@ -41,8 +47,14 @@ static void ActorBenchmarkRunLeader(gentity_t *ent) {
      * path even when every axis is zero. */
     input.wbuttons=WBUTTON_COD1_STANCE;
     input.weapon=cl->ps.weapon;
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+    if(abUse.stage)ActorBenchmarkUseCommand(ent,elapsed,&input);
+#endif
     cl->pers.cmd=input;
     G_RunClient(ent);
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+    if(abUse.stage)ActorBenchmarkUseResult(ent,&input);
+#endif
     ++abLeader.steps;
     if(input.forwardmove)++abLeader.inputs;
     direction=(cl->ps.origin[0]>x)-(cl->ps.origin[0]<x);
@@ -61,4 +73,7 @@ static void ActorBenchmarkLeaderReport(void) {
     if(abLeader.enabled)
         G_Printf("[ActorBench] leader steps=%u inputs=%u moved=%u turns=%u state=%08x\n",
             abLeader.steps,abLeader.inputs,abLeader.moved,abLeader.turns,abLeader.hash);
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+    if(abLeader.enabled)ActorBenchmarkUseReport();
+#endif
 }

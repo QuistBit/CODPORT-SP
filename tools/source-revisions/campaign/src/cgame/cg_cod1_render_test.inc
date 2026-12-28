@@ -42,6 +42,7 @@ qboolean CG_RenderTestClock(int *time,int *shot) {
 }
 void CG_RenderTestStop(void) {
     cg_actorDropTrace=cg_actorDropView=0;
+    cg.cod1ActorDropPlayback=qfalse;
     if (!cg_renderTestActive) return;
     CG_RenderTestRigsReset();
     memset(&rtc,0,sizeof(rtc));
@@ -61,6 +62,14 @@ void CG_RenderTestStart(void) {
             else {
                 memset(&abShot,0,sizeof(abShot));
                 if(!rtc.installedBsp)cg_actorDropView=RTC_Read("ab_dropView",0,2,0);
+                if(!rtc.installedBsp && !cg_actorDropView && RTC_Read("ab_dropUse",0,1,0) &&
+                   RTC_Read("g_syncronousClients",0,1,0) && RTC_Read("ab_fixed",0,2,0)==1 &&
+                   RTC_Read("ab_duration",0,600000,0)==20000 && RTC_Read("ab_seed",0,999999,0)==2003) {
+                    char mode[32];
+                    int count=RTC_Read("ab_count",0,32,0);
+                    trap_Cvar_VariableStringBuffer("ab_case",mode,sizeof(mode));
+                    cg.cod1ActorDropPlayback=(count==1&&!strcmp(mode,"damage"))||(count==2&&!strcmp(mode,"combat"));
+                }
             }
         }
     }
@@ -241,10 +250,24 @@ static void RTC_Plan(int serial) {
 /* The command is consumed on a subsequent frame. A request is never
  * proof of a capture. The report pairs the actual backbuffer receipt with
  * that frame's CG and renderer records. No console waits or edits to player state. */
-static void CG_ActorDropCapture(const entityState_t *es) {
+static void CG_ActorDropRequest(int ent,const char *mode,int list) {
     char label[48],path[MAX_QPATH];
     fileHandle_t file;
-    int length,still=es->pos.trType==TR_STATIONARY&&es->apos.trType==TR_STATIONARY;
+    int length;
+    Com_sprintf(label,sizeof(label),"abdrop_%d_%s",ent,mode);
+    Com_sprintf(path,sizeof(path),"screenshots/%s.jpg",label);
+    length=trap_FS_FOpenFile(path,&file,FS_READ);
+    if(length>=0){
+        trap_FS_FCloseFile(file);
+        CG_Printf("[ABDrop] stage=skip label=%s reason=existing-file\n",label);
+        return;
+    }
+    CG_Printf("[ABDrop] stage=request label=%s frame=%d ent=%d\n",label,cg.time,ent);
+    if(list)trap_SendConsoleCommand("entitylist\n");
+    trap_SendConsoleCommand(va("rt_capture %s\n",label));
+}
+static void CG_ActorDropCapture(const entityState_t *es) {
+    int still=es->pos.trType==TR_STATIONARY&&es->apos.trType==TR_STATIONARY;
     unsigned bit;
     if(!es->otherEntityNum2 || !es->modelindex2 || cg_paused.integer)return;
     if(!abShot.ent){
@@ -259,18 +282,54 @@ static void CG_ActorDropCapture(const entityState_t *es) {
         else return;
     }else return;
     abShot.mask|=bit;abShot.frame=cg.clientFrame;
-    Com_sprintf(label,sizeof(label),"abdrop_%d_%s",es->number,bit==1?"throw":bit==2?"ground":"late");
-    Com_sprintf(path,sizeof(path),"screenshots/%s.jpg",label);
-    length=trap_FS_FOpenFile(path,&file,FS_READ);
-    if(length>=0){
-        trap_FS_FCloseFile(file);
-        CG_Printf("[ABDrop] stage=skip label=%s reason=existing-file\n",label);
+    CG_ActorDropRequest(es->number,bit==1?"throw":bit==2?"ground":"late",bit==2u);
+}
+/* A server hint and an event have distinct jobs. Keep both observations
+ * separate from the final, client-visible weapon selection. */
+static void CG_ActorDropUse(const entityState_t *es,int handle) {
+    const playerState_t *ps=&cg.snap->ps;
+    int wp,old,clip,stock;
+    const char *world;
+    if(!(abShot.mask&4u)||abShot.item<=0||abShot.item>=bg_numItems)return;
+    wp=bg_itemlist[abShot.item].giTag;
+    if(wp<=WP_NONE||wp>=WP_NUM_WEAPONS||!CW_WeaponDef(wp))return;
+    if(es->number==abShot.ent){
+        if(!(abShot.mask&16u) && es->modelindex==abShot.item && es->modelindex2==abShot.model &&
+           ps->serverCursorHint==HINT_WEAPON && ps->serverCursorHintVal==abShot.item &&
+           !COM_BitCheck(ps->weapons,wp)){
+            abShot.mask|=16u;
+            CG_Printf("[ABDrop] stage=cursor tick=%d frame=%d ent=%d hint=%d value=%d active=%d wp=%d "
+                      "serverAim=%.3f,%.3f predictedAim=%.3f,%.3f cameraAim=%.3f,%.3f\n",
+                      cg.snap->serverTime,cg.time,es->number,ps->serverCursorHint,
+                      ps->serverCursorHintVal,ps->weapon,wp,ps->viewangles[PITCH],ps->viewangles[YAW],
+                      cg.predictedPlayerState.viewangles[PITCH],cg.predictedPlayerState.viewangles[YAW],
+                      cg.refdefViewAngles[PITCH],cg.refdefViewAngles[YAW]);
+            CG_ActorDropRequest(es->number,"hint",0);
+        }
         return;
     }
-    CG_Printf("[ABDrop] stage=request label=%s frame=%d ent=%d\n",label,cg.time,es->number);
-    if(bit==2u)trap_SendConsoleCommand("entitylist\n");
-    trap_SendConsoleCommand(va("rt_capture %s\n",label));
+    if(abShot.mask&32u || es->modelindex<=0 || es->modelindex>=bg_numItems ||
+       bg_itemlist[es->modelindex].giType!=IT_WEAPON || es->pos.trType!=TR_STATIONARY ||
+       es->apos.trType!=TR_STATIONARY || !COM_BitCheck(ps->weapons,wp) ||
+       ps->weapon!=wp || ps->weaponstate!=WEAPON_READY || ps->weaponTime>0)return;
+    old=bg_itemlist[es->modelindex].giTag;
+    if(old<=WP_NONE || old>=WP_NUM_WEAPONS || !CW_WeaponDef(old) ||
+       COM_BitCheck(ps->weapons,old))return;
+    clip=BG_FindClipForWeapon(wp);stock=BG_PlayerAmmoIndex(ps,wp);
+    if(clip<=0||clip>=MAX_WEAPONS||stock<=0||stock>=MAX_WEAPONS)return;
+    world=CW_String(CW_WeaponDef(old),"worldModel");
+    abShot.mask|=32u;
+    CG_Printf("[ABDrop] stage=equipped tick=%d frame=%d ent=%d old=%d item=%d model=%d handle=%d "
+              "defined=%s weapon=%d predicted=%d selected=%d clip=%d reserve=%d "
+              "serverAim=%.3f,%.3f predictedAim=%.3f,%.3f cameraAim=%.3f,%.3f\n",
+              cg.snap->serverTime,cg.time,es->number,old,es->modelindex,es->modelindex2,handle,
+              world&&*world?world:"-",ps->weapon,cg.predictedPlayerState.weapon,cg.weaponSelect,
+              ps->ammoclip[clip],ps->ammo[stock],ps->viewangles[PITCH],ps->viewangles[YAW],
+              cg.predictedPlayerState.viewangles[PITCH],cg.predictedPlayerState.viewangles[YAW],
+              cg.refdefViewAngles[PITCH],cg.refdefViewAngles[YAW]);
+    CG_ActorDropRequest(es->number,"equip",1);
 }
+
 
 static void CG_RenderTestObserved(const centity_t *cent,const char *stage,int handle,int submitted) {
     int id=cent->currentState.number;
@@ -288,7 +347,10 @@ static void CG_RenderTestObserved(const centity_t *cent,const char *stage,int ha
                   stage,handle,submitted,world&&*world?world:"-",
                   es->pos.trBase[0],es->pos.trBase[1],es->pos.trBase[2],
                   cent->lerpOrigin[0],cent->lerpOrigin[1],cent->lerpOrigin[2],cgs.scrFadeAlphaCurrent,cg.viewFade);
-        if(cg_actorDropTrace==2 && submitted)CG_ActorDropCapture(es);
+        if(cg_actorDropTrace==2 && submitted){
+            CG_ActorDropCapture(es);
+            if(cg.cod1ActorDropPlayback)CG_ActorDropUse(es,handle);
+        }
         return;
     }
     if (id<0 || id>=MAX_GENTITIES || !rtc.rowForEntity[id]) return;
