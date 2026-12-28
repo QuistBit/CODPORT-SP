@@ -35,6 +35,11 @@ static int g_frameSliceStage=G_FRAME_SCRIPT,g_frameSliceTime=243800;
 static int gscTestCompleted,gscTestStopRequested,gscTestId=23;
 static int fault,drop,leave,entered,reported,boundary,done,suspended;
 static char message[800];
+static int g_renderTestActive,links;
+static void G_RenderTestLinkScript(void){
+ assert(g_renderTestActive&&g_scriptSliceEntered&&!reported&&!drop&&!boundary);
+ ++links;
+}
 static int (*gscFrameDeadline)(void);
 #define C1FP35_Begin(now) 0
 #define C1FP35_End(a,b,c) ((void)0)
@@ -151,6 +156,16 @@ int main(void){
  start(1);g_scriptSliceEntered=1;
  assert(G_Cod1GscTestRunFrameSlice(g_frameSliceTime,NULL)==1&&drop==1&&leave==1&&!reported);
  g_scriptSliceEntered=0;
+ assert(!links);
+ g_renderTestActive=1;
+ start(0);suspended=3;
+ assert(!G_RunScriptSlice(g_frameSliceTime,budget)&&!links&&!boundary);
+ assert(G_RunScriptSlice(g_frameSliceTime,budget)&&links==1&&boundary==1);
+ start(5);
+ assert(!G_RunScriptSlice(g_frameSliceTime,budget)&&links==1&&!boundary&&reported==1);
+ start(13);
+ assert(!G_RunScriptSlice(g_frameSliceTime,NULL)&&links==1&&!boundary&&reported==1);
+ puts("PASS render-test link dispatch after completion only, including pause and both failures");
  puts("PASS 29 campaign slice outcomes, 4 fixture calls, synchronous startup refusal, graph expiry, actor resume, primary error, owner and cleanup order");
  return 0;
 }

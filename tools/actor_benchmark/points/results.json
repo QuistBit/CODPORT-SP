@@ -1,5 +1,18 @@
 [
   {
+    "path": "game/cod1_gsc/gsc_fixture.c",
+    "name": "classic_frame_finish",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "    r->classic_spare=storage;",
+        "before": "C1PERF_WORK(\"frame_classic_reset\",(size_t)f->local_count*sizeof(*storage->locals)+sizeof(storage->loops));"
+      }
+    ]
+  },
+  {
     "path": "game/cod1_gsc/gsc_vm_results.inc",
     "name": "results_eval_continuation",
     "group": "VM",
@@ -108,7 +121,11 @@
         "after": "C1PERF_END();"
       },
       {
-        "anchor": "        f->classic=GSC_RUNTIME_CALLOC(1,sizeof(*f->classic));",
+        "anchor": "            f->classic=r->classic_spare;",
+        "before": "C1PERF_WORK(\"frame_classic_reused\",sizeof(*f->classic));"
+      },
+      {
+        "anchor": "            f->classic=GSC_RUNTIME_CALLOC(1,sizeof(*f->classic));",
         "before": "C1PERF_WORK(\"frame_classic_bytes\",sizeof(*f->classic)); C1PERF_BEGIN(\"VM\",\"frame_classic_calloc\",-1);",
         "after": "C1PERF_END();"
       },

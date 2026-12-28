@@ -465,6 +465,7 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; Stac
                     StateField *state_fields;int state_field_capacity,state_field_scan_end_plus1;uint32_t state_field_limit;int state_arena_busy;void *state_scratch;size_t state_scratch_bytes;
                     void *r329_cow_scratch;size_t r329_cow_scratch_bytes;
                     ResultsTask *results_spare;
+                    ClassicFrameStorage *classic_spare;
                     ControllerOwners task_owners;
                     uint32_t notify_sources[NOTIFY_GROUPS][NOTIFY_SLOTS/32];
                     uint32_t array_empty_wait[NOTIFY_SLOTS/32];
@@ -599,6 +600,7 @@ static GSC_STATE_INLINE int runtime_private_overlap(const GscRuntime*r,const voi
   (r->state_scratch&&Cod1ModelStringOverlap(p,bytes,r->state_scratch,r->state_scratch_bytes))||
   (r->r329_cow_scratch&&Cod1ModelStringOverlap(p,bytes,r->r329_cow_scratch,r->r329_cow_scratch_bytes))||
   (r->results_spare&&Cod1ModelStringOverlap(p,bytes,r->results_spare,results_task_bytes()))||
+  (r->classic_spare&&Cod1ModelStringOverlap(p,bytes,r->classic_spare,sizeof(*r->classic_spare)))||
   stack_frame_owners_private(r,p,bytes);
 }
 struct Builtin {
@@ -6092,6 +6094,29 @@ static int check_shared_formals(GscRuntime *r,const Func *fn,const Value *args,
     }
     return 1;
 }
+/* One returned classic frame per running map VM. Only a normal return
+ * can detach the allocation. Suspended and retired frames keep their
+ * own storage through unwind. No compact frame or staged INIT enters. */
+static int classic_frame_lane(const GscRuntime *r,const Task *t) {
+    return map_continuation_storage(r)&&r->native_readonly_scan==1&&
+        r->map_actor_animations_enabled&&!r->r55_breakdown_scope&&!r->placed_cohort&&
+        !r->stack_program.words&&!r->error[0]&&r->executing_task==t&&
+        t->serial&&t->status==TASK_READY&&!t->stack&&!t->wait_archive&&!t->context_retired;
+}
+static void classic_frame_finish(GscRuntime *r,Task *t,Frame *f) {
+    ClassicFrameStorage *storage;
+    if(r->classic_spare||!f->classic||f->compact||!f->allocation||
+       !t->results||!classic_frame_lane(r,t)||(unsigned)f->local_count>MAX_LOCALS||
+       (unsigned)f->loop_count>MAX_CONTROL_DEPTH)return;
+    /* The zeroed classic allocation grows its local prefix only in
+     * frame_local_reserve. Event delivery and GC can only write existing
+     * locals. Unlike local_count, loop_count can fall before the pop. */
+    storage=f->classic;
+    memset(storage->locals,0,(size_t)f->local_count*sizeof(*storage->locals));
+    memset(storage->loops,0,sizeof(storage->loops));
+    f->classic=NULL;
+    r->classic_spare=storage;
+}
 static int push_frame_core(GscRuntime *r,Task *task,int fn,const Value *args,const StackValue *reverse_args,
                            int argc,const Value *self,int line) {
     /* After start the linked program and per-runtime admission mask are fixed.
@@ -6137,7 +6162,12 @@ static int push_frame_core(GscRuntime *r,Task *task,int fn,const Value *args,con
         stack_local_init_storage(f->compact,layout,&r->stack_strings);
         stack_owners_track(r,f->compact,bytes);
     }else{
-        f->classic=GSC_RUNTIME_CALLOC(1,sizeof(*f->classic));
+        if(r->classic_spare&&classic_frame_lane(r,task)){
+            f->classic=r->classic_spare;
+            r->classic_spare=NULL;
+        }else{
+            f->classic=GSC_RUNTIME_CALLOC(1,sizeof(*f->classic));
+        }
         if(!f->classic)return rfail(r,line,"control local allocation failed");
         stack_owners_track(r,f->classic,sizeof(*f->classic));
     }
@@ -6178,7 +6208,9 @@ static void task_results_finish(GscRuntime *r, Task *task);
 #include "gsc_vm_r243_thread_start.inc"
 #include "gsc_vm_r243_staged_init.inc"
 #include "gsc_vm_placed_return.inc"
+#define GSC_CLASSIC_FRAME_FINISH 1
 #include "gsc_vm_r243_controller_return.inc"
+#undef GSC_CLASSIC_FRAME_FINISH
 #include "gsc_vm_r243_same_bucket_wait.inc"
 static int spawn(GscRuntime *r,int fn,const Value *args,int argc,const Value *self,int line) {
     Task *task;
@@ -8014,6 +8046,11 @@ void gsc_runtime_free(GscRuntime *runtime) {
     for(n=0;n<runtime->task_count;n++) {
         Task *task=task_at(runtime,n);task_results_clear(task);
         if(runtime->lifetime_enabled)GSC_RUNTIME_FREE(task);
+    }
+    if(runtime->classic_spare) {
+        ClassicFrameStorage *spare=runtime->classic_spare;
+        runtime->classic_spare=NULL;
+        GSC_RUNTIME_FREE(spare);
     }
     if(runtime->results_spare) {
         ResultsTask *spare=runtime->results_spare;

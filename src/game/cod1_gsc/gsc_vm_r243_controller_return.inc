@@ -47,6 +47,9 @@ static int r243_pop_normal_frame(GscRuntime*r,Task*t,int line){
  }
  if(placed_return_matches(r,t,f->fn))return placed_return_pop(r,t,line);
  if(!r243_postinit_return(r,fn)){
+#ifdef GSC_CLASSIC_FRAME_FINISH
+  classic_frame_finish(r,t,f);
+#endif
   frame_release(f);--t->depth;return 1;
  }
  if(r->r243_controller_callback_busy||r->entity_method_busy||r->entity_field_busy||

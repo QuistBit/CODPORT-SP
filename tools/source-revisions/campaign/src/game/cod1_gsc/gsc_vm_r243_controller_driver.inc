@@ -28,6 +28,7 @@ int gsc_runtime_r243_controller_storage_separate(const GscRuntime*r,const void*p
   }
  }
  if(r->results_spare&&Cod1ModelStringOverlap(p,n,r->results_spare,sizeof(*r->results_spare)))return 0;
+ if(r->classic_spare&&Cod1ModelStringOverlap(p,n,r->classic_spare,sizeof(*r->classic_spare)))return 0;
  i=0;
  if(!r->lifetime_enabled||controller_owners_may_overlap(&r->task_owners,r->task_count,p,n))
  for(i=0;i<r->task_count;i++){const Task*t=task_at(r,i);
