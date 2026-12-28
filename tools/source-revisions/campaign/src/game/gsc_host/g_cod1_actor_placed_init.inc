@@ -233,6 +233,27 @@ static int ActorMapTriggerPathEdit(const C1ActorMapCommand*m,const C1GARecord*r)
  int named=0,all=0;
  const char*end;
  if(!q||m->lookNodes||!r||!r->notify||!cod1Actors[m->lease.actorIndex].mapPath.frame)return 0;
+ /* A locomotion waiter can set the slope bindings and enter/leave prone
+  * in this wave, then adjust the pose in a separate UpdateProne. The
+  * command owner checks the bindings, scalar values and stored nodes. */
+ if(q->method==GSC_ACTOR_ANIMATION_PRONE_NODES||q->method==GSC_ACTOR_ANIMATION_ENTER_PRONE||
+    q->method==GSC_ACTOR_ANIMATION_EXIT_PRONE||q->method==GSC_ACTOR_ANIMATION_UPDATE_PRONE){
+  static const GscActorAnimationRequest empty={0};
+  const unsigned i=m->lease.actorIndex;
+  unsigned j,count;
+  if(!cod1Actors[i].alive||cod1Actors[i].turretMount.mounted||
+     cod1Actors[i].mapPath.frame!=cod1FaceFrames[i].frame||
+     memcmp(q->notify,empty.notify,sizeof(q->notify)))return 0;
+  if(q->method==GSC_ACTOR_ANIMATION_ENTER_PRONE||q->method==GSC_ACTOR_ANIMATION_EXIT_PRONE)
+   return !q->scalar_bits[1]&&!q->scalar_bits[2]&&!memcmp(q->animation,empty.animation,sizeof(q->animation));
+  count=q->method==GSC_ACTOR_ANIMATION_PRONE_NODES?3:2;
+  if(count==3&&q->scalar_bits[2])return 0;
+  for(j=0;j<count;j++){
+   const unsigned n=q->animation[j].ordinal;
+   if(!n||n>=C1GA_COUNT||r->notify->pending[n]||r->notify->pendingTick[n])return 0;
+  }
+  return !memcmp(q->animation+count,empty.animation+count,sizeof(q->animation)-count*sizeof(q->animation[0]));
+ }
  target=q->animation[0].ordinal;root=q->animation[1].ordinal;
  if(!target||target>=C1GA_COUNT||
     r->notify->pending[target]||r->notify->pendingTick[target])return 0;

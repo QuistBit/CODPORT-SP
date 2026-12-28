@@ -113,19 +113,31 @@ static int ActorMapProneChange(C1ActorMapCommand*map,C1MapPoseCall*p,
  C1GARecord*r=cod1GenericActors+index;
  C1ActorXAnim*owner=cod1ActorXAnim+index;
  C1MapSetReview a={0};
- int ok=0,live,stage=0;
+ int ok=0,live,stage=0,borrowed=0;
+ C1ActorPoseRead prior;
  C1MapGoalOwner selection;
  const int scripted=map&&!m->owner.actor.mapPath.frame;
  uint64_t identity=owner->identity;
  if(((map==NULL)==(p==NULL))||cod1MapReview||cod1GenericOperation.busy||!r->used||
     !ActorMapFaceBound(index)||!r->revision||r->revision==UINT64_MAX||
-    !r->notify||!r->nodes||!r->names||r->tick!=level.time||
+    !r->notify||!r->nodes||!r->names||
     !identity||identity!=r->notify->ownerIdentity||!ActorLeaseValid(l))goto done;
  if(map){
-  if(map!=m->owner.call->mapCommand||map->q!=m->owner.call->source||
-     !ActorMapReviewOwner(map,&a,0)||
+  if(map!=m->owner.call->mapCommand||map->triggerPose||map->q!=m->owner.call->source)goto done;
+  /* Only the just-closed pose may back this VM instruction. Review
+   * rechecks the trigger receipt on both sides of the external fence.
+   * Keep physical time for the transition and leave the tree clock alone. */
+  if(r->tick!=level.time){
+   if(scripted||!map->q||map->q->method!=v->q.method||
+      (v->q.method!=GSC_ACTOR_ANIMATION_PRONE_NODES&&v->q.method!=GSC_ACTOR_ANIMATION_ENTER_PRONE&&
+       v->q.method!=GSC_ACTOR_ANIMATION_EXIT_PRONE&&v->q.method!=GSC_ACTOR_ANIMATION_UPDATE_PRONE)||
+      !G_Cod1ActorReserveSettled()||!ActorMapTriggerPathEdit(map,r)||
+      !ActorPoseReadBegin(&l->entity,map->now,&prior))goto done;
+   map->triggerPose=&prior;borrowed=1;
+  }
+  if(!ActorMapReviewOwner(map,&a,0)||
      !(scripted?ActorMapScriptedProne(map,&selection,0):ActorMapPathCommandCurrent(map,0)))goto done;
- }else if(v->update||!ActorMapLookFrameCurrent(p)||memcmp(l,&p->clock.owner.lease,sizeof(*l)))goto done;
+ }else if(r->tick!=level.time||v->update||!ActorMapLookFrameCurrent(p)||memcmp(l,&p->clock.owner.lease,sizeof(*l)))goto done;
  stage=1;
  if(v->update||v->weightsChanged){
   if(!v->weightsChanged||!ActorMapProneStage(&a,owner,v)||
@@ -139,6 +151,7 @@ static int ActorMapProneChange(C1ActorMapCommand*map,C1MapPoseCall*p,
  live=ActorProneFence(m);
  if(map)cod1MapReview=NULL;
  if(!live||owner->identity!=identity||!ActorMapFaceBound(index)||
+    (map&&map->triggerPose!=(borrowed?&prior:NULL))||
     (map?!ActorMapReviewOwner(map,&a,1):!ActorMapLookFrameCurrent(p))||
     (a.tx.tree&&!ActorMapReviewRows(&a,r,1)))goto done;
  stage=3;
@@ -152,6 +165,7 @@ static int ActorMapProneChange(C1ActorMapCommand*map,C1MapPoseCall*p,
  }
  ok=1;
 done:
+ if(borrowed)map->triggerPose=NULL;
  if(!ok)G_Printf("[map prone] refused owner=%u tick=%d method=%d stage=%d\n",
     l->entity.slot,level.time,v->q.method,stage);
  C1XAnimDiscard(&a.tx);if(a.items&&a.items!=a.local)free(a.items);

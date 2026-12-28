@@ -12,6 +12,8 @@ FIXTURE = r"""
 #include <string.h>
 #include <stdint.h>
 enum { C1GA_COUNT=12, GSC_ACTOR_ANIMATION_CLEAR=1, GSC_ACTOR_ANIMATION_SET=2,
+       GSC_ACTOR_ANIMATION_PRONE_NODES=3, GSC_ACTOR_ANIMATION_ENTER_PRONE=4,
+       GSC_ACTOR_ANIMATION_EXIT_PRONE=5, GSC_ACTOR_ANIMATION_UPDATE_PRONE=9,
        GSC_ACTOR_ANIMATION_FLAGGED_RESTART=6, GSC_ACTOR_ANIMATION_KNOB_ALL=7,
        GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART=11, GSC_ACTOR_ANIMATION_FLAGGED_ALL=12,
        GSC_ACTOR_ANIMATION_KNOB=14, GSC_ACTOR_INTERRUPT_POINT=15, GSC_ACTOR_ANIMATION_FLAGGED_KNOB=16,
@@ -47,7 +49,7 @@ static c1XAnimRow_t row;
 static const char*name="";
 static int live=1,selected=1;
 typedef struct { int current,alive;unsigned aimNodes154[6];struct {int frame;} mapPath;
- struct {int currentStack[2];} turretMount; } cod1ActorRecord_t;
+ struct {int currentStack[2],mounted;} turretMount; } cod1ActorRecord_t;
 enum { C1_POSE_DEATH_BLEND=3 };
 typedef struct {int count,nextNote,done,open,frame,tick,gameFrame,identity;} C1FaceFrame;
 static cod1ActorRecord_t cod1Actors[1];
