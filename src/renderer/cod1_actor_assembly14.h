@@ -152,24 +152,23 @@ static int C1AA14_SkinJob(void *context,unsigned first,unsigned end){
  }base+=n;
  }return 1;
 }
-/* All parts of one object now share a join. Up to eight bounded skeletons
- * and prepared poses live on the capture caller's stack, never a worker's.
- * This is about 265 KiB on x86/SSE builds; the executable reserves an 8 MiB main
- * stack. No allocation or mutable source data is exposed to the workers. */
+/* Each part reads its own contiguous range of the private world array
+ * built by CaptureInto. It stays immutable through the synchronous join.
+ * No pointer to that array is stored in the queued geometry. */
 static int C1AA14_TrySkin(const c1aa14Resource_t *r,const c1dtTopology_t *topology,
                         const cv14Transform *world,c1aa14Frame_t *frame,
                         unsigned char *cursor,unsigned vertices,const c1aa14MeshView_t *mesh){
- cv14Skeleton posed[C1AA14_PARTS];cnSkinPose_t pose[C1AA14_PARTS];
+ cnSkinPose_t pose[C1AA14_PARTS];
  c1aa14SkinJob job;c1jFp before;unsigned p,s,i,at=0;
  C1J_FpGet(&before);
  if((before.control&63)!=63||(before.mxcsr&0x1f80)!=0x1f80)return 0;
  for(p=0;p<r->partCount;p++){
   const c1aa14Part_t *part=&r->part[p];unsigned first=topology->models[p].firstBone;
-  posed[p]=part->mesh.bind;frame->firstBone[p]=first;frame->partBones[p]=topology->models[p].boneCount;
+  frame->firstBone[p]=first;frame->partBones[p]=topology->models[p].boneCount;
   strcpy(frame->modelName[p],part->source.modelName);
-  for(i=0;i<(unsigned)posed[p].n;i++){posed[p].world[i]=world[first+i];strcpy(frame->boneName[first+i],posed[p].name[i]);}
+  for(i=0;i<(unsigned)part->mesh.bind.n;i++)strcpy(frame->boneName[first+i],part->mesh.bind.name[i]);
   if(!mesh[p].count)continue;
-  if(!CN_SourcePrepareSkinPose(posed+p,pose+p))goto fallback;
+  if(!CN_SourcePrepareSkinWorld(world+first,part->mesh.bind.n,pose+p))goto fallback;
   for(s=0;s<mesh[p].count;s++,at++){
    const cnSourceSurface_t *source=mesh[p].surfaces+s;c1aa14Surface_t *dest=frame->surface+at;
    dest->part=p;dest->lod=(unsigned)mesh[p].lod;dest->localSurface=s;strcpy(dest->material,part->model.skin[mesh[p].lod][s]);dest->vertices=source->numVerts;dest->indexes=source->numIndexes;
@@ -186,7 +185,7 @@ fallback:C1J_FpRestore(&before,0,0);return 0;
 
 static c1aa14Frame_t *C1AA14_CaptureInto(const c1aa14Resource_t *r,const cv14Transform *currentBodyWorld,unsigned bodyBones,cnsArena_t *arena,int full,int sealed,const c1aa14Proofs_t *weightProof,const signed char *levels,cnsArena_t *geometry){
  c1dtModelInput_t inputs[C1AA14_PARTS];c1dtTopology_t topology;cv14Transform world[C1DT_MAX_BONES];unsigned char state[C1DT_MAX_BONES];
- c1aa14Frame_t *frame;unsigned char *cursor;size_t bytes,before;unsigned p,s,i,ns=0,at=0,totalVertices=0;int j,k,w,parallelDone=0;float norm;cv14Skeleton posed;cnSkinPose_t skinPose;
+ c1aa14Frame_t *frame;unsigned char *cursor;size_t bytes,before;unsigned p,s,i,ns=0,at=0,totalVertices=0;int j,k,w,parallelDone=0;float norm;cnSkinPose_t skinPose;
  c1aa14MeshView_t mesh[C1AA14_PARTS];unsigned proofBit=0;size_t metadata,geometryBefore=0;
 #if defined(_MSC_VER) && defined(_M_IX86)
  if(weightProof){unsigned short cw;__asm fnstcw cw
@@ -255,11 +254,11 @@ static c1aa14Frame_t *C1AA14_CaptureInto(const c1aa14Resource_t *r,const cv14Tra
 #endif
  for(p=0;p<r->partCount;p++){
   const c1aa14Part_t *part=&r->part[p];unsigned first=topology.models[p].firstBone,firstSurface=at;
-  if(!parallelDone){posed=part->mesh.bind;
+  if(!parallelDone){
   frame->firstBone[p]=first;frame->partBones[p]=topology.models[p].boneCount;strcpy(frame->modelName[p],part->source.modelName);
-  for(i=0;i<(unsigned)posed.n;i++){posed.world[i]=world[first+i];strcpy(frame->boneName[first+i],posed.name[i]);}
+  for(i=0;i<(unsigned)part->mesh.bind.n;i++)strcpy(frame->boneName[first+i],part->mesh.bind.name[i]);
   if(!mesh[p].count)continue;
-  if(!CN_SourcePrepareSkinPose(&posed,&skinPose))goto bad;
+  if(!CN_SourcePrepareSkinWorld(world+first,part->mesh.bind.n,&skinPose))goto bad;
   for(s=0;s<mesh[p].count;s++,at++){
    const cnSourceSurface_t *source=mesh[p].surfaces+s;c1aa14Surface_t *dest=frame->surface+at;dest->part=p;dest->lod=(unsigned)mesh[p].lod;dest->localSurface=s;strcpy(dest->material,part->model.skin[mesh[p].lod][s]);dest->vertices=source->numVerts;dest->indexes=source->numIndexes;
    dest->vertex=(c1aa14Vertex_t*)cursor;cursor+=C1AA14_Align((size_t)dest->vertices*sizeof(*dest->vertex));dest->index=(unsigned short*)cursor;cursor+=C1AA14_Align((size_t)dest->indexes*sizeof(*dest->index));memcpy(dest->index,source->indexes,(size_t)dest->indexes*sizeof(*dest->index));

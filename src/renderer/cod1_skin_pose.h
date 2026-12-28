@@ -6,12 +6,12 @@
 #include "cod1_native_source14.h"
 #if defined(_MSC_VER) && (defined(_M_X64) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2))
 typedef struct {__m128 yzx,zxy,w;} cnSkinRotation_t;
-typedef struct {const cv14Skeleton *source;cnSkinRotation_t rotation[CV14_BONES];} cnSkinPose_t;
-static int CN_SourcePrepareSkinPose(const cv14Skeleton *source,cnSkinPose_t *out){
- int i;if(!source||!out||source->n<=0||source->n>CV14_BONES)return 0;
- out->source=source;
- for(i=0;i<source->n;i++){
-  __m128 q=_mm_loadu_ps(source->world[i].q);
+typedef struct {const cv14Transform *world;int bones;cnSkinRotation_t rotation[CV14_BONES];} cnSkinPose_t;
+static int CN_SourcePrepareSkinWorld(const cv14Transform *world,int bones,cnSkinPose_t *out){
+ int i;if(!world||!out||bones<=0||bones>CV14_BONES)return 0;
+ out->world=world;out->bones=bones;
+ for(i=0;i<bones;i++){
+  __m128 q=_mm_loadu_ps(world[i].q);
   out->rotation[i].yzx=_mm_shuffle_ps(q,q,_MM_SHUFFLE(3,0,2,1));
   out->rotation[i].zxy=_mm_shuffle_ps(q,q,_MM_SHUFFLE(3,1,0,2));
   out->rotation[i].w=_mm_shuffle_ps(q,q,_MM_SHUFFLE(3,3,3,3));
@@ -34,21 +34,22 @@ static void CN_SourceRotatePrepared(const cnSkinRotation_t *rotation,const float
 static int CN_SourceSkinPrepared(const cnSourceVertex_t *src,
                                const cnSkinPose_t *pose,
                                float xyz[3], float normal[3]) {
-    const cv14Skeleton *sk=pose?pose->source:NULL;
+    const cv14Transform *world=pose?pose->world:NULL;
+    int bones=pose?pose->bones:0;
     const cnSourceWeight_t *w;
     float p[3];
     int i, k;
-    if (!src || !sk || !xyz || !normal || sk->n <= 0 ||
-        sk->n > CV14_BONES || !src->numWeights ||
-        src->numWeights > CN_SOURCE_MAX_WEIGHTS || src->normalBone >= sk->n)
+    if (!src || !world || !xyz || !normal || bones <= 0 ||
+        bones > CV14_BONES || !src->numWeights ||
+        src->numWeights > CN_SOURCE_MAX_WEIGHTS || src->normalBone >= bones)
         return 0;
     CN_SourceRotatePrepared(pose->rotation+src->normalBone, src->normal, normal);
     xyz[0] = xyz[1] = xyz[2] = 0;
     for (i = 0; i < src->numWeights; i++) {
         w = &src->weight[i];
-        if (w->bone >= sk->n) return 0;
+        if (w->bone >= bones) return 0;
         CN_SourceRotatePrepared(pose->rotation+w->bone,w->offset,p);
-        for(k=0;k<3;k++)p[k]+=sk->world[w->bone].p[k];
+        for(k=0;k<3;k++)p[k]+=world[w->bone].p[k];
         for (k = 0; k < 3; k++) xyz[k] += w->weight * p[k];
     }
     for (k = 0; k < 3; k++)
@@ -58,8 +59,16 @@ static int CN_SourceSkinPrepared(const cnSourceVertex_t *src,
 }
 
 #else
-typedef struct {const cv14Skeleton *source;} cnSkinPose_t;
-static int CN_SourcePrepareSkinPose(const cv14Skeleton *source,cnSkinPose_t *out){if(!source||!out||source->n<=0||source->n>CV14_BONES)return 0;out->source=source;return 1;}
-static int CN_SourceSkinPrepared(const cnSourceVertex_t *v,const cnSkinPose_t *p,float xyz[3],float normal[3]){return CN_SourceSkinVertex(v,p?p->source:NULL,xyz,normal);}
+typedef struct {const cv14Transform *world;int bones;} cnSkinPose_t;
+static int CN_SourcePrepareSkinWorld(const cv14Transform *world,int bones,cnSkinPose_t *out){
+ if(!world||!out||bones<=0||bones>CV14_BONES)return 0;
+ out->world=world;out->bones=bones;return 1;
+}
+static int CN_SourceSkinPrepared(const cnSourceVertex_t *v,const cnSkinPose_t *p,float xyz[3],float normal[3]){
+ return p&&CN_SourceSkinVertexWorld(v,p->world,p->bones,xyz,normal);
+}
 #endif
+static int CN_SourcePrepareSkinPose(const cv14Skeleton *source,cnSkinPose_t *out){
+ return source&&out&&CN_SourcePrepareSkinWorld(source->world,source->n,out);
+}
 #endif
