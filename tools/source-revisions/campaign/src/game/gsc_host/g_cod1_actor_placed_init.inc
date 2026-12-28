@@ -933,8 +933,17 @@ static int ActorMapPendingNode(const cod1ActorRecord_t*a,const GscActorAnimation
  if(q->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL||q->method==GSC_ACTOR_ANIMATION_KNOB_ALL||
     q->method==GSC_ACTOR_ANIMATION_FLAGGED_KNOB){
   const unsigned root=q->animation[1].ordinal;
-  if(a->mapPath.source!=GSC_MAP_COMBAT||q->scalar_bits[0]!=0x3f800000u||
-     q->scalar_bits[1]>=0x7f800000u||q->scalar_bits[2]!=0x3f800000u||
+  const int base=a->turretMount.currentStack[0],source=a->mapPath.source;
+  /* Cover and combat can both resume a child of their outgoing MAIN.
+   * For a named leaf, keep the same positive playback domain as gait
+   * and the upper limit of C1XAC_Execute. MapSessionPathCommand still
+   * checks the exact task family before staging and before commit. */
+  const int leaf=q->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL&&
+    ((base==1&&source>=GSC_MAP_COVER_FIRST&&source<=GSC_MAP_COVER_LAST)||
+     (base==2&&source==GSC_MAP_COMBAT));
+  if((source!=GSC_MAP_COMBAT&&!leaf)||q->scalar_bits[0]!=0x3f800000u||
+     q->scalar_bits[1]>=0x7f800000u||
+     (leaf?(q->scalar_bits[2]<0x00800000u||q->scalar_bits[2]>0x42c80000u):q->scalar_bits[2]!=0x3f800000u)||
      (row&&row->flag.token))return 0;
   if(q->method==GSC_ACTOR_ANIMATION_KNOB_ALL){
    if(q->notify[0]||!cod1GenericDefinitions[n].children||(cod1GenericDefinitions[n].flags&3u))return 0;

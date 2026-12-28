@@ -130,6 +130,70 @@ static int G_Cod1GscMapPathTouch(const void*q,const void*o,const GscEntityRef*t,
  return 1;
 }
 @ACTUAL@
+/* ActorDeathLifetime has independent damage and queue controls. Exercise
+ * the actual pending command and node predicates after its positive grant. */
+static void pendingNamedLeaf(cod1ActorRecord_t*a){
+ const cod1ActorRecord_t initial=*a;
+ int checks=0,accepted=0;
+ assert(!a->alive&&a->critical.stack[0]==6&&a->critical.command_count==1&&
+        a->critical.commands[0].operation==1&&a->critical.commands[0].state==6&&!failure);
+ for(int source=GSC_MAP_COMBAT;source<=GSC_MAP_PAIN;++source)
+ for(int base=1;base<=2;++base)for(int change=0;change<32;++change){
+  const int family=(base==1&&source>=GSC_MAP_COVER_FIRST&&source<=GSC_MAP_COVER_LAST)||
+                   (base==2&&source==GSC_MAP_COMBAT);
+  GscActorAnimationRequest q={0};
+  cod1ActorScriptedController_t*m=&a->scriptedController;
+  *a=initial;
+  a->turretMount.currentStack[0]=base;
+  m->currentSource=a->mapPath.source=source;
+  q.method=GSC_ACTOR_ANIMATION_FLAGGED_ALL;
+  q.animation[0].ordinal=14;q.animation[1].ordinal=2;
+  q.scalar_bits[0]=0x3f800000u;q.scalar_bits[1]=0x3e4ccccdu;q.scalar_bits[2]=0x3f666666u;
+  strcpy(q.notify,"cycle");
+  weighted=(c1XAnimRow_t){{1,.75f},{0}};
+  cod1GenericDefinitions[2]=(c1agt14Definition_t){1,0,0};
+  cod1GenericDefinitions[5]=(c1agt14Definition_t){1,0,2};
+  cod1GenericDefinitions[13]=cod1GenericDefinitions[14]=(c1agt14Definition_t){0,0,5};
+  switch(change){
+   case 1:q.scalar_bits[2]=0x3f8ccc99u;break;
+   case 2:q.scalar_bits[2]=0x00800000u;break;
+   case 3:q.scalar_bits[2]=0x42c80000u;break;
+   case 4:q.scalar_bits[1]=0;break;
+   case 5:q.animation[0].ordinal=13;break;
+   case 6:q.animation[1].ordinal=5;q.scalar_bits[1]=0x3dcccccdu;break;
+   case 7:q.scalar_bits[2]=0;break;
+   case 8:q.scalar_bits[2]=0x80000000u;break;
+   case 9:q.scalar_bits[2]=0x007fffffu;break;
+   case 10:q.scalar_bits[2]=0x42c80001u;break;
+   case 11:q.scalar_bits[2]=0xbf800000u;break;
+   case 12:q.scalar_bits[2]=0x7fc00000u;break;
+   case 13:q.scalar_bits[2]=0x7f800000u;break;
+   case 14:q.scalar_bits[0]=0x3f400000u;break;
+   case 15:q.scalar_bits[1]=0xbf800000u;break;
+   case 16:q.scalar_bits[1]=0x7f800000u;break;
+   case 17:weighted.flag.token=15;break;
+   case 18:q.notify[0]=0;break;
+   case 19:q.animation[1].ordinal=13;break;
+   case 20:cod1GenericDefinitions[14].children=1;break;
+   case 21:++m->currentSource;break;
+   case 22:--m->lastSelectionFrame;break;
+   case 23:++a->mapPath.goal;break;
+   case 24:--a->combat.receipt;break;
+   case 25:m->selectionSerial=0;break;
+   case 26:a->alive=1;break;
+   case 27:q.method=GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART;break;
+   case 28:m->invalid=1;break;
+   case 29:failure=2;break;
+   case 30:cod1GenericDefinitions[5].parent=0;break;
+   case 31:a->combat.active=0;break;
+  }
+  int ok=ActorMapPendingCommand(a,&q);
+  assert(ok==(family&&change<=6));++checks;accepted+=ok;failure=0;
+ }
+ *a=initial;
+ assert(checks==896&&accepted==77);
+ printf("PASS %d pending leaf checks, %d grants for cover and combat MAIN families\n",checks,accepted);
+}
 static unsigned restartChecks;
 static void repeatRegistration(cod1ActorRecord_t*a){
  Registration note;
@@ -331,6 +395,7 @@ int main(void){
    m->nativeClass268=a->mapPath.kind=1;
    if(!claim&&!i&&!j&&!k&&category==1){
     const int previous=m->currentSource;
+    if(base==1)pendingNamedLeaf(a);
     for(int gait=1;gait<=3;++gait){
      m->currentSource=a->mapPath.source=gait;
      gaitBucket(a);
@@ -564,7 +629,7 @@ int main(void){
     case 17:step.scalar_bits[2]=0;break;
     case 18:--m->lastSelectionFrame;break;
     }
-    assert(ActorMapPendingCommand(a,&step)==(base==2&&change<=2));
+    assert(ActorMapPendingCommand(a,&step)==(change<=2));
     if(change==18)++m->lastSelectionFrame;
    }
    q.method=GSC_ACTOR_ANIMATION_SET;
