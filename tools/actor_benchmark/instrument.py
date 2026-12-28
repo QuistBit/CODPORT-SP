@@ -422,9 +422,15 @@ def main():
     parser.add_argument("--out", type=Path, help="new directory for the profile overlay")
     parser.add_argument("--hot", action="store_true", help="include high frequency probes")
     parser.add_argument("--no-memory", action="store_true", help="omit explicit memory probes")
+    parser.add_argument("--campaign-route", action="store_true",
+                        help="include fixed-step local command capture and comparison hooks")
     args = parser.parse_args()
     points = load(args.points)
     changes, sites, original = staging(args.root, points, hot=args.hot, trace_memory=not args.no_memory)
+    route = None
+    if args.campaign_route:
+        import campaign_input
+        route = campaign_input.stage(args.root, changes, original, active, once)
     print(f"{len(points)} definitions, {len(sites.rows)} counters, {len(changes)} sources")
     if args.out:
         args.out.mkdir(parents=True, exist_ok=False)
@@ -439,6 +445,8 @@ def main():
                 out.write(b'\n#include "c1draw_hot.h"\n')
         metadata = dict(version=1, sealed_edges=True, sites=sites.rows, hot=args.hot, memory=not args.no_memory,
                         inputs=original)
+        if route:
+            metadata["campaign_input"] = route
         blob = json.dumps(metadata, separators=(",", ":"), sort_keys=True)
         (args.out / "profile.json").write_text(blob + "\n", encoding="ascii")
         parts = [f"#define C1_SITE_COUNT {len(sites.rows)}",
