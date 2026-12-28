@@ -401,12 +401,13 @@ static int thread_expression_bound(const GscProgram *g,const Expr *e){
 }
 /* Only the native scan can prove that adjacent continuation operations
  * are local. A profiler clock is itself a callback. Never carry a read
- * across that observer, a new capture, a statement or a suspension. */
+ * across that observer, a new capture or a suspension. Crossing a local
+ * statement additionally requires results_actor_statement. */
 static int results_local_read(const GscRuntime *r,int checked) {
     return checked && r->native_readonly_scan==1 && !r->r55_breakdown_scope;
 }
-/* Only the current expression's bound, successful read can supply the
- * opening task certificate. No proof survives capturing the receiver,
+/* A successful native guard can supply the opening task certificate
+ * for a local step. No proof survives capturing the receiver,
  * dispatch, re-entry or a yield. A new receiver always goes through
  * state_receiver_after_entry, including its allocation/retirement checks.
  * Non-entity classes (including WORLD) keep their own field authority. */
@@ -1255,10 +1256,11 @@ static int array_container_scan_threshold(const GscRuntime *r) {
 static int array_collect_at_boundary(GscRuntime *,Task *);
 static void array_task_suspend(GscRuntime *,Task *);
 /* A successful native read may cover the next dispatch in this same
- * loop. The GAME actor and program bindings have no side effects on
- * success. No other entity provider, observer, callback or suspended
- * continuation can inherit the read. The caller only crosses local PC
- * changes, statement cleanup and, for SET, a plain current-frame store. */
+ * loop. Successful GAME checks can populate private BSP proofs and
+ * cvar lookup caches. They do not change game state, VM ownership or
+ * event queues. No other entity provider, observer, callback or
+ * suspended continuation can inherit the read. Only local PC and loop
+ * changes, statement cleanup and plain current-frame stores intervene. */
 static int results_actor_statement(GscRuntime *r,Task *task,const ResultsTask *state,int checked){
     const GscReadOnlyContext *c=&r->readonly_context;
     return results_native_entry(r,task,checked)&&task->results==state&&

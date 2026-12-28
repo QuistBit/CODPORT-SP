@@ -416,7 +416,8 @@ static int readonly_context_selected(const GscRuntime *r, const Task *task) {
 }
 /* The selected Session validator only reads its state and the actual GAME
  * allocation table. No script, trap or event dispatch occurs inside this
- * scan. Never retain a result across a VM expression, callback or yield. */
+ * scan. Only adjacent local VM operations that preserve all guarded
+ * roots can share a successful native read. A callback or yield ends it. */
 static int readonly_receivers_live(GscRuntime *r, Task *task, int *read_any) {
     int n;
     const GscEntityRef *last = NULL;

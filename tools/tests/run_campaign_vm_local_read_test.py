@@ -721,6 +721,12 @@ static int program_pair(uint64_t token,uint64_t epoch,uint64_t id){
     assert(!"a statement read cannot call the Session shortcut");
     return 0;
 }
+static int foreign_map(uint64_t receipt){
+    assert(receipt==51);return owner(receipt);
+}
+static int foreign_actor(const GscEntityRef*ref,uint64_t serial){
+    assert(ref->slot==5);return actor(ref,serial);
+}
 static Counts statement_trial(int effect,int link,int watch,int amount){
     Task*t=setup_pair();
     GscBreakdown55 scope={0};
@@ -752,6 +758,21 @@ static Counts statement_trial(int effect,int link,int watch,int amount){
     if(effect==10){instructions[2].kind=I_JZ;instructions[2].expr=0;instructions[2].dest=4;}
     if(effect==11){expressions[0].number=0;expressions[0].integer_value=0;}
     if(effect==12){instructions[1].kind=I_CALL;instructions[1].target=1;instructions[1].argc=0;}
+    /* Same receipt, different provider. A non-actor scan may still be
+     * valid on its own but cannot cover the following statement. */
+    if(effect==13)t->map_certificate.current=foreign_map;
+    if(effect==14)t->certificate.current=runtime.readonly_context.vehicle_current=foreign_actor;
+    if(effect==15){
+        /* The caller retains the computed function while the callee
+         * executes its local statements. Its guard forbids carry. */
+        program.function_ref_mode=runtime.function_refs_enabled=1;
+        program.module_count=1;program.function_program_token=43;
+        expressions[2].kind=E_FUNC_REF;expressions[2].target=2;
+        strcpy(expressions[2].name,"child");strcpy(functions[2].name,"child");
+        expressions[3].kind=E_DYNAMIC_CALL;expressions[3].a=2;expressions[3].b=-1;
+        functions[0].end=1;functions[2].start=1;functions[2].end=6;
+        instructions[1]=instructions[0];instructions[0].kind=I_RETURN;instructions[0].expr=3;
+    }
     assert(push_frame(&runtime,t,0,NULL,0,&t->initial_self,0));
     if(amount==2){
         assert(!run_task_results(&runtime,t,&budget)&&runtime.error[0]&&budget==-1);
@@ -773,13 +794,184 @@ static Counts statement_trial(int effect,int link,int watch,int amount){
     program.dev_blocks=NULL;program.dev_count=0;
     return (Counts){owners,actors,allocations,amount-budget};
 }
+/* The inner switch exits either to the next outer statement or directly
+ * to a recheck of the outer condition. Neither transfer runs a callback. */
+static Counts transfer_trial(int link,int action,int limit){
+    Task*t=setup_pair();
+    Value result={0};
+    WhileNode loop={.cond_expr=1,.body_start=2,.body_end=7};
+    SwitchNode sw={.instruction=2,.selector_expr=1,.body_start=3,.body_end=5,.default_case=-1,.case_count=1};
+    CaseNode label={.kind=GSC_CASE_INTEGER,.integer=1,.body_start=3,.body_end=5,.next_case=-1};
+    int budget=limit;
+    assemble(EMPTY_RETURN);
+    if(link)runtime.readonly_context.developer_after_program=program_pair;
+    runtime.scalar_switch_enabled=program.scalar_switch_mode=1;
+    program.whiles=&loop;program.switches=&sw;program.cases=&label;
+    program.while_count=program.switch_count=program.case_count=1;
+    functions[0].end=8;program.code_count=8;
+    expressions[2]=(Expr){.kind=E_NUMBER,.integer=1};
+    instructions[1]=(Instr){.kind=I_WHILE,.expr=1};
+    instructions[2]=(Instr){.kind=I_SWITCH,.expr=1};
+    instructions[3]=instructions[0];instructions[3].expr=2;
+    instructions[4]=(Instr){.kind=(action&1)?I_BREAK:I_CONTINUE,
+                            .target=action==0?1:action==3?3:2};
+    instructions[5]=instructions[0];
+    instructions[6]=(Instr){.kind=I_BREAK,.target=1};
+    instructions[7]=(Instr){.kind=I_RETURN,.expr=1};
+    t->initial_thread_result=&result;
+    assert(push_frame(&runtime,t,0,NULL,0,&t->initial_self,0));
+    int ok=run_task_results(&runtime,t,&budget);
+    if(action>=2||limit<13+action){
+        const char*why=action==2?"continue cannot target a switch":
+            action==3?"break/continue target is not an active loop":"instruction budget exceeded";
+        assert(!ok&&strstr(runtime.error,why)&&result.kind==V_UNDEFINED);
+        if(action<2)assert(budget==-1);
+    }else{
+        assert(ok&&!runtime.error[0]&&t->status==TASK_DEAD);
+        assert(result.kind==V_NUMBER&&result.number==action&&limit-budget==13+action);
+    }
+    t->initial_thread_result=NULL;task_frames_clear(t);
+    program.whiles=NULL;program.switches=NULL;program.cases=NULL;
+    return (Counts){owners,actors,allocations,limit-budget};
+}
+/* x[1][1] += child() keeps the parent root and first array entry live.
+ * Local x in child() must not replace either. Inject a real replacement
+ * during the first field read and make the next read observable. */
+static int replace_path;
+static int path_classify(void *u,const GscEntityRef*ref,const char*name,char*error,size_t size){
+    Task*t=runtime.executing_task;
+    ResultsPending*p=t->results->pending;
+    Frame*f=t->frames;
+    int answer=classify(u,ref,name,error,size);
+    assert(t->depth==2&&f[0].classic!=f[1].classic);
+    assert(p->path_ready&&p->expression_active&&p->path.count==2&&p->key_index==2);
+    assert(p->path.base.kind==V_ARRAY&&f[0].classic->locals[0].value.array==p->path.base.array);
+    assert(f[1].classic->locals[0].value.kind==(host_reads==1?V_NUMBER:V_UNDEFINED));
+    if(replace_path){
+        Value fresh={0};
+        assert(host_reads==1&&array_new(&runtime,0,&fresh));
+        if(replace_path==1)assert(assignment(&runtime,f,"x",fresh,0));
+        else{
+            int i=array_entry_find(&runtime,p->path.base.array,p->path.keys);
+            assert(i>=0&&runtime.array_entries[i].value.kind==V_ARRAY);
+            runtime.array_entries[i].value=fresh;
+        }
+    }
+    return answer;
+}
+static Counts path_trial(int link,int change){
+    Task*t=setup_pair();
+    Value result={0};
+    int budget=8000;
+    assemble(EMPTY_RETURN);
+    if(link)runtime.readonly_context.developer_after_program=program_pair;
+    runtime.arrays_enabled=program.arrays_mode=runtime.game_array_enabled=1;
+    runtime.r238_array_value_cow_enabled=program.r238_array_value_cow_selected=1;
+    runtime.owned_numeric_delete_enabled=program.owned_numeric_delete_selected=1;
+    runtime.sparse_numeric_arrays_enabled=1;array_index_rebuild55(&runtime);
+    replace_path=change;runtime.entity_fields.classify=path_classify;
+    expressions[2]=(Expr){.kind=E_EMPTY_ARRAY};
+    expressions[6]=(Expr){.kind=E_INDEX,.a=1,.b=0};
+    expressions[7]=(Expr){.kind=E_INDEX,.a=6,.b=0};
+    instructions[0].expr=2;
+    instructions[1]=(Instr){.kind=I_GAME_SET,.dest=7,.expr=0};
+    instructions[2]=(Instr){.kind=I_MUTATE,.dest=7,.expr=3,.op=GSC_MUT_ADD};
+    instructions[3]=(Instr){.kind=I_RETURN,.expr=7};
+    instructions[4]=instructions[5]=instructions[6]=instructions[7]=instructions[0];
+    instructions[5].expr=0;instructions[6].expr=instructions[7].expr=5;
+    functions[0].end=4;functions[2].start=4;
+    t->initial_thread_result=&result;
+    assert(push_frame(&runtime,t,0,NULL,0,&t->initial_self,0));
+    int ok=run_task_results(&runtime,t,&budget);
+    if(change){
+        const char*why=change==1?"captured array root changed":"captured array ancestor changed";
+        assert(!ok&&strstr(runtime.error,why)&&host_reads==1&&result.kind==V_UNDEFINED);
+    }else{
+        assert(ok&&!runtime.error[0]&&t->status==TASK_DEAD&&host_reads==2);
+        assert(result.kind==V_NUMBER&&result.number==2);
+    }
+    task_frames_clear(t);t->initial_thread_result=NULL;
+    return (Counts){owners,actors,allocations,8000-budget};
+}
+/* A sender waits one second, then wakes the listener in its own bucket.
+ * Observe dispatch order at the first field read in each continuation. */
+static int event_order;
+static int event_classify(void*u,const GscEntityRef*ref,const char*name,char*error,size_t size){
+    assert(runtime.now_ms==1001&&r237_bucket(&runtime)==1000);
+    event_order=event_order*10+(int)runtime.executing_task->serial;
+    return classify(u,ref,name,error,size);
+}
+static Counts queue_trial(int link,int stale){
+    Task*listener=setup_pair(),*sender;
+    GscRuntime*r=&runtime;
+    uint64_t generation;
+    Value result={0};
+    int steps;
+    assemble(EMPTY_RETURN);
+    if(link)r->readonly_context.developer_after_program=program_pair;
+    event_order=0;r->entity_fields.classify=event_classify;
+    r->r237_frame_buckets_enabled=program.r237_frame_buckets_selected=1;
+    r->r237_next_insertion=1;r->next_serial=2;
+    expressions[2].kind=E_STRING;strcpy(expressions[2].name,"resume");
+    instructions[1]=(Instr){.kind=I_WAITER,.expr=2};
+    instructions[2]=instructions[3]=instructions[0];instructions[2].expr=5;
+    instructions[4]=(Instr){.kind=I_RETURN,.expr=1};
+    instructions[5]=(Instr){.kind=I_WAIT,.expr=0};
+    instructions[6]=instructions[0];
+    instructions[7]=(Instr){.kind=I_NOTIFY,.expr=2};
+    instructions[8]=instructions[2];
+    instructions[9]=(Instr){.kind=I_RETURN,.expr=0};
+    functions[0].end=5;functions[1].start=5;functions[1].end=program.code_count=10;
+    /* Use the scheduler's normal allocation and retirement of ResultsTask. */
+    listener->results=NULL;listener->initial_thread_result=&result;
+    assert(push_frame(r,listener,0,NULL,0,&listener->initial_self,0));
+    assert(spawn(r,1,NULL,0,&listener->initial_self,0));
+    sender=task_at(r,1);
+    assert(r237_queue_offer(r,listener,0,0)&&listener->r237_insertion==2&&sender->r237_insertion==1);
+    r->executing_task=NULL;r->advancing=0;
+    assert(gsc_r237_frame_begin(r,1000,&generation)&&gsc_r237_run_current_bucket(r,generation));
+    assert(gsc_r237_advance_exclusive(r,generation)&&r237_bucket(r)==1000);
+    assert(listener->status==TASK_EVENT&&!strcmp(listener->event,"resume")&&!listener->r237_enqueued);
+    assert(sender->status==TASK_SLEEP&&sender->wake_ms==1000&&sender->r237_insertion==3);
+    assert(r->r237_next_insertion==4&&!host_reads);
+    steps=MAX_STEPS-r->r237_frame_budget;
+    if(stale)listener->certificate.owner.generation++;
+    assert(gsc_r237_frame_begin(r,1001,&generation)&&gsc_r237_run_current_bucket(r,generation));
+    assert(gsc_r237_advance_exclusive(r,generation)&&r237_bucket(r)==1001);
+    assert(!r->error[0]&&listener->status==TASK_DEAD&&sender->status==TASK_DEAD);
+    assert(!listener->r237_enqueued&&!sender->r237_enqueued&&!sender->context_retired);
+    assert(listener->context_retired==stale&&r->r237_next_insertion==(stale?4:5));
+    assert(event_order==(stale?2:21)&&host_reads==(stale?1:2));
+    assert(stale?result.kind==V_UNDEFINED:result.kind==V_NUMBER&&result.number==1);
+    listener->initial_thread_result=NULL;task_results_clear(listener);task_results_clear(sender);
+    return (Counts){owners,actors,allocations,steps+MAX_STEPS-r->r237_frame_budget};
+}
+static void boundary_cases(void){
+    for(int k=0;k<4;k++){
+        Counts a=transfer_trial(0,k,8000),b=transfer_trial(1,k,8000);
+        assert(a.steps==b.steps&&a.certs>b.certs);
+        if(k<2){
+            for(int link=0;link<2;link++){
+                transfer_trial(link,k,a.steps);
+                transfer_trial(link,k,a.steps-1);
+            }
+            a=queue_trial(0,k);b=queue_trial(1,k);
+            assert(a.steps==b.steps&&a.certs>b.certs&&a.reads>b.reads);
+        }
+        if(k<3){
+            a=path_trial(0,k);b=path_trial(1,k);
+            assert(a.steps==b.steps&&a.certs>b.certs&&a.reads>b.reads);
+        }
+    }
+    puts("PASS nested transfers, budget, parent array captures and R237 sleep/notify order");
+}
 static void statement_cases(void){
-    for(int k=0;k<=12;k++) {
+    for(int k=0;k<=15;k++) {
         Counts a=statement_trial(k,0,0,8000),b=statement_trial(k,1,0,8000);
         Counts c=statement_trial(k,0,1,8000),d=statement_trial(k,1,1,8000);
         assert(a.steps==b.steps&&a.steps==c.steps&&c.steps==d.steps);
         assert(!memcmp(&c,&d,sizeof(c)));
-        if(k==5||k==6||k==7)assert(!memcmp(&a,&b,sizeof(a)));
+        if(k==5||k==6||k==7||k>=13)assert(!memcmp(&a,&b,sizeof(a)));
         else assert(a.certs>b.certs&&a.reads>b.reads);
         printf("edge=%d steps=%d certificates=%d/%d reads=%d/%d\n",k,a.steps,a.certs,b.certs,a.reads,b.reads);
     }
@@ -788,6 +980,7 @@ static void statement_cases(void){
 }
 int main(void){
     int m,one=0;
+    boundary_cases();
     statement_cases();
     composite_program_cases();
     actor_bound_cases();
