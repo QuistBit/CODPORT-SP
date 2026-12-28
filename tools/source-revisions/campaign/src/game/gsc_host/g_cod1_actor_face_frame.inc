@@ -107,7 +107,12 @@ static int ActorFacePoseRead(const GscEntityRef*ref,GscStringCastValue*out,char*
  cod1ActorLease_t lease;const C1FaceFrame*f;const C1GARecord*r;const cod1ActorScriptStrings_t*s;GscStringCastValue value;
  if(!ref||!out||!ActorClockLease(ref,&lease))return -1;
  f=cod1FaceFrames+lease.actorIndex;if(!f->selected)return -1;
- if(!ActorGoalBuffers(ref,sizeof(*ref),out,sizeof(*out),error,size)||ActorGenericPrivate(ref,sizeof(*ref))||ActorGenericPrivate(out,sizeof(*out))||ActorGenericPrivate(error,size))return 0;
+ /* ActorGoalBuffers passes every nonempty span to
+  * G_Cod1EntityStorageProtected -> TurretStoragePrivate ->
+  * ActorGenericPrivate. No intervening callback or write. The
+  * zero-size error span takes the original explicit check. */
+ if(!ActorGoalBuffers(ref,sizeof(*ref),out,sizeof(*out),error,size)||
+    (!size&&ActorGenericPrivate(error,size)))return 0;
  if(!cod1EntityReady||!ActorMapAvailable()||level.spawning||level.restarted||cod1ActorEngineSceneBusyEpoch==ref->epoch||!EntityValidate(NULL,ref)||memcmp(&f->lease,&lease,sizeof(lease)))return 0;
  r=cod1GenericActors+lease.actorIndex;
  if(!r->used||!r->notify||memcmp(&r->lease,&lease,sizeof(lease))||f->runtime!=r->runtime||f->catalog!=r->catalog||f->identity!=r->notify->ownerIdentity)return 0;
