@@ -183,9 +183,16 @@ typedef struct {
     GscEntityRef entity;uint64_t serial;unsigned kind,actorIndex,sentientIndex;
 } cod1ActorLease_t;
 typedef struct {uint64_t serial;GscEntityRef owner;} Cod1ObservationTarget;
-typedef struct {int assigned;uint64_t assignment;float position[3];int changed;} cod1ActorGoalSnapshot_t;
+#include "g_cod1_actor_critical_core.h"
+#include "../qcommon/cod1_actor_may_move14.h"
+typedef struct {uint64_t epoch;unsigned index,generation;} GscNodeRef;
+typedef struct {int assigned;GscNodeRef node;float position[3];uint64_t assignment;int changed;} cod1ActorGoalSnapshot_t;
 typedef struct {
-    struct {struct {int followmin,followmax;} allocation;uint32_t pathWords[246],cell0774;} defaults;
+    uint64_t actorSerial,selectionSerial,lastSelectionFrame;
+    int entered,invalid,force250,currentSource,nativeClass268,timer28,lastCategory258,requestedCategory260;
+} cod1ActorScriptedController_t;
+typedef struct {
+    struct {struct {int followmin,followmax,cell0120,cell025c;} allocation;uint32_t pathWords[246],cell0774;} defaults;
     struct {struct {uint32_t word[5];} row[COD1_SENTIENT_CAPACITY];} observations;
     Cod1ObservationTarget observationTargets[COD1_SENTIENT_CAPACITY];
     struct {int busy,active,model;} motion;
@@ -193,17 +200,19 @@ typedef struct {
     uint64_t positionAssignment,initialGoalAssignment;
     struct {struct {float origin[3];} entity;} nativeData;
     struct {int linked;} spatial;
-    struct {struct {uint64_t serial;} contact;} mapPath;
+    struct {struct {uint64_t serial;} contact;uint64_t frame,goal;int kind,source,category,singleWait,timeout;} mapPath;
+    cod1ActorScriptedController_t scriptedController;
+    int nativeMode264;
     unsigned char rawGoalCell078f;
     unsigned sentientIndex;
     uint64_t serial;
-    struct {int claimedNode40Known,claimedNode40,currentStack[4],currentTop;} turretMount;
-    struct {int active;uint64_t receipt;GscEntityRef enemy;} combat;
+    struct {int claimedNode40Known,claimedNode40,currentStack[4],currentTop,mounted;} turretMount;
+    struct {int active,coverRoot;uint64_t receipt;GscEntityRef enemy;} combat;
     cod1ActorGoalSnapshot_t goal;
     GscEntityRef owner;
     uint64_t goalGraphReceipt,pathGraphReceipt;int alive,nativeDataInitialized,pathPlanning;
     uint32_t rawGoalCell07e4,goalObservationTail[4];int stationaryGoal;
-    struct {int stack[2],top;} critical;
+    cod1ActorCriticalState_t critical;
 } cod1ActorRecord_t;
 typedef struct {
     GscEntityRef owner,enemy;
@@ -684,9 +693,9 @@ static int editCurrent(void*ctx){
  }
  return 1;
 }
-static int mappedTarget(int leader,int same){
+static int mappedFor(int leader,int same,unsigned target){
  cod1ActorLease_t l;
- GscActorGoalRequest in={cod1Sentients[1].owner,cod1Sentients[0].owner},q;
+ GscActorGoalRequest in={cod1Sentients[1].owner,cod1Sentients[target].owner},q;
  C1MapGoalOwner owner={44};
  char why[128]={0};
  in.now_ms=level.time;in.positional=leader?2:1;
@@ -703,6 +712,7 @@ static int mappedTarget(int leader,int same){
  assert(ok?!why[0]:!!why[0]);
  return ok;
 }
+static int mappedTarget(int leader,int same){return mappedFor(leader,same,0);}
 static int mappedOrder(void){return mappedTarget(1,0);}
 static void setupOrder(unsigned state,unsigned previous,int claim,unsigned count,int when,int inrange,float x){
  cod1ActorRecord_t*a=cod1Actors+1;
@@ -808,6 +818,51 @@ static void baseClaims(void){
   assert(!fclose(f));
  }
 }
+/* selected position predicates */
+static void terminalTravel(void){
+ cod1ActorRecord_t*a=cod1Actors+1;
+ cod1ActorScriptedController_t*m=&a->scriptedController;
+ cod1SentientRecord_t*s=cod1Sentients+1;
+ /* node to point, node to player, node to ally, player to ally,
+  * ally to player, and reissuing either leader without replacement. */
+ static const unsigned previous[]={0,0,0,1,2,1,2},targets[]={0,0,2,2,0,0,2};
+ for(int src=2;src<=3;src++)for(int k=0;k<7;k++){
+  const unsigned target=targets[k];
+  cod1SentientRecord_t*t=cod1Sentients+target;
+  cod1ActorLease_t lease;
+  setupOrder(previous[k],previous[k]?3:0,0,2,4930,0,350);
+  assert(ActorGoalLease(&s->owner,&lease));
+  m->actorSerial=a->serial;m->selectionSerial=44;m->entered=1;m->timer28=500;
+  m->lastSelectionFrame=a->mapPath.frame=23;m->currentSource=a->mapPath.source=src;
+  m->lastCategory258=a->defaults.allocation.cell025c=a->mapPath.category=1;
+  a->defaults.allocation.cell0120=2;a->mapPath.goal=a->goal.assignment;
+  a->turretMount.currentStack[0]=4;a->turretMount.currentTop=a->critical.top=1;
+  a->turretMount.currentStack[1]=a->critical.stack[1]=COD1_CRITICAL_STATE;
+  a->critical.native_cell02a4=1;
+  assert(mappedFor(k!=0,0,target));
+  assert(ActorMapPositionOnGraph(&lease,a,9)&&!ActorMapPendingPositionPop(a));
+  assert(Cod1ActorCriticalEnd(&a->critical,0)==COD1_CRITICAL_LEFT);
+  if(k>=5){
+   assert(a->goal.assignment==8&&a->pathGraphReceipt==9&&a->defaults.pathWords[0x380/4]==0x20002);
+   assert(ActorFollowTarget(s)==t&&!ActorMapPendingPositionPop(a));
+   continue;
+  }
+  assert(a->positionAssignment==9&&a->goal.assignment==9&&a->mapPath.goal==8);
+  assert(!a->pathGraphReceipt&&!a->defaults.pathWords[0x380/4]&&ActorMapPendingPositionPop(a));
+  a->mapPath.contact.serial=1;assert(!ActorMapPendingPositionPop(a));a->mapPath.contact.serial=0;
+  if(!k){assert(!s->rawGoal.entityGoal.epoch);continue;}
+  assert(ActorFollowTarget(s)==t);
+#define STALE_LEADER(field) do{++(field);assert(!ActorMapPositionOnGraph(&lease,a,9));--(field);}while(0)
+  STALE_LEADER(s->rawGoal.entityGoal.generation);STALE_LEADER(s->rawGoal.entityGoal.epoch);
+  STALE_LEADER(s->followSerial);STALE_LEADER(t->serial);
+  STALE_LEADER(s->chainGraph);STALE_LEADER(t->chainGraph);STALE_LEADER(cod1SentientByEntity[target]);
+  STALE_LEADER(s->followTime);STALE_LEADER(lease.serial);
+#undef STALE_LEADER
+  s->rawGoal.entityGoal.slot=target?0:2;assert(!ActorMapPositionOnGraph(&lease,a,9));
+  s->rawGoal.entityGoal.slot=target;assert(ActorMapPositionOnGraph(&lease,a,9));
+ }
+ puts("PASS 14 live travel POP transitions, physical positions, player, peer, repeat and stale leaders");
+}
 static void mappedOrders(void){
  cod1ActorRecord_t*a=cod1Actors+1;
  cod1SentientRecord_t*s=cod1Sentients+1;
@@ -855,7 +910,7 @@ static void mappedOrders(void){
  puts("PASS active follow, shared claims and 12 rejected changes during selection");
 }
 int main(void){
-    matrix(0);matrix(1);boundaries();followers();followTravel();pending();replayFollow();mappedOrders();
+    matrix(0);matrix(1);boundaries();followers();followTravel();pending();replayFollow();mappedOrders();terminalTravel();
     return 0;
 }
 """
@@ -900,6 +955,14 @@ def main():
                   method(goal, "ActorGoalReleasePoint", "void"),
                   method(goal, "ActorMapSetDestination")]
         code = code.replace("/* mapped destination methods */", "\n".join(mapped))
+        selection = (host / "gsc_host/g_cod1_actor_locomotion_select.inc").read_text("utf-8")
+        controller = (host / "gsc_host/g_cod1_actor_scripted_controller.inc").read_text("utf-8")
+        route_owner = (SRC / "gsc_host/g_cod1_actor_map_route.inc").read_text("utf-8")
+        shape = [method(selection, name) for name in (
+            "ActorMapGoalReplaced", "ActorMapChangedTravelShape", "ActorMapPendingPositionPop")]
+        shape.extend([method(controller, "ActorMapRawGoalCurrent"),
+                      method(route_owner, "ActorMapPositionFields"), method(route_owner, "ActorMapPositionOnGraph")])
+        code = code.replace("/* selected position predicates */", "\n".join(shape))
         (out/'follow.c').write_text(code,encoding='utf-8')
         subprocess.run(['cl','/nologo','/std:c11','/MT','/W3','/fp:precise','/I',ROOT/'tools/source-revisions/campaign/src/game','/I',SRC/'gsc_host','/I',SRC,
                         *flags,'follow.c','/link','/incremental:no'],cwd=out,check=True)
