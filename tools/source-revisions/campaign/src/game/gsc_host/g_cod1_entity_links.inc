@@ -2,7 +2,7 @@
  * raw native pointer/flags or Actor bootstrap certificate is manufactured. */
 #include "../bg_cod1_scripted_link.h"
 #include "g_cod1_script_record_edge.h"
-typedef struct {GscEntityRef owner,parent;uint32_t next;float local[12],reference[12];int named,brushIndex,triggerKind,triggerDue;uint64_t actorSerial;} C1EntityLink;
+typedef struct {GscEntityRef owner,parent;uint32_t next;float local[12],reference[12];int named,brushIndex,triggerKind,triggerDue,placed;uint64_t actorSerial;} C1EntityLink;
 /* Owned by the same edge as local[]. Keep the name out of the hot
  * entity snapshot. A reused model index cannot renew this binding. */
 typedef struct {
@@ -203,6 +203,8 @@ static int EntityLinkDynamicModel(const GscEntityRef *r){
 static int EntityLinkCapable(const GscEntityRef*r){const gentity_t*e;
  if(!EntityLinkMap()||!r||r->slot>=MAX_GENTITIES||!G_Cod1EntitySameAllocation(r))return 0;
  e=g_entities+r->slot;
+ if(cod1EntityLinks[r->slot].placed || (e->s.cod1TurretVersion && G_Cod1TurretPlacedOwner(r)))
+    return EntityLinkPlacedGun(r,NULL,NULL,0);
  if(cod1ActorByEntity[r->slot]){
     const C1EntityLink *edge=cod1EntityLinks+r->slot;
     uint64_t serial=EntityLinkActor(r);
@@ -265,6 +267,8 @@ static void EntityLinkPose(gentity_t*e,const float*o,const float*a,int interpola
 }
 static int EntityLinkPublishPose(const GscEntityRef*r,gentity_t*e,const float*o,const float*a,int interpolated){
  if(!r||r->slot>=MAX_GENTITIES||g_entities+r->slot!=e)return 0;
+ if(cod1EntityLinks[r->slot].placed)
+    return EntityLinkPlacedGun(r,o,a,interpolated);
  if(G_Cod1TurretFactoryOwns(r))
     return G_Cod1TurretFactoryMove(r,o,a,interpolated);
  EntityLinkPose(e,o,a,interpolated);
@@ -632,7 +636,10 @@ static int EntityLinkInvoke(void*u,const GscEntityLinkRequest*input,char*error,s
     aux->link=FRESH_LINK_ATTACHED;++aux->revision;
     l->owner=q.child;l->actorSerial=actorSerial;
  }
- if(!l->owner.epoch)l->owner=q.child; /* dynamic model or spawnTurret child */
+ if(!l->owner.epoch){
+    l->owner=q.child; /* dynamic model or turret */
+    l->placed=G_Cod1TurretPlacedOwner(&q.child);
+ }
  if(record)memcpy(l->reference,reference,sizeof(reference));
  if(q.tag[0]){cod1LinkTags[q.child.slot]=tag;l->named=1;}
  cod1EntityLinkParents[q.parent.slot]=q.parent;l->parent=q.parent;l->next=cod1EntityLinkHeads[q.parent.slot];memcpy(l->local,local,sizeof(local));cod1EntityLinkHeads[q.parent.slot]=q.child.slot+1;ok=1;

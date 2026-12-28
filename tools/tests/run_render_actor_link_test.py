@@ -55,6 +55,7 @@ def source():
     sm = read("gsc_host/g_cod1_script_model_thread.inc")
     el = read("gsc_host/g_cod1_entity_links.inc")
     rt = read("g_cod1_render_test.inc")
+    registry = read("g_cod1_path_entity_registry.inc")
     main = read("g_main.c")
     spawn = read("g_cod1_mapspawn.h")
     utils = read("g_utils.c")
@@ -70,6 +71,10 @@ def source():
         routine(spawn, "static void SP_cod1_script_model("),
         routine(eh, "static void EntityError("),
         sm[:sm.index("/* A model starts at C4")],
+        # Dynamic model receipts do not create BSP model-thread rows.
+        "static int g_cod1MapEntities=1;",
+        span(registry, "typedef struct {", "static int Cod1PathProjectionActive("),
+        routine(registry, "int G_Cod1PlacedModelThreadCurrent("),
         routine(eh, "int G_Cod1ScriptTreeBeforeClear("),
         span(el, "typedef struct {GscEntityRef owner,parent;", "static int EntityLinkPrivate("),
         span(el, "static int EntityLinkSame(", "void G_Cod1EntityLinkBrushBorn("),
@@ -145,6 +150,8 @@ static int ActorMapAvailable(void){return cod1EntityActive && level.num_entities
 #define ActorOwnerAllowed(q,m) G_Cod1EntitySameAllocation(q)
 #define G_Cod1VehicleScriptTree(...) (abort(),0)
 #define G_Cod1VehicleScriptTag(...) (abort(),0)
+#define EntityLinkPlacedGun(...) (abort(),0)
+#define G_Cod1TurretPlacedOwner(q) 0
 #define G_Cod1TurretFactoryOwns(...) 0
 #define G_Cod1TurretFactoryMovable(...) 0
 #define G_Cod1TurretFactoryMove(...) (abort(),0)

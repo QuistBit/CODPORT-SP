@@ -50,6 +50,8 @@ static ScriptModelThreadOwner scriptModelThreads[MAX_GENTITIES];
 static C1EntityLink cod1EntityLinks[MAX_GENTITIES];
 typedef struct {GscEntityRef owner; int phase;} ScriptMotionAxis;
 static ScriptMotionAxis scriptMotion[MAX_GENTITIES][2];
+#include <stdlib.h>
+#define EntityLinkPlacedGun(...) (abort(),0)
 #define G_Cod1TurretFactoryOwns(q) 0
 #define G_Cod1TurretFactoryMovable(q) 0
 #define G_Cod1TurretFactoryMove(q,o,a,i) 0

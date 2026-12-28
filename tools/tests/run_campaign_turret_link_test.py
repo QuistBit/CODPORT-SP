@@ -1,4 +1,4 @@
-"""Exercise the active spawnTurret owner, linkto and .angles through both map VMs."""
+"""Exercise placed guns, spawnTurret, linkto and .angles through both map VMs."""
 import argparse
 from pathlib import Path
 import subprocess
@@ -12,10 +12,11 @@ OWNER = r"""
 #include "bg_cod1_turret_constructor14.h"
 #include "bg_cod1_turret_target.h"
 #include "cod1_precache.h"
-static struct {
+typedef struct {
  unsigned epoch,incarnation,id,failed,registered[2],complete[2];
  GscSession*session;
-}gscTestItem;
+}GscTestItemScene;
+static GscTestItemScene gscTestItem;
 static int gscTestStopRequested,gscTestCompleted;
 static GscSession*gscTestSession;
 static uint64_t gscTestId;
@@ -46,13 +47,106 @@ void trap_LinkEntity(gentity_t*e){
  if(scenario==5)dummy.generation++;
 }
 """
+PLACED = r"""
+int Q_stricmpn(const char*a,const char*b,int n){return _strnicmp(a,b,n);}
+static int gscTestItemInitialization,modelChecks;
+#define GscTestItemCurrent(s) ((s)->session==gscTestSession&&(s)->id==gscTestId)
+#define GscTestError(...) abort()
+int trap_Cod1ModelPrecache(const cod1ModelPrecache_t*p){abort();return 0;}
+int trap_Cod1ModelResourceReference(const cod1ModelResourceReference_t*in,cod1ModelResourceReference_t*out){
+ assert(!strcmp(in->name,"xmodel/probe_bipod"));
+ *out=*in;
+ if(in->operation==COD1_MODEL_RESOURCE_QUERY){
+  assert(!in->slot);out->slot=5;out->scene=7;
+ }else assert(in->operation==COD1_MODEL_RESOURCE_VALIDATE&&in->slot==5&&in->scene==7);
+ modelChecks++;
+ return 1;
+}
+int G_Cod1ScriptModelResolve(const char*name,const char**path){
+ assert(!strcmp(name,"xmodel/probe_bipod"));*path="xmodel/probe_bipod";return 7;
+}
+#include "gsc_host/g_cod1_turret_factory_model.inc"
+#include "bg_cod1_turret_pose.h"
+#include "bg_cod1_turret_bipod.h"
+#include "bg_cod1_turret_wire.h"
+typedef struct {uint64_t serial;GscEntityRef owner;} Cod1ObservationTarget;
+@RECORD@
+static C1TRecord cod1Turrets[C1T_CAPACITY];
+static unsigned cod1TurretResourceEpoch,cod1TurretAnimatedSkeleton;
+static unsigned cod1TurretBusy,cod1TurretFrameBusyEpoch,cod1TurretMountBusyEpoch;
+static int cod1SentientByEntity[MAX_GENTITIES];
+static struct { int busy; }cod1TurretAnimationOperation;
+typedef struct {GscEntityRef entity;int actorIndex;} cod1ActorLease_t;
+typedef struct {
+ int mounted,currentTop,currentStack[2];GscEntityRef occupiedGun,requestedGun;
+ float parentOrigin[3],parentAngles[3],actorOrigin[3],actorAngles[3],relativeOrigin[3];
+} cod1ActorTurretMount_t;
+static struct { cod1ActorTurretMount_t turretMount; }cod1Actors[1];
+static const GscEntityRef shooter={51,DUMMY+1,19};
+static int TurretMountOccupantLease(const GscEntityRef*ref,cod1ActorLease_t*lease){
+ if(!EntityLinkSame(ref,&shooter)||!g_entities[shooter.slot].inuse)return 0;
+ lease->entity=shooter;lease->actorIndex=0;return 1;
+}
+#define TurretStoragePrivate(p,n) 0
+#define G_Cod1EntityStorageProtected(p,n) 0
+#define G_Cod1ActorPresenceRead(r,a,b,n) (*(a)=cod1ActorByEntity[(r)->slot],1)
+#define Q_stricmp _stricmp
+#define ActorRefEqual(a,b) EntityLinkSame(a,b)
+@FIND@
+@BODYCLASS@
+@OWNER@
+@MASK@
+@MOUNT@
+@VISIBILITY@
+@LINK@
+static void placed(void){
+ C1TRecord*r=cod1Turrets;
+ gentity_t*e=g_entities+DUMMY;
+ memset(cod1Actors,0,sizeof(cod1Actors));
+ cod1TurretResourceEpoch=dummy.epoch;cod1TurretAnimatedSkeleton=1;
+ cod1TurretBusy=cod1TurretFrameBusyEpoch=cod1TurretMountBusyEpoch=cod1TurretAnimationOperation.busy=0;
+ memset(r,0,sizeof(*r));r->owner=dummy;r->used=1;r->modelIndex=5;r->nativeContents=0x200004;
+ r->poseTick=scenario==24?level.time:level.time-50;r->pose.bones=13;r->pose.flash=5;r->pose.q[5][3]=1;r->pose.p[5][0]=4;
+ r->tracking.flags=0x1003u;r->handler=12;r->due=level.time+50;
+ e->s.number=DUMMY;e->inuse=qtrue;e->s.eType=ET_GENERAL;e->s.modelindex=r->modelIndex;
+ e->classname="misc_mg42";e->scriptStatus.scriptEventIndex=-1;e->r.linked=qtrue;
+ e->r.svFlags=SVF_USE_CURRENT_ORIGIN;e->s.cod1TurretVersion=COD1_TURRET_WIRE_VERSION;
+ e->s.cod1TurretGeneration=dummy.generation;e->s.cod1TurretEpochLo=dummy.epoch;e->s.cod1TurretTick=r->poseTick;
+ e->s.origin[0]=2;e->s.origin[1]=2;e->s.origin[2]=3;G_SetOrigin(e,e->s.origin);G_SetAngle(e,e->s.angles);
+ assert(C1TP_WorldFlash(&r->pose,e->r.currentOrigin,e->r.currentAngles,&r->flash));
+ if(scenario!=9&&scenario!=10){
+  g_entities[CAR].s.density=COD1_SCRIPT_MODEL_NET_MARKER;
+  g_entities[CAR].classname="script_model";
+ }
+ if(scenario==24){r->turretClass=1;e->classname="misc_turret";}
+ assert(EntityLinkCapable(&dummy)&&!G_Cod1TurretFactoryOwns(&dummy));
+ switch(scenario){
+  case 11:e->classname="misc_turret";break;
+  case 12:r->owner.generation++;break;
+  case 13:e->s.cod1TurretEpochLo++;break;
+  case 14:e->s.modelindex++;break;
+  case 15:e->s.cod1TurretVersion=0;break;
+  case 16:gscFactoryTurretSerial=4;gscFactoryTurrets->present=1;gscFactoryTurrets->owner=dummy;break;
+  case 25:e->s.pos.trBase[0]++;break;
+  case 26:cod1TurretBusy=1;break;
+  case 27:e->s.cod1TurretTick++;break;
+  case 28:cod1TurretMountBusyEpoch=1;break;
+  case 29:cod1TurretAnimationOperation.busy=1;break;
+  case 30:cod1TurretFrameBusyEpoch=1;break;
+  case 31:r->nativeContents=0;break;
+  case 32:e->tagName="tag_other";break;
+ }
+}
+"""
 CHECK = r"""
 static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n){
  const char*text=NULL;
  if(!strcmp(path,"maps/trip.gsc"))
   text="main(){m=getent(\"m\",\"targetname\");d=getent(\"d\",\"targetname\");maps\\vehicle::mount(d,m);}";
  if(!strcmp(path,"maps/vehicle.gsc"))
-  text=scenario==1?"mount(d,m){d linkto(m,\"absent\",(0,0,0),(0,0,0));}":
+  text=scenario>=8&&scenario<=32&&scenario!=9&&scenario!=10?"mount(d,m){d linkto(m);wait 0.05;d unlink();}":
+   scenario==9?"mount(d,m){d linkto(m,\"tag_test\",(2,0,0),(0,0,0));wait 0.05;d unlink();}":
+   scenario==1||scenario==10?"mount(d,m){d linkto(m,\"absent\",(0,0,0),(0,0,0));}":
    "mount(d,m){d linkto(m,\"tag_test\",(2,0,0),(0,0,0));d.angles=(1,2,3);"
    "d.angles=m.angles;wait 0.05;d unlink();}";
  if(!text)return 0;src->data=text;src->size=strlen(text);src->token=NULL;return 1;
@@ -69,6 +163,8 @@ static void setup(GscSession*s,uint64_t id){
  gscTestItem.epoch=42;gscTestItem.incarnation=1;gscTestItem.complete[1]=gscTestItem.registered[1]=1;
  g_entities[CAR].s.density=COD1_VEHICLE_NET_MARKER;
  g_entities[CAR].r.currentOrigin[1]=2;g_entities[CAR].r.currentAngles[1]=90;
+ memset(cod1Turrets,0,sizeof(cod1Turrets));
+ if(scenario>=8&&scenario<=32){placed();return;}
  r->owner=dummy;r->session=s;r->sessionId=id;r->program=11;r->serial=gscFactoryTurretSerial=9;
  r->itemIncarnation=1;r->itemEpoch=42;r->present=r->committed=1;r->registry=1;r->resource=&def;
  weapon.weaponId=1;q.time=level.time;
@@ -109,6 +205,89 @@ static void trial(int stack,int bad){
  MUST(gsc_session_load(s,"maps/trip.gsc",1,&id,error,sizeof(error)));
  if(stack)MUST(gsc_session_select_stack_vm(s,id,error,sizeof(error)));
  setup(s,id);
+ if(bad>=8&&bad<=32){
+  C1TRecord *gun=cod1Turrets,old;
+  C1EntityLink *edge=cod1EntityLinks+DUMMY;
+  cod1ActorTurretMount_t *mount=&cod1Actors->turretMount;
+  GscEntityRef actor;
+  ok=gsc_session_start(s,id,level.time,error,sizeof(error));
+  if((bad>=10&&bad<=16)||bad>=25){
+   MUST(!ok&&!edge->parent.epoch&&!edge->placed&&!updates);
+  }else{
+   MUST(ok&&edge->parent.epoch&&edge->placed&&edge->named==(bad==9)&&!updates);
+   old=*gun;
+   if(bad==19)gun->flash.position[0]++;
+   if(bad==20)car.generation++;
+   if(bad==21)e->s.cod1TurretVersion=0;
+   if(bad==22)gun->pose.bones--;
+   if(bad==23)edge->placed=0;
+   if(bad>=19&&bad<=23){
+    MUST(!G_Cod1EntityLinkRunEntity(e)&&!updates&&e->s.pos.trType==TR_STATIONARY);
+   }else{
+    MUST(G_Cod1EntityLinkRunEntity(e)&&updates==1&&e->s.pos.trType==TR_INTERPOLATE);
+    MUST(fabsf(e->r.currentOrigin[1]-(bad==9?8:2))<0.001f);
+    MUST(fabsf(e->r.currentOrigin[0]-(bad==9?0:2))<0.001f);
+    gun->actor=shooter;g_entities[shooter.slot].inuse=bad!=18;
+    mount->mounted=1;mount->currentStack[0]=3;mount->requestedGun=mount->occupiedGun=dummy;
+    memcpy(mount->parentOrigin,e->r.currentOrigin,12);memcpy(mount->parentAngles,e->r.currentAngles,12);
+    mount->relativeOrigin[2]=-37;
+    if(bad==17)mount->parentOrigin[1]++;
+    tagX=13;g_entities[CAR].r.currentOrigin[1]=9;
+    if(bad!=9)g_entities[CAR].r.currentAngles[1]=180;
+    if(bad==17||bad==18){
+     MUST(!G_Cod1EntityLinkRunEntity(e)&&updates==1);
+    }else{
+     MUST(G_Cod1EntityLinkRunEntity(e)&&updates==2);
+     MUST(fabsf(e->r.currentOrigin[1]-(bad==9?24:11))<0.001f);
+     MUST(fabsf(gun->flash.position[1]-(bad==9?28:15))<0.001f);
+     MUST(fabsf(gun->flash.forward[1]-1)<0.001f&&mount->relativeOrigin[2]==-37);
+     MUST(TurretMountOwnerCurrent(gun,level.time,&actor)&&EntityLinkSame(&actor,&shooter));
+     MUST(!memcmp(mount->parentOrigin,e->r.currentOrigin,12)&&!memcmp(mount->parentAngles,e->r.currentAngles,12));
+     MUST(!memcmp(g_entities[shooter.slot].r.currentOrigin,(float[]){0,0,0},12));
+     {
+      entityState_t wire=e->s;
+      c1tpWorldFlash_t sample;
+      MUST(C1TW_Valid(&wire,level.time)&&wire.cod1TurretTick==old.poseTick);
+      MUST(C1TP_WorldFlash(&gun->pose,wire.pos.trBase,wire.apos.trBase,&sample));
+      MUST(!memcmp(&gun->flash,&sample,sizeof(sample)));
+      if(bad==24)MUST(old.poseTick==level.time);
+      wire.apos.trType=TR_STATIONARY;MUST(!C1TW_Valid(&wire,level.time));
+      wire=e->s;wire.pos.trDelta[1]=1;MUST(!C1TW_Valid(&wire,level.time));
+      wire=e->s;wire.apos.trTime=1;MUST(!C1TW_Valid(&wire,level.time));
+      wire=e->s;wire.pos.trDuration=1;MUST(!C1TW_Valid(&wire,level.time));
+      wire=e->s;wire.apos.trType=wire.pos.trType=TR_LINEAR;MUST(!C1TW_Valid(&wire,level.time));
+     }
+     for(int i=0;i<2;i++){
+      level.time+=50;level.framenum++;
+      MUST(gsc_session_r237_frame_begin(s,id,level.time,&generation,error,sizeof(error)));
+      MUST(gsc_session_r237_run_current_bucket(s,id,generation,error,sizeof(error)));
+      MUST(gsc_session_r237_advance_exclusive(s,id,generation,error,sizeof(error)));
+     }
+     MUST(!edge->parent.epoch&&!edge->named&&edge->placed&&e->s.pos.trType==TR_STATIONARY);
+     MUST(EntityLinkCapable(&dummy)&&G_Cod1EntityLinkRunEntity(e)&&updates==2);
+     old.flash=gun->flash;old.actor=shooter;
+     MUST(!memcmp(gun,&old,sizeof(old))&&C1TW_Valid(&e->s,level.time));
+     MUST(TurretMountOwnerCurrent(gun,level.time,&actor)&&EntityLinkSame(&actor,&shooter));
+     MUST(mount->relativeOrigin[2]==-37&&fabsf(gun->flash.position[1]-(bad==9?28:15))<0.001f);
+     MUST(EntityLinksRetire(&dummy,0)&&!edge->placed&&!edge->owner.epoch);
+    }
+   }
+  }
+  MUST(gsc_session_destroy(s,error,sizeof(error)));return;
+ }
+ if(bad>=33){
+  entityState_t previous;
+  char model[MAX_QPATH]="xmodel/probe_bipod";
+  /* Exercise the unmodelled constructor and the real model adoption path.
+   * A nonzero version cannot turn a factory owner into a placed owner. */
+  r->modelIndex=e->s.modelindex=0;r->modelPath=e->model=NULL;r->model[0]=0;
+  memset(&r->modelResource,0,sizeof(r->modelResource));modelChecks=0;
+  if(bad==34)e->s.cod1TurretVersion=COD1_TURRET_WIRE_VERSION;
+  MUST(!G_Cod1TurretPlacedOwner(&dummy)&&EntityLinkCapable(&dummy));
+  previous=e->s;previous.modelindex=7;
+  MUST(G_Cod1TurretFactorySetModel(&dummy,model,error,sizeof(error))==1&&modelChecks==2);
+  MUST(!memcmp(&e->s,&previous,sizeof(previous))&&GscTurretFactoryBody(r)&&EntityLinkCapable(&dummy));
+ }
  MUST(G_Cod1TurretFactoryThreadRead(&dummy,&proof));
  if(bad==2)r->committed=0;
  if(bad==3)revision++;
@@ -118,7 +297,7 @@ static void trial(int stack,int bad){
   MUST(!ok&&updates==(bad==5));
   if(bad!=1)MUST(!proof.current(&proof.owner,proof.serial));
  }else{
-  MUST(ok&&reads==1&&updates==2&&cod1EntityLinks[DUMMY].named);
+  MUST(ok&&reads==1&&updates==2&&cod1EntityLinks[DUMMY].named&&!cod1EntityLinks[DUMMY].placed);
   MUST(e->r.currentAngles[1]==90&&e->s.apos.trType==TR_STATIONARY&&proof.current(&proof.owner,proof.serial));
   MUST(!G_Cod1TurretFactoryMove(&dummy,NULL,(float[]){1,NAN,3},0)&&e->r.currentAngles[1]==90);
   if(bad==6)car.generation++;
@@ -146,7 +325,8 @@ static void trial(int stack,int bad){
  MUST(gsc_session_destroy(s,error,sizeof(error)));
 }
 int main(void){
- for(int i=0;i<2;i++)for(int j=0;j<8;j++)trial(i,j);
+ for(int i=0;i<2;i++)for(int j=0;j<35;j++)trial(i,j);
+ puts("PASS placed MG42 and misc_turret, link and unlink, gunner, muzzle, stale resources and leases, both VMs");
  puts("PASS turret owner, linkto, angles, moving vehicle tag, detach and stale state in two VMs");
 }
 """
@@ -159,13 +339,23 @@ def source():
     links = (GAME / "gsc_host/g_cod1_entity_links.inc").read_text(encoding="utf-8")
     pre = player.PRE.split("void G_SetOrigin(")[0]
     pre = pre.replace("@MODEL@", section("g_cod1_entity_host.h", "typedef struct {\n    cod1SpatialActorKey_t", "/* This state belongs"))
-    pre = "\n".join(line for line in pre.splitlines() if not line.startswith("#define G_Cod1TurretFactory"))
+    pre = "\n".join(line for line in pre.splitlines() if not line.startswith(("#define G_Cod1TurretFactory", "#define EntityLinkPlacedGun", "#define G_Cod1TurretPlacedOwner")))
     utils = (GAME / "g_utils.c").read_text(encoding="utf-8")
 
     def routine(function):
         first = utils.index("void " + function + "(")
         return utils[first:utils.index("\n}", first) + 2]
 
+    turret = "gsc_host/g_cod1_turret_host.inc"
+    mount = "gsc_host/g_cod1_turret_mount_host.inc"
+    placed = (PLACED.replace("@RECORD@", section(turret, "#define C1T_CAPACITY", "static int TurretAnimationGunSamples"))
+              .replace("@FIND@", section(turret, "static C1TRecord *TurretFind(", "int G_Cod1TurretInitialMaskCurrent("))
+              .replace("@BODYCLASS@", section(turret, "static int TurretBodyClass(const C1TRecord *r", "/* Placed entities"))
+              .replace("@OWNER@", section(turret, "int G_Cod1TurretPlacedOwner(", "typedef struct {"))
+              .replace("@MASK@", (GAME / "gsc_host/g_cod1_turret_navigation_mask.inc").read_text(encoding="utf-8"))
+              .replace("@MOUNT@", section(mount, "static int TurretMountOwnerCurrent(", "/* Real CM movement"))
+              .replace("@VISIBILITY@", section(host, "static int ScriptThreadTurretCurrent(const GscEntityRef *ref", '#include "g_cod1_actor_placed_init.inc"'))
+              .replace("@LINK@", section(host, "static int EntityLinkPlacedGun(const GscEntityRef *ref", '#include "g_cod1_actor_map_clock.inc"')))
     return "\n".join([
         pre, routine("G_SetOrigin"), routine("G_SetAngle"), OWNER,
         section("gsc_host/g_cod1_turret_factory.inc", "typedef struct {\n int present,", "/* Only a committed native spawn"),
@@ -173,12 +363,14 @@ def source():
         section(host, "static int EntityGetAngles(", "static int ScriptSetModelReady("),
         span(links, "typedef struct {GscEntityRef owner,parent;", "static void EntityVisitBorn("),
         span(links, "static int EntityLinkSame(", "void G_Cod1EntityLinkBrushBorn("),
+        "int G_Cod1TurretPlacedOwner(const GscEntityRef*);",
+        "static int EntityLinkPlacedGun(const GscEntityRef*,const float*,const float*,int);",
         span(links, "static int EntityLinkCapable(", "/* Scripted action state"),
         span(links, "static void EntityLinkPose(", "/* A normal record"),
         span(links, "static int EntityLinkDetachChecked(", "/* GAME 450C0"),
         span(links, "int G_Cod1TriggerLinkEnabled(", "/* Only a bound immediate item"),
         span(player.TEST, "static int lookup(", "static int script("),
-        CHECK,
+        placed, CHECK,
     ])
 
 

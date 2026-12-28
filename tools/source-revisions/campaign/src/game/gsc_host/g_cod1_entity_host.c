@@ -1846,6 +1846,7 @@ static void ScriptMotionRetireAllocation(const GscEntityRef*previous){
 }
 
 #include "g_cod1_entity_delete.inc"
+static int EntityLinkPlacedGun(const GscEntityRef*,const float*,const float*,int);
 #include "g_cod1_entity_links.inc"
 #include "g_cod1_script_record_visit.inc"
 #include "g_cod1_actor_route.inc"
@@ -1893,6 +1894,57 @@ static int EntityVisibilityPlaced(const GscEntityRef *ref){
 }
 
 #include "g_cod1_actor_placed_init.inc"
+/* Only a live native placed gun can publish through a placed edge. Its
+ * wire version alone cannot select this validation. The
+ * factory uses a separate constructor and its own trajectory receipts. */
+static int EntityLinkPlacedGun(const GscEntityRef *ref,const float *origin,const float *angles,int interpolated){
+    const C1EntityLink *edge=cod1EntityLinks+ref->slot;
+    gentity_t *e=g_entities+ref->slot;
+    C1TRecord *gun;
+    cod1ActorTurretMount_t *mount=NULL;
+    c1tpWorldFlash_t flash;
+    GscEntityRef actor;
+    cod1ActorLease_t lease;
+    unsigned contents;
+    float o[3],a[3];
+    if(!EntityVisibilityPlaced(ref) || G_Cod1TurretFactoryOwns(ref) ||
+       !(gun=TurretFind(ref)) || cod1TurretMountBusyEpoch || cod1TurretAnimationOperation.busy ||
+       !G_Cod1TurretNavigationMask(ref,&contents) || contents!=0x200004u ||
+       edge->actorSerial || edge->triggerKind || edge->brushIndex ||
+       (edge->owner.epoch ? !edge->placed || !EntityLinkOwner(ref) : edge->placed || edge->parent.epoch) ||
+       e->tagParent || e->tagName || e->teamchain || e->teammaster || e->item || e->neverFree ||
+       e->s.apos.trType!=e->s.pos.trType ||
+       (e->s.pos.trType!=TR_STATIONARY && (!edge->parent.epoch || e->s.pos.trType!=TR_INTERPOLATE)) ||
+       memcmp(e->s.pos.trBase,e->r.currentOrigin,12) || memcmp(e->s.apos.trBase,e->r.currentAngles,12) ||
+       memcmp(e->s.origin,e->r.currentOrigin,12) || memcmp(e->s.angles,e->r.currentAngles,12) ||
+       memcmp(e->s.cod1TurretAngles,gun->controls,sizeof(gun->controls)) ||
+       e->s.cod1TurretAnimated!=gun->animated ||
+       memcmp(e->s.cod1TurretPhases,gun->phases,sizeof(gun->phases)) ||
+       memcmp(e->s.cod1TurretWeights,gun->weights,sizeof(gun->weights)))return 0;
+    if(gun->actor.epoch){
+        if(!TurretMountOwnerCurrent(gun,level.time,&actor) || !EntityLinkSame(&actor,&gun->actor) ||
+           !TurretMountOccupantLease(&actor,&lease))return 0;
+        mount=&cod1Actors[lease.actorIndex].turretMount;
+    }else if(gun->actor.generation || gun->actor.slot)return 0;
+    if(!C1TW_Valid(&e->s,level.time))return 0;
+    if(!origin && !angles)return 1;
+    if(!origin || !angles || !edge->parent.epoch || !edge->placed ||
+       !C1TP_WorldFlash(&gun->pose,e->r.currentOrigin,e->r.currentAngles,&flash) ||
+       memcmp(&flash,&gun->flash,sizeof(flash)) ||
+       !C1TP_WorldFlash(&gun->pose,origin,angles,&flash))return 0;
+    /* Detaching can pass the live entity arrays. Keep all reads before
+     * publication. Never tick the gun or move its occupant here. Its next
+     * collision fit consumes the new parent and the unchanged local offset. */
+    memcpy(o,origin,sizeof(o));memcpy(a,angles,sizeof(a));
+    EntityLinkPose(e,o,a,interpolated);
+    gun->flash=flash;
+    if(mount){
+        memcpy(mount->parentOrigin,o,sizeof(o));
+        memcpy(mount->parentAngles,a,sizeof(a));
+    }
+    return 1;
+}
+
 #include "g_cod1_actor_map_clock.inc"
 #include "g_cod1_actor_map_ready.inc"
 #include "g_cod1_actor_map_record.inc"
