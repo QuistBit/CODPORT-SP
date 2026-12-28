@@ -62,6 +62,7 @@ static gclient_t g_clients[2];
 static struct {int maxclients,time,restarted,spawning,num_entities;gclient_t*clients;}level;
 static int current,reciprocal,itemLive,vehicle,loop;
 static unsigned capturedGeneration=2;
+static unsigned navigationRole[2],spanVisit,spanFault;
 #define CONTENTS_ITEM 256
 #define CONTENTS_TRIGGER 0x40000000
 typedef struct {uint64_t selection,serial;} C1CWItem;
@@ -74,6 +75,7 @@ static int Cod1PathVehicle(const GscEntityRef*q){return q->slot==1?vehicle:0;}
 static void G_Cod1TriggerMultipleTouch(void){}
 static void G_FreeEntity(void){}
 static int G_Cod1EntityCapture(gentity_t*e,GscEntityRef*out){
+ if(spanFault&&e==g_entities+1&&++spanVisit==spanFault)g_entities[spanFault-1].s.eFlags^=8;
  out->slot=(unsigned)(e-g_entities);if(loop){out->generation=capturedGeneration;out->epoch=3;}return e->inuse;
 }
 static int G_Cod1EntitySameAllocation(const GscEntityRef*q){return current&&q&&q->slot<2;}
@@ -296,9 +298,13 @@ static int role;
 static unsigned cameraReads,teleportReads;
 #define G_Cod1ScriptHelperCurrent(q) (++cameraReads,role==2)
 #define G_Cod1TeleportEffectCurrent(q) (++teleportReads,role==3)
-#define G_Cod1ActorPathRead(q,v) 0
-#define G_Cod1PlayerLifetimeValue(ref) ((cod1PlayerLifetime_t){0})
-#define G_Cod1PlayerLifetimeSameCompleted(p) 0
+static int G_Cod1ActorPathRead(const GscEntityRef*q,cod1ActorPathView_t*v){
+ if(navigationRole[q->slot]!=2)return 0;
+ v->linked=1;v->flags=0x1000|q->slot;v->contents=CONTENTS_BODY;
+ return 1;
+}
+#define G_Cod1PlayerLifetimeValue(q) ((cod1PlayerLifetime_t){navigationRole[(q)->slot]==3?17:0})
+#define G_Cod1PlayerLifetimeSameCompleted(p) ((p)->completion==17)
 #define Cod1PathEntityTurretCurrent(q) (role==6 && cod1PathEntities[(q)->slot].kind==10)
 #define Cod1NavigationTriggerMask(q,m,out) 0
 #define Cod1NavigationModelMask(q,m,out) 0
@@ -537,6 +543,123 @@ static void checkHelperGates(void){
  loop=0;
  puts("PASS camera and teleport shape guards, owner loss, full replay and both masks");
 }
+
+/* Each Begin reclassifies the live entity. Flip every retained byte in
+ * turn while no receipt is published, then replace the entire live body.
+ * Neither a matching old payload nor an empty marker is a grant. */
+static void checkFreshNavigationImage(void){
+ C1NWView*view=cod1NavigationWorld.rows+1;
+ C1NWRow row;
+ gentity_t*e=g_entities+1;
+ unsigned char*head=(unsigned char*)e+offsetof(gentity_t,s);
+ unsigned char*stored=cod1NavigationWorld.span[1];
+ unsigned char*tag=(unsigned char*)view;
+ unsigned count=0;
+ uint64_t id=0,stale;
+ const unsigned masks[]={0x820011,0x2820011};
+ memset(g_entities,0,sizeof(g_entities));memset(cod1PathEntities,0,sizeof(cod1PathEntities));
+ current=1;role=1;loop=1;level.num_entities=2;
+ e->inuse=e->neverFree=1;e->s.number=1;
+ for(unsigned k=0;k<2;k++){
+  unsigned mask=masks[k];
+  for(unsigned j=0;j<sizeof(e->s)+sizeof(e->r);j++)head[j]=(unsigned char)(k?j:~j);
+  e->s.number=1;
+  for(unsigned i=0;i<sizeof(*view)+C1NW_SPAN;i++){
+   if(i<sizeof(*view))tag[i]^=0x5a;
+   else stored[i-sizeof(*view)]^=0xa5;
+   stale=id;
+   assert(G_Cod1NavigationWorldBegin(mask,&id)&&id!=stale&&view->full==1);
+   assert(Cod1NavigationWorldRow(1,mask,&row));
+   assert(!memcmp(view->owner,&row,sizeof(view->owner)));
+   assert(!memcmp(view->state,&row.state,sizeof(view->state)));
+   assert(!memcmp(view->shape,(unsigned char*)&row.shape+C1NW_TAIL,sizeof(view->shape)));
+   assert(!memcmp(stored,head+C1NW_HEAD,C1NW_SPAN));
+   assert(!G_Cod1NavigationWorldCurrent(stale)&&G_Cod1NavigationWorldCurrent(id));
+   G_Cod1NavigationWorldEnd(id);count++;
+  }
+  /* Leave stale active bytes after an empty header. Change generation
+   * while the physical body stays the same, then drop the entire span. */
+  e->inuse=0;assert(G_Cod1NavigationWorldBegin(mask,&id)&&view->full==~0u);
+  G_Cod1NavigationWorldEnd(id);e->inuse=1;++capturedGeneration;
+  assert(G_Cod1NavigationWorldBegin(mask,&id)&&view->full==1);
+  assert(Cod1NavigationWorldRow(1,mask,&row)&&row.ref.generation==capturedGeneration);
+  assert(!memcmp(view->owner,&row,sizeof(view->owner)));
+  G_Cod1NavigationWorldEnd(id);
+  memset(head+C1NW_HEAD,0,C1NW_SPAN);assert(G_Cod1NavigationWorldBegin(mask,&id)&&!view->full);
+  stored[0]^=1;assert(G_Cod1NavigationWorldCurrent(id));G_Cod1NavigationWorldEnd(id);
+  stale=id;role=0;
+  assert(!G_Cod1NavigationWorldBegin(mask,&id)&&id==stale);role=1;
+ }
+ capturedGeneration=2;loop=0;
+ printf("PASS %u retained-byte repairs and full row changes, both masks\n",count);
+}
+
+/* Adjacent owner variants cannot leak an Actor or a completed player
+ * into another allocation. The independent single-slot classifier and
+ * the complete world must agree down to owner padding on every step. */
+static void checkNavigationTransitions(void){
+ const unsigned masks[]={0x820011,0x2820011};
+ uint64_t id=0,stale;
+ unsigned tested=0;
+ uintptr_t start=(uintptr_t)&cod1NavigationWorld,end=start+sizeof(cod1NavigationWorld);
+ assert(!Cod1PathWorldOverlap((void*)(start-8),8,(void*)start,end-start));
+ assert(!Cod1PathWorldOverlap((void*)end,8,(void*)start,end-start));
+ for(unsigned j=1;j<=8;j++){
+  assert(Cod1PathWorldOverlap((void*)(start-8+j),8,(void*)start,end-start));
+  assert(Cod1PathWorldOverlap((void*)(end-j),8,(void*)start,end-start));
+ }
+ level.num_entities=level.maxclients=2;level.clients=g_clients;
+ loop=role=current=1;vehicle=runtimeKind=turretLive=0;
+ for(unsigned k=0;k<2;k++){
+  const unsigned mask=masks[k];
+  assert(!G_Cod1NavigationWorldBegin(mask,&cod1NavigationWorld.epoch));
+  assert(!G_Cod1NavigationWorldBegin(mask,(uint64_t*)(void*)(end-sizeof(id))));
+  for(unsigned cycle=0;cycle<64;cycle++){
+   memset(g_entities,0,sizeof(g_entities));memset(g_clients,0,sizeof(g_clients));
+   memset(cod1PathEntities,0,sizeof(cod1PathEntities));++capturedGeneration;++level.time;
+   for(unsigned i=0;i<2;i++){
+    unsigned type=(cycle>>(i*2))&3;
+    gentity_t*e=g_entities+i;
+    navigationRole[i]=type;e->s.number=i;e->inuse=type!=0;
+    if(type==1)e->neverFree=1;
+    if(type==2||type==3){
+     e->r.linked=1;e->r.contents=CONTENTS_BODY;
+     if(cycle&16)e->s.cod1TurretTick=11+cycle;
+     if(cycle&32)e->r.embedded.number=55+cycle;
+    }
+    if(type==3){
+     e->health=30;e->client=g_clients+i;
+     e->client->ps.clientNum=i;e->client->pers.connected=CON_CONNECTED;
+    }
+   }
+   stale=id;
+   assert(G_Cod1NavigationWorldBegin(mask,&id)&&id!=stale&&G_Cod1NavigationWorldCurrent(id));
+   for(unsigned i=0;i<2;i++){
+    C1NWRow row;C1NWView*v=cod1NavigationWorld.rows+i;
+    assert(Cod1NavigationWorldRow(i,mask,&row));
+    if(!navigationRole[i]){assert(!row.active&&v->full==~0u);continue;}
+    assert(row.kind==(navigationRole[i]==1?1:navigationRole[i]+2));
+    assert(!memcmp(v->owner,&row,sizeof(v->owner)));
+    assert(!memcmp(v->state,&row.state,sizeof(v->state)));
+    assert(!memcmp(v->shape,(unsigned char*)&row.shape+C1NW_TAIL,sizeof(v->shape)));
+    if(v->full)assert(!memcmp(cod1NavigationWorld.span[i],(unsigned char*)&g_entities[i]+C1NW_HEAD,C1NW_SPAN));
+   }
+   G_Cod1NavigationWorldEnd(id);++tested;
+  }
+  /* A later capture corrupts an earlier row. The second case changes
+   * the current row on the independent replay inside Begin. */
+  for(unsigned mode=1;mode<=2;mode++){
+   stale=id;spanVisit=0;spanFault=mode;
+   assert(!G_Cod1NavigationWorldBegin(mask,&id)&&id==stale&&!cod1NavigationWorld.receipt);
+   assert(spanVisit==mode);spanFault=0;
+   assert(G_Cod1NavigationWorldBegin(mask,&id)&&G_Cod1NavigationWorldCurrent(id));
+   G_Cod1NavigationWorldEnd(id);
+  }
+ }
+ capturedGeneration=2;navigationRole[0]=navigationRole[1]=0;loop=0;
+ printf("PASS %u adjacent navigation roles, overlap edges and four capture faults\n",tested);
+}
+
 static int passed,rejected;
 static unsigned comparisons;
 static void checkBytes(unsigned mask,const C1NWRow*row){
@@ -776,6 +899,8 @@ int main(void){
  checkNavigationSpan();
  checkNavigation();
  checkEmptyRecords();
+ checkFreshNavigationImage();
+ checkNavigationTransitions();
  checkHelperGates();
  printf("PASS world rows=%d refused=%d flags=%d\n",passed,rejected,fields);
  return 0;
