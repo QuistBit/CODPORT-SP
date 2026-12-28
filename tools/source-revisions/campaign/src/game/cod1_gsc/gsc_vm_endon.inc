@@ -124,6 +124,7 @@ static int endon_matches_owner(const GscRuntime *r,const Task *task,
 static int endon_matches(const GscRuntime *r,const Task *task,const GscEntityRef *owner,const char *event) {
     return endon_matches_owner(r,task,owner,event,0);
 }
+static void results_cancel_event(const GscRuntime *,Task *);
 static void endon_cancel_source(GscRuntime *r,const VmEventSource *source,const char *event) {
     int n;if(!r->endon_enabled)return;
     for(n=0;n<r->task_count;n++) {
@@ -144,6 +145,9 @@ static void endon_cancel_source(GscRuntime *r,const VmEventSource *source,const 
             if(source->scope==EVENT_ENTITY)
                 native_turret_endon_cancelled(r,task,&source->entity,event,0);
             r54_dirty_mark_task(r,task);
+            /* Only this cancellation can attest to an undelivered event.
+             * Leave the borrowed continuation intact until physical reuse. */
+            if(task->status==TASK_EVENT)results_cancel_event(r,task);
             task->status=TASK_DEAD;task_retire_frames(task);task->context_retired=1;
             clear_wait_owner(task);task->blast_wait_serial=0;
             memset(task->endon,0,sizeof(task->endon));task->endon_count=0;

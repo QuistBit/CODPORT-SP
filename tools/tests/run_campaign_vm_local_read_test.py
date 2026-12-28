@@ -443,6 +443,130 @@ static void cancelled_recycled_cases(void){
     puts("PASS endon during partial call or store, GC, timer, waittill, delivered payload and slot transfer");
 }
 
+/* The child, not the caller, owns the event binding. Leave an array in
+ * the last pending argument across collection, then cancel, deliver or
+ * resume. The method variant adds an ancestor node and stays ineligible. */
+enum { NESTED_DIRECT,NESTED_RECEIVER,NESTED_SPARSE,NESTED_DEEP,NESTED_DELIVER,
+       NESTED_RESUME,NESTED_OTHER_RETIRE,NESTED_CHANGED_WAIT,NESTED_CHANGED_ENDON,
+       NESTED_EXTRA_ACTIVE,NESTED_CHANGED_MODE,NESTED_BAD_KEY,NESTED_BAD_TAG,
+       NESTED_BAD_OWNER,NESTED_REENTRY,NESTED_PIN,NESTED_COUNT };
+static void nested_event_case(int which){
+    static char modules[1][MAX_MODULE_PATH]={"fixture"};
+    static const ResultsTask clean;
+    GscRuntime *r=&runtime;
+    Task *t,*source;
+    ResultsTask *s;
+    int budget=8000,deep=which==NESTED_DEEP;
+    int take=which==NESTED_DIRECT||which==NESTED_RECEIVER||which==NESTED_SPARSE||which==NESTED_PIN;
+    size_t head=0,tail=0;
+    uint64_t frame,serial;
+    Value *last=NULL;
+    memset(r,0,sizeof(*r));memset(&program,0,sizeof(program));
+    r->program=&program;program.linked=program.r237_frame_buckets_selected=1;
+    program.modules=modules;program.module_count=1;
+    r->lifetime_enabled=r->expand_map_tasks=r->r237_frame_buckets_enabled=1;
+    r->r243_controller_enabled=r->r243_thread_start_enabled=r->endon_enabled=1;
+    r->next_serial=1;r->entity_sequence_busy=r->advancing=1;
+    assert(r243_time_root_construct(r)&&r237_owner_stamp(r));
+    r->entity_sequence_busy=r->advancing=0;
+    t=task_acquire(r,0);assert(t&&t==task_at(r,0));
+    source=bind_task(1);
+    t->serial=serial=r->next_serial++;t->status=TASK_READY;
+    t->initial_self=source->initial_self;t->certificate=source->certificate;
+    t->map_certificate=source->map_certificate;r->executing_task=t;
+    prepare_recycled(deep,MAX_PARAMS);
+    r->events_enabled=r->event_payloads_enabled=1;r->next_blast_wait_serial=1;
+    program.expr[2]=(Expr){.kind=E_STRING};strcpy(program.expr[2].name,"resume");
+    instructions[7]=(Instr){.kind=I_WAITER,.argc=2,.args={2,1}};
+    if(which==NESTED_RECEIVER){
+        instructions[7].kind=I_METHOD;instructions[7].receiver=4;
+        instructions[7].receiver_binding_kind=GSC_RECEIVER_TARGET_ENTITY_EVENT;
+        instructions[7].receiver_event_target=ENTITY_EVENT_WAITTILL;
+    }
+    if(which==NESTED_DIRECT||which==NESTED_RECEIVER){
+        instructions[1]=(Instr){.kind=I_SET,.expr=3};strcpy(instructions[1].name,"x");
+    }
+    assert(push_frame(r,t,0,NULL,0,&t->initial_self,0));
+    assert(endon_register(r,t,NULL,"drop",0,0));
+    assert(run_task_results(r,t,&budget)&&t->status==TASK_EVENT&&t->depth==2);
+    s=t->results;
+    assert(s&&s->active[0]&&s->pending[0].expression_active&&!s->active[1]);
+    assert(!s->suspended_frames&&!s->suspended_nodes&&!t->r237_enqueued&&t->event_frame==1);
+    assert(s->completed_wait==(deep?0:results_event_stamp(s,RESULTS_EVENT_WAIT)));
+    assert(!results_reclaim_prefix(r,t,&head,&tail));
+    if(which!=NESTED_DIRECT&&which!=NESTED_RECEIVER){
+        last=(deep?s->nodes[0].args:s->pending[0].args)+MAX_PARAMS-1;
+        assert(last->kind==V_ARRAY&&last->array==GSC_ARRAY_CONTAINER_CAPACITY/2);
+    }
+    r->advancing=0;r->executing_task=NULL;
+    assert(array_collect_safe_point(r));
+    if(last)assert(last->array==1&&last->object_token==r->array_token);
+    if(which==NESTED_RESUME||which==NESTED_DELIVER){
+        Value v={0},read;
+        int local=t->event_slots[0];
+        scalar_integer(&v,39);
+        assert(payload_deliver(r,NULL,"resume",&v,1,0)==1);
+        assert(t->status==TASK_READY&&t->r237_enqueued);
+        assert(frame_local_read(r,t->frames+1,local,&read)&&read.number==39);
+        if(which==NESTED_RESUME){
+            assert(gsc_r237_frame_begin(r,1,&frame));
+            assert(gsc_r237_run_current_bucket(r,frame)&&gsc_r237_advance_exclusive(r,frame));
+            assert(t->status==TASK_DEAD&&!t->results&&r->results_spare==s);
+            assert(!memcmp(s,&clean,sizeof(*s)));
+            goto done;
+        }
+    }
+    if(which==NESTED_CHANGED_WAIT)s->written_frames++;
+    if(which==NESTED_REENTRY){
+        /* An early exit without a new instruction must revoke WAIT. */
+        r->executing_task=t;
+        assert(run_task_results(r,t,&budget)&&!s->completed_wait);
+        r->executing_task=NULL;
+    }
+    if(which==NESTED_OTHER_RETIRE)entity_task_retire(t);
+    else assert(notify_internal(r,"drop"));
+    assert(t->status==TASK_DEAD&&t->context_retired&&t->retired_depth==2&&t->results==s);
+    if(which==NESTED_CHANGED_ENDON)s->written_nodes++;
+    if(which==NESTED_EXTRA_ACTIVE)s->active[MAX_FRAMES-1]=1;
+    if(which==NESTED_CHANGED_MODE)r->native_readonly_scan=0;
+    if(which==NESTED_BAD_KEY)t->r237_insertion=3;
+    if(which==NESTED_BAD_TAG)s->completed_wait=2;
+    if(which==NESTED_BAD_OWNER)t->serial=0;
+    if(which==NESTED_PIN){
+        Task *other;
+        t->host_entry_pins++;
+        other=task_acquire(r,0);assert(other&&other!=t&&t->results==s&&!r->results_spare);
+        t->host_entry_pins--;
+        assert(r->task_count==2&&r->lifetime_tasks[1]==other);
+        GSC_RUNTIME_FREE(other);r->lifetime_tasks[1]=NULL;r->task_count=1;
+    }
+    assert((results_reclaim_prefix(r,t,&head,&tail)!=NULL)==take);
+    if(take){
+        assert(s->completed_wait==results_event_stamp(s,RESULTS_EVENT_ENDON));
+        assert(head==offsetof(ResultsTask,nodes)+s->written_nodes*sizeof(*s->nodes));
+        assert(tail==s->written_frames*sizeof(*s->pending)&&head+tail<sizeof(*s));
+    }else if(which!=NESTED_DELIVER)((unsigned char *)s)[sizeof(*s)-1]=0x4d;
+    assert(task_acquire(r,0)==t&&!t->results&&!t->serial);
+    if(which==NESTED_DELIVER)assert(!r->results_spare);
+    else{
+        assert(r->results_spare==s&&!memcmp(s,&clean,sizeof(*s)));
+        t->serial=r->next_serial++;assert(t->serial!=serial);
+        results_take_spare(r,t);assert(t->results==s&&!r->results_spare);
+    }
+done:
+    assert(!r->error[0]&&r243_time_root_free_begin(r));
+    r243_time_root_release_mains(r);
+    task_results_clear(t);GSC_RUNTIME_FREE(t);
+    if(r->results_spare){GSC_RUNTIME_FREE(r->results_spare);r->results_spare=NULL;}
+    r->lifetime_tasks[0]=NULL;r->task_count=0;
+    r243_time_root_free_end(r);
+    assert(!r->error[0]&&!r243_time_root_find(r));
+}
+static void nested_event_cases(void){
+    for(int i=0;i<NESTED_COUNT;i++)nested_event_case(i);
+    puts("PASS nested waittill endon, live GC roots, payload, resume and rejected reuse");
+}
+
 /* Let an actual interpreter finish both call directions before it waits.
  * Compare the physically reclaimed image including padding, dead slots,
  * the largest argument cursor and the tail of every popped node. */
@@ -1210,6 +1334,7 @@ int main(void){
     recycled_slots(0,0);
     for(int i=0;i<4;i++)retire_receiver(i&1,i>>1);
     cancelled_recycled_cases();
+    nested_event_cases();
     puts("PASS suspended argument roots, indexed assignment and fully reset continuation slots");
     puts("PASS native VM operand reads, observer, generic, wait, field store and owner loss");
     return 0;
