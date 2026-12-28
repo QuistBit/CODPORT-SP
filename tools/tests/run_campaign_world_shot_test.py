@@ -318,6 +318,33 @@ int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceR
  t->fraction=.1f;t->entityNum=ENTITYNUM_WORLD;
  t->endpos[0]=2+passes*3;t->endpos[1]=3+passes*4;t->endpos[2]=4;
  if(scenario==1||scenario==6){t->fraction=1;t->entityNum=ENTITYNUM_NONE;memcpy(t->endpos,q->end,12);}
+ else if(scenario==10){
+  t->fraction=1;t->startsolid=qtrue;t->contents=CONTENTS_SOLID;t->plane.type=3;
+  for(unsigned k=0;k<3;++k){
+   volatile float delta=q->end[k]-q->start[k];
+   t->endpos[k]=q->start[k]+delta;
+  }
+  switch(fault){
+   case 40:t->allsolid=qtrue;break;
+   case 41:t->plane.normal[1]=1;break;
+   case 42:t->plane.type=0;break;
+   case 43:t->plane.signbits=1;break;
+   case 44:t->surfaceFlags=1;break;
+   case 45:t->plane.dist=1;break;
+   case 46:t->entityNum=0;break;
+   case 47:t->entityNum=ENTITYNUM_NONE;break;
+   case 48:t->contents=CONTENTS_BODY;break;
+   case 49:t->contents=0;break;
+   case 50:out->part.actor.slot=2;break;
+   case 51:t->endpos[2]+=0.01f;break;
+   case 52:t->fraction=0;break;
+   case 53:t->endpos[0]=NAN;break;
+   case 54:t->fraction=.9f;break;
+   case 55:t->entityNum=143;break;
+   case 56:t->contents|=COD1_SPATIAL_ACTOR_CONTENTS;break;
+   case 57:t->startsolid=(qboolean)2;break;
+  }
+ }
  else if(scenario==9){
   t->fraction=.5f;t->startsolid=qtrue;t->contents=CONTENTS_SOLID;
   t->plane.normal[0]=-1;
@@ -593,6 +620,15 @@ void setup_world(GscSession*s){
  assert(run("bar",1,0,err)&&passes==1&&triggered==1&&!targets&&shotNotes==1&&events==2&&links==2);
  assert(used==4&&progress[0]==TRACE&&progress[1]==BRUSH&&progress[2]==IMPACT&&progress[3]==SHOT);
  puts("PASS WORLD overlap retains one trigger segment, wall impact and fire event");
+ reset(10,0);
+ assert(run("bar",1,0,err)&&passes==1&&triggered==1&&!targets&&shotNotes==1);
+ assert(events==1&&links==1&&used==3&&progress[0]==TRACE&&progress[1]==BRUSH&&progress[2]==SHOT);
+ assert(cod1TurretShotRandom.crt==seedAfter(2));
+ for(int n=40;n<=57;n++){
+  reset(10,n);
+  assert(!run("bar",1,0,err)&&passes==1&&!triggered&&!targets&&!events&&!links&&!shotNotes);
+ }
+ puts("PASS WORLD brush exit, segment without impact and 18 malformed results");
  for(int m=1;m<=8;m++){
   reset(m,0);
   assert(run(m==5?"range_only":m==7?"mp40":"bar",1,m==6,err));

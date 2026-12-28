@@ -373,7 +373,15 @@ static int ActorBulletLocation(const cod1LocationTraceRequest_t*query,const cod1
    * A player still goes through the lease, width and team checks. */
   if(trace->startsolid){
    double step=0;
-   if(trace->fraction<=0||trace->fraction>=1)return 0;
+   /* In v59 brush_sweep a point inside a brush can leave it without
+    * entering another face. The world still supplies contents and sets
+    * startsolid. Only its full, unobstructed segment has no impact. */
+   const int exitWorld=trace->fraction==1;
+   if(trace->fraction<=0)return 0;
+   if(exitWorld&&(trace->entityNum!=ENTITYNUM_WORLD||trace->startsolid!=qtrue||
+      trace->plane.dist||trace->plane.type!=3||trace->plane.signbits||
+      trace->surfaceFlags||trace->plane.normal[0]||trace->plane.normal[1]||
+      trace->plane.normal[2]))return 0;
    if(trace->entityNum==ENTITYNUM_WORLD||trace->entityNum==0){
     static const cod1LocationPart_t empty={0};
     if(trace->entityNum==0){
@@ -382,7 +390,7 @@ static int ActorBulletLocation(const cod1LocationTraceRequest_t*query,const cod1
     if(memcmp(&hit->part,&empty,sizeof(empty))||
        !((unsigned)trace->contents&query->mask)||
        ((unsigned)trace->contents&COD1_SPATIAL_ACTOR_CONTENTS)||
-       (!trace->plane.normal[0]&&!trace->plane.normal[1]&&!trace->plane.normal[2]))return 0;
+       (!exitWorld&&!trace->plane.normal[0]&&!trace->plane.normal[1]&&!trace->plane.normal[2]))return 0;
     for(unsigned i=0;i<3;i++){
      /* Both v59_query_shape and C1PC_MovingBoxTrace use float steps. */
      volatile float delta=query->end[i]-query->start[i];
