@@ -89,6 +89,9 @@ void G_Cod1RngOwnerBegin(int restart) {
 #ifdef C1_ACTOR_BENCHMARK_SEED
     if(C1_ACTOR_BENCHMARK_SEED)seed=C1_ACTOR_BENCHMARK_SEED;
 #endif
+#ifdef C1_RENDER_TEST_SEED
+    if(C1_RENDER_TEST_SEED)seed=C1_RENDER_TEST_SEED;
+#endif
     if(!G_Cod1RngBeginSame(epoch,hostTime)) {
         G_Cod1RngBeginRefused(epoch);return;
     }

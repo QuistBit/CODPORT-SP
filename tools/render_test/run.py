@@ -34,6 +34,12 @@ def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def batch_seed(text):
+    if re.fullmatch(r"[1-9][0-9]{0,9}", text) and int(text) <= 2147483647:
+        return int(text)
+    raise argparse.ArgumentTypeError("expected a decimal seed from 1 to 2147483647")
+
+
 def resolution(value):
     m = re.fullmatch(r"([0-9]+)x([0-9]+)", value)
     if m:
@@ -81,6 +87,10 @@ def command(args, folder, size, bsp=None, *, scenario=None):
                 r_customwidth=size[0], r_customheight=size[1], r_ignorehwgamma=1, r_picmip=0,
                 sv_fps=20, con_notifytime=0,
                 rt_trace=1, rt_batch=1, rt_exit=1)
+    if getattr(args, "seed", None) is not None:
+        if bsp is not None or scenario:
+            raise ValueError("--seed requires a render_test batch")
+        opts["rt_seed"] = args.seed
     if scenario:
         if bsp or scenario[0] not in (1, 2):
             raise ValueError("live checks require the diagnostic arena")
@@ -170,7 +180,7 @@ def run_batch(args, folder, size, plan, pages, key, reference, packet=None, stat
     timeout = args.timeout or (90 + (12 + (args.settle or 0)//1000)*len(plan))
     meta = run_child(args, folder, cmd, timeout)
     try:
-        record = evidence(home, pages, reference, size, static=args.static, bsp=bsp, fog=args.fog)
+        record = evidence(home, pages, reference, size, static=args.static, bsp=bsp, fog=args.fog, seed=args.seed)
     except (OSError, UnicodeError, KeyError, ValueError) as exc:
         record = dict(schema="render_test_evidence_v1", complete=False, shots=[],
                       errors=[dict(reason="capture-error", detail=str(exc))])
@@ -193,11 +203,11 @@ def run_batch(args, folder, size, plan, pages, key, reference, packet=None, stat
     return record
 
 
-def is_current(folder, key, data, static_sha=None, bsp=None):
+def is_current(folder, key, data, static_sha=None, bsp=None, seed=None):
     try:
         record = load(folder/"evidence.json")
         home = folder/"main"
-        return (record["key"] == key and record["complete"] and
+        return (record["key"] == key and record["complete"] and record.get("rt_seed") == seed and
                 bsp_pages.current(home, bsp, record) and
                 record.get("static_map") == static_sha and
                 static_pages.current(home, static_sha, record.get("static_archive")) and
@@ -220,6 +230,8 @@ def execute(args):
     cases = read_catalog(port/"main")
     pages = by_page(cases)
     inspect_bsp = bsp_pages.requested(args)
+    if args.seed is not None and inspect_bsp:
+        raise ValueError("--seed requires a render_test batch")
     if args.fog and inspect_bsp:
         raise ValueError("--fog is available on render_test only")
     if args.map and not inspect_bsp:
@@ -242,6 +254,8 @@ def execute(args):
     inputs = identify(port)
     original = assets(game, args.hash_pk3)
     settings = dict(hud=args.hud, drop=args.drop, settle=args.settle, software=args.software, tga=args.tga)
+    if args.seed is not None:
+        settings["rt_seed"] = args.seed
     if args.fog:
         settings["rt_fog"] = 1
     if inspect_bsp:
@@ -300,7 +314,7 @@ def execute(args):
             bsp = settings["bsp_maps"][i] if inspect_bsp else None
             static_sha = settings["static_maps"][i] if args.static else None
             previous = sorted(directory.glob(f"{i:04d}-*"))
-            valid = next((p for p in reversed(previous) if is_current(p, key, data, static_sha, bsp)), None)
+            valid = next((p for p in reversed(previous) if is_current(p, key, data, static_sha, bsp, args.seed)), None)
             if args.resume and valid:
                 folder = valid
                 print(key, "retaining verified captures")
@@ -376,6 +390,7 @@ def parser():
     p.add_argument("--overlay", action="store_true")
     p.add_argument("--hud", type=int, choices=[0, 1, 2], default=1)
     p.add_argument("--background", type=int, nargs="+", default=[0])
+    p.add_argument("--seed", type=batch_seed, help="seed GAME once per fresh render_test batch (1..2147483647)")
     p.add_argument("--drop", action="store_true", help="request physical drops for weapon definitions")
     p.add_argument("--fog", action="store_true", help="require the range's 0..480 CoD fog target in each view")
     p.add_argument("--settle", type=int, help="minimum real GAME settling time in ms")

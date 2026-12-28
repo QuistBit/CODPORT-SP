@@ -123,6 +123,55 @@ class CaptureTests(unittest.TestCase):
         record["key"] = self.key
         run.store(self.home.parent/"evidence.json", record)
 
+    def test_seed_requested_explicitly_for_batch(self):
+        import argparse
+
+        def args(*options):
+            a = run.parser().parse_args(["--game", "G", "--port", "P", "--out", "O",
+                                         "--drop", *options])
+            a.native_view = False
+            return a
+
+        plain = args()
+        self.assertNotIn("rt_seed", run.command(plain, plain.out, (640, 480)))
+        for number in ("1", "2003", "2147483647"):
+            a = args("--seed", number)
+            cmd = run.command(a, a.out, (640, 480))
+            self.assertEqual(cmd.count("rt_seed"), 1)
+            i = cmd.index("rt_seed")
+            self.assertEqual(cmd[i-1:i+2], ["+set", "rt_seed", number])
+            self.assertEqual(cmd[-2:], ["+spmap", "render_test"])
+            with self.assertRaises(ValueError):
+                run.command(a, a.out, (640, 480), scenario=(1, "sample"))
+            with self.assertRaises(ValueError):
+                run.command(a, a.out, (640, 480), {"map": "training"})
+        for value in ("", "0", "00", "01", "-1", "+1", " 1", "2.0", "1x", "1\n",
+                      "2147483648", "17"+"0"*200, "1;quit"):
+            with self.subTest(value=value), self.assertRaises(argparse.ArgumentTypeError):
+                run.batch_seed(value)
+
+    def test_seed_receipt_and_resume(self):
+        marker = lines("seed value=2003")
+        valid = marker + self.log
+        for log in (self.log, lines("seed value=2004")+self.log, marker+valid,
+                    self.log+marker, lines("seed value=0")+self.log):
+            self.console.write_bytes(log)
+            result = evidence.evidence(self.home, self.pages, seed=2003)
+            self.assertFalse(result["complete"])
+            self.assertIn("seed-mismatch", {x["reason"] for x in result["errors"]})
+        self.console.write_bytes(valid)
+        record = evidence.evidence(self.home, self.pages, seed=2003)
+        self.assertTrue(record["complete"])
+        self.assertEqual(record["rt_seed"], 2003)
+        record["key"] = self.key
+        run.store(self.home.parent/"evidence.json", record)
+        self.assertTrue(run.is_current(self.home.parent, self.key, self.plan, seed=2003))
+        self.assertFalse(run.is_current(self.home.parent, self.key, self.plan, seed=1))
+        self.assertFalse(run.is_current(self.home.parent, self.key, self.plan))
+        self.console.write_bytes(self.log)
+        self.commit()
+        self.assertFalse(run.is_current(self.home.parent, self.key, self.plan, seed=2003))
+
     def test_require_live_fog(self):
         def read():
             return evidence.evidence(self.home, self.pages, fog=True)
