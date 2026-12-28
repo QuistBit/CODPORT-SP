@@ -245,8 +245,18 @@ static int ActorMapTravelStop(const cod1ActorRecord_t*a,int now){
     C1PFShort(p,0x382)>32||now<0||a->mapPath.timeout<0)return 0;
  pair=ActorMapYieldState(a);
  if(pair<0)return 0;
+ /* At the +770 boundary the outgoing MAIN still owns its pair when
+  * its PUSH(8) is awaiting 4DC40. This check precedes the command
+  * consumer. Do not extend the wait or accept an overdue command. */
+ const int entering=pair>0&&a->mapPath.timeout==now&&
+    !a->turretMount.currentTop&&a->turretMount.currentStack[0]==4&&
+    a->critical.stack[0]==4&&a->critical.top==1&&a->critical.stack[1]==COD1_CRITICAL_STATE&&
+    a->critical.command_count==1&&a->critical.commands[0].operation==2&&
+    a->critical.commands[0].state==COD1_CRITICAL_STATE&&
+    a->scriptedController.selectionSerial&&a->scriptedController.currentSource==a->mapPath.source&&
+    a->scriptedController.lastSelectionFrame==a->mapPath.frame;
  if(a->mapPath.timeout<=now&&!(a->mapPath.timeout>0&&(pair||a->mapPath.singleWait==1)&&
-    ActorMapCriticalStopOwner(a)))return !pair&&(tail==2047||
+    (entering||ActorMapCriticalStopOwner(a))))return !pair&&(tail==2047||
    (!a->mapPath.singleWait&&(unsigned)tail<2046u&&
     (a->mapPath.contact.serial||(a->defaults.cell0774>now&&a->defaults.cell0774-now<=1000))));
  if(a->mapPath.timeout-now>500||(unsigned)tail>2047u||tail==2046)return 0;

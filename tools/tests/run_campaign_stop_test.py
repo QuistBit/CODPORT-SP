@@ -651,6 +651,42 @@ static void validateTravel(cod1ActorRecord_t src){
   bad=a;bad.mapPath.kind=1;assert(!ActorMapOrdinaryStack(&bad));
   bad=a;bad.critical.commands[0].state=9;assert(!ActorMapOrdinaryStack(&bad));
   bad=a;bad.alive=0;assert(!ActorMapOrdinaryStack(&bad));
+  if(paired&&remain==500){
+   for(int source=1;source<=3;source+=2)for(int pair=1;pair<=2;pair++){
+    cod1ActorRecord_t q=a;
+    q.pair=pair;q.scriptedController.currentSource=q.mapPath.source=source;
+    q.scriptedController.selectionSerial=9;
+    q.scriptedController.lastSelectionFrame=q.mapPath.frame;
+    q.mapPath.contact.serial=18;
+    level.time=q.mapPath.timeout;
+    assert(!ActorMapCriticalStopOwner(&q)&&ActorMapTravelStop(&q,level.time));
+    assert(ActorMapOrdinaryStack(&q)&&!ActorMapCombatWait(&q,level.time));
+    assert(!ActorMapTravelStop(&q,level.time+1));
+#define REFUSE_QUEUED_STOP(op) do{bad=q;op;assert(!ActorMapTravelStop(&bad,level.time));}while(0)
+    REFUSE_QUEUED_STOP(bad.critical.command_count=0);
+    REFUSE_QUEUED_STOP(bad.critical.command_count=2);
+    REFUSE_QUEUED_STOP(bad.critical.commands[0].operation=1);
+    REFUSE_QUEUED_STOP(bad.critical.commands[0].state=7);
+    REFUSE_QUEUED_STOP(bad.critical.top=0);
+    REFUSE_QUEUED_STOP(bad.critical.stack[1]=7);
+    REFUSE_QUEUED_STOP(bad.critical.stack[0]=1);
+    REFUSE_QUEUED_STOP(bad.turretMount.currentStack[0]=2);
+    REFUSE_QUEUED_STOP(bad.turretMount.currentTop=1;bad.turretMount.currentStack[1]=7);
+    REFUSE_QUEUED_STOP(bad.scriptedController.selectionSerial=0);
+    REFUSE_QUEUED_STOP(bad.scriptedController.currentSource=2);
+    REFUSE_QUEUED_STOP(bad.scriptedController.lastSelectionFrame--);
+    REFUSE_QUEUED_STOP(bad.mapPath.singleWait=1);
+    REFUSE_QUEUED_STOP(bad.mapPath.goal++);
+    REFUSE_QUEUED_STOP(bad.pathGraphReceipt++);
+    REFUSE_QUEUED_STOP(bad.pair=-1);
+    REFUSE_QUEUED_STOP(C1PFSetShort(bad.defaults.pathWords,0x38a,pair==1?22:0));
+#undef REFUSE_QUEUED_STOP
+    assert(ActorMapConsumeState(&q,level.time,0)&&ActorMapCriticalStopOwner(&q));
+    assert(ActorMapOrdinaryStack(&q)&&!ActorMapCombatWait(&q,level.time));
+    assert(q.mapPath.timeout==level.time&&!memcmp(saved,q.defaults.pathWords,sizeof(saved)));
+    level.time=11000;
+   }
+  }
   bad=a;C1PFSetShort(bad.defaults.pathWords,0x380,4);assert(!ActorMapOrdinaryStack(&bad));
   assert(ActorMapConsumeState(&a,level.time,0)&&a.turretMount.currentTop==1);
   assert(ActorMapOrdinaryStack(&a)&&ActorMapTravelStop(&a,level.time));

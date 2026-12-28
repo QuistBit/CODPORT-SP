@@ -41,6 +41,7 @@ typedef struct {
  int alive,positionPostinit,rawGoalCell078f;struct{int linked;}spatial;
  unsigned sentientIndex;
  struct {int currentStack[6],currentTop;} turretMount;
+ cod1ActorCriticalState_t critical;
  struct {struct {unsigned nativeServerFlags,cell01a4;}entity;} nativeData;
  struct {int timer28,timer2c,timer34,currentSource,requestedCategory260,initTask,base_entered_ms;uint64_t selectionSerial,lastSelectionFrame;} scriptedController;
  struct {uint64_t assignment;struct {unsigned index;}node;} goal;
