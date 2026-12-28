@@ -88,7 +88,20 @@ static int C1AD14_RecordedTopology(const c1ad14Resource_t *r) {
     return base == record->topology.boneCount;
 }
 static void C1AD14_Free(c1ad14Resource_t*r){unsigned i;if(r){for(i=1;i<8;i++)C1AW14_Free(r->raw[i]);C1AT14_Free(r->assembly);free(r);}}
-static int C1AD14_Create(const c1at14Input_t*in,unsigned count,c1ad14Resource_t**out){c1ad14Resource_t*r;unsigned i;if(!in||!out||*out||!count||count>8||C1AB14_Overlap(in,count*sizeof(*in),out,sizeof(*out)))return 0;for(i=0;i<count;i++)if(C1AB14_Overlap(out,sizeof(*out),in[i].model,in[i].modelBytes)||C1AB14_Overlap(out,sizeof(*out),in[i].parts,in[i].partsBytes))return 0;r=calloc(1,sizeof(*r));if(!r)return 0;if(!C1AT14_Create(in,count,&r->assembly))goto bad;r->raw[0]=r->assembly->body;for(i=1;i<count;i++)if(!C1AW14_Decode(in[i].parts,in[i].partsBytes,&r->raw[i]))goto bad;C1AD14_RecordTopology(r);*out=r;return 1;bad:C1AD14_Free(r);return 0;}
+static int C1AD14_CreateRegistered(const c1at14Input_t *in,unsigned count,
+ const c1at14RegisteredPart_t *parts,c1ad14Resource_t **out){
+ c1ad14Resource_t *r;unsigned i;
+ if(!out||*out||!C1AT14_PartInputs(in,count,parts,out,sizeof(*out)))return 0;
+ r=calloc(1,sizeof(*r));if(!r)return 0;
+ if(!C1AT14_CreateRegistered(in,count,parts,&r->assembly))goto bad;
+ r->raw[0]=r->assembly->body;
+ for(i=1;i<count;i++)if(!C1AT14_LoadRaw(in,parts,i,&r->raw[i]))goto bad;
+ C1AD14_RecordTopology(r);*out=r;return 1;
+bad:C1AD14_Free(r);return 0;
+}
+static int C1AD14_Create(const c1at14Input_t*in,unsigned count,c1ad14Resource_t**out){
+ return C1AD14_CreateRegistered(in,count,NULL,out);
+}
 static int C1AD14_Map(const c1ad14Resource_t*r,const c1ab14Clip_t*c,unsigned char map[128]){unsigned char staged[128],used[128]={0};unsigned i;int index;if(!r||!r->assembly||!r->assembly->count||r->assembly->count>8||!c||!map||c->magic!=C1AB14_MAGIC||!c->bones||c->bones>=128||C1AB14_Overlap(r,sizeof(*r),map,c->bones)||C1AB14_Overlap(r->assembly,sizeof(*r->assembly),map,c->bones)||C1AB14_Overlap(c,sizeof(*c),map,c->bones))return 0;
  for(i=0;i<r->assembly->count;i++)if(r->raw[i]&&C1AB14_Overlap(r->raw[i],sizeof(*r->raw[i]),map,c->bones))return 0;
  for(i=0;i<c->bones;i++){const c1ab14Bone_t*t=c->bone+i;if(C1AB14_Overlap(t->qi,t->nq*2,map,c->bones)||C1AB14_Overlap(t->q,t->nq*8,map,c->bones)||C1AB14_Overlap(t->ti,t->nt*2,map,c->bones)||C1AB14_Overlap(t->t,t->nt*12,map,c->bones)||!C1DT_String(c->bone[i].name)||(index=C1AT14_Find(r->assembly,c->bone[i].name))<0||index>=128||used[index])return 0;used[index]=1;staged[i]=(unsigned char)index;}memcpy(map,staged,c->bones);return 1;}

@@ -43,6 +43,7 @@ typedef struct {
  size_t modelBytes[8],partBytes[8],readBytes;
  c1ad14Resource_t *stageFull;
  C1FActorTagResource *stageResource;
+ int buildingComposition;
 } C1FActorTagCall;
 static uint64_t ActorSourceTagRevision(uint64_t);
 static int ActorSightTagOwned(const C1FActorTagCall*,uint64_t*);
@@ -209,6 +210,43 @@ done:
  if(!ActorFaceTagFence(c)){free(p);p=NULL;}
  c->readBuffer=NULL;c->readBytes=0;return p;
 }
+/* ActorFaceTagReset retires all accepted registrations with the map. A
+ * different tag, order, weapon or head reuses the already registered XModel
+ * under its exact full path. The current composition is always rebuilt.
+ * The first pass asks only for existence. Never retain a view across FS,
+ * owner or map callbacks. In particular a reset during a later read can
+ * dispose the entire list including every earlier match. */
+static int ActorFaceTagPart(uint64_t epoch,const char *model,c1at14RegisteredPart_t *view){
+ const C1FActorTagResource *s;unsigned k;
+ for(s=cod1FaceTagResources;s;s=s->next){
+  const c1ad14Resource_t *r=s->full;
+  if(s->epoch!=epoch||!r||!r->assembly||
+     r->assembly->count!=s->composition.descriptorCount)continue;
+  for(k=0;k<r->assembly->count;k++){
+   if(strcmp(model,s->composition.descriptors[k].model))continue;
+   if(view){
+    view->model=r->assembly->part+k;
+    view->bind=r->assembly->bind+k;
+    view->raw=r->raw[k];
+   }
+   return 1;
+  }
+ }
+ return 0;
+}
+static int ActorFaceTagAssemble(C1FActorTagCall *c,const c1at14Input_t files[8]){
+ c1at14Input_t input[8];
+ c1at14RegisteredPart_t parts[8]={0};
+ const cod1ActorModelComposition_t *a=&c->actorBefore.modelComposition;
+ unsigned i;
+ for(i=0;i<a->descriptorCount;i++){
+  input[i]=files[i];
+  if(c->models[i])continue;
+  if(!ActorFaceTagPart(c->actor.epoch,a->descriptors[i].model,parts+i))return 0;
+  input[i].partsName=parts[i].model->partsName;
+ }
+ return C1AD14_CreateRegistered(input,a->descriptorCount,parts,&c->stageFull);
+}
 static C1FActorTagResource *ActorFaceTagResource(C1FActorTagCall *c){
  C1FActorTagResource *slot=NULL; c1at14Input_t input[8];
  char partNames[8][128],path[256];c1mrModelHeader_t header;unsigned i;
@@ -221,19 +259,21 @@ static C1FActorTagResource *ActorFaceTagResource(C1FActorTagCall *c){
   * per-composition descriptor limit remains eight; cache entries are not
   * limited by that unrelated number. All entries retire with the map. */
  c->stageResource=calloc(1,sizeof(*c->stageResource));if(!c->stageResource)return NULL;
- slot=c->stageResource;
+ c->buildingComposition=1;slot=c->stageResource;
  memset(input,0,sizeof(input));
  for(i=0;i<c->actorBefore.modelComposition.descriptorCount;i++){
   const char *model=c->actorBefore.modelComposition.descriptors[i].model,*tag=c->actorBefore.modelComposition.descriptors[i].tag;
   if(!memchr(model,0,128)||strncmp(model,"xmodel/",7)||!C1DT_String(tag))return NULL;
+  input[i].modelName=model+7;input[i].tag=tag;
+  if(ActorFaceTagPart(c->actor.epoch,model,NULL))continue;
   c->models[i]=ActorFaceTagRead(c,model,c->modelBytes+i);
   if(!c->models[i]||!C1MR_DecodeModel(c->models[i],c->modelBytes[i],&header)||!C1MR_CopyName(header.lodName[0],partNames[i]))return NULL;
   Com_sprintf(path,sizeof(path),"xmodelparts/%s",partNames[i]);c->parts[i]=ActorFaceTagRead(c,path,c->partBytes+i);
   if(!c->parts[i])return NULL;
   input[i].model=c->models[i];input[i].modelBytes=c->modelBytes[i];input[i].parts=c->parts[i];input[i].partsBytes=c->partBytes[i];
-  input[i].modelName=model+7;input[i].partsName=partNames[i];input[i].tag=tag;
+  input[i].partsName=partNames[i];
  }
- if(!C1AD14_Create(input,c->actorBefore.modelComposition.descriptorCount,&c->stageFull)||!ActorFaceTagFence(c)||slot->full)return NULL;
+ if(!ActorFaceTagAssemble(c,input)||!ActorFaceTagFence(c)||slot->full)return NULL;
  slot->epoch=c->actor.epoch;slot->composition=c->actorBefore.modelComposition;slot->full=c->stageFull;c->stageFull=NULL;
  slot->next=cod1FaceTagResources;cod1FaceTagResources=slot;c->stageResource=NULL;return slot;
 }
@@ -383,11 +423,11 @@ static int ActorFaceModelPose(C1FActorTagCall*c,C1FActorTagResource*r,
  return C1AD14_Build(r->full,accum,bones,pose);
 }
 /* Only between Start's final fence and a successful Resource lookup.
- * A fresh call owns no models. Every cold load, including its FS
- * callbacks, retains at least models[0] until Release. A hit compares
- * only the epoch and composition and cannot change a local owner. */
+ * A new assembly can be built solely from registered models. Its final
+ * provider fence can still run callbacks. Only a complete composition hit
+ * has no such boundary after the original owner check. */
 static int ActorFaceTagStartHeld(const C1FActorTagCall*c){
- return !c->models[0]&&ActorMapSightEnclosed(c);
+ return !c->buildingComposition&&ActorMapSightEnclosed(c);
 }
 /* Only after a successful final ActorFaceTagFence. Both exact live readers
  * have just covered these same two input ranges in ActorFaceTagCurrent.
@@ -397,7 +437,7 @@ static int ActorFaceTagInputsHeld(const C1FActorTagCall*c,const GscEntityRef*act
  int(*current)(void*),void*context,const C1ActorPoseRead*read){
  return c==cod1FaceTagOperation&&!cod1FaceTagExhausted&&c->serial==cod1FaceTagSerial&&
     c->borrowed==actor&&c->name==name&&c->current==current&&c->context==context&&
-    !read&&!c->poseRead&&!c->models[0]&&c->actorBefore.alive&&!c->actorBefore.turretMount.mounted&&
+    !read&&!c->poseRead&&!c->buildingComposition&&c->actorBefore.alive&&!c->actorBefore.turretMount.mounted&&
     (c->sourcePose==3&&current==ActorLookFence?ActorMapEyeTagInputsHeld(c):ActorMapSightEnclosed(c));
 }
 static int ActorFaceTagMatrixRead(const GscEntityRef *actor,const char *name,int now,float out[16],int(*current)(void*),void *context,const C1ActorPoseRead*read){

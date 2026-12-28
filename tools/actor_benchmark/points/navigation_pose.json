@@ -633,7 +633,7 @@
     "metrics": [
       {
         "anchor": "enclosed=ActorMapSightEnclosed(c);",
-        "after": "if(enclosed){C1PERF_WORK(\"pose_enclosed\",1);}if(enclosed&&!c->models[0]){C1PERF_WORK(\"pose_cached_local\",1);}"
+        "after": "if(enclosed){C1PERF_WORK(\"pose_enclosed\",1);}if(enclosed&&!c->buildingComposition){C1PERF_WORK(\"pose_cached_local\",1);}"
       },
       {
         "anchor": "memset(out,0,sizeof(*out)*bank.bones);",
@@ -688,7 +688,7 @@
     "metrics": [
       {
         "anchor": "r=ActorFaceTagResource(c);",
-        "after": "if(r&&!c->models[0]){C1PERF_WORK(\"tag_cached\",1);}if(r&&c->models[0]){C1PERF_WORK(\"tag_created\",1);}if(!r){C1PERF_WORK(\"tag_missing\",1);}"
+        "after": "if(r&&!c->buildingComposition){C1PERF_WORK(\"tag_cached\",1);}if(r&&c->buildingComposition){C1PERF_WORK(\"tag_created\",1);}if(!r){C1PERF_WORK(\"tag_missing\",1);}"
       },
       {
         "hot": true,
@@ -712,6 +712,18 @@
       {
         "anchor": "if(!c->actorBefore.modelComposition.descriptorCount||c->actorBefore.modelComposition.descriptorCount>8||c->stageResource)return NULL;",
         "before": "C1PERF_WORK(\"resource_cold\",1);"
+      },
+      {
+        "anchor": "if(ActorFaceTagPart(c->actor.epoch,model,NULL))continue;",
+        "before": "C1PERF_WORK(\"tag_part_requested\",1);"
+      },
+      {
+        "anchor": "c->models[i]=ActorFaceTagRead(c,model,c->modelBytes+i);",
+        "before": "C1PERF_WORK(\"tag_part_read\",1);"
+      },
+      {
+        "anchor": "if(!c->parts[i])return NULL;",
+        "after": "C1PERF_WORK(\"tag_part_bytes\",c->modelBytes[i]+c->partBytes[i]);"
       }
     ]
   },

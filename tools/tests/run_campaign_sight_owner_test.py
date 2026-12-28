@@ -28,7 +28,7 @@ typedef struct {
  struct {int used;} genericBefore;
  int(*current)(void*);
  void*context;
- void*models[1];
+ int buildingComposition;
 } C1FActorTagCall;
 static C1FActorTagCall*cod1FaceTagOperation;
 static int cod1NativeDObjEnabled;
@@ -203,7 +203,7 @@ static int tagSequence(C1FActorTagCall*c,int cold,int change,int reference){
  int(*fence)(C1FActorTagCall*)=reference?referenceFence:ActorFaceTagFence;
  if(!fence(c))return 0;
  if(cold){
-  c->models[0]=c;
+  c->buildingComposition=1;
   if(change==1)++generation;
   if(change==2)++moving;
   if(change==3)cod1FaceTagOperation=NULL;
@@ -237,7 +237,7 @@ static void tagFences(void){
   int local=route==0||route==13;
   for(int m=0;m<2;m++){
    o.cancelled=o.checking=moving=snapshot=scans=reads=providers=statusReads=0;
-   valid=ready=1;generation=17;c.models[0]=NULL;cod1FaceTagOperation=&c;
+   valid=ready=1;generation=17;c.buildingComposition=0;cod1FaceTagOperation=&c;
    assert(ActorMapSightEnclosed(&c)==local);
    ok[m]=tagSequence(&c,cold,change,m);
    calls[m]=providers;checks[m]=statusReads;same[m]=reads;
@@ -397,7 +397,10 @@ def main():
     resource = resource[:resource.index("\n}")]
     assert resource.index("!c->actorBefore.modelComposition.descriptorCount") < resource.index("for(i=0;")
     assert resource.index("c->models[i]=ActorFaceTagRead(") < resource.index("if(!c->models[i]||")
-    assert resource.index("if(!c->models[i]||") < resource.index("C1AD14_Create(")
+    assert resource.index("if(!c->models[i]||") < resource.index("ActorFaceTagAssemble(")
+    assert resource.index("return slot;") < resource.index("c->buildingComposition=1;")
+    assert resource.index("c->buildingComposition=1;") < resource.index("ActorFaceTagPart(")
+    assert resource.index("ActorFaceTagAssemble(") < resource.index("!ActorFaceTagFence(c)")
     assert resource.count("c->models[i]=") == 1
     assert after.index("!ActorFaceTagFence(c)") < after.index("memcpy(out,matrix,64)")
     sample = function(sight, "ActorSightSample")
