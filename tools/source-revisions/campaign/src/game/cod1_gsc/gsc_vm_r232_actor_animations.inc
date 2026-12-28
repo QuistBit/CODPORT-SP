@@ -173,6 +173,37 @@ static GscActorCatalogView R232MapBindings(MapValidationInput*m,const GscRuntime
 }
 static int r243_command_scope(R243CommandCall*);
 static int r243_command_current(void*);
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+/* Recognize the ordinary VM lease before the first Session fence.
+ * Do not infer this from a successful call to a supplied current().
+ * A source dispatch, modal command or controller keeps its own protocol. */
+int R232MapOrdinaryRead(const GscRuntime *r,const GscActorAnimationRequest *q,
+ int (*current)(void *),void *ctx,const GscEntityHost *entities){
+ extern int G_Cod1NativeActorReader(const GscEntityHost *,const GscEntityRef *,const GscReadOnlyContext *);
+ extern int G_Cod1NativeAnimationFrame(const GscReadOnlyContext *);
+ const MapValidationInput *m=mapValidationInput;
+ const R232ActorAnimationLease *l;
+ const Task *t;
+ if(!r||!q||!entities||!m||m->request!=q||m->borrowed!=&q->entity||!m->expected||!m->serial||
+    m->look||m->lookExpected||!m->program||
+    current!=actor_animation_current||current!=m->current||m->context!=ctx||
+    !(l=m->lease)||l!=ctx||l->runtime!=r||l->checking||mapModeLease||r243CommandActive||
+    q->method==GSC_ACTOR_ANIMATION_ANIM_MODE||q->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL||
+    r->r243_source_step_active||r->r243_source_dispatch||r->r402_source_dispatch||
+    r->r243_controller_capture||r->r243_controller_busy||!r->state_enabled||r->state_arena_busy||
+    r->entity_prepare_busy||r->entity_certificate_busy||!actor_animation_scope(l)||
+    q->runtime_identity!=l->instance||q->catalog_identity!=l->catalog||q->now_ms!=l->now||
+    memcmp(q,m->expected,sizeof(*q))||!state_ref_equal(&q->entity,&l->entity))return 0;
+ t=l->task;
+ return t->status==TASK_READY&&!t->context_retired&&m->depth>0&&m->depth<=MAX_FRAMES&&
+    t->depth==m->depth&&t->frames[m->depth-1].fn==m->fn&&t->frames[m->depth-1].pc==m->pc&&
+    m->program==gsc_runtime_program_identity(r)&&m->serial==t->certificate.serial&&
+    actor_same_native_reader(r,t,&q->entity)&&
+    readonly_certificate_matches(&t->map_certificate,&r->readonly_context.map)&&
+    G_Cod1NativeAnimationFrame(&r->readonly_context)&&
+    G_Cod1NativeActorReader(entities,&q->entity,&r->readonly_context);
+}
+#endif
 /* MAIN enters after the exclusive bucket closes. A later animation
  * note wakes its retained task in an open frame. R243MapPathCommand
  * or R243MapPathResume must still prove the exact controller owner. */

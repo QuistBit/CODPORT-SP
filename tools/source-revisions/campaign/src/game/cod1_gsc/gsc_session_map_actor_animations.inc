@@ -228,13 +228,36 @@ int MapModeSessionTake(const GscActorAnimationRequest *q,int (*current)(void *),
 }
 extern int R232MapPathMode(const GscRuntime*,const GscActorAnimationRequest*,int(*)(void*),void*);
 extern int R243MapPathFlagged(const GscActorAnimationRequest*,int(*)(void*),void*);
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+/* Only for the ordinary, unmodified call. The exact Session, program,
+ * spawner and VM readers cannot change any game owner on success.
+ * On failure the sole entry fence still runs before any handoff. */
+static int session_map_ordinary_invoke(const SessionMapActorAnimationLease *l){
+ extern int R232MapOrdinaryRead(const GscRuntime *,const GscActorAnimationRequest *,
+    int (*)(void *),void *,const GscEntityHost *);
+ extern int G_Cod1NativeProgramReader(int (*)(void *,uint64_t,uint64_t),void *);
+ GscSession *s=l->s;
+ return l->q.method!=GSC_ACTOR_ANIMATION_ANIM_MODE&&l->q.method!=GSC_ACTOR_ANIMATION_FLAGGED_ALL&&
+    s->actor_program.epoch==s->root_map.receipt&&
+    s->actor_program.receipt==s->actor_bootstrap.map_certificate.receipt&&
+    G_Cod1NativeProgramReader(s->actor_program.current,s->actor_program.user)&&
+    R232MapOrdinaryRead(l->r,l->borrowed,l->current,l->context,&s->entities)&&
+    session_actor_native_pair(s);
+}
+#endif
 static int session_map_actor_animation_invoke(void*u,const GscActorAnimationRequest*input,char*error,size_t cap,int(*current)(void*),void*ctx){
- SessionMapActorAnimationLease l;int ok,command,pathFlag=0,pathMode=0;int(*fence)(void*)=session_map_actor_animation_current;void*fenceContext=&l;GscSession*s=u;
+ SessionMapActorAnimationLease l;int ok,command,pathFlag=0,pathMode=0,ordinary=0;int(*fence)(void*)=session_map_actor_animation_current;void*fenceContext=&l;GscSession*s=u;
  if(!s||!input||(cap&&!error)||session_animation_namespace_private(s,input,sizeof(*input))||
     session_animation_namespace_overlap(input,sizeof(*input),error,cap)||
     !session_map_actor_animation_begin(s,&input->entity,input->runtime_identity,input->now_ms,&l,error,cap,current,ctx))return 0;
  l.borrowed=input;l.original=*input;l.q=l.original;l.q.now_ms=l.hostNow;l.expected=l.q;
- if(!l.q.catalog_identity||!session_map_actor_animation_current(&l))return 0;
+ if(!l.q.catalog_identity)return 0;
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+ ordinary=session_map_ordinary_invoke(&l);
+#endif
+ /* On an ordinary call only method tests separate this fence from the
+  * identical one in !command. Defer the full check to that site. */
+ if(!ordinary&&!session_map_actor_animation_current(&l))return 0;
  command=l.q.method==GSC_ACTOR_ANIMATION_FLAGGED_ALL;
  if(command){
   if(!s->map_flagged_all_enabled||!s->actor_animation_end_enabled||sessionMapCommandActive||sessionMapCommandNonce==UINTPTR_MAX||

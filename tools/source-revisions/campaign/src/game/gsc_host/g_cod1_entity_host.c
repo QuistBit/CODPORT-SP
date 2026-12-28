@@ -1288,13 +1288,18 @@ static int EntityRuntimeFieldClassify(void *user, const GscEntityRef *ref,
     return GSC_ENTITY_FIELD_VALUE;
 }
 
-/* Actor fields use the actual entity classifier and a normal allocation.
- * A reserved script vehicle can invoke a different publication check. */
-int G_Cod1NativeActorClassifier(const GscEntityFieldHost *fields,const GscEntityHost *entities,
-    const GscEntityRef *owner,const GscReadOnlyContext *scan){
-    return scan->actor_current==ActorInheritedCertificate&&fields->classify==EntityRuntimeFieldClassify&&!fields->user&&
+/* Both admissions need the exact native allocator and Actor certificate.
+ * Reserved script vehicles may query a distinct publication owner. */
+int G_Cod1NativeActorReader(const GscEntityHost *entities,const GscEntityRef *owner,
+    const GscReadOnlyContext *scan){
+    return scan->actor_current==ActorInheritedCertificate&&
         entities->validate==EntityValidate&&!entities->user&&
         owner->slot<MAX_GENTITIES&&!cod1ScriptReservation[owner->slot];
+}
+int G_Cod1NativeActorClassifier(const GscEntityFieldHost *fields,const GscEntityHost *entities,
+    const GscEntityRef *owner,const GscReadOnlyContext *scan){
+    return fields->classify==EntityRuntimeFieldClassify&&!fields->user&&
+        G_Cod1NativeActorReader(entities,owner,scan);
 }
 
 static int EntityTargetStorage(const void *p, size_t n) {

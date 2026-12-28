@@ -279,6 +279,7 @@ def body(game):
                  classify.replace("../cod1_gsc/", ""),
                  function(native, "static const char *EntityTargetName("),
                  function(native, "static int EntityRuntimeFieldClassify("),
+                 function(native, "int G_Cod1NativeActorReader("),
                  function(native, "int G_Cod1NativeActorClassifier("),
                  function(prefix, "int G_Cod1NativeAnimationCohort("),
                  function(boot, "static int session_actor_map_current("),

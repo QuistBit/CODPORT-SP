@@ -1,6 +1,25 @@
 [
   {
     "path": "game/cod1_gsc/gsc_session_map_actor_animations.inc",
+    "name": "session_map_actor_animation_invoke",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": " if(!ordinary&&!session_map_actor_animation_current(&l))return 0;",
+        "before": " if(ordinary){C1PERF_WORK(\"animation_entry_deferred\",1);}\n"
+      },
+      {
+        "hot": true,
+        "anchor": "  l.nonce=++sessionMapValidationSerial;l.taken=-1;sessionMapValidation=&l;",
+        "before": "  if(ordinary){C1PERF_WORK(\"animation_entry_saved\",1);}\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_session_map_actor_animations.inc",
     "name": "session_map_actor_animation_current",
     "group": "VM",
     "actor": "-1",
