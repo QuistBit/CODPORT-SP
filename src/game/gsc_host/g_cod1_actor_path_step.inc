@@ -246,10 +246,10 @@ static int ActorMapTravelStop(const cod1ActorRecord_t*a,int now){
     C1PFShort(p,0x382)>32||now<0||a->mapPath.timeout<0)return 0;
  pair=ActorMapYieldState(a);
  if(pair<0)return 0;
- /* At the +770 boundary the outgoing MAIN still owns its pair when
-  * its PUSH(8) is awaiting 4DC40. This check precedes the command
-  * consumer. Do not extend the wait or accept an overdue command. */
- const int entering=pair>0&&a->mapPath.timeout==now&&
+ /* +11D0 can select a one-tick unpaired wait at 53545. Like a
+  * pair, it still owns the outgoing MAIN at the +770 boundary when
+  * PUSH(8) awaits 4DC40. Retain the shape, never extend the wait. */
+ const int entering=a->mapPath.timeout==now&&
     !a->turretMount.currentTop&&a->turretMount.currentStack[0]==4&&
     a->critical.stack[0]==4&&a->critical.top==1&&a->critical.stack[1]==COD1_CRITICAL_STATE&&
     a->critical.command_count==1&&a->critical.commands[0].operation==2&&

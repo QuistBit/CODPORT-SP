@@ -652,6 +652,57 @@ static void validateTravel(cod1ActorRecord_t src){
   bad=a;bad.mapPath.kind=1;assert(!ActorMapOrdinaryStack(&bad));
   bad=a;bad.critical.commands[0].state=9;assert(!ActorMapOrdinaryStack(&bad));
   bad=a;bad.alive=0;assert(!ActorMapOrdinaryStack(&bad));
+  if(!paired&&remain==50){
+   /* 53545 keeps +6FE and renews +770 for a single tick on contact.
+    * 4E187 may release the peer before the queued PUSH is consumed. */
+   C1AF14Frame v={0};
+   C1AF14Stage step;
+   /* Follow trace at 143300. The previous pair with 203 was already
+    * released, leaving the same tail on a five-point route. */
+   const int priorTick=level.time;
+   v.now=143300;v.timeout=143300;v.category=7;v.nonzero11d0=v.empty778=1;
+   v.members[0].kind=v.members[1].kind=C1AF14_ACTOR;
+   v.members[0].slot=207;v.members[1].slot=203;
+   for(int i=2;i<C1AF14_ROWS;i++)v.members[i].kind=C1AF14_FREE;
+   for(int source=1;source<=3;source+=2)for(int held=0;held<2;held++){
+    cod1ActorRecord_t q=a,prior;
+    q.goal.assigned=0;q.goal.assignment=q.mapPath.goal=1;
+    q.scriptedController.timer28=500;
+    C1PFSetShort(q.defaults.pathWords,0x380,5);
+    C1PFSetShort(q.defaults.pathWords,0x382,5);
+    C1PFSetShort(q.defaults.pathWords,0x38a,203);
+    assert(C1AF14Resolve(q.defaults.pathWords,&v,&step)&&step.store770&&
+      step.timeout==143350&&step.tail==203&&!step.store6fe&&!step.links[v.owner].driver);
+    q.mapPath.timeout=step.timeout;q.scriptedController.currentSource=q.mapPath.source=source;
+    q.scriptedController.selectionSerial=25;q.scriptedController.lastSelectionFrame=q.mapPath.frame;
+    q.mapPath.contact.serial=held?18:0;
+    level.time=step.timeout;prior=q;
+    assert(!ActorMapCriticalStopOwner(&q)&&ActorMapTravelStop(&q,level.time));
+    assert(ActorMapOrdinaryStack(&q)&&ActorMapSelectedPath(&q)&&!ActorMapCombatWait(&q,level.time));
+    assert(!ActorMapTravelStop(&q,level.time+1)&&!memcmp(&q,&prior,sizeof(q)));
+#define REFUSE_SINGLE(op) do{bad=q;op;assert(!ActorMapTravelStop(&bad,level.time));}while(0)
+    REFUSE_SINGLE(bad.critical.command_count=0);
+    REFUSE_SINGLE(bad.critical.commands[0].operation=1);
+    REFUSE_SINGLE(bad.critical.commands[0].state=7);
+    REFUSE_SINGLE(bad.turretMount.currentStack[0]=2);
+    REFUSE_SINGLE(bad.scriptedController.selectionSerial=0);
+    REFUSE_SINGLE(bad.scriptedController.currentSource=2);
+    REFUSE_SINGLE(bad.scriptedController.lastSelectionFrame--);
+    REFUSE_SINGLE(bad.mapPath.timeout=0);
+    REFUSE_SINGLE(bad.mapPath.singleWait=2);
+    REFUSE_SINGLE(bad.mapPath.singleWait=0;bad.mapPath.contact.serial=0);
+    REFUSE_SINGLE(bad.mapPath.goal++);
+    REFUSE_SINGLE(bad.pathGraphReceipt++);
+    REFUSE_SINGLE(bad.pair=-1);
+    REFUSE_SINGLE(bad.pair=1);
+    REFUSE_SINGLE(C1PFSetShort(bad.defaults.pathWords,0x38a,2046));
+#undef REFUSE_SINGLE
+    assert(ActorMapConsumeState(&q,level.time,0)&&ActorMapCriticalStopOwner(&q));
+    assert(ActorMapOrdinaryStack(&q)&&!ActorMapCombatWait(&q,level.time));
+    assert(q.mapPath.timeout==level.time&&!memcmp(prior.defaults.pathWords,q.defaults.pathWords,C1PF_BYTES));
+    level.time=priorTick;
+   }
+  }
   if(paired&&remain==500){
    for(int source=1;source<=3;source+=2)for(int pair=1;pair<=2;pair++){
     cod1ActorRecord_t q=a;
