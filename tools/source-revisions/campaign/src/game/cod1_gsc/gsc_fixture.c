@@ -5672,7 +5672,11 @@ static int eval_nested(GscRuntime *r,Frame *f,const Expr *e,int index,int depth,
 /* Keep literals and variable reads off the recursive evaluator's argument
  * frame. Initialize the entire result once. Exact integer construction
  * already initializes every byte, including unused reference fields. */
-static int eval_inner(GscRuntime *r,Frame *f,int index,int depth,Value *out,int line,int *localOnly) {
+/* The continuation interpreter can deliver a private literal, self
+ * or a classic local without staging a second 280-byte Value. Only
+ * a carried native read can receive a borrowed pointer. Provider-backed
+ * reads, compact locals and observer calls retain the usual scratch. */
+static int eval_inner(GscRuntime *r,Frame *f,int index,int depth,Value *out,int line,int *localOnly,const Value **direct) {
     const Expr *e;int k;
     if(localOnly)*localOnly=0;
     if(index<0||index>=r->program->expr_count||depth>48)
@@ -5681,7 +5685,7 @@ static int eval_inner(GscRuntime *r,Frame *f,int index,int depth,Value *out,int 
     if(e->kind==E_NUMBER&&r->scalar_switch_enabled&&e->integer){
         scalar_integer(out,e->integer_value);if(localOnly)*localOnly=1;return 1;
     }
-    memset(out,0,sizeof(*out));
+    if(!direct||e->kind!=E_VAR)memset(out,0,sizeof(*out));
     if(e->kind==E_NUMBER) {
         out->kind=V_NUMBER;out->integer=e->integer;out->number=e->number;if(localOnly)*localOnly=1;return 1;
     }
@@ -5691,22 +5695,32 @@ static int eval_inner(GscRuntime *r,Frame *f,int index,int depth,Value *out,int 
         out->kind=V_LOCALIZED_STRING;str_copy(out->str,sizeof(out->str),e->name);if(localOnly)*localOnly=1;return 1;
     }
     if(e->kind==E_VAR) {
-        if(r->flow_enabled&&literal_name(e->name)) {
-            if(!strcmp(e->name,"undefined")){out->kind=V_UNDEFINED;if(localOnly)*localOnly=1;return 1;}
-            out->kind=V_NUMBER;out->integer=1;
-            out->number=(float)!strcmp(e->name,"true");if(localOnly)*localOnly=1;return 1;
+        static const Value missing={0},yes={V_NUMBER,1,1.0f},no={V_NUMBER,1},world={V_LEVEL};
+        const Value *owned;
+        if(r->flow_enabled&&literal_name(e->name))
+            owned=!strcmp(e->name,"undefined")?&missing:!strcmp(e->name,"true")?&yes:&no;
+        else if(r->state_enabled&&!strcmp(e->name,"self"))owned=&f->self;
+        else if(r->state_enabled&&!strcmp(e->name,"level"))owned=&world;
+        else if(r->anim_data_enabled&&!strcmp(e->name,"anim")){
+            if(direct)memset(out,0,sizeof(*out));
+            return anim_data_read(r,line,out);
+        }else if(game_array_selected(r,e->name)){
+            if(direct)memset(out,0,sizeof(*out));
+            return game_array_read(r,line,out);
+        }else{
+            k=frame_local_find55(f,e->name,1);
+            if(k<0)owned=&missing;
+            else if(direct&&f->classic&&!f->compact&&k<f->local_count)owned=&f->classic->locals[k].value;
+            else{
+                if(direct)memset(out,0,sizeof(*out));
+                if(!frame_local_read(r,f,k,out))return 0;
+                if(localOnly)*localOnly=1;
+                return 1;
+            }
         }
-        if(r->state_enabled&&!strcmp(e->name,"self")){*out=f->self;if(localOnly)*localOnly=1;return 1;}
-        if(r->state_enabled&&!strcmp(e->name,"level")){out->kind=V_LEVEL;if(localOnly)*localOnly=1;return 1;}
-        if(r->anim_data_enabled&&!strcmp(e->name,"anim"))return anim_data_read(r,line,out);
-        if(game_array_selected(r,e->name))return game_array_read(r,line,out);
-        k=frame_local_find55(f,e->name,1);
-        if(k>=0){
-            if(!frame_local_read(r,f,k,out))return 0;if(localOnly)*localOnly=1;return 1;
-        }
-        /* Missing local lookup creates an undefined (type 0) value in the
-         * candidate VM. This is observable through isdefined. */
-        out->kind=V_UNDEFINED;if(localOnly)*localOnly=1;return 1;
+        if(direct)*direct=owned;else *out=*owned;
+        if(localOnly)*localOnly=1;
+        return 1;
     }
     return eval_nested(r,f,e,index,depth,out,line);
 }
@@ -5985,7 +5999,7 @@ static int eval(GscRuntime *r,Frame *f,int index,int depth,Value *out,int line) 
         if(!refresh_state_context(r,r->executing_task))return 0;
         if(r->executing_task->status==TASK_DEAD)return 0;
     }
-    ok=eval_inner(r,f,index,depth,out,line,NULL);
+    ok=eval_inner(r,f,index,depth,out,line,NULL,NULL);
     if(ok&&r->state_enabled&&r->executing_task) {
         if(!refresh_state_context(r,r->executing_task))return 0;
         if(r->executing_task->status==TASK_DEAD)return 0;

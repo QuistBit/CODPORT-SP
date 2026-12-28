@@ -559,6 +559,7 @@ static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expre
     while(state->node_count) {
         ResultsNode *node=&state->nodes[state->node_count-1];
         const Expr *e=&r->program->expr[node->expression];Value value;
+        const Value *delivery=&value;
         int done=0,nativeRead=0,localOnly=0,fieldRead=0,sourceRefresh=0;
         if(node->frame!=frame)return rfail(r,line,"invalid expression continuation frame");
         if(!flow_budget(r,budget,line))return 0;
@@ -569,7 +570,11 @@ static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expre
          * can produce a value; child pushes do not use or publish it. */
         switch(e->kind) {
           case E_NUMBER:case E_STRING:case E_LOCALIZED_STRING:case E_VAR:case E_EMPTY_ARRAY:case E_FUNC_REF:case E_ANIM_REF:case E_ANIMTREE_VALUE:
-            if(!eval_inner(r,f,node->expression,0,&value,line,&localOnly))return 0;
+            /* A reference can come only from self or a classic local under
+             * the carried native read. Both imply localOnly, so before the
+             * store below there is no callback, suspension, frame pop or GC. */
+            if(!eval_inner(r,f,node->expression,0,&value,line,&localOnly,
+                e->kind==E_VAR&&results_local_read(r,nativeRead)?&delivery:NULL))return 0;
             done=1;break;
           case E_UNARY:case E_CAST:case E_FIELD:case E_ISDEFINED:
             if(e->kind==E_ISDEFINED&&e->call_binding==GSC_EXPR_TARGET_LOCAL_SCRIPT)goto script_call;
@@ -1023,17 +1028,17 @@ script_call:
             }
             if(!parentChecked && !R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,line,&parentChecked)))return 0;
             if(!state->node_count||state->nodes[state->node_count-1].frame!=frame) {
-                *out=value;pending->expression_active=0;
+                *out=*delivery;pending->expression_active=0;
                 /* The final node either used only local values or has
                  * just taken the ordered post-call guard above. */
                 if(exitRead)*exitRead=results_local_read(r,parentChecked);
                 return 1;
             }
             node=&state->nodes[state->node_count-1];
-            if(destination>=0)node->args[destination]=value;
-            else if(destination==-1)node->a=value;
-            else if(destination==-2)node->b=value;
-            else node->receiver=value;
+            if(destination>=0)node->args[destination]=*delivery;
+            else if(destination==-1)node->a=*delivery;
+            else if(destination==-2)node->b=*delivery;
+            else node->receiver=*delivery;
             /* args, a and b do not replace a guarded receiver. A successful
              * read-only carry excludes captured function guards; captured array
              * roots/ancestors are unchanged by these node result stores. */

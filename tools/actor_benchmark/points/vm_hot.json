@@ -130,7 +130,14 @@
     "name": "eval_inner",
     "group": "VM",
     "actor": "-1",
-    "hot": true
+    "hot": true,
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "        if(direct)*direct=owned;else *out=*owned;",
+        "after": "\n        if(direct){\n            C1PERF_WORK(\"rs_delivery_prior_zero\",sizeof(*out));\n            C1PERF_WORK(\"rs_delivery_prior_copy\",owned==&missing||owned==&yes||owned==&no||owned==&world?0:sizeof(*out));\n        }"
+      }
+    ]
   },
   {
     "path": "game/cod1_gsc/gsc_fixture.c",

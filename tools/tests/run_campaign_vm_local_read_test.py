@@ -1454,7 +1454,59 @@ static void definition_cases(void){
     }
     puts("PASS 50 genuine definition dispatches, registry replacement, receiver loss and observers");
 }
+/* A lexical result belongs to this evaluation only. Direct delivery
+ * copies every byte before any further callback or statement can run. */
+static void lexical_reads(void){
+    ClassicFrameStorage *storage;
+    const char *names[]={"self","level","true","false","undefined","missing","x","long_name"};
+    for(int mode=0;mode<3;mode++)for(int data=0;data<4;data++)for(int n=0;n<8;n++){
+        Task *t=bind_task(mode!=1);
+        GscRuntime *r=&runtime;
+        GscBreakdown55 scope={0};
+        Frame *f=&t->frames[0];
+        Value old,scratch,result;
+        const Value *src=&scratch;
+        int local=0,read=0,budget=63;
+        assemble(EMPTY_RETURN);
+        assert(push_frame(r,t,0,NULL,0,&t->initial_self,0));
+        storage=f->classic;assert(storage&&!f->compact);f->local_count=3;
+        for(int k=0;k<3;k++){
+            Local *slot=storage->locals+k;
+            strcpy(slot->name,k==1?"long_name":"x");
+            memset(&slot->value,0x33+k,sizeof(slot->value));
+            slot->value.kind=data==0?V_NUMBER:data==1?V_STRING:data==2?V_ARRAY:V_ENTITY;
+            slot->value.number=(float)(k+1);
+            slot->value.array=(unsigned)(k+1);
+            slot->value.entity=t->initial_self.entity;
+            strcpy(slot->value.str,k==2?"last":"other");
+        }
+        continuation.active[0]=1;continuation.written_frames=1;
+        expressions[1].kind=E_VAR;strcpy(expressions[1].name,names[n]);
+        memset(&old,0x01,sizeof(old));memset(&scratch,0xa7,sizeof(scratch));
+        assert(eval_inner(r,f,1,0,&old,9,&local,NULL)&&local);
+        assert(eval_inner(r,f,1,0,&scratch,9,&local,&src)&&local);
+        assert(!memcmp(&old,src,sizeof(old)));
+        assert(src!=&scratch);
+        if(n==0)assert(src==&f->self);
+        if(n==6)assert(src==&storage->locals[2].value);
+        if(n==7)assert(src==&storage->locals[1].value);
+        if(n==2||n==3)assert(src->kind==V_NUMBER&&src->integer==1&&
+            !src->integer_exact&&src->number==(n==2?1.f:0.f));
+        if(n==1)assert(src->kind==V_LEVEL);
+        if(n==4||n==5)expect_zero(src,sizeof(*src));
+        scope.clock=clock_read;r->r55_breakdown_scope=mode==2?&scope:NULL;
+        assert(results_guard_read(r,t,9,&read));
+        assert(results_eval_continuation(r,t,f,1,&result,9,&budget,read,&read)==1);
+        assert(budget==62&&!continuation.node_count&&!continuation.pending[0].expression_active);
+        frame_release(f);
+        assert(!memcmp(&old,&result,sizeof(old)));
+        t->depth=0;r->r55_breakdown_scope=NULL;
+    }
+    puts("PASS 96 lexical results, exact payload, latest local, detached output and observer");
+}
+
 int main(void){
+    lexical_reads();
     int m,one=0;
     definition_cases();
     root_issue_cases();
