@@ -287,8 +287,9 @@ static int Cod1NavigationObserveRun(unsigned slot,unsigned mask,C1NWRow*out,cons
   /* Original149B3 live body C4=02000000, matching this physical body. */
   if(slot>=MAX_CLIENTS||slot>=(unsigned)level.maxclients||level.clients!=g_clients||e->client!=level.clients+slot||
    e->s.number!=(int)slot||e->client->ps.clientNum!=(int)slot||e->client->pers.connected!=CON_CONNECTED||
-   !e->r.linked||e->r.bmodel||
-   !G_Cod1PlayerLifetimeRead(&v.ref,&v.player)||!G_Cod1PlayerLifetimeSameCompleted(&v.player))return 0;
+   !e->r.linked||e->r.bmodel)return 0;
+  v.player=G_Cod1PlayerLifetimeValue(&v.ref);
+  if(!v.player.completion||!G_Cod1PlayerLifetimeSameCompleted(&v.player))return 0;
   /* 1873C changes body contents while the connection and completed
    * spawn still own the player during the death fade. */
   if(e->health>0){

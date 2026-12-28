@@ -244,6 +244,16 @@ int G_Cod1PlayerLifetimeRead(const GscEntityRef*input,cod1PlayerLifetime_t*out){
     Cod1PlayerLifeOverlap(out,sizeof(*out),&level,sizeof(level)))return 0;
  ref=*input;r=Cod1PlayerLifeCompleted(&ref);if(!r)return 0;*out=r->receipt;return 1;
 }
+/* No caller-provided destination is accepted here. Keep the public
+ * pointer API's overlap guards and use the same retirement check. */
+cod1PlayerLifetime_t G_Cod1PlayerLifetimeValue(const GscEntityRef*input){
+ GscEntityRef ref;C1PlayerLife*r;cod1PlayerLifetime_t empty;
+ if(input){
+  ref=*input;r=Cod1PlayerLifeCompleted(&ref);
+  if(r)return r->receipt;
+ }
+ memset(&empty,0,sizeof(empty));return empty;
+}
 gentity_t *G_Cod1CompletedLocalPlayer( void ) {
  GscEntityRef ref;
 

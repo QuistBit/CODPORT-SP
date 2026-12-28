@@ -52,7 +52,7 @@ typedef struct {entityState_t s;entityShared_t r;int inuse,spawnflags,health,cod
  int numScriptEvents;void *scriptEvents;} gentity_t;
 typedef struct {unsigned slot,generation,epoch;} GscEntityRef;
 typedef struct {int linked;unsigned contents,flags;} cod1ActorPathView_t;
-typedef int cod1PlayerLifetime_t;
+typedef struct {int completion;} cod1PlayerLifetime_t;
 typedef struct {GscEntityRef entity;int present,kind,projected,model,spawnflags,birth,flags;unsigned nativeContents;float multipleWait,multipleRandom;
  int once,implicitModel;entityShared_t shape;const char*modelName;uint64_t spawnerIntake;} C1PathEntityRecord;
 static gentity_t g_entities[2];
@@ -294,7 +294,7 @@ static int role;
 #define G_Cod1ScriptHelperCurrent(q) (role==2 && !g_entities[(q)->slot].r.linked && !g_entities[(q)->slot].r.contents)
 #define G_Cod1TeleportEffectCurrent(q) (role==3)
 #define G_Cod1ActorPathRead(q,v) 0
-#define G_Cod1PlayerLifetimeRead(q,p) 0
+#define G_Cod1PlayerLifetimeValue(ref) ((cod1PlayerLifetime_t){0})
 #define G_Cod1PlayerLifetimeSameCompleted(p) 0
 #define Cod1PathEntityTurretCurrent(q) (role==6 && cod1PathEntities[(q)->slot].kind==10)
 #define Cod1NavigationTriggerMask(q,m,out) 0

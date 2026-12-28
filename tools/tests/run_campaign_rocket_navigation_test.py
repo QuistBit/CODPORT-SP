@@ -18,7 +18,7 @@ void G_ExplodeMissile(gentity_t *ent);
 @ROCKETNAV@
 #include "cod1_exact_bytes_r242.h"
 typedef struct {int linked;unsigned contents,flags;} cod1ActorPathView_t;
-typedef int cod1PlayerLifetime_t;
+typedef struct {int completion;} cod1PlayerLifetime_t;
 typedef struct {GscEntityRef entity;int present,kind,projected;unsigned nativeContents,flags;entityShared_t shape;} C1PathEntityRecord;
 typedef struct {uint64_t selection,serial;} C1CWItem;
 static C1PathEntityRecord cod1PathEntities[MAX_GENTITIES];
@@ -44,7 +44,7 @@ gclient_t g_clients[MAX_CLIENTS];
 #define G_Cod1MapDroppedWeapon(ref) 0
 #define G_Cod1ContactItemRead(ref,item) 0
 #define G_Cod1MapBodyPhysical(ref) 0
-#define G_Cod1PlayerLifetimeRead(ref,player) 0
+#define G_Cod1PlayerLifetimeValue(ref) ((cod1PlayerLifetime_t){0})
 #define G_Cod1PlayerLifetimeSameCompleted(player) 0
 #define G_Cod1DeadPlayer(e) 0
 #define G_Cod1TurretNavigationMask(ref,p) 0

@@ -19,6 +19,8 @@ int G_Cod1StartupPlayerEvent(const GscEntityRef*);
 int G_Cod1StartupPlayerPath(const GscEntityRef*,cod1PlayerLifetime_t*);
 int G_Cod1PlayerLifetimeOwnsSentient(const GscEntityRef*,uint64_t);
 int G_Cod1PlayerLifetimeRead(const GscEntityRef*,cod1PlayerLifetime_t*);
+/* GAME-owned value. A zero completion always denotes failure. */
+cod1PlayerLifetime_t G_Cod1PlayerLifetimeValue(const GscEntityRef*);
 uint64_t G_Cod1BindingPauseCompletion(uint64_t epoch);
 gentity_t *G_Cod1CompletedLocalPlayer( void );
 /* Historical completed-spawn identity survives ordinary input/pregame flags.
