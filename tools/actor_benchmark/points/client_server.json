@@ -515,6 +515,38 @@
   },
   {
     "path": "cgame/cg_cod1_face_resource40.inc",
+    "name": "CGFA4_CatalogPart",
+    "group": "CGAME",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "            const cgfa4Resource_t *s=catalog->entry[i];",
+        "before": "C1PERF_WORK(\"cg_part_catalog_entries\",1);"
+      },
+      {
+        "anchor": "                const c1mrResource_t *part=a->part+k;",
+        "before": "C1PERF_WORK(\"cg_part_catalog_names\",1);"
+      },
+      {
+        "anchor": "                    view->model=part;",
+        "before": "C1PERF_WORK(\"cg_part_catalog_reused\",1);"
+      }
+    ]
+  },
+  {
+    "path": "cgame/cg_cod1_face_resource40.inc",
+    "name": "CGFA4_AssembleParts",
+    "group": "CGAME",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "    return C1AD14_CreateRegistered(inputs,count,parts,out);",
+        "before": "C1PERF_WORK(\"cg_composed_parts\",count);"
+      }
+    ]
+  },
+  {
+    "path": "cgame/cg_cod1_face_resource40.inc",
     "name": "CGFA4_Resource",
     "group": "CGAME",
     "actor": "(l ? (int)l->actor.number : -1)",

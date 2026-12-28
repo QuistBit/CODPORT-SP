@@ -27,6 +27,58 @@ static void CGFA4_ReportResource(const cgfa4Lease_t *l,unsigned reason){
         why[reason],l->actor.number,l->actor.cod1TurretActorVersion,
         l->actor.cod1TurretActorConfig,MAX_COD1_ACTOR_CONFIGS,n);
 }
+/* A catalog registration owns its decoded XModel and LOD0 skeleton until
+ * CGFA4_Reset retires both immutable catalogs. Their bind data has no wire
+ * profile. Always search in the same order, independent of the requesting
+ * actor. Recyclable entries and the mounted cache are separate owners. */
+static int CGFA4_CatalogPart(const char *model,c1at14RegisteredPart_t *view){
+    unsigned side,i,k;
+    for(side=0;side<2;side++){
+        const cgfa4Catalog_t *catalog=cgfa4Catalogs+side;
+        for(i=0;i<catalog->count;i++){
+            const cgfa4Resource_t *s=catalog->entry[i];
+            const c1ad14Resource_t *r;
+            const c1at14Resource_t *a;
+            if(!s||!s->handle||s->version!=(side?COD1_FACE_UNMOUNTED_ACTOR_WIRE_VERSION:
+                COD1_SCRIPTED_ACTOR_WIRE_VERSION)||s->definition.version!=COD1_TURRET_ACTOR_RESOURCE_VERSION||
+                s->definition.size!=sizeof(s->definition)||!(r=s->resource)||!(a=r->assembly)||
+                !a->count||a->count>8||a->count!=(unsigned)s->definition.partCount)continue;
+            for(k=0;k<a->count;k++){
+                const c1mrResource_t *part=a->part+k;
+                if(strcmp(s->definition.model[k],model)||!r->raw[k]||
+                   !C1AD14_RecordedTopology(r)||strcmp(part->modelName,model)||
+                   !C1TAW_Name(part->partsName)||!C1TAW_Name(part->model.lodName[0])||
+                   strcmp(part->partsName,part->model.lodName[0]))continue;
+                if(view){
+                    view->model=part;
+                    view->bind=a->bind+k;
+                    view->raw=r->raw[k];
+                }
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+/* No borrowed pointers survive a file read, registration or profile upgrade.
+ * The first pass asks only for presence. Resolve again after all file calls.
+ * CreateRegistered copies each local bind and rebuilds the ordered topology
+ * with the requested tags. No mappings, pose or animation bank are shared. */
+static int CGFA4_AssembleParts(const c1at14Input_t *files,unsigned count,c1ad14Resource_t **out){
+    c1at14Input_t inputs[8];
+    c1at14RegisteredPart_t parts[8]={0};
+    unsigned i;
+    if(!count||count>8)return 0;
+    for(i=0;i<count;i++){
+        inputs[i]=files[i];
+        if(inputs[i].model)continue;
+        if(!CGFA4_CatalogPart(inputs[i].modelName,parts+i))return 0;
+        inputs[i].partsName=parts[i].model->partsName;
+    }
+    return C1AD14_CreateRegistered(inputs,count,parts,out);
+}
+
 static cgfa4Resource_t *CGFA4_Resource(const cgfa4Lease_t *l){
     cgfa4Resource_t *staged,*slot=NULL;
     cgfa4Catalog_t *catalog=NULL;
@@ -35,7 +87,7 @@ static cgfa4Resource_t *CGFA4_Resource(const cgfa4Lease_t *l){
     void *models[8]={0},*parts[8]={0};
     char names[8][128],path[128];
     unsigned i,expected=0;
-    int n,hit=0,ok=0;
+    int n,hit=0,ok=0,reuse=0;
     const char *composition=l->config;
     int config=l->actor.cod1TurretActorConfig,wire=l->actor.cod1TurretActorVersion;
     int version=wire==COD1_SOURCE_POSE_WIRE_VERSION?COD1_SCRIPTED_ACTOR_WIRE_VERSION:wire;
@@ -78,8 +130,28 @@ static cgfa4Resource_t *CGFA4_Resource(const cgfa4Lease_t *l){
     if(!staged){CGFA4_ReportResource(l,1);return NULL;}
     memset(inputs,0,sizeof(inputs));
     staged->definition=def;
- for(i=0;i<(unsigned)def.partCount;i++){c1mrModelHeader_t model;snprintf(path,sizeof(path),"xmodel/%s",def.model[i]);models[i]=CGFA4_Read(l,path,&n);if(!models[i]||!C1MR_DecodeModel(models[i],n,&model)||!C1TAW_Name(model.lodName[0]))goto done;inputs[i].model=models[i];inputs[i].modelBytes=n;inputs[i].modelName=def.model[i];strcpy(names[i],model.lodName[0]);inputs[i].partsName=names[i];inputs[i].tag=def.tag[i];snprintf(path,sizeof(path),"xmodelparts/%s",names[i]);parts[i]=CGFA4_Read(l,path,&n);if(!parts[i])goto done;inputs[i].parts=parts[i];inputs[i].partsBytes=n;}
-    if(!C1AD14_Create(inputs,def.partCount,&staged->resource))goto done;
+    for(i=0;i<(unsigned)def.partCount;i++){
+        c1mrModelHeader_t model;
+        inputs[i].modelName=def.model[i];
+        inputs[i].tag=def.tag[i];
+        if(catalog&&CGFA4_CatalogPart(def.model[i],NULL)){
+            reuse=1;
+            continue;
+        }
+        snprintf(path,sizeof(path),"xmodel/%s",def.model[i]);
+        models[i]=CGFA4_Read(l,path,&n);
+        if(!models[i]||!C1MR_DecodeModel(models[i],n,&model)||!C1TAW_Name(model.lodName[0]))goto done;
+        inputs[i].model=models[i];inputs[i].modelBytes=n;
+        strcpy(names[i],model.lodName[0]);inputs[i].partsName=names[i];
+        snprintf(path,sizeof(path),"xmodelparts/%s",names[i]);
+        parts[i]=CGFA4_Read(l,path,&n);
+        if(!parts[i])goto done;
+        inputs[i].parts=parts[i];inputs[i].partsBytes=n;
+    }
+    if(reuse){
+        if(!CGFA4_Current(l)||catalog->count!=expected||
+           !CGFA4_AssembleParts(inputs,def.partCount,&staged->resource))goto done;
+    }else if(!C1AD14_Create(inputs,def.partCount,&staged->resource))goto done;
     staged->version=version;
     staged->bank.bones=staged->resource->assembly->topology.boneCount;
     if(!CGFA4_PrepareProfile(l,staged,wire)||!CGFA4_Current(l))goto done;
