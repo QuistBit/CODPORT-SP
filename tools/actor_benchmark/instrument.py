@@ -246,7 +246,52 @@ def instrument(sites, text, spec, trace_memory=True, *, hot=False):
     return text[:start] + wrapper + text[end:]
 
 
+REPLAY_SOURCE = r"""
+static unsigned g_profileMapSeed;
+#define C1_ACTOR_BENCHMARK_SEED (g_actorBenchmarkActive ? g_actorBenchmarkSeed : g_profileMapSeed)
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+/* Opt in at fresh SP map admission only. Do not select the synthetic world
+ * or mutate the active stream after initialization. */
+static unsigned C1Perf_MapSeed(const char *map, int restart) {
+    char name[MAX_QPATH+1], selected[MAX_QPATH+1], seed[12], mode[3];
+    unsigned v = 0, digit;
+    int i;
+    if (restart || !map || !map[0] || !strcmp(map,"actor_benchmark") ||
+        !strcmp(map,"render_test") || strlen(map) >= MAX_QPATH) return 0;
+    trap_Cvar_VariableStringBuffer("ab_replay", selected, sizeof(selected));
+    if (strcmp(selected,map)) return 0;
+    trap_Cvar_VariableStringBuffer("mapname", name, sizeof(name));
+    trap_Cvar_VariableStringBuffer("ab_profile", mode, sizeof(mode));
+    if (strcmp(name,map) || mode[0] < '1' || mode[0] > '3' || mode[1] ||
+        trap_Cvar_VariableIntegerValue("g_gametype") != GT_SINGLE_PLAYER ||
+        trap_Cvar_VariableIntegerValue("savegame_loading")) return 0;
+    trap_Cvar_VariableStringBuffer("ab_seed", seed, sizeof(seed));
+    if (seed[0] == '0') return 0;
+    for (i=0; seed[i]; ++i) {
+        digit = (unsigned)(seed[i]-'0');
+        if (digit > 9 || v > (2147483647u-digit)/10u) return 0;
+        v = v*10u + digit;
+    }
+    return v;
+}
+#endif
+"""
+REPLAY_INIT = r"""
+    g_profileMapSeed = C1Perf_MapSeed(map, restart);
+    if (g_profileMapSeed) {
+        randomSeed = (int)g_profileMapSeed;
+        G_Printf("[ActorReplay] seed=%u\n", g_profileMapSeed);
+    }
+"""
+
+
 def boundaries(path, text):
+    if path == "game/g_main.c":
+        mark = "#define C1_ACTOR_BENCHMARK_SEED (g_actorBenchmarkActive ? g_actorBenchmarkSeed : 0u)"
+        text = once(text, mark, REPLAY_SOURCE)
+        mark = 'trap_Cvar_VariableStringBuffer("mapname", map, sizeof(map));\n\tif (!restart && !strcmp(map, "actor_benchmark") &&'
+        before, after = mark.split("\n")
+        text = once(text, mark, before + REPLAY_INIT + after)
     if path == "qcommon/common.c":
         for mark, replacement in (
             ("CL_R241TraceFrameBegin(com_frameNumber);",
