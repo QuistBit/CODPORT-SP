@@ -889,7 +889,7 @@ def main():
         probe = api[api.index("typedef struct {"):api.index("int G_Cod1NodeGraphPlanActorPath(")]
         probe += api[api.index("/* 52050 checks"):api.index("/* The native caller")]
         probe += stage[stage.index("/* Follow orders may"):stage.index("/* Stationary movement")]
-        probe += route[route.index("/* 52050 asks"):route.index("static int ActorRoutePublish(")]
+        probe += route[route.index("/* 52050 asks"):route.index("static int ActorRoutePublishBody(")]
         code = code.replace("/* cached route code */", probe)
         goal = (host / "gsc_host/g_cod1_actor_goal.inc").read_text("utf-8")
         def method(src, name, kind="int"):

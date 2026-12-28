@@ -872,7 +872,6 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  int routeQuery;
  C1PostinitPosition v={0};
  cod1ActorRouteRequest_t request={0};
- C1PNActorRouteResult result={0};
  GscEntityExecutionCertificate cert={0};
  GscLocomotionMainResult main;
  int ok=0,stage=0,oldSource,forced,leftCombat=0;
@@ -1077,7 +1076,7 @@ goalDecision:
   memcpy(request.goal,t->rawGoal.position,sizeof(request.goal));
   c->actor.pathPlanning=1;
   pathGate="publish";
-  if(!G_Cod1ActorRoutePublish(s,id,&request,ActorMapPathPlanning,c,&result))goto done;
+  if(!ActorRoutePublishValue(s,id,request,ActorMapPathPlanning,c))goto done;
   pathGate="frame";
   if(!ActorMapPublishCurrent(&c->frame))goto done;
   pathGate="goal";

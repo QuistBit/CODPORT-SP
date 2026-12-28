@@ -207,6 +207,18 @@
     "actor": "(request?(int)(request->actor.slot):-1)"
   },
   {
+    "path": "game/gsc_host/g_cod1_actor_route.inc",
+    "name": "ActorRoutePublishValue",
+    "group": "PathNodes",
+    "actor": "(int)request.actor.slot"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_route.inc",
+    "name": "ActorRoutePublishBody",
+    "group": "PathNodes",
+    "wrap": false
+  },
+  {
     "path": "game/g_cod1_node_graph_stage.inc",
     "name": "G_Cod1NodeGraphPlanActorPath",
     "group": "PathNodes",

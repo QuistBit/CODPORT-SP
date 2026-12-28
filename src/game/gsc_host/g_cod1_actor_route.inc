@@ -357,7 +357,7 @@ static int ActorProbeFollowPath(const cod1ActorRecord_t*actor,const cod1Sentient
  return 1;
 }
 
-static int ActorRoutePublish(GscSession*session,uint64_t id,const cod1ActorRouteRequest_t*request,
+static int ActorRoutePublishBody(GscSession*session,uint64_t id,const cod1ActorRouteRequest_t*request,
     const cod1ActorLease_t*target,const C1PSRegion*region,
     int(*current)(void*),void*context,C1PNActorRouteResult*out) {
     Cod1ActorRoute call={0};
@@ -369,8 +369,6 @@ static int ActorRoutePublish(GscSession*session,uint64_t id,const cod1ActorRoute
     cod1SentientRecord_t*sentient;
     int ok=0;
 
-    if(!request||!current||!out||!ActorGoalBuffers(request,sizeof(*request),out,sizeof(*out),NULL,0))
-        return 0;
     memcpy(&value,request,sizeof(value));
     if(value.time!=level.time||!G_Cod1ActorPathRead(&value.actor,&body)||
        !ActorRouteParent(&value.actor,&call.parent))
@@ -467,6 +465,21 @@ done:
     if(ActorLeaseValid(&call.lease))
         actor->pathPlanning=0;
     return ok;
+}
+static int ActorRoutePublish(GscSession*session,uint64_t id,const cod1ActorRouteRequest_t*request,
+    const cod1ActorLease_t*target,const C1PSRegion*region,
+    int(*current)(void*),void*context,C1PNActorRouteResult*out) {
+    if(!request||!current||!out||!ActorGoalBuffers(request,sizeof(*request),out,sizeof(*out),NULL,0))
+        return 0;
+    return ActorRoutePublishBody(session,id,request,target,region,current,context,out);
+}
+/* Ordinary map movement owns a point request and uses only the commit
+ * status. Neither buffer is supplied by the caller. Keep the same graph
+ * transaction, owner callbacks, input comparisons and path publication. */
+static int ActorRoutePublishValue(GscSession*session,uint64_t id,cod1ActorRouteRequest_t request,
+    int(*current)(void*),void*context) {
+    C1PNActorRouteResult result;
+    return current&&ActorRoutePublishBody(session,id,&request,NULL,NULL,current,context,&result);
 }
 int G_Cod1ActorRoutePublish(GscSession*session,uint64_t id,const cod1ActorRouteRequest_t*request,
     int(*current)(void*),void*context,C1PNActorRouteResult*out) {
