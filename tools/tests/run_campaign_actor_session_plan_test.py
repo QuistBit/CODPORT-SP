@@ -42,7 +42,7 @@ typedef struct {
  char order[128];
 } Observation;
 static Observation actual;
-static int planChecks,requestChecks;
+static int planChecks,requestChecks,readerChecks;
 static void event(char c){
  size_t n=strlen(actual.order);
  assert(n<sizeof(actual.order)-1);
@@ -136,7 +136,7 @@ static void init(SessionMapActorAnimationLease *l){
  memset(&s,0,sizeof(s));memset(l,0,sizeof(*l));memset(&owner,0,sizeof(owner));
  memset(&req,0x39,sizeof(req));memset(&actual,0,sizeof(actual));
  memset(&cod1ActorPrefix,0,sizeof(cod1ActorPrefix));
- remembered=planChecks=requestChecks=0;actorLive=1;
+ remembered=planChecks=requestChecks=readerChecks=0;actorLive=1;
  cod1ActorPrefix.epoch=83;cod1ActorPrefix.receipt=405;
  cod1ActorPrefix.enabled=cod1ActorPrefix.declarationsReady=cod1ActorPrefix.prepassReady=1;
  s.busy=s.map_actor_animations_enabled=s.actor_animations_enabled=s.map_actor_program_enabled=1;
@@ -195,7 +195,7 @@ static void check(int test){
  }
  if(test<=3){
   assert(original.ok&&original.frames==4&&original.headers==4&&original.command==1&&original.actors==2);
-  assert(originalBytes==2&&!planChecks&&requestChecks==12);
+  assert(originalBytes==2&&!planChecks&&requestChecks==12&&readerChecks==2);
   if(test==0)assert(original.plans==4&&original.slow==1&&original.refresh==1);
   if(test==1)assert(original.plans==4&&!original.slow&&!original.refresh);
   if(test==2)assert(original.plans==4&&original.slow==4&&original.refresh==4);
@@ -248,7 +248,16 @@ def fixture():
     src += function(boot, "session_actor_map_current")
     src += function(frame, "session_r237_frame_resources_current")
     src += "#define R242ExactATRBytesEqual checkedBytes\n" + REFERENCE
-    src += "#define COD1_GSC_TEST_WIP 1\n" + function(boot, "session_actor_program_current")
+    src += r"""
+static int observe_reader(int (*reader)(void *,uint64_t,uint64_t),void *user){
+ ++readerChecks;
+ return G_Cod1NativeProgramReader(reader,user);
+}
+#define G_Cod1NativeProgramReader observe_reader
+#define COD1_GSC_TEST_WIP 1
+"""
+    src += function(boot, "session_actor_program_native_read")
+    src += function(boot, "session_actor_program_current")
     src += function(resources, "session_map_actor_animation_scope")
     pair = function(resources, "session_map_actor_animation_resources")
     current = function(resources, "session_map_actor_animation_current")

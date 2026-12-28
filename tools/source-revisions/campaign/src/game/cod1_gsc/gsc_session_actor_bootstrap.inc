@@ -95,6 +95,15 @@ int gsc_session_select_r203_actor_bootstrap(GscSession *s,const GscSessionActorB
 /* Implemented in GAME as two identity comparisons. It never invokes a
  * supplied provider or inspects a module name. */
 extern int G_Cod1NativeProgramReader(int (*)(void *,uint64_t,uint64_t),void *);
+/* Only after the exact reader, scalar owner and busy state were checked.
+ * Perform the same callback with its own busy flag in both entry paths. */
+static int session_actor_program_native_read(GscSession*s){
+    int ok;
+    s->actor_program_busy=1;
+    ok=s->actor_program.current(NULL,s->actor_program.epoch,s->actor_program.receipt);
+    s->actor_program_busy=0;
+    return ok==1&&!s->abort_requested;
+}
 #endif
 static int session_actor_program_current(GscSession*s){
  GscSessionActorProgramPlan copy;int ok;
@@ -110,10 +119,7 @@ static int session_actor_program_current(GscSession*s){
     s->actor_program.epoch==s->root_map.receipt&&
     s->actor_program.receipt==s->actor_bootstrap.map_certificate.receipt&&
     G_Cod1NativeProgramReader(s->actor_program.current,s->actor_program.user)){
-    s->actor_program_busy=1;
-    ok=s->actor_program.current(NULL,s->actor_program.epoch,s->actor_program.receipt);
-    s->actor_program_busy=0;
-    return ok==1&&!s->abort_requested;
+    return session_actor_program_native_read(s);
  }
 #endif
  copy=s->actor_program;s->actor_program_busy=1;ok=copy.current(copy.user,copy.epoch,copy.receipt);s->actor_program_busy=0;

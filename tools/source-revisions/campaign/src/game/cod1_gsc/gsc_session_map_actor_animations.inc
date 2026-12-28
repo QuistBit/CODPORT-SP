@@ -43,8 +43,11 @@ static int session_map_actor_animation_scope(const SessionMapActorAnimationLease
   !memcmp(l->input,&l->owner,sizeof(l->owner))&&!memcmp(&l->forwardedOwner,&l->owner,sizeof(l->owner))&&
   (!l->borrowed||(R242ExactATRBytesEqual(l->borrowed,&l->original,sizeof(l->original))&&R242ExactATRBytesEqual(&l->q,&l->expected,sizeof(l->q))));
 }
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+static int session_actor_program_native_read(GscSession*);
+#endif
 static int session_map_actor_animation_resources(const SessionMapActorAnimationLease*l,int entered){
- int native=0;
+ int native=0,ok;
  if((!entered&&!session_map_actor_animation_scope(l))||
     !session_r237_frame_resources_current(l->s)||!session_map_actor_animation_scope(l))return 0;
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
@@ -52,9 +55,19 @@ static int session_map_actor_animation_resources(const SessionMapActorAnimationL
  /* Identify the actual reader AFTER the frame callback. The native
   * reader takes two scalars, has no user data and changes neither the
   * request nor Session. A replacement still needs its own exit check. */
- native=G_Cod1NativeProgramReader(l->s->actor_program.current,l->s->actor_program.user);
+ GscSession *s=l->s;
+ native=G_Cod1NativeProgramReader(s->actor_program.current,s->actor_program.user);
+ /* The immediately preceding scope already proved running Session,
+  * enabled actor program, bootstrap and root map. Only this identity
+  * comparison intervenes. Keep the general path for re-entry, owner
+  * mismatch or a foreign reader. Both frame callbacks remain ordered. */
+ if(native&&!s->actor_program_busy&&s->actor_program.epoch==s->root_map.receipt&&
+    s->actor_program.receipt==s->actor_bootstrap.map_certificate.receipt)
+  ok=session_actor_program_native_read(s);
+ else
 #endif
- return session_actor_program_current(l->s)&&(native||session_map_actor_animation_scope(l))&&
+  ok=session_actor_program_current(l->s);
+ return ok&&(native||session_map_actor_animation_scope(l))&&
   session_r237_frame_resources_current(l->s)&&session_map_actor_animation_scope(l);
 }
 static int session_map_actor_animation_current(void*u){
