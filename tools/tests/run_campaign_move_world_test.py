@@ -30,6 +30,7 @@ static gitem_t bg_itemlist[3];
 #define CONTENTS_BODY 0x02000000
 #define CONTENTS_CORPSE 0x04000000
 #define ET_GENERAL 0
+#define ET_CAMERA 15
 #define SVF_BOT 8
 #define SVF_CASTAI 16
 #define ET_ITEM 2
@@ -292,8 +293,9 @@ static int role;
 #define G_Cod1MapDroppedWeapon(q) 0
 #define G_Cod1MapBodyPhysical(q) 0
 #define G_Cod1DeadPlayer(e) 0
-#define G_Cod1ScriptHelperCurrent(q) (role==2 && !g_entities[(q)->slot].r.linked && !g_entities[(q)->slot].r.contents)
-#define G_Cod1TeleportEffectCurrent(q) (role==3)
+static unsigned cameraReads,teleportReads;
+#define G_Cod1ScriptHelperCurrent(q) (++cameraReads,role==2)
+#define G_Cod1TeleportEffectCurrent(q) (++teleportReads,role==3)
 #define G_Cod1ActorPathRead(q,v) 0
 #define G_Cod1PlayerLifetimeValue(ref) ((cod1PlayerLifetime_t){0})
 #define G_Cod1PlayerLifetimeSameCompleted(p) 0
@@ -492,6 +494,49 @@ static void checkEmptyRecords(void){
         (unsigned)C1NW_EMPTY_BYTES);
 }
 
+/* The simulated providers intentionally check identity only. Reject
+ * impossible shapes before the call and revalidate every possible one. */
+static void checkHelperGates(void){
+ C1NWRow row;uint64_t receipt;
+ gentity_t*e=g_entities+1;
+ const unsigned masks[]={0x820011,0x2820011};
+ for(unsigned k=0;k<2;k++){
+  const unsigned mask=masks[k];
+  memset(g_entities,0,sizeof(g_entities));memset(cod1PathEntities,0,sizeof(cod1PathEntities));
+  current=1;role=vehicle=runtimeKind=turretLive=0;
+  loop=1;level.num_entities=2;
+  e->s.number=1;e->inuse=1;e->classname="actor_friendly";e->r.svFlags=SVF_NOCLIENT;
+  cameraReads=teleportReads=0;role=2;
+  assert(!Cod1NavigationWorldRow(1,mask,&row));
+  e->s.eType=ET_CAMERA;e->r.linked=1;
+  assert(!Cod1NavigationWorldRow(1,mask,&row));
+  e->r.linked=0;e->r.contents=CONTENTS_BODY;
+  assert(!Cod1NavigationWorldRow(1,mask,&row));
+  assert(!cameraReads&&!teleportReads);
+  e->r.contents=0;
+  assert(G_Cod1NavigationWorldBegin(mask,&receipt)&&G_Cod1NavigationWorldCurrent(receipt));
+  assert(cameraReads==3&&!teleportReads);
+  e->s.eType=ET_GENERAL;
+  assert(!G_Cod1NavigationWorldCurrent(receipt)&&cameraReads==3);
+  role=3;e->freeAfterEvent=1;
+  assert(!Cod1NavigationWorldRow(1,mask,&row));
+  e->r.linked=1;e->freeAfterEvent=0;
+  assert(!Cod1NavigationWorldRow(1,mask,&row));
+  e->freeAfterEvent=1;e->r.bmodel=1;
+  assert(!Cod1NavigationWorldRow(1,mask,&row));
+  e->r.bmodel=0;e->r.contents=CONTENTS_BODY;
+  assert(!Cod1NavigationWorldRow(1,mask,&row));
+  assert(!teleportReads);
+  e->r.contents=0;
+  assert(G_Cod1NavigationWorldBegin(mask,&receipt)&&G_Cod1NavigationWorldCurrent(receipt));
+  assert(teleportReads==3);
+  role=0;
+  assert(!G_Cod1NavigationWorldCurrent(receipt)&&teleportReads==4);
+  assert(!G_Cod1NavigationWorldCurrent(receipt)&&teleportReads==4);
+ }
+ loop=0;
+ puts("PASS camera and teleport shape guards, owner loss, full replay and both masks");
+}
 static int passed,rejected;
 static unsigned comparisons;
 static void checkBytes(unsigned mask,const C1NWRow*row){
@@ -696,6 +741,8 @@ int main(void){
    e->inuse=1;current=1;loop=1;
    role=roles[n];e->neverFree=role==1;
    if(role==6)r->kind=10;
+   if(role==2)e->s.eType=ET_CAMERA;
+   if(role==3)e->r.linked=e->freeAfterEvent=1;
    e->r.mins[0]=-17.f;e->s.modelindex=role;
    want.active=1;want.kind=role;want.shape=e->r;want.state=e->s;
    assert(G_Cod1EntityCapture(e,&want.ref));
@@ -729,6 +776,7 @@ int main(void){
  checkNavigationSpan();
  checkNavigation();
  checkEmptyRecords();
+ checkHelperGates();
  printf("PASS world rows=%d refused=%d flags=%d\n",passed,rejected,fields);
  return 0;
 }
