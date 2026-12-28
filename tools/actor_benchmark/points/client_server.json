@@ -985,6 +985,45 @@
     ]
   },
   {
+    "path": "renderer/cod1_actor_sealed14.h",
+    "name": "C1AA14_Seal",
+    "group": "Renderer",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": " copy=VirtualAlloc(NULL,bytes,0x3000,0x04);",
+        "before": "C1PERF_WORK(\"r_actor_seal_requested\",bytes);C1PERF_BEGIN(\"Renderer\",\"r_actor_seal_reserve\",-1);",
+        "after": "C1PERF_END();"
+      },
+      {
+        "anchor": "memcpy(cursor,src->verts,(size_t)src->numVerts*sizeof(*src->verts));",
+        "before": "C1PERF_WORK(\"r_actor_seal_mesh_bytes\",(size_t)src->numVerts*sizeof(*src->verts)+(size_t)src->numIndexes*sizeof(*src->indexes));"
+      },
+      {
+        "anchor": "out->storage=copy;",
+        "before": "C1PERF_WORK(\"r_actor_seal_published\",bytes);"
+      }
+    ]
+  },
+  {
+    "path": "renderer/cod1_actor_sealed14.h",
+    "name": "C1AA14_WeightProof",
+    "group": "Renderer",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": " for(j=0;j<surface->numVerts;j++){",
+        "before": "C1PERF_WORK(\"r_actor_weight_vertices\",surface->numVerts);"
+      }
+    ]
+  },
+  {
+    "path": "renderer/cod1_actor_bounds575.h",
+    "name": "C1AA575_BuildLevels",
+    "group": "Renderer",
+    "actor": "-1"
+  },
+  {
     "path": "renderer/cod1_actor_assembly14.h",
     "name": "C1AA14_Create",
     "group": "Renderer",
