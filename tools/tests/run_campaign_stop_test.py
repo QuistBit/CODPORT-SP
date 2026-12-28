@@ -301,13 +301,20 @@ static int StanceCurrent(R243StanceGameFrame*f){
  case 20:a->pathPlanning=1;break;
  case 21:C1PFSetShort(a->defaults.pathWords,0x382,4);break;
  case 22:a->alive=0;break;
+ case 23:a->positionAssignment--;break;
+ case 24:a->critical.commands[0].operation=1;break;
+ case 25:a->mapPath.contact.serial=1;break;
  }
  return f->lease.actorIndex==0;
 }
 static int ActorMapRouteGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){return l->actorIndex==0&&a->goal.assigned;}
+static int ActorMapOrdinaryStack(const cod1ActorRecord_t*);
 static int ActorMapRunningGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out,int writing){
  const cod1ActorRecord_t*a=cod1Actors;
- if(writing||!selection||a->motion.active||!ActorMapRouteGoal(l,a))return -1;
+ if(writing||!selection||a->motion.active)return -1;
+ if(a->positionAssignment){
+  if(l->actorIndex||a->goal.assigned||a->positionAssignment!=a->goal.assignment||!ActorMapOrdinaryStack(a))return -1;
+ }else if(!ActorMapRouteGoal(l,a))return -1;
  out->selection=selection;return 2;
 }
 static int StanceLocalMask(R243StanceGameFrame*f){++local;return -1;}
@@ -883,6 +890,52 @@ static void validateStop(void){
    NO_HELD(bad.turretMount.currentStack[1]=7);NO_HELD(bad.critical.stack[1]=7);
    NO_HELD(bad.turretMount.currentTop=0);NO_HELD(bad.critical.top=0);
    NO_HELD(bad.critical.command_count=1);
+   /* The terminal node is replaced by a position while this travel
+    * MAIN leaves its critical overlay. No new route exists yet. */
+   {
+    cod1ActorRecord_t x=q;
+    ActorMapSelectCategory(&x,0);ActorFinishCategory(&x);
+    x.goal.assigned=0;x.positionAssignment=x.goal.assignment;
+    assert(!ActorMapOrdinaryStack(&x));
+    x.critical.native_cell02a4=1;
+    assert(Cod1ActorCriticalEnd(&x.critical,0)==COD1_CRITICAL_LEFT);
+    assert(ActorMapOrdinaryStack(&x)&&!ActorMapCriticalRoute(&x));
+    assert(!ActorMapHeldTravelGoal(&x)&&!ActorMapSelectedPath(&x)&&!ActorMapChangedTravelGoal(&x));
+    for(int op=0;op<4;op++)for(int state=0;state<12;state++){
+     bad=x;bad.critical.commands[0].operation=op;bad.critical.commands[0].state=state;
+     assert(ActorMapOrdinaryStack(&bad)==(op==3&&!state));
+    }
+#define NO_POSITION_POP(op) do{bad=x;op;assert(!ActorMapOrdinaryStack(&bad));}while(0)
+    NO_POSITION_POP(bad.critical.command_count=0);NO_POSITION_POP(bad.critical.command_count=2);
+    NO_POSITION_POP(bad.critical.top=1);NO_POSITION_POP(bad.turretMount.currentTop=0);
+    NO_POSITION_POP(bad.critical.stack[0]=2);NO_POSITION_POP(bad.turretMount.currentStack[1]=7);
+    NO_POSITION_POP(bad.goal.changed=0);NO_POSITION_POP(bad.goal.assigned=1);
+    NO_POSITION_POP(bad.positionAssignment--);NO_POSITION_POP(--bad.mapPath.goal);
+    NO_POSITION_POP(bad.goalGraphReceipt=0);NO_POSITION_POP(bad.pathGraphReceipt=bad.goalGraphReceipt);
+    NO_POSITION_POP(C1PFSetShort(bad.defaults.pathWords,0x380,1));
+    NO_POSITION_POP(C1PFSetShort(bad.defaults.pathWords,0x382,1));
+    NO_POSITION_POP(bad.mapPath.contact.serial=1);NO_POSITION_POP(bad.mapPath.timeout=1);
+    NO_POSITION_POP(bad.turretMount.claimedNode40=1);NO_POSITION_POP(bad.turretMount.mounted=1);
+    NO_POSITION_POP(bad.scriptedController.timer28=215);NO_POSITION_POP(bad.combat.receipt=1);
+    NO_POSITION_POP(++bad.scriptedController.actorSerial);NO_POSITION_POP(bad.scriptedController.invalid=1);
+    NO_POSITION_POP(++bad.scriptedController.lastCategory258);NO_POSITION_POP(bad.scriptedController.requestedCategory260=1);
+    NO_POSITION_POP(++bad.scriptedController.lastSelectionFrame);NO_POSITION_POP(bad.scriptedController.currentSource=1);
+#undef NO_POSITION_POP
+    cod1Actors[0]=x;memset(cod1Sentients,0,sizeof(cod1Sentients));
+    change=0;local=0;
+    assert(StancePathMask(&f)==7&&!local&&!memcmp(cod1Actors,&x,sizeof(x)));
+    for(i=1;i<=25;i++){
+     if(i>=9&&i<=16)continue;
+     change=i;
+     assert(StancePathMask(&f)<0&&!local);
+     cod1Actors[0]=x;cod1Sentients[0].rawGoal.node0040=0;
+    }
+    change=0;cod1Actors[0]=saved;cod1Sentients[0]=original;
+    assert(ActorMapConsumeState(&x,650,0)&&!x.turretMount.currentTop&&!x.critical.command_count);
+    assert(ActorMapOrdinaryStack(&x)&&!ActorMapSelectedPath(&x)&&ActorMapGoalReplaced(&x));
+    assert(x.mapPath.goal==q.mapPath.goal&&x.goal.assignment==q.goal.assignment);
+    puts("PASS ordinary travel position POP, stance ownership and retired route");
+   }
    /* A running node assignment retired both path counts. Exercise the
     * real reducer while the old MAIN is still physically in state 8. */
    for(int held=0;held<=1;held++){

@@ -248,7 +248,7 @@ static int ActorMapGoalReplaced(const cod1ActorRecord_t*a){
 /* 739A0 has retired both path counts, while 593BE still owns the
  * selected travel animation above state 4. Keep its outgoing assignment
  * through the physical POP. This never grants a route to the new node. */
-static int ActorMapChangedTravelSelection(const cod1ActorRecord_t*a){
+static int ActorMapChangedTravelShape(const cod1ActorRecord_t*a){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  if(!a->alive||a->combat.active||a->turretMount.currentStack[0]!=4||
     a->critical.stack[0]!=4||a->turretMount.claimedNode40||a->turretMount.mounted||
@@ -259,7 +259,7 @@ static int ActorMapChangedTravelSelection(const cod1ActorRecord_t*a){
     m->nativeClass268||a->nativeMode264||
     (a->defaults.allocation.cell0120!=2&&a->defaults.allocation.cell0120!=4)||
     a->mapPath.contact.serial||a->mapPath.singleWait||a->mapPath.timeout||
-    a->goal.assigned!=1||a->goal.changed!=1||a->positionAssignment||!ActorMapGoalReplaced(a)||
+    a->goal.changed!=1||!ActorMapGoalReplaced(a)||
     a->goal.assignment-a->mapPath.goal!=1)return 0;
  if(a->mapPath.category==1){
   if(a->defaults.allocation.cell025c!=1||a->mapPath.frame!=m->lastSelectionFrame)return 0;
@@ -267,6 +267,9 @@ static int ActorMapChangedTravelSelection(const cod1ActorRecord_t*a){
     (a->defaults.allocation.cell025c!=7&&
      (a->defaults.allocation.cell025c!=1||a->mapPath.frame==m->lastSelectionFrame)))return 0;
  return 1;
+}
+static int ActorMapChangedTravelSelection(const cod1ActorRecord_t*a){
+ return a->goal.assigned==1&&!a->positionAssignment&&ActorMapChangedTravelShape(a);
 }
 static int ActorMapChangedTravelGoal(const cod1ActorRecord_t*a){
  if(!ActorMapChangedTravelSelection(a))return 0;
@@ -458,6 +461,20 @@ static int ActorMapPendingTravelReplace(const cod1ActorRecord_t*a){
    !m->requestedCategory260&&a->defaults.allocation.cell025c==a->mapPath.category&&
    ActorMapChangedTravelSelection(a);
 }
+/* An ordinary travel MAIN may query its stance after a position or
+ * leader assignment retired the node route and queued Leave. 4DC40
+ * still owns the POP. Never retain or select the retired route. */
+static int ActorMapPendingPositionPop(const cod1ActorRecord_t*a){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ return !a->goal.assigned&&a->positionAssignment&&a->positionAssignment==a->goal.assignment&&
+   !a->combat.receipt&&!a->combat.coverRoot&&
+   a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==COD1_CRITICAL_STATE&&
+   !a->critical.top&&a->critical.command_count==1&&a->critical.commands[0].operation==3&&
+   !a->critical.commands[0].state&&m->timer28==500&&
+   m->lastSelectionFrame==a->mapPath.frame&&m->lastCategory258==a->mapPath.category&&
+   !m->requestedCategory260&&a->defaults.allocation.cell025c==a->mapPath.category&&
+   ActorMapChangedTravelShape(a);
+}
 static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){
  const int current=a->turretMount.currentTop,planned=a->critical.top;
  const cod1ActorStateCommand_t*command=a->critical.commands;
@@ -477,7 +494,7 @@ static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){
   return ActorMapPainStack(a);
  if(!current&&!planned&&!a->critical.command_count)return 1;
  if(!(a->combat.active?(ActorMapRetainedCombatShape(a)||ActorMapTravelPop(a)):
-      (ActorMapCriticalRoute(a)||ActorMapPendingTravelReplace(a)))||
+      (ActorMapCriticalRoute(a)||ActorMapPendingTravelReplace(a)||ActorMapPendingPositionPop(a)))||
     (unsigned)current>1u||(unsigned)planned>1u||
     (current&&a->turretMount.currentStack[1]!=COD1_CRITICAL_STATE)||
     (planned&&a->critical.stack[1]!=COD1_CRITICAL_STATE))return 0;

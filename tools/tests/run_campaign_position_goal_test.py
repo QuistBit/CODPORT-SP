@@ -1147,6 +1147,7 @@ def main():
     initial.extend(function(selection, name) for name in (
         "ActorMapCriticalStopOwner", "ActorMapStopGait", "ActorMapStopShape", "ActorMapStopped",
         "ActorMapCombatTravel", "ActorMapCombatGaitSelection", "ActorMapCombatMoving", "ActorMapCombatStopped", "ActorMapGoalReplaced",
+        "ActorMapChangedTravelShape", "ActorMapChangedTravelSelection",
         "ActorMapChangedTravelGoal", "ActorMapHeldTravelGoal", "ActorMapSelectedPath", "ActorMapControllerPath", "ActorMapRouteDomain"))
     update = (ROOT / "src/game/gsc_host/g_cod1_actor_map_update.inc").read_text(encoding="utf-8")
     initial.append(function(route, "ActorMapRestOwner"))

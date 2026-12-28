@@ -28,7 +28,7 @@ typedef struct { unsigned actorIndex,sentientIndex; uint64_t serial; GscEntityRe
 typedef struct {
  int timer28,timer2c,timer34,base_entered_ms,painEnteredMs,criticalEnteredMs;
  uint16_t painHeldNode;
- int requestedCategory260,requestedClass269,force250,currentSource,resumed4;
+ int lastCategory258,requestedCategory260,requestedClass269,force250,currentSource,resumed4;
  uint64_t selectionSerial,revision,lastSelectionFrame,actorSerial;
  int entered,invalid,nativeClass268;
 } cod1ActorScriptedController_t;
