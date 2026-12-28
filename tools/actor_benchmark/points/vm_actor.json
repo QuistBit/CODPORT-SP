@@ -1030,8 +1030,22 @@
     "hot": true,
     "metrics": [
       {
-        "anchor": "    return session_animation_namespace_call(s,&s->developer.certificate,after);",
+        "anchor": "    return session_animation_namespace_call(s,&s->developer.certificate,after,&live);",
         "before": "C1PERF_WORK(\"session_dev_try\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_gsc_test.c",
+    "name": "G_Cod1NamespaceDeveloperValues",
+    "group": "VM",
+    "actor": "-1",
+    "wrap": false,
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": " return GscTestModuleReadSave(&values->save)&&values->developer==gscMapDeveloper.enabled;",
+        "before": " C1PERF_WORK(\"session_dev_values\",1);\n"
       }
     ]
   },

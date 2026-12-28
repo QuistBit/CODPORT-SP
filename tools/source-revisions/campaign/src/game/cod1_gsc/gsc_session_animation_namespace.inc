@@ -14,8 +14,9 @@ static int session_animation_namespace_private(const GscSession *s,
         session_animation_namespace_overlap(p,n,s->turret_program_bytes[2],s->turret_program_sizes[2])||
         session_animation_namespace_overlap(p,n,s->turret_program_bytes[3],s->turret_program_sizes[3]));
 }
+#include "../../qcommon/cod1_program_controls.h"
 static int session_animation_namespace_call(GscSession *s,
-    const GscMapExecutionCertificate *input,GscDeveloperAfterProgram after) {
+    const GscMapExecutionCertificate *input,GscDeveloperAfterProgram after,cod1ProgramValues_t *values) {
     GscMapExecutionCertificate copy;GscRuntime *runtime;uint64_t id;
     int state,now,ok;
     if(!s||!s->busy||s->abort_requested||s->view.error[0]||!input)return 0;
@@ -25,7 +26,26 @@ static int session_animation_namespace_call(GscSession *s,
     copy=*input;if(!copy.receipt||!copy.current)return 0;
     runtime=s->runtime;id=s->view.session_id;state=s->view.state;now=s->view.logical_ms;
     s->animation_namespace_map_busy=1;
-    ok=after?after(copy.receipt,s->animation_namespace_map.receipt,id):copy.current(copy.receipt);
+    ok=-1;
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+    /* Both certificates retain their busy and post-call fences. No provider
+     * can run between a successful native reply and the local VM binding
+     * check below. A foreign provider receives only its ordinary arguments. */
+    if(values){
+        extern int G_Cod1NamespaceProgramValues(const GscSession *,uint64_t,
+            GscMapExecutionCertificate,GscMapExecutionCertificate,cod1ProgramValues_t *);
+        extern int G_Cod1NamespaceDeveloperValues(const GscSession *,uint64_t,
+            GscMapExecutionCertificate,GscMapExecutionCertificate,GscDeveloperAfterProgram,const cod1ProgramValues_t *);
+        if(!after&&input==&s->animation_namespace_map&&state==GSC_SESSION_RUNNING&&
+           s->developer_selected&&s->map_developer_selected&&!s->turret_program_enabled)
+            ok=G_Cod1NamespaceProgramValues(s,id,copy,s->developer.certificate,values);
+        else if(after&&input==&s->developer.certificate&&values->bytes==sizeof(*values))
+            ok=G_Cod1NamespaceDeveloperValues(s,id,s->animation_namespace_map,copy,after,values);
+    }
+#else
+    (void)values;
+#endif
+    if(ok<0)ok=after?after(copy.receipt,s->animation_namespace_map.receipt,id):copy.current(copy.receipt);
     s->animation_namespace_map_busy=0;
     return ok==1&&s->busy&&!s->abort_requested&&!s->view.error[0]&&
         s->runtime==runtime&&s->view.session_id==id&&s->view.state==state&&
@@ -33,9 +53,9 @@ static int session_animation_namespace_call(GscSession *s,
 }
 static int session_animation_namespace_certificate(GscSession *s,
     const GscMapExecutionCertificate *input) {
-    return session_animation_namespace_call(s,input,NULL);
+    return session_animation_namespace_call(s,input,NULL,NULL);
 }
-static int session_animation_namespace_map_current(GscSession *s) {
+static int session_animation_namespace_map_read(GscSession *s,cod1ProgramValues_t *values) {
     int n;
     if(!s)return 0;
     if(!s->animation_namespace_enabled)return 1;
@@ -48,7 +68,10 @@ static int session_animation_namespace_map_current(GscSession *s) {
         if(!s->turret_program_admitted)return !s->runtime&&
             (s->view.state==GSC_SESSION_EMPTY||s->view.state==GSC_SESSION_COMPILED);
     }
-    return session_animation_namespace_certificate(s,&s->animation_namespace_map);
+    return session_animation_namespace_call(s,&s->animation_namespace_map,NULL,values);
+}
+static int session_animation_namespace_map_current(GscSession *s) {
+    return session_animation_namespace_map_read(s,NULL);
 }
 /* Keep the program check FIRST. A bad developer token, a retired module
  * or a dormant frame must not hide a namespace error. In a running map
@@ -60,7 +83,8 @@ extern GscDeveloperAfterProgram gsc_runtime_namespace_developer(const GscRuntime
     const GscMapExecutionCertificate *developer);
 static int session_animation_resources_current(GscSession *s) {
     GscDeveloperAfterProgram after=NULL;
-    if(!session_start_origin_map_current(s)||!session_animation_namespace_map_current(s))return 0;
+    cod1ProgramValues_t live={0};
+    if(!session_start_origin_map_current(s)||!session_animation_namespace_map_read(s,&live))return 0;
     if(!s->developer_selected||(s->turret_program_enabled&&!s->turret_program_admitted))return 1;
     if(s->view.state==GSC_SESSION_RUNNING&&s->view.session_id&&s->runtime&&
        s->entities_enabled&&!s->turret_program_enabled&&s->actor_program_enabled&&
@@ -70,7 +94,7 @@ static int session_animation_resources_current(GscSession *s) {
        s->root_map.receipt==s->animation_namespace_map.receipt)
         after=gsc_runtime_namespace_developer(s->runtime,s->program,s,session_entity_validate,
             &s->actor_bootstrap.map_certificate,&s->animation_namespace_map,&s->developer.certificate);
-    return session_animation_namespace_call(s,&s->developer.certificate,after);
+    return session_animation_namespace_call(s,&s->developer.certificate,after,&live);
 }
 static void session_animation_namespace_destroy(GscSession *s) {
     int n;

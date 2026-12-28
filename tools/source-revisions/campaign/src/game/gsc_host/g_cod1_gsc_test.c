@@ -294,7 +294,7 @@ static int GscTestModuleReadSave( const int *save ) {
          ( !gscTestMapEpoch || gscTestMapEpoch != G_Cod1EntityMapEpoch() ) ) {
         return 0;
     }
-    /* Only GscMapDeveloperControls may supply the integer just read
+    /* Only the current program comparison may supply the integer read
      * from the same live record. The selected lane reads both feature
      * values from its private table with no provider in between. */
     return G_Cod1GscFeature47(C1CP47_F_ENABLE) == 1 &&
@@ -1350,6 +1350,27 @@ int G_Cod1NativeAnimationPair(const GscSession *session,uint64_t id,
     animation.current==GscCampaignProgramCurrent&&animation.receipt==gscNativeProgram.epoch&&
     developer.current==GscMapDeveloperCurrent&&developer.receipt==gscMapDeveloper.token&&
     G_Cod1ProgramControlsActive()==1&&GscNativeProgramControlsSelected()&&GscCampaignScanActive();
+}
+/* Session keeps one private reply on its stack until the paired developer
+ * check. Neither the VM binding nor any supplied callback receives it.
+ * A negative return means this was not the known reader. Run the original
+ * callback exactly once. A failed native read is final. */
+int G_Cod1NamespaceProgramValues(const GscSession *session,uint64_t id,
+ GscMapExecutionCertificate animation,GscMapExecutionCertificate developer,cod1ProgramValues_t *values){
+ if(!values||!id||id!=gscTestId||session!=gscTestSession||
+    animation.current!=GscCampaignProgramCurrent||animation.receipt!=gscNativeProgram.epoch||
+    developer.current!=GscMapDeveloperCurrent||developer.receipt!=gscMapDeveloper.token||
+    !G_Cod1ProgramValuesActive())return -1;
+ return GscCampaignProgramRead(animation.receipt,values)==1;
+}
+int G_Cod1NamespaceDeveloperValues(const GscSession *session,uint64_t id,
+ GscMapExecutionCertificate animation,GscMapExecutionCertificate developer,
+ GscDeveloperAfterProgram after,const cod1ProgramValues_t *values){
+ /* Recheck the actual GAME program, token, active frame and exact pair
+  * after the Session post-call fence and the VM binding check. */
+ if(!values||values->bytes!=sizeof(*values)||!id||!G_Cod1ProgramValuesActive()||
+    !G_Cod1NativeAnimationPair(session,id,animation,developer,after))return -1;
+ return GscTestModuleReadSave(&values->save)&&values->developer==gscMapDeveloper.enabled;
 }
 #undef COD1_CAMPAIGN_PROGRAM_READER
 #include "g_cod1_declaration_length.inc"

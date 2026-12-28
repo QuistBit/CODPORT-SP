@@ -137,6 +137,30 @@ static int GscCampaignProgramCurrent(uint64_t epoch){
  if(epoch!=21||!mapok){strcpy(s.view.error,"namespace failed");return 0;}
  return mapok;
 }
+static int offer,replyBytes,dropOffer,changedReader,saveValue,valueReads,postMutation;
+int G_Cod1ProgramValuesActive(void){return offer;}
+int G_Cod1ProgramControlsActive(void){return 1;}
+static int GscNativeProgramControlsSelected(void){return !changedReader;}
+static int GscTestModuleReadSave(const int *save){
+ assert(save&&s.animation_namespace_map_busy==1);
+ event('V');
+ if(postMutation>=0)mutate(postMutation);
+ return module&&!*save;
+}
+static int GscCampaignProgramRead(uint64_t epoch,cod1ProgramValues_t *values){
+ int result=GscCampaignProgramCurrent(epoch);
+ if(result==1&&offer){
+  assert(values&&!values->bytes&&!values->save&&!values->developer);
+  valueReads++;
+  values->bytes=replyBytes;values->developer=dev;values->save=saveValue;
+  if(dropOffer)offer=0;
+ }
+ return result;
+}
+static int alt_after(uint64_t t,uint64_t epoch,uint64_t id){
+ assert(s.animation_namespace_map_busy&&t==7&&epoch==21&&id==6);
+ event('F');return 1;
+}
 static int session_entity_validate(void*x,const GscEntityRef*y){abort();return 0;}
 static int other_validate(void*x,const GscEntityRef*y){return -23;}
 static int dummy_actor(const GscEntityRef*x,uint64_t y){abort();return 0;}
@@ -152,6 +176,8 @@ static int setup(int k){
  memset(&s,0,sizeof(s));memset(&r,0,sizeof(r));memset(&p,0,sizeof(p));memset(&level,0,sizeof(level));
  memset(logbuf,0,sizeof(logbuf));n=0;
  mode=k;lane=origin=mapok=module=dev=1;
+ offer=dropOffer=changedReader=saveValue=valueReads=0;postMutation=-1;
+ replyBytes=sizeof(cod1ProgramValues_t);
  gscMapDeveloper.token=7;gscNativeProgram.epoch=gscMapDeveloper.epoch=21;
  gscMapDeveloper.session=gscNativeProgram.session=gscTestSession=&s;
  gscMapDeveloper.enabled=gscVehicleFramesSelected=1;
@@ -233,10 +259,55 @@ static int run(int k){
  }
  return 1;
 }
+static void values_cases(void){
+ int count=0;
+ for(int k=0;k<116;k++)if(k<80||k>=100){
+  GscSession ref;GscRuntime vm;char expected[128];int old,now;
+  which=1;setup(k);old=session_animation_resources_current(&s);
+  memcpy(&ref,&s,sizeof(s));memcpy(&vm,&r,sizeof(r));strcpy(expected,logbuf);
+  setup(k);offer=1;now=session_animation_resources_current(&s);
+  /* A complete reply consumes the module and developer pair at V.
+   * Keep the original result, program count and every other event. */
+  if(strchr(logbuf,'V')){
+   char *m=strchr(expected,'M');
+   assert(m&&(!m[1]||!strcmp(m+1,"D")));m[0]='V';m[1]=0;
+  }
+  assert(old==now&&!memcmp(&s,&ref,sizeof(s))&&!memcmp(&r,&vm,sizeof(r)));
+  assert(!strcmp(expected,logbuf));count++;
+ }
+ setup(0);offer=1;
+ assert(session_animation_resources_current(&s)&&!strcmp(logbuf,"OPV")&&valueReads==1);
+ dev=0;
+ assert(!session_animation_resources_current(&s)&&!strcmp(logbuf,"OPVOPV")&&valueReads==2);
+ dev=1;saveValue=2;
+ assert(!session_animation_resources_current(&s)&&valueReads==3);
+ saveValue=0;
+ assert(session_animation_resources_current(&s)&&valueReads==4);
+ /* A mismatched reply or withdrawn proof restores the independent reads. */
+ for(int k=0;k<4;k++){
+  setup(0);offer=1;
+  if(k==0)replyBytes=0;
+  if(k==1)--replyBytes;
+  if(k==2)dropOffer=1;
+  if(k==3)changedReader=1;
+  assert(session_animation_resources_current(&s)&&!strcmp(logbuf,"OPMD")&&valueReads==1);
+ }
+ setup(0);offer=1;r.readonly_context.developer_after_program=alt_after;
+ assert(session_animation_resources_current(&s)&&!strcmp(logbuf,"OPF"));
+ setup(0);offer=1;s.developer.certificate.current=alt_dev;
+ assert(session_animation_resources_current(&s)&&!strcmp(logbuf,"OPY")&&!valueReads);
+ setup(0);offer=1;
+ assert(session_animation_namespace_map_current(&s)&&!strcmp(logbuf,"P")&&!valueReads);
+ for(int k=0;k<12;k++)if(k!=9&&k!=10){
+  setup(0);offer=1;postMutation=k;
+  assert(!session_animation_resources_current(&s)&&strchr(logbuf,'V'));
+ }
+ printf("namespace local V2 differential OK %d, live reads, fallback, reentry and post-call fences\n",count);
+}
 int main(void){
  int n=0;
  for(int k=0;k<132;k++)if(k<80||k>=100){if(!run(k))return 3;n++;}
- printf("namespace differential OK %d\n",n);return 0;
+ printf("namespace differential OK %d\n",n);values_cases();return 0;
 }
 '''
 
@@ -255,10 +326,13 @@ def fixture():
     game = (LIVE / "gsc_host/g_cod1_gsc_test.c").read_text(encoding="utf-8")
     types = header[header.index("typedef struct { uint64_t receipt;int (*current)(uint64_t); } GscMapExecutionCertificate;"):
                    header.index("} GscReadOnlyContext;") + len("} GscReadOnlyContext;")]
-    src = HEADER + "\n" + types + "\n" + BINDINGS
+    controls = (ROOT / "src/qcommon/cod1_program_controls.h").read_text(encoding="utf-8")
+    src = HEADER + "\n#define COD1_GSC_TEST_WIP 1\n" + controls + "\n" + types + "\n" + BINDINGS
     src += function(developer, "GscMapDeveloperControls")
     src += function(developer, "GscMapDeveloperCurrent")
     src += function(game, "GscCampaignScanActive") + function(game, "GscMapDeveloperAfterProgram")
+    for name in ("G_Cod1NativeAnimationPair", "G_Cod1NamespaceProgramValues", "G_Cod1NamespaceDeveloperValues"):
+        src += function(game, name)
     for name in ("readonly_certificate_matches", "readonly_developer_selected", "gsc_runtime_namespace_developer"):
         src += function(state, name)
     src += REFERENCE.replace("session_animation_", "old_session_animation_")
