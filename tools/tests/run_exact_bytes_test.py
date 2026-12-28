@@ -1,7 +1,9 @@
 """Build and check the unmodified production exact-byte comparison header.
 
-Each functional child starts with cold dispatcher FP-state preservation before
+The generic functional child starts with cold dispatcher FP-state preservation before
 any feature query, then tests the real dispatcher, direct SSE and available AVX2.
+Use --ltcg for x86 whole-program optimization and isolated, fixed-size
+receipt comparisons with and without frame-pointer omission.
 No assets, GAME substitutes, feature-cache overrides or timing mode are used.
 The non-vector compile fallback is outside this MSVC x86 SSE2 build. A direct
 SSE kernel test on an AVX2 host does not claim non-AVX hardware dispatch.
@@ -23,7 +25,7 @@ def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def build_command(directory, asan=False):
+def build_command(directory, asan=False, ltcg=False):
     directory = Path(directory).resolve()
     directory.mkdir(parents=True, exist_ok=True)
     compiler = Path(shutil.which("cl") or "cl")
@@ -31,11 +33,16 @@ def build_command(directory, asan=False):
                "/fp:precise", "/D_CRT_SECURE_NO_WARNINGS", str(ROOT / "tools/tests/exact_bytes_test.c"),
                "/Fo:" + str(directory) + "\\", "/sourceDependencies", str(directory / "exact-bytes-includes.json"),
                "/Fe:" + str(directory / "exact-bytes.exe")]
+    if ltcg:
+        if asan:
+            raise ValueError("ASan and LTCG are separate builds")
+        command[1:1] = ["/GL", "/Gy"]
+        command.extend(["/link", "/LTCG", "/incremental:no"])
     if asan:
         command = ["/Od" if flag == "/O2" else flag for flag in command]
         command[1:1] = ["/fsanitize=address", "/Zi"]
     sources = [ROOT / "src/qcommon/cod1_exact_bytes_r242.h", ROOT / "tools/tests/exact_bytes_test.c", Path(__file__)]
-    manifest = {"schema": 1, "asan": bool(asan), "scope": __doc__, "command": command,
+    manifest = {"schema": 1, "asan": bool(asan), "ltcg": bool(ltcg), "scope": __doc__, "command": command,
                 "compiler": {"path": str(compiler), "sha256": sha256(compiler)},
                 "source_head": git_output("rev-parse", "HEAD"), "source_tree": git_output("rev-parse", "HEAD:src"),
                 "target_arch": os.environ.get("VSCMD_ARG_TGT_ARCH"),
@@ -67,23 +74,60 @@ def validate_output(text):
         raise ValueError("Expected exact integer lengths")
     if not all(result[key] for key in ("passed", "cold_dispatch_first", "guard_pages", "fp_preserved")):
         raise ValueError("A required exact-byte check failed")
-    if (result["schema"] != 1 or result["lengths_tested"] != 1026 or result["actual_lengths"] != [13376, 3128]
+    if (result["schema"] != 1 or result["lengths_tested"] != 1026 or result["actual_lengths"] != [13376, 3128, 14536, 19300]
             or result["alignment_pairs"] != 1024 or result["vector_path"] != 1 or result["seed"] != 0x5e17c0d1):
         raise ValueError("Wrong exact-byte fixture identity")
-    if result["feature_cases"] != 1152 or result["guard_cases"] != 220 or result["fp_cases"] != (25 if result["has_avx2"] else 17):
+    if result["feature_cases"] != 1152 or result["guard_cases"] != 244 or result["fp_cases"] != (25 if result["has_avx2"] else 17):
         raise ValueError("Wrong focused-case counts")
     if (result["comparisons"] != result["dispatcher_calls"] + result["sse_calls"] + result["avx_calls"]
-            or result["dispatcher_calls"] != 561965 or result["sse_calls"] != 561964
-            or result["avx_calls"] != (561964 if result["has_avx2"] else 0)):
+            or result["dispatcher_calls"] != 1111585 or result["sse_calls"] != 1111584
+            or result["avx_calls"] != (1111584 if result["has_avx2"] else 0)):
         raise ValueError("Backend execution accounting mismatch")
     return result
+
+
+def fixed_records(directory, report, api, build_only):
+    """Keep the one-size compilation independent of the generic dispatcher."""
+    source = ROOT / "tools/tests/exact_bytes_record_test.c"
+    header = ROOT / "src/qcommon/cod1_exact_bytes_r242.h"
+    report["records"] = []
+    for label, frame in (("retain", "/Oy-"), ("omit", "/Oy")):
+        d = directory / label
+        d.mkdir()
+        exe = d / "record.exe"
+        deps = d / "record-includes.json"
+        command = [shutil.which("cl"), "/nologo", "/std:c11", "/O2", "/Ob2", frame, "/MT", "/Gy",
+                   "/fp:precise", "/W3", "/GL", "/arch:SSE2", str(source), "/Fo:" + str(d) + "\\",
+                   "/sourceDependencies", str(deps), "/Fe:" + str(exe), "/link", "/OPT:REF", "/incremental:no"]
+        item = {"frame": frame, "source_sha256": sha256(source), "header_sha256": sha256(header), "command": command}
+        report["records"].append(item)
+        compiled = measure(command, d, "compile", api)
+        report["steps"].append(compiled)
+        if compiled["exit_code"]:
+            raise RuntimeError(f"Fixed-size compile failed for {frame}")
+        require_x86(exe)
+        data = json.loads(deps.read_text(encoding="utf-8-sig"))["Data"]
+        if Path(data["Source"]).resolve() != source or header not in {Path(p).resolve() for p in data["Includes"]}:
+            raise RuntimeError(f"Wrong fixed-size source or header for {frame}")
+        item.update(binary_sha256=sha256(exe), dependencies_sha256=sha256(deps))
+        if not build_only:
+            executed = measure([str(exe)], d, "functional", api)
+            report["steps"].append(executed)
+            avx = int(report["result"]["has_avx2"])
+            marker = f"PASS record 128 pairs 19300 bytes align 4 AVX2 {avx}"
+            if (executed["exit_code"] or Path(executed["stderr"]).read_bytes()
+                    or Path(executed["stdout"]).read_text(encoding="ascii").splitlines() != [marker]):
+                raise RuntimeError(f"Fixed-size exact-byte mismatch for {frame}")
+            item.update(comparisons=256, has_avx2=bool(avx))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build-dir", type=Path)
     parser.add_argument("--build-only", action="store_true")
-    parser.add_argument("--asan", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--asan", action="store_true")
+    mode.add_argument("--ltcg", action="store_true", help="include both fixed-size x86 compiler configurations")
     args = parser.parse_args()
     if os.name != "nt" or os.environ.get("VSCMD_ARG_TGT_ARCH", "").lower() != "x86" or not shutil.which("cl"):
         parser.error("use an MSVC x86 developer environment on Windows")
@@ -99,7 +143,7 @@ def main():
         report = {"schema": 1, "status": "running", "steps": []}
         try:
             api = windows_api()
-            compiled = measure(build_command(directory, args.asan), directory, "compile", api)
+            compiled = measure(build_command(directory, args.asan, args.ltcg), directory, "compile", api)
             report["steps"].append(compiled)
             if compiled["exit_code"]:
                 raise RuntimeError("Compilation failed; see retained compiler logs")
@@ -120,6 +164,8 @@ def main():
                 if executed["exit_code"] or Path(executed["stderr"]).read_bytes():
                     raise RuntimeError("Exact-byte child failed; see retained logs")
                 report["result"] = validate_output(Path(executed["stdout"]).read_text(encoding="utf-8"))
+            if args.ltcg:
+                fixed_records(directory, report, api, args.build_only)
             report["status"] = "passed"
         except BaseException as error:
             report.update(status="failed", error=f"{type(error).__name__}: {error}")

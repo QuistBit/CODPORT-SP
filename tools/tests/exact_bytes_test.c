@@ -11,7 +11,8 @@
 #define CHECK(x) do{if(!(x)){fprintf(stderr,"FAIL exact bytes line=%d: %s\n",__LINE__,#x);exit(1);}}while(0)
 #define CAPACITY 13376
 typedef int(*ExactFunction)(const void*,const void*,size_t);
-static unsigned char a[CAPACITY+128],b[CAPACITY+128],beforeA[CAPACITY+128],beforeB[CAPACITY+128];
+#define MAX_RECORD 19300
+static unsigned char a[MAX_RECORD+128],b[MAX_RECORD+128],beforeA[MAX_RECORD+128],beforeB[MAX_RECORD+128];
 static uint64_t comparisons,calls[3],featureCases,guardCases,fpCases;
 static uint32_t randomState=UINT32_C(0x5e17c0d1);
 static int hasAvx;
@@ -78,14 +79,14 @@ static void Lengths(void){size_t n,i;unsigned bit;
     for(n=0;n<=1025;++n){size_t positions[5]={0,n/4,n/2,n? n-1:0,n>1?n-2:0};Pattern(a,n);memcpy(b,a,n);CheckAll(a,b,n,1);CheckAll(a,a,n,1);
         if(n)for(i=0;i<5;++i)for(bit=0;bit<8;++bit){b[positions[i]]^=(unsigned char)(1u<<bit);CheckAll(a,b,n,0);b[positions[i]]^=(unsigned char)(1u<<bit);}}
 }
-static void ActualSizes(void){static const size_t lengths[]={13376,3128};unsigned k,bit;size_t i,n;
-    for(k=0;k<2;++k){n=lengths[k];memset(a,0xa7,sizeof(a));memset(b,0xa7,sizeof(b));Pattern(a+37,n);memcpy(b+53,a+37,n);
+static void ActualSizes(const size_t *lengths,size_t count){unsigned bit;size_t k,i,n;
+    for(k=0;k<count;++k){n=lengths[k];memset(a,0xa7,sizeof(a));memset(b,0xa7,sizeof(b));Pattern(a+37,n);memcpy(b+53,a+37,n);
         memcpy(beforeA,a,sizeof(a));memcpy(beforeB,b,sizeof(b));CheckAll(a+37,b+53,n,1);
         for(i=0;i<n;++i)for(bit=0;bit<8;++bit){b[53+i]^=(unsigned char)(1u<<bit);CheckAll(a+37,b+53,n,0);b[53+i]^=(unsigned char)(1u<<bit);}
         CHECK(!memcmp(a,beforeA,sizeof(a))&&!memcmp(b,beforeB,sizeof(b)));}
 }
 static const size_t boundaries[]={0,1,15,16,17,31,32,33,63,64,65,255,256,257,1023,1024,1025,3128,13376};
-static void Alignment(void){unsigned x,y,k;size_t n;for(k=0;k<sizeof(boundaries)/sizeof(*boundaries);++k){n=boundaries[k];
+static void Alignment(const size_t *edges,size_t count){unsigned x,y;size_t k,n;for(k=0;k<count;++k){n=edges[k];
     for(x=0;x<32;++x)for(y=0;y<32;++y){memset(a,0xa7,sizeof(a));memset(b,0xa7,sizeof(b));Pattern(a+32+x,n);memcpy(b+32+y,a+32+x,n);
         memcpy(beforeA,a,sizeof(a));memcpy(beforeB,b,sizeof(b));CheckAll(a+32+x,b+32+y,n,1);
         if(n){b[32+y+n-1]^=0x80;CheckAll(a+32+x,b+32+y,n,0);b[32+y+n-1]^=0x80;}
@@ -99,16 +100,22 @@ static Guard AllocateGuard(size_t n,int atEnd){SYSTEM_INFO info;Guard g;size_t p
     g.allocation=VirtualAlloc(NULL,g.bytes+2*page,MEM_RESERVE,PAGE_NOACCESS);CHECK(g.allocation);g.data=VirtualAlloc(g.allocation+page,g.bytes,MEM_COMMIT,PAGE_READWRITE);CHECK(g.data);
     g.span=atEnd?g.data+g.bytes-n:g.data;return g;}
 static void Protect(Guard *g,DWORD protection){DWORD old;CHECK(VirtualProtect(g->data,g->bytes,protection,&old));}
-static void Guards(void){unsigned k,x,y;for(k=0;k<sizeof(boundaries)/sizeof(*boundaries);++k)for(x=0;x<2;++x)for(y=0;y<2;++y){size_t n=boundaries[k];Guard p=AllocateGuard(n,x),q=AllocateGuard(n,y);
+static void Guards(const size_t *edges,size_t count){unsigned x,y;size_t k;for(k=0;k<count;++k)for(x=0;x<2;++x)for(y=0;y<2;++y){size_t n=edges[k];Guard p=AllocateGuard(n,x),q=AllocateGuard(n,y);
     Pattern(p.span,n);memcpy(q.span,p.span,n);Protect(&p,PAGE_READONLY);Protect(&q,PAGE_READONLY);CheckAll(p.span,q.span,n,1);++guardCases;
     if(n){Protect(&q,PAGE_READWRITE);q.span[n-1]^=1;Protect(&q,PAGE_READONLY);CheckAll(p.span,q.span,n,0);++guardCases;
         Protect(&q,PAGE_READWRITE);q.span[n-1]^=1;q.span[0]^=0x80;Protect(&q,PAGE_READONLY);CheckAll(p.span,q.span,n,0);++guardCases;}
     CHECK(VirtualFree(p.allocation,0,MEM_RELEASE)&&VirtualFree(q.allocation,0,MEM_RELEASE));}}
 int main(int argc,char **argv){unsigned k,setting,unequal;(void)argv;if(argc!=1)return 2;
+    static const size_t original[]={13376,3128},additional[]={14536,MAX_RECORD};
     /* Absolutely first dispatcher/backend or Has call of this fresh process. */
     FPCase(R242ExactATRBytesEqual,0,1,3,0);hasAvx=R325_HasAvx2();CHECK(C1EXACT242_VECTOR_PATH==1);
     for(k=0;k<(hasAvx?3u:2u);++k)for(setting=0;setting<4;++setting)for(unequal=0;unequal<2;++unequal)FPCase(functions[k],k,0,setting,unequal);
-    Features();BytePairs();RawPatterns();Lengths();ActualSizes();Alignment();RandomCases();Guards();
-    printf("EXACT_BYTES_RESULT {\"schema\":1,\"passed\":true,\"comparisons\":%" PRIu64 ",\"dispatcher_calls\":%" PRIu64 ",\"sse_calls\":%" PRIu64 ",\"avx_calls\":%" PRIu64 ",\"feature_cases\":%" PRIu64 ",\"guard_cases\":%" PRIu64 ",\"fp_cases\":%" PRIu64 ",\"lengths_tested\":1026,\"actual_lengths\":[13376,3128],\"alignment_pairs\":1024,\"vector_path\":%d,\"has_avx2\":%s,\"cold_dispatch_first\":true,\"guard_pages\":true,\"fp_preserved\":true,\"seed\":1578614993}\n",
+    /* Preserve the random stream, including the original page boundaries. */
+    Features();BytePairs();RawPatterns();Lengths();
+    ActualSizes(original,_countof(original));Alignment(boundaries,_countof(boundaries));
+    RandomCases();Guards(boundaries,_countof(boundaries));
+    ActualSizes(additional,_countof(additional));Alignment(additional,_countof(additional));
+    Guards(additional,_countof(additional));
+    printf("EXACT_BYTES_RESULT {\"schema\":1,\"passed\":true,\"comparisons\":%" PRIu64 ",\"dispatcher_calls\":%" PRIu64 ",\"sse_calls\":%" PRIu64 ",\"avx_calls\":%" PRIu64 ",\"feature_cases\":%" PRIu64 ",\"guard_cases\":%" PRIu64 ",\"fp_cases\":%" PRIu64 ",\"lengths_tested\":1026,\"actual_lengths\":[13376,3128,14536,19300],\"alignment_pairs\":1024,\"vector_path\":%d,\"has_avx2\":%s,\"cold_dispatch_first\":true,\"guard_pages\":true,\"fp_preserved\":true,\"seed\":1578614993}\n",
         comparisons,calls[0],calls[1],calls[2],featureCases,guardCases,fpCases,C1EXACT242_VECTOR_PATH,hasAvx?"true":"false");
     puts("PASS exact bytes");return 0;}

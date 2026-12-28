@@ -93,7 +93,18 @@ __declspec(noinline) static int R325_Avx2Equal(const unsigned char*a,const unsig
   if(!_mm256_testz_si256(d,d)){_mm256_zeroupper();return 0;}
   a+=32;b+=32;n-=32;
  }
- _mm256_zeroupper();return R242ExactSSEBytesEqual(a,b,n);
+ /* At most 31 bytes remain. Keep this final comparison in the same
+  * function. With x86 /GL /Oy and a constant size, the MSVC tail jump
+  * to the general SSE routine can pass the residual length through a
+  * frame pointer that was never established. Never read past either end. */
+ if(n>=16){
+  __m128i eq=_mm_cmpeq_epi8(_mm_loadu_si128((const __m128i*)a),_mm_loadu_si128((const __m128i*)b));
+  if(_mm_movemask_epi8(eq)!=65535){_mm256_zeroupper();return 0;}
+  a+=16;b+=16;n-=16;
+ }
+ _mm256_zeroupper();
+ while(n){if(*a++!=*b++)return 0;--n;}
+ return 1;
 }
 #endif
 #ifdef _MSC_VER
