@@ -143,9 +143,16 @@ static void trap_LinkEntity(gentity_t*e){assert(e==g_entities&&sound==1);++links
 @SHOT_TURNS@
 typedef struct {GscEntityRef entity;int serial,actorIndex,kind,sentientIndex;}cod1ActorLease_t;
 static cod1ActorLease_t opponent,other,gunner;
-enum { COD1_ACTOR_CAPACITY=1,COD1_SENTIENT_CAPACITY=36,GSC_TURRET_RESULT_OWNER_RELEASED=7 };
+enum { COD1_ACTOR_CAPACITY=3,COD1_SENTIENT_CAPACITY=36,GSC_TURRET_RESULT_OWNER_RELEASED=7,
+ COD1_ACTOR_LEASE_ACTOR=1,GSC_SPATIAL_GET_EYE=2,GSC_SPATIAL_RESULT_VECTOR=3,GSC_MAP_DEATH=16 };
+typedef struct {GscEntityRef receiver,other;int kind,now_ms;} GscSpatialNativeRequest;
+typedef struct {int kind;float vector[3];} GscSpatialNativeResult;
+static int ActorEyeInvoke(void*,const GscSpatialNativeRequest*,GscSpatialNativeResult*,char*,size_t,int(*)(void*),void*);
+static unsigned cod1ActorEngineSceneBusyEpoch;
+static int heads;
 typedef struct {
  int ignoreMe30,enemyKnown,activation,actorIndex,serial;
+ struct {unsigned team;}defaults;
  GscEntityRef enemy,owner;
 } cod1SentientRecord_t;
 static cod1SentientRecord_t cod1Sentients[C1PER14_SLOTS];
@@ -154,12 +161,15 @@ typedef struct {
  GscEntityRef owner;
  c1per14Memory_t observations;
  Cod1ObservationTarget observationTargets[C1PER14_SLOTS];
- struct {GscEntityRef occupiedGun;}turretMount;
- struct {int base_entered_ms;}scriptedController;
+ int alive,pending,death;
+ struct {int linked;}spatial;
+ struct {int frame;}mapPath;
+ struct {GscEntityRef occupiedGun;int currentStack[1];}turretMount;
+ struct {int base_entered_ms,timer28,currentSource,lastSelectionFrame,selectionSerial,entered,invalid;}scriptedController;
  struct {struct {float maxsightdistsqrd,fovcosine;}allocation;}defaults;
  uint32_t nativeVisibilityQueriesF0;
 }cod1ActorRecord_t;
-static cod1ActorRecord_t cod1Actors[1];
+static cod1ActorRecord_t cod1Actors[COD1_ACTOR_CAPACITY];
 typedef struct {int releasedSerial,observerSerial;uint64_t epoch;uint32_t tail[15];}Cod1ObservationHistory;
 static Cod1ObservationHistory cod1History[1][36];
 typedef struct {int initialized,lastTime,serial;GscEntityRef gun;struct {float positionOffset[3];}smooth;}C1TMFRecord;
@@ -191,6 +201,17 @@ static int SentientLeaseForEntity(const GscEntityRef*e,cod1ActorLease_t*l){
  if(!ActorRefEqual(e,&opponent.entity))return 0;
  *l=opponent;return 1;
 }
+/* Isolate the clock and face providers. The actual death sight admission
+ * below must still distinguish pending SET 6, attached 400 and detach. */
+static int ActorClockLease(const GscEntityRef*e,cod1ActorLease_t*l){
+ return SentientLeaseForEntity(e,l)&&ActorLeaseValid(l)&&l->kind==COD1_ACTOR_LEASE_ACTOR&&
+  (unsigned)l->actorIndex<COD1_ACTOR_CAPACITY&&mode!=80;
+}
+static int ActorMapFaceBound(unsigned i){return i<COD1_ACTOR_CAPACITY&&mode!=81;}
+static int ActorMapPendingCommand(const cod1ActorRecord_t*a,void*p){return a->pending==1;}
+static int ActorMapGunnerDeath(const cod1ActorRecord_t*a){return a->pending==2;}
+static int ActorMapDeathSource(const cod1ActorRecord_t*a){return a->death&&!a->alive;}
+@DEATH_SIGHT@
 static int ActorMapMountedPhysical(const cod1ActorLease_t*l){
  return ActorLeaseValid(l)&&l->serial==gunner.serial&&cod1Actors->serial==l->serial&&
   ActorRefEqual(&TEST_GUN.actor,&l->entity)&&ActorRefEqual(&TEST_GUN.owner,&cod1Actors->turretMount.occupiedGun);
@@ -213,6 +234,7 @@ static int TurretActorStop(const cod1ActorLease_t*l,int n,GscTurretReply*reply){
  return mode!=66;
 }
 static int TurretTargetEye(const cod1ActorLease_t*l,int n,int(*fn)(void*),void*c,float*eye){
+ if(l->kind==COD1_ACTOR_LEASE_ACTOR&&!cod1Actors[l->actorIndex].alive)return 0;
  assert(n==level.time&&ActorLeaseValid(l));
  if(!fn(c)){assert(!TEST_GUN.used);return 0;}
  memcpy(eye,g_entities[l->entity.slot].r.currentOrigin,12);eye[2]+=45;
@@ -356,7 +378,48 @@ static struct {int prepared,consumed,cancelled;uint64_t epoch,id,receipt;}gscTes
 #include "gsc_host/g_cod1_turret_map_think.inc"
 #include "gsc_host/g_cod1_turret_scripted.inc"
 @FACTORY_TURN@
+/* Use the installed gun and the real turn. Supply controlled HEAD data
+ * only when its typed request, callback, context and live lease agree. */
+static int ActorEyeInvoke(void*u,const GscSpatialNativeRequest*q,GscSpatialNativeResult*r,
+ char*error,size_t cap,int(*current)(void*),void*ctx){
+ C1TTargetRead*v=ctx,alias;
+ cod1ActorLease_t owner;
+ GscSpatialNativeRequest copy=*q;
+ assert(!u&&!cap&&!error&&q->kind==GSC_SPATIAL_GET_EYE&&q->now_ms==level.time);
+ assert(TurretTurnEyeReceiver(q,level.time,current,ctx,&owner));
+ assert(!memcmp(&owner,&opponent,sizeof(owner))&&current(ctx)==1);
+ assert(!TurretTurnEyeReceiver(&copy,level.time,current,ctx,&owner));
+ assert(!TurretTurnEyeReceiver(q,level.time+1,current,ctx,&owner));
+ assert(!TurretTurnEyeReceiver(q,level.time,TurretTurnCurrent,ctx,&owner));
+ assert(!TurretTurnEyeReceiver(q,level.time,current,NULL,&owner));
+ alias=*v;
+ assert(!TurretTurnEyeReceiver(q,level.time,current,&alias,&owner));
+ alias.lease.serial++;
+ assert(!TurretTurnEyeReceiver(&alias.eye,level.time,current,&alias,&owner));
+ alias=*v;alias.lease.entity.generation++;
+ assert(!TurretTurnEyeReceiver(&alias.eye,level.time,current,&alias,&owner));
+ alias=*v;alias.eye.kind=0;
+ assert(!TurretTurnEyeReceiver(&alias.eye,level.time,current,&alias,&owner));
+ ++heads;
+ memcpy(r->vector,g_entities[1].r.currentOrigin,12);r->vector[2]+=45;
+ r->kind=GSC_SPATIAL_RESULT_VECTOR;
+ switch(mode){
+  case 82:return 0;
+  case 83:r->kind=0;break;
+  case 84:++opponent.serial;break;
+  case 85:++pointOwner.generation;break;
+  case 86:++g_entities[1].r.currentOrigin[0];break;
+  case 87:cod1Sentients[6].defaults.team=4;break;
+  case 88:cod1Actors[1].scriptedController.timer28=401;break;
+  case 89:cod1Actors[1].alive=1;break;
+  case 90:++level.time;break;
+  case 91:++TEST_GUN.due;break;
+ }
+ return 1;
+}
 static void init(int stop,int test,float pitch,float yaw){
+ heads=0;cod1ActorEngineSceneBusyEpoch=0;
+ for(unsigned i=0;i<COD1_ACTOR_CAPACITY;i++)cod1Actors[i].alive=1;
  mode=test;blocked=stop;draws=prepared=0;
  memset(cod1TurretMasks,0,sizeof(cod1TurretMasks));
  cod1TurretModel=loaded;
@@ -503,7 +566,7 @@ static void sentientTests(void){
  s.pitch=5;s.pitchCorrection=-8;assert(C1TT_Correct(&s,muzzle,base,eye)&&s.pitchCorrection< -5&&s.pitchCorrection> -6);
  for(int kind=1;kind<=2;kind++)for(int k=22;k<=26;k++){
   regular(4);target(400,0,0);mode=k>22?k:0;
-  opponent=(cod1ActorLease_t){pointOwner,5,0,kind};cod1SentientByEntity[1]=1;
+  opponent=(cod1ActorLease_t){pointOwner,5,1,kind};cod1SentientByEntity[1]=1;
   r->placed.convergenceMs=1500;
   assert(G_Cod1TurretPlacedTurn(&ent)==(k==22)&&notes==(k==22));
   if(k==22){
@@ -522,7 +585,7 @@ static void autoSetup(int team,int kind){
  regular(2);target(400,0,0);
  TEST_GUN.team=team;TEST_GUN.target=(GscEntityRef){0};
  otherOwner=(GscEntityRef){41,3,5};
- opponent=(cod1ActorLease_t){pointOwner,51,0,kind,6};
+ opponent=(cod1ActorLease_t){pointOwner,51,1,kind,6};
  other=(cod1ActorLease_t){otherOwner,72,2,1,35};
  cod1SentientByEntity[1]=7;cod1SentientByEntity[3]=36;
  memcpy(g_entities[3].r.currentOrigin,g_entities[1].r.currentOrigin,12);
@@ -624,6 +687,7 @@ static c1per14Row_t*mount(int flags,int opponentKnown){
  autoSetup(1,1);
  C1TRecord*r=&TEST_GUN;
  memset(cod1Actors,0,sizeof(cod1Actors));memset(cod1History,0,sizeof(cod1History));
+ for(unsigned i=0;i<COD1_ACTOR_CAPACITY;i++)cod1Actors[i].alive=1;
  memset(cod1TurretFits,0,sizeof(cod1TurretFits));memset(cod1ActorEyes,0,sizeof(cod1ActorEyes));
  r->actor=gunnerOwner=(GscEntityRef){41,4,8};r->tracking.flags=flags;
  gunner=(cod1ActorLease_t){gunnerOwner,66,0,1,7};
@@ -708,6 +772,54 @@ static c1per14Row_t*lost(int direction,int flag){
  g_entities[1].r.currentOrigin[0]+=direction;
  v->word[0]=0;memcpy(v->word+8,g_entities[1].r.currentOrigin,12);
  return v;
+}
+static cod1ActorRecord_t*falling(int pending){
+ cod1ActorRecord_t*a=cod1Actors+opponent.actorIndex;
+ a->alive=0;a->pending=pending;a->death=!pending;a->spatial.linked=1;
+ a->turretMount.currentStack[0]=pending==2?3:pending?2:6;
+ a->scriptedController.currentSource=GSC_MAP_DEATH;
+ a->scriptedController.timer28=400;a->scriptedController.invalid=0;
+ a->scriptedController.entered=1;a->scriptedController.selectionSerial=21;
+ a->scriptedController.lastSelectionFrame=a->mapPath.frame=9;
+ cod1Sentients[opponent.sentientIndex].defaults.team=2;
+ return a;
+}
+static void attachedTurns(void){
+ C1TRecord*r=&TEST_GUN;
+ for(int k=0;k<3;k++){
+  autoSetup(1,1);falling(k);
+  assert(G_Cod1TurretPlacedTurn(&ent)&&r->tracking.hasTarget&&heads==2&&sightings==1&&notes==1);
+  assert((uint32_t)r->tracking.targetIdentity==2&&r->scan78==6);
+  level.time+=50;
+  assert(G_Cod1TurretPlacedTurn(&ent)&&heads==3&&sightings==1&&notes==1);
+  autoSetup(1,1);r->target=pointOwner;r->tracking.flags=4;falling(k);
+  assert(G_Cod1TurretPlacedTurn(&ent)&&heads==1&&notes==1&&!sightings);
+  mount(35,1);falling(k);
+  assert(G_Cod1TurretPlacedTurn(&ent)&&heads==1&&r->tracking.hasTarget&&!sightings);
+  lost(-200,0);falling(k);
+  assert(G_Cod1TurretPlacedTurn(&ent)&&heads==1&&sightings==1&&r->attacker58.serial==opponent.serial);
+ }
+ for(int k=0;k<22;k++){
+  autoSetup(1,1);
+  cod1ActorRecord_t*a=falling(0);
+  switch(k){
+   case 0:a->death=0;break;
+   case 1:a->scriptedController.lastSelectionFrame++;break;
+   case 2:a->scriptedController.currentSource=0;break;
+   case 3:a->scriptedController.invalid=1;break;
+   case 4:a->scriptedController.selectionSerial=0;break;
+   case 5:a->spatial.linked=0;break;
+   case 6:cod1Sentients[6].defaults.team=4;break;
+   case 7:a->scriptedController.timer28=401;break;
+   case 8:cod1ActorEngineSceneBusyEpoch=cod1EntityEpoch;break;
+   case 9:a->scriptedController.entered=0;break;
+   default:mode=k+70;break;
+  }
+  assert(!G_Cod1TurretPlacedTurn(&ent)&&!notes&&!r->tracking.hasTarget&&
+      !cod1TurretFrameBusyEpoch&&!cod1TurretShotBusyEpoch);
+  assert(heads==(k>=12));
+ }
+ puts("PASS 15 placed, held, manual and mounted attached target turns, 22 invalid target or provider states");
 }
 static void leaveTests(void){
  C1TRecord*r=&TEST_GUN;
@@ -975,7 +1087,7 @@ int main(void){
  int count=0;
  prePlayer();
  idleRejected();
- pointTests();sentientTests();automaticTests();driveTests();mountedTests();leaveTests();
+ pointTests();sentientTests();automaticTests();driveTests();mountedTests();leaveTests();attachedTurns();
  for(int k=-1;k<=30;k++)for(int t=0;t<3;t++)for(int late=0;late<=1;late++){
   init(k,0,t*12.f-20.f,t*123.f);
   ent.classname=t?"misc_mg42":"misc_turret";
@@ -1058,6 +1170,9 @@ def main():
                 begin, end = text.rindex("static ", 0, pos), text.index("\n}", pos)
                 calls.append(text[begin:end + 2])
         code = code.replace("@GUNNER_CALLS@", "\n".join(calls))
+        ready = (GAME / "gsc_host/g_cod1_actor_map_ready.inc").read_text(encoding="utf-8")
+        pos = ready.index("static int ActorMapDeathSightLease(")
+        code = code.replace("@DEATH_SIGHT@", ready[pos:ready.index("\n}", pos) + 2])
         bank = (GAME / "cod1_precache.h").read_text(encoding="utf-8")
         code = code.replace("@PRECACHE_TYPES@", bank[bank.index("#define COD1_PRECACHE_VERSION"):bank.rindex("#endif")])
         factory = (OVERLAY / "gsc_host/g_cod1_turret_factory.inc").read_text(encoding="utf-8")

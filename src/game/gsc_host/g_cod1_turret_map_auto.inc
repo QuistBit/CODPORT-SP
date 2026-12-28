@@ -30,9 +30,7 @@ static int TurretTurnEligible(C1TMapTurn*t,const c1ttState_t*s,const GscEntityRe
  memcpy(q.start,r->flash.position,12);
  if(body){
   int hit;
-  if(!TurretTurnTargetCurrent(&read)||
-     !TurretTargetEye(&read.lease,t->now,TurretTurnTargetCurrent,&read,q.end)||
-     !TurretTurnTargetCurrent(&read)||!TurretTargetEyeCurrent(&read.lease,t->now,q.end))return -1;
+  if(!TurretTurnTargetEye(&read,q.end))return -1;
   hit=C1TT_SentientAim(&r->config,s->trackingState,q.start,read.origin,q.end,
                        t->body.r.currentAngles,point,aim);
   if(hit<=0)return hit;

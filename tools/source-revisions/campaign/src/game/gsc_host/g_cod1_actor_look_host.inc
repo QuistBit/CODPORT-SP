@@ -109,12 +109,14 @@ extern int MapSessionEyeReceiver(const GscSpatialNativeRequest*,int,int(*)(void*
  * (action 400). Carry the narrower head-only mode to the prior pose
  * reader. No script eye query can borrow a detached body or a blast. */
 static int ActorBlastEyeCurrent(void*);
+static int TurretTurnEyeReceiver(const GscSpatialNativeRequest*,int,int(*)(void*),void*,cod1ActorLease_t*);
 static int ActorMapPendingEye(const GscSpatialNativeRequest*q,int now,int(*current)(void*),
  void*ctx,cod1ActorLease_t*l){
  if(!q||q->kind!=GSC_SPATIAL_GET_EYE||q->now_ms!=now||
     q->other.epoch||q->other.slot||q->other.generation)return 0;
  if(current==ActorBlastEyeCurrent)
   return ActorMapPendingTagLease(&q->receiver,l)||ActorMapDeathPoseLease(&q->receiver,l);
+ if(TurretTurnEyeReceiver(q,now,current,ctx,l))return C1_POSE_DEATH_SIGHT;
  if(!MapSessionEyeReceiver(q,now,current,ctx))return 0;
  if(ActorMapPendingTagLease(&q->receiver,l))return 1;
  return ActorMapDeathSightLease(&q->receiver,l)?C1_POSE_DEATH_SIGHT:0;

@@ -387,6 +387,17 @@ int main(void){
   spatial=mapped;c.source=&mapped;c.copy=&spatial;c.bytes=sizeof(mapped);
   assert(ActorMapDeathHeadLease(&t));NO_HEAD(c.current,ActorBlastEyeCurrent);NO_HEAD(c.ctx,&spatial);
   NO_HEAD(spatial.receiver.generation,15);NO_HEAD(attached,0);
+  {
+   C1TMapTurn turn={250};
+   C1TTargetRead v={0},alias;
+   v.turn=&turn;v.lease=c.lease;v.eye=spatial;v.falling=1;
+   alias=v;c.current=TurretTurnTargetCurrent;c.ctx=&v;c.source=&v.eye;
+   assert(ActorMapDeathHeadLease(&t));
+   NO_HEAD(c.ctx,&alias);NO_HEAD(c.source,&spatial);NO_HEAD(c.current,SessionShot);
+   NO_HEAD(v.falling,0);NO_HEAD(turn.now,249);NO_HEAD(v.lease.serial,40);
+   NO_HEAD(v.eye.receiver.generation,15);NO_HEAD(t.copiedName[0],'T');NO_HEAD(attached,0);
+   puts("PASS current turret opponent HEAD, refuses copied owner, query, wrong tag and detached lease");
+  }
 #undef NO_HEAD
   c=before;live=1;attached=0;
   puts("PASS attached death head, current Shoot and prior pose, side probe and Session GetEye");
@@ -636,7 +647,15 @@ def main():
     fixture = fixture.replace("/* look lease */", source[a:source.index("\n}", a) + 2] + "\n/* look lease */")
     a = source.index("static int ActorMapPendingLook(")
     eye = source[source.index("static int ActorMapPendingEye("):source.index("static int ActorMapPendingQuery(")]
-    fixture = fixture.replace("/* look lease */", eye + "/* look lease */")
+    turn = (ROOT / "src/game/gsc_host/g_cod1_turret_map_think.inc").read_text(encoding="utf-8")
+    pos = turn.index("} C1TTargetRead;")
+    receiver = "typedef struct {int now;} C1TMapTurn;\n"
+    receiver += turn[turn.rindex("typedef struct {", 0, pos):turn.index("static int TurretTurnTargetCurrent(", pos)]
+    # Choosing the read mode must never reenter the surrounding turn.
+    receiver += "static int TurretTurnTargetCurrent(void*p){assert(0);return 0;}\n"
+    pos = turn.index("static int TurretTurnEyeReceiver(")
+    receiver += turn[pos:turn.index("\n}", pos) + 2] + "\n"
+    fixture = fixture.replace("/* look lease */", receiver + eye + "/* look lease */")
     fixture = fixture.replace("/* look lease */", source[a:source.index("\n}", a) + 2] + "\n/* look lease */")
     a = source.index("static int ActorMapOpponentLease(")
     fixture = fixture.replace("/* look lease */", source[a:source.index("\n}", a) + 2] + "\n/* look lease */")

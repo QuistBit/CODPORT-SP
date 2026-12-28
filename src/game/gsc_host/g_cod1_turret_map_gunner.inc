@@ -106,14 +106,15 @@ static int TurretGunnerEyes(C1TMapTurn*t,const C1TGunMemory*v){
  const cod1ActorLease_t*l=&t->gunner->owner,*other=&v->target;
  cod1SpatialTraceQuery_t q={0},sent;
  int blocked=INT_MIN;
- if(!TurretTargetEye(l,t->now,TurretTurnCurrent,t,q.start)||!TurretTurnCurrent(t)||
-    !TurretTargetEye(other,t->now,TurretTurnCurrent,t,q.end)||!TurretTurnCurrent(t)||
-    !TurretTargetEyeCurrent(l,t->now,q.start)||!TurretTargetEyeCurrent(other,t->now,q.end))return -1;
+ C1TTargetRead read;
+ read.turn=t;read.lease=*other;memcpy(read.origin,v->origin,12);
+ if(!TurretTargetEye(l,t->now,TurretTurnCurrent,t,q.start)||!TurretTurnTargetEye(&read,q.end)||
+    !TurretTargetEyeCurrent(l,t->now,q.start))return -1;
  q.version=COD1_SPATIAL_VERSION;q.bytes=sizeof(q);
  q.passEntity[0]=(int)l->entity.slot;q.passEntity[1]=(int)other->entity.slot;
  q.contentsMask=UINT32_C(0x801003);sent=q;
  if(trap_Cod1SpatialPointSight(&sent,0,&blocked)!=COD1_SPATIAL_OK||blocked< -1||
-    memcmp(&q,&sent,sizeof(q))||!TurretTurnCurrent(t)||
+    memcmp(&q,&sent,sizeof(q))||!TurretTurnTargetCurrent(&read)||
     !TurretTargetEyeCurrent(l,t->now,q.start)||!TurretTargetEyeCurrent(other,t->now,q.end))return -1;
  return !blocked;
 }

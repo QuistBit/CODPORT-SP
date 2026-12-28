@@ -277,6 +277,18 @@ int main(void){
     assert(!ActorMapPendingEyeRead(&getter,&checked));
     sight=1;
     assert(ActorMapPendingEyeRead(&getter,&checked)==C1_POSE_DEATH_SIGHT);
+    {
+     C1TMapTurn turn={650};
+     C1TTargetRead v={0},alias;
+     C1ALCall orig=getter;
+     v.turn=&turn;v.lease=getter.lease;v.eye=eye;v.falling=1;alias=v;
+     getter.current=TurretTurnTargetCurrent;getter.ctx=&v;getter.source=&v.eye;
+     assert(PREPARE()&&read.pendingMuzzle==C1_POSE_DEATH_SIGHT&&CURRENT());
+     FAIL(getter.ctx,&alias,PREPARE());FAIL(getter.source,&copy,PREPARE());
+     FAIL(v.lease.serial,34,PREPARE());FAIL(turn.now,649,PREPARE());FAIL(sight,0,PREPARE());
+     getter=orig;
+     puts("PASS prior pose turret HEAD uses only the issued attached death sight request");
+    }
     assert(PREPARE()&&read.pendingMuzzle==C1_POSE_DEATH_SIGHT&&CURRENT());
     {
      const cod1ActorRecord_t saved=*cod1Actors;
@@ -409,7 +421,15 @@ def main():
     code = code.replace("/* damage pose */", function(tags, "static int ActorMapPriorHitLease(") +
                         "\n" + function(tags, "static int ActorMapCurrentHitLease(") +
                         "\n" + function(tags, "static int ActorMapDeathHitLease("))
-    code = code.replace("/* query */", "\n".join(function(look, "static int " + name + "(") for name in (
+    turn = (ROOT / "src/game/gsc_host/g_cod1_turret_map_think.inc").read_text(encoding="utf-8")
+    pos = turn.index("} C1TTargetRead;")
+    receiver = "typedef struct {int now;} C1TMapTurn;\n"
+    receiver += turn[turn.rindex("typedef struct {", 0, pos):turn.index("static int TurretTurnTargetCurrent(", pos)]
+    # Choosing the read mode must never reenter the surrounding turn.
+    receiver += "static int TurretTurnTargetCurrent(void*p){assert(0);return 0;}\n"
+    pos = turn.index("static int TurretTurnEyeReceiver(")
+    receiver += turn[pos:turn.index("\n}", pos) + 2] + "\n"
+    code = code.replace("/* query */", receiver + "\n".join(function(look, "static int " + name + "(") for name in (
         "ActorDeathTagRead", "ActorMapPendingMuzzle", "ActorMapPendingEye", "ActorMapPendingEyeRead",
         "ActorMapPendingQuery", "ActorLookPrepareQuery")))
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]

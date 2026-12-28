@@ -126,11 +126,46 @@ typedef struct {
  C1TMapTurn *turn;
  cod1ActorLease_t lease;
  float origin[3];
+ GscSpatialNativeRequest eye;
+ int falling;
 } C1TTargetRead;
+static int TurretTurnAttached(const C1TTargetRead*v,cod1ActorLease_t*l){
+ return ActorMapDeathSightLease(&v->lease.entity,l)&&!memcmp(l,&v->lease,sizeof(*l));
+}
 static int TurretTurnTargetCurrent(void*ctx){
  const C1TTargetRead*v=ctx;
+ cod1ActorLease_t l;
  return TurretTurnCurrent(v->turn)&&ActorLeaseValid(&v->lease)&&
+   (v->falling?TurretTurnAttached(v,&l):
+      v->lease.kind!=COD1_ACTOR_LEASE_ACTOR||cod1Actors[v->lease.actorIndex].alive)&&
    !memcmp(g_entities[v->lease.entity.slot].r.currentOrigin,v->origin,sizeof(v->origin));
+}
+/* The borrowed GET_EYE is private to this target on this turn. A
+ * copied request, another receiver, a gunner's own head or a use
+ * probe cannot borrow the opponent's attached death pose. */
+static int TurretTurnEyeReceiver(const GscSpatialNativeRequest*q,int now,
+ int(*current)(void*),void*ctx,cod1ActorLease_t*l){
+ const C1TTargetRead*v=ctx;
+ return current==TurretTurnTargetCurrent&&v&&v->falling&&q==&v->eye&&v->turn&&
+   v->turn->now==now&&q->now_ms==now&&q->kind==GSC_SPATIAL_GET_EYE&&
+   ActorRefEqual(&q->receiver,&v->lease.entity)&&TurretTurnAttached(v,l);
+}
+static int TurretTurnTargetEye(C1TTargetRead*v,float eye[3]){
+ const int now=v->turn->now;
+ v->falling=v->lease.kind==COD1_ACTOR_LEASE_ACTOR&&v->lease.actorIndex<COD1_ACTOR_CAPACITY&&
+   !cod1Actors[v->lease.actorIndex].alive;
+ if(!TurretTurnTargetCurrent(v))return 0;
+ if(v->falling){
+  GscSpatialNativeResult result={0};
+  int ok;
+  memset(&v->eye,0,sizeof(v->eye));
+  v->eye.kind=GSC_SPATIAL_GET_EYE;v->eye.receiver=v->lease.entity;v->eye.now_ms=now;
+  ok=ActorEyeInvoke(NULL,&v->eye,&result,NULL,0,TurretTurnTargetCurrent,v);
+  v->eye.kind=0;
+  if(!ok||result.kind!=GSC_SPATIAL_RESULT_VECTOR)return 0;
+  memcpy(eye,result.vector,12);
+ }else if(!TurretTargetEye(&v->lease,now,TurretTurnTargetCurrent,v,eye))return 0;
+ return TurretTurnTargetCurrent(v)&&TurretTargetEyeCurrent(&v->lease,now,eye);
 }
 static int TurretTurnAxis(const C1TMapTurn*t,float pivot[3],float forward[3]){
  const c1tpStaticPose_t*p=&t->gun.pose;
@@ -155,9 +190,7 @@ static int TurretTurnSentient(C1TMapTurn*t,c1ttState_t*s,const GscEntityRef*targ
  read.turn=t;
  if(!SentientLeaseForEntity(target,&read.lease))return -1;
  memcpy(read.origin,g_entities[target->slot].r.currentOrigin,12);
- if(!TurretTurnTargetCurrent(&read)||
-    !TurretTargetEye(&read.lease,t->now,TurretTurnTargetCurrent,&read,eye)||
-    !TurretTurnTargetCurrent(&read)||!TurretTargetEyeCurrent(&read.lease,t->now,eye))return -1;
+ if(!TurretTurnTargetEye(&read,eye))return -1;
  if(convergence&&(!s->hasTarget||id!=s->targetIdentity||!(s->flags&8u))&&
     !TurretTurnAxis(t,pivot,forward))return -1;
  return C1TT_TrackSentient(&t->gun.config,s,id,t->now,fire,convergence,t->gun.flash.position,
