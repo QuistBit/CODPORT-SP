@@ -1323,6 +1323,10 @@ static int GscCampaignScanActive(void){
     gsc_session_is_running(gscTestSession,gscTestId);
 }
 
+/* This discriminator never calls an offered frame predicate. */
+int G_Cod1NativeAnimationFrame(const GscReadOnlyContext *scan){
+ return scan&&scan->frame_active==GscCampaignScanActive;
+}
 /* Called only immediately after this namespace's program certificate.
  * Recheck GAME's live token, owner and frame before doing the remaining
  * developer reads. All other cases retain the exact original path. */

@@ -2285,12 +2285,13 @@ static int session_map_scan_matches(const GscSession*s,const GscReadOnlyContext*
 int gsc_session_actor_classification(const GscRuntime *runtime,const GscReadOnlyContext *scan,
     const GscEntityFieldHost *fields,int (*validate)(void*,const GscEntityRef*),
     const GscEntityRef *owner,const char *name){
+    extern int G_Cod1NativeAnimationFrame(const GscReadOnlyContext *);
     extern int G_Cod1NativeActorClassifier(const GscEntityFieldHost *,const GscEntityHost *,
         const GscEntityRef *,const GscReadOnlyContext *);
     GscSession *s=fields->user;
     if(validate!=session_entity_validate||!s||
        (fields->classify!=session_actor_classify&&fields->classify!=session_map_item_actor_classify)||
-       session_map_item_count(name))return 0;
+       session_map_item_count(name)||!G_Cod1NativeAnimationFrame(scan))return 0;
     return s->busy&&!s->abort_requested&&!s->view.error[0]&&s->view.state==GSC_SESSION_RUNNING&&
         s->runtime==runtime&&!s->declaration_items_enabled&&session_map_scan_matches(s,scan)&&
         G_Cod1NativeActorClassifier(&s->actor_bootstrap.fields,&s->entities,owner,scan)&&

@@ -82,8 +82,15 @@ static void EntityError(char *error,size_t n,const char *msg){
 static int state_ref_equal(const GscEntityRef *a,const GscEntityRef *b){
     return a->epoch==b->epoch&&a->slot==b->slot&&a->generation==b->generation;
 }
+/* Foreign frame observer. At the second map read it can retire the
+ * issuing task even after the classifier itself returned a valid type. */
+static int classify_expire(void){
+    if(maps>=2){++foreign;retired=1;}
+    return 1;
+}
 static int entity_task_current(GscRuntime *rt){
     assert(!rt->entity_field_busy);checks++;
+    if(rt->readonly_context.frame_active==classify_expire)(void)rt->readonly_context.frame_active();
     if(removeRef)rt->entity_fields.read_reference=NULL;
     if(retired){task.status=TASK_DEAD;return 0;}
     return 1;
@@ -101,7 +108,7 @@ static int session_entity_validate(void *user,const GscEntityRef *q){
     return user==&s&&s.entities.validate(s.entities.user,q);
 }
 static int other_validator(void *user,const GscEntityRef *q){(void)user;return q->epoch!=0;}
-static int active(void){return 1;}
+static int active(void){return !retired;}
 static int ActorInheritedCertificate(const GscEntityRef *ref,uint64_t serial){return serial==4&&ref->slot==3;}
 static int observer(const GscEntityRef *ref,uint64_t serial){return serial==3&&ref->slot==5;}
 static int controls,selected;
@@ -161,7 +168,7 @@ static void reset(int composed){
     r.entity_fields.classify=composed?session_map_item_actor_classify:session_actor_classify;
     r.entity_fields.read_reference=read_ref;r.entity_fields.user=r.readonly_entity_user=r.entities.user=&s;
     r.readonly_entity_validate=r.entities.validate=session_entity_validate;
-    r.readonly_context.actor_current=ActorInheritedCertificate;r.readonly_context.frame_active=active;
+    r.readonly_context.actor_current=ActorInheritedCertificate;r.readonly_context.frame_active=GscCampaignScanActive;
     r.readonly_context.animation=animation;r.readonly_context.developer=developer;r.readonly_context.map=map;
     r.native_readonly_scan=r.map_actor_animations_enabled=1;r.executing_task=&task;
     task.status=TASK_READY;task.certificate.owner=owner;task.certificate.serial=4;task.certificate.current=ActorInheritedCertificate;
@@ -215,6 +222,9 @@ int main(void){
         COLD(r.native_readonly_scan=0);
         COLD(r.r55_breakdown_scope=1);
         COLD(r.readonly_context.frame_active=NULL);
+        COLD(r.readonly_context.frame_active=active);
+        reset(c);r.readonly_context.frame_active=classify_expire;
+        run("anim_pose",1,-2,1,0);assert(maps==2&&foreign==1&&task.status==TASK_DEAD&&!r.error[0]);
         COLD(r.readonly_context.map.receipt++);
         COLD(r.readonly_entity_validate=other_validator);
         COLD(r.entities.validate=r.readonly_entity_validate=other_validator);
@@ -278,6 +288,7 @@ def body(game):
                  function(boot, "static int session_actor_classify("),
                  item[item.index("typedef struct {uint64_t id;"):item.index("static int session_map_item_actor_read(")],
                  function(session, "static int session_map_scan_matches("),
+                 function(host("g_cod1_gsc_test.c"), "int G_Cod1NativeAnimationFrame("),
                  function(host("g_cod1_gsc_test.c"), "int G_Cod1NativeAnimationPair("),
                  function(source("gsc_vm_state.inc"), "static int readonly_certificate_matches("),
                  function(source("gsc_vm_state.inc"), "static int readonly_developer_selected("),
