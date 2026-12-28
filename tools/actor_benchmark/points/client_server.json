@@ -699,7 +699,7 @@
     "actor": "(input ? (int)input->ownerNum : -1)",
     "metrics": [
       {
-        "anchor": "compact=model->cod1TurretActor->sealed.storage!=NULL;",
+        "anchor": "compact=model->cod1TurretActor->parts!=NULL||model->cod1TurretActor->sealed.storage!=NULL;",
         "after": "C1PERF_BEGIN(\"Renderer\",\"r_actor_geometry\",state.ownerNum);"
       },
       {
@@ -756,7 +756,7 @@
         "after": "C1PERF_WORK(\"r_lod_result_null\",(!snapshot));"
       },
       {
-        "anchor": "R_ReportActorLod(snapshot, resource->resource);",
+        "anchor": "R_ReportActorLod(snapshot, resource);",
         "before": "C1PERF_WORK(\"r_lod_bounds_pass\",(1));"
       },
       {
@@ -1020,6 +1020,96 @@
   {
     "path": "renderer/cod1_actor_bounds575.h",
     "name": "C1AA575_BuildLevels",
+    "group": "Renderer",
+    "actor": "-1"
+  },
+  {
+    "path": "renderer/cod1_actor_parts14.h",
+    "name": "C1AA14_FreezePart",
+    "group": "Renderer",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": " data=C1AA14_PartAlloc(bytes);",
+        "before": "C1PERF_WORK(\"r_actor_part_requested\",bytes);"
+      },
+      {
+        "anchor": "   memcpy(cursor,sf->verts,nv);",
+        "before": "C1PERF_WORK(\"r_actor_part_copied\",nv+ni);"
+      },
+      {
+        "anchor": " ref->next=NULL;ref->data=data;ref->refs=1;return ref;",
+        "before": "C1PERF_WORK(\"r_actor_part_frozen\",bytes);"
+      }
+    ]
+  },
+  {
+    "path": "renderer/cod1_actor_parts14.h",
+    "name": "C1AA14_Compose",
+    "group": "Renderer",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": " c=C1AA14_PartAlloc(sizeof(*c));",
+        "before": "C1PERF_WORK(\"r_actor_view_requested\",sizeof(*c));"
+      },
+      {
+        "anchor": " return c;",
+        "before": "C1PERF_WORK(\"r_actor_view_ready\",sizeof(*c));"
+      }
+    ]
+  },
+  {
+    "path": "renderer/cod1_actor_parts14.h",
+    "name": "C1AA14_Rebind",
+    "group": "Renderer",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": " return 1;",
+        "before": "C1PERF_WORK(\"r_actor_rebound\",1);"
+      }
+    ]
+  },
+  {
+    "path": "renderer/cod1_actor_parts14.h",
+    "name": "C1AA14_ComposeBounds",
+    "group": "Renderer",
+    "actor": "-1"
+  },
+  {
+    "path": "renderer/cod1_actor_parts14.h",
+    "name": "C1AA14_CaptureParts",
+    "group": "Renderer",
+    "actor": "-1"
+  },
+  {
+    "path": "renderer/tr_cod1_turret_actor_parts.inc",
+    "name": "R_TryActorParts",
+    "group": "Renderer",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "   pins[p]=ref;ready++;",
+        "before": "C1PERF_WORK(\"r_actor_pins\",1);"
+      }
+    ]
+  },
+  {
+    "path": "renderer/tr_cod1_turret_actor_parts.inc",
+    "name": "R_StoreActorParts",
+    "group": "Renderer",
+    "actor": "-1"
+  },
+  {
+    "path": "renderer/tr_cod1_turret_actor_parts.inc",
+    "name": "R_InitialActorParts",
+    "group": "Renderer",
+    "actor": "-1"
+  },
+  {
+    "path": "renderer/cod1_actor_bounds575.h",
+    "name": "C1AA575_Append",
     "group": "Renderer",
     "actor": "-1"
   },
