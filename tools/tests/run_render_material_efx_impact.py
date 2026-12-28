@@ -27,7 +27,10 @@ def inputs(paths):
         "fx/test/noresponse.efx": PARTICLE.replace(b"impactKills", b"usePhysics"),
         "fx/test/mixed.efx": PARTICLE.replace(b"impactKills", b"useAlpha impactKills"),
         "fx/test/oriented.efx": PARTICLE.replace(b"Particle", b"OrientedParticle"),
-        "fx/test/model.efx": (b"Emitter\n{\nflags useModel impactKills\nlife 1000\n"
+        # A free model with impactKills is now supported. Its unmodified
+        # form and physical counterpart are exercised by the static suite.
+        # A relative emitter is still outside that domain.
+        "fx/test/model.efx": (b"Emitter\n{\nflags useModel impactKills relative\nlife 1000\n"
                              b"models [ xmodel/fixture ]\n}\n"),
     }
     if paths:
