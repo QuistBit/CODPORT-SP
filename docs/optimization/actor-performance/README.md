@@ -1,5 +1,7 @@
 # Производительность Actor на Windows x86
 
+[64 запуска Actor, отрисовка NPC и профиль Pathfinder и Burnville](2026-12-28-actor-frames/README.md)
+
 [48 запусков движения и счётчики потока по фазам Follow 16](2026-12-28-thread-clock/README.md)
 
 [64 запуска после изменений VM, Follow 16 и регрессия в движении](2026-12-28-tick-cost/README.md)
