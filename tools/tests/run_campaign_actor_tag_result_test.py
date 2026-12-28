@@ -27,7 +27,7 @@ def fixture(read):
     # Keep the actual nested eye provider, frame, cancellation and ownership checks.
     base = base[:base.index(" ok=patched?ActorFaceTagFence(&tag):original(&tag);")] + " return 1;\n}\n"
     base = base.replace(" int ok;\n memset(a,0", " memset(a,0")
-    base = base.replace("} C1FActorTagCall;", " void*models[8];\n} C1FActorTagCall;")
+    base = base.replace("} C1FActorTagCall;", " int buildingComposition; void*models[8];\n} C1FActorTagCall;")
     base = base.replace("case 1:return 0;", "case 41:extra=target;break;\n  case 1:return 0;")
     base = base.replace("static int ActorMapSightEnclosed(const C1FActorTagCall*c){return c->sourcePose==2;}",
                         SIGHT + between(sight, "static int ActorSightLocalPath(", "static int ActorSightCurrent(")
@@ -92,7 +92,7 @@ done:return ok;
 static int check(int candidate,int route,int edit,int hide,int byte,int alias){
  const GscEntityRef*a;const char*n;float*out=outData;
  int(*f)(void*);void*ctx;const C1ActorPoseRead*read;
- int isSight=route>=20;
+ int isSight=route>=20&&route!=31;
  memset(outData,0,sizeof(outData));extra=target=NULL;
  assert(runCase(isSight?0:(route>=15?0:route),edit,1));
  memcpy(nameData,tag.copiedName,sizeof(nameData));tag.name=nameData;
@@ -113,6 +113,9 @@ static int check(int candidate,int route,int edit,int hide,int byte,int alias){
   }
  }
  if(route==15)tag.models[0]=&tag;
+ /* A miss also builds a new composition when every part is already
+  * registered. No raw model bytes are needed on routes 30 and 31. */
+ if(tag.models[0]||route==30||route==31)tag.buildingComposition=1;
  a=tag.borrowed;n=tag.name;f=tag.current;ctx=tag.context;read=tag.poseRead;
  if(route==16){refData=*a;a=&refData;}
  if(route==17)n="BIP01 HEAD";
@@ -146,7 +149,7 @@ static void pair(int route,int edit,int hide,int byte,int alias){
 }
 int main(void){
  int r,k,i,h;
- for(r=0;r<=29;++r){
+ for(r=0;r<=31;++r){
   pair(r,0,0,0,0);
   if(r<15)for(k=1;k<=40;++k)pair(r,k,0,0,0);
  }
