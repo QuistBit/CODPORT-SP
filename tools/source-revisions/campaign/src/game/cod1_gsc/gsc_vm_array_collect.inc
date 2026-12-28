@@ -84,10 +84,21 @@ static void array_task_suspend(GscRuntime *r,Task *t){
        !r->map_actor_animations_enabled||r->r55_breakdown_scope||r->placed_cohort||
        r->executing_task!=t||r->error[0]||
        (t->status!=TASK_SLEEP&&t->status!=TASK_EVENT)||
-       !s||r->stack_program.words||t->stack||t->wait_archive||t->initial_self.kind==V_ARRAY||
-       (unsigned)t->depth>MAX_FRAMES||(unsigned)s->node_count>RESULTS_EXPR_CAPACITY||
+       t->wait_archive||t->initial_self.kind==V_ARRAY||
+       (unsigned)t->depth>MAX_FRAMES||
        (unsigned)t->event_filter_count>GSC_EVENT_PAYLOAD_CAPACITY)return;
     for(i=0;i<t->event_filter_count;i++)if(t->event_filters[i].kind==V_ARRAY)return;
+    /* A suspended bytecode task has no Results pending groups. Its actual
+     * roots are the frame receivers, both kinds of local storage and the
+     * live operands. Read all of them before marking an empty waiter. No
+     * address or handle survives this check. Archive restore is a separate
+     * mutable owner and keeps the original walk. */
+    if(r->stack_program.words){
+        if(!t->stack||s||r->stack_wait_queue_enabled||
+           !array_task_handles(r,t,array_task_reject_handle,NULL))return;
+        goto empty;
+    }
+    if(!s||t->stack||(unsigned)s->node_count>RESULTS_EXPR_CAPACITY)return;
     for(i=0;i<t->depth;i++)if(t->frames[i].compact)return;
     frame_arrays=!array_task_handles(r,t,array_task_reject_handle,NULL);
     for(i=0;i<s->node_count;i++){
@@ -106,6 +117,7 @@ static void array_task_suspend(GscRuntime *r,Task *t){
         t->wait_result_arrays=(uint8_t)(groups|(unsigned)t->status);
         return;
     }
+empty:
     t->wait_without_arrays=(uint8_t)t->status;
     i=(int)t->notify_slot-1;
     if((unsigned)i<NOTIFY_SLOTS&&r->lifetime_enabled&&r->expand_map_tasks&&

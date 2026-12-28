@@ -384,6 +384,7 @@ static int run_task_stack(GscRuntime *r, Task *task, int *budget) {
     const GscProgram *g = r->program;
     StackTask *s = task->stack;
     if (!task->depth || task->status != TASK_READY) return 1;
+    array_task_dirty(r,task);
     if (!s) {
         if (task->depth != 1) return rfail(r, 0, "missing suspended stack frames");
         s = GSC_RUNTIME_CALLOC(1, sizeof(*s));
@@ -625,5 +626,9 @@ static int run_task_stack(GscRuntime *r, Task *task, int *budget) {
             return rfail(r, line, "unknown internal opcode %d", op);
         }
     }
+    /* Every local and operand writer is finished, including the final
+     * wait arguments. Event delivery and a foreign array store both
+     * invalidate this proof before publishing their new values. */
+    if(task->status==TASK_SLEEP||task->status==TASK_EVENT)array_task_suspend(r,task);
     return 1;
 }

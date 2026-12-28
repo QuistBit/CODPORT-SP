@@ -32,7 +32,7 @@
       },
       {
         "anchor": "    return 1;\n}",
-        "before": "    if(task->status==TASK_SLEEP)C1PERF_WORK(\"stack_sleep\",1); if(task->status==TASK_EVENT)C1PERF_WORK(\"stack_wait_event\",1);\n"
+        "before": "    if(task->status==TASK_SLEEP)C1PERF_WORK(\"stack_sleep\",1); if(task->status==TASK_EVENT)C1PERF_WORK(\"stack_wait_event\",1); if(task->wait_without_arrays)C1PERF_WORK(\"stack_empty_wait\",1);\n"
       }
     ]
   },
