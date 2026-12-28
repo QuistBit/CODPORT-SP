@@ -2292,6 +2292,34 @@ int gsc_session_actor_receiver_read(const GscRuntime *runtime,const GscReadOnlyC
         G_Cod1NativeAnimationFrame(scan)&&session_map_scan_matches(s,scan)&&
         G_Cod1NativeActorReader(&s->entities,owner,scan);
 }
+/* The native developer read includes the program image, live controls
+ * and module settings. Only a synchronous Actor allocation and the exact
+ * GAME lease validator can follow it here. A query, a write or the next
+ * current() must enter the complete chain again. Busy, missing catalog or
+ * substituted providers retain both normal Session resource fences. */
+typedef int (*SessionActorQueryValidator)(void *,const GscEntityRef *);
+SessionActorQueryValidator gsc_session_actor_query_validation(const GscRuntime *runtime,
+    const GscReadOnlyContext *scan,void *user,SessionActorQueryValidator allocation,
+    const GscEntityRef *owner,SessionActorQueryValidator validate,int stance){
+    extern int G_Cod1ProgramValuesActive(void);
+    GscSession *s=user;
+    unsigned n;
+    if(!gsc_session_actor_receiver_read(runtime,scan,user,allocation,owner)||
+       !s->view.session_id||s->map_animation_names.count>GSC_MAP_ANIMATION_CATALOGS||
+       !session_actor_native_pair(s)||G_Cod1ProgramValuesActive()!=1)return NULL;
+    for(n=0;n<s->map_animation_names.count;++n)
+        if(!s->animation_namespace_catalogs[n])return NULL;
+    if(stance){
+        const R243StanceHost *game=R243GameStanceHost();
+        if(validate==r243_stance_session_validate&&s->stance_query_enabled&&game&&
+           !memcmp(&s->stance_provider,game,sizeof(*game)))return r243_stance_session_checked;
+    }else{
+        const R243ActorFloatHost *game=R243GameActorFloatHost();
+        if(validate==r243_actor_float_session_validate&&s->actor_float_query_enabled&&game&&
+           !memcmp(&s->actor_float_provider,game,sizeof(*game)))return r243_actor_float_session_checked;
+    }
+    return NULL;
+}
 /* Recognize the actual native classifier before dispatch. Both ordered
  * Session map checks still execute. Declaration items, Item.count, plan
  * refreshes and foreign providers must renew the task independently. */

@@ -455,6 +455,28 @@ static int actor_query_entry(const GscRuntime *r,const Task *t,const GscEntityRe
         readonly_certificate_matches(&c->developer_program,&r->anim_data)&&
         readonly_context_selected(r,t);
 }
+/* Qualify the provider without invoking an offered callback. The result
+ * lives on the stack of a single current() and may only be used after the
+ * actual task, namespace, receiver and call-scope checks have succeeded. */
+typedef int (*ActorQueryValidator)(void *,const GscEntityRef *);
+static ActorQueryValidator actor_query_program_validation(const GscRuntime *r,
+    const Task *t,const GscEntityRef *owner,void *user,ActorQueryValidator validate,int stance){
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+    extern ActorQueryValidator gsc_session_actor_query_validation(const GscRuntime *,
+        const GscReadOnlyContext *,void *,ActorQueryValidator,const GscEntityRef *,ActorQueryValidator,int);
+    const GscReadOnlyContext *c=&r->readonly_context;
+    if(t&&t==r->executing_task&&t->status==TASK_READY&&r->program&&r->state_enabled&&
+       !r->error[0]&&!r->state_arena_busy&&!r->entity_prepare_busy&&!r->entity_certificate_busy&&
+       user&&user==r->entities.user&&user==r->readonly_entity_user&&
+       r->entities.validate==r->readonly_entity_validate&&actor_same_native_reader(r,t,owner)&&
+       (!t->map_certificate.receipt||readonly_certificate_matches(&t->map_certificate,&c->map)||
+        readonly_certificate_matches(&t->map_certificate,&c->animation)))
+        return gsc_session_actor_query_validation(r,c,user,r->entities.validate,owner,validate,stance);
+#else
+    (void)r;(void)t;(void)owner;(void)user;(void)validate;(void)stance;
+#endif
+    return NULL;
+}
 /* The selected Session validator only reads its state and the actual GAME
  * allocation table. No script, trap or event dispatch occurs inside this
  * scan. Only adjacent local VM operations that preserve all guarded

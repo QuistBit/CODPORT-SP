@@ -83,14 +83,22 @@ int Cod1ActorFloatGraphBound(const R243ActorFloatRequest*q,uint64_t id,uint64_t 
  f->graphChecking=0;
  return ok&&f->consumed==1&&Cod1ActorFloatGraphBound(q,id,receipt,retire,map,0);
 }
-static int r243_actor_float_session_validate(void*user,const GscEntityRef*entity){
+static int r243_actor_float_session_validate_core(void*user,const GscEntityRef*entity,int checked){
  GscSession*s=user;R243ActorFloatValidationFrame f;int ok=0;
  if(r243ActorFloatValidationActive||!s||!s->actor_float_query_enabled||!s->runtime||!s->busy||s->abort_requested||s->view.state!=GSC_SESSION_RUNNING||s->view.error[0])return 0;
  memset(&f,0,sizeof(f));f.id.s=s;f.id.r=s->runtime;f.id.g=s->program;f.id.id=s->view.session_id;f.id.logical=s->view.logical_ms;f.id.origin=s->view.origin_host_ms;f.id.mask=s->actor_float_profile_mask;f.id.provider=s->actor_float_provider;f.id.map=s->animation_namespace_map;f.seal=f.id;r243ActorFloatValidationActive=&f;
- ok=f.seal.provider.validate&&r243_actor_float_validation_scope(&f)&&session_animation_resources_current(s)&&r243_actor_float_validation_scope(&f)&&
-  f.seal.provider.validate(f.seal.provider.user,entity)==1&&r243_actor_float_validation_scope(&f)&&session_animation_resources_current(s)&&r243_actor_float_validation_scope(&f);
+ ok=f.seal.provider.validate&&r243_actor_float_validation_scope(&f)&&(checked||session_animation_resources_current(s))&&r243_actor_float_validation_scope(&f)&&
+  f.seal.provider.validate(f.seal.provider.user,entity)==1&&r243_actor_float_validation_scope(&f)&&(checked||session_animation_resources_current(s))&&r243_actor_float_validation_scope(&f);
  r243ActorFloatValidationActive=NULL;return ok;
 }
+static int r243_actor_float_session_validate(void*user,const GscEntityRef*entity){
+ return r243_actor_float_session_validate_core(user,entity,0);
+}
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+static int r243_actor_float_session_checked(void*user,const GscEntityRef*entity){
+ return r243_actor_float_session_validate_core(user,entity,1);
+}
+#endif
 static int r243_actor_float_session_query(void*user,const R243ActorFloatRequest*input,R243ActorFloatReply*out,char*error,size_t cap,int(*current)(void*),void*context){
  GscSession*s=user;R243ActorFloatSessionFrame f;int accepted=0,ok=0;
  if(!s||!input||!out||!current||r243ActorFloatSessionActive||!s->actor_float_query_enabled)return 0;

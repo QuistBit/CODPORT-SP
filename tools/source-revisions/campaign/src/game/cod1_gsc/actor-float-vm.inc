@@ -50,12 +50,14 @@ static int r243_actor_float_current(void*opaque){
  R243ActorFloatCall*c=r243ActorFloatActive;GscRuntime*r;int ok;
  if(!c||(uintptr_t)opaque!=c->seal.call||!r243_actor_float_scope(c))return 0;
  if(c->checking){c->cancelled=1;return 0;}c->checking=1;r=c->seal.r;
+ ActorQueryValidator native=actor_query_program_validation(r,c->seal.t,
+    &c->expected.entity,c->seal.host.user,c->seal.host.validate,0);
  ok=entity_task_current(r)&&r243_actor_float_scope(c);
  if(ok){
   int entered=actor_query_entry(r,c->seal.t,&c->expected.entity);
   ok=(entered||(anim_data_current(r,c->seal.t)&&r243_actor_float_scope(c)))&&
    state_entity_live_read(r,&c->expected.entity,entered)==1&&r243_actor_float_scope(c)&&
-   c->seal.host.validate(c->seal.host.user,&c->q.entity)==1&&r243_actor_float_scope(c);
+   (entered&&native?native:c->seal.host.validate)(c->seal.host.user,&c->q.entity)==1&&r243_actor_float_scope(c);
  }
  c->checking=0;if(!ok)c->cancelled=1;return ok;
 }

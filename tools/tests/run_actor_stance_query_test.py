@@ -17,6 +17,10 @@ import run_actor_float_query_test as base
 from run_native_game_runtime import measure, windows_api, require_x86, git_output, git_bytes
 
 ROOT = base.ROOT
+# Standalone Win32 GAME. Four allocation-owned suppression planes add
+# 4 * 40 bytes to the Actor and to the frame's embedded Actor snapshot.
+ACTOR_BYTES = 13536
+FRAME_BYTES = 17056
 
 
 def sha(path):
@@ -79,7 +83,7 @@ def integers(value, keys):
 def common(text, timing=None, build_id=None):
     layout = receipt(text, "STANCE_LAYOUT ")
     integers(layout, ("actor", "entity", "sentient", "lease", "request", "reply", "frame", "actors"))
-    if layout["actor"] != 13376 or layout["entity"] != 3128 or layout["sentient"] != 152 or layout["actors"] != 32 or layout["reply"] != 4 or layout["lease"] != 40 or layout["request"] != 80 or layout["frame"] != 16896:
+    if layout["actor"] != ACTOR_BYTES or layout["entity"] != 3128 or layout["sentient"] != 152 or layout["actors"] != 32 or layout["reply"] != 4 or layout["lease"] != 40 or layout["request"] != 80 or layout["frame"] != FRAME_BYTES:
         raise ValueError("Wrong actual GAME layout")
     counters = receipt(text, "STANCE_COUNTERS ")
     integers(counters, ("allocations", "allocation_failures", "live", "zero_calls", "zero_bytes", "frame_zero_bytes", "frees", "allocated_bytes", "copy_calls", "copy_bytes", "lease_checks", "current_calls", "buffer_checks", "exact_calls", "exact_bytes", "flag_calls", "queries", "accepted"))

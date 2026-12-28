@@ -27,11 +27,19 @@ int R243StanceSessionBuffersCurrent(const R243StanceRequest*q,const R243StanceRe
  return f&&q==&f->id.q&&out==&f->reply&&error==f->error&&cap==sizeof(f->error)&&
   f->seal.current==current&&f->seal.context==context&&r243_stance_session_current(f);
 }
-static int r243_stance_session_validate(void*user,const GscEntityRef*entity){
+static int r243_stance_session_validate_core(void*user,const GscEntityRef*entity,int checked){
  GscSession*s=user;const R243StanceHost*provider;if(!s)return 0;provider=&s->stance_provider;
  return s&&s->stance_query_enabled&&s->runtime&&s->busy&&!s->abort_requested&&s->view.state==GSC_SESSION_RUNNING&&
-  !s->view.error[0]&&provider&&provider->validate&&session_animation_resources_current(s)&&provider->validate(provider->user,entity)==1&&session_animation_resources_current(s);
+  !s->view.error[0]&&provider&&provider->validate&&(checked||session_animation_resources_current(s))&&provider->validate(provider->user,entity)==1&&(checked||session_animation_resources_current(s));
 }
+static int r243_stance_session_validate(void*user,const GscEntityRef*entity){
+ return r243_stance_session_validate_core(user,entity,0);
+}
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+static int r243_stance_session_checked(void*user,const GscEntityRef*entity){
+ return r243_stance_session_validate_core(user,entity,1);
+}
+#endif
 static int r243_stance_session_query(void*user,const R243StanceRequest*input,R243StanceReply*out,char*error,size_t cap,int(*current)(void*),void*context){
  GscSession*s=user;R243StanceSessionFrame f;int accepted=0,ok=0;
  if(!s||!input||!out||!current||r243StanceSessionActive||!s->stance_query_enabled)return 0;

@@ -19,6 +19,7 @@ import struct
 import tempfile
 
 import run_actor_stance_session_test as session
+from run_actor_stance_query_test import ACTOR_BYTES
 from native_game_stance_session_assets import prepare_stance_session_assets
 from run_native_game_runtime import measure, windows_api, require_x86, git_output, git_bytes
 
@@ -82,7 +83,7 @@ def validate_output(text):
     if len(items)!=36 or len(results)!=1 or lines.count("PASS actor stance ExactCurrent")!=1:raise ValueError("Missing/duplicate genuine ExactCurrent result")
     result=results[0];keys={"schema","configuration","build_id","cases","request_bytes","actor_bytes","sentient_bytes","entity_bytes","entity_targetname_offset","pointer_bytes","normal_session","actual_authorities","full_actor_equality","full_sentient_equality","full_entity_equality"}
     integer_fields=("schema","cases","request_bytes","actor_bytes","sentient_bytes","entity_bytes","entity_targetname_offset","pointer_bytes")
-    if set(result)!=keys or any(type(result[k]) is not int for k in integer_fields) or tuple(result[k] for k in ("schema","cases","request_bytes","actor_bytes","sentient_bytes","entity_bytes","pointer_bytes","entity_targetname_offset"))!=(1,36,80,13376,152,3128,4,2548):raise ValueError("Wrong ExactCurrent result schema/layout")
+    if set(result)!=keys or any(type(result[k]) is not int for k in integer_fields) or tuple(result[k] for k in ("schema","cases","request_bytes","actor_bytes","sentient_bytes","entity_bytes","pointer_bytes","entity_targetname_offset"))!=(1,36,80,ACTOR_BYTES,152,3128,4,2548):raise ValueError("Wrong ExactCurrent result schema/layout")
     if any(result[k] is not True for k in ("normal_session","actual_authorities","full_actor_equality","full_sentient_equality","full_entity_equality")) or result["configuration"] not in ("counted","quiet") or type(result["build_id"]) is not str or not re.fullmatch("[0-9a-f]{64}",result["build_id"]):raise ValueError("Wrong actual authority/build proof")
     fields={"case","scenario","stack","session_ok","state","session_id","public_program","query_now","queries","markers","marker","final_mask","game_accepted","game_allowed","game_mask","fault","nested","cancelled_observed","busy_refusals","retired_checks","guard_rejects","guard_accepts","wrong_callback_calls","validations","certificates","entity_validations","program","runtime","catalog","task","call","error","request_hex","actor_hex","sentient_hex","entity_hex","entity_semantic_hex","events"}
     string_fields={"scenario","state","error","request_hex","actor_hex","sentient_hex","entity_hex","entity_semantic_hex"};bool_fields={"stack","session_ok"}
@@ -98,7 +99,7 @@ def validate_output(text):
         if bool(c["error"])==positive or c["session_id"]<=0 or c["public_program"]<=0 or c["certificates"]<=0:raise ValueError("Missing public Session/error/certificate evidence")
         if c["query_now"]!=(50 if s==13 else 0 if queries else -1) or (queries and (c["program"]!=c["public_program"] or any(c[k]<=0 for k in ("program","runtime","catalog","call")))):raise ValueError("Missing real minted caller/time")
         if any(c[k]<0 for k in ("queries","markers","final_mask","fault","nested","cancelled_observed","busy_refusals","retired_checks","guard_rejects","guard_accepts","validations","certificates","entity_validations","program","runtime","catalog","task","call")):raise ValueError("Negative counter/identity")
-        if any(not re.fullmatch("[0-9a-f]{"+str(size*2)+"}",c[key]) for key,size in (("request_hex",80),("actor_hex",13376),("sentient_hex",152),("entity_hex",3128),("entity_semantic_hex",3128))):raise ValueError("Missing exact request/full record bytes")
+        if any(not re.fullmatch("[0-9a-f]{"+str(size*2)+"}",c[key]) for key,size in (("request_hex",80),("actor_hex",ACTOR_BYTES),("sentient_hex",152),("entity_hex",3128),("entity_semantic_hex",3128))):raise ValueError("Missing exact request/full record bytes")
         raw=bytes.fromhex(c["entity_hex"]);normalized=bytes.fromhex(c["entity_semantic_hex"]);offset=result["entity_targetname_offset"]
         if not any(raw[offset:offset+4]) or normalized!=raw[:offset]+bytes(4)+raw[offset+4:]:raise ValueError("Entity normalization modified bytes beyond the one proven targetname pointer")
         request=bytes.fromhex(c["request_hex"])
