@@ -34,6 +34,7 @@ If you have questions concerning this license or the applicable additional terms
 */
 
 #include "g_local.h"
+#include "../qcommon/cod1_model_read.h"
 #if defined(COD1_DIRECT_FOG_WIP) && COD1_DIRECT_FOG_WIP
 #include "bg_cod1_direct_fog.h"
 #endif

@@ -30,6 +30,7 @@ If you have questions concerning this license or the applicable additional terms
 
 #include "server.h"
 #include "../qcommon/cod1_program_controls.h"
+#include "../qcommon/cod1_model_read.h"
 #include "sv_cod1_shared_api.h"
 #include "sv_cod1_dobj_pose.h"
 #include "sv_cod1_location_trace.h"
@@ -1231,6 +1232,11 @@ static void SV_InitGameVM( qboolean restart ) {
 	 * Legacy GAME replies -1 here and never calls this optional import. */
 	VM_Call(gvm, GAME_COD1_STATE_ABI, COD1_PROGRAM_CONTROLS_API,
 	        MAX_CVAR_VALUE_STRING, COD1_PROGRAM_CONTROLS_TREES);
+	/* SV_GetConfigstring for a valid model slot reads sv.configstrings
+	 * and writes only the supplied private buffer. Keep the two offers
+	 * independent. Old modules decline this offer without changing ABI. */
+	VM_Call(gvm, GAME_COD1_STATE_ABI, COD1_MODEL_READ_API,
+	        CS_MODELS, MAX_MODELS, MAX_QPATH);
 
 	/* ABI checked; register before any GAME_INIT resource/registry intake. */
 	SV_Cod1NavigationBeginGameModule();

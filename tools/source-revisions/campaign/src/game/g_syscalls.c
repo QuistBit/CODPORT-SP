@@ -30,6 +30,7 @@ If you have questions concerning this license or the applicable additional terms
 //
 #include "g_local.h"
 #include "../qcommon/cod1_program_controls.h"
+#include "../qcommon/cod1_model_read.h"
 #include "../qcommon/cod1_shared_dobj.h"
 #include "../qcommon/cod1_model_configstring_r50.h"
 
@@ -42,11 +43,13 @@ static int ( QDECL * syscall )( int arg, ... ) = ( int ( QDECL * )( int, ... ) )
 #pragma export on
 #endif
 static int cod1ProgramControls;
+static int cod1ModelReads;
 void dllEntry( int ( QDECL *syscallptr )( int arg,... ) ) {
 #if defined( __MACOS__ )
 #pragma export off
 #endif
 	cod1ProgramControls = 0;
+	cod1ModelReads = 0;
 	syscall = syscallptr;
 }
 
@@ -193,6 +196,15 @@ qboolean trap_Cod1KeyBindingQuery( cod1KeyBindingQuery_t *query ) {
 
 void trap_SetConfigstring( int num, const char *string ) {
 	syscall( G_SET_CONFIGSTRING, num, string );
+}
+
+int G_Cod1AcceptModelReads(int base, int count, int width) {
+    cod1ModelReads = base == CS_MODELS && count == MAX_MODELS && width == MAX_QPATH;
+    return cod1ModelReads ? COD1_MODEL_READ_API : -1;
+}
+
+int G_Cod1ModelReadsActive(void) {
+    return cod1ModelReads;
 }
 
 void trap_GetConfigstring( int num, char *buffer, int bufferSize ) {

@@ -72,6 +72,27 @@ static int Cod1HealthReadResource(const GscEntityRef*ref,char*out,size_t size){
   * a resource read needs one full weapon registry check per side. No
   * provider runs between the local comparisons and this first check. */
  if(!*expected||index<=0||index>=MAX_MODELS||(r->kind==9&&!Cod1WeaponMaskCurrent(slot)))return 0;
+#if defined(COD1_MODEL_READ_API)
+ /* The negotiated SV_GetConfigstring cannot reenter GAME or change the
+  * item, definition table or owner. Validate them once on this call,
+  * then compare the real response. Allow one extra byte beyond the
+  * longest legal name to reject a truncated prefix. The ordinary
+  * callback path below keeps its independent pre/post images. */
+ if(G_Cod1ModelReadsActive()){
+  char registered[MAX_QPATH+1];
+  memset(registered,0xff,sizeof(registered));
+  cod1HealthReadBusy=1;
+  trap_GetConfigstring(CS_MODELS+index,registered,sizeof(registered));
+  cod1HealthReadBusy=0;
+  if(!memchr(registered,0,sizeof(registered))||strcmp(registered,expected))return 0;
+  if(out){
+   size_t n=strlen(registered);
+   if(n>=size)return 0;
+   memcpy(out,registered,n+1);
+  }
+  return 1;
+ }
+#endif
  memcpy(&before,g_entities+slot,sizeof(before));
  memset(path,0xff,sizeof(path));cod1HealthReadBusy=1;trap_GetConfigstring(CS_MODELS+index,path,sizeof(path));cod1HealthReadBusy=0;
  /* Keep an independent pre-import image. Neither the live body nor the

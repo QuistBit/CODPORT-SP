@@ -112,6 +112,14 @@
       {
         "anchor": "memset(path,0xff,sizeof(path));cod1HealthReadBusy=1;trap_GetConfigstring(CS_MODELS+index,path,sizeof(path));cod1HealthReadBusy=0;",
         "before": "C1PERF_WORK(\"aid_resource_calls\",1);"
+      },
+      {
+        "anchor": "  trap_GetConfigstring(CS_MODELS+index,registered,sizeof(registered));",
+        "before": "C1PERF_WORK(\"aid_resource_calls\",1); C1PERF_WORK(\"aid_resource_readonly\",1);"
+      },
+      {
+        "anchor": " phase=h->phase;expected=h->modelText;index=h->modelIndex;",
+        "after": "if(r->kind==9){C1PERF_WORK(\"aid_weapons\",1);}"
       }
     ]
   },
@@ -824,5 +832,19 @@
       }
     ],
     "hot": true
+  },
+  {
+    "path": "game/g_cod1_weapon_mask.inc",
+    "name": "Cod1WeaponMaskCurrent",
+    "group": "PathNodes",
+    "actor": "(int)slot",
+    "wrap": false,
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": " /* Earlier dynamic radiantName rows affect original first-match dispatch. */",
+        "before": "C1PERF_WORK(\"weapon_registry_pass\",1); C1PERF_WORK(\"weapon_registry_rows\",count);"
+      }
+    ]
   }
 ]
