@@ -195,7 +195,7 @@ static int exercise(unsigned team,int action,unsigned age,int fraction,int categ
    const int held=0,changedTravel=0;
    if(plan.traverse)goto fail;
    @DISPATCH@
-  }else if(!ActorMapTravelAngles(&c,&plan,a,q->now,position,life,t))goto fail;
+  }else if(!ActorMapTravelAngles(&c,&plan,a,q->now,position,life,t,&headingRefused))goto fail;
  }
  return 1;
 fail:
