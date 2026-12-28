@@ -68,12 +68,16 @@ static int ActorDObjSummaryValid(const cod1DObjSummary_t*m,uint32_t count){
 }
 static int traces,groundWake,live;
 static uint32_t cod1EntityGeneration[MAX_GENTITIES];
+static int cod1EntityActive=1;
+static unsigned char cod1EntityRetired[MAX_GENTITIES],cod1SentientByEntity[MAX_GENTITIES];
 static int cod1EntityLinkBusy;
 typedef struct {GscEntityRef owner,parent;} C1EntityLink;
 static C1EntityLink cod1EntityLinks[MAX_GENTITIES];
 vmCvar_t g_gravity;
 int G_Cod1EntitySameAllocation(const GscEntityRef*e){
  return e->slot<ENTITYNUM_WORLD&&e->epoch==cod1EntityEpoch&&e->generation&&
+         (!level.num_entities||(e->slot<(unsigned)level.num_entities&&g_entities[e->slot].inuse&&
+            g_entities[e->slot].s.number==(int)e->slot&&!cod1EntityRetired[e->slot]))&&
         e->generation==cod1EntityGeneration[e->slot];
 }
 int G_Cod1NavigationWorldBegin(unsigned mask,uint64_t*receipt){
@@ -125,6 +129,116 @@ int G_Cod1ContactFlags(const GscEntityRef*e,uint32_t*flags){
 }
 """
 GAME = r"""
+/* Ground sampling must see the previous slot even when its allocation has gone away.
+ * Replacing it by NONE in advance turns an 18-unit probe into a quarter-unit probe. */
+typedef struct {int calls,support,refuse;float depth;} SupportTrace;
+static int sampleSupport(void*data,const float*x,const float*y,const float*mins,const float*maxs,
+                        int pass,unsigned mask,C1APTrace*t){
+ SupportTrace *w=data;
+ assert(pass==46&&mask==0x2820011);
+ memset(t,0,sizeof(*t));
+ t->fraction=1;t->entity=2047;memcpy(t->end,y,12);
+ if(!w->calls++){
+  w->depth=x[2]-y[2];
+  if(w->refuse)return 0;
+  if(w->support!=2047&&w->depth>8){
+   t->fraction=8.f/w->depth;t->entity=(uint16_t)w->support;t->normal[2]=1;
+   t->end[2]=x[2]-8;
+  }
+ }
+ return 1;
+}
+static void sampleTransition(C1ActorReserveFields*prior){
+ const C1ActorReserveFields saved=*prior;
+ const unsigned char*life=prior->image+0x10;
+ unsigned self=C1APU(life,0x3c);
+ const unsigned targets[]={2046,2047,477};
+ int ground;
+ for(unsigned phys=1;phys<=2;phys++)for(unsigned i=0;i<3;i++){
+  SupportTrace tr={0};
+  C1PredictionStep step={0};
+  tr.support=(int)targets[i];
+  step.motion.physics=phys;
+  assert(ActorPredictionSolve(&step,life,prior->origin,0,800,0,sampleSupport,&tr,NULL,NULL));
+  assert(tr.calls&&tr.depth==18.25f&&step.changed&&step.ground==targets[i]);
+  assert(C1APU(step.move.physics,0xf0)==2047);
+  assert(ActorMovementContacts(&step,prior,31));
+  assert(ActorMapReplacementSupport(prior,&step,31));
+  assert(!ActorMapReplacementSupport(prior,&step,0));
+  C1PredictionStep bad=step;
+  bad.changed=0;assert(!ActorMapReplacementSupport(prior,&bad,31));
+  bad=step;bad.ground=C1APS(life,0x18);assert(!ActorMapReplacementSupport(prior,&bad,31));
+  for(unsigned m=0;m<=5;m++)if(m!=1&&m!=2){
+   bad=step;bad.motion.physics=m;assert(!ActorMapReplacementSupport(prior,&bad,31));
+  }
+  assert(ActorMovementGround(&step,self,&ground));
+  assert(ground==(i==0?ENTITYNUM_WORLD:i==1?ENTITYNUM_NONE:477));
+  if(i==2){
+   cod1EntityGeneration[477]++;
+   assert(!ActorMovementGround(&step,self,&ground));
+   cod1EntityGeneration[477]--;
+  }
+  assert(!memcmp(prior,&saved,sizeof(saved)));
+ }
+ {
+  C1ActorReserveFields early=saved;
+  SupportTrace tr={0,2046};
+  C1PredictionStep step={0};
+  C1APSetS(early.image+0x10,0x18,2047);
+  step.motion.physics=2;
+  assert(ActorPredictionSolve(&step,early.image+0x10,early.origin,0,800,0,sampleSupport,&tr,NULL,NULL));
+  assert(tr.calls&&tr.depth==.5f&&step.ground==2047&&!step.changed);
+ }
+}
+static void releasedSupport(void){
+ const int oldTime=level.time,oldCount=level.num_entities;
+ const unsigned slot=414;
+ gentity_t*t=g_entities+slot,*e=g_entities+46;
+ const gentity_t saved=*t,actor=*e;
+ C1ActorReserveFields prior={0};int released=-1;
+ unsigned char*life=prior.image+0x10;
+ ActorReserveTransfer(&prior,r,0);
+ level.num_entities=ENTITYNUM_WORLD;level.time=900;
+ const gentity_t replacement=g_entities[477];
+ g_entities[477].inuse=1;g_entities[477].s.number=477;
+ cod1EntityGeneration[slot]=17;cod1EntityGeneration[477]=81;
+ t->s.number=slot;t->inuse=qtrue;t->r.linked=qtrue;t->classname="script_brushmodel";
+ e->s.groundEntityNum=slot;C1APSetS(life,0x18,slot);
+ assert(ActorContactBind(slot,&prior.contacts.ground));
+ for(int i=1;i<=8;i++)assert(ActorMapSupportInput(&prior,e,900,i,&released)&&!released);
+ memset(t,0,sizeof(*t));t->classname="freed";t->freetime=900;
+ assert(!ActorContactCurrent(slot,&prior.contacts.ground));
+ for(int i=-1;i<=9;i++){
+  int ok=ActorMapSupportInput(&prior,e,900,i,&released);
+  if(i==1||i==2||i==3||i==4||i==7)assert(ok&&released);else assert(!ok);
+ }
+ sampleTransition(&prior);
+ #define REJECT(field,x) do { (field)=(x);assert(!ActorMapSupportInput(&prior,e,900,4,&released)); } while(0)
+ REJECT(t->freetime,850);REJECT(t->freetime,950);t->freetime=900;
+ REJECT(level.time,950);level.time=900;
+ REJECT(level.num_entities,slot);level.num_entities=ENTITYNUM_WORLD;
+ REJECT(t->classname,"script_brushmodel");REJECT(t->classname,NULL);t->classname="freed";
+ REJECT(t->inuse,1);t->inuse=0;REJECT(t->r.linked,1);t->r.linked=0;
+ REJECT(t->s.number,slot);t->s.number=0;
+ REJECT(e->s.groundEntityNum,477);e->s.groundEntityNum=slot;
+ REJECT(prior.contacts.ground.ref.slot,477);prior.contacts.ground.ref.slot=slot;
+ REJECT(prior.contacts.ground.ref.epoch,78);prior.contacts.ground.ref.epoch=77;
+ REJECT(prior.contacts.ground.ref.generation,16);prior.contacts.ground.ref.generation=17;
+ REJECT(prior.contacts.ground.actorSerial,91);prior.contacts.ground.actorSerial=0;
+ REJECT(cod1EntityRetired[slot],1);cod1EntityRetired[slot]=0;
+ REJECT(cod1SentientByEntity[slot],2);cod1SentientByEntity[slot]=0;
+ REJECT(cod1ActorByEntity[slot],2);cod1ActorByEntity[slot]=0;
+ REJECT(cod1EntityGeneration[slot],18);
+ t->inuse=1;t->s.number=slot;
+ assert(!ActorMapSupportInput(&prior,e,900,4,&released));
+ assert(!ActorMapFreedSupport(&prior,e,900));
+ #undef REJECT
+ g_entities[477]=replacement;
+ *t=saved;*e=actor;level.time=oldTime;level.num_entities=oldCount;
+ cod1EntityGeneration[slot]=cod1EntityGeneration[477]=0;
+ static int printed;
+ if(!printed++)puts("PASS released support, exact generation and free tick, movement modes, 18-unit depth and replacement ground");
+}
 static void supports(void){
  C1PredictionStep step={0};
  C1ActorReserveFields prior={0};
@@ -232,7 +346,7 @@ void prediction_start(GscRuntime*vm){
  ((unsigned char*)a->defaults.lifeWords)[0x105]=1;
  cod1ActorByEntity[46]=1;
  SetUp(1);
- supports();
+ supports();releasedSupport();
  r->runtime=cod1FaceFrames->runtime=bridge_runtime=gsc_runtime_instance_identity(vm);
  root.frames=root.serializedFrames=5;root.intervals=4;root.fps=20;
  /* Move off the support. A grounded, stationary clip takes the early
@@ -373,6 +487,7 @@ static uint64_t bridge_runtime;
         actor("locomotion_resources", '#include "../../qcommon/cod1_actor_general_root_interval14.h"',
               "static int MotionWireExitDistance("),
         actor("reserve", "static int ActorContactType(", "static void ActorReserveRetire("),
+        actor("path_step", "/* Ground is also the previous-step scalar", "/* 52BE2, 61500."),
         GAME,
     ))
 

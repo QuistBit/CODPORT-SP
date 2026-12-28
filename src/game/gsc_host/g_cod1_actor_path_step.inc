@@ -918,6 +918,38 @@ static int ActorMapMotionFailure(const cod1ActorLease_t*l,int stage,char*error,s
  }
  return 0;
 }
+/* Ground is also the previous-step scalar consumed by GAME 664B0.
+ * A completed release retains that scalar for the next probe only. It
+ * confers no current contact or right to project a slot into the wire. */
+static int ActorMapFreedSupport(const C1ActorReserveFields*before,const gentity_t*e,int now){
+ const C1ContactOwner*b=&before->contacts.ground;
+ const unsigned slot=C1APS(before->image+0x10,0x18);
+ const gentity_t*t;
+ if(slot<MAX_CLIENTS||slot>=ENTITYNUM_WORLD||slot>=(unsigned)level.num_entities||
+    e->s.groundEntityNum!=(int)slot||!cod1EntityActive||!cod1EntityEpoch||
+    b->ref.epoch!=cod1EntityEpoch||b->ref.slot!=slot||!b->ref.generation||
+    b->ref.generation!=cod1EntityGeneration[slot]||b->actorSerial||cod1EntityRetired[slot]||
+    cod1ActorByEntity[slot]||cod1SentientByEntity[slot])return 0;
+ t=g_entities+slot;
+ return !t->inuse&&!t->r.linked&&!t->client&&!t->s.number&&t->classname&&
+    t->freetime==now&&now==level.time&&now>0&&!strcmp(t->classname,"freed");
+}
+static int ActorMapSupportInput(const C1ActorReserveFields*before,const gentity_t*e,int now,
+ int category,int*released){
+ const unsigned slot=C1APS(before->image+0x10,0x18);
+ if(ActorContactCurrent(slot,&before->contacts.ground)){*released=0;return 1;}
+ /* Categories 5/6 retain support in direct/slide motion. Category 8
+  * does not call the solver. None may project a released slot. */
+ if((category!=1&&category!=2&&category!=3&&category!=4&&category!=7)||
+    !ActorMapFreedSupport(before,e,now))return 0;
+ *released=1;
+ return 1;
+}
+static int ActorMapReplacementSupport(const C1ActorReserveFields*before,
+ const C1PredictionStep*s,uint64_t world){
+ return world&&(s->motion.physics==1||s->motion.physics==2)&&s->changed&&
+  s->ground!=C1APS(before->image+0x10,0x18);
+}
 /* 52BE2, 61500. Resolve the physical path node before touching
  * the state queue. Physics, contact and navigation callbacks can still
  * reject the move. Publish +244, +248, +120 and the queue together. */
@@ -993,7 +1025,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
  const unsigned char*life=c.fields.image+0x10;
  const float*position=c.fields.origin;
  unsigned hit=2047;
- int ok,stage=0,interest=0,ground;
+ int ok,stage=0,interest=0,ground,released=0;
  const char*headingRefused=NULL;
  const int dying=!a->alive,pain=a->alive&&a->mapPath.source==GSC_MAP_PAIN;
  const int traversal=a->alive&&GscMapTraverseSource(a->mapPath.source);
@@ -1062,7 +1094,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
  if(c.count<0||c.count>10||c.history.next>=10||C1APU(life,0x3c)!=l->entity.slot||
     C1APU(life,0x48)!=50||!ActorPredictionMask(life)||memcmp(e->r.currentOrigin,position,12)||
     !ActorContactCurrent(C1APU(life,0xf0),&c.fields.contacts.hit)||
-    !ActorContactCurrent(C1APS(life,0x18),&c.fields.contacts.ground)||!ActorMapMovementCurrent(&c))goto fail;
+    !ActorMapSupportInput(&c.fields,e,q->now,category,&released)||!ActorMapMovementCurrent(&c))goto fail;
  if(dying&&category==8){
   stage=9;
   if(!ActorMapManualPosition(a,e)||!ActorMapLinkAndContact(owner,position,&stage))goto fail;
@@ -1201,6 +1233,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
   ok=ActorMovementContacts(&s,&c.fields,c.world);
   if(ok&&(rootMotion||stopped)&&hit<2046)ok=ActorMapWallRemember(&c,&planes,hit);
  }
+ if(released&&!ActorMapReplacementSupport(&c.fields,&s,c.world))ok=0;
  if(c.world)G_Cod1NavigationWorldEnd(c.world);
  if(!ok||!ActorContactCurrent(hit,&s.contacts.hit)||
     !ActorMapMovementCurrent(&c))goto fail;
@@ -1235,9 +1268,10 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
   stage=12;
   if(!ActorMapTraverseUnchanged(a,plan.path,&arrival)||!ActorMapMovementCurrent(&c))goto fail;
  }
+ if(wall.built&&!ActorMapReplanCurrent(&wall))goto fail;
+ if(released&&!ActorMapFreedSupport(&c.fields,e,q->now))goto fail;
  if(wall.built){
   cod1SentientRecord_t*ownerSentient=cod1Sentients+l->sentientIndex;
-  if(!ActorMapReplanCurrent(&wall))goto fail;
   if(wall.plan.result.startQueries){
    ownerSentient->nearestGraphReceipt=wall.plan.graphReceipt;
    ownerSentient->observation54=(unsigned)(wall.plan.path.nearestNode+1);
