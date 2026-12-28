@@ -268,13 +268,14 @@ static int Cod1NavigationObserveRun(unsigned slot,unsigned mask,C1NWRow*out,cons
  }
  else if(e->s.eType==ET_ITEM && !e->cod1DroppedAmmo &&
          !(r->present && !memcmp(&r->entity,&v.ref,sizeof(v.ref)))){
-  /* An immediate script weapon can be present without a BSP record.
+  /* A live item can be present without a matching BSP generation.
    * Neither collision mask may include it. Revalidate the live item
    * and its parent chain on both sides of each movement query. */
   C1CWItem item;
   if(!e->r.linked || e->r.contents!=(CONTENTS_TRIGGER|CONTENTS_ITEM) ||
-     ((0x407c0108u|(unsigned)e->r.contents)&mask) ||
-     !G_Cod1ContactItemRead(&v.ref,&item))return 0;
+     ((0x407c0108u|(unsigned)e->r.contents)&mask))return 0;
+  item=G_Cod1ContactItemValue(v.ref);
+  if(!item.selection||!item.serial)return 0;
   v.kind=C1NW_SCRIPT_ITEM;v.nativeContents=0x407c0108u;
   v.itemSelection=item.selection;v.itemSerial=item.serial;
  }

@@ -136,6 +136,24 @@
     "actor": "(input?(int)(input->slot):-1)"
   },
   {
+    "path": "game/gsc_host/g_cod1_contact_item.inc",
+    "name": "G_Cod1ContactItemValue",
+    "group": "PathNodes",
+    "actor": "(int)ref.slot"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_contact_item.inc",
+    "name": "ContactItemBody",
+    "group": "PathNodes",
+    "wrap": false
+  },
+  {
+    "path": "game/gsc_host/g_cod1_contact_item.inc",
+    "name": "ContactStaticAmmo",
+    "group": "PathNodes",
+    "wrap": false
+  },
+  {
     "path": "game/gsc_host/g_cod1_entity_host.c",
     "name": "BodyPoseOwner",
     "group": "PathNodes",

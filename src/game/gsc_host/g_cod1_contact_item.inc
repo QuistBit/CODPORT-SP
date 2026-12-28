@@ -48,18 +48,13 @@ static int ContactStaticAmmo(const GscEntityRef*ref,const Cod1LiveItem*row,C1CWI
  *out=v;
  return 1;
 }
-int G_Cod1ContactItemRead(const GscEntityRef*input,C1CWItem*out){
+static int ContactItemBody(GscEntityRef ref,C1CWItem*out){
  C1CWItem v;
  const Cod1LiveItem*row;
  const C1EntityLink*link;
  const GscEntityRef*parent;
  const gitem_t*def;
- GscEntityRef ref;
  unsigned cursor,depth,found;
- if(!input||!out||cod1EntityLinkBusy||cod1LiveItemGuard.active||
-    !LiveItemBuffers(input,sizeof(*input),out,sizeof(*out),NULL,0)||
-    EntityLinkPrivate(out,sizeof(*out)))return 0;
- ref=*input;
  if(ref.slot<MAX_CLIENTS||ref.slot>=ENTITYNUM_MAX_NORMAL)return 0;
  row=cod1LiveItems.rows+ref.slot;
  if(!row->immediate)return ContactStaticAmmo(&ref,row,out);
@@ -104,4 +99,20 @@ int G_Cod1ContactItemRead(const GscEntityRef*input,C1CWItem*out){
  }
  *out=v;
  return 1;
+}
+int G_Cod1ContactItemRead(const GscEntityRef*input,C1CWItem*out){
+ if(!input||!out||cod1EntityLinkBusy||cod1LiveItemGuard.active||
+    !LiveItemBuffers(input,sizeof(*input),out,sizeof(*out),NULL,0)||
+    EntityLinkPrivate(out,sizeof(*out)))return 0;
+ return ContactItemBody(*input,out);
+}
+/* Navigation owns both values. No caller buffer is borrowed. Keep the
+ * active pool and every CW row check before the registry or model lookup,
+ * even for a rejected reference. The pointer API retains all alias checks. */
+C1CWItem G_Cod1ContactItemValue(GscEntityRef ref){
+ C1CWItem item;
+ if(!cod1EntityLinkBusy&&!cod1LiveItemGuard.active&&AmmoInventoryPoolSafe()&&
+    CAR_Output(&item,sizeof(item),CW_Count())&&ContactItemBody(ref,&item))return item;
+ memset(&item,0,sizeof(item));
+ return item;
 }

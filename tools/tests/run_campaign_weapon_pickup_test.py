@@ -148,6 +148,7 @@ static int G_Cod1RocketNavigation(const GscEntityRef*ref){
 }
 #define G_Cod1MapDroppedWeapon(...) 0
 #define G_Cod1ContactItemRead(...) 0
+#define G_Cod1ContactItemValue(ref) ((C1CWItem){0})
 #define G_Cod1ContactDropRead(...) 0
 #define G_Cod1MapBodyPhysical(...) 0
 #define G_Cod1PlayerLifetimeValue(ref) ((cod1PlayerLifetime_t){0})

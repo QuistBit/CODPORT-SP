@@ -64,9 +64,10 @@ static unsigned capturedGeneration=2;
 #define CONTENTS_ITEM 256
 #define CONTENTS_TRIGGER 0x40000000
 typedef struct {uint64_t selection,serial;} C1CWItem;
-static int G_Cod1ContactItemRead(const GscEntityRef*q,C1CWItem*out){
- if(!itemLive||q->slot!=1)return 0;
- out->selection=3;out->serial=itemLive;return 1;
+static C1CWItem G_Cod1ContactItemValue(GscEntityRef ref){
+ C1CWItem item={0};
+ if(itemLive&&ref.slot==1){item.selection=3;item.serial=itemLive;}
+ return item;
 }
 static int Cod1PathVehicle(const GscEntityRef*q){return q->slot==1?vehicle:0;}
 static void G_Cod1TriggerMultipleTouch(void){}

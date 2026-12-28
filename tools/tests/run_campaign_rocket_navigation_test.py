@@ -42,7 +42,7 @@ gclient_t g_clients[MAX_CLIENTS];
 #define G_Cod1TeleportEffectCurrent(ref) 0
 #define G_Cod1LoopFxNavigation(ref) 0
 #define G_Cod1MapDroppedWeapon(ref) 0
-#define G_Cod1ContactItemRead(ref,item) 0
+#define G_Cod1ContactItemValue(ref) ((C1CWItem){0})
 #define G_Cod1MapBodyPhysical(ref) 0
 #define G_Cod1PlayerLifetimeValue(ref) ((cod1PlayerLifetime_t){0})
 #define G_Cod1PlayerLifetimeSameCompleted(player) 0

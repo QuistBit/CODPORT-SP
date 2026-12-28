@@ -1,4 +1,4 @@
-"""Exercise static grenade ammo through the actual spawn, navigation and contact branches."""
+"""Exercise static ammo and linked weapons through GAME navigation and contact reads."""
 import argparse
 from pathlib import Path
 import subprocess
@@ -29,7 +29,20 @@ def source():
     nav = read("g_cod1_navigation_world.inc")
     area = read("g_cod1_contact_world.inc")
     compiled = read("bg_cod1_item_precache.h")
+    inventory = read("gsc_host/g_cod1_ammo_inventory.inc")
+    registry = read("bg_cod1_ammo_registry.h")
+    header = read("g_cod1_entity_host.h")
     pieces = {
+        "TREE": part(header, "typedef struct {\n    cod1SpatialActorKey_t key;", "} GscTreeModel;") + "} GscTreeModel;",
+        "TAG": part(links, "typedef struct {\n    GscTreeModel model;", "static C1LinkTag cod1LinkTags"),
+        "MODEL": routine(links, "static int EntityLinkModelCurrent("),
+        "ATTACHED": routine(links, "static int ScriptItemAttached("),
+        "CAR": (routine(registry, "static int CAR_Overlap(") +
+                routine(registry, "static int CAR_StorageProtected(") +
+                routine(registry, "static int CAR_Output(")),
+        "BUFFERS": (part(inventory, "static int AmmoInventoryRange(", "/* A pool identifies") +
+                    part(life, "int G_Cod1ItemLifecycleStorageProtected(", "static void LiveItemError(") +
+                    part(links, "static int EntityLinkPrivate(", "static int EntityLinkSame(")),
         "DESCRIPTORS": part(compiled, "typedef struct {", "} cod1ItemDescriptor_t;") + "} cod1ItemDescriptor_t;",
         "LIFETIME": routine(owner, "int G_Cod1EntitySameAllocation( const") +
                     routine(owner, "int G_Cod1EntityCapture( const"),
@@ -62,6 +75,9 @@ FIXTURE = r"""
 #include <string.h>
 #include "g_local.h"
 #include "cod1_precache.h"
+#include "cod1_spatial.h"
+#include "bg_cod1_weapondef.h"
+#include "bg_cod1_entity_link_math.h"
 typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct {int unused;} cod1ActorLease_t;
 #include "g_cod1_contact_world.h"
@@ -77,8 +93,9 @@ typedef struct {
 }cod1AmmoRegistryReceipt_t;
 typedef struct {int dummy;}cod1ItemLifecycleServices_t;
 @RECORD@
-typedef struct {struct {struct {uint64_t lease;}key;uint64_t revision;}model;int index;char name[128];} C1LinkTag;
-typedef struct {GscEntityRef owner;struct {struct {uint64_t lease;}key;} tree;int loading,releasing,editing;} ScriptModelThreadOwner;
+@TREE@
+@TAG@
+typedef struct {GscEntityRef owner;GscTreeModel tree;int loading,releasing,editing;} ScriptModelThreadOwner;
 static ScriptModelThreadOwner scriptModelThreads[MAX_GENTITIES];
 static C1LinkTag cod1LinkTags[MAX_GENTITIES];
 static unsigned cod1EntityGeneration[MAX_GENTITIES],cod1EntityRetired[MAX_GENTITIES],cod1EntityLinkHeads[MAX_GENTITIES];
@@ -111,16 +128,52 @@ static int CI_Descriptor(int i,cod1ItemDescriptor_t*d){
  memset(d,0,sizeof(*d));d->index=i;d->type=x->type;d->weapon_index=-1;d->quantity=x->quantity;
  strcpy(d->classname,x->classname);strcpy(d->models[0],x->model0);d->model_present[0]=1;return 1;
 }
-#define CAR_Current(r) (registryCurrent)
+/* Use actual inventory and alias checks. Stand-ins for unrelated owners
+ * below only provide address ranges. The native table and DObj APIs are
+ * observed here, so no asset loading or external callbacks are required. */
+static gclient_t client;
+static int tableCount=48,missing=-1,tableReads,registryReads,rangeReads,scriptReads,vehicleReads;
+static int scriptOk=1,vehicleOk=1;
+static cwDef_t defs[CW_MAX_DEFS];
+static GscTreeModel vehicleModel;
+static const C1CWItem empty;
+int CW_Count(void){return tableCount;}
+const cwDef_t *CW_Get(int i){
+ ++tableReads;assert(i>=0&&i<CW_MAX_DEFS);
+ return i==missing?NULL:&defs[i];
+}
+static int carCurrentCache,cod1PreparedItems,cod1PreparedBegin,cod1PreparedItemSerial;
+static int cod1AmmoInventoryGuard,cod1AmmoInventorySerial,cod1PlayerFreezeOwners[1];
+static int cod1PlayerNativeBusy,cod1PlayerNativeCancelled,cod1EntityLinkCancelled;
+static int cod1PlayerBinding[1],entityVisits[1];
+typedef int GscPlayerNativeHost;
+typedef int GscEntityLinkHost;
+static GscPlayerNativeHost playerHost;
+static GscEntityLinkHost linkHost;
+#define G_Cod1PlayerNativeHost() (&playerHost)
+#define G_Cod1EntityLinkHost() (&linkHost)
+@CAR@
+#define ActorOverlap CAR_Overlap
+static int G_Cod1EntityStorageProtected(const void *p,size_t n){
+ ++rangeReads;
+ return CAR_Overlap(p,n,g_entities,sizeof(g_entities));
+}
+@BUFFERS@
+static int G_Cod1ScriptTreeCurrent(const GscEntityRef *q,const GscTreeModel *tree){
+ ++scriptReads;
+ return scriptOk&&tree==&scriptModelThreads[q->slot].tree&&EntityLinkSame(q,&scriptModelThreads[q->slot].owner);
+}
+static int G_Cod1VehicleScriptTree(const GscEntityRef *q,GscTreeModel *tree){
+ ++vehicleReads;
+ if(!vehicleOk||q->slot!=vehicleModel.key.slot||q->generation!=vehicleModel.key.generation)return 0;
+ *tree=vehicleModel;return 1;
+}
+@MODEL@
+#define CAR_Current(r) (++registryReads,registryCurrent)
 #define CW_WeaponRoot(w) ((w)==WP_GRENADE_LAUNCHER?42:-1)
 #define LiveItemMap() 1
 #define AmmoCandidateOwned(ref) 0
 #define ItemPreparedMutation() 1
-#define LiveItemBuffers(...) 1
-#define EntityLinkPrivate(...) 0
-#define C1EL_Finite(...) 0
-#define EntityLinkModelCurrent(...) 0
-#define CAR_Overlap(...) 0
 #define ScriptItemService() 1
 #define ScriptItemClass(...) (-1)
 #define LiveItemCurrent(p) ((p)->active)
@@ -131,7 +184,7 @@ static int CI_Descriptor(int i,cod1ItemDescriptor_t*d){
 #define ItemPreparedInstall(...) 1
 #define ItemPreparedInstalledCurrent(r) 1
 #define ActorOwnerAllowed(...) 1
-static int ScriptItemAttached(const GscEntityRef*r){return 0;}
+@ATTACHED@
 static int ScriptItemLinkBorn(const GscEntityRef*r){abort();return 0;}
 void G_Cod1ItemLifecycleTouch(gentity_t*a,gentity_t*b,trace_t*c){abort();}
 void G_Cod1ItemLifecycleUse(gentity_t*a,gentity_t*b,gentity_t*c){abort();}
@@ -148,7 +201,8 @@ void trap_LinkEntity(gentity_t*e){
  GscEntityRef now;C1CWItem receipt;
  assert(G_Cod1EntityCapture(e,&now)&&cod1LiveItems.rows[SLOT].entity.generation==now.generation);
  e->r.linked=qtrue;links++;
- assert(!G_Cod1ContactItemRead(&now,&receipt));reentered++;
+ assert(!G_Cod1ContactItemRead(&now,&receipt));
+ receipt=G_Cod1ContactItemValue(now);assert(!memcmp(&receipt,&empty,sizeof(receipt)));reentered++;
 }
 static int LiveItemResource(Cod1LiveItem*r){
  r->itemIndex=28;r->itemRow=(uintptr_t)(bg_itemlist+28);r->modelSlot=2;
@@ -181,7 +235,96 @@ static int navigation(unsigned slot,unsigned mask,C1NWRow*out){
 static void deny(GscEntityRef ref){
  C1CWItem item,old;
  memset(&item,0x55,sizeof(item));old=item;
- assert(!G_Cod1ContactItemRead(&ref,&item)&&!memcmp(&old,&item,sizeof(item)));checks++;
+ assert(!G_Cod1ContactItemRead(&ref,&item)&&!memcmp(&old,&item,sizeof(item)));
+ item=G_Cod1ContactItemValue(ref);assert(!memcmp(&item,&empty,sizeof(item)));checks++;
+}
+/* The public API keeps the complete alias fence. The local observation
+ * has no inbound or outbound pointer, but still walks every definition. */
+static C1CWItem agree(GscEntityRef ref){
+ C1CWItem item,value;
+ int before=registryReads;
+ tableReads=rangeReads=0;
+ assert(G_Cod1ContactItemRead(&ref,&item));
+ assert(item.selection&&item.serial&&registryReads==before+1);
+ assert(tableReads==3*tableCount&&rangeReads==3);
+ tableReads=rangeReads=0;
+ value=G_Cod1ContactItemValue(ref);
+ assert(!memcmp(&item,&value,sizeof(item))&&registryReads==before+2);
+ assert(tableReads==tableCount&&!rangeReads);
+ return value;
+}
+static void named(GscEntityRef ref){
+ enum { PARENT=SLOT-2, SIBLING=SLOT-1 };
+ C1EntityLink *edge=cod1EntityLinks+SLOT,*other=cod1EntityLinks+SIBLING;
+ C1LinkTag *tag=cod1LinkTags+SLOT;
+ ScriptModelThreadOwner *thread=scriptModelThreads+PARENT;
+ GscEntityRef parent={1,PARENT,8},sibling={1,SIBLING,7},bad;
+ C1CWItem expected,item;
+ int i,before;
+ C1NWRow row;
+ gentity_t *e=g_entities+SLOT;
+ before=registryReads;
+ assert(!G_Cod1ContactItemRead(NULL,&item)&&!G_Cod1ContactItemRead(&ref,NULL));
+ item=empty;item.parent=ref;
+ assert(!G_Cod1ContactItemRead(&item.parent,&item)&&EntityLinkSame(&item.parent,&ref));
+ assert(!G_Cod1ContactItemRead(&cod1LiveItems.rows[SLOT].entity,&item));
+ assert(!G_Cod1ContactItemRead(&ref,(C1CWItem*)defs));
+ assert(!G_Cod1ContactItemRead(&ref,(C1CWItem*)cod1LinkTags));
+ assert(!G_Cod1ContactItemRead(&ref,(C1CWItem*)g_entities));
+ level.clients=NULL;deny(ref);level.clients=&client;
+ level.maxclients=0;deny(ref);level.maxclients=MAX_CLIENTS+1;deny(ref);level.maxclients=1;
+ missing=47;deny(ref);missing=-1;
+ tableCount=CW_MAX_DEFS+1;deny(ref);tableCount=-1;deny(ref);tableCount=48;
+ bad=ref;bad.slot=MAX_CLIENTS-1;deny(bad);bad.slot=ENTITYNUM_MAX_NORMAL;deny(bad);
+ bad.slot=UINT32_MAX;deny(bad);bad=ref;bad.epoch++;deny(bad);
+ assert(before==registryReads);
+ g_entities[PARENT].s.number=PARENT;g_entities[PARENT].inuse=qtrue;cod1EntityGeneration[PARENT]=8;
+ g_entities[SIBLING].s.number=SIBLING;g_entities[SIBLING].inuse=qtrue;cod1EntityGeneration[SIBLING]=7;
+ edge->parent=other->parent=cod1EntityLinkParents[PARENT]=parent;
+ edge->next=SIBLING+1;other->owner=sibling;
+ cod1EntityLinkHeads[PARENT]=SLOT+1;
+ edge->local[0]=edge->local[4]=edge->local[8]=1;
+ edge->local[9]=32;edge->local[10]=-2;edge->local[11]=0.5f;
+ e->s.pos.trType=e->s.apos.trType=TR_INTERPOLATE;
+ expected=agree(ref);
+ assert(!expected.named&&expected.first==SLOT+1&&expected.next==SIBLING+1);
+ assert(!memcmp(expected.local,edge->local,sizeof(expected.local))&&EntityLinkSame(&expected.parent,&parent));
+ tag->model.key.slot=PARENT;tag->model.key.generation=8;tag->model.key.epoch=1;
+ tag->model.key.lease=33;tag->model.revision=87;tag->model.topology=9;
+ tag->index=14;strcpy(tag->name,"tag_test");edge->named=1;
+ thread->owner=parent;thread->tree=tag->model;
+ expected=agree(ref);
+ assert(expected.named&&expected.model==33&&expected.revision==87&&expected.tag==14);
+ assert(!memcmp(expected.name,tag->name,sizeof(expected.name))&&scriptReads==2&&!vehicleReads);
+ assert(navigation(SLOT,0x2820011u,&row)&&row.itemSelection==expected.selection&&row.itemSerial==expected.serial);
+ assert(scriptReads==3);
+ before=registryReads;
+ assert(!navigation(SLOT,CONTENTS_ITEM,&row)&&!navigation(SLOT,0x40000u,&row));
+ assert(before==registryReads&&scriptReads==3);
+#define REFUSE(field,value) do {int oldValue=(field);(field)=(value);deny(ref);(field)=oldValue;}while(0)
+ REFUSE(cod1EntityRetired[PARENT],1);REFUSE(cod1EntityRetired[SIBLING],1);
+ REFUSE(cod1EntityGeneration[PARENT],9);REFUSE(cod1EntityGeneration[SIBLING],8);
+ REFUSE(edge->parent.generation,9);REFUSE(cod1EntityLinkParents[PARENT].generation,7);
+ REFUSE(other->parent.generation,7);REFUSE(other->owner.slot,SLOT);
+ REFUSE(cod1EntityLinkHeads[PARENT],SIBLING+1);REFUSE(edge->next,MAX_GENTITIES+1);
+ REFUSE(other->next,SLOT+1);REFUSE(edge->named,2);REFUSE(edge->brushIndex,1);
+ REFUSE(tag->index,-1);REFUSE(tag->name[0],0);
+ for(i=0;i<12;++i){float oldValue=edge->local[i];edge->local[i]=NAN;deny(ref);edge->local[i]=oldValue;}
+ memset(tag->name,'a',sizeof(tag->name));deny(ref);memcpy(tag->name,expected.name,sizeof(tag->name));
+ assert(scriptReads==3);
+ REFUSE(scriptOk,0);assert(scriptReads==5);
+ REFUSE(thread->owner.generation,7);REFUSE(thread->tree.revision,88);REFUSE(tag->model.key.lease,35);
+ assert(scriptReads==11);
+ thread->tree.revision=tag->model.revision=88;
+ item=agree(ref);assert(item.revision==88&&expected.revision==87);
+ tag->vehicle=1;vehicleModel=tag->model;
+ item=agree(ref);assert(vehicleReads==2&&scriptReads==13&&item.revision==88);
+ REFUSE(vehicleOk,0);REFUSE(vehicleModel.topology,44);assert(vehicleReads==6&&scriptReads==13);
+ REFUSE(cod1LiveItems.rows[SLOT].serial,0);REFUSE(cod1LiveItems.serial,0);
+ REFUSE(cod1EntityLinkBusy,1);REFUSE(cod1LiveItemGuard.active,1);
+ assert(vehicleReads==6);
+ assert(navigation(SLOT,0x2820011u,&row)&&vehicleReads==7);
+#undef REFUSE
 }
 int main(void){
  GscEntityRef old={1,SLOT,1},now,again;
@@ -190,6 +333,7 @@ int main(void){
  C1NWRow row,first;C1CWItem snap,read;Cod1DeleteItem deletion;
  char open[64]="item_ammo_stielhandgranate_open",closed[64]="item_ammo_stielhandgranate_closed";
  vec3_t pos={-1917,-17347,41};
+ level.clients=&client;level.maxclients=1;
  level.num_entities=SLOT+1;cod1EntityGeneration[SLOT]=1;
  cod1PathEntities[SLOT].entity=old;cod1PathEntities[SLOT].present=1;cod1PathEntities[SLOT].birth=3;
  cod1LiveItems.selected=1;cod1LiveItems.serial=1;cod1LiveItems.epoch=1;
@@ -202,6 +346,7 @@ int main(void){
  assert(G_Cod1ItemLifecycleSpawn(open,pos,1,&now,NULL,0));
  assert(now.generation==2&&r->serial==3&&e->count==10&&e->s.groundEntityNum==0&&!r->immediate);
  deny(old);
+ agree(now);
  assert(G_Cod1ContactItemRead(&now,&snap)&&snap.index==65&&snap.weapon==WP_GRENADE_LAUNCHER);
  assert(navigation(SLOT,0x2820011u,&first)&&first.itemSerial==3&&first.nativeContents==0x407c0108u);
  assert(!navigation(SLOT,0x40000u,&row)&&!navigation(SLOT,CONTENTS_ITEM,&row));
@@ -225,6 +370,7 @@ int main(void){
  cod1PathEntities[SLOT].entity=old;
  G_FreeEntity(e);deny(now);
  assert(G_Cod1ItemLifecycleSpawn(closed,pos,0,&again,NULL,0)&&again.generation==3);
+ agree(again);
  deny(now);assert(e->s.groundEntityNum==ENTITYNUM_WORLD&&e->count==10);
  assert(navigation(SLOT,0x2820011u,&row)&&row.itemSerial!=first.itemSerial);
  assert(Cod1ContactRow(SLOT,0x840000u,&row,&read)&&read.index==66&&memcmp(&snap,&read,sizeof(read)));
@@ -236,8 +382,9 @@ int main(void){
  cod1EntityLinks[SLOT].owner=again;
  assert(G_Cod1ContactItemRead(&again,&read)&&read.index==43&&DeleteItemCapture(&again,&deletion));
  assert(navigation(SLOT,0x2820011u,&row)&&Cod1ContactRow(SLOT,0x840000u,&row,&read));
+ agree(again);named(again);
  cod1EntityLinks[SLOT].owner=old;deny(again);assert(!DeleteItemCapture(&again,&deletion));
- printf("PASS static ammo 65/66, reused slot, navigation, contact, DELETE and %d refusals\n",checks);
+ printf("PASS static 65/66, named script and vehicle parents, value/reader, navigation, contact, DELETE and %d refusals\n",checks);
  return 0;
 }
 """
