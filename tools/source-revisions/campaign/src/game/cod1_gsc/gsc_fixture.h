@@ -1,6 +1,13 @@
 #ifndef GSC_FIXTURE_H
 #define GSC_FIXTURE_H
 #define GSC_READ_ONLY_SPAWNER 1
+/* Experimental native actor expression lane for controlled A/B builds. */
+#if defined(GAMEDLL) && defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP && \
+    defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
+#ifndef COD1_GSC_EVAL_SCOPE
+#define COD1_GSC_EVAL_SCOPE 1
+#endif
+#endif
 
 #include <stddef.h>
 #include <stdint.h>

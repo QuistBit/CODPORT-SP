@@ -275,6 +275,28 @@ static int results_readonly_guards(GscRuntime *r,Task *task,int *read) {
     if(captured)*read=1;
     return functionCaptured?2:1;
 }
+/* Stronger authority than the existing local operand read is available only
+ * in the live paired native lane. The actor validator, developer reply and
+ * the complete guard pass must all succeed in the same synchronous call.
+ * A substituted supplier can never return a run to its own caller. */
+static GscActivationReader results_activation(const GscRuntime *r,const Task *task){
+#if GSC_EVAL_RUN_ENABLED
+    extern GscActivationReader gsc_session_actor_program_activation(const GscRuntime *,
+        const GscReadOnlyContext *,void *,int (*)(void *,const GscEntityRef *),const GscEntityRef *);
+    if(task->status==TASK_READY&&task->serial&&task->depth>0&&!task->context_retired&&
+       r->executing_task==task&&!r->placed_cohort&&!r->stack_program.words&&
+       task->map_certificate.receipt&&task->map_certificate.current&&
+       r->r237_frame_buckets_enabled&&r->r243_controller_enabled&&
+       !task->stack&&!task->wait_archive&&!r->error[0]&&
+       !r->entity_field_busy&&!r->entity_method_busy&&!r->animation_namespace_busy&&
+       actor_same_native_reader(r,task,&task->certificate.owner))
+        return gsc_session_actor_program_activation(r,&r->readonly_context,r->entities.user,
+            r->entities.validate,&task->certificate.owner);
+#else
+    (void)r;(void)task;
+#endif
+    return NULL;
+}
 static int results_guard_read(GscRuntime *r,Task *task,int line,int *nativeRead) {
     int n,k,read=0;ResultsTask *state=task->results;
     /* All reads in this scope use the bound Session allocation validator.
@@ -284,19 +306,23 @@ static int results_guard_read(GscRuntime *r,Task *task,int line,int *nativeRead)
        !r->state_arena_busy && !r->entity_prepare_busy && !r->entity_certificate_busy &&
        readonly_context_selected(r,task)){
         int alive,eligible;
-        if(!entity_certificate_current(r,task))return 0;
+        int confirmed=0;
+        GscActivationReader open=nativeRead?results_activation(r,task):NULL;
+        if(!entity_certificate_read(r,task,open,open?&confirmed:NULL))return 0;
         alive=readonly_receivers_live(r,task,&read);
         if(r->error[0])return 0;
         eligible=alive ? results_readonly_guards(r,task,&read) : 0;
         /* On the native binding, the successful scan above read only VM
          * values and GAME allocations after the entry certificate. Nothing
-         * dispatched an effect or changed an owner. The proof ends here.
+         * dispatched an effect or changed an owner. Only a confirmed native
+         * program reader may additionally advance the local expression run.
          * Failed/unsupported scans and generic hosts retain the exit call. */
         if(read && !(r->native_readonly_scan && alive && eligible) &&
            !entity_certificate_current(r,task))return 0;
         if(!alive){entity_task_retire(r,task);return 0;}
         if(eligible){
             if(nativeRead)*nativeRead=eligible==1;
+            if(confirmed==1&&eligible==1&&nativeRead)*nativeRead=EVAL_RUN;
             return 1;
         }
     }else if(!refresh_state_context(r,task)||task->status==TASK_DEAD)return 0;
@@ -341,6 +367,24 @@ static int results_guard_read(GscRuntime *r,Task *task,int line,int *nativeRead)
 }
 static int results_guard(GscRuntime *r,Task *task,int line){
     return R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,line,NULL));
+}
+/* Called at a boundary which formerly required the complete ordered guard.
+ * Paths and functions captured inside the VM are not covered by the program
+ * proof and must be checked afresh. Refusals go through the original path. */
+static int results_resume_run(GscRuntime *r,Task *task,int line,int *read) {
+    int inspected=0;
+    *read=0;
+    if(r->executing_task!=task||task->status!=TASK_READY||r->error[0]||
+       r->r55_breakdown_scope||task->context_retired||
+       !readonly_receivers_live(r,task,&inspected)||r->error[0]||
+       results_readonly_guards(r,task,&inspected)!=1)
+        return results_guard_read(r,task,line,read);
+#if GSC_EVAL_VERIFY
+    if(!results_guard_read(r,task,line,NULL))
+        return rfail(r,line,"local expression lost its task before resuming");
+#endif
+    *read=EVAL_RUN;
+    return 1;
 }
 /* ResultsTask is zero-allocated. Only a completed expression can release
  * a node for reuse. At that point argument is the entire populated prefix,
@@ -539,7 +583,8 @@ static int thread_expression_bound(const GscProgram *g,const Expr *e){
  * across that observer, a new capture or a suspension. Crossing a local
  * statement additionally requires results_actor_statement. */
 static int results_local_read(const GscRuntime *r,int checked) {
-    return checked && r->native_readonly_scan==1 && !r->r55_breakdown_scope;
+    return (checked==EVAL_LOCAL||eval_run(checked))&&
+        r->native_readonly_scan==1&&!r->r55_breakdown_scope ? checked : 0;
 }
 /* A successful native guard can supply the opening task certificate
  * for a local step. No proof survives capturing the receiver,
@@ -582,7 +627,7 @@ static int results_actor_capture(GscRuntime *r,Task *task,const Value *receiver,
         if(!gsc_session_actor_receiver_read(r,&r->readonly_context,r->entities.user,
             r->entities.validate,&receiver->entity))return 1;
 #endif
-        *checked=1;
+        *checked=entry;
     }
     return 1;
 }
@@ -664,6 +709,35 @@ static int results_operand(GscRuntime *r,Task *task,Frame *f,int frame,int expre
     }
     return results_node_push(r,task,frame,expression,destination,line);
 }
+/* A run belongs to a single native Task. Only transfer to the same self or
+ * level, and only through ordinary local parameter binding. A different
+ * receiver, hidden validator, observer, allocation, or a fresh closure walk
+ * requires a complete entry guard on the next iteration. */
+enum { RESULTS_CALL_TRANSFER=3 };
+static int results_local_binding(const GscRuntime *r,const char *name,const Value *v){
+    return (v->kind==V_UNDEFINED||v->kind==V_NUMBER||v->kind==V_STRING||
+        v->kind==V_LOCALIZED_STRING||v->kind==V_VECTOR||
+        v->kind==V_ENTITY||v->kind==V_LEVEL)&&!game_array_selected(r,name);
+}
+static int results_push_frame(GscRuntime *r,Task *task,int fn,const Value *args,
+    int argc,const Value *self,int line,int read,int *next){
+    int i,transfer=0;
+    if(eval_run(read)&&r->executing_task==task&&task->status==TASK_READY&&
+       !r->error[0]&&argc>=0&&argc<=MAX_PARAMS&&fn>=0&&fn<r->program->func_count&&
+       (self->kind==V_LEVEL||(self->kind==V_ENTITY&&actor_same_native_reader(r,task,&self->entity)))){
+        const Func *function=&r->program->funcs[fn];
+        if(argc<=function->argc&&function->argc<=MAX_PARAMS){
+            for(i=0;i<argc;i++)
+                if(!results_local_binding(r,function->params[i],&args[i]))break;
+            if(i==argc){
+                if(!push_frame_core(r,task,fn,args,NULL,argc,self,line,&transfer))return 0;
+                if(transfer)*next=EVAL_RESUME;
+                return 1;
+            }
+        }
+    }
+    return push_frame(r,task,fn,args,argc,self,line);
+}
 static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expression,Value *out,int line,int *budget,int entryChecked,int *exitRead) {
     ResultsTask *state=task->results;int frame=task->depth-1,k,target,argc,script;
     ResultsPending *pending=&state->pending[frame];
@@ -686,7 +760,7 @@ static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expre
             if(!flow_budget(r,budget,line)||
                !eval_inner(r,f,expression,0,out,line,NULL,&source))return 0;
             if(source!=out)*out=*source;
-            parentChecked=1;
+            parentChecked=entryChecked;
             goto deliver;
         }
         if(!results_node_push(r,task,frame,expression,0,line))return 0;
@@ -699,8 +773,11 @@ static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expre
         int done=0,nativeRead=0,localOnly=0,fieldRead=0,sourceRefresh=0;
         if(node->frame!=frame)return rfail(r,line,"invalid expression continuation frame");
         if(!flow_budget(r,budget,line))return 0;
-        if(continuationChecked){
-            nativeRead=1;continuationChecked=0;
+        if(continuationChecked==EVAL_RESUME){
+            continuationChecked=0;
+            if(!results_resume_run(r,task,line,&nativeRead))return 0;
+        }else if(continuationChecked){
+            nativeRead=continuationChecked;continuationChecked=0;
         }else if(!R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,line,&nativeRead)))return 0;
         /* Scratch is not a continuation root. Clear it only on paths that
          * can produce a value; child pushes do not use or publish it. */
@@ -720,7 +797,10 @@ static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expre
             memset(&value,0,sizeof(value));
             if(e->kind==E_CAST) {
                 sourceRefresh=results_source_refresh(r,e,node)&&results_native_entry(r,task,nativeRead);
-                if(e->float_arithmetic==2){if(!r232_source_float_cast(r,e->op,&node->a,line,&value))return 0;}
+                if(sourceRefresh&&eval_run(nativeRead)){
+                    if(!r232_source_float_cast_read(r,e->op,&node->a,line,&value,nativeRead))return 0;
+                    localOnly=1;sourceRefresh=0;
+                }else if(e->float_arithmetic==2){if(!r232_source_float_cast(r,e->op,&node->a,line,&value))return 0;}
                 else if(e->float_arithmetic==1){if(!r->timed_arithmetic_enabled)return rfail(r,line,"selected module numeric casts are unsupported");if(!float_arithmetic_cast(r,e->op,&node->a,line,&value))return 0;}
                 else
                 if(!r->scalar_switch_enabled||!scalar_cast(r,e->op,&node->a,line,&value))return 0;
@@ -738,11 +818,12 @@ static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expre
                     if(!array_field_read(r,&node->a,e->name,line,&value))return 0;
                 } else if(results_receiver_entry(r,task,&node->a,nativeRead)) {
                     int property=control_property_descriptor(r->program,e->name);
-                    /* Only a level field can use the opening read.
-                     * An entity always needs a new, post-callback read. */
+                    /* The native classifier can retain the run only for
+                     * dynamic fields read directly from the VM table. */
                     localOnly=node->a.kind==V_LEVEL;
                     if(!state_receiver_after_entry(r,&node->a,line,NULL)||
-                       !state_field_value(r,&node->a,e->name,line,&value,property,&fieldRead))return 0;
+                       !state_field_value_read(r,&node->a,e->name,line,&value,property,
+                           &fieldRead,nativeRead))return 0;
                 } else if(!state_field_read(r,&node->a,e->name,line,&value))return 0;
             } else {
                 localOnly=results_plain_definition(r,e->target,&node->a,1,nativeRead);
@@ -777,7 +858,14 @@ static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expre
             memset(&value,0,sizeof(value));
             localOnly=results_binary_data(r,e,&node->a,&node->b,nativeRead);
             sourceRefresh=!localOnly&&results_source_refresh(r,e,node)&&results_native_entry(r,task,nativeRead);
-            if(!(e->kind==E_INDEX?array_index_read(r,&node->a,&node->b,line,&value):
+            /* results_source_refresh selects precisely the numeric source
+             * branch of scalar_binary_selected. Both operands are numbers,
+             * at least one is a float, and the original operation still
+             * applies its PC53, rounding and finite-domain checks. */
+            if(sourceRefresh&&eval_run(nativeRead)){
+                if(!r232_source_float_value_read(r,e->op,&node->a,&node->b,line,&value,nativeRead))return 0;
+                localOnly=1;sourceRefresh=0;
+            }else if(!(e->kind==E_INDEX?array_index_read(r,&node->a,&node->b,line,&value):
                 results_binary56(r,e,&node->a,&node->b,line,&value)))return 0;
             done=1;break;
           case E_THREAD_CALL:
@@ -850,8 +938,7 @@ script_call:
             if(node->argument<argc) {
                 k=argc-1-node->argument++;
                 if(!results_operand(r,task,f,frame,e->kind==E_ISDEFINED?e->a:e->args[k],k,line,budget,nativeRead))return 0;
-                continuationChecked=nativeRead &&
-                    (e->kind!=E_METHOD_CALL||results_local_read(r,nativeRead));
+                continuationChecked=(e->kind!=E_METHOD_CALL||results_local_read(r,nativeRead))?nativeRead:0;
                 continue;
             }
             if(e->kind==E_METHOD_CALL) {
@@ -942,9 +1029,13 @@ script_call:
                 Value self=e->kind==E_METHOD_CALL?node->receiver:f->self;
                 target=e->kind==E_METHOD_CALL?e->receiver_script_target:e->target;
                 if(target<0||target>=r->program->func_count)return rfail(r,line,"invalid script result target");
+                int next=0;
                 node->phase=RESULTS_CALL_WAIT;
-                if(!push_frame(r,task,target,node->args,argc,&self,line))return 0;
-                return 2;
+                /* Script methods have captured a new receiver since the last
+                 * guard. Only an inherited self can carry this entry. */
+                if(!results_push_frame(r,task,target,node->args,argc,&self,line,
+                    e->kind==E_METHOD_CALL?0:nativeRead,&next))return 0;
+                return next==EVAL_RESUME?RESULTS_CALL_TRANSFER:2;
             } else if(e->call_binding==GSC_EXPR_TARGET_BULLET_TRACE_NATIVE){if(!r->bullet_trace_enabled||e->module[0]||e->kind!=E_NATIVE_CALL||e->target!=1||find_func(r->program,e->owner_module,e->name)>=0||!bullet_trace_descriptor(r->program,e->name)||bullet_trace_issues(r->program,e->args,e->argc))return rfail(r,line,"invalid bulletTrace binding");
  if(!bullet_trace_call(r,node->args,e->argc,line,&value))return 0;
             } else if(e->call_binding==GSC_EXPR_TARGET_VEHICLE_SPAWN_NATIVE){if(!r->vehicle_spawn_enabled||e->module[0]||e->kind!=E_NATIVE_CALL||e->target!=1||find_func(r->program,e->owner_module,e->name)>=0||!vehicle_spawn_descriptor(r->program,e->name)||vehicle_spawn_issues(r->program,e->args,e->argc))return rfail(r,line,"invalid spawnVehicle binding");
@@ -1136,7 +1227,12 @@ script_call:
         }
         if(done) {
             int destination=node->destination;
-            parentChecked=nativeRead && localOnly;
+            parentChecked=localOnly?nativeRead:0;
+            /* No provider, not even a successful callback returning scalar
+             * data, can grant a run by returning a previously local result. */
+            if(eval_run(parentChecked)&&(e->kind==E_NATIVE_CALL||
+               e->kind==E_ISDEFINED||e->kind==E_EMPTY_ARRAY))
+                parentChecked=EVAL_LOCAL;
             state->node_count--;
             /* A field has already checked the task and self chain after
              * its last callback. A source number refreshes the task before
@@ -1148,7 +1244,8 @@ script_call:
                 int read=0;
                 if(fieldRead||(readonly_context_selected(r,task)&&
                               readonly_receivers_live(r,task,&read)&&!r->error[0]))
-                    parentChecked=results_readonly_guards(r,task,&read)==1;
+                    parentChecked=results_readonly_guards(r,task,&read)==1?
+                        (eval_run(fieldRead)?EVAL_RUN:EVAL_LOCAL):0;
             }
             if(!parentChecked && !R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,line,&parentChecked)))return 0;
             if(!state->node_count||state->nodes[state->node_count-1].frame!=frame) {
@@ -1167,8 +1264,8 @@ script_call:
              * roots/ancestors are unchanged by these node result stores. */
             /* An unguarded receiver slot can take its first value here.
              * The next state_receiver still captures it in order. */
-            continuationChecked=parentChecked && (destination>=-2||
-                (destination==-3&&!node->receiver_guard&&results_local_read(r,parentChecked)));
+            continuationChecked=(destination>=-2||
+                (destination==-3&&!node->receiver_guard&&results_local_read(r,parentChecked)))?parentChecked:0;
         }
     }
     return rfail(r,line,"lost expression continuation");
@@ -1224,6 +1321,7 @@ static int results_return(GscRuntime *r,Task *task,const Value *value,int line,i
     int ordinary;
     *nextRead=0;
     ResultsTask *state=task->results;int frame=task->depth-1,consumed;Value returned=*value;
+    int recycle=eval_run(entryRead)&&!r->classic_spare&&task->frames[frame].classic;
     consumed=frame>0&&state->node_count&&
         state->nodes[state->node_count-1].frame==frame-1&&
         state->nodes[state->node_count-1].phase==RESULTS_CALL_WAIT;
@@ -1253,6 +1351,9 @@ static int results_return(GscRuntime *r,Task *task,const Value *value,int line,i
      * receivers and ancestor paths. The ordinary pop only removes its
      * own frame. The scalar goes to a, never to the guarded b or receiver.
      * A captured function, observer or postinit always requires a new read. */
+    /* The original local operand rule also accepts an ordinary release.
+     * Reserve the stronger transfer for storage retained inside this VM. */
+    if(eval_run(entryRead)&&(!recycle||!r->classic_spare))entryRead=EVAL_LOCAL;
     if(frame>0&&ordinary&&local)
         *nextRead=results_actor_statement(r,task,state,entryRead);
     return 1;
@@ -1294,7 +1395,7 @@ static int results_mutation(GscRuntime *r,int lhs,int op,const Value *current,co
 /* Lvalue preparation, keys, current value and RHS are independently resumable.
  * The write occurs only at the final phase. Ancestor replacement while yielded
  * refuses rather than retargeting a captured nested array path. */
-static int results_assign(GscRuntime *r,Task *task,Frame *f,int lhs,int rhs,int op,int line,int *budget,int entryChecked) {
+static int results_assign(GscRuntime *r,Task *task,Frame *f,int lhs,int rhs,int op,int line,int *budget,int entryChecked,int *nextRead) {
     ResultsPending *p=&task->results->pending[task->depth-1];
     const Expr *e=&r->program->expr[lhs];int status,n,index;Value key,next,result;
     int ordered=e->kind==E_INDEX&&!op&&array_source_active(r);
@@ -1322,7 +1423,8 @@ static int results_assign(GscRuntime *r,Task *task,Frame *f,int lhs,int rhs,int 
          * A yield always returns to an independent statement guard. */
         entryChecked=0;
         if(!flow_budget(r,budget,line)||
-           (!entryRead&&!R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,line,&entryRead))))return 0;
+           (entryRead==EVAL_RESUME ? !results_resume_run(r,task,line,&entryRead) :
+           !entryRead&&!R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,line,&entryRead))))return 0;
         /* ENGINE 4584E5/456806: evaluate the value (except bare CLEAR),
          * then subscripts outside in. Only now resolve the current owner.
          * The pending value is a GC/COW root throughout a yielding key. */
@@ -1381,8 +1483,12 @@ static int results_assign(GscRuntime *r,Task *task,Frame *f,int lhs,int rhs,int 
                     if(p->current.kind==V_ARRAY&&!array_read_key(r,p->current.array,&p->path.keys[n],line,&next))return 0;
                     p->ancestors[n]=results_capture_ancestor(&next);p->current=next;
                 }
-                /* Resolve the captured root and its ancestors again on
-                 * entry to phase four, before publishing any write. */
+                /* A classic local has not called a provider since the
+                 * last operand. Re-read the new path and all the captured
+                 * ancestors before committing. Never carry the read over
+                 * the COW commit or a field write. */
+                if(eval_run(entryRead)&&root->kind==E_VAR&&results_local_atom(r,f,root))
+                    entryChecked=EVAL_RESUME;
                 p->path_ready=1;p->assign_phase=4;continue;
             }
             if(e->kind==E_INDEX)p->path_ready=1;
@@ -1428,9 +1534,14 @@ static int results_assign(GscRuntime *r,Task *task,Frame *f,int lhs,int rhs,int 
                 if(!results_mutation(r,lhs,op,&p->current,&p->value,line,&result))return 0;
             } else result=p->value;
             if((!local||!results_local_read(r,entryRead))&&!results_guard(r,task,line))return 0;
+            if(local&&eval_run(entryRead)&&e->kind==E_VAR&&f->classic&&!f->compact&&
+               results_local_binding(r,e->name,&result))*nextRead=EVAL_RESUME;
             if(!(e->kind==E_INDEX?array_lvalue_commit(r,task,f,&p->path,&result,array_assignment_clear(r->program,p->rhs,p->op),line):
                 e->kind==E_VAR?assignment(r,f,e->name,result,line):
-                state_field_write(r,&p->owner,e->name,&result,line)))return 0;
+                state_field_commit(r,&p->owner,e->name,&result,line,
+                !op&&p->owner_guard&&eval_run(entryRead)&&results_local_binding(r,e->name,&result)&&
+                (p->owner.kind==V_LEVEL||(p->owner.kind==V_ENTITY&&
+                actor_same_native_reader(r,task,&p->owner.entity)))?EVAL_RUN:0)))return 0;
             p->assign_phase=6;
         } else return rfail(r,line,"invalid assignment continuation");
     }
@@ -1449,7 +1560,7 @@ static int results_condition(GscRuntime *r,const Value *value,int line,int *pass
     if(value->kind>V_STRING)return rfail(r,line,"vector/entity condition semantics are unsupported");
     *passes=truth(*value);return 1;
 }
-static int results_loop(GscRuntime *r,Task *task,Frame *f,ResultsPending *p,int line,int *budget,int entryChecked) {
+static int results_loop(GscRuntime *r,Task *task,Frame *f,ResultsPending *p,int line,int *budget,int entryChecked,int *nextRead) {
     const GscProgram *g=r->program;int status,passes=1;
     if(p->stage==0) {
         if(p->boundary)p->loop=f->classic->loops[f->loop_count-1];
@@ -1472,9 +1583,9 @@ static int results_loop(GscRuntime *r,Task *task,Frame *f,ResultsPending *p,int 
                     node->step_kind==FOR_DECREMENT?GSC_MUT_DEC:node->step_op;
             }
             if(lhs>=0) {
-                status=results_assign(r,task,f,lhs,rhs,op,line,budget,entryChecked);
-                /* A completed assignment may change captured values. */
-                entryChecked=0;
+                int after=0;
+                status=results_assign(r,task,f,lhs,rhs,op,line,budget,entryChecked,&after);
+                entryChecked=after;
                 if(status!=1)return status;
             }
         }
@@ -1484,12 +1595,17 @@ static int results_loop(GscRuntime *r,Task *task,Frame *f,ResultsPending *p,int 
     }
     if(p->stage==2) {
         if((p->boundary||p->loop.kind!=I_DO_WHILE)&&p->loop.cond>=0) {
-            status=entryChecked?
+            int run=GSC_EVAL_RUN_ENABLED&&r->native_readonly_scan==1&&!r->r55_breakdown_scope;
+            if(run)
+                status=results_eval_data(r,task,f,p->loop.cond,&p->value,line,budget,&entryChecked);
+            else status=entryChecked?
                 results_eval_first56(r,task,f,p->loop.cond,&p->value,line,budget,&entryChecked):
                 results_eval(r,task,f,p->loop.cond,&p->value,line,budget);
             if(status!=1)return status;
             if(!results_condition(r,&p->value,line,&passes))return 0;
-        }
+            if(run&&eval_run(entryChecked))
+                *nextRead=EVAL_RESUME;
+        }else if(eval_run(entryChecked)||entryChecked==EVAL_RESUME)*nextRead=EVAL_RESUME;
         if(passes) {
             if(p->boundary&&p->loop.kind==I_DO_WHILE&&!flow_map_edge(r,budget,line))return 0;
             if(!p->boundary)f->classic->loops[f->loop_count++]=p->loop;
@@ -1531,16 +1647,13 @@ static int results_actor_statement(GscRuntime *r,Task *task,const ResultsTask *s
         readonly_certificate_matches(&r->anim_data,&c->animation)&&
         (!task->map_certificate.receipt||
          readonly_certificate_matches(&task->map_certificate,&c->map)||
-         readonly_certificate_matches(&task->map_certificate,&c->animation));
+         readonly_certificate_matches(&task->map_certificate,&c->animation))?checked:0;
 }
 static int results_plain_local(const GscRuntime *r,const Frame *f,const Instr *i,const Value *v){
     /* assignment validates some identity types through a provider.
      * Only these classic stores leave all other frames' captures alone.
      * The current statement has ended and cannot own a pending path. */
-    return f->classic&&!f->compact&&
-        (v->kind==V_UNDEFINED||v->kind==V_NUMBER||v->kind==V_STRING||
-         v->kind==V_LOCALIZED_STRING||v->kind==V_VECTOR||
-         v->kind==V_ENTITY||v->kind==V_LEVEL)&&!game_array_selected(r,i->name);
+    return f->classic&&!f->compact&&results_local_binding(r,i->name,v);
 }
 static int run_task_results(GscRuntime *r,Task *task,int *budget) {
     const GscProgram *g=r->program;const Instr *i;const Func *fun;
@@ -1562,7 +1675,8 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
         int entryRead=nextRead,statementFrame,freshKind=-1;
         nextRead=0;
         if(!flow_budget(r,budget,0)||
-           (!entryRead&&!R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,0,&entryRead))))return 0;
+           (entryRead==EVAL_RESUME ? !results_resume_run(r,task,0,&entryRead) :
+           !entryRead&&!R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,0,&entryRead))))return 0;
         statementFrame=task->depth-1;
         if(task->depth>state->written_frames)state->written_frames=(unsigned char)task->depth;
         f=&task->frames[statementFrame];fun=&g->funcs[f->fn];p=&state->pending[statementFrame];
@@ -1601,7 +1715,7 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
             }
         }
         i=&g->code[p->instruction];status=1;
-        if(p->boundary)status=results_loop(r,task,f,p,i->line,budget,entryRead);
+        if(p->boundary)status=results_loop(r,task,f,p,i->line,budget,entryRead,&nextRead);
         else switch(i->kind) {
           case I_EMPTY:break;
           case I_SET:
@@ -1609,14 +1723,14 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
             if(status==1&&!assignment(r,f,i->name,p->value,i->line))return 0;
             break;
           case I_GAME_SET:case I_MUTATE:
-            status=results_assign(r,task,f,i->dest,i->expr,i->kind==I_MUTATE?i->op:0,i->line,budget,entryRead);break;
+            status=results_assign(r,task,f,i->dest,i->expr,i->kind==I_MUTATE?i->op:0,i->line,budget,entryRead,&nextRead);break;
           case I_SWITCH:
             if(!r->scalar_switch_enabled)return rfail(r,i->line,"unsupported switch runtime semantics");
             status=R55B_CALL(r,R55B_EVAL,results_eval_checked(r,task,f,i->expr,&p->value,i->line,budget,entryRead));
             if(status==1&&!flow_switch_select(r,f,p->instruction,&p->value,i->line))return 0;
             break;
           case I_FOR:case I_WHILE:case I_DO_WHILE:
-            status=results_loop(r,task,f,p,i->line,budget,entryRead);break;
+            status=results_loop(r,task,f,p,i->line,budget,entryRead,&nextRead);break;
           case I_RETURN:
             if(i->expr>=0)status=results_eval_data(r,task,f,i->expr,&p->value,i->line,budget,&entryRead);
             if(status==1) {
@@ -1798,28 +1912,28 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
                 if(i->kind==I_THREAD||i->kind==I_METHOD_THREAD) {
                     if(!spawn(r,target,p->args,i->argc,&self,i->line))return 0;
                 } else {
-                    if(!push_frame(r,task,target,p->args,i->argc,&self,i->line))return 0;
+                    if(!results_push_frame(r,task,target,p->args,i->argc,&self,i->line,entryRead,&nextRead))return 0;
                 }
             }
             break;
           default:return rfail(r,i->line,"unsupported resumable instruction");
         }
         if(!status)return 0;
+        if(status==RESULTS_CALL_TRANSFER){nextRead=EVAL_RESUME;continue;}
         if(status==2)continue;
         /* p still identifies the original caller even after a statement call
          * pushed a frame. Its completed statement is cleared exactly once. */
         /* A completed assignment has cleared path. Only ancestors below
          * key_index have been written. Keep them as roots through a yielding
          * loop condition, then clear them with the rest of this statement. */
-        /* I_JZ and I_SET use the final read after expression evaluation,
-         * never the guard preceding a host call. All other effects and
-         * every frame push, yield or loop boundary discard the read.
-         * Returns above use the explicit ordinary-pop result. */
+        /* I_JZ and I_SET use the final read after expression evaluation.
+         * Local calls and control transfers have to opt into EVAL_RESUME,
+         * which checks captures again. Every other effect consumes the read. */
         if(!p->boundary&&entryRead&&
            (i->kind==I_EMPTY||i->kind==I_JUMP||i->kind==I_BREAK||i->kind==I_CONTINUE||
             i->kind==I_JZ||(i->kind==I_SET&&results_plain_local(r,f,i,&p->value))))
             nextRead=results_actor_statement(r,task,state,entryRead);
-        results_clear_statement(state,statementFrame,nextRead?freshKind:-1);
+        results_clear_statement(state,statementFrame,nextRead&&nextRead!=EVAL_RESUME?freshKind:-1);
     }
     if(!task->depth)task->status=TASK_DEAD;
     else array_task_suspend(r,task);

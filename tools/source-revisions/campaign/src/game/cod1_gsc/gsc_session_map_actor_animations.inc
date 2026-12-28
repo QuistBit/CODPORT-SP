@@ -79,7 +79,7 @@ static int session_map_actor_animation_resources(const SessionMapActorAnimationL
   session_r237_frame_resources_current(l->s)&&session_map_actor_animation_scope(l);
 }
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
-static int session_map_ordinary_invoke(const SessionMapActorAnimationLease*);
+static int session_map_ordinary_invoke(const SessionMapActorAnimationLease*,int (**)(void *));
 #endif
 static int session_map_actor_animation_current(void*u){
  SessionMapActorAnimationLease*l=u;int ok,entered;
@@ -95,8 +95,30 @@ static int session_map_actor_animation_current(void*u){
   * without a provider, dispatch or mutation of the checked resources.
   * There is no carry through host.invoke, even to another query inside
   * the same command. Keep the final request and Session comparison. */
+ int (*frame)(void *)=NULL;
  int ordinary=entered&&l->borrowed&&l->input==&l->borrowed->entity&&
-    session_map_ordinary_invoke(l);
+    session_map_ordinary_invoke(l,&frame);
+#if !COD1_ACTOR_FRAME_REFERENCE
+ extern int G_Cod1ProgramValuesActive(void);
+ int validating=entered&&!l->borrowed&&session_map_ordinary_invoke(l,&frame);
+ if((ordinary||validating)&&frame&&G_Cod1ProgramValuesActive()==1){
+  ok=session_map_actor_animation_resources(l,entered)&&frame(l->context)==1;
+#if COD1_VERIFY_ACTOR_FRAME
+  if(ok&&!(session_map_actor_animation_resources(l,0)&&l->current(l->context)==1&&
+      (validating?session_map_actor_animation_resources(l,0):session_map_actor_animation_scope(l)))){
+   l->s->abort_requested=1;
+   session_terminal(l->s,"Actor frame verifier rejected animation read");
+   ok=0;
+  }
+#endif
+  /* No command is admitted by a validation-only read. */
+  if(validating){
+   ok=ok&&session_map_actor_animation_scope(l);
+   l->checking=0;
+   return ok;
+  }
+ }else
+#endif
 #endif
  ok=session_map_actor_animation_resources(l,entered)&&l->current(l->context)==1;
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
@@ -248,16 +270,16 @@ extern int R243MapPathFlagged(const GscActorAnimationRequest*,int(*)(void*),void
 /* Only for the ordinary, unmodified call. The exact Session, program,
  * spawner and VM readers cannot change any game owner on success.
  * On failure the sole entry fence still runs before any handoff. */
-static int session_map_ordinary_invoke(const SessionMapActorAnimationLease *l){
- extern int R232MapOrdinaryRead(const GscRuntime *,const GscActorAnimationRequest *,
-    int (*)(void *),void *,const GscEntityHost *);
+static int session_map_ordinary_invoke(const SessionMapActorAnimationLease *l,int (**frame)(void *)){
+ extern int R232MapOrdinaryRead(const GscRuntime *,const GscActorAnimationRequest *,const GscEntityRef *,
+    int,int (*)(void *),void *,const GscEntityHost *,int (**)(void *));
  extern int G_Cod1NativeProgramReader(int (*)(void *,uint64_t,uint64_t),void *);
  GscSession *s=l->s;
- return l->q.method!=GSC_ACTOR_ANIMATION_ANIM_MODE&&l->q.method!=GSC_ACTOR_ANIMATION_FLAGGED_ALL&&
+ return (l->borrowed?(l->q.method!=GSC_ACTOR_ANIMATION_ANIM_MODE&&l->q.method!=GSC_ACTOR_ANIMATION_FLAGGED_ALL):frame!=NULL)&&
     s->actor_program.epoch==s->root_map.receipt&&
     s->actor_program.receipt==s->actor_bootstrap.map_certificate.receipt&&
     G_Cod1NativeProgramReader(s->actor_program.current,s->actor_program.user)&&
-    R232MapOrdinaryRead(l->r,l->borrowed,l->current,l->context,&s->entities)&&
+    R232MapOrdinaryRead(l->r,l->borrowed,l->input,l->taken==0,l->current,l->context,&s->entities,frame)&&
     session_actor_native_pair(s);
 }
 #endif
@@ -269,7 +291,7 @@ static int session_map_actor_animation_invoke(void*u,const GscActorAnimationRequ
  l.borrowed=input;l.original=*input;l.q=l.original;l.q.now_ms=l.hostNow;l.expected=l.q;
  if(!l.q.catalog_identity)return 0;
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
- ordinary=session_map_ordinary_invoke(&l);
+ ordinary=session_map_ordinary_invoke(&l,NULL);
 #endif
  /* On an ordinary call only method tests separate this fence from the
   * identical one in !command. Defer the full check to that site. */

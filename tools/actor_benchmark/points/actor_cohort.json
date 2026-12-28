@@ -27,6 +27,11 @@
     "metrics": [
       {
         "hot": true,
+        "anchor": "  ok=session_map_actor_animation_resources(l,entered)&&frame(l->context)==1;",
+        "before": "  if(validating){C1PERF_WORK(\"actor_frame_validate\",1);}else{C1PERF_WORK(\"actor_frame_command\",1);}\n"
+      },
+      {
+        "hot": true,
         "anchor": " if(ok&&ordinary){",
         "before": " if(ok&&ordinary){C1PERF_WORK(\"animation_vm_resources_held\",1);}\n"
       }

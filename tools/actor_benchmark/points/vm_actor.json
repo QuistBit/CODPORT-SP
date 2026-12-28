@@ -327,6 +327,11 @@
     "actor": "(task && task->initial_self.kind == V_ENTITY ? (int)task->initial_self.entity.slot : -1)",
     "metrics": [
       {
+        "hot": true,
+        "anchor": "        nextRead=0;",
+        "after": "\n        if(entryRead==EVAL_RESUME)C1PERF_WORK(\"eval_resume\",1);\n"
+      },
+      {
         "anchor": "        task->results=GSC_RUNTIME_CALLOC(1,sizeof(*task->results));",
         "before": "C1PERF_WORK(\"results_alloc_bytes\",sizeof(*task->results)); C1PERF_BEGIN(\"VM\",\"result_calloc\",-1);",
         "after": "C1PERF_END();"
@@ -401,7 +406,7 @@
       },
       {
         "hot": true,
-        "anchor": "        results_clear_statement(state,statementFrame,nextRead?freshKind:-1);",
+        "anchor": "        results_clear_statement(state,statementFrame,nextRead&&nextRead!=EVAL_RESUME?freshKind:-1);",
         "before": "\n{\n int abFlow=entryRead&&(i->kind==I_EMPTY||i->kind==I_JUMP||i->kind==I_BREAK||i->kind==I_CONTINUE);\n if(!p->boundary&&(abFlow||((i->kind==I_JZ&&(p->value.kind==V_NUMBER||p->value.kind==V_STRING))||\n (i->kind==I_SET&&(f->classic&&!f->compact&&(p->value.kind==V_UNDEFINED||p->value.kind==V_NUMBER||\n p->value.kind==V_STRING||p->value.kind==V_LOCALIZED_STRING||p->value.kind==V_VECTOR||\n p->value.kind==V_ENTITY||p->value.kind==V_LEVEL))&&!game_array_selected(r,i->name))))&&results_native_entry(r,task,1)&&task->results==state&&\n task->certificate.serial&&task->certificate.current&&\n task->certificate.current==r->readonly_context.actor_current&&\n r->readonly_context.developer_after_program&&r->map_actor_animations_enabled&&\n r->program&&!r->program->developer_value_only&&\n readonly_developer_selected(r,&r->readonly_context)&&\n readonly_certificate_matches(&r->anim_data,&r->readonly_context.developer_program)&&\n readonly_certificate_matches(&r->anim_data,&r->readonly_context.animation)&&\n (!task->map_certificate.receipt||\n  readonly_certificate_matches(&task->map_certificate,&r->readonly_context.map)||\n  readonly_certificate_matches(&task->map_certificate,&r->anim_data))){\n  int abPath=0;\n if(i->kind==I_SET)for(int abN=0;abN<statementFrame;abN++)if(state->pending[abN].path_ready){abPath=1;break;}\n  if(!abPath){\n   if(abFlow){abEdge.kind=2;C1PERF_WORK(\"gs_arm_flow\",1);}\n   else if(i->kind==I_JZ){abEdge.kind=3;C1PERF_WORK(\"gs_arm_jz\",1);}\n   else {abEdge.kind=4;C1PERF_WORK(\"gs_arm_set\",1);}\n   abEdge.actor=task->certificate;abEdge.map=task->map_certificate;\n abEdge.dev=r->readonly_context.developer;abEdge.anim=r->anim_data;\n abEdge.serial=task->serial;abEdge.allocation=f->allocation;abEdge.token=r->array_token;\n abEdge.frame=statementFrame;abEdge.fn=f->fn;abEdge.pc=f->pc;abEdge.now=r->now_ms;\n  }\n }\n}\n"
       },
       {
@@ -416,7 +421,7 @@
       },
       {
         "hot": true,
-        "anchor": "        results_clear_statement(state,statementFrame,nextRead?freshKind:-1);",
+        "anchor": "        results_clear_statement(state,statementFrame,nextRead&&nextRead!=EVAL_RESUME?freshKind:-1);",
         "before": "        if(!nextRead&&!p->boundary&&i->kind==I_SET&&p->value.kind==V_ARRAY&&\n           f->classic&&!f->compact&&!game_array_selected(r,i->name)&&results_actor_statement(r,task,state,entryRead)){\n            C1PERF_WORK(\"guard_plain_array\",1);\n        }\n"
       }
     ]
@@ -927,6 +932,7 @@
   {
     "path": "game/gsc_host/g_cod1_map_developer.inc",
     "name": "GscMapDeveloperCurrent",
+    "implementation": "GscMapDeveloperRead",
     "group": "VM",
     "actor": "-1",
     "wrap": false,
@@ -939,14 +945,41 @@
     ]
   },
   {
-    "path": "game/cod1_gsc/gsc_vm_state.inc",
-    "name": "entity_certificate_current",
+    "path": "game/cod1_gsc/gsc_vm_r232_actor_animations.inc",
+    "name": "actor_animation_from_frame",
     "group": "VM",
     "actor": "-1",
     "hot": true,
     "metrics": [
       {
-        "anchor": "    GscEntityExecutionCertificate copy;int current;uint64_t time_root;",
+        "anchor": "    ok=actor_frame_task_current(r,l->task)&&actor_animation_scope(l);",
+        "before": "    C1PERF_WORK(\"actor_frame_r232\",1);\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_r233_actor_drop.inc",
+    "name": "actor_drop_from_frame",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "    ok=actor_frame_task_current(r,l->task)&&actor_drop_scope(l)&&",
+        "before": "    C1PERF_WORK(\"actor_frame_drop\",1);\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_state.inc",
+    "name": "entity_certificate_current",
+    "implementation": "entity_certificate_read",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "    int current;uint64_t time_root;",
         "before": "C1PERF_WORK(\"entity_cert\",1);"
       },
       {
@@ -965,6 +998,21 @@
     "group": "VM",
     "actor": "-1",
     "metrics": [
+      {
+        "hot": true,
+        "anchor": "        GscActivationReader open=nativeRead?results_activation(r,task):NULL;",
+        "after": "\n        if(open)C1PERF_WORK(\"eval_requested\",1);\n"
+      },
+      {
+        "hot": true,
+        "anchor": "        if(!entity_certificate_read(r,task,open,open?&confirmed:NULL))return 0;",
+        "after": "\n        if(open&&confirmed==1)C1PERF_WORK(\"eval_confirmed\",1);\n"
+      },
+      {
+        "hot": true,
+        "anchor": "            if(confirmed==1&&eligible==1&&nativeRead)*nativeRead=EVAL_RUN;",
+        "after": "\n        if(confirmed==1&&eligible==1&&nativeRead)C1PERF_WORK(\"eval_issued\",1);\n"
+      },
       {
         "anchor": "    int n,k,read=0;ResultsTask *state=task->results;",
         "before": "C1PERF_WORK(\"guard_enter\",1);"

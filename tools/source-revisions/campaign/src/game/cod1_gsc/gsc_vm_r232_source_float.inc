@@ -38,7 +38,7 @@ static int r232_source_number(GscRuntime*r,const Value*v,int map,int line,uint32
     return scalar_get_integer(r,v,line,&i)&&
         native_getfloat_int32_bits(i,GSC_FLOAT_ROUND_NEAREST,bits);
 }
-static int r232_source_context(GscRuntime*r,int map,int line){
+static int r232_source_context_read(GscRuntime*r,int map,int line,int read){
     if(map||r->map_source_float_enabled){
         const Task*t=r->executing_task;
         if(!map||!r->map_source_float_enabled||!t||t->status==TASK_DEAD||
@@ -47,10 +47,18 @@ static int r232_source_context(GscRuntime*r,int map,int line){
            r->program->float_arithmetic_profile.rounding!=GSC_FLOAT_ROUND_NEAREST)
             return rfail(r,line,"source arithmetic requires a current map task and PC53/nearest");
         if(!r->state_enabled&&!entity_task_current(r))return 0;
+        /* Arithmetic has computed into private temporaries. It has not
+         * changed self, entered a host, or committed a pending root. */
+        if(eval_run(read)&&map&&r->state_enabled&&!r->error[0]&&t->status==TASK_READY){
+#if GSC_EVAL_VERIFY
+            if(console_context(r)<=0)return rfail(r,line,"source expression lost its task");
+#endif
+            return 1;
+        }
     }
     return console_context(r)>0;
 }
-static int r232_source_float_value(GscRuntime*r,int op,const Value*a,const Value*b,int line,Value*out) {
+static int r232_source_float_value_read(GscRuntime*r,int op,const Value*a,const Value*b,int line,Value*out,int read) {
     uint32_t ab,bb,bits;Value staged;
     const int map=r->program->map_source_float_selected;
     if(!r->program->r232_source_float_selected||!r->float_arithmetic_enabled||
@@ -58,8 +66,11 @@ static int r232_source_float_value(GscRuntime*r,int op,const Value*a,const Value
        !(map?r232_source_binary(op,ab,bb,1,&bits):r232_source_float_binary(op,ab,bb,&bits)))
         return rfail(r,line,map?"map scalar arithmetic outside finite binary32 domain":
                                 "selected source arithmetic outside finite +/-2^24 domain");
-    if(!r232_source_context(r,map,line))return 0;
+    if(!r232_source_context_read(r,map,line,read))return 0;
     memset(&staged,0,sizeof(staged));staged.kind=V_NUMBER;memcpy(&staged.number,&bits,4);*out=staged;return 1;
+}
+static int r232_source_float_value(GscRuntime*r,int op,const Value*a,const Value*b,int line,Value*out) {
+    return r232_source_float_value_read(r,op,a,b,line,out,0);
 }
 static int r232_source_float_int_active(const GscRuntime*r){
     const Task*t=r->executing_task;int fn,module;
@@ -73,7 +84,7 @@ static int r232_source_float_int_active(const GscRuntime*r){
             t->status!=TASK_DEAD&&t->map_certificate.receipt&&t->map_certificate.current;
     return (!strcmp(r->program->modules[module],"animscripts/combat")||!strcmp(r->program->modules[module],"animscripts/mg42/common"));
 }
-static int r232_source_float_cast(GscRuntime*r,int kind,const Value*input,int line,Value*out) {
+static int r232_source_float_cast_read(GscRuntime*r,int kind,const Value*input,int line,Value*out,int read) {
     uint32_t bits;Value staged;int32_t integer;
     const int map=r->program->map_source_float_selected;
     if(!r->program->r232_source_float_selected||!r->float_arithmetic_enabled)
@@ -85,12 +96,15 @@ static int r232_source_float_cast(GscRuntime*r,int kind,const Value*input,int li
                 !(map?r232_source_truncate(bits,1,&integer):r232_source_float_int(bits,&integer)))
             return rfail(r,line,map?"map int cast outside signed int32":
                                     "selected source int cast outside finite +/-2^24 domain");
-        if(!r232_source_context(r,map,line))return 0;
+        if(!r232_source_context_read(r,map,line,read))return 0;
         scalar_integer(&staged,integer);*out=staged;return 1;
     }
     if(kind!=GSC_CAST_FLOAT||!r232_source_number(r,input,map,line,&bits)||!r232_source_operand(bits,map))
         return rfail(r,line,map?"map float cast requires a finite number":
                                 "selected source cast requires finite float or exact int32 within +/-2^24");
-    if(!r232_source_context(r,map,line))return 0;
+    if(!r232_source_context_read(r,map,line,read))return 0;
     memset(&staged,0,sizeof(staged));staged.kind=V_NUMBER;memcpy(&staged.number,&bits,4);*out=staged;return 1;
+}
+static int r232_source_float_cast(GscRuntime*r,int kind,const Value*input,int line,Value*out) {
+    return r232_source_float_cast_read(r,kind,input,line,out,0);
 }

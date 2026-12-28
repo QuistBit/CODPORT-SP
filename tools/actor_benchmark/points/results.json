@@ -20,6 +20,21 @@
     "metrics": [
       {
         "hot": true,
+        "anchor": "                    if(!r232_source_float_cast_read(r,e->op,&node->a,line,&value,nativeRead))return 0;",
+        "after": "\n        C1PERF_WORK(\"eval_cast\",1);\n"
+      },
+      {
+        "hot": true,
+        "anchor": "                if(!r232_source_float_value_read(r,e->op,&node->a,&node->b,line,&value,nativeRead))return 0;",
+        "after": "\n        C1PERF_WORK(\"eval_mixed\",1);\n"
+      },
+      {
+        "hot": true,
+        "anchor": "            if(!results_resume_run(r,task,line,&nativeRead))return 0;",
+        "after": "\n        C1PERF_WORK(\"eval_for\",1);\n"
+      },
+      {
+        "hot": true,
         "anchor": "int continuationChecked=entryChecked;",
         "after": " int c1GuardFirst=1;"
       },
@@ -77,6 +92,16 @@
     "group": "VM",
     "actor": "-1",
     "metrics": [
+      {
+        "hot": true,
+        "anchor": "                    entryChecked=EVAL_RESUME;",
+        "after": "\n        if(entryChecked==EVAL_RESUME)C1PERF_WORK(\"eval_index\",1);\n"
+      },
+      {
+        "hot": true,
+        "anchor": "               results_local_binding(r,e->name,&result))*nextRead=EVAL_RESUME;",
+        "after": "\n        if(*nextRead==EVAL_RESUME)C1PERF_WORK(\"eval_local_commit\",1);\n"
+      },
       {
         "hot": true,
         "anchor": "            } else result=p->value;",
@@ -141,6 +166,16 @@
     "actor": "-1",
     "metrics": [
       {
+        "hot": true,
+        "anchor": "    if(transfer)*transfer=0;",
+        "after": "\n        if(transfer)C1PERF_WORK(\"eval_script\",1);\n"
+      },
+      {
+        "hot": true,
+        "anchor": "            if(transfer)*transfer=1;",
+        "after": "\n        if(transfer)C1PERF_WORK(\"eval_child\",1);\n"
+      },
+      {
         "anchor": "        f->compact=GSC_RUNTIME_CALLOC(1,bytes);",
         "before": "C1PERF_WORK(\"frame_compact_bytes\",bytes); C1PERF_BEGIN(\"VM\",\"frame_compact_calloc\",-1);",
         "after": "C1PERF_END();"
@@ -200,8 +235,16 @@
   {
     "path": "game/cod1_gsc/gsc_vm_state.inc",
     "name": "state_field_write",
+    "implementation": "state_field_commit",
     "group": "VM",
-    "actor": "-1"
+    "actor": "-1",
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "        if(!state_receiver_after_entry(r,receiver,line,NULL))return 0;",
+        "after": "\n        C1PERF_WORK(\"eval_store\",1);\n"
+      }
+    ]
   },
   {
     "path": "game/cod1_gsc/gsc_vm_state.inc",
@@ -348,6 +391,7 @@
   {
     "path": "game/cod1_gsc/gsc_vm_state.inc",
     "name": "state_field_value",
+    "implementation": "state_field_value_read",
     "group": "VM",
     "actor": "-1",
     "metrics": [

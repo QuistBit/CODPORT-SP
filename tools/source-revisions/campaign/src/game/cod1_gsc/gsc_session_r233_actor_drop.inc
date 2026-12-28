@@ -49,10 +49,54 @@ static int session_map_drop_resources(const SessionMapActorDrop*l){
         session_map_drop_scope(l)&&session_actor_program_current(l->s)&&
         session_map_drop_scope(l)&&session_r237_frame_resources_current(l->s)&&session_map_drop_scope(l);
 }
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+static int session_actor_native_pair(GscSession *);
+static int session_map_drop_invoke(void *,const GscActorDropRequest *,char *,size_t,
+                                   int (*)(void *),void *);
+/* Both D3 and this Session establish provenance before any reader runs.
+ * A foreign allocator, reservation, placed cohort, legacy control ABI,
+ * replacement reader or changed request must use the full protocol. */
+static int session_map_drop_native(const SessionMapActorDrop *l,int (**frame)(void *)){
+    extern int G_Cod1NativeProgramReader(int (*)(void *,uint64_t,uint64_t),void *);
+    extern int G_Cod1ProgramValuesActive(void);
+    extern int gsc_runtime_actor_drop_reader(const GscRuntime *,const GscActorDropHost *,
+        const GscActorDropRequest *,int (*)(void *),void *,int (**)(void *));
+    GscSession *s=l->s;
+    const GscActorDropHost vm={s,session_map_drop_invoke};
+    return s->actor_program.epoch==s->root_map.receipt&&
+        s->actor_program.receipt==s->actor_bootstrap.map_certificate.receipt&&
+        G_Cod1NativeProgramReader(s->actor_program.current,s->actor_program.user)&&
+        G_Cod1ProgramValuesActive()==1&&session_actor_native_pair(s)&&
+        gsc_runtime_actor_drop_reader(l->r,&vm,l->input,l->current,l->ctx,frame);
+}
+#endif
 static int session_map_drop_current(void*ctx){
     SessionMapActorDrop*l=ctx;int ok;
     if(!session_map_drop_scope(l))return 0;
     if(l->checking){l->cancelled=1;return 0;}
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP && !COD1_ACTOR_FRAME_REFERENCE
+    /* The current() call is itself the lifetime of the read. Execution
+     * returns to the ordinary protocol before any host operation resumes.
+     * Keep all request comparisons, including after writing checking. */
+    int (*frame)(void *)=NULL;
+    if(l->taken==1&&session_map_drop_native(l,&frame)&&frame){
+        l->checking=1;
+        ok=session_map_drop_scope(l)&&session_r237_frame_resources_current(l->s)&&
+            session_map_drop_scope(l)&&session_actor_program_current(l->s)&&
+            session_map_drop_scope(l)&&frame(l->ctx)==1&&session_map_drop_scope(l);
+#if COD1_VERIFY_ACTOR_FRAME
+        /* Independent reference. No gameplay or external provider is
+         * re-run, only the previous private current() on a native hit. */
+        if(ok&&!(session_map_drop_resources(l)&&l->current(l->ctx)==1&&session_map_drop_resources(l))){
+            l->s->abort_requested=1;
+            session_terminal(l->s,"Actor frame verifier rejected DropWeapon read");
+            ok=0;
+        }
+#endif
+        l->checking=0;
+        return ok;
+    }
+#endif
     l->checking=1;
     ok=session_map_drop_resources(l)&&l->current(l->ctx)==1&&session_map_drop_resources(l);
     l->checking=0;

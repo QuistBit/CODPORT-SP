@@ -2292,6 +2292,27 @@ int gsc_session_actor_receiver_read(const GscRuntime *runtime,const GscReadOnlyC
         G_Cod1NativeAnimationFrame(scan)&&session_map_scan_matches(s,scan)&&
         G_Cod1NativeActorReader(&s->entities,owner,scan);
 }
+
+#if defined(COD1_GSC_EVAL_SCOPE) && COD1_GSC_EVAL_SCOPE
+/* Select only the reader to call. No proof is issued by
+ * inspecting a pointer or a generation alone. GAME must still observe the
+ * actual program and current controls in the normal developer invocation. */
+typedef int (*GscActivationReader)(const GscMapExecutionCertificate *,int *);
+GscActivationReader gsc_session_actor_program_activation(const GscRuntime *runtime,
+    const GscReadOnlyContext *scan,void *user,
+    int (*validate)(void *,const GscEntityRef *),const GscEntityRef *owner){
+    extern int G_Cod1ProgramActivation(const GscMapExecutionCertificate *,int *);
+    extern int G_Cod1ProgramValuesActive(void);
+    GscSession *s=user;
+    unsigned n;
+    if(!gsc_session_actor_receiver_read(runtime,scan,user,validate,owner)||
+       !s->view.session_id||s->map_animation_names.count>GSC_MAP_ANIMATION_CATALOGS||
+       !session_actor_native_pair(s)||G_Cod1ProgramValuesActive()!=1)return NULL;
+    for(n=0;n<s->map_animation_names.count;n++)
+        if(!s->animation_namespace_catalogs[n])return NULL;
+    return G_Cod1ProgramActivation;
+}
+#endif
 /* The native developer read includes the program image, live controls
  * and module settings. Only a synchronous Actor allocation and the exact
  * GAME lease validator can follow it here. A query, a write or the next
@@ -2340,23 +2361,15 @@ int gsc_session_actor_classification(const GscRuntime *runtime,const GscReadOnly
 }
 /* The physical request is borrowed from this particular active drop.
  * Only the selected, synchronous spawner-only map may qualify. All map,
- * program and entity callbacks still execute on every invocation. */
+ * program and entity owners are read afresh on every invocation. */
 int gsc_session_actor_drop_reader(GscSession *s,uint64_t id,const GscActorDropHost *expected,
     int (*current)(void *),void *ctx,const GscEntityRef *owner,const char *name,const char *hand){
-    extern int G_Cod1ProgramValuesActive(void);
-    extern int gsc_runtime_actor_drop_reader(const GscRuntime *,const GscActorDropHost *,
-        const GscActorDropRequest *,int (*)(void *),void *);
     const SessionMapActorDrop *l=ctx;
-    const GscActorDropHost vm={s,session_map_drop_invoke};
     if(!s||!id||!expected||current!=session_map_drop_current||!ctx||s->map_actor_drop_call!=ctx||
        l->s!=s||l->id!=id||l->checking||l->taken!=1||l->host.user!=expected->user||
        l->host.invoke!=expected->invoke||owner!=&l->physical.entity||name!=l->physical.name||
        (hand&&hand!=l->physical.hand)||!session_map_drop_scope(l))return 0;
-    return s->actor_program.epoch==s->root_map.receipt&&
-        s->actor_program.receipt==s->actor_bootstrap.map_certificate.receipt&&
-        G_Cod1NativeProgramReader(s->actor_program.current,s->actor_program.user)&&
-        G_Cod1ProgramValuesActive()==1&&session_actor_native_pair(s)&&
-        gsc_runtime_actor_drop_reader(l->r,&vm,l->input,l->current,l->ctx);
+    return session_map_drop_native(l,NULL);
 }
 #endif
 void gsc_session_bind_scan(GscSession *s, uint64_t id,

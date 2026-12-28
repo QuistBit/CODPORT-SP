@@ -6181,17 +6181,21 @@ static void classic_frame_finish(GscRuntime *r,Task *t,Frame *f) {
     r->classic_spare=storage;
 }
 static int push_frame_core(GscRuntime *r,Task *task,int fn,const Value *args,const StackValue *reverse_args,
-                           int argc,const Value *self,int line) {
-    /* After start the linked program and per-runtime admission mask are fixed.
-     * Developer and ownership checks still run on every entry. Only successful
-     * structural closure walks are shared by subsequent calls to that function. */
-    if(!developer_runtime_current(r))return 0;
+                           int argc,const Value *self,int line,int *transfer) {
+    /* Only the Results dispatcher can supply the live admission. No pending
+     * expression, task or child thread can store it. Every other caller still
+     * makes the ordered developer read at the previous point of entry. */
+    if(!transfer||GSC_EVAL_VERIFY) {
+        if(!developer_runtime_current(r))return 0;
+    }
+    if(transfer)*transfer=0;
     if(r->program->function_admission_selected){
         char why[384]={0};
         int reusable=r->started && r->program->linked &&
             r->function_admission_token && r->function_admission_token==r->program->function_admission_token &&
             fn>=0 && fn<r->program->func_count && r->function_admission[fn];
         if(!reusable || !r->verified_function_closure[fn]){
+            transfer=NULL; /* A fresh closure walk may allocate. */
             if(!(reusable?function_admission_runtime_cache(r,fn,why,sizeof(why)):
                           function_admission_runtime_current(r,fn,why,sizeof(why))))
                 return rfail(r,0,"callee admission refused before entry: %s",why);
@@ -6228,6 +6232,7 @@ static int push_frame_core(GscRuntime *r,Task *task,int fn,const Value *args,con
         if(r->classic_spare&&classic_frame_lane(r,task)){
             f->classic=r->classic_spare;
             r->classic_spare=NULL;
+            if(transfer)*transfer=1; /* No allocation hook on this branch. */
         }else{
             f->classic=GSC_RUNTIME_CALLOC(1,sizeof(*f->classic));
         }
@@ -6261,10 +6266,10 @@ failed:
     return 0;
 }
 static int push_frame(GscRuntime *r,Task *task,int fn,const Value *args,int argc,const Value *self,int line){
-    return push_frame_core(r,task,fn,args,NULL,argc,self,line);
+    return push_frame_core(r,task,fn,args,NULL,argc,self,line,NULL);
 }
 static int push_frame_cells(GscRuntime *r,Task *task,int fn,const StackValue *reverse_args,int argc,const Value *self,int line){
-    return push_frame_core(r,task,fn,NULL,reverse_args,argc,self,line);
+    return push_frame_core(r,task,fn,NULL,reverse_args,argc,self,line,NULL);
 }
 #include "gsc_vm_lifetime.inc"
 static void task_results_finish(GscRuntime *r, Task *task);

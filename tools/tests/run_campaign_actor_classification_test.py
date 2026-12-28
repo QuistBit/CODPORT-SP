@@ -295,7 +295,10 @@ def body(game):
     script = host("g_cod1_actor_script_fields.inc")
     prefix = host("g_cod1_actor_bootstrap_host.inc")
     classify = function(script, "static int ActorScriptClassify(")
-    fragments = [PRE,
+    # The classifier consumes a VM expression read. Pull the actual enum
+    # and predicate into this fixture and the callers that share its body.
+    developer = source("gsc_vm_r232_developer.inc")
+    fragments = [PRE, developer[:developer.index("static int developer_runtime_read(")],
                  function(native, "static int EntityValidate( void *user,"),
                  classify.replace("../cod1_gsc/", ""),
                  function(native, "static const char *EntityTargetName("),

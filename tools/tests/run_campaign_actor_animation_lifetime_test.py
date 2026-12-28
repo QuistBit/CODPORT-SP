@@ -113,6 +113,10 @@ static void validate(int fault){
     assert(!r.entity_certificate_busy&&!r.entity_prepare_busy);
     Outcome now=run(0,0,16,fault);
     assert(!r.entity_certificate_busy&&!r.entity_prepare_busy);
+#if COD1_VERIFY_ACTOR_FRAME && !COD1_ACTOR_FRAME_REFERENCE
+    /* The shadow command rechecks both VM owners once per hit. */
+    priorDev+=savedResources;priorOwn+=savedResources;
+#endif
     assert(priorDev==devCalls&&priorOwn==ownerCalls&&priorDirty==dirtyCalls&&priorStack==stackCalls);
     assert(devCalls>0&&ownerCalls>0);
     if(now.dispatched!=1)fprintf(stderr,"lifetime %d dev=%u owner=%u\n",fault,devCalls,ownerCalls);
@@ -131,7 +135,11 @@ static void validate(int fault){
     if((fault>=1&&fault<=8)||fault==20||(fault>=22&&fault!=31))assert(now.error);
     if(COD1_GSC_TEST_WIP){
         assert(savedResources==(fault?1:2));
+#if COD1_VERIFY_ACTOR_FRAME && !COD1_ACTOR_FRAME_REFERENCE
+        prior.mapReads+=savedResources;
+#else
         prior.resources-=savedResources;prior.programReads-=savedResources;prior.mapReads-=savedResources*2;
+#endif
     }else assert(!savedResources);
     if(memcmp(&prior,&now,sizeof(prior))){
         printf("outcomes differ fault %d, resource checks %d/%d\n",fault,prior.resources,now.resources);
@@ -174,6 +182,7 @@ def body(game):
     implementation+=function(read("r243_staged_descriptor"),"static int r243_controller_lane_selected(")
     implementation+=time[time.index("struct R243TimeRoot {"):time.index("static int r237_bucket(")]
     implementation+=function(storage,"static void task_retire_frames(")
+    implementation+=function(read("r232_developer"),"static int developer_runtime_read(")
     implementation+=function(read("r232_developer"),"static int developer_runtime_current(")
     implementation+=state[state.index("static void task_retire_context("):state.index("static int readonly_context_selected(")]
     start=code.index("static Outcome run(")
@@ -189,9 +198,10 @@ def main():
         stage(path)
         (path/"lifetime.c").write_text(body(path/"src/game"), encoding="utf-8")
         flags=["/Od","/fsanitize=address","/Zi"] if args.asan else ["/O2"]
-        for campaign in (0,1):
+        for campaign,verify in ((0,0),(1,0),(1,1)):
             subprocess.run(["cl","/nologo","/W3","/MT","/std:c11",*flags,
                             "/D_CRT_SECURE_NO_WARNINGS","/Isrc/game","/Isrc/game/cod1_gsc",
+                            f"/DCOD1_VERIFY_ACTOR_FRAME={verify}",
                             f"/DCOD1_GSC_TEST_WIP={campaign}","lifetime.c","/link","/incremental:no","/stack:8388608"],
                            check=True,cwd=path)
             subprocess.run([path/"lifetime.exe"],check=True,cwd=path)

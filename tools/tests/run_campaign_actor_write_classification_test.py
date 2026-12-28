@@ -173,10 +173,13 @@ def body(game):
         code+=function(state,"static int "+name+"(")
     code+=vm[vm.index("typedef struct {\n const GscRuntime*r;const Task*task;uint64_t serial,allocation;"):
              vm.index("/* Reference operands are values")]
-    implementation=function(state,"static int state_field_write(")
-    start=implementation.index("    if(!state_field_receiver(r,receiver,name,line))return 0;")
+    # Exercise the ordinary external write, including the receiver dispatch.
+    public=function(state,"static int state_field_write(")
+    assert "state_field_commit(r,receiver,name,value,line,0)" in public
+    implementation=function(state,"static int state_field_commit(")
+    start=implementation.index("    if(eval_run(entry)")
     end=implementation.index("    if(r->controls_enabled",start)
-    segment=implementation[start:end]
+    segment="    int entry=0;\n"+implementation[start:end]
     call="entity_field_classify_read(r,&receiver->entity,name,line,NULL,1)"
     assert segment.count(call)==1
     declaration="(GscRuntime *r,const Value *receiver,const char *name,const Value *value,int line){\n"

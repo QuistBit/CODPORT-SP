@@ -681,7 +681,7 @@ static void reset_cases(void) {
 static void ordered_store(int native,int observer,int n,int fromField,int lose){
     Task*t=bind_task(native);
     GscBreakdown55 scope={0};
-    int before,entry=0,budget=8000,ok;
+    int before,entry=0,budget=8000,ok,nextRead=0;
     Value result={0};
     assemble(EMPTY_RETURN);
     scope.clock=clock_read;runtime.r55_breakdown_scope=observer?&scope:NULL;
@@ -700,7 +700,8 @@ static void ordered_store(int native,int observer,int n,int fromField,int lose){
     assert(results_guard_read(&runtime,t,0,&entry));
     continuation.active[0]=1;
     before=owners;fail_read=lose;
-    ok=results_assign(&runtime,t,t->frames,5+n,fromField==2?5:0,0,0,&budget,entry);
+    ok=results_assign(&runtime,t,t->frames,5+n,fromField==2?5:0,0,0,&budget,entry,&nextRead);
+    assert(!nextRead); /* Array commits never lend their prior expression proof. */
     assert(!runtime.error[0]&&ok==!lose&&host_reads==(fromField!=0));
     if(lose)assert(t->context_retired&&!runtime.array_entry_count);
     else{

@@ -309,8 +309,14 @@ static int G_Cod1ActorDropWeaponChecked(const GscEntityRef*owner,const char*name
             fprintf(stderr,"drop case %d got=%d actor=%d expected=%d\n",variant,ok,actor_reads,expected);
         assert(ok&&actor_reads==expected&&queue_reads==(variant==BEFORE_LOOKUP?0:expected)&&map_reads==1);
         assert(car_reads==(standalone||variant==UNREGISTERED?0:direct?1:2));
-        assert(plan_reads-programs==(variant==INACTIVE?0:2));
-        assert(resources-before==(variant==INACTIVE?0:4));
+        /* Even a foreign GAME caller can ask the real Session for
+         * a fresh synchronous VM read. Its own surrounding guards must
+         * remain generic. These are counts within exactly one call. */
+        int held=COD1_GSC_TEST_WIP&&!COD1_ACTOR_FRAME_REFERENCE&&
+            variant!=OLDER_ENGINE&&variant!=PLACED&&variant!=OTHER_PLAN&&
+            variant!=OTHER_FRAME&&variant!=PROFILING&&variant!=RESERVED&&variant!=OTHER_READER;
+        assert(plan_reads-programs==(variant==INACTIVE?0:held?1+2*COD1_VERIFY_ACTOR_FRAME:2));
+        assert(resources-before==(variant==INACTIVE?0:held?1+4*COD1_VERIFY_ACTOR_FRAME:4));
         if(variant==NATIVE)check_images();
     }else{
         assert(!ok);
@@ -388,6 +394,7 @@ def body(game):
     code = query.edit(code, "struct GscSession {", "struct GscSession {" + SESSION)
     code += SERVICES
     code += function(source("gsc_vm_state.inc"), "static int state_entity_live(")
+    code += function(source("gsc_vm_state.inc"), "static int actor_frame_task_current(")
     vm = source("gsc_vm_r233_actor_drop.inc")
     code += vm[vm.index("typedef struct {GscRuntime*r;Task*task;uint64_t serial,instance;"):]
     session = source("gsc_session.c")
@@ -436,11 +443,13 @@ def main():
         fixture = body(path / "src/game")
         (path / "drop_reader.c").write_text(fixture, encoding="utf-8")
         flags = ["/Od", "/fsanitize=address", "/Zi"] if args.asan else ["/O2"]
-        for campaign, gameplay in ((0, 0), (1, 0), (1, 1)):
-            exe = f"drop_reader_{campaign}_{gameplay}.exe"
+        for campaign, gameplay, reference, verify in (
+                (0, 0, 0, 0), (1, 0, 0, 0), (1, 1, 1, 0), (1, 1, 0, 0), (1, 1, 0, 1)):
+            exe = f"drop_reader_{campaign}_{gameplay}_{reference}_{verify}.exe"
             subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", *flags,
                             "/D_CRT_SECURE_NO_WARNINGS", "/Isrc/game", "/Isrc/game/cod1_gsc",
                             "/I" + str(ROOT / "src/qcommon"), "/arch:SSE2",
+                            f"/DCOD1_ACTOR_FRAME_REFERENCE={reference}", f"/DCOD1_VERIFY_ACTOR_FRAME={verify}",
                             f"/DCOD1_GSC_TEST_WIP={campaign}", f"/DCOD1_GSC_R216_GAMEPLAY_WIP={gameplay}",
                             "/Fe:" + exe, "drop_reader.c", "/link", "/incremental:no", "/stack:8388608"],
                            check=True, cwd=path)

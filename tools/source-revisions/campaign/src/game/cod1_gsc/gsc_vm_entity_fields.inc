@@ -96,7 +96,13 @@ static int entity_field_classify_read(GscRuntime *r,const GscEntityRef *owner,co
     if(!entity_field_classification_known(r,native)){
         rfail(r,line,"native field namespace unavailable: %s",error);return -1;
     }
-    finished=entity_field_finish(r,owner,line,checked);return finished<0?finished:native;
+    finished=entity_field_finish(r,owner,line,checked);
+    /* Only the exact native classifier returning a VM-owned dynamic field
+     * has no provider after the allocation read. Never lend this to read,
+     * read_reference, bridge_property_read or a later write. */
+    if(finished==1&&native==GSC_ENTITY_FIELD_DYNAMIC&&held&&eval_run(entry)&&
+       checked&&*checked==1)*checked=EVAL_RUN;
+    return finished<0?finished:native;
 }
 static int entity_field_classify(GscRuntime *r,const GscEntityRef *owner,const char *name,int line) {
     return entity_field_classify_read(r,owner,name,line,NULL,0);

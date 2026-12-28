@@ -8,6 +8,11 @@
     "metrics": [
       {
         "hot": true,
+        "anchor": "       checked&&*checked==1)*checked=EVAL_RUN;",
+        "after": "\n        if(checked&&*checked==EVAL_RUN)C1PERF_WORK(\"eval_dynamic\",1);\n"
+      },
+      {
+        "hot": true,
         "anchor": "    if((!held||!entity_field_classification_known(r,native))&&!entity_task_current(r))return r->error[0]?-1:-2;",
         "before": "    if(entry){if(checked){C1PERF_WORK(\"field_read_entry\",1);}else{C1PERF_WORK(\"field_write_entry\",1);}}\n    if(held&&entity_field_classification_known(r,native)){if(checked){C1PERF_WORK(\"field_read_native\",1);}else{C1PERF_WORK(\"field_write_native\",1);}}\n"
       }
@@ -177,6 +182,7 @@
   {
     "path": "game/cod1_gsc/gsc_vm_r232_source_float.inc",
     "name": "r232_source_float_value",
+    "implementation": "r232_source_float_value_read",
     "group": "VM",
     "actor": "-1",
     "hot": true
@@ -184,6 +190,7 @@
   {
     "path": "game/cod1_gsc/gsc_vm_r232_source_float.inc",
     "name": "r232_source_float_cast",
+    "implementation": "r232_source_float_cast_read",
     "group": "VM",
     "actor": "-1",
     "hot": true

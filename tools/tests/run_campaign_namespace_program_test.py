@@ -329,6 +329,7 @@ def fixture():
     controls = (ROOT / "src/qcommon/cod1_program_controls.h").read_text(encoding="utf-8")
     src = HEADER + "\n#define COD1_GSC_TEST_WIP 1\n" + controls + "\n" + types + "\n" + BINDINGS
     src += function(developer, "GscMapDeveloperControls")
+    src += function(developer, "GscMapDeveloperRead")
     src += function(developer, "GscMapDeveloperCurrent")
     src += function(game, "GscCampaignScanActive") + function(game, "GscMapDeveloperAfterProgram")
     for name in ("G_Cod1NativeAnimationPair", "G_Cod1NamespaceProgramValues", "G_Cod1NamespaceDeveloperValues"):

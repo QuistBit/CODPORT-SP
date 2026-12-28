@@ -38,7 +38,14 @@ READERS = r"""
 enum { MAX_FRAMES=3 };
 static int dispatches,action,foreignAction,externalCalls,resourceCalls,actorCalls;
 static int priorReader,savedResources;
-static int session_map_ordinary_invoke(const SessionMapActorAnimationLease*);
+static int session_map_ordinary_invoke(const SessionMapActorAnimationLease*,int (**)(void *));
+int G_Cod1ProgramValuesActive(void){return 1;}
+/* This guard fixture counts task reads. Real VM owner and time-root
+ * handling are exercised in the dedicated integration fixture. */
+static int actor_frame_task_current(GscRuntime *v,Task *t){
+    assert(t==v->executing_task);
+    return entity_task_current(v);
+}
 static int sourceCalls,validationCalls,frameCalls,programRetired;
 static int external_frame(void){
     if(++frameCalls==2){
@@ -312,7 +319,13 @@ static void compare(int fault,int action,int extra,int saved){
             printf("case %d/%d/%d held %d/%d\n",fault,action,extra,held,savedResources);fflush(stdout);
             assert(0);
         }
+#if COD1_VERIFY_ACTOR_FRAME && !COD1_ACTOR_FRAME_REFERENCE
+        /* The independent validator restores the original second
+         * resource read and adds a private task check on native hits. */
+        before.taskReads+=held;
+#else
         before.resources-=held;before.programReads-=held;before.mapReads-=held*2;
+#endif
     }
     before.resources-=saved*2;before.programReads-=saved*2;
     before.mapReads-=saved*4;before.taskReads-=saved;
@@ -360,6 +373,8 @@ def body(game):
     code+=function(read("gsc_vm_state.inc"),"static int readonly_context_selected(const GscRuntime *r,")
     for name in ("actor_animation_scope","actor_same_native_reader","actor_readonly_entity_live","actor_animation_current"):
         code+=function(vm,"static int "+name+"(")
+    code+=function(read("gsc_vm_state.inc"),"static int actor_query_entry(")
+    code+=function(vm,"static int actor_animation_from_frame(")
     code+=function(vm,"int R232MapOrdinaryRead(")
     code+=function(game_host,"int G_Cod1NativeProgramReader(")
     code+=function(read("gsc_session_r237_frame_buckets.inc"),"static int session_r237_frame_resources_current(")
@@ -372,7 +387,7 @@ def body(game):
                  "session_map_validation_current","session_map_ordinary_invoke"):
         signature="static int "+name+"("
         if name=="session_map_ordinary_invoke":
-            signature+="const SessionMapActorAnimationLease *l)"
+            signature+="const SessionMapActorAnimationLease *l,int (**frame)(void *))"
         block=function(session,signature)
         if name=="session_map_actor_animation_current":
             block=edit(block,"int ordinary=entered&&","int ordinary=!priorReader&&entered&&")
@@ -380,8 +395,43 @@ def body(game):
         code+=block
     invoke=function(session,"static int session_map_actor_animation_invoke(")
     previous=edit(invoke,"static int session_map_actor_animation_invoke(","static int previous_invoke(")
-    previous=edit(previous," ordinary=session_map_ordinary_invoke(&l);"," ordinary=0;")
+    previous=edit(previous," ordinary=session_map_ordinary_invoke(&l,NULL);"," ordinary=0;")
     return code+previous+invoke+TEST
+
+
+def shadow_body(game):
+    """The verifier must catch a provider breaking its read-only contract."""
+    code = body(game)
+    code = code[:code.index("static void compare(int fault,")]
+    code = edit(code, "static int priorReader,savedResources;",
+                "static int priorReader,savedResources,poison,receiver,uses;")
+    code = edit(code, "    return entity_task_current(v);",
+                "    int ok=entity_task_current(v);++uses;if(poison)expired=1;return ok;")
+    code = edit(code, "    answer.result=(prior?previous_invoke:session_map_actor_animation_invoke)(",
+                """    if(receiver){
+        SessionMapActorAnimationLease session={0};
+        input.request=NULL;input.expected=NULL;input.serial=receiver==1?0:4;
+        assert(session_map_actor_animation_begin(&s,&q.entity,q.runtime_identity,q.now_ms,
+            &session,error,sizeof(error),current,&vm));
+        session.taken=receiver==2?2:0;
+        answer.result=session_map_actor_animation_current(&session);
+        assert(!session.checking);
+    }else answer.result=(prior?previous_invoke:session_map_actor_animation_invoke)(""")
+    return code + r"""
+int main(void){
+    for(receiver=0;receiver<=2;++receiver){
+        Outcome answer;
+        poison=uses=0;
+        answer=run(0,0,0,0);
+        assert(answer.result&&!answer.aborted&&!answer.error&&uses==(receiver?1:2));
+        poison=1;uses=0;
+        answer=run(0,0,0,0);
+        assert(!answer.result&&!answer.dispatched&&answer.aborted&&answer.error&&uses==1);
+    }
+    puts("PASS Actor frame verifier rejected 3 injected map changes");
+    return 0;
+}
+"""
 
 
 def main():
@@ -393,12 +443,20 @@ def main():
         stage(path)
         (path/"actor-entry.c").write_text(body(path/"src/game"), encoding="utf-8")
         flags=["/Od","/fsanitize=address","/Zi"] if args.asan else ["/O2"]
-        for campaign in (0,1):
+        for campaign,verify in ((0,0),(1,0),(1,1)):
             subprocess.run(["cl","/nologo","/W3","/MT","/std:c11",*flags,
                             "/D_CRT_SECURE_NO_WARNINGS","/Isrc/game","/Isrc/game/cod1_gsc",
+                            f"/DCOD1_VERIFY_ACTOR_FRAME={verify}",
                             f"/DCOD1_GSC_TEST_WIP={campaign}","actor-entry.c","/link","/incremental:no","/stack:8388608"],
                            check=True,cwd=path)
             subprocess.run([path/"actor-entry.exe"],check=True,cwd=path)
+        (path/"actor-shadow.c").write_text(shadow_body(path/"src/game"), encoding="utf-8")
+        subprocess.run(["cl","/nologo","/W3","/MT","/std:c11",*flags,
+                        "/D_CRT_SECURE_NO_WARNINGS","/Isrc/game","/Isrc/game/cod1_gsc",
+                        "/DCOD1_GSC_TEST_WIP=1","/DCOD1_VERIFY_ACTOR_FRAME=1",
+                        "actor-shadow.c","/link","/incremental:no","/stack:8388608"],
+                       check=True,cwd=path)
+        subprocess.run([path/"actor-shadow.exe"],check=True,cwd=path)
 
 
 if __name__=="__main__":

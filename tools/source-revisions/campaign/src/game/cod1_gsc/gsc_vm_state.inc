@@ -38,11 +38,30 @@ static int returning_body_current(GscRuntime *r,Task *t,uint64_t root){
     if(ok!=0)return rfail(r,0,"unexpected retained body result");
     entity_task_retire(r,t);return 0;
 }
-static int entity_certificate_current(GscRuntime *r,Task *task) {
-    GscEntityExecutionCertificate copy;int current;uint64_t time_root;
+/* The VM is always responsible for actual Actor ownership, including
+ * task retirement and the post-call time-root check. The ordinary
+ * certificate and the synchronous Session reader share this operation. */
+static int entity_owner_current(GscRuntime *r,Task *task,uint64_t time_root){
+    GscEntityExecutionCertificate copy;int current;
+    if(!task->certificate.serial)return 1;
+    if(task->status==TASK_DEAD)return 0;
+    if(r->entity_prepare_busy||r->entity_certificate_busy)
+        return rfail(r,0,"entity execution certificate callback reentered");
+    copy=task->certificate;r->entity_certificate_busy=1;
+    current=copy.current(&copy.owner,copy.serial);
+    r->entity_certificate_busy=0;
+    if(!r237_owner_current(r,time_root))return rfail(r,0,"time-root changed during entity execution certificate");
+    if(r->error[0])return 0;
+    if(current!=0&&current!=1)return rfail(r,0,"invalid entity execution certificate result");
+    if(!current){entity_task_retire(r,task);}
+    return current;
+}
+static int entity_certificate_read(GscRuntime *r,Task *task,
+    GscActivationReader open,int *native) {
+    int current;uint64_t time_root;
     if(!task)return 1;
     if(!r237_owner_enter(r,&time_root))return rfail(r,0,"Task has no current time-root allocation");
-    if(!developer_runtime_current(r))return 0;
+    if(!developer_runtime_read(r,open,native))return 0;
     if(!r237_owner_current(r,time_root))return rfail(r,0,"time-root changed during developer validation");
     /* GscMapDeveloperCurrent checks the live campaign program before its
      * final synchronous cvar reads. Only GAME's matching native binding
@@ -74,6 +93,7 @@ static int entity_certificate_current(GscRuntime *r,Task *task) {
                 animation_namespace_scope(r);
         }
     }
+    if(native&&(!checkedProgram||!time_root))*native=0;
     if(r->anim_data_enabled&&!checkedProgram&&!anim_data_current(r,task))return 0;
     if(!r237_owner_current(r,time_root))return rfail(r,0,"time-root changed during animation validation");
     if(task->map_certificate.receipt) {
@@ -96,18 +116,10 @@ static int entity_certificate_current(GscRuntime *r,Task *task) {
         if(!returning_body_current(r,task,time_root))return 0;
         if(returning_self(r,task,&task->certificate.owner))return 1;
     }
-    if(!task->certificate.serial)return 1;
-    if(task->status==TASK_DEAD)return 0;
-    if(r->entity_prepare_busy||r->entity_certificate_busy)
-        return rfail(r,0,"entity execution certificate callback reentered");
-    copy=task->certificate;r->entity_certificate_busy=1;
-    current=copy.current(&copy.owner,copy.serial);
-    r->entity_certificate_busy=0;
-    if(!r237_owner_current(r,time_root))return rfail(r,0,"time-root changed during entity execution certificate");
-    if(r->error[0])return 0;
-    if(current!=0&&current!=1)return rfail(r,0,"invalid entity execution certificate result");
-    if(!current){entity_task_retire(r,task);}
-    return current;
+    return entity_owner_current(r,task,time_root);
+}
+static int entity_certificate_current(GscRuntime *r,Task *task) {
+    return entity_certificate_read(r,task,NULL,NULL);
 }
 static int entity_task_current(GscRuntime *r) {
     if(r->state_arena_busy||r->entity_prepare_busy||r->entity_certificate_busy)
@@ -277,8 +289,8 @@ static void state_fields_retire_entity(GscRuntime *r,const GscEntityRef *owner) 
             state_field_erase(r,n);
     }
 }
-static int state_field_value(GscRuntime *r,const Value *receiver,const char *name,
-                             int line,Value *out,int property,int *checked) {
+static int state_field_value_read(GscRuntime *r,const Value *receiver,const char *name,
+                                  int line,Value *out,int property,int *checked,int entry) {
     int index,classified=0;
     if(checked)*checked=0;
     if(r->executing_task&&r->executing_task->status==TASK_DEAD)return 0;
@@ -287,7 +299,8 @@ static int state_field_value(GscRuntime *r,const Value *receiver,const char *nam
          * All provider paths below discard it before dispatch. */
         /* Only the resumed native read path supplies checked, immediately
          * after state_receiver_after_entry. Ordinary reads pass 0. */
-        int native=entity_field_classify_read(r,&receiver->entity,name,line,&classified,checked!=NULL);
+        int native=entity_field_classify_read(r,&receiver->entity,name,line,&classified,
+            checked?(eval_run(entry)?EVAL_RUN:EVAL_LOCAL):0);
         if(native<0)return 0;
         if(native==GSC_ENTITY_FIELD_REFERENCE || native==GSC_ENTITY_FIELD_ASSIGNABLE_REFERENCE)
             return entity_field_read_reference(r,&receiver->entity,name,line,out,checked);
@@ -308,6 +321,10 @@ static int state_field_value(GscRuntime *r,const Value *receiver,const char *nam
     if(checked)*checked=classified;
     return 1;
 }
+static int state_field_value(GscRuntime *r,const Value *receiver,const char *name,
+                             int line,Value *out,int property,int *checked) {
+    return state_field_value_read(r,receiver,name,line,out,property,checked,0);
+}
 static int state_field_read(GscRuntime *r,const Value *receiver,const char *name,
                             int line,Value *out) {
     int property=control_property_descriptor(r->program,name);
@@ -316,8 +333,8 @@ static int state_field_read(GscRuntime *r,const Value *receiver,const char *name
     if(!state_field_receiver(r,receiver,name,line))return 0;
     return state_field_value(r,receiver,name,line,out,property,NULL);
 }
-static int state_field_write(GscRuntime *r,const Value *receiver,const char *name,
-                             const Value *value,int line) {
+static int state_field_commit(GscRuntime *r,const Value *receiver,const char *name,
+                              const Value *value,int line,int entry) {
     StateField copy;int n,index,property=control_property_descriptor(r->program,name);
     if(receiver&&receiver->kind==V_HUDELEM)return hud_field_write(r,receiver,name,value,line);
     if(receiver&&receiver->kind==V_VEHICLE_NODE&&vehicle_node_field_builtin(name))return rfail(r,line,"vehicle-node builtin field write is not qualified");
@@ -331,7 +348,19 @@ static int state_field_write(GscRuntime *r,const Value *receiver,const char *nam
         value->kind>(r->objectives_enabled?V_LOCALIZED_STRING:r->function_refs_enabled?V_FUNCTION:r->arrays_enabled?V_ARRAY:V_LEVEL)))
         return rfail(r,line,"invalid state field value or name");
     if(value->kind==V_FUNCTION&&!function_value_valid(r,value))return rfail(r,line,"invalid function reference state value");
-    if(!state_field_receiver(r,receiver,name,line))return 0;
+    /* A direct plain store can consume the pending expression's proof.
+     * Always validate the actual receiver and its allocation, including
+     * when the opening guard covered this exact Actor. The assignment
+     * ends the run unconditionally before any setter is invoked. */
+    if(eval_run(entry)&&receiver&&(receiver->kind==V_LEVEL||receiver->kind==V_ENTITY)&&
+       !r->error[0]&&!r->state_arena_busy&&!r->entity_prepare_busy&&!r->entity_certificate_busy){
+#if GSC_EVAL_VERIFY
+        if(!entity_task_current(r))return rfail(r,line,"field assignment lost its task");
+#endif
+        if(!state_receiver_after_entry(r,receiver,line,NULL))return 0;
+    }else{
+        if(!state_field_receiver(r,receiver,name,line))return 0;
+    }
     if(r->executing_task&&r->executing_task->status==TASK_DEAD)return 1;
     if(receiver->kind==V_ENTITY) {
         /* state_field_receiver just renewed the task and this receiver.
@@ -364,6 +393,10 @@ static int state_field_write(GscRuntime *r,const Value *receiver,const char *nam
      for(n=0;n<r->state_field_capacity;n++)if(!r->state_fields[n].used){index=n;break;}
      if(index<0)return rfail(r,line,"state arena reserved slot unavailable");}
     state_field_publish(r,index,&copy);return 1;
+}
+static int state_field_write(GscRuntime *r,const Value *receiver,const char *name,
+                             const Value *value,int line) {
+    return state_field_commit(r,receiver,name,value,line,0);
 }
 /* The event owner is a pending wait, not self. Keep both initial ownership and
  * temporary receiver-call contexts alive across sleep/events/frame unwinding.
@@ -463,6 +496,20 @@ static int actor_query_entry(const GscRuntime *r,const Task *t,const GscEntityRe
         readonly_certificate_matches(&c->developer_program,&r->anim_data)&&
         readonly_context_selected(r,t);
 }
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+/* Called only on the current invocation of an exact map Actor reader.
+ * Session checked its namespace, live program, developer controls, map and
+ * Actor program in that order. No validation result is stored on the
+ * runtime or task. The allocation remains a separate read below the
+ * command-specific guard. */
+static int actor_frame_task_current(GscRuntime *r,Task *task){
+    uint64_t stamp;
+    if(r->state_arena_busy||r->entity_prepare_busy||r->entity_certificate_busy)
+        return rfail(r,0,"entity access during guarded host preparation");
+    if(!r237_owner_enter(r,&stamp))return rfail(r,0,"Task has no current time-root allocation");
+    return entity_owner_current(r,task,stamp);
+}
+#endif
 /* Qualify the provider without invoking an offered callback. The result
  * lives on the stack of a single current() and may only be used after the
  * actual task, namespace, receiver and call-scope checks have succeeded. */

@@ -194,6 +194,8 @@ static int GscTestEntityModeValue(void){
  return mode>=1&&mode<=47?mode:0;
 }
 #include "module_read.inc"
+#define COD1_GSC_TEST_WIP 1
+#define COD1_GSC_EVAL_SCOPE 1
 #include "developer.inc"
 static void mutate_seal(void){
  assert(flipAt<sizeof(gscNativeProgram.image));
@@ -443,7 +445,8 @@ static void check_live_match(void){
  }
  printf("PASS program bounded live values %u comparisons\n",comparisons);
 }
-static void check_integer_reply(void){
+static void check_integer_reply(int activation){
+ GscMapExecutionCertificate cert={19,GscMapDeveloperCurrent};
  int fault;
  checkReply=1;badSlot=0;controlsMode=0;
  for(fault=0;fault<=12;fault++){
@@ -459,7 +462,10 @@ static void check_integer_reply(void){
   if(fault==10)gscTestMapEpoch++;
   if(fault==11)badSlot=5;
   if(fault==12)G_Cod1AcceptProgramControls(1);
-  int ok=GscMapDeveloperCurrent(19);
+  int confirmed=1;
+  int ok=activation?G_Cod1ProgramActivation(&cert,&confirmed):GscMapDeveloperCurrent(19);
+  if(activation)assert(confirmed==(fault==0));
+  if(fault==6)assert(reads==5);
   assert(ok==(fault==0||fault==1||fault==2||fault==6||fault==12));
   assert(engineCalls==1&&replyCalls==(fault!=12)&&lookups==5);
   assert(!gscTestEarlyProgram.busy);
@@ -480,6 +486,60 @@ static void check_integer_reply(void){
  checkReply=0;GscMapDeveloperReset();dllEntry(dispatch);reset(0);
  puts("PASS 13 private integer reply cases, expiration, malformed size, reentry and V1 fallback");
 }
+/* Reuse all 13 negotiated-value controls, with a stale positive in the
+ * destination. No direct or fallback path may run the gate twice. */
+static int foreignCalls;
+static int foreign(uint64_t token){
+ ++foreignCalls;
+ if(token==20)return -1;
+ if(token==19)return GscMapDeveloperCurrent(token);
+ return 0;
+}
+static void check_activation(void){
+ GscMapExecutionCertificate cert={19,GscMapDeveloperCurrent};
+ int confirmed;
+ checkReply=1;controlsMode=0;
+ dllEntry(dispatch);G_Cod1AcceptProgramControls(1);
+ assert(G_Cod1AcceptProgramValues(MAX_CVAR_VALUE_STRING,COD1_PROGRAM_CONTROLS_TREES,
+                                 sizeof(cod1ProgramValues_t))==COD1_PROGRAM_VALUES_API);
+ reset(0);engineCalls=replyCalls=moduleReads=settingReads=0;confirmed=1;
+ gscMapDeveloper.token=19;gscMapDeveloper.session=gscTestSession;
+ gscMapDeveloper.enabled=1;gscMapDeveloper.epoch=epoch;
+ assert(!G_Cod1ProgramActivation(NULL,&confirmed)&&!confirmed);
+ cert.current=NULL;confirmed=1;
+ assert(!G_Cod1ProgramActivation(&cert,&confirmed)&&!confirmed);
+ cert.current=foreign;confirmed=1;
+ assert(G_Cod1ProgramActivation(&cert,&confirmed)==1&&!confirmed&&foreignCalls==1&&replyCalls==1);
+ cert.receipt=20;confirmed=1;
+ assert(G_Cod1ProgramActivation(&cert,&confirmed)==-1&&!confirmed&&foreignCalls==2);
+ cert.receipt=0;confirmed=1;
+ assert(G_Cod1ProgramActivation(&cert,&confirmed)==0&&!confirmed&&foreignCalls==3);
+ cert.current=GscMapDeveloperCurrent;cert.receipt=20;confirmed=1;
+ assert(!G_Cod1ProgramActivation(&cert,&confirmed)&&!confirmed);
+ cert.receipt=19;gscMapDeveloper.session=pool+1;confirmed=1;
+ assert(!G_Cod1ProgramActivation(&cert,&confirmed)&&!confirmed);
+ gscMapDeveloper.session=pool;gscMapDeveloper.epoch++;confirmed=1;
+ assert(!G_Cod1ProgramActivation(&cert,&confirmed)&&!confirmed);
+ --gscMapDeveloper.epoch;assert(engineCalls==1);
+ assert(G_Cod1ProgramActivation(&cert,NULL)&&replyCalls==2);
+ assert(G_Cod1ProgramActivation(&cert,&confirmed)&&confirmed&&replyCalls==3);
+ liveDeveloper=0;
+ assert(!G_Cod1ProgramActivation(&cert,&confirmed)&&!confirmed&&replyCalls==4);
+ liveDeveloper=1;assert(G_Cod1ProgramActivation(&cert,&confirmed)&&confirmed&&replyCalls==5);
+ liveSave=1;assert(!G_Cod1ProgramActivation(&cert,&confirmed)&&!confirmed&&replyCalls==6);
+ liveSave=0;assert(!moduleReads&&!settingReads);
+ /* A known developer with changed key order, or a program captured
+  * under an arbitrary provider, may succeed only as an ordinary read. */
+ unsigned tmp=gscNativeProgram.live[0];
+ gscNativeProgram.live[0]=gscNativeProgram.live[1];gscNativeProgram.live[1]=tmp;confirmed=1;
+ assert(G_Cod1ProgramActivation(&cert,&confirmed)&&!confirmed&&reads==5&&replyCalls==6);
+ assert(settingReads==1&&moduleReads==1);
+ reset(1);confirmed=1;
+ assert(G_Cod1ProgramActivation(&cert,&confirmed)&&!confirmed&&replyCalls==6);
+ assert(settingReads==2&&moduleReads==2);
+ checkReply=0;GscMapDeveloperReset();dllEntry(dispatch);reset(0);
+ puts("PASS activation, 13 private replies, foreign callbacks, refusal, reuse and fallback");
+}
 void check_map_owner(void);
 int main(void){
  int n,m,cases=0;
@@ -487,7 +547,9 @@ int main(void){
  check_pure();
  check_lane_edges();
  check_live_match();
- check_integer_reply();
+ check_integer_reply(0);
+ check_integer_reply(1);
+ check_activation();
  /* Exercise the actual GAME developer callback that vouches for the
   * animation program. Check order, cancellation and repeated reads. */
  reset(0);controlsMode=1;bulkReads=moduleReads=settingReads=0;

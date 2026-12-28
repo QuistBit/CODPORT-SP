@@ -29,11 +29,27 @@ typedef struct {GscRuntime*r;Task*task;uint64_t serial,instance;int now,checking
 static int actor_drop_scope(const ActorDropLease*l){GscRuntime*r=l->r;return !l->cancelled&&r&&!r->error[0]&&r->entity_method_busy&&r->actor_drop_enabled&&r->array_token==l->instance&&r->now_ms==l->now&&r->executing_task==l->task&&l->task&&l->task->serial==l->serial&&l->task->status!=TASK_DEAD&&animation_namespace_scope(r)&&!memcmp(&r->actor_drop,&l->host,sizeof(l->host))&&!memcmp(l->input,&l->copy,sizeof(l->copy));}
 static int actor_drop_current(void*opaque){ActorDropLease*l=opaque;int ok;if(!actor_drop_scope(l))return 0;if(l->checking){l->cancelled=1;return 0;}l->checking=1;ok=entity_task_current(l->r)&&actor_drop_scope(l)&&anim_data_current(l->r,l->task)&&actor_drop_scope(l)&&state_entity_live(l->r,&l->copy.entity)==1&&actor_drop_scope(l)&&entity_task_current(l->r)&&actor_drop_scope(l);l->checking=0;return ok;}
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+/* A private second calling convention for this lease. Only the exact
+ * Session reader can select this entry. No handoff across host.invoke,
+ * mutation, a profiler observer, or a retained body. */
+static int actor_drop_from_frame(void *ctx){
+    ActorDropLease *l=ctx;
+    GscRuntime *r=l->r;
+    int ok;
+    if(!actor_drop_scope(l)||l->checking||!actor_query_entry(r,l->task,&l->copy.entity))
+        return actor_drop_current(ctx);
+    l->checking=1;
+    ok=actor_frame_task_current(r,l->task)&&actor_drop_scope(l)&&
+        state_entity_live_read(r,&l->copy.entity,1)==1&&actor_drop_scope(l);
+    l->checking=0;
+    return ok;
+}
 /* Recognise the actual lease before the first outer owner runs. Do not
  * call a borrowed reader, inspect a substituted context or grant an
- * ordinary script a certificate. Both callbacks still run in full. */
+ * ordinary script a certificate. D3 requests identity only. Session
+ * alone may select the local continuation for a single verified read. */
 int gsc_runtime_actor_drop_reader(const GscRuntime *r,const GscActorDropHost *expected,
-    const GscActorDropRequest *request,int (*current)(void *),void *ctx){
+    const GscActorDropRequest *request,int (*current)(void *),void *ctx,int (**frame)(void *)){
     extern int gsc_session_actor_receiver_read(const GscRuntime *,const GscReadOnlyContext *,
         void *,int (*)(void *,const GscEntityRef *),const GscEntityRef *);
     const ActorDropLease *l=ctx;
@@ -44,13 +60,15 @@ int gsc_runtime_actor_drop_reader(const GscRuntime *r,const GscActorDropHost *ex
        r->entity_prepare_busy||r->entity_certificate_busy||!r->program||
        l->r!=r||l->input!=request||l->checking||!actor_drop_scope(l))return 0;
     t=l->task;
-    return t->status==TASK_READY&&!t->context_retired&&
+    int ready=t->status==TASK_READY&&!t->context_retired&&
         actor_same_native_reader(r,t,&request->entity)&&
         (!t->map_certificate.receipt||
          readonly_certificate_matches(&t->map_certificate,&r->readonly_context.map)||
          readonly_certificate_matches(&t->map_certificate,&r->readonly_context.animation))&&
         gsc_session_actor_receiver_read(r,&r->readonly_context,r->entities.user,
             r->entities.validate,&request->entity);
+    if(ready&&frame)*frame=actor_drop_from_frame;
+    return ready;
 }
 #endif
 static int actor_drop_invoke(GscRuntime*r,const Value*receiver,const Value*args,int argc,int line){GscActorDropRequest q;ActorDropLease l;char error[384];const char*end;int ok;
