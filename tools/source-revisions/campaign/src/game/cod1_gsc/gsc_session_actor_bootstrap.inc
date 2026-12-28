@@ -91,10 +91,31 @@ int gsc_session_select_r203_actor_bootstrap(GscSession *s,const GscSessionActorB
     s->actor_bootstrap=copy;s->access=copy.access;s->actor_bootstrap_enabled=1;return 1;
 }
 #include "gsc_session_actor_cache.inc"
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+/* Implemented in GAME as two identity comparisons. It never invokes a
+ * supplied provider or inspects a module name. */
+extern int G_Cod1NativeProgramReader(int (*)(void *,uint64_t,uint64_t),void *);
+#endif
 static int session_actor_program_current(GscSession*s){
  GscSessionActorProgramPlan copy;int ok;
  if(!s||s->abort_requested)return 0;if(!s->actor_program_enabled)return 1;
  if(s->actor_program_busy){s->abort_requested=1;session_terminal(s,"actor program declaration reentered");return 0;}
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+ /* Only the known Cod1ActorProgramCurrent with NULL user can take this
+  * path. It reads GAME scalars and receives no pointer into Session.
+  * Keep both frame checks, including placed-row reads, in every caller.
+  * A replacement provider still gets the complete snapshot fence. */
+ if(s->busy&&s->view.state==GSC_SESSION_RUNNING&&!s->view.error[0]&&s->runtime&&
+    s->map_actor_program_enabled&&s->actor_bootstrap_enabled&&s->root_map_enabled&&
+    s->actor_program.epoch==s->root_map.receipt&&
+    s->actor_program.receipt==s->actor_bootstrap.map_certificate.receipt&&
+    G_Cod1NativeProgramReader(s->actor_program.current,s->actor_program.user)){
+    s->actor_program_busy=1;
+    ok=s->actor_program.current(NULL,s->actor_program.epoch,s->actor_program.receipt);
+    s->actor_program_busy=0;
+    return ok==1&&!s->abort_requested;
+ }
+#endif
  copy=s->actor_program;s->actor_program_busy=1;ok=copy.current(copy.user,copy.epoch,copy.receipt);s->actor_program_busy=0;
  return ok==1&&!s->abort_requested&&R242ExactATRBytesEqual(&copy,&s->actor_program,sizeof(copy));
 }

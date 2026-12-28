@@ -79,5 +79,23 @@
     "group": "VM",
     "actor": "-1",
     "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+    "name": "session_actor_program_current",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "    ok=s->actor_program.current(NULL,s->actor_program.epoch,s->actor_program.receipt);",
+        "before": "\n    C1PERF_WORK(\"plan_live_bytes\",sizeof(s->actor_program));\n"
+      },
+      {
+        "anchor": " copy=s->actor_program;s->actor_program_busy=1;ok=copy.current(copy.user,copy.epoch,copy.receipt);s->actor_program_busy=0;",
+        "before": "\n C1PERF_WORK(\"actor_plan_copy\",sizeof(copy));\n"
+      }
+    ]
   }
 ]
