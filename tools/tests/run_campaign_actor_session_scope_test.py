@@ -145,7 +145,10 @@ def functions():
     start = source.index("static int session_map_actor_animation_scope(")
     first = source.rindex("typedef struct {", 0, start)
     end = source.index("static int session_map_actor_animation_begin(", start)
-    return source[first:start], program + "\n" + source[start:end]
+    ns = (VM / "gsc_session_animation_namespace.inc").read_text(encoding="utf-8")
+    begin = ns.index("static int session_animation_namespace_overlap(")
+    overlap = ns[begin:ns.index("\n}", begin) + 2] + "\n"
+    return overlap + source[first:start], program + "\n" + source[start:end]
 
 
 def variant(code, prefix, comparison):

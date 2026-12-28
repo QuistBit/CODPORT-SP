@@ -42,7 +42,7 @@ typedef struct {
  char order[128];
 } Observation;
 static Observation actual;
-static int planChecks;
+static int planChecks,requestChecks;
 static void event(char c){
  size_t n=strlen(actual.order);
  assert(n<sizeof(actual.order)-1);
@@ -50,6 +50,7 @@ static void event(char c){
 }
 static int checkedBytes(const void *a,const void *b,size_t n){
  if(n==sizeof(s.actor_program))++planChecks;
+ if(n==sizeof(req))++requestChecks;
  return R242ExactATRBytesEqual(a,b,n);
 }
 static int Cod1ActorPrefixOwner(void){
@@ -82,6 +83,8 @@ static int foreign(void *user,uint64_t epoch,uint64_t receipt){
   if(foreignAction==3)s.abort_requested=1;
   if(foreignAction==4)return 0;
   if(foreignAction==5)++running->forwardedOwner.generation;
+  if(foreignAction==6)((unsigned char*)&running->q)[indexByte]^=1;
+  if(foreignAction==7)((unsigned char*)&req)[indexByte]^=1;
  }
  return !user&&epoch==83&&receipt==405;
 }
@@ -133,7 +136,7 @@ static void init(SessionMapActorAnimationLease *l){
  memset(&s,0,sizeof(s));memset(l,0,sizeof(*l));memset(&owner,0,sizeof(owner));
  memset(&req,0x39,sizeof(req));memset(&actual,0,sizeof(actual));
  memset(&cod1ActorPrefix,0,sizeof(cod1ActorPrefix));
- remembered=planChecks=0;actorLive=1;
+ remembered=planChecks=requestChecks=0;actorLive=1;
  cod1ActorPrefix.epoch=83;cod1ActorPrefix.receipt=405;
  cod1ActorPrefix.enabled=cod1ActorPrefix.declarationsReady=cod1ActorPrefix.prepassReady=1;
  s.busy=s.map_actor_animations_enabled=s.actor_animations_enabled=s.map_actor_program_enabled=1;
@@ -157,6 +160,18 @@ static void init(SessionMapActorAnimationLease *l){
  case 7:s.actor_map_busy=1;break;
  case 8:cod1ActorPrefix.closed=1;break;
  case 9:++s.root_map.receipt;l->map=s.root_map;break;
+ /* The entry image matches until checking is set. Both old and new
+  * paths must refuse these aliases before the first frame callback. */
+ case 34:
+  l->input=(const GscEntityRef*)(const void*)&l->now;
+  memcpy(&l->owner,l->input,sizeof(l->owner));
+  memcpy(&l->forwardedOwner,&l->owner,sizeof(l->owner));
+  break;
+ case 35:
+  l->borrowed=(const GscActorAnimationRequest*)(const void*)l;
+  memcpy(&l->original,l,sizeof(l->original));break;
+ case 36:++l->forwardedOwner.slot;l->checking=1;break;
+ case 37:l->checking=1;break;
  }
 }
 static void run(Observation*out,int current){
@@ -172,6 +187,7 @@ static void check(int test){
  Observation original,changed;int originalBytes;
  scenario=test;
  run(&original,0);originalBytes=planChecks;
+ if(test<=3)assert(requestChecks==18);
  run(&changed,1);
  if(memcmp(&original,&changed,sizeof(changed))){
   printf("test=%d phase=%d offset=%d old='%s' new='%s'\n",test,phase,indexByte,original.order,changed.order);
@@ -179,7 +195,7 @@ static void check(int test){
  }
  if(test<=3){
   assert(original.ok&&original.frames==4&&original.headers==4&&original.command==1&&original.actors==2);
-  assert(originalBytes==2&&!planChecks);
+  assert(originalBytes==2&&!planChecks&&requestChecks==12);
   if(test==0)assert(original.plans==4&&original.slow==1&&original.refresh==1);
   if(test==1)assert(original.plans==4&&!original.slow&&!original.refresh);
   if(test==2)assert(original.plans==4&&original.slow==4&&original.refresh==4);
@@ -190,6 +206,8 @@ static void check(int test){
  if(test==12)assert(!changed.ok&&changed.slow==phase&&changed.refresh==phase-1);
  if(test==29)assert(changed.ok&&changed.slow==2&&changed.refresh==2);
  if(foreignAction||test>=30)assert(!changed.ok);
+ if(test==34||test==35)assert(!changed.frames&&!changed.checking&&!changed.cancelled);
+ if(test==36||test==37)assert(!changed.frames&&changed.checking&&changed.cancelled==(test==37));
  ++total;
 }
 int main(void){
@@ -197,10 +215,13 @@ int main(void){
  for(phase=1;phase<=4;phase++)for(int i=10;i<20;i++)check(i);
  for(int i=20;i<30;i++)check(i);
  for(int i=30;i<=33;i++)for(indexByte=0;indexByte<(int)sizeof(req);indexByte++)check(i);
+ for(int i=34;i<=37;i++)check(i);
  for(foreignStep=1;foreignStep<=2;foreignStep++){
   foreignAction=1;
   for(indexByte=0;indexByte<(int)sizeof(s.actor_program);indexByte++)check(4);
   for(foreignAction=2;foreignAction<=5;foreignAction++)check(4);
+  for(foreignAction=6;foreignAction<=7;foreignAction++)
+   for(indexByte=0;indexByte<(int)sizeof(req);indexByte++)check(4);
  }
  printf("PASS %u ordered pairs. Four map reads on hits, repeated misses and refresh. Plan=%u request=%u\n",
         total,(unsigned)sizeof(s.actor_program),(unsigned)sizeof(req));
@@ -221,19 +242,31 @@ def fixture():
  struct {GscMapExecutionCertificate map_certificate;unsigned placed_count;}actor_bootstrap;
  GscSessionActorProgramPlan actor_program;""")
     src = header + lease + STUBS
+    src += function(read(vm + "gsc_session_animation_namespace.inc"), "session_animation_namespace_overlap")
     for name in ("Cod1ActorProgramCurrent", "G_Cod1NativeProgramReader", "Cod1ActorBspCohortCurrent"):
         src += function(game, name)
     src += function(boot, "session_actor_map_current")
     src += function(frame, "session_r237_frame_resources_current")
     src += "#define R242ExactATRBytesEqual checkedBytes\n" + REFERENCE
     src += "#define COD1_GSC_TEST_WIP 1\n" + function(boot, "session_actor_program_current")
-    src += "#undef COD1_GSC_TEST_WIP\n"
     src += function(resources, "session_map_actor_animation_scope")
     pair = function(resources, "session_map_actor_animation_resources")
     current = function(resources, "session_map_actor_animation_current")
     src += pair + current
-    src += (pair + current).replace("session_map_actor_animation_resources", "prior_resources").replace(
-        "session_map_actor_animation_current", "prior_current").replace("session_actor_program_current", "prior_program")
+    src += "#undef COD1_GSC_TEST_WIP\n" + r"""
+static int prior_resources(const SessionMapActorAnimationLease*l){
+ return session_map_actor_animation_scope(l)&&session_r237_frame_resources_current(l->s)&&
+  session_map_actor_animation_scope(l)&&prior_program(l->s)&&
+  session_map_actor_animation_scope(l)&&session_r237_frame_resources_current(l->s)&&session_map_actor_animation_scope(l);
+}
+static int prior_current(void*u){
+ SessionMapActorAnimationLease*l=u;int ok;
+ if(!session_map_actor_animation_scope(l))return 0;
+ if(l->checking){l->cancelled=1;return 0;}l->checking=1;
+ ok=prior_resources(l)&&l->current(l->context)==1&&prior_resources(l);
+ l->checking=0;return ok;
+}
+"""
     return src + CASES
 
 

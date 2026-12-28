@@ -43,16 +43,31 @@ static int session_map_actor_animation_scope(const SessionMapActorAnimationLease
   !memcmp(l->input,&l->owner,sizeof(l->owner))&&!memcmp(&l->forwardedOwner,&l->owner,sizeof(l->owner))&&
   (!l->borrowed||(R242ExactATRBytesEqual(l->borrowed,&l->original,sizeof(l->original))&&R242ExactATRBytesEqual(&l->q,&l->expected,sizeof(l->q))));
 }
-static int session_map_actor_animation_resources(const SessionMapActorAnimationLease*l){
- return session_map_actor_animation_scope(l)&&session_r237_frame_resources_current(l->s)&&
-  session_map_actor_animation_scope(l)&&session_actor_program_current(l->s)&&
-  session_map_actor_animation_scope(l)&&session_r237_frame_resources_current(l->s)&&session_map_actor_animation_scope(l);
+static int session_map_actor_animation_resources(const SessionMapActorAnimationLease*l,int entered){
+ int native=0;
+ if((!entered&&!session_map_actor_animation_scope(l))||
+    !session_r237_frame_resources_current(l->s)||!session_map_actor_animation_scope(l))return 0;
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+ extern int G_Cod1NativeProgramReader(int (*)(void *,uint64_t,uint64_t),void *);
+ /* Identify the actual reader AFTER the frame callback. The native
+  * reader takes two scalars, has no user data and changes neither the
+  * request nor Session. A replacement still needs its own exit check. */
+ native=G_Cod1NativeProgramReader(l->s->actor_program.current,l->s->actor_program.user);
+#endif
+ return session_actor_program_current(l->s)&&(native||session_map_actor_animation_scope(l))&&
+  session_r237_frame_resources_current(l->s)&&session_map_actor_animation_scope(l);
 }
 static int session_map_actor_animation_current(void*u){
- SessionMapActorAnimationLease*l=u;int ok;
+ SessionMapActorAnimationLease*l=u;int ok,entered;
  if(!session_map_actor_animation_scope(l))return 0;
  if(l->checking){l->cancelled=1;return 0;}l->checking=1;
- ok=session_map_actor_animation_resources(l)&&l->current(l->context)==1&&session_map_actor_animation_resources(l);
+ /* Only checking changed since entry. Repeat the check if that write
+  * can be observed through either borrowed span. Never carry the entry
+  * check across current() or a frame callback. */
+ entered=!session_animation_namespace_overlap(&l->checking,sizeof(l->checking),l->input,sizeof(*l->input))&&
+         !session_animation_namespace_overlap(&l->checking,sizeof(l->checking),l->borrowed,sizeof(*l->borrowed));
+ ok=session_map_actor_animation_resources(l,entered)&&l->current(l->context)==1&&
+    session_map_actor_animation_resources(l,0);
  l->checking=0;return ok;
 }
 static int session_map_actor_animation_begin(GscSession*s,const GscEntityRef*input,uint64_t identity,int now,
