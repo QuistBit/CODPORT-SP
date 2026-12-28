@@ -68,7 +68,8 @@ static int record(void *user, const GscEntityRef *ref, const float xyz[3], char 
     return 1;
 }
 
-static void prepare_profile(Trial *t, const char *source, int stack, int cow) {
+static void prepare_effects(Trial *t, const char *source, int stack, int cow,
+                            GscFogCallback callback, void *context) {
     GscEntityHost entities = {t, lookup, record, validate};
     GscEntityAccessHost access = {0};
     GscEntityControlHost controls = {0};
@@ -88,7 +89,7 @@ static void prepare_profile(Trial *t, const char *source, int stack, int cow) {
     require(t, gsc_program_select_r243_thread_start(t->program), "enable child threads");
     require(t, gsc_module_compile(t->program, "probe", module, t->why, sizeof(t->why)), "parse");
     require(t, gsc_program_link_with_names(t->program, "probe", t->why, sizeof(t->why)), "link");
-    t->vm = gsc_runtime_new_with_names(t->program, fog, NULL, &entities, &access, &controls, NULL, NULL,
+    t->vm = gsc_runtime_new_with_names(t->program, callback, context, &entities, &access, &controls, NULL, NULL,
                                        NULL, t->why, sizeof(t->why));
     require(t, t->vm != NULL, "create runtime");
     if (cow) {
@@ -100,6 +101,10 @@ static void prepare_profile(Trial *t, const char *source, int stack, int cow) {
     require(t, gsc_runtime_select_r243_thread_start(t->vm), "select child threads");
     if (stack)
         require(t, gsc_runtime_select_stack_vm(t->vm, t->why, sizeof(t->why)), "select stack VM");
+}
+
+static void prepare_profile(Trial *t, const char *source, int stack, int cow) {
+    prepare_effects(t, source, stack, cow, fog, NULL);
 }
 
 static void prepare(Trial *t, const char *source, int stack) {
@@ -146,7 +151,7 @@ static void relay(int stack, int equal) {
     finish(&t);
 }
 
-static void order_profile(int stack, int expected_method_order) {
+static void order_profile(int stack, int expected_call_order) {
     Trial t;
     prepare(&t,
             "main(){level.order=0;receiver() setorigin(argument());report(level.order);}"
@@ -156,7 +161,7 @@ static void order_profile(int stack, int expected_method_order) {
     require(&t, gsc_start(t.vm), "run native method");
     expect(&t, 0, 9);
     /* ENGINE 457447 emits args before receiver (457453). */
-    expect(&t, 1, expected_method_order);
+    expect(&t, 1, expected_call_order);
     require(&t, t.count == 2, "method called once");
     finish(&t);
 
@@ -167,7 +172,7 @@ static void order_profile(int stack, int expected_method_order) {
         stack);
     require(&t, gsc_start(t.vm), "run native global");
     expect(&t, 0, 8);
-    expect(&t, 1, stack ? 21 : 12);
+    expect(&t, 1, expected_call_order);
     finish(&t);
 }
 
@@ -372,7 +377,7 @@ static void stopped_error(int stack) {
     gsc_runtime_free(t.vm);
     gsc_program_free(t.program);
 }
-static void vector_order(int stack) {
+static void vector_order_profile(int stack, int expected_order) {
     Trial t;
     prepare(
         &t,
@@ -381,8 +386,11 @@ static void vector_order(int stack) {
         stack);
     require(&t, gsc_start(t.vm), "start vector order");
     expect(&t, 0, 123);
-    expect(&t, 1, stack ? 321 : 123);
+    expect(&t, 1, expected_order);
     finish(&t);
+}
+static void vector_order(int stack) {
+    vector_order_profile(stack, stack ? 321 : 123);
 }
 static void index_order(int stack) {
     Trial t;

@@ -841,15 +841,14 @@ script_call:
                 done=1;break;
             }
             if(node->phase==RESULTS_CALL_WAIT)return rfail(r,line,"callee result is unavailable");
-            /* ENGINE 457447 emits native method arguments through 456930
-             * (right to left) before 457453 emits the receiver. Keep the
-             * destination in source order. The cursor reserves a child;
-             * the receiver remains uncaptured while any argument sleeps.
-             * Free native functions and vector operands have separate paths. */
+            /* 45717C (0x22), 457447 (0x23) and 457AEC (vector, 0x56)
+             * emit the reversed expression list. Reserve the source slot
+             * before descending. Methods evaluate the receiver after all
+             * operands, including those which suspend. */
             argc=e->kind==E_ISDEFINED?1:e->argc;
             if(argc<0||argc>MAX_PARAMS)return rfail(r,line,"invalid expression arity");
             if(node->argument<argc) {
-                k=(script||e->kind==E_METHOD_CALL)?argc-1-node->argument++:node->argument++;
+                k=argc-1-node->argument++;
                 if(!results_operand(r,task,f,frame,e->kind==E_ISDEFINED?e->a:e->args[k],k,line,budget,nativeRead))return 0;
                 continuationChecked=nativeRead &&
                     (e->kind!=E_METHOD_CALL||results_local_read(r,nativeRead));
@@ -1708,17 +1707,15 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
              }}
             break;
           case I_METHOD:case I_METHOD_THREAD:case I_CALL:case I_THREAD:
-            target=i->kind==I_CALL?i->target:
-                i->kind==I_THREAD?0:
-                (i->receiver_binding_kind==GSC_RECEIVER_TARGET_LOCAL_SCRIPT||
-                 i->receiver_binding_kind==GSC_RECEIVER_TARGET_QUALIFIED_SCRIPT)?0:-1;
-            /* The ordinary method opcode evaluates arguments right to
-             * left before the receiver (457447, 457453), including DoDamage.
-             * The statement cursor advances only after completion. Event
-             * opcodes have their own operands and waittill output slots. */
-            if(target>=0||(i->kind==I_METHOD&&
-               (i->receiver_binding_kind==GSC_RECEIVER_TARGET_ENTITY_NATIVE||
-                i->receiver_binding_kind==GSC_RECEIVER_TARGET_HUDELEM_NATIVE))) {
+            /* Both free and receiver calls consume the argument list
+             * right to left. The statement cursor advances on completion.
+             * Event instructions retain their own operand and output slots. */
+            if(i->kind==I_CALL||i->kind==I_THREAD||
+               i->receiver_binding_kind==GSC_RECEIVER_TARGET_LOCAL_SCRIPT||
+               i->receiver_binding_kind==GSC_RECEIVER_TARGET_QUALIFIED_SCRIPT||
+               (i->kind==I_METHOD&&
+                (i->receiver_binding_kind==GSC_RECEIVER_TARGET_ENTITY_NATIVE||
+                 i->receiver_binding_kind==GSC_RECEIVER_TARGET_HUDELEM_NATIVE))) {
                 while(p->argument<i->argc) {
                     n=i->argc-1-p->argument;
                     status=results_eval_data(r,task,f,i->args[n],&p->args[n],i->line,budget,&entryRead);

@@ -5878,11 +5878,13 @@ static int eval_nested(GscRuntime *r,Frame *f,const Expr *e,int index,int depth,
     if(e->kind==E_VECTOR) {
         if(!r->entities_enabled||e->argc!=3)
             return rfail(r,line,"unsupported vector runtime semantics");
+        /* Evaluate z, y, x first. Opcode 0x56 then reads x from the
+         * top and checks the completed operands in coordinate order. */
+        for(k=2;k>=0;k--)if(!eval(r,f,e->args[k],depth+1,&args[k],line))return 0;
         for(k=0;k<3;k++) {
-            if(!eval(r,f,e->args[k],depth+1,&a,line))return 0;
-            if(a.kind!=V_NUMBER||!isfinite(a.number))
+            if(args[k].kind!=V_NUMBER||!isfinite(args[k].number))
                 return rfail(r,line,"vector component must be a finite number");
-            out->vector[k]=a.number;
+            out->vector[k]=args[k].number;
         }
         out->kind=V_VECTOR;return 1;
     }
@@ -5932,7 +5934,7 @@ static int eval_nested(GscRuntime *r,Frame *f,const Expr *e,int index,int depth,
         return rfail(r,line,"unsupported game field/index/receiver expression");
     if(e->kind==E_NATIVE_CALL) {
         if(e->argc<0||e->argc>MAX_PARAMS)return rfail(r,line,"invalid expression arity");
-        for(k=0;k<e->argc;k++) {
+        for(k=e->argc-1;k>=0;k--) {
             if(!eval(r,f,e->args[k],depth+1,&args[k],line))return 0;
         }
         if(e->call_binding==GSC_EXPR_TARGET_BULLET_TRACE_NATIVE)return bullet_trace_call(r,args,e->argc,line,out);
@@ -6633,9 +6635,7 @@ static int run_task(GscRuntime *r,Task *task,int *budget) {
             if(!event_string(r,v,task->event,sizeof(task->event),i->line))return 0;
             if(!notify_internal(r,task->event)&&r->r237_frame_buckets_enabled)return 0;task->event[0]=0;break;
           case I_CALL:case I_THREAD:
-            if(i->target>=0) {
-                for(n=i->argc-1;n>=0;n--)if(!eval(r,f,i->args[n],0,&args[n],i->line))return 0;
-            } else for(n=0;n<i->argc;n++)if(!eval(r,f,i->args[n],0,&args[n],i->line))return 0;
+            for(n=i->argc-1;n>=0;n--)if(!eval(r,f,i->args[n],0,&args[n],i->line))return 0;
             if(!refresh_state_context(r,task))return 0;
             if(task->status==TASK_DEAD)return 1;
             if(i->kind==I_CALL&&i->target<0) {
