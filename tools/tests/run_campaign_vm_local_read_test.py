@@ -457,7 +457,6 @@ static void nested_event_case(int which){
     Task *t,*source;
     ResultsTask *s;
     int budget=8000,deep=which==NESTED_DEEP;
-    int take=which==NESTED_DIRECT||which==NESTED_RECEIVER||which==NESTED_SPARSE||which==NESTED_PIN;
     size_t head=0,tail=0;
     uint64_t frame,serial;
     Value *last=NULL;
@@ -492,7 +491,7 @@ static void nested_event_case(int which){
     s=t->results;
     assert(s&&s->active[0]&&s->pending[0].expression_active&&!s->active[1]);
     assert(!s->suspended_frames&&!s->suspended_nodes&&!t->r237_enqueued&&t->event_frame==1);
-    assert(s->completed_wait==(deep?0:results_event_stamp(s,RESULTS_EVENT_WAIT)));
+    assert(!s->completed_wait);
     assert(!results_reclaim_prefix(r,t,&head,&tail));
     if(which!=NESTED_DIRECT&&which!=NESTED_RECEIVER){
         last=(deep?s->nodes[0].args:s->pending[0].args)+MAX_PARAMS-1;
@@ -518,7 +517,7 @@ static void nested_event_case(int which){
     }
     if(which==NESTED_CHANGED_WAIT)s->written_frames++;
     if(which==NESTED_REENTRY){
-        /* An early exit without a new instruction must revoke WAIT. */
+        /* A return before the next instruction must not attest to a clean wait. */
         r->executing_task=t;
         assert(run_task_results(r,t,&budget)&&!s->completed_wait);
         r->executing_task=NULL;
@@ -540,12 +539,10 @@ static void nested_event_case(int which){
         assert(r->task_count==2&&r->lifetime_tasks[1]==other);
         GSC_RUNTIME_FREE(other);r->lifetime_tasks[1]=NULL;r->task_count=1;
     }
-    assert((results_reclaim_prefix(r,t,&head,&tail)!=NULL)==take);
-    if(take){
-        assert(s->completed_wait==results_event_stamp(s,RESULTS_EVENT_ENDON));
-        assert(head==offsetof(ResultsTask,nodes)+s->written_nodes*sizeof(*s->nodes));
-        assert(tail==s->written_frames*sizeof(*s->pending)&&head+tail<sizeof(*s));
-    }else if(which!=NESTED_DELIVER)((unsigned char *)s)[sizeof(*s)-1]=0x4d;
+    /* The parent still has a live pending expression. Physical reuse
+     * must clear the full block, including the final inactive slot. */
+    assert(!results_reclaim_prefix(r,t,&head,&tail));
+    if(which!=NESTED_DELIVER)((unsigned char *)s)[sizeof(*s)-1]=0x4d;
     assert(task_acquire(r,0)==t&&!t->results&&!t->serial);
     if(which==NESTED_DELIVER)assert(!r->results_spare);
     else{

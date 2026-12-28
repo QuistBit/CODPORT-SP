@@ -1,6 +1,6 @@
 """Time the reset of physically reclaimed GSC continuations on Windows x86.
 
-Replay six inactive waits and three endon cancellations on both arms. The
+Replay one captured wait image per real fixture shape in both arms. The
 benchmark excludes fixture preparation, image restoration and verification.
 It measures a local reset only. Do not extrapolate it to a whole game tick.
 """
@@ -30,10 +30,6 @@ static __declspec(noinline) void prior_reset(ResultsTask *state,size_t head,size
     memset(state,0,head);
     memset(state->pending,0,tail);
 }
-static __declspec(noinline) void prior_cancelled(ResultsTask *state,size_t head,size_t tail){
-    (void)head;(void)tail;
-    memset(state,0,results_task_bytes());
-}
 static __declspec(noinline) void current_reset(ResultsTask *state,size_t head,size_t tail){
     results_reset_suspension(state,head,tail);
 }
@@ -42,30 +38,22 @@ static __declspec(noinline) void current_reset(ResultsTask *state,size_t head,si
 #define PAIRS 48
 static ResultsTask images[BATCH],empty_image;
 static void capture_pair(int mode,int argc,const ResultsTask *source,size_t head,size_t tail){
-    static Reset volatile resetters[3]={prior_reset,current_reset,prior_cancelled};
+    static Reset volatile resetters[2]={prior_reset,current_reset};
     LARGE_INTEGER hz,begin,end;
     ULONG64 startCycles,endCycles;
     HANDLE thread=GetCurrentThread();
     size_t before=head+tail,after=offsetof(ResultsTask,nodes);
-    assert(sizeof(void*)==4);
+    assert(sizeof(void*)==4 && source->completed_wait==1 && source->suspended_frames);
     assert(QueryPerformanceFrequency(&hz)&&hz.QuadPart>0);
-    if(mode>=10){
-        assert(source->completed_wait==results_event_stamp(source,RESULTS_EVENT_ENDON));
-        assert(source->active[0]&&source->node_count==1&&!source->suspended_frames);
-        after=before;
-        before=results_task_bytes();
-    }else{
-        assert(source->completed_wait==1 && source->suspended_frames);
-        for(int i=0;i<source->written_nodes;i++){
-            assert((unsigned)source->nodes[i].argument<=MAX_PARAMS);
-            after+=offsetof(ResultsNode,args)+results_argument_bytes(source->nodes[i].argument);
-        }
+    for(int i=0;i<source->written_nodes;i++){
+        assert((unsigned)source->nodes[i].argument<=MAX_PARAMS);
+        after+=offsetof(ResultsNode,args)+results_argument_bytes(source->nodes[i].argument);
     }
     assert(after<before);
     for(int pair=-2;pair<PAIRS;pair++){
         for(int arm=0;arm<2;arm++){
             int candidate=arm^((pair+2)%2);
-            Reset reset=resetters[!candidate&&mode>=10?2:candidate];
+            Reset reset=resetters[candidate];
             for(int i=0;i<BATCH;i++)memcpy(&images[i],source,sizeof(*source));
             assert(QueryThreadCycleTime(thread,&startCycles));
             assert(QueryPerformanceCounter(&begin));
@@ -87,10 +75,7 @@ static void capture_pair(int mode,int argc,const ResultsTask *source,size_t head
 def fixture():
     c = replace(CHECK, '#include "gsc_fixture.c"',
                 '#define WIN32_LEAN_AND_MEAN\n#include <windows.h>\n#include "gsc_fixture.c"')
-    c = replace(c, "static void nested_event_case(", MEASURE + "\nstatic void nested_event_case(")
-    trigger = "        assert(tail==s->written_frames*sizeof(*s->pending)&&head+tail<sizeof(*s));"
-    c = replace(c, trigger, trigger + "\n"
-                "        if(which<=NESTED_SPARSE)capture_pair(10+which,which==NESTED_SPARSE?MAX_PARAMS:0,s,head,tail);")
+    c = replace(c, "static void reset_after_wait(", MEASURE + "\nstatic void reset_after_wait(")
     c = replace(c, "    memcpy(&copy,&continuation,sizeof(copy));\n    results_reset_suspension",
                 "    capture_pair(mode,argc,&continuation,head,tail);\n"
                 "    memcpy(&copy,&continuation,sizeof(copy));\n    results_reset_suspension")
@@ -104,26 +89,21 @@ int main(void){
         reset_after_wait(FOUR_ARGUMENTS,n,0);
         reset_after_wait(METHOD_FOUR,n,0);
     }
-    nested_event_case(NESTED_DIRECT);
-    nested_event_case(NESTED_RECEIVER);
-    nested_event_case(NESTED_SPARSE);
     return 0;
 }
 """
 
 
 def summary(data):
-    events = {(10, 0): "cancel-direct", (11, 0): "cancel-receiver", (12, 16): "cancel-sparse"}
     groups = {}
     for line in data.splitlines():
         if not line.startswith("RESET "):
             continue
         mode, argc, pair, side, count, before, after, hz, wall, cycles = map(int, line.split()[1:])
-        name = events.get((mode, argc))
-        if (name is None and (mode not in (1, 7) or argc not in (1, 4, 16))) or (side not in (0, 1)
+        if (mode not in (1, 7) or argc not in (1, 4, 16) or side not in (0, 1)
                 or count != 32 or min(hz, wall, cycles) <= 0 or not 0 < after < before):
             raise ValueError("invalid reset record")
-        name = name or ("method" if mode == 7 else "statement") + str(argc)
+        name = ("method" if mode == 7 else "statement") + str(argc)
         group = groups.setdefault(name, dict(cleared_bytes=[before, after], hz=hz, pairs=[]))
         if group["cleared_bytes"] != [before, after] or group["hz"] != hz:
             raise ValueError("inconsistent image or clock")
@@ -133,7 +113,7 @@ def summary(data):
                 or side != ((pair % 2) ^ int(any(group["pairs"][-1])))):
             raise ValueError("invalid pair order")
         group["pairs"][-1][side] = [cycles, wall]
-    if len(groups) != 9:
+    if len(groups) != 6:
         raise ValueError("missing fixture")
     for group in groups.values():
         pairs = group["pairs"]
@@ -143,7 +123,7 @@ def summary(data):
             scale = (1 if index == 0 else 1e9/group["hz"])/32
             a, b = [median(p[j][index] for p in pairs)*scale for j in (0, 1)]
             group[key] = dict(before=a, after=b, saved=a-b, reduction_pct=100*(a-b)/a)
-    return dict(schema="actor-vm-reset-micro-v2", platform="msvc-win32-x86", batch=32, warmup_pairs=2,
+    return dict(schema="actor-vm-reset-micro-v1", platform="msvc-win32-x86", batch=32, warmup_pairs=2,
                 observation="reset cost only", order="AB BA alternating", units=["thread cycles", "QPC ticks"],
                 layout="pairs[repetition][before=0,after=1][unit index], totals per batch",
                 shapes=groups)

@@ -39,7 +39,7 @@ typedef struct {
 _Static_assert(RESULTS_EXPR_CAPACITY<=INT16_MAX,"expression depth must fit the continuation header");
 struct ResultsTask {
     int16_t node_count;
-    uint16_t completed_wait; /* 1 is clean. Nested events use separate tagged bounds. */
+    uint16_t completed_wait;
     /* Sole active flags, kept together for root and COW scans. The full
      * expression, argument and ancestor slots remain in their owning frame. */
     unsigned char active[MAX_FRAMES];
@@ -115,19 +115,15 @@ static size_t results_task_bytes(void) {return sizeof(ResultsTask);}
  * and run_task_results. While suspended, GC can rewrite only live nodes
  * and active statements. Event payloads update Frame locals, not this block.
  * A resumed interpreter always revokes the suspension first. */
-static int results_prefix_domain(const GscRuntime *r,const Task *task,int depth) {
+static int results_inactive_prefix(const GscRuntime *r,const Task *task,int depth) {
     const ResultsTask *s=task->results;
+    int i;
     if(!s||!map_continuation_storage(r)||r->native_readonly_scan!=1||
        !r->map_actor_animations_enabled||r->r55_breakdown_scope||r->placed_cohort||
        r->stack_program.words||r->error[0]||task->stack||task->wait_archive||
        !task->serial||depth<=0||depth>s->written_frames||s->written_frames>MAX_FRAMES||
-       task->frame_sequence<s->written_frames||s->written_nodes>RESULTS_EXPR_CAPACITY)return 0;
-    return 1;
-}
-static int results_inactive_prefix(const GscRuntime *r,const Task *task,int depth) {
-    const ResultsTask *s=task->results;
-    int i;
-    if(!results_prefix_domain(r,task,depth)||s->node_count)return 0;
+       task->frame_sequence<s->written_frames||s->written_nodes>RESULTS_EXPR_CAPACITY||
+       s->node_count)return 0;
     for(i=0;i<MAX_FRAMES;i++)if(s->active[i])return 0;
     return 1;
 }
@@ -139,66 +135,15 @@ static void results_mark_suspension(const GscRuntime *r,Task *task) {
     s->suspended_nodes=s->written_nodes;
     s->suspended_frames=s->written_frames;
 }
-/* The interpreter can stop on waittill while its caller still owns a
- * pending expression. Preserve every root and the full argument vectors.
- * These distinct receipts encode the two high water marks, never a clean
- * wait. Every interpreter entry consumes them before its first guard. */
-enum { RESULTS_EVENT_WAIT=0x4000, RESULTS_EVENT_ENDON=0x8000 };
-_Static_assert(MAX_FRAMES<32 && RESULTS_EXPR_CAPACITY<64,"event bounds must fit the receipt");
-static uint16_t results_event_stamp(const ResultsTask *s,unsigned tag) {
-    return (uint16_t)(tag|((unsigned)s->written_nodes<<5)|s->written_frames);
-}
-static int results_event_shape(const GscRuntime *r,const Task *task,int depth) {
-    const ResultsTask *s=task->results;
-    int i;
-    if(depth!=2||!results_prefix_domain(r,task,depth)||!r->event_payloads_enabled||
-       !r->endon_enabled||task->serial>=r->next_serial||task->r237_enqueued||
-       task->r237_insertion||task->r243_time_root_incarnation||task->delivery_next||
-       s->suspended_frames||s->suspended_nodes||!s->written_nodes||s->node_count!=1||
-       s->nodes[0].phase!=RESULTS_CALL_WAIT||s->nodes[0].frame!=0||
-       s->active[0]!=1||s->pending[0].expression_active!=1)return 0;
-    for(i=1;i<MAX_FRAMES;i++)if(s->active[i])return 0;
-    return 1;
-}
-static int results_waiting_event(const GscRuntime *r,const Task *task) {
-    return task->status==TASK_EVENT&&!task->context_retired&&task->endon_count>0&&
-           task->event_frame==1&&!task->event_match_active&&!task->event_filter_count&&
-           task->blast_wait_serial&&task->blast_wait_serial<r->next_blast_wait_serial&&
-           results_event_shape(r,task,task->depth);
-}
-static void results_mark_event(const GscRuntime *r,Task *task,const Instr *last) {
-    ResultsTask *s=task->results;
-    if(!last||r->executing_task!=task||!s||s->completed_wait||
-       (last->kind!=I_WAITER&&(last->kind!=I_METHOD||
-        last->receiver_binding_kind!=GSC_RECEIVER_TARGET_ENTITY_EVENT||
-        last->receiver_event_target!=ENTITY_EVENT_WAITTILL))||
-       !results_waiting_event(r,task))return;
-    s->completed_wait=results_event_stamp(s,RESULTS_EVENT_WAIT);
-}
-static void results_cancel_event(const GscRuntime *r,Task *task) {
-    ResultsTask *s=task->results;
-    if(!s||s->completed_wait!=results_event_stamp(s,RESULTS_EVENT_WAIT)||
-       r->executing_task==task||!results_waiting_event(r,task))return;
-    s->completed_wait=results_event_stamp(s,RESULTS_EVENT_ENDON);
-}
-static int results_cancelled_event(const GscRuntime *r,const Task *task) {
-    const ResultsTask *s=task->results;
-    if(!s||s->completed_wait!=results_event_stamp(s,RESULTS_EVENT_ENDON)||
-       task->status!=TASK_DEAD||task->depth||!task->context_retired||
-       task->blast_wait_serial||r->executing_task==task||
-       !results_event_shape(r,task,task->retired_depth))return 0;
-    return 1;
-}
 /* Only task_acquire may transfer a detached, unpinned and unreferenced
- * block. Recheck both high-water marks and either the cancellation
- * witness or inactivity before exposing zeroed storage to the next owner. */
+ * block. Recheck both high-water marks and inactivity before exposing the
+ * same zero-initialized storage to the next owner. */
 static void *results_reclaim_prefix(const GscRuntime *r,const Task *task,
                                     size_t *head,size_t *tail) {
     ResultsTask *s=task->results;
-    if(!(s&&s->completed_wait>=RESULTS_EVENT_ENDON&&results_cancelled_event(r,task))&&
-       (task->depth||!task->context_retired||
-        !results_inactive_prefix(r,task,task->retired_depth)||
-        s->suspended_frames!=s->written_frames||s->suspended_nodes!=s->written_nodes))
+    if(task->depth||!task->context_retired||
+       !results_inactive_prefix(r,task,task->retired_depth)||
+       s->suspended_frames!=s->written_frames||s->suspended_nodes!=s->written_nodes)
         return NULL;
     *head=offsetof(ResultsTask,nodes)+(size_t)s->written_nodes*sizeof(*s->nodes);
     *tail=(size_t)s->written_frames*sizeof(*s->pending);
@@ -415,8 +360,6 @@ static void results_reset_suspension(ResultsTask *state,size_t head,size_t tail)
             return;
         }
     }
-    /* The cancelled parent can retain sparse arguments, array paths and
-     * relocated GC roots. Clear every byte of every slot ever entered. */
     memset(state,0,head);
     memset(state->pending,0,tail);
 }
@@ -1426,7 +1369,7 @@ static int results_plain_local(const GscRuntime *r,const Frame *f,const Instr *i
          v->kind==V_ENTITY||v->kind==V_LEVEL)&&!game_array_selected(r,i->name);
 }
 static int run_task_results(GscRuntime *r,Task *task,int *budget) {
-    const GscProgram *g=r->program;const Instr *i=NULL;const Func *fun;
+    const GscProgram *g=r->program;const Instr *i;const Func *fun;
     ResultsTask *state;ResultsPending *p;Frame *f;int status,n,target,delay,passes;
     double ms;
     int nextRead=0;
@@ -1706,6 +1649,5 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
     /* Only the interpreter can attest that every statement reached its
      * clearing epilogue. Never infer this solely from a zero active mask. */
     if(state->suspended_frames)state->completed_wait=1;
-    else if(task->status==TASK_EVENT)results_mark_event(r,task,i);
     return 1;
 }
