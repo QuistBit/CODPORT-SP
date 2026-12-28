@@ -1,0 +1,1157 @@
+{
+  "schema": "actor-difference-v1",
+  "prefixes": [
+    {
+      "case": "combat-01-00",
+      "before": 65,
+      "after": 76,
+      "before_status": "INVALID",
+      "after_status": "MEASURED",
+      "before_samples": 7,
+      "after_samples": 13,
+      "prefix_samples_matching": 2,
+      "before_sha256": "76fb11b5078878d2122154730339e9f6d914cdcb69909f8dc47877dd7a13aef8",
+      "after_prefix_sha256": "3b0eec3a31c969961b925dd7778678fd368721486a7c15b1c478bf1bf5baa29c",
+      "first_different_ms": 2000,
+      "before_log": {
+        "bytes": 239796,
+        "sha256": "1c806e53017a1f1223227ac0e04d65aecd13ca7ff46c580113fbca3ad759cc20"
+      },
+      "after_log": {
+        "bytes": 298776,
+        "sha256": "a633d817f3fc13393e9943b63f9e88306dd332b67d0360654e54cd725b1fe84a"
+      }
+    },
+    {
+      "case": "combat-10-00",
+      "before": 65,
+      "after": 77,
+      "before_status": "INVALID",
+      "after_status": "MEASURED",
+      "before_samples": 4,
+      "after_samples": 13,
+      "prefix_samples_matching": 4,
+      "before_sha256": "3280e0065436f3c57747b34e03e3629a1a9075cc7875da4312660cd4060e9cc8",
+      "after_prefix_sha256": "3280e0065436f3c57747b34e03e3629a1a9075cc7875da4312660cd4060e9cc8",
+      "first_different_ms": null,
+      "before_log": {
+        "bytes": 205876,
+        "sha256": "a810cf92580178a66414e0850d03be9cf6544346664e3cab4681f0f64b39efca"
+      },
+      "after_log": {
+        "bytes": 277058,
+        "sha256": "ebb0d9c3e371482c581aaf69d444dd3c50b7b3ef5fd3f157e54069ee861323c2"
+      }
+    },
+    {
+      "case": "cover-10-00",
+      "before": 65,
+      "after": 77,
+      "before_status": "INVALID",
+      "after_status": "INVALID",
+      "before_samples": 7,
+      "after_samples": 11,
+      "prefix_samples_matching": 7,
+      "before_sha256": "09beb85639aa7db67387be36b05f1f978d7dd1c2a9ab41a467cf49f11b0c1552",
+      "after_prefix_sha256": "09beb85639aa7db67387be36b05f1f978d7dd1c2a9ab41a467cf49f11b0c1552",
+      "first_different_ms": null,
+      "before_log": {
+        "bytes": 228670,
+        "sha256": "57a34c8f77c0413255dec9729446ea2bdd7ffc9deab233d7a5fc90a0fba74598"
+      },
+      "after_log": {
+        "bytes": 273160,
+        "sha256": "b43c9443fba5d189a7bb3d1c261dcdaee1fb2e85e9e4d6dcdc152b7b4fbf7490"
+      }
+    },
+    {
+      "case": "cover-10-00",
+      "before": 77,
+      "after": 79,
+      "before_status": "INVALID",
+      "after_status": "MEASURED",
+      "before_samples": 11,
+      "after_samples": 13,
+      "prefix_samples_matching": 11,
+      "before_sha256": "ab40cd38d5db33d456a297226e6df5ac8914e753eb588895665ba86db26df547",
+      "after_prefix_sha256": "ab40cd38d5db33d456a297226e6df5ac8914e753eb588895665ba86db26df547",
+      "first_different_ms": null,
+      "before_log": {
+        "bytes": 273160,
+        "sha256": "b43c9443fba5d189a7bb3d1c261dcdaee1fb2e85e9e4d6dcdc152b7b4fbf7490"
+      },
+      "after_log": {
+        "bytes": 273643,
+        "sha256": "36fe59d07286d72d86ee8befdfbcac2d1d37203adde72cb7129d80f019ba99cd"
+      }
+    },
+    {
+      "case": "opposing-32-00",
+      "before": 65,
+      "after": 78,
+      "before_status": "INVALID",
+      "after_status": "MEASURED",
+      "before_samples": 9,
+      "after_samples": 13,
+      "prefix_samples_matching": 9,
+      "before_sha256": "d97e3e2823ea74967168d8097c5cddbef8a63602d6ce22235009da0ce734ed7b",
+      "after_prefix_sha256": "d97e3e2823ea74967168d8097c5cddbef8a63602d6ce22235009da0ce734ed7b",
+      "first_different_ms": null,
+      "before_log": {
+        "bytes": 291988,
+        "sha256": "fb0ba1da9da3a6d8658923de4ab4f7aca8d29eb696a43365365786def21462e7"
+      },
+      "after_log": {
+        "bytes": 345949,
+        "sha256": "cdab3b192ae2bb5204994782deaa4a1f66ec5425cf300edc0cd0e0c4e01891b7"
+      }
+    }
+  ],
+  "windows": [
+    {
+      "sync": false,
+      "case": "combat-01-00",
+      "elapsed_ms": [
+        1050,
+        2000
+      ],
+      "inclusive": true,
+      "ticks": 20,
+      "differences": {
+        "timing": "elapsed=1050 GAME=2100 commandTime 2015(000007df) -> 2011(000007db)",
+        "player": "elapsed=1400 GAME=2450 origin.x -1922.075439453125(c4f0426a) -> -1920.4989013671875(c4f00ff7)",
+        "actor": "elapsed=1450 GAME=2500 groups=bank0 slot=203 index=0 weight[8] 0.013326511718332767(3c5a5771) -> 0.01327488012611866(3c597ee2)"
+      },
+      "controls": [
+        {
+          "name": "m65t",
+          "private_build": "1ff5f4426887f6c3e0db559c0b7600f2566feecb-trace26",
+          "files": {
+            "WolfSP.exe": "2ee90aa6a158de9f6ef8616d29d3c9dfe218b9354a379dcaba65a1f8937e62af",
+            "cgamex86.dll": "224c09cc182ee660dd252ba9e2db9c4246bd31af3eee08ecace921b0e937115f",
+            "qagamex86.dll": "ce03ea4e13b1c21b68d40e2f3c5c7e905255cad6745cbc09eb3b92e8ae7aba9c",
+            "uix86.dll": "721fb95aab94c75240e2b8af6bff615215ffbba8b615ccfa31fefeccd4cc3afa"
+          },
+          "log": {
+            "bytes": 304670,
+            "sha256": "b490fbfad08a71124d71e1a456143518276b24c72ea9746a93241cd753f64dd8"
+          },
+          "samples": 13,
+          "samples_sha256": "9b18a1f4e0d0eba2078951095f7a3a13963958502a186b3fd2df77e5dbe97889",
+          "actions": {
+            "cover_arrive": 0,
+            "cover_claim": 0,
+            "cover_hold": 0,
+            "cover_switch": 0,
+            "fireevents": 3,
+            "follow_arrive": 0,
+            "follow_bound": 0,
+            "follow_goal": 0,
+            "follow_moved": 0,
+            "follow_pending": 0,
+            "follow_route": 0,
+            "follow_switch": 0,
+            "shots": 3
+          },
+          "observations": [
+            {
+              "ms": 1050,
+              "tick": 2100,
+              "command_time": 2015,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 600,
+              "actor_state": "a39bee4e",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 1100,
+              "tick": 2150,
+              "command_time": 2067,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 600,
+              "actor_state": "2b1814b8",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 1150,
+              "tick": 2200,
+              "command_time": 2127,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 600,
+              "actor_state": "e0a0f80f",
+              "slot": 203,
+              "weight8": "0x3f7c4a65"
+            },
+            {
+              "ms": 1200,
+              "tick": 2250,
+              "command_time": 2167,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 600,
+              "actor_state": "2b01626a",
+              "slot": 203,
+              "weight8": "0x3f7c4a65"
+            },
+            {
+              "ms": 1250,
+              "tick": 2300,
+              "command_time": 2222,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 600,
+              "actor_state": "280f7179",
+              "slot": 203,
+              "weight8": "0x3f7c4a65"
+            },
+            {
+              "ms": 1300,
+              "tick": 2350,
+              "command_time": 2264,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 600,
+              "actor_state": "60bbbdcd",
+              "slot": 203,
+              "weight8": "0x3da894af"
+            },
+            {
+              "ms": 1350,
+              "tick": 2400,
+              "command_time": 2312,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0xc1bfb9de",
+              "health": 475,
+              "actor_state": "01c9ce81",
+              "slot": 203,
+              "weight8": "0x3da894af"
+            },
+            {
+              "ms": 1400,
+              "tick": 2450,
+              "command_time": 2359,
+              "player_x": "0xc4f0426a",
+              "velocity_x": "0xc230a2e1",
+              "health": 475,
+              "actor_state": "d273ca88",
+              "slot": 203,
+              "weight8": "0x3da894af"
+            },
+            {
+              "ms": 1450,
+              "tick": 2500,
+              "command_time": 2359,
+              "player_x": "0xc4f0426a",
+              "velocity_x": "0xc230a2e1",
+              "health": 475,
+              "actor_state": "0410100c",
+              "slot": 203,
+              "weight8": "0x3c5a5771"
+            },
+            {
+              "ms": 1500,
+              "tick": 2550,
+              "command_time": 2359,
+              "player_x": "0xc4f0426a",
+              "velocity_x": "0xc230a2e1",
+              "health": 475,
+              "actor_state": "dafd9351",
+              "slot": 203,
+              "weight8": "0x3e0102c4"
+            },
+            {
+              "ms": 1550,
+              "tick": 2600,
+              "command_time": 2359,
+              "player_x": "0xc4f0426a",
+              "velocity_x": "0xc230a2e1",
+              "health": 475,
+              "actor_state": "6544fc01",
+              "slot": 203,
+              "weight8": "0x3e06317a"
+            },
+            {
+              "ms": 1600,
+              "tick": 2650,
+              "command_time": 2376,
+              "player_x": "0xc4f0555b",
+              "velocity_x": "0xc20b485a",
+              "health": 475,
+              "actor_state": "f6230be7",
+              "slot": 203,
+              "weight8": "0x3a83126f"
+            },
+            {
+              "ms": 1650,
+              "tick": 2700,
+              "command_time": 2376,
+              "player_x": "0xc4f0555b",
+              "velocity_x": "0xc20b485a",
+              "health": 475,
+              "actor_state": "ae6bce22",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 1700,
+              "tick": 2750,
+              "command_time": 2376,
+              "player_x": "0xc4f0555b",
+              "velocity_x": "0xc20b485a",
+              "health": 475,
+              "actor_state": "901464d0",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 1750,
+              "tick": 2800,
+              "command_time": 2376,
+              "player_x": "0xc4f0555b",
+              "velocity_x": "0xc20b485a",
+              "health": 475,
+              "actor_state": "20860393",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 1800,
+              "tick": 2850,
+              "command_time": 2566,
+              "player_x": "0xc4f0555b",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "67ac8003",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 1850,
+              "tick": 2900,
+              "command_time": 2566,
+              "player_x": "0xc4f0555b",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "d13c3692",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 1900,
+              "tick": 2950,
+              "command_time": 2566,
+              "player_x": "0xc4f0555b",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "3d7e0e42",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 1950,
+              "tick": 3000,
+              "command_time": 2566,
+              "player_x": "0xc4f0555b",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "41da27eb",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 2000,
+              "tick": 3050,
+              "command_time": 2968,
+              "player_x": "0xc4f0555b",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "2b61aa88",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            }
+          ]
+        },
+        {
+          "name": "m76t",
+          "private_build": "bd71141f6bb1d70dd8337cf6f5313296ab8f5b55-trace28",
+          "files": {
+            "WolfSP.exe": "2ee90aa6a158de9f6ef8616d29d3c9dfe218b9354a379dcaba65a1f8937e62af",
+            "cgamex86.dll": "224c09cc182ee660dd252ba9e2db9c4246bd31af3eee08ecace921b0e937115f",
+            "qagamex86.dll": "eb58649928f1a6ecf5715b726bb2c43606ad925e7153562c825e18c815cbcc20",
+            "uix86.dll": "721fb95aab94c75240e2b8af6bff615215ffbba8b615ccfa31fefeccd4cc3afa"
+          },
+          "log": {
+            "bytes": 307187,
+            "sha256": "cfe845905ab227a564259817b4c3e56464155cb61fc475a91375f694ff9d9571"
+          },
+          "samples": 13,
+          "samples_sha256": "950240b12a104aad06af14e8be3756242ee87f6ab428e811c0e7f4c45b65429d",
+          "actions": {
+            "cover_arrive": 0,
+            "cover_claim": 0,
+            "cover_hold": 0,
+            "cover_switch": 0,
+            "fireevents": 3,
+            "follow_arrive": 0,
+            "follow_bound": 0,
+            "follow_goal": 0,
+            "follow_moved": 0,
+            "follow_pending": 0,
+            "follow_route": 0,
+            "follow_switch": 0,
+            "shots": 3
+          },
+          "observations": [
+            {
+              "ms": 1050,
+              "tick": 2100,
+              "command_time": 2011,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 600,
+              "actor_state": "a39bee4e",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 1100,
+              "tick": 2150,
+              "command_time": 2071,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 600,
+              "actor_state": "2b1814b8",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 1150,
+              "tick": 2200,
+              "command_time": 2124,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 600,
+              "actor_state": "e0a0f80f",
+              "slot": 203,
+              "weight8": "0x3f7c4a65"
+            },
+            {
+              "ms": 1200,
+              "tick": 2250,
+              "command_time": 2165,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 600,
+              "actor_state": "2b01626a",
+              "slot": 203,
+              "weight8": "0x3f7c4a65"
+            },
+            {
+              "ms": 1250,
+              "tick": 2300,
+              "command_time": 2223,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 600,
+              "actor_state": "280f7179",
+              "slot": 203,
+              "weight8": "0x3f7c4a65"
+            },
+            {
+              "ms": 1300,
+              "tick": 2350,
+              "command_time": 2260,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 600,
+              "actor_state": "60bbbdcd",
+              "slot": 203,
+              "weight8": "0x3da894af"
+            },
+            {
+              "ms": 1350,
+              "tick": 2400,
+              "command_time": 2335,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0xc1bfb9de",
+              "health": 475,
+              "actor_state": "01c9ce81",
+              "slot": 203,
+              "weight8": "0x3da894af"
+            },
+            {
+              "ms": 1400,
+              "tick": 2450,
+              "command_time": 2353,
+              "player_x": "0xc4f00ff7",
+              "velocity_x": "0xc1ddb72d",
+              "health": 475,
+              "actor_state": "d273ca88",
+              "slot": 203,
+              "weight8": "0x3da894af"
+            },
+            {
+              "ms": 1450,
+              "tick": 2500,
+              "command_time": 2353,
+              "player_x": "0xc4f00ff7",
+              "velocity_x": "0xc1ddb72d",
+              "health": 475,
+              "actor_state": "415174ec",
+              "slot": 203,
+              "weight8": "0x3c597ee2"
+            },
+            {
+              "ms": 1500,
+              "tick": 2550,
+              "command_time": 2353,
+              "player_x": "0xc4f00ff7",
+              "velocity_x": "0xc1ddb72d",
+              "health": 475,
+              "actor_state": "5cd86400",
+              "slot": 203,
+              "weight8": "0x3e00f559"
+            },
+            {
+              "ms": 1550,
+              "tick": 2600,
+              "command_time": 2353,
+              "player_x": "0xc4f00ff7",
+              "velocity_x": "0xc1ddb72d",
+              "health": 475,
+              "actor_state": "72d22d65",
+              "slot": 203,
+              "weight8": "0x3e0623b4"
+            },
+            {
+              "ms": 1600,
+              "tick": 2650,
+              "command_time": 2371,
+              "player_x": "0xc4f021f3",
+              "velocity_x": "0xc1f9caaa",
+              "health": 475,
+              "actor_state": "1ed2adb3",
+              "slot": 203,
+              "weight8": "0x3a83126f"
+            },
+            {
+              "ms": 1650,
+              "tick": 2700,
+              "command_time": 2371,
+              "player_x": "0xc4f021f3",
+              "velocity_x": "0xc1f9caaa",
+              "health": 475,
+              "actor_state": "4d7cdcce",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 1700,
+              "tick": 2750,
+              "command_time": 2371,
+              "player_x": "0xc4f021f3",
+              "velocity_x": "0xc1f9caaa",
+              "health": 475,
+              "actor_state": "1bf4ec2c",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 1750,
+              "tick": 2800,
+              "command_time": 2371,
+              "player_x": "0xc4f021f3",
+              "velocity_x": "0xc1f9caaa",
+              "health": 475,
+              "actor_state": "29a41fff",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 1800,
+              "tick": 2850,
+              "command_time": 2572,
+              "player_x": "0xc4f021f3",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "c3c4ca17",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 1850,
+              "tick": 2900,
+              "command_time": 2572,
+              "player_x": "0xc4f021f3",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "c1041c8e",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 1900,
+              "tick": 2950,
+              "command_time": 2572,
+              "player_x": "0xc4f021f3",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "2836b376",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 1950,
+              "tick": 3000,
+              "command_time": 2572,
+              "player_x": "0xc4f021f3",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "204790bf",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 2000,
+              "tick": 3050,
+              "command_time": 2974,
+              "player_x": "0xc4f021f3",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "df78d2ac",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sync": true,
+      "case": "combat-01-00",
+      "elapsed_ms": [
+        1050,
+        2000
+      ],
+      "inclusive": true,
+      "ticks": 20,
+      "differences": {
+        "timing": "elapsed=1200 GAME=2250 lastCmdTime 2200(00000898) -> 2150(00000866)",
+        "input": "elapsed=1200 GAME=2250 wbuttons 64(00000040) -> 0(00000000)"
+      },
+      "controls": [
+        {
+          "name": "m65s",
+          "private_build": "1ff5f4426887f6c3e0db559c0b7600f2566feecb-sync26",
+          "files": {
+            "WolfSP.exe": "2ee90aa6a158de9f6ef8616d29d3c9dfe218b9354a379dcaba65a1f8937e62af",
+            "cgamex86.dll": "224c09cc182ee660dd252ba9e2db9c4246bd31af3eee08ecace921b0e937115f",
+            "qagamex86.dll": "ce03ea4e13b1c21b68d40e2f3c5c7e905255cad6745cbc09eb3b92e8ae7aba9c",
+            "uix86.dll": "721fb95aab94c75240e2b8af6bff615215ffbba8b615ccfa31fefeccd4cc3afa"
+          },
+          "log": {
+            "bytes": 301127,
+            "sha256": "efe7914f2fe2922e0e85858305541eae58958ed68e81ce7d59704f3bbb0ff89b"
+          },
+          "samples": 13,
+          "samples_sha256": "cccc15fddafb145f3f103ec9c9a7c172c31fbf869ae36f54e53afcb98e2c45da",
+          "actions": {
+            "cover_arrive": 0,
+            "cover_claim": 0,
+            "cover_hold": 0,
+            "cover_switch": 0,
+            "fireevents": 3,
+            "follow_arrive": 0,
+            "follow_bound": 0,
+            "follow_goal": 0,
+            "follow_moved": 0,
+            "follow_pending": 0,
+            "follow_route": 0,
+            "follow_switch": 0,
+            "shots": 3
+          },
+          "observations": [
+            {
+              "ms": 1050,
+              "tick": 2100,
+              "command_time": 2100,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 600,
+              "actor_state": "a39bee4e",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 1100,
+              "tick": 2150,
+              "command_time": 2150,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 600,
+              "actor_state": "2b1814b8",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 1150,
+              "tick": 2200,
+              "command_time": 2200,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 600,
+              "actor_state": "e0a0f80f",
+              "slot": 203,
+              "weight8": "0x3f7c4a65"
+            },
+            {
+              "ms": 1200,
+              "tick": 2250,
+              "command_time": 2250,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 600,
+              "actor_state": "2b01626a",
+              "slot": 203,
+              "weight8": "0x3f7c4a65"
+            },
+            {
+              "ms": 1250,
+              "tick": 2300,
+              "command_time": 2300,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 600,
+              "actor_state": "280f7179",
+              "slot": 203,
+              "weight8": "0x3f7c4a65"
+            },
+            {
+              "ms": 1300,
+              "tick": 2350,
+              "command_time": 2350,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 600,
+              "actor_state": "60bbbdcd",
+              "slot": 203,
+              "weight8": "0x3da894af"
+            },
+            {
+              "ms": 1350,
+              "tick": 2400,
+              "command_time": 2400,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x80000000",
+              "health": 475,
+              "actor_state": "01c9ce81",
+              "slot": 203,
+              "weight8": "0x3da894af"
+            },
+            {
+              "ms": 1400,
+              "tick": 2450,
+              "command_time": 2450,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "d273ca88",
+              "slot": 203,
+              "weight8": "0x3da894af"
+            },
+            {
+              "ms": 1450,
+              "tick": 2500,
+              "command_time": 2500,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "415174ec",
+              "slot": 203,
+              "weight8": "0x3c597ee2"
+            },
+            {
+              "ms": 1500,
+              "tick": 2550,
+              "command_time": 2550,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "5cd86400",
+              "slot": 203,
+              "weight8": "0x3e00f559"
+            },
+            {
+              "ms": 1550,
+              "tick": 2600,
+              "command_time": 2600,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "72d22d65",
+              "slot": 203,
+              "weight8": "0x3e0623b4"
+            },
+            {
+              "ms": 1600,
+              "tick": 2650,
+              "command_time": 2650,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "d6f6b310",
+              "slot": 203,
+              "weight8": "0x3a83126f"
+            },
+            {
+              "ms": 1650,
+              "tick": 2700,
+              "command_time": 2700,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "df1e5c0d",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 1700,
+              "tick": 2750,
+              "command_time": 2750,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "7c2ef45b",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 1750,
+              "tick": 2800,
+              "command_time": 2800,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "68abad00",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 1800,
+              "tick": 2850,
+              "command_time": 2850,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "88244e90",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 1850,
+              "tick": 2900,
+              "command_time": 2900,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "a3402b21",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 1900,
+              "tick": 2950,
+              "command_time": 2950,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "91af412d",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 1950,
+              "tick": 3000,
+              "command_time": 3000,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "6f7443fc",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 2000,
+              "tick": 3050,
+              "command_time": 3050,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "df1a5c8f",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            }
+          ]
+        },
+        {
+          "name": "m76s",
+          "private_build": "bd71141f6bb1d70dd8337cf6f5313296ab8f5b55-sync28",
+          "files": {
+            "WolfSP.exe": "2ee90aa6a158de9f6ef8616d29d3c9dfe218b9354a379dcaba65a1f8937e62af",
+            "cgamex86.dll": "224c09cc182ee660dd252ba9e2db9c4246bd31af3eee08ecace921b0e937115f",
+            "qagamex86.dll": "eb58649928f1a6ecf5715b726bb2c43606ad925e7153562c825e18c815cbcc20",
+            "uix86.dll": "721fb95aab94c75240e2b8af6bff615215ffbba8b615ccfa31fefeccd4cc3afa"
+          },
+          "log": {
+            "bytes": 274061,
+            "sha256": "83df305173dbe0aa177fe0d804eaef175218d2162b02d80090229069f8309475"
+          },
+          "samples": 13,
+          "samples_sha256": "cccc15fddafb145f3f103ec9c9a7c172c31fbf869ae36f54e53afcb98e2c45da",
+          "actions": {
+            "cover_arrive": 0,
+            "cover_claim": 0,
+            "cover_hold": 0,
+            "cover_switch": 0,
+            "fireevents": 3,
+            "follow_arrive": 0,
+            "follow_bound": 0,
+            "follow_goal": 0,
+            "follow_moved": 0,
+            "follow_pending": 0,
+            "follow_route": 0,
+            "follow_switch": 0,
+            "shots": 3
+          },
+          "observations": [
+            {
+              "ms": 1050,
+              "tick": 2100,
+              "command_time": 2100,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 600,
+              "actor_state": "a39bee4e",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 1100,
+              "tick": 2150,
+              "command_time": 2150,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 600,
+              "actor_state": "2b1814b8",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 1150,
+              "tick": 2200,
+              "command_time": 2200,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 600,
+              "actor_state": "e0a0f80f",
+              "slot": 203,
+              "weight8": "0x3f7c4a65"
+            },
+            {
+              "ms": 1200,
+              "tick": 2250,
+              "command_time": 2250,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 600,
+              "actor_state": "2b01626a",
+              "slot": 203,
+              "weight8": "0x3f7c4a65"
+            },
+            {
+              "ms": 1250,
+              "tick": 2300,
+              "command_time": 2300,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 600,
+              "actor_state": "280f7179",
+              "slot": 203,
+              "weight8": "0x3f7c4a65"
+            },
+            {
+              "ms": 1300,
+              "tick": 2350,
+              "command_time": 2350,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 600,
+              "actor_state": "60bbbdcd",
+              "slot": 203,
+              "weight8": "0x3da894af"
+            },
+            {
+              "ms": 1350,
+              "tick": 2400,
+              "command_time": 2400,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x80000000",
+              "health": 475,
+              "actor_state": "01c9ce81",
+              "slot": 203,
+              "weight8": "0x3da894af"
+            },
+            {
+              "ms": 1400,
+              "tick": 2450,
+              "command_time": 2450,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "d273ca88",
+              "slot": 203,
+              "weight8": "0x3da894af"
+            },
+            {
+              "ms": 1450,
+              "tick": 2500,
+              "command_time": 2500,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "415174ec",
+              "slot": 203,
+              "weight8": "0x3c597ee2"
+            },
+            {
+              "ms": 1500,
+              "tick": 2550,
+              "command_time": 2550,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "5cd86400",
+              "slot": 203,
+              "weight8": "0x3e00f559"
+            },
+            {
+              "ms": 1550,
+              "tick": 2600,
+              "command_time": 2600,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "72d22d65",
+              "slot": 203,
+              "weight8": "0x3e0623b4"
+            },
+            {
+              "ms": 1600,
+              "tick": 2650,
+              "command_time": 2650,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "d6f6b310",
+              "slot": 203,
+              "weight8": "0x3a83126f"
+            },
+            {
+              "ms": 1650,
+              "tick": 2700,
+              "command_time": 2700,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "df1e5c0d",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 1700,
+              "tick": 2750,
+              "command_time": 2750,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "7c2ef45b",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 1750,
+              "tick": 2800,
+              "command_time": 2800,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "68abad00",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 1800,
+              "tick": 2850,
+              "command_time": 2850,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "88244e90",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 1850,
+              "tick": 2900,
+              "command_time": 2900,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "a3402b21",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 1900,
+              "tick": 2950,
+              "command_time": 2950,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "91af412d",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 1950,
+              "tick": 3000,
+              "command_time": 3000,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "6f7443fc",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            },
+            {
+              "ms": 2000,
+              "tick": 3050,
+              "command_time": 3050,
+              "player_x": "0xc4f00000",
+              "velocity_x": "0x0",
+              "health": 475,
+              "actor_state": "df1a5c8f",
+              "slot": 203,
+              "weight8": "0x3f800000"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
