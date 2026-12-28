@@ -22,6 +22,12 @@ static int CG_HealthPickupSlot(int index) {
         if (!strcmp(bg_itemlist[index].classname,cod1ItemCompiled[CG_HEALTH_FIRST+slot].classname)) return slot;
     return -1;
 }
+/* The local event index is a transport row, not a native item index.
+ * Use the same exact class and type selection for sound and appearance. */
+const char *CG_Cod1HealthItemModel(int index) {
+    int slot=CG_HealthPickupSlot(index);
+    return slot<0 ? NULL : cod1ItemCompiled[CG_HEALTH_FIRST+slot].model0;
+}
 int CG_Cod1AliasPickupItem(int index) {
     return CG_Cod1WeaponPickupItem(index) || CG_HealthPickupSlot(index)>=0;
 }

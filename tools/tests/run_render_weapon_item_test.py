@@ -31,6 +31,8 @@ int bg_numItems=8;
 static refEntity_t output;
 static const char *path,*observed;
 static int submitted,hasDefinition,registered,standCalls,errors,cg_renderTestActive;
+#define cg_actorDropTrace 0
+static const char *CG_Cod1HealthItemModel(int i){assert(!"weapon dispatched as health");return NULL;}
 #define Q_stricmpn _strnicmp
 #define Q_stricmp _stricmp
 #define CG_PlayerSeesItem(...) 0

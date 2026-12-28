@@ -1079,7 +1079,7 @@ static void CG_Item( centity_t *cent ) {
 	gitem_t             *item;
 	float scale;
 	qboolean hasStand, highlight;
-	qboolean cod1HealthKit;
+	qboolean cod1HealthKit, nativeKit;
 	float highlightFadeScale = 1.0f;
 
 	es = &cent->currentState;
@@ -1106,10 +1106,22 @@ static void CG_Item( centity_t *cent ) {
 	}
 	cod1HealthKit = cg_gameType.integer == GT_SINGLE_PLAYER &&
 		cgs.cod1MapEntities && CG_Cod1HealthKit(item);
+	nativeKit = cgs.gametype == GT_SINGLE_PLAYER && cgs.cod1MapEntities &&
+		item->giType == IT_HEALTH && CG_Cod1HealthItemModel(es->modelindex) != NULL;
+	/* A script-spawned kit need not have appeared in CS_ITEMS. Explicit
+	 * model slots still belong to the snapshot, including failed slots. */
+	if ( nativeKit && ( cg_simpleItems.integer || !es->modelindex2 ) &&
+	     !cg_items[es->modelindex].registered ) {
+		CG_RegisterItemVisuals( es->modelindex );
+	}
 
 	/* A simple item is an unlit sprite. Its optional RTCW presentation has no
 	 * model surface on which to show the CoD health-kit light flash. */
 	if ( cg_simpleItems.integer && item->giType != IT_TEAM ) {
+		if ( nativeKit && cg_items[es->modelindex].icons[0] <= 0 ) {
+			if ( cg_renderTestActive ) CG_RenderTestObserved( cent, "health-icon-missing", 0, 0 );
+			return;
+		}
 		memset( &ent, 0, sizeof( ent ) );
 		ent.reType = RT_SPRITE;
 		VectorCopy( cent->lerpOrigin, ent.origin );
@@ -1120,6 +1132,7 @@ static void CG_Item( centity_t *cent ) {
 		ent.shaderRGBA[2] = 255;
 		ent.shaderRGBA[3] = 255;
 		trap_R_AddRefEntityToScene( &ent );
+		if ( nativeKit && cg_renderTestActive ) CG_RenderTestObserved( cent, "health-icon", ent.customShader, 1 );
 		return;
 	}
 
@@ -1208,12 +1221,27 @@ static void CG_Item( centity_t *cent ) {
 	}
 
 
-	if ( es->modelindex2 ) {   // modelindex2 was specified for the ent, meaning it probably has an alternate model (as opposed to the one in the itemlist)
+	if ( nativeKit ) {
+		if ( es->modelindex2 ) {
+			if ( es->modelindex2 > 0 && es->modelindex2 < MAX_MODELS ) {
+				const char *name = CG_ConfigString( CS_MODELS + es->modelindex2 );
+				if ( name && !Q_stricmpn( name, "xmodel/", 7 ) && name[7] ) {
+					ent.hModel = cgs.gameModels[es->modelindex2];
+				}
+			}
+		} else if ( !es->density || es->density >= ( 1 << 9 ) ) {
+			ent.hModel = cg_items[es->modelindex].models[0];
+		}
+		if ( ent.hModel <= 0 ) {
+			if ( cg_renderTestActive ) CG_RenderTestObserved( cent,
+				es->modelindex2 ? "health-slot-missing" : "health-model-missing", 0, 0 );
+			return;
+		}
+		ent.entityNum = es->number;
+	} else if ( es->modelindex2 ) {   // modelindex2 was specified for the ent, meaning it probably has an alternate model (as opposed to the one in the itemlist)
 							   // try to load it first, and if it fails, default to the itemlist model
 		ent.hModel = cgs.gameModels[ es->modelindex2 ];
-		/* CoD map entities specify the health XModel directly.  The map can
-		 * reference small and large kits when their retail meshes have not
-		 * been supplied: use the registered item model (native or fallback). */
+		/* Other health items keep the legacy alternate-model policy. */
 		if ( !ent.hModel && cgs.cod1MapEntities && item->giType == IT_HEALTH ) {
 			ent.hModel = cg_items[es->modelindex].models[0];
 		}
@@ -1320,6 +1348,7 @@ static void CG_Item( centity_t *cent ) {
 
 	// add to refresh list
 	trap_R_AddRefEntityToScene( &ent );
+	if ( nativeKit && cg_renderTestActive ) CG_RenderTestObserved( cent, "health-kit", ent.hModel, 1 );
 }
 
 //============================================================================

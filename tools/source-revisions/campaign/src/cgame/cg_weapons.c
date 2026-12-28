@@ -1211,6 +1211,16 @@ void CG_RegisterItemVisuals( int itemNum ) {
         return;
     }
 	if ( cgs.cod1MapEntities && item->giType == IT_HEALTH ) {
+        const char *path = cgs.gametype == GT_SINGLE_PLAYER ? CG_Cod1HealthItemModel(itemNum) : NULL;
+        if ( path ) {
+            /* Kits 67..69 have a single native model. A failed mesh
+             * registration must not populate the cache with an MD3. */
+            memset( itemInfo, 0, sizeof( *itemInfo ) );
+            itemInfo->models[0] = trap_R_RegisterModel( path );
+            if ( item->icon && item->icon[0] ) itemInfo->icons[0] = trap_R_RegisterShader( item->icon );
+            itemInfo->registered = qtrue;
+            return;
+        }
 		if ( !Q_stricmp( item->classname, "item_health_small" ) ) {
 			cod1HealthModel = "xmodel/health_small";
 		} else if ( !Q_stricmp( item->classname, "item_health" ) ) {
@@ -1230,9 +1240,8 @@ void CG_RegisterItemVisuals( int itemNum ) {
 
 	for ( i = 0; i < MAX_ITEM_MODELS; i++ ) {
 		if ( i == 0 && cod1HealthModel ) {
-			/* CoD map entities may have no per-entity model override.  Prefer
-			 * the original XModel; assets for the small/large models may be
-			 * absent, in which case retain RTCW's visible fallback mesh. */
+			/* Legacy mode and noncanonical class spellings retain their
+			 * previous registration policy outside native SP kit rows. */
 			itemInfo->models[i] = trap_R_RegisterModel( cod1HealthModel );
 			if ( itemInfo->models[i] ) continue;
 		}

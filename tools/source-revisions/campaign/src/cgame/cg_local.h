@@ -2583,6 +2583,7 @@ qboolean CG_Cod1NextView(snapshot_t *,snapshot_t *);
 void CG_Cod1ResetViewWeapons(void);
 int CG_Cod1WeaponPickupItem(int index);
 int CG_Cod1AliasPickupItem(int index);
+const char *CG_Cod1HealthItemModel(int index);
 void CG_Cod1PickupSoundsReset(void);
 void CG_Cod1PickupSoundsInit(void);
 void CG_Cod1PlayWeaponPickup(int index,int entity);
