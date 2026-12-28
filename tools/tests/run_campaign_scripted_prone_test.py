@@ -14,7 +14,7 @@ FIXTURE = r"""
 #include <string.h>
 enum { C1GA_COUNT=12, MAIN=2, GSC_ACTOR_ANIMATION_PRONE_NODES=3,
  GSC_ACTOR_ANIMATION_ENTER_PRONE=4,GSC_ACTOR_ANIMATION_EXIT_PRONE=5,
- GSC_ACTOR_ANIMATION_UPDATE_PRONE=6 };
+ GSC_ACTOR_ANIMATION_UPDATE_PRONE=9 };
 typedef struct {int now_ms,method;} GscActorAnimationRequest;
 typedef struct {int host_now_ms,vm_bucket_ms,frame_open;uint64_t frame_generation;} GscR237FrameView;
 typedef struct {int actor_construct_complete,r237_frame_buckets_enabled,r243_controller_enabled;} Session;
@@ -55,8 +55,11 @@ static int ActorMapGoalCapture(Lease*l,C1MapGoalOwner*out){*out=owner;return cla
 static const c1XAnimRow_t*C1XAnimGet(c1XAnimRow_t(*tree)[C1GA_COUNT],unsigned n){return (*tree)+n;}
 @ACTUAL@
 int main(void){
- int method,i,checks=0;
- for(method=3;method<=6;method++)for(i=0;i<32;i++){
+ const int methods[]={GSC_ACTOR_ANIMATION_PRONE_NODES,GSC_ACTOR_ANIMATION_ENTER_PRONE,
+                      GSC_ACTOR_ANIMATION_EXIT_PRONE,GSC_ACTOR_ANIMATION_UPDATE_PRONE};
+ int k,i,checks=0;
+ for(k=0;k<4;k++)for(i=0;i<32;i++){
+  const int method=methods[k];
   Session s={1,1,1};
   GscR237FrameView r={800+i,750+i,1,123+i};
   SessionMapActorAnimationLease l={{900+i,method},NULL,2,0,0,900+i,800+i,1,111,&s,&r};
@@ -82,7 +85,7 @@ int main(void){
   REFUSE(owner.controller.lastSelectionFrame,0);REFUSE(owner.controller.lastSelectionFrame,200);
   REFUSE(p.value.clip,0);REFUSE(p.value.clip,12);REFUSE(p.clipNative,44);
   REFUSE(row->generation,11);REFUSE(row->registrationGeneration,11);REFUSE(row->server,1);
-  REFUSE(row->flag,2);REFUSE(l.q.method,2);REFUSE(l.q.method,7);REFUSE(l.q.now_ms,0);
+  REFUSE(row->flag,2);REFUSE(l.q.method,2);REFUSE(l.q.method,6);REFUSE(l.q.method,7);REFUSE(l.q.now_ms,0);
   REFUSE(m.q,NULL);REFUSE(l.nonce,0);REFUSE(l.borrowed,NULL);REFUSE(l.checking,1);
   REFUSE(l.taken,1);REFUSE(l.live,0);REFUSE(l.now,0);REFUSE(m.current,NULL);
   REFUSE(s.r237_frame_buckets_enabled,0);REFUSE(s.actor_construct_complete,0);
