@@ -1,0 +1,3019 @@
+{
+  "schema": "actor-console-stalls-v1",
+  "trials": [
+    {
+      "matrix": 291,
+      "trial": "follow-16-00",
+      "source_sha256": "ba15abd8c3b6a87f43377c2fc195f8ac44d29dc3981725dc43b4c07453aa569f",
+      "frames": 97,
+      "by_completed_ticks": {
+        "0": 2,
+        "1": 75,
+        "2": 17,
+        "3": 2,
+        "4": 1
+      },
+      "unmatched": {},
+      "worst": [
+        {
+          "frame": 108,
+          "time_ms": 124550,
+          "wall_ms": 214.829,
+          "segments": {
+            "simulation_ms": 12.976600000000001,
+            "service_ms": 0.0,
+            "other_ms": 201.8524,
+            "yields": 0,
+            "closed": 1,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124550,
+              "cost_ms": 12.976600000000001
+            }
+          ],
+          "completed_ms": 12.976600000000001
+        },
+        {
+          "frame": 109,
+          "time_ms": 124750,
+          "wall_ms": 151.25029999999998,
+          "segments": {
+            "simulation_ms": 116.0694,
+            "service_ms": 0.0,
+            "other_ms": 35.180899999999994,
+            "yields": 0,
+            "closed": 4,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124600,
+              "cost_ms": 58.7115
+            },
+            {
+              "time_ms": 124650,
+              "cost_ms": 15.2497
+            },
+            {
+              "time_ms": 124700,
+              "cost_ms": 18.331500000000002
+            },
+            {
+              "time_ms": 124750,
+              "cost_ms": 23.7767
+            }
+          ],
+          "completed_ms": 116.0694
+        },
+        {
+          "frame": 111,
+          "time_ms": 125050,
+          "wall_ms": 140.0404,
+          "segments": {
+            "simulation_ms": 109.25580000000001,
+            "service_ms": 0.0,
+            "other_ms": 30.78459999999999,
+            "yields": 0,
+            "closed": 3,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124950,
+              "cost_ms": 23.2028
+            },
+            {
+              "time_ms": 125000,
+              "cost_ms": 62.47130000000001
+            },
+            {
+              "time_ms": 125050,
+              "cost_ms": 23.5817
+            }
+          ],
+          "completed_ms": 109.25580000000001
+        },
+        {
+          "frame": 110,
+          "time_ms": 124900,
+          "wall_ms": 117.729,
+          "segments": {
+            "simulation_ms": 87.7059,
+            "service_ms": 0.0,
+            "other_ms": 30.023100000000007,
+            "yields": 0,
+            "closed": 3,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124800,
+              "cost_ms": 49.508
+            },
+            {
+              "time_ms": 124850,
+              "cost_ms": 18.462200000000003
+            },
+            {
+              "time_ms": 124900,
+              "cost_ms": 19.7357
+            }
+          ],
+          "completed_ms": 87.7059
+        },
+        {
+          "frame": 81,
+          "time_ms": 123000,
+          "wall_ms": 105.7976,
+          "segments": {
+            "simulation_ms": 60.8919,
+            "service_ms": 0.0,
+            "other_ms": 44.9057,
+            "yields": 0,
+            "closed": 1,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 123000,
+              "cost_ms": 60.8919
+            }
+          ],
+          "completed_ms": 60.8919
+        }
+      ],
+      "segments": {
+        "frames": 97,
+        "with_yields": 0,
+        "closed_ticks": 119,
+        "by_closed": {
+          "0": 2,
+          "1": 75,
+          "2": 17,
+          "3": 2,
+          "4": 1
+        },
+        "simulation_ms": {
+          "n": 97,
+          "mean": 32.57084536082474,
+          "max": 116.0694,
+          "sum": 3159.372,
+          "p50": 24.6718,
+          "p95": 73.54910000000001,
+          "p99": 116.0694,
+          "p999": 116.0694
+        },
+        "service_ms": {
+          "n": 97,
+          "mean": 0.003164948453608248,
+          "max": 0.16030000000000003,
+          "sum": 0.30700000000000005,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.16030000000000003,
+          "p999": 0.16030000000000003
+        },
+        "other_ms": {
+          "n": 97,
+          "mean": 29.045643298969072,
+          "max": 201.8524,
+          "sum": 2817.4274,
+          "p50": 26.7113,
+          "p95": 35.180899999999994,
+          "p99": 201.8524,
+          "p999": 201.8524
+        }
+      }
+    },
+    {
+      "matrix": 292,
+      "trial": "follow-16-00",
+      "source_sha256": "6070ad446a6e0502f91ffa80e36f835f80691ac843fe98e2ffda2dd2debff3f7",
+      "frames": 84,
+      "by_completed_ticks": {
+        "0": 1,
+        "1": 51,
+        "2": 29,
+        "3": 2,
+        "4": 1
+      },
+      "unmatched": {},
+      "worst": [
+        {
+          "frame": 94,
+          "time_ms": 124600,
+          "wall_ms": 269.74309999999997,
+          "segments": {
+            "simulation_ms": 66.4129,
+            "service_ms": 0.0,
+            "other_ms": 203.3302,
+            "yields": 0,
+            "closed": 2,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124550,
+              "cost_ms": 13.7702
+            },
+            {
+              "time_ms": 124600,
+              "cost_ms": 52.6427
+            }
+          ],
+          "completed_ms": 66.4129
+        },
+        {
+          "frame": 95,
+          "time_ms": 124800,
+          "wall_ms": 144.0433,
+          "segments": {
+            "simulation_ms": 112.8263,
+            "service_ms": 0.0,
+            "other_ms": 31.216999999999985,
+            "yields": 0,
+            "closed": 4,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124650,
+              "cost_ms": 15.7925
+            },
+            {
+              "time_ms": 124700,
+              "cost_ms": 20.5365
+            },
+            {
+              "time_ms": 124750,
+              "cost_ms": 28.238200000000003
+            },
+            {
+              "time_ms": 124800,
+              "cost_ms": 48.2591
+            }
+          ],
+          "completed_ms": 112.8263
+        },
+        {
+          "frame": 90,
+          "time_ms": 124200,
+          "wall_ms": 137.94910000000002,
+          "segments": {
+            "simulation_ms": 107.24719999999999,
+            "service_ms": 0.0,
+            "other_ms": 30.70190000000001,
+            "yields": 0,
+            "closed": 3,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124100,
+              "cost_ms": 24.1418
+            },
+            {
+              "time_ms": 124150,
+              "cost_ms": 28.3141
+            },
+            {
+              "time_ms": 124200,
+              "cost_ms": 54.79130000000001
+            }
+          ],
+          "completed_ms": 107.24719999999999
+        },
+        {
+          "frame": 89,
+          "time_ms": 124050,
+          "wall_ms": 129.1651,
+          "segments": {
+            "simulation_ms": 82.5512,
+            "service_ms": 0.0,
+            "other_ms": 46.61390000000001,
+            "yields": 0,
+            "closed": 2,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124000,
+              "cost_ms": 60.27
+            },
+            {
+              "time_ms": 124050,
+              "cost_ms": 22.281200000000002
+            }
+          ],
+          "completed_ms": 82.5512
+        },
+        {
+          "frame": 19,
+          "time_ms": 119600,
+          "wall_ms": 108.5877,
+          "segments": {
+            "simulation_ms": 81.57610000000001,
+            "service_ms": 0.0,
+            "other_ms": 27.01159999999999,
+            "yields": 0,
+            "closed": 2,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 119550,
+              "cost_ms": 13.472700000000001
+            },
+            {
+              "time_ms": 119600,
+              "cost_ms": 68.1034
+            }
+          ],
+          "completed_ms": 81.5761
+        }
+      ],
+      "segments": {
+        "frames": 84,
+        "with_yields": 0,
+        "closed_ticks": 119,
+        "by_closed": {
+          "0": 1,
+          "1": 51,
+          "2": 29,
+          "3": 2,
+          "4": 1
+        },
+        "simulation_ms": {
+          "n": 84,
+          "mean": 40.14648690476191,
+          "max": 112.8263,
+          "sum": 3372.3049,
+          "p50": 36.7861,
+          "p95": 81.57610000000001,
+          "p99": 112.8263,
+          "p999": 112.8263
+        },
+        "service_ms": {
+          "n": 84,
+          "mean": 0.002651190476190476,
+          "max": 0.22269999999999998,
+          "sum": 0.22269999999999998,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.22269999999999998,
+          "p999": 0.22269999999999998
+        },
+        "other_ms": {
+          "n": 84,
+          "mean": 31.33240119047619,
+          "max": 203.3302,
+          "sum": 2631.9217,
+          "p50": 27.914700000000003,
+          "p95": 37.0445,
+          "p99": 203.3302,
+          "p999": 203.3302
+        }
+      }
+    },
+    {
+      "matrix": 293,
+      "trial": "follow-16-00",
+      "source_sha256": "0664585134ec741d8795d6ae8455b9146cee8d61f12f3bb6a375436ac6db41c0",
+      "frames": 64,
+      "by_completed_ticks": {
+        "1": 28,
+        "2": 24,
+        "3": 5,
+        "4": 7
+      },
+      "unmatched": {},
+      "worst": [
+        {
+          "frame": 24,
+          "time_ms": 120900,
+          "wall_ms": 328.8041,
+          "segments": {
+            "simulation_ms": 215.59560000000002,
+            "service_ms": 0.0,
+            "other_ms": 113.20849999999997,
+            "yields": 0,
+            "closed": 3,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 120800,
+              "cost_ms": 147.7295
+            },
+            {
+              "time_ms": 120850,
+              "cost_ms": 13.0456
+            },
+            {
+              "time_ms": 120900,
+              "cost_ms": 54.8205
+            }
+          ],
+          "completed_ms": 215.59560000000002
+        },
+        {
+          "frame": 71,
+          "time_ms": 124550,
+          "wall_ms": 227.639,
+          "segments": {
+            "simulation_ms": 18.4192,
+            "service_ms": 0.0,
+            "other_ms": 209.2198,
+            "yields": 0,
+            "closed": 1,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124550,
+              "cost_ms": 18.4192
+            }
+          ],
+          "completed_ms": 18.4192
+        },
+        {
+          "frame": 25,
+          "time_ms": 121100,
+          "wall_ms": 211.823,
+          "segments": {
+            "simulation_ms": 172.055,
+            "service_ms": 0.0,
+            "other_ms": 39.768,
+            "yields": 0,
+            "closed": 4,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 120950,
+              "cost_ms": 23.5085
+            },
+            {
+              "time_ms": 121000,
+              "cost_ms": 120.3238
+            },
+            {
+              "time_ms": 121050,
+              "cost_ms": 17.127599999999997
+            },
+            {
+              "time_ms": 121100,
+              "cost_ms": 11.0951
+            }
+          ],
+          "completed_ms": 172.055
+        },
+        {
+          "frame": 17,
+          "time_ms": 119800,
+          "wall_ms": 204.9719,
+          "segments": {
+            "simulation_ms": 152.132,
+            "service_ms": 0.0,
+            "other_ms": 52.83989999999999,
+            "yields": 0,
+            "closed": 4,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 119650,
+              "cost_ms": 11.930299999999999
+            },
+            {
+              "time_ms": 119700,
+              "cost_ms": 7.7505
+            },
+            {
+              "time_ms": 119750,
+              "cost_ms": 46.3606
+            },
+            {
+              "time_ms": 119800,
+              "cost_ms": 86.09060000000001
+            }
+          ],
+          "completed_ms": 152.132
+        },
+        {
+          "frame": 16,
+          "time_ms": 119600,
+          "wall_ms": 203.7904,
+          "segments": {
+            "simulation_ms": 140.43179999999998,
+            "service_ms": 0.0,
+            "other_ms": 63.35860000000001,
+            "yields": 0,
+            "closed": 2,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 119550,
+              "cost_ms": 12.446100000000001
+            },
+            {
+              "time_ms": 119600,
+              "cost_ms": 127.9857
+            }
+          ],
+          "completed_ms": 140.43179999999998
+        }
+      ],
+      "segments": {
+        "frames": 64,
+        "with_yields": 0,
+        "closed_ticks": 119,
+        "by_closed": {
+          "1": 28,
+          "2": 24,
+          "3": 5,
+          "4": 7
+        },
+        "simulation_ms": {
+          "n": 64,
+          "mean": 59.9737796875,
+          "max": 215.59560000000002,
+          "sum": 3838.3219,
+          "p50": 47.620400000000004,
+          "p95": 152.132,
+          "p99": 215.59560000000002,
+          "p999": 215.59560000000002
+        },
+        "service_ms": {
+          "n": 64,
+          "mean": 0.0,
+          "max": 0.0,
+          "sum": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "p999": 0.0
+        },
+        "other_ms": {
+          "n": 64,
+          "mean": 35.330446875,
+          "max": 209.2198,
+          "sum": 2261.1486,
+          "p50": 28.417700000000004,
+          "p95": 63.35860000000001,
+          "p99": 209.2198,
+          "p999": 209.2198
+        }
+      }
+    },
+    {
+      "matrix": 294,
+      "trial": "follow-16-00",
+      "source_sha256": "28145ec7f89d9de2a829a826bbb9a8c91ff734602bcea6e42cbd2b71172798ae",
+      "frames": 96,
+      "by_completed_ticks": {
+        "0": 5,
+        "1": 68,
+        "2": 19,
+        "3": 3,
+        "4": 1
+      },
+      "unmatched": {},
+      "worst": [
+        {
+          "frame": 105,
+          "time_ms": 124550,
+          "wall_ms": 220.32410000000002,
+          "segments": {
+            "simulation_ms": 13.4101,
+            "service_ms": 0.0,
+            "other_ms": 206.91400000000002,
+            "yields": 0,
+            "closed": 1,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124550,
+              "cost_ms": 13.4101
+            }
+          ],
+          "completed_ms": 13.4101
+        },
+        {
+          "frame": 106,
+          "time_ms": 124750,
+          "wall_ms": 165.70120000000003,
+          "segments": {
+            "simulation_ms": 126.93039999999999,
+            "service_ms": 0.0,
+            "other_ms": 38.770800000000015,
+            "yields": 0,
+            "closed": 4,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124600,
+              "cost_ms": 68.6208
+            },
+            {
+              "time_ms": 124650,
+              "cost_ms": 21.4486
+            },
+            {
+              "time_ms": 124700,
+              "cost_ms": 18.287
+            },
+            {
+              "time_ms": 124750,
+              "cost_ms": 18.574
+            }
+          ],
+          "completed_ms": 126.93039999999999
+        },
+        {
+          "frame": 18,
+          "time_ms": 119600,
+          "wall_ms": 139.30929999999998,
+          "segments": {
+            "simulation_ms": 105.03750000000001,
+            "service_ms": 0.0,
+            "other_ms": 34.27179999999999,
+            "yields": 0,
+            "closed": 2,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 119550,
+              "cost_ms": 14.505
+            },
+            {
+              "time_ms": 119600,
+              "cost_ms": 90.5325
+            }
+          ],
+          "completed_ms": 105.03750000000001
+        },
+        {
+          "frame": 107,
+          "time_ms": 124900,
+          "wall_ms": 135.24970000000002,
+          "segments": {
+            "simulation_ms": 109.7957,
+            "service_ms": 0.0,
+            "other_ms": 25.454000000000015,
+            "yields": 0,
+            "closed": 3,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124800,
+              "cost_ms": 64.6268
+            },
+            {
+              "time_ms": 124850,
+              "cost_ms": 18.0165
+            },
+            {
+              "time_ms": 124900,
+              "cost_ms": 27.152400000000004
+            }
+          ],
+          "completed_ms": 109.79570000000001
+        },
+        {
+          "frame": 20,
+          "time_ms": 119850,
+          "wall_ms": 128.8289,
+          "segments": {
+            "simulation_ms": 93.16310000000001,
+            "service_ms": 0.0,
+            "other_ms": 35.66579999999999,
+            "yields": 0,
+            "closed": 2,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 119800,
+              "cost_ms": 69.7059
+            },
+            {
+              "time_ms": 119850,
+              "cost_ms": 23.4572
+            }
+          ],
+          "completed_ms": 93.1631
+        }
+      ],
+      "segments": {
+        "frames": 96,
+        "with_yields": 0,
+        "closed_ticks": 119,
+        "by_closed": {
+          "0": 5,
+          "1": 68,
+          "2": 19,
+          "3": 3,
+          "4": 1
+        },
+        "simulation_ms": {
+          "n": 96,
+          "mean": 33.49033020833333,
+          "max": 126.93039999999999,
+          "sum": 3215.0717,
+          "p50": 22.1405,
+          "p95": 83.0455,
+          "p99": 126.93039999999999,
+          "p999": 126.93039999999999
+        },
+        "service_ms": {
+          "n": 96,
+          "mean": 0.008014583333333334,
+          "max": 0.1839,
+          "sum": 0.7694,
+          "p50": 0.0,
+          "p95": 0.1449,
+          "p99": 0.1839,
+          "p999": 0.1839
+        },
+        "other_ms": {
+          "n": 96,
+          "mean": 28.865594791666666,
+          "max": 206.91400000000002,
+          "sum": 2771.0971,
+          "p50": 26.0435,
+          "p95": 37.67349999999999,
+          "p99": 206.91400000000002,
+          "p999": 206.91400000000002
+        }
+      }
+    },
+    {
+      "matrix": 295,
+      "trial": "follow-16-00",
+      "source_sha256": "d816f92d87403dd3cd4e5955f7064ecfb305615bea2939cb6fc3da4610b69f52",
+      "frames": 65,
+      "by_completed_ticks": {
+        "0": 4,
+        "1": 28,
+        "2": 17,
+        "3": 7,
+        "4": 9
+      },
+      "unmatched": {},
+      "worst": [
+        {
+          "frame": 27,
+          "time_ms": 120450,
+          "wall_ms": 257.4146,
+          "segments": {
+            "simulation_ms": 229.1827,
+            "service_ms": 0.0,
+            "other_ms": 28.231899999999996,
+            "yields": 0,
+            "closed": 4,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 120300,
+              "cost_ms": 9.3709
+            },
+            {
+              "time_ms": 120350,
+              "cost_ms": 64.5479
+            },
+            {
+              "time_ms": 120400,
+              "cost_ms": 133.4412
+            },
+            {
+              "time_ms": 120450,
+              "cost_ms": 21.8227
+            }
+          ],
+          "completed_ms": 229.1827
+        },
+        {
+          "frame": 31,
+          "time_ms": 121200,
+          "wall_ms": 242.73229999999998,
+          "segments": {
+            "simulation_ms": 154.86270000000002,
+            "service_ms": 0.0,
+            "other_ms": 87.86959999999998,
+            "yields": 0,
+            "closed": 4,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 121050,
+              "cost_ms": 43.658699999999996
+            },
+            {
+              "time_ms": 121100,
+              "cost_ms": 18.0945
+            },
+            {
+              "time_ms": 121150,
+              "cost_ms": 19.9758
+            },
+            {
+              "time_ms": 121200,
+              "cost_ms": 73.1337
+            }
+          ],
+          "completed_ms": 154.8627
+        },
+        {
+          "frame": 29,
+          "time_ms": 120800,
+          "wall_ms": 234.6681,
+          "segments": {
+            "simulation_ms": 192.18189999999998,
+            "service_ms": 0.0,
+            "other_ms": 42.48620000000001,
+            "yields": 0,
+            "closed": 3,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 120700,
+              "cost_ms": 52.3442
+            },
+            {
+              "time_ms": 120750,
+              "cost_ms": 36.188199999999995
+            },
+            {
+              "time_ms": 120800,
+              "cost_ms": 103.6495
+            }
+          ],
+          "completed_ms": 192.18189999999998
+        },
+        {
+          "frame": 33,
+          "time_ms": 121600,
+          "wall_ms": 232.4831,
+          "segments": {
+            "simulation_ms": 205.7544,
+            "service_ms": 0.0,
+            "other_ms": 26.72870000000001,
+            "yields": 0,
+            "closed": 4,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 121450,
+              "cost_ms": 48.8486
+            },
+            {
+              "time_ms": 121500,
+              "cost_ms": 36.2812
+            },
+            {
+              "time_ms": 121550,
+              "cost_ms": 18.746
+            },
+            {
+              "time_ms": 121600,
+              "cost_ms": 101.8786
+            }
+          ],
+          "completed_ms": 205.7544
+        },
+        {
+          "frame": 32,
+          "time_ms": 121400,
+          "wall_ms": 215.7464,
+          "segments": {
+            "simulation_ms": 179.17010000000002,
+            "service_ms": 0.0,
+            "other_ms": 36.57629999999999,
+            "yields": 0,
+            "closed": 4,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 121250,
+              "cost_ms": 13.2436
+            },
+            {
+              "time_ms": 121300,
+              "cost_ms": 54.026
+            },
+            {
+              "time_ms": 121350,
+              "cost_ms": 17.136599999999998
+            },
+            {
+              "time_ms": 121400,
+              "cost_ms": 94.76389999999999
+            }
+          ],
+          "completed_ms": 179.17010000000002
+        }
+      ],
+      "segments": {
+        "frames": 65,
+        "with_yields": 0,
+        "closed_ticks": 119,
+        "by_closed": {
+          "0": 4,
+          "1": 28,
+          "2": 17,
+          "3": 7,
+          "4": 9
+        },
+        "simulation_ms": {
+          "n": 65,
+          "mean": 62.913720000000005,
+          "max": 229.1827,
+          "sum": 4089.3918000000003,
+          "p50": 46.339800000000004,
+          "p95": 180.14770000000001,
+          "p99": 229.1827,
+          "p999": 229.1827
+        },
+        "service_ms": {
+          "n": 65,
+          "mean": 0.011101538461538461,
+          "max": 0.215,
+          "sum": 0.7216,
+          "p50": 0.0,
+          "p95": 0.1453,
+          "p99": 0.215,
+          "p999": 0.215
+        },
+        "other_ms": {
+          "n": 65,
+          "mean": 32.20088153846154,
+          "max": 161.4775,
+          "sum": 2093.0573,
+          "p50": 27.536899999999996,
+          "p95": 52.708200000000005,
+          "p99": 161.4775,
+          "p999": 161.4775
+        }
+      }
+    },
+    {
+      "matrix": 296,
+      "trial": "follow-16-00",
+      "source_sha256": "0886d71180d9e63e29eb2d46f7f5e7d9d87887b8e91c01becf939f8f120a4757",
+      "frames": 63,
+      "by_completed_ticks": {
+        "0": 1,
+        "1": 22,
+        "2": 24,
+        "3": 15,
+        "4": 1
+      },
+      "unmatched": {},
+      "worst": [
+        {
+          "frame": 73,
+          "time_ms": 124600,
+          "wall_ms": 285.4712,
+          "segments": {
+            "simulation_ms": 79.13130000000001,
+            "service_ms": 0.0,
+            "other_ms": 206.33990000000003,
+            "yields": 0,
+            "closed": 1,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124600,
+              "cost_ms": 79.13130000000001
+            }
+          ],
+          "completed_ms": 79.13130000000001
+        },
+        {
+          "frame": 56,
+          "time_ms": 123000,
+          "wall_ms": 162.8234,
+          "segments": {
+            "simulation_ms": 134.80720000000002,
+            "service_ms": 0.0,
+            "other_ms": 28.016199999999984,
+            "yields": 0,
+            "closed": 3,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 122900,
+              "cost_ms": 20.5776
+            },
+            {
+              "time_ms": 122950,
+              "cost_ms": 44.200199999999995
+            },
+            {
+              "time_ms": 123000,
+              "cost_ms": 70.0294
+            }
+          ],
+          "completed_ms": 134.8072
+        },
+        {
+          "frame": 24,
+          "time_ms": 120250,
+          "wall_ms": 162.3074,
+          "segments": {
+            "simulation_ms": 117.27130000000001,
+            "service_ms": 0.0,
+            "other_ms": 45.03609999999999,
+            "yields": 0,
+            "closed": 3,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 120150,
+              "cost_ms": 17.717299999999998
+            },
+            {
+              "time_ms": 120200,
+              "cost_ms": 86.89139999999999
+            },
+            {
+              "time_ms": 120250,
+              "cost_ms": 12.662600000000001
+            }
+          ],
+          "completed_ms": 117.2713
+        },
+        {
+          "frame": 30,
+          "time_ms": 121000,
+          "wall_ms": 159.0234,
+          "segments": {
+            "simulation_ms": 121.55239999999999,
+            "service_ms": 0.0,
+            "other_ms": 37.471000000000004,
+            "yields": 0,
+            "closed": 2,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 120950,
+              "cost_ms": 30.2315
+            },
+            {
+              "time_ms": 121000,
+              "cost_ms": 91.3209
+            }
+          ],
+          "completed_ms": 121.55239999999999
+        },
+        {
+          "frame": 21,
+          "time_ms": 119800,
+          "wall_ms": 158.84550000000002,
+          "segments": {
+            "simulation_ms": 105.1857,
+            "service_ms": 0.0,
+            "other_ms": 53.659800000000004,
+            "yields": 0,
+            "closed": 2,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 119750,
+              "cost_ms": 38.3816
+            },
+            {
+              "time_ms": 119800,
+              "cost_ms": 66.8041
+            }
+          ],
+          "completed_ms": 105.18570000000001
+        }
+      ],
+      "segments": {
+        "frames": 63,
+        "with_yields": 0,
+        "closed_ticks": 119,
+        "by_closed": {
+          "0": 1,
+          "1": 22,
+          "2": 24,
+          "3": 15,
+          "4": 1
+        },
+        "simulation_ms": {
+          "n": 63,
+          "mean": 62.1026126984127,
+          "max": 134.80720000000002,
+          "sum": 3912.4646000000002,
+          "p50": 56.4546,
+          "p95": 117.27130000000001,
+          "p99": 134.80720000000002,
+          "p999": 134.80720000000002
+        },
+        "service_ms": {
+          "n": 63,
+          "mean": 0.0026444444444444445,
+          "max": 0.1666,
+          "sum": 0.1666,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.1666,
+          "p999": 0.1666
+        },
+        "other_ms": {
+          "n": 63,
+          "mean": 33.60914285714286,
+          "max": 206.33990000000003,
+          "sum": 2117.3759999999997,
+          "p50": 28.8415,
+          "p95": 53.6505,
+          "p99": 206.33990000000003,
+          "p999": 206.33990000000003
+        }
+      }
+    },
+    {
+      "matrix": 297,
+      "trial": "follow-16-00",
+      "source_sha256": "0b16b0bd4b86553e0a0b9d3c3f3e1bb9c230c7c1bcd60ea5bddeb3ca89519580",
+      "frames": 72,
+      "by_completed_ticks": {
+        "1": 34,
+        "2": 30,
+        "3": 7,
+        "4": 1
+      },
+      "unmatched": {},
+      "worst": [
+        {
+          "frame": 83,
+          "time_ms": 124550,
+          "wall_ms": 238.97170000000003,
+          "segments": {
+            "simulation_ms": 20.8462,
+            "service_ms": 0.0,
+            "other_ms": 218.12550000000002,
+            "yields": 0,
+            "closed": 1,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124550,
+              "cost_ms": 20.8462
+            }
+          ],
+          "completed_ms": 20.8462
+        },
+        {
+          "frame": 84,
+          "time_ms": 124750,
+          "wall_ms": 154.87529999999998,
+          "segments": {
+            "simulation_ms": 125.69800000000001,
+            "service_ms": 0.0,
+            "other_ms": 29.17729999999999,
+            "yields": 0,
+            "closed": 4,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124600,
+              "cost_ms": 64.7647
+            },
+            {
+              "time_ms": 124650,
+              "cost_ms": 17.9601
+            },
+            {
+              "time_ms": 124700,
+              "cost_ms": 19.4662
+            },
+            {
+              "time_ms": 124750,
+              "cost_ms": 23.507
+            }
+          ],
+          "completed_ms": 125.69800000000001
+        },
+        {
+          "frame": 85,
+          "time_ms": 124900,
+          "wall_ms": 150.8957,
+          "segments": {
+            "simulation_ms": 121.9928,
+            "service_ms": 0.0,
+            "other_ms": 28.90290000000001,
+            "yields": 0,
+            "closed": 3,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124800,
+              "cost_ms": 77.038
+            },
+            {
+              "time_ms": 124850,
+              "cost_ms": 17.6988
+            },
+            {
+              "time_ms": 124900,
+              "cost_ms": 27.256
+            }
+          ],
+          "completed_ms": 121.9928
+        },
+        {
+          "frame": 54,
+          "time_ms": 122100,
+          "wall_ms": 147.5804,
+          "segments": {
+            "simulation_ms": 92.9905,
+            "service_ms": 0.0,
+            "other_ms": 54.58989999999999,
+            "yields": 0,
+            "closed": 2,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 122050,
+              "cost_ms": 16.5608
+            },
+            {
+              "time_ms": 122100,
+              "cost_ms": 76.4297
+            }
+          ],
+          "completed_ms": 92.9905
+        },
+        {
+          "frame": 55,
+          "time_ms": 122250,
+          "wall_ms": 134.63,
+          "segments": {
+            "simulation_ms": 107.72080000000001,
+            "service_ms": 0.0,
+            "other_ms": 26.9092,
+            "yields": 0,
+            "closed": 3,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 122150,
+              "cost_ms": 12.408
+            },
+            {
+              "time_ms": 122200,
+              "cost_ms": 80.403
+            },
+            {
+              "time_ms": 122250,
+              "cost_ms": 14.909799999999999
+            }
+          ],
+          "completed_ms": 107.72080000000001
+        }
+      ],
+      "segments": {
+        "frames": 72,
+        "with_yields": 0,
+        "closed_ticks": 119,
+        "by_closed": {
+          "1": 34,
+          "2": 30,
+          "3": 7,
+          "4": 1
+        },
+        "simulation_ms": {
+          "n": 72,
+          "mean": 50.09217777777778,
+          "max": 125.69800000000001,
+          "sum": 3606.6368,
+          "p50": 42.376599999999996,
+          "p95": 100.4129,
+          "p99": 125.69800000000001,
+          "p999": 125.69800000000001
+        },
+        "service_ms": {
+          "n": 72,
+          "mean": 0.0,
+          "max": 0.0,
+          "sum": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "p999": 0.0
+        },
+        "other_ms": {
+          "n": 72,
+          "mean": 33.590311111111106,
+          "max": 218.12550000000002,
+          "sum": 2418.5024,
+          "p50": 30.0465,
+          "p95": 40.2053,
+          "p99": 218.12550000000002,
+          "p999": 218.12550000000002
+        }
+      }
+    },
+    {
+      "matrix": 298,
+      "trial": "follow-16-00",
+      "source_sha256": "c9fa85c459d15046f0a7276b66398333f7c7d7533c26402d6488071689bea365",
+      "frames": 72,
+      "by_completed_ticks": {
+        "0": 1,
+        "1": 31,
+        "2": 33,
+        "3": 6,
+        "4": 1
+      },
+      "unmatched": {},
+      "worst": [
+        {
+          "frame": 79,
+          "time_ms": 124600,
+          "wall_ms": 273.1299,
+          "segments": {
+            "simulation_ms": 74.45989999999999,
+            "service_ms": 0.0,
+            "other_ms": 198.67000000000004,
+            "yields": 0,
+            "closed": 2,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124550,
+              "cost_ms": 17.6945
+            },
+            {
+              "time_ms": 124600,
+              "cost_ms": 56.7654
+            }
+          ],
+          "completed_ms": 74.45989999999999
+        },
+        {
+          "frame": 26,
+          "time_ms": 120400,
+          "wall_ms": 163.9871,
+          "segments": {
+            "simulation_ms": 132.70770000000002,
+            "service_ms": 0.0,
+            "other_ms": 31.279399999999995,
+            "yields": 0,
+            "closed": 3,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 120300,
+              "cost_ms": 8.5555
+            },
+            {
+              "time_ms": 120350,
+              "cost_ms": 36.3562
+            },
+            {
+              "time_ms": 120400,
+              "cost_ms": 87.796
+            }
+          ],
+          "completed_ms": 132.70770000000002
+        },
+        {
+          "frame": 49,
+          "time_ms": 122400,
+          "wall_ms": 143.4872,
+          "segments": {
+            "simulation_ms": 107.32960000000001,
+            "service_ms": 0.0,
+            "other_ms": 36.15760000000001,
+            "yields": 0,
+            "closed": 2,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 122350,
+              "cost_ms": 14.366200000000001
+            },
+            {
+              "time_ms": 122400,
+              "cost_ms": 92.9634
+            }
+          ],
+          "completed_ms": 107.3296
+        },
+        {
+          "frame": 24,
+          "time_ms": 120150,
+          "wall_ms": 137.256,
+          "segments": {
+            "simulation_ms": 97.6406,
+            "service_ms": 0.0,
+            "other_ms": 39.615399999999994,
+            "yields": 0,
+            "closed": 3,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 120050,
+              "cost_ms": 13.0494
+            },
+            {
+              "time_ms": 120100,
+              "cost_ms": 67.9619
+            },
+            {
+              "time_ms": 120150,
+              "cost_ms": 16.6293
+            }
+          ],
+          "completed_ms": 97.64059999999999
+        },
+        {
+          "frame": 25,
+          "time_ms": 120250,
+          "wall_ms": 134.19320000000002,
+          "segments": {
+            "simulation_ms": 105.7599,
+            "service_ms": 0.0,
+            "other_ms": 28.433300000000017,
+            "yields": 0,
+            "closed": 2,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 120200,
+              "cost_ms": 84.0592
+            },
+            {
+              "time_ms": 120250,
+              "cost_ms": 21.7007
+            }
+          ],
+          "completed_ms": 105.7599
+        }
+      ],
+      "segments": {
+        "frames": 72,
+        "with_yields": 0,
+        "closed_ticks": 119,
+        "by_closed": {
+          "0": 1,
+          "1": 31,
+          "2": 33,
+          "3": 6,
+          "4": 1
+        },
+        "simulation_ms": {
+          "n": 72,
+          "mean": 51.978322222222225,
+          "max": 132.70770000000002,
+          "sum": 3742.4392000000003,
+          "p50": 46.956300000000006,
+          "p95": 100.7506,
+          "p99": 132.70770000000002,
+          "p999": 132.70770000000002
+        },
+        "service_ms": {
+          "n": 72,
+          "mean": 0.0021083333333333336,
+          "max": 0.15180000000000002,
+          "sum": 0.15180000000000002,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.15180000000000002,
+          "p999": 0.15180000000000002
+        },
+        "other_ms": {
+          "n": 72,
+          "mean": 32.597208333333334,
+          "max": 198.67000000000004,
+          "sum": 2346.9990000000003,
+          "p50": 28.227099999999993,
+          "p95": 50.5354,
+          "p99": 198.67000000000004,
+          "p999": 198.67000000000004
+        }
+      }
+    },
+    {
+      "matrix": 299,
+      "trial": "follow-16-00",
+      "source_sha256": "cca1ef799ad3c24d0255787b3a6cf9fbec282962406ff7e34002cd02d8e001c7",
+      "frames": 61,
+      "by_completed_ticks": {
+        "1": 16,
+        "2": 33,
+        "3": 11,
+        "4": 1
+      },
+      "unmatched": {},
+      "worst": [
+        {
+          "frame": 74,
+          "time_ms": 124550,
+          "wall_ms": 239.70510000000002,
+          "segments": {
+            "simulation_ms": 28.852700000000002,
+            "service_ms": 0.0,
+            "other_ms": 210.8524,
+            "yields": 0,
+            "closed": 2,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124500,
+              "cost_ms": 13.9298
+            },
+            {
+              "time_ms": 124550,
+              "cost_ms": 14.9229
+            }
+          ],
+          "completed_ms": 28.8527
+        },
+        {
+          "frame": 36,
+          "time_ms": 120800,
+          "wall_ms": 179.7329,
+          "segments": {
+            "simulation_ms": 142.0876,
+            "service_ms": 0.0,
+            "other_ms": 37.64529999999999,
+            "yields": 0,
+            "closed": 3,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 120700,
+              "cost_ms": 20.864900000000002
+            },
+            {
+              "time_ms": 120750,
+              "cost_ms": 25.0813
+            },
+            {
+              "time_ms": 120800,
+              "cost_ms": 96.14139999999999
+            }
+          ],
+          "completed_ms": 142.0876
+        },
+        {
+          "frame": 67,
+          "time_ms": 123800,
+          "wall_ms": 162.9772,
+          "segments": {
+            "simulation_ms": 131.0291,
+            "service_ms": 0.0,
+            "other_ms": 31.948100000000007,
+            "yields": 0,
+            "closed": 3,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 123700,
+              "cost_ms": 25.5613
+            },
+            {
+              "time_ms": 123750,
+              "cost_ms": 19.6218
+            },
+            {
+              "time_ms": 123800,
+              "cost_ms": 85.846
+            }
+          ],
+          "completed_ms": 131.0291
+        },
+        {
+          "frame": 76,
+          "time_ms": 124900,
+          "wall_ms": 152.97050000000002,
+          "segments": {
+            "simulation_ms": 120.0534,
+            "service_ms": 0.0,
+            "other_ms": 32.917100000000005,
+            "yields": 0,
+            "closed": 3,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124800,
+              "cost_ms": 58.4877
+            },
+            {
+              "time_ms": 124850,
+              "cost_ms": 17.652
+            },
+            {
+              "time_ms": 124900,
+              "cost_ms": 43.9137
+            }
+          ],
+          "completed_ms": 120.0534
+        },
+        {
+          "frame": 75,
+          "time_ms": 124750,
+          "wall_ms": 149.70270000000002,
+          "segments": {
+            "simulation_ms": 117.6942,
+            "service_ms": 0.0,
+            "other_ms": 32.00850000000001,
+            "yields": 0,
+            "closed": 4,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124600,
+              "cost_ms": 60.1241
+            },
+            {
+              "time_ms": 124650,
+              "cost_ms": 14.533100000000001
+            },
+            {
+              "time_ms": 124700,
+              "cost_ms": 21.8146
+            },
+            {
+              "time_ms": 124750,
+              "cost_ms": 21.2224
+            }
+          ],
+          "completed_ms": 117.6942
+        }
+      ],
+      "segments": {
+        "frames": 61,
+        "with_yields": 0,
+        "closed_ticks": 119,
+        "by_closed": {
+          "1": 16,
+          "2": 33,
+          "3": 11,
+          "4": 1
+        },
+        "simulation_ms": {
+          "n": 61,
+          "mean": 63.6206262295082,
+          "max": 142.0876,
+          "sum": 3880.8582,
+          "p50": 62.3701,
+          "p95": 117.6942,
+          "p99": 142.0876,
+          "p999": 142.0876
+        },
+        "service_ms": {
+          "n": 61,
+          "mean": 0.0,
+          "max": 0.0,
+          "sum": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "p999": 0.0
+        },
+        "other_ms": {
+          "n": 61,
+          "mean": 34.88753770491803,
+          "max": 210.8524,
+          "sum": 2128.1398,
+          "p50": 30.997600000000006,
+          "p95": 44.13709999999999,
+          "p99": 210.8524,
+          "p999": 210.8524
+        }
+      }
+    },
+    {
+      "matrix": 300,
+      "trial": "follow-16-00",
+      "source_sha256": "61fa175586a79a2b1671bcd1914bee8b1118cbf84c87289c5e0dd63c28b98135",
+      "frames": 74,
+      "by_completed_ticks": {
+        "1": 41,
+        "2": 24,
+        "3": 8,
+        "4": 1
+      },
+      "unmatched": {},
+      "worst": [
+        {
+          "frame": 85,
+          "time_ms": 124550,
+          "wall_ms": 203.5428,
+          "segments": {
+            "simulation_ms": 16.0197,
+            "service_ms": 0.0,
+            "other_ms": 187.52309999999997,
+            "yields": 0,
+            "closed": 1,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124550,
+              "cost_ms": 16.0197
+            }
+          ],
+          "completed_ms": 16.0197
+        },
+        {
+          "frame": 88,
+          "time_ms": 125050,
+          "wall_ms": 171.9699,
+          "segments": {
+            "simulation_ms": 142.95170000000002,
+            "service_ms": 0.0,
+            "other_ms": 29.018199999999982,
+            "yields": 0,
+            "closed": 3,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124950,
+              "cost_ms": 19.138099999999998
+            },
+            {
+              "time_ms": 125000,
+              "cost_ms": 90.82300000000001
+            },
+            {
+              "time_ms": 125050,
+              "cost_ms": 32.9906
+            }
+          ],
+          "completed_ms": 142.95170000000002
+        },
+        {
+          "frame": 86,
+          "time_ms": 124750,
+          "wall_ms": 148.20600000000002,
+          "segments": {
+            "simulation_ms": 112.8964,
+            "service_ms": 0.0,
+            "other_ms": 35.3096,
+            "yields": 0,
+            "closed": 4,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124600,
+              "cost_ms": 59.100500000000004
+            },
+            {
+              "time_ms": 124650,
+              "cost_ms": 11.3452
+            },
+            {
+              "time_ms": 124700,
+              "cost_ms": 16.5805
+            },
+            {
+              "time_ms": 124750,
+              "cost_ms": 25.8702
+            }
+          ],
+          "completed_ms": 112.8964
+        },
+        {
+          "frame": 89,
+          "time_ms": 125200,
+          "wall_ms": 146.7044,
+          "segments": {
+            "simulation_ms": 107.23689999999999,
+            "service_ms": 0.0,
+            "other_ms": 39.4675,
+            "yields": 0,
+            "closed": 3,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 125100,
+              "cost_ms": 13.6413
+            },
+            {
+              "time_ms": 125150,
+              "cost_ms": 11.222299999999999
+            },
+            {
+              "time_ms": 125200,
+              "cost_ms": 82.3733
+            }
+          ],
+          "completed_ms": 107.23689999999999
+        },
+        {
+          "frame": 20,
+          "time_ms": 119850,
+          "wall_ms": 141.3984,
+          "segments": {
+            "simulation_ms": 111.1147,
+            "service_ms": 0.0,
+            "other_ms": 30.283699999999996,
+            "yields": 0,
+            "closed": 2,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 119800,
+              "cost_ms": 67.6734
+            },
+            {
+              "time_ms": 119850,
+              "cost_ms": 43.441300000000005
+            }
+          ],
+          "completed_ms": 111.1147
+        }
+      ],
+      "segments": {
+        "frames": 74,
+        "with_yields": 0,
+        "closed_ticks": 117,
+        "by_closed": {
+          "1": 41,
+          "2": 24,
+          "3": 8,
+          "4": 1
+        },
+        "simulation_ms": {
+          "n": 74,
+          "mean": 49.262525675675676,
+          "max": 142.95170000000002,
+          "sum": 3645.4269,
+          "p50": 42.8487,
+          "p95": 107.23689999999999,
+          "p99": 142.95170000000002,
+          "p999": 142.95170000000002
+        },
+        "service_ms": {
+          "n": 74,
+          "mean": 0.0,
+          "max": 0.0,
+          "sum": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "p999": 0.0
+        },
+        "other_ms": {
+          "n": 74,
+          "mean": 31.12294864864865,
+          "max": 187.52309999999997,
+          "sum": 2303.0982,
+          "p50": 27.324,
+          "p95": 40.844300000000004,
+          "p99": 187.52309999999997,
+          "p999": 187.52309999999997
+        }
+      }
+    },
+    {
+      "matrix": 301,
+      "trial": "follow-16-00",
+      "source_sha256": "8266b2dfa4d295a4276e6802e4c1b2cf6c6762d510bc3cd8f7819c4175ceac89",
+      "frames": 83,
+      "by_completed_ticks": {
+        "0": 1,
+        "1": 49,
+        "2": 30,
+        "3": 2,
+        "4": 1
+      },
+      "unmatched": {},
+      "worst": [
+        {
+          "frame": 92,
+          "time_ms": 124600,
+          "wall_ms": 268.85290000000003,
+          "segments": {
+            "simulation_ms": 81.2692,
+            "service_ms": 0.0,
+            "other_ms": 187.58370000000002,
+            "yields": 0,
+            "closed": 2,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124550,
+              "cost_ms": 15.839500000000001
+            },
+            {
+              "time_ms": 124600,
+              "cost_ms": 65.4297
+            }
+          ],
+          "completed_ms": 81.2692
+        },
+        {
+          "frame": 93,
+          "time_ms": 124800,
+          "wall_ms": 146.5128,
+          "segments": {
+            "simulation_ms": 114.2302,
+            "service_ms": 0.0,
+            "other_ms": 32.282599999999995,
+            "yields": 0,
+            "closed": 4,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124650,
+              "cost_ms": 13.82
+            },
+            {
+              "time_ms": 124700,
+              "cost_ms": 21.2795
+            },
+            {
+              "time_ms": 124750,
+              "cost_ms": 22.5393
+            },
+            {
+              "time_ms": 124800,
+              "cost_ms": 56.5914
+            }
+          ],
+          "completed_ms": 114.2302
+        },
+        {
+          "frame": 48,
+          "time_ms": 121600,
+          "wall_ms": 144.31529999999998,
+          "segments": {
+            "simulation_ms": 113.1959,
+            "service_ms": 0.0,
+            "other_ms": 31.119399999999995,
+            "yields": 0,
+            "closed": 2,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 121550,
+              "cost_ms": 26.3033
+            },
+            {
+              "time_ms": 121600,
+              "cost_ms": 86.8926
+            }
+          ],
+          "completed_ms": 113.19590000000001
+        },
+        {
+          "frame": 56,
+          "time_ms": 122200,
+          "wall_ms": 141.05460000000002,
+          "segments": {
+            "simulation_ms": 111.7434,
+            "service_ms": 0.0,
+            "other_ms": 29.311200000000014,
+            "yields": 0,
+            "closed": 1,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 122200,
+              "cost_ms": 111.7434
+            }
+          ],
+          "completed_ms": 111.7434
+        },
+        {
+          "frame": 36,
+          "time_ms": 120600,
+          "wall_ms": 115.3327,
+          "segments": {
+            "simulation_ms": 82.4819,
+            "service_ms": 0.0,
+            "other_ms": 32.85080000000001,
+            "yields": 0,
+            "closed": 2,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 120550,
+              "cost_ms": 14.920100000000001
+            },
+            {
+              "time_ms": 120600,
+              "cost_ms": 67.5618
+            }
+          ],
+          "completed_ms": 82.48190000000001
+        }
+      ],
+      "segments": {
+        "frames": 83,
+        "with_yields": 0,
+        "closed_ticks": 119,
+        "by_closed": {
+          "0": 1,
+          "1": 49,
+          "2": 30,
+          "3": 2,
+          "4": 1
+        },
+        "simulation_ms": {
+          "n": 83,
+          "mean": 41.659542168674704,
+          "max": 114.2302,
+          "sum": 3457.742,
+          "p50": 35.505300000000005,
+          "p95": 82.4819,
+          "p99": 114.2302,
+          "p999": 114.2302
+        },
+        "service_ms": {
+          "n": 83,
+          "mean": 0.0026518072289156624,
+          "max": 0.2201,
+          "sum": 0.2201,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.2201,
+          "p999": 0.2201
+        },
+        "other_ms": {
+          "n": 83,
+          "mean": 30.92123734939759,
+          "max": 187.58370000000002,
+          "sum": 2566.4627,
+          "p50": 28.6747,
+          "p95": 35.728500000000004,
+          "p99": 187.58370000000002,
+          "p999": 187.58370000000002
+        }
+      }
+    },
+    {
+      "matrix": 302,
+      "trial": "follow-16-00",
+      "source_sha256": "31bf7759a296560734daf72c84739ca84ad57e357de030cb60b52706c9ab071b",
+      "frames": 79,
+      "by_completed_ticks": {
+        "1": 43,
+        "2": 33,
+        "3": 2,
+        "4": 1
+      },
+      "unmatched": {},
+      "worst": [
+        {
+          "frame": 87,
+          "time_ms": 124600,
+          "wall_ms": 260.4654,
+          "segments": {
+            "simulation_ms": 54.9829,
+            "service_ms": 0.0,
+            "other_ms": 205.48250000000002,
+            "yields": 0,
+            "closed": 1,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124600,
+              "cost_ms": 54.9829
+            }
+          ],
+          "completed_ms": 54.9829
+        },
+        {
+          "frame": 88,
+          "time_ms": 124800,
+          "wall_ms": 152.8313,
+          "segments": {
+            "simulation_ms": 126.9762,
+            "service_ms": 0.0,
+            "other_ms": 25.855099999999993,
+            "yields": 0,
+            "closed": 4,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124650,
+              "cost_ms": 16.328200000000002
+            },
+            {
+              "time_ms": 124700,
+              "cost_ms": 26.4115
+            },
+            {
+              "time_ms": 124750,
+              "cost_ms": 28.3855
+            },
+            {
+              "time_ms": 124800,
+              "cost_ms": 55.851
+            }
+          ],
+          "completed_ms": 126.9762
+        },
+        {
+          "frame": 18,
+          "time_ms": 119600,
+          "wall_ms": 141.36370000000002,
+          "segments": {
+            "simulation_ms": 110.09410000000001,
+            "service_ms": 0.0,
+            "other_ms": 31.269600000000008,
+            "yields": 0,
+            "closed": 2,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 119550,
+              "cost_ms": 19.4686
+            },
+            {
+              "time_ms": 119600,
+              "cost_ms": 90.6255
+            }
+          ],
+          "completed_ms": 110.09410000000001
+        },
+        {
+          "frame": 29,
+          "time_ms": 120600,
+          "wall_ms": 138.4866,
+          "segments": {
+            "simulation_ms": 104.2077,
+            "service_ms": 0.0,
+            "other_ms": 34.27890000000001,
+            "yields": 0,
+            "closed": 2,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 120550,
+              "cost_ms": 18.7897
+            },
+            {
+              "time_ms": 120600,
+              "cost_ms": 85.418
+            }
+          ],
+          "completed_ms": 104.2077
+        },
+        {
+          "frame": 27,
+          "time_ms": 120400,
+          "wall_ms": 136.0929,
+          "segments": {
+            "simulation_ms": 105.0377,
+            "service_ms": 0.0,
+            "other_ms": 31.0552,
+            "yields": 0,
+            "closed": 2,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 120350,
+              "cost_ms": 26.550400000000003
+            },
+            {
+              "time_ms": 120400,
+              "cost_ms": 78.4873
+            }
+          ],
+          "completed_ms": 105.03770000000002
+        }
+      ],
+      "segments": {
+        "frames": 79,
+        "with_yields": 0,
+        "closed_ticks": 119,
+        "by_closed": {
+          "1": 43,
+          "2": 33,
+          "3": 2,
+          "4": 1
+        },
+        "simulation_ms": {
+          "n": 79,
+          "mean": 45.30249620253164,
+          "max": 126.9762,
+          "sum": 3578.8972,
+          "p50": 43.5575,
+          "p95": 104.2077,
+          "p99": 126.9762,
+          "p999": 126.9762
+        },
+        "service_ms": {
+          "n": 79,
+          "mean": 0.0,
+          "max": 0.0,
+          "sum": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "p999": 0.0
+        },
+        "other_ms": {
+          "n": 79,
+          "mean": 30.86911392405063,
+          "max": 205.48250000000002,
+          "sum": 2438.66,
+          "p50": 28.2773,
+          "p95": 35.8559,
+          "p99": 205.48250000000002,
+          "p999": 205.48250000000002
+        }
+      }
+    },
+    {
+      "matrix": 303,
+      "trial": "follow-16-00",
+      "source_sha256": "f943321bc6cbcdfacbc50424406b1abd4d1bace58e6afd23e847a8617e85cb3f",
+      "frames": 82,
+      "by_completed_ticks": {
+        "0": 1,
+        "1": 50,
+        "2": 25,
+        "3": 5,
+        "4": 1
+      },
+      "unmatched": {},
+      "worst": [
+        {
+          "frame": 94,
+          "time_ms": 124550,
+          "wall_ms": 236.2944,
+          "segments": {
+            "simulation_ms": 18.2372,
+            "service_ms": 0.0,
+            "other_ms": 218.0572,
+            "yields": 0,
+            "closed": 1,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124550,
+              "cost_ms": 18.2372
+            }
+          ],
+          "completed_ms": 18.2372
+        },
+        {
+          "frame": 95,
+          "time_ms": 124750,
+          "wall_ms": 158.3363,
+          "segments": {
+            "simulation_ms": 112.302,
+            "service_ms": 0.0,
+            "other_ms": 46.03429999999999,
+            "yields": 0,
+            "closed": 4,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124600,
+              "cost_ms": 48.2967
+            },
+            {
+              "time_ms": 124650,
+              "cost_ms": 13.4518
+            },
+            {
+              "time_ms": 124700,
+              "cost_ms": 21.2392
+            },
+            {
+              "time_ms": 124750,
+              "cost_ms": 29.3143
+            }
+          ],
+          "completed_ms": 112.302
+        },
+        {
+          "frame": 96,
+          "time_ms": 124900,
+          "wall_ms": 153.9709,
+          "segments": {
+            "simulation_ms": 121.7685,
+            "service_ms": 0.0,
+            "other_ms": 32.2024,
+            "yields": 0,
+            "closed": 3,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124800,
+              "cost_ms": 85.3705
+            },
+            {
+              "time_ms": 124850,
+              "cost_ms": 15.8984
+            },
+            {
+              "time_ms": 124900,
+              "cost_ms": 20.499599999999997
+            }
+          ],
+          "completed_ms": 121.7685
+        },
+        {
+          "frame": 51,
+          "time_ms": 121600,
+          "wall_ms": 148.3095,
+          "segments": {
+            "simulation_ms": 113.7085,
+            "service_ms": 0.0,
+            "other_ms": 34.601,
+            "yields": 0,
+            "closed": 3,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 121500,
+              "cost_ms": 18.3733
+            },
+            {
+              "time_ms": 121550,
+              "cost_ms": 26.495700000000003
+            },
+            {
+              "time_ms": 121600,
+              "cost_ms": 68.8395
+            }
+          ],
+          "completed_ms": 113.7085
+        },
+        {
+          "frame": 97,
+          "time_ms": 125050,
+          "wall_ms": 128.4557,
+          "segments": {
+            "simulation_ms": 101.2026,
+            "service_ms": 0.0,
+            "other_ms": 27.253099999999993,
+            "yields": 0,
+            "closed": 3,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124950,
+              "cost_ms": 21.1612
+            },
+            {
+              "time_ms": 125000,
+              "cost_ms": 65.433
+            },
+            {
+              "time_ms": 125050,
+              "cost_ms": 14.6084
+            }
+          ],
+          "completed_ms": 101.2026
+        }
+      ],
+      "segments": {
+        "frames": 82,
+        "with_yields": 0,
+        "closed_ticks": 119,
+        "by_closed": {
+          "0": 1,
+          "1": 50,
+          "2": 25,
+          "3": 5,
+          "4": 1
+        },
+        "simulation_ms": {
+          "n": 82,
+          "mean": 40.94484634146342,
+          "max": 121.7685,
+          "sum": 3357.4774,
+          "p50": 34.5985,
+          "p95": 94.02560000000001,
+          "p99": 121.7685,
+          "p999": 121.7685
+        },
+        "service_ms": {
+          "n": 82,
+          "mean": 0.001980487804878049,
+          "max": 0.16240000000000002,
+          "sum": 0.16240000000000002,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.16240000000000002,
+          "p999": 0.16240000000000002
+        },
+        "other_ms": {
+          "n": 82,
+          "mean": 32.23996219512195,
+          "max": 218.0572,
+          "sum": 2643.6769,
+          "p50": 28.599800000000002,
+          "p95": 40.8973,
+          "p99": 218.0572,
+          "p999": 218.0572
+        }
+      }
+    },
+    {
+      "matrix": 304,
+      "trial": "follow-16-00",
+      "source_sha256": "150fcef257987a9ea1e646ecc57c64ab1a555d002445b43ba488a219e5bc9d95",
+      "frames": 90,
+      "by_completed_ticks": {
+        "0": 4,
+        "1": 59,
+        "2": 22,
+        "3": 4,
+        "4": 1
+      },
+      "unmatched": {},
+      "worst": [
+        {
+          "frame": 101,
+          "time_ms": 124550,
+          "wall_ms": 267.385,
+          "segments": {
+            "simulation_ms": 33.258300000000006,
+            "service_ms": 0.0,
+            "other_ms": 234.12670000000003,
+            "yields": 0,
+            "closed": 2,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124500,
+              "cost_ms": 22.0188
+            },
+            {
+              "time_ms": 124550,
+              "cost_ms": 11.2395
+            }
+          ],
+          "completed_ms": 33.258300000000006
+        },
+        {
+          "frame": 102,
+          "time_ms": 124750,
+          "wall_ms": 140.1555,
+          "segments": {
+            "simulation_ms": 111.2386,
+            "service_ms": 0.0,
+            "other_ms": 28.916899999999995,
+            "yields": 0,
+            "closed": 4,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124600,
+              "cost_ms": 48.546
+            },
+            {
+              "time_ms": 124650,
+              "cost_ms": 10.628
+            },
+            {
+              "time_ms": 124700,
+              "cost_ms": 23.813599999999997
+            },
+            {
+              "time_ms": 124750,
+              "cost_ms": 28.251
+            }
+          ],
+          "completed_ms": 111.2386
+        },
+        {
+          "frame": 100,
+          "time_ms": 124450,
+          "wall_ms": 130.33689999999999,
+          "segments": {
+            "simulation_ms": 84.4263,
+            "service_ms": 0.0,
+            "other_ms": 45.910599999999995,
+            "yields": 0,
+            "closed": 2,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124400,
+              "cost_ms": 58.943
+            },
+            {
+              "time_ms": 124450,
+              "cost_ms": 25.4833
+            }
+          ],
+          "completed_ms": 84.4263
+        },
+        {
+          "frame": 95,
+          "time_ms": 124000,
+          "wall_ms": 126.46039999999999,
+          "segments": {
+            "simulation_ms": 97.7027,
+            "service_ms": 0.0,
+            "other_ms": 28.757699999999996,
+            "yields": 0,
+            "closed": 2,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 123950,
+              "cost_ms": 13.3629
+            },
+            {
+              "time_ms": 124000,
+              "cost_ms": 84.33980000000001
+            }
+          ],
+          "completed_ms": 97.7027
+        },
+        {
+          "frame": 93,
+          "time_ms": 123800,
+          "wall_ms": 125.97980000000001,
+          "segments": {
+            "simulation_ms": 79.25319999999999,
+            "service_ms": 0.0,
+            "other_ms": 46.726600000000005,
+            "yields": 0,
+            "closed": 2,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 123750,
+              "cost_ms": 23.097900000000003
+            },
+            {
+              "time_ms": 123800,
+              "cost_ms": 56.155300000000004
+            }
+          ],
+          "completed_ms": 79.2532
+        }
+      ],
+      "segments": {
+        "frames": 90,
+        "with_yields": 0,
+        "closed_ticks": 119,
+        "by_closed": {
+          "0": 4,
+          "1": 59,
+          "2": 22,
+          "3": 4,
+          "4": 1
+        },
+        "simulation_ms": {
+          "n": 90,
+          "mean": 36.52328555555555,
+          "max": 111.2386,
+          "sum": 3287.0957,
+          "p50": 30.968,
+          "p95": 84.4263,
+          "p99": 111.2386,
+          "p999": 111.2386
+        },
+        "service_ms": {
+          "n": 90,
+          "mean": 0.00855888888888889,
+          "max": 0.28700000000000003,
+          "sum": 0.7703000000000001,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.28700000000000003,
+          "p999": 0.28700000000000003
+        },
+        "other_ms": {
+          "n": 90,
+          "mean": 30.51094777777778,
+          "max": 234.12670000000003,
+          "sum": 2745.9853000000003,
+          "p50": 26.411799999999996,
+          "p95": 48.0216,
+          "p99": 234.12670000000003,
+          "p999": 234.12670000000003
+        }
+      }
+    },
+    {
+      "matrix": 305,
+      "trial": "follow-16-00",
+      "source_sha256": "cb7569288bb81750fab8aca3494e4e20efef6e59bb4330c636a2fc19a3c8ed96",
+      "frames": 95,
+      "by_completed_ticks": {
+        "0": 2,
+        "1": 71,
+        "2": 19,
+        "3": 2,
+        "4": 1
+      },
+      "unmatched": {},
+      "worst": [
+        {
+          "frame": 106,
+          "time_ms": 124550,
+          "wall_ms": 211.8319,
+          "segments": {
+            "simulation_ms": 14.1558,
+            "service_ms": 0.0,
+            "other_ms": 197.67610000000002,
+            "yields": 0,
+            "closed": 1,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124550,
+              "cost_ms": 14.1558
+            }
+          ],
+          "completed_ms": 14.1558
+        },
+        {
+          "frame": 107,
+          "time_ms": 124750,
+          "wall_ms": 139.4171,
+          "segments": {
+            "simulation_ms": 103.9284,
+            "service_ms": 0.0,
+            "other_ms": 35.488700000000016,
+            "yields": 0,
+            "closed": 4,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124600,
+              "cost_ms": 53.2819
+            },
+            {
+              "time_ms": 124650,
+              "cost_ms": 12.684700000000001
+            },
+            {
+              "time_ms": 124700,
+              "cost_ms": 17.175900000000002
+            },
+            {
+              "time_ms": 124750,
+              "cost_ms": 20.7859
+            }
+          ],
+          "completed_ms": 103.92840000000001
+        },
+        {
+          "frame": 108,
+          "time_ms": 124900,
+          "wall_ms": 125.6792,
+          "segments": {
+            "simulation_ms": 96.62960000000001,
+            "service_ms": 0.0,
+            "other_ms": 29.04959999999999,
+            "yields": 0,
+            "closed": 3,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124800,
+              "cost_ms": 65.0625
+            },
+            {
+              "time_ms": 124850,
+              "cost_ms": 13.6142
+            },
+            {
+              "time_ms": 124900,
+              "cost_ms": 17.952900000000003
+            }
+          ],
+          "completed_ms": 96.62960000000001
+        },
+        {
+          "frame": 109,
+          "time_ms": 125050,
+          "wall_ms": 120.145,
+          "segments": {
+            "simulation_ms": 94.45580000000001,
+            "service_ms": 0.0,
+            "other_ms": 25.689199999999996,
+            "yields": 0,
+            "closed": 3,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124950,
+              "cost_ms": 22.3191
+            },
+            {
+              "time_ms": 125000,
+              "cost_ms": 54.1404
+            },
+            {
+              "time_ms": 125050,
+              "cost_ms": 17.996299999999998
+            }
+          ],
+          "completed_ms": 94.45580000000001
+        },
+        {
+          "frame": 69,
+          "time_ms": 122400,
+          "wall_ms": 119.5451,
+          "segments": {
+            "simulation_ms": 51.4782,
+            "service_ms": 0.0,
+            "other_ms": 68.0669,
+            "yields": 0,
+            "closed": 1,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 122400,
+              "cost_ms": 51.4782
+            }
+          ],
+          "completed_ms": 51.4782
+        }
+      ],
+      "segments": {
+        "frames": 95,
+        "with_yields": 0,
+        "closed_ticks": 119,
+        "by_closed": {
+          "0": 2,
+          "1": 71,
+          "2": 19,
+          "3": 2,
+          "4": 1
+        },
+        "simulation_ms": {
+          "n": 95,
+          "mean": 34.03461894736842,
+          "max": 103.9284,
+          "sum": 3233.2888000000003,
+          "p50": 26.729599999999998,
+          "p95": 69.37939999999999,
+          "p99": 103.9284,
+          "p999": 103.9284
+        },
+        "service_ms": {
+          "n": 95,
+          "mean": 0.004331578947368421,
+          "max": 0.2387,
+          "sum": 0.4115,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.2387,
+          "p999": 0.2387
+        },
+        "other_ms": {
+          "n": 95,
+          "mean": 28.8527,
+          "max": 197.67610000000002,
+          "sum": 2741.0065,
+          "p50": 25.7695,
+          "p95": 35.301700000000004,
+          "p99": 197.67610000000002,
+          "p999": 197.67610000000002
+        }
+      }
+    },
+    {
+      "matrix": 306,
+      "trial": "follow-16-00",
+      "source_sha256": "4ae5a6850a76595c579aba8719fbda0703ac87effa25235f2d17a5df8c979ba1",
+      "frames": 94,
+      "by_completed_ticks": {
+        "0": 1,
+        "1": 72,
+        "2": 18,
+        "3": 1,
+        "4": 2
+      },
+      "unmatched": {},
+      "worst": [
+        {
+          "frame": 105,
+          "time_ms": 124600,
+          "wall_ms": 237.7296,
+          "segments": {
+            "simulation_ms": 52.7278,
+            "service_ms": 0.0,
+            "other_ms": 185.0018,
+            "yields": 0,
+            "closed": 1,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 124600,
+              "cost_ms": 52.7278
+            }
+          ],
+          "completed_ms": 52.7278
+        },
+        {
+          "frame": 27,
+          "time_ms": 119800,
+          "wall_ms": 178.2536,
+          "segments": {
+            "simulation_ms": 139.08,
+            "service_ms": 0.0,
+            "other_ms": 39.17360000000001,
+            "yields": 0,
+            "closed": 1,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 119800,
+              "cost_ms": 139.08
+            }
+          ],
+          "completed_ms": 139.08
+        },
+        {
+          "frame": 28,
+          "time_ms": 120000,
+          "wall_ms": 168.8941,
+          "segments": {
+            "simulation_ms": 121.5954,
+            "service_ms": 0.0,
+            "other_ms": 47.29870000000001,
+            "yields": 0,
+            "closed": 4,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 119850,
+              "cost_ms": 15.3548
+            },
+            {
+              "time_ms": 119900,
+              "cost_ms": 15.5327
+            },
+            {
+              "time_ms": 119950,
+              "cost_ms": 23.8481
+            },
+            {
+              "time_ms": 120000,
+              "cost_ms": 66.8598
+            }
+          ],
+          "completed_ms": 121.5954
+        },
+        {
+          "frame": 37,
+          "time_ms": 120800,
+          "wall_ms": 122.2603,
+          "segments": {
+            "simulation_ms": 91.80080000000001,
+            "service_ms": 0.0,
+            "other_ms": 30.459500000000002,
+            "yields": 0,
+            "closed": 2,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 120750,
+              "cost_ms": 19.6401
+            },
+            {
+              "time_ms": 120800,
+              "cost_ms": 72.1607
+            }
+          ],
+          "completed_ms": 91.8008
+        },
+        {
+          "frame": 39,
+          "time_ms": 121000,
+          "wall_ms": 118.4964,
+          "segments": {
+            "simulation_ms": 74.3132,
+            "service_ms": 0.0,
+            "other_ms": 44.1832,
+            "yields": 0,
+            "closed": 2,
+            "idle_n": 0
+          },
+          "ticks": [
+            {
+              "time_ms": 120950,
+              "cost_ms": 10.117700000000001
+            },
+            {
+              "time_ms": 121000,
+              "cost_ms": 64.1955
+            }
+          ],
+          "completed_ms": 74.3132
+        }
+      ],
+      "segments": {
+        "frames": 94,
+        "with_yields": 0,
+        "closed_ticks": 119,
+        "by_closed": {
+          "0": 1,
+          "1": 72,
+          "2": 18,
+          "3": 1,
+          "4": 2
+        },
+        "simulation_ms": {
+          "n": 94,
+          "mean": 34.71124787234043,
+          "max": 139.08,
+          "sum": 3262.8573,
+          "p50": 25.363599999999998,
+          "p95": 79.613,
+          "p99": 139.08,
+          "p999": 139.08
+        },
+        "service_ms": {
+          "n": 94,
+          "mean": 0.0016797872340425534,
+          "max": 0.1579,
+          "sum": 0.1579,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.1579,
+          "p999": 0.1579
+        },
+        "other_ms": {
+          "n": 94,
+          "mean": 29.10046808510638,
+          "max": 185.0018,
+          "sum": 2735.444,
+          "p50": 26.377699999999997,
+          "p95": 36.6992,
+          "p99": 185.0018,
+          "p999": 185.0018
+        }
+      }
+    }
+  ]
+}

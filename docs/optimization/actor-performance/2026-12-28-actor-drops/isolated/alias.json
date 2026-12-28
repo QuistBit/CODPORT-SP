@@ -1,0 +1,363 @@
+{
+  "schema": "cod1-impact-alias-cpu-v1",
+  "status": "isolated-paired-replay",
+  "platform": "MSVC x86",
+  "measured": "ciLoadSounds, in-memory CSV; file and registration callbacks at fixture boundary",
+  "excluded": [
+    "production VFS",
+    "WAV decode",
+    "mix",
+    "game frame"
+  ],
+  "class_order": [
+    "all registrations refused",
+    "all registrations accepted"
+  ],
+  "original_csv_files": 6,
+  "original_csv_bytes": 611160,
+  "baseline_sha256": "ed94a58ae55c2634dad6f962f310428a1116a2de3d5939aa28e3d9e2daa1643a",
+  "candidate_sha256": "85813bd82ec5da94367349fee4fe1aba6e88f0a2b1abd547dca428de7f276071",
+  "flags": [
+    "/nologo",
+    "/O2",
+    "/Ob1",
+    "/Oy-",
+    "/MT",
+    "/GS",
+    "/Gy",
+    "/fp:precise",
+    "/W3",
+    "/TC",
+    "/std:c11",
+    "/DWIN32",
+    "/DNDEBUG",
+    "/D_WINDOWS",
+    "/D_CRT_SECURE_NO_WARNINGS",
+    "/DCGAMEDLL",
+    "/DCOD1_WATER_RUNTIME_R50=1",
+    "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+    "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+    "/DCOD1_DIRECT_FOG_WIP=1",
+    "/DCOD1_STAGE_BACKEND_INFRA=1",
+    "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+    "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+    "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+    "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1"
+  ],
+  "warmups_per_configuration": 1,
+  "pair_columns": [
+    "class",
+    "pair",
+    "grouped_first",
+    "full_ticks",
+    "grouped_ticks",
+    "file_probes",
+    "registrations"
+  ],
+  "frequency": 10000000,
+  "pairs": [
+    [
+      0,
+      0,
+      0,
+      1743956,
+      55736,
+      378,
+      378
+    ],
+    [
+      0,
+      1,
+      1,
+      1761567,
+      49887,
+      378,
+      378
+    ],
+    [
+      0,
+      2,
+      0,
+      1727017,
+      58514,
+      378,
+      378
+    ],
+    [
+      0,
+      3,
+      1,
+      2215580,
+      53880,
+      378,
+      378
+    ],
+    [
+      0,
+      4,
+      0,
+      1611247,
+      48008,
+      378,
+      378
+    ],
+    [
+      0,
+      5,
+      1,
+      1818963,
+      45492,
+      378,
+      378
+    ],
+    [
+      0,
+      6,
+      0,
+      1752689,
+      67668,
+      378,
+      378
+    ],
+    [
+      0,
+      7,
+      1,
+      1822506,
+      63993,
+      378,
+      378
+    ],
+    [
+      0,
+      8,
+      0,
+      1818823,
+      55290,
+      378,
+      378
+    ],
+    [
+      0,
+      9,
+      1,
+      1789041,
+      82236,
+      378,
+      378
+    ],
+    [
+      0,
+      10,
+      0,
+      1818251,
+      61688,
+      378,
+      378
+    ],
+    [
+      0,
+      11,
+      1,
+      1793993,
+      46409,
+      378,
+      378
+    ],
+    [
+      1,
+      0,
+      1,
+      1519383,
+      58106,
+      378,
+      378
+    ],
+    [
+      1,
+      1,
+      0,
+      1321242,
+      57993,
+      378,
+      378
+    ],
+    [
+      1,
+      2,
+      1,
+      1397771,
+      52814,
+      378,
+      378
+    ],
+    [
+      1,
+      3,
+      0,
+      1334217,
+      62179,
+      378,
+      378
+    ],
+    [
+      1,
+      4,
+      1,
+      1444961,
+      49254,
+      378,
+      378
+    ],
+    [
+      1,
+      5,
+      0,
+      1343474,
+      61288,
+      378,
+      378
+    ],
+    [
+      1,
+      6,
+      1,
+      1561486,
+      77664,
+      378,
+      378
+    ],
+    [
+      1,
+      7,
+      0,
+      1368281,
+      54326,
+      378,
+      378
+    ],
+    [
+      1,
+      8,
+      1,
+      1430650,
+      55723,
+      378,
+      378
+    ],
+    [
+      1,
+      9,
+      0,
+      1314689,
+      49793,
+      378,
+      378
+    ],
+    [
+      1,
+      10,
+      1,
+      1347912,
+      49456,
+      378,
+      378
+    ],
+    [
+      1,
+      11,
+      0,
+      1310130,
+      51806,
+      378,
+      378
+    ]
+  ],
+  "summary": {
+    "0": {
+      "full": {
+        "min": 161.1247,
+        "median": 179.1517,
+        "mean": 180.6136,
+        "max": 221.558
+      },
+      "grouped": {
+        "min": 4.5492,
+        "median": 5.5513,
+        "mean": 5.74,
+        "max": 8.2236
+      },
+      "gain_ms": {
+        "min": 156.3239,
+        "median": 172.9632,
+        "mean": 174.8736,
+        "max": 216.17
+      },
+      "improved": 12,
+      "speedup": {
+        "min": 21.755,
+        "median": 32.0928,
+        "mean": 32.3288,
+        "max": 41.1206
+      }
+    },
+    "1": {
+      "full": {
+        "min": 131.013,
+        "median": 135.8097,
+        "mean": 139.1183,
+        "max": 156.1486
+      },
+      "grouped": {
+        "min": 4.9254,
+        "median": 5.5024,
+        "mean": 5.67,
+        "max": 7.7664
+      },
+      "gain_ms": {
+        "min": 125.8324,
+        "median": 130.6205,
+        "mean": 133.4483,
+        "max": 148.3822
+      },
+      "improved": 12,
+      "speedup": {
+        "min": 20.1057,
+        "median": 25.4817,
+        "mean": 24.8355,
+        "max": 29.3369
+      }
+    }
+  },
+  "unit": "ms unless ratio",
+  "test": {
+    "optimized": 195,
+    "asan": 195,
+    "forced_batch_oom_each": 84,
+    "variant_limit_each": 6,
+    "negative_controls": 3,
+    "checks": [
+      "table bytes",
+      "trace order",
+      "callbacks",
+      "rejections",
+      "cg_effects.c /Zs"
+    ]
+  },
+  "campaign": {
+    "map": "burnville",
+    "profile": "burnville29",
+    "module_sha256": "109a7f49b1114f935e9edbe39244f148b3c2a173a63fc14b05694e6f337fc70c",
+    "frame": 370,
+    "time_ms": 43700,
+    "wall_ms": 653.5848,
+    "thread_cpu_ms": 562.5,
+    "transition_inclusive_ms": 297.602,
+    "transition_exclusive_ms": 224.8659,
+    "transition_exclusive_p95_ms": 0.2618,
+    "s_register_sound": 378,
+    "vfs_dir_try": 517,
+    "source": "rtpr35",
+    "after": null
+  }
+}

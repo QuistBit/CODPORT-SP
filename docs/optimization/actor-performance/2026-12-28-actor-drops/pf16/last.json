@@ -1,0 +1,7496 @@
+{
+  "status": "DIAGNOSTIC_ONLY",
+  "trace_sha256": "9d75fd3b9fe9850448dbd3db3584dad2a6733266cc8702e662a3aa38b2e9120d",
+  "report": {
+    "schema": "actor-profile-v1",
+    "mode": 1,
+    "hz": 10000000,
+    "memory": true,
+    "hot": false,
+    "intervals": [
+      246300,
+      247800
+    ],
+    "uncommitted_steps": [],
+    "frames": {
+      "wall_ms": {
+        "n": 7,
+        "mean": 207.9009,
+        "max": 270.48720000000003,
+        "sum": 1455.3063,
+        "p50": 219.1973,
+        "p95": 270.48720000000003,
+        "p99": 270.48720000000003,
+        "p999": 270.48720000000003
+      },
+      "thread_cpu_ms": {
+        "n": 7,
+        "mean": 169.64285714285714,
+        "max": 250.0,
+        "sum": 1187.5,
+        "p50": 187.5,
+        "p95": 250.0,
+        "p99": 250.0,
+        "p999": 250.0
+      },
+      "thread_cycles": {
+        "n": 7,
+        "mean": 393901641.0,
+        "max": 531641037,
+        "sum": 2757311487,
+        "p50": 406467422,
+        "p95": 531641037,
+        "p99": 531641037,
+        "p999": 531641037
+      },
+      "over_2_ms": 7,
+      "over_60hz": 7,
+      "over_90hz": 7,
+      "first": 246300,
+      "last": 247450,
+      "parts": 7,
+      "foreign_scopes": 0,
+      "max_depth": 27,
+      "groups": {
+        "VM": {
+          "sum_ms": 446.62760000000003,
+          "mean_ms": 63.803942857142864,
+          "fraction": 0.30689594348626126
+        },
+        "PathNodes": {
+          "sum_ms": 211.4113,
+          "mean_ms": 30.20161428571429,
+          "fraction": 0.1452692811128489
+        },
+        "Actor": {
+          "sum_ms": 159.4418,
+          "mean_ms": 22.7774,
+          "fraction": 0.10955892927832443
+        },
+        "DObj": {
+          "sum_ms": 138.2729,
+          "mean_ms": 19.753271428571427,
+          "fraction": 0.09501291927342032
+        },
+        "XAnim": {
+          "sum_ms": 74.1108,
+          "mean_ms": 10.587257142857142,
+          "fraction": 0.05092453732935809
+        },
+        "ENGINE": {
+          "sum_ms": 64.4858,
+          "mean_ms": 9.212257142857142,
+          "fraction": 0.04431080934645854
+        },
+        "Sentient": {
+          "sum_ms": 64.0855,
+          "mean_ms": 9.155071428571429,
+          "fraction": 0.044035746976426884
+        },
+        "Renderer": {
+          "sum_ms": 63.4521,
+          "mean_ms": 9.064585714285714,
+          "fraction": 0.043600512139609374
+        },
+        "Wait": {
+          "sum_ms": 60.24,
+          "mean_ms": 8.605714285714287,
+          "fraction": 0.041393347915830506
+        },
+        "Collision": {
+          "sum_ms": 51.479400000000005,
+          "mean_ms": 7.3542000000000005,
+          "fraction": 0.03537358424133806
+        },
+        "GAME": {
+          "sum_ms": 38.5875,
+          "mean_ms": 5.5125,
+          "fraction": 0.02651503673144272
+        },
+        "Motion": {
+          "sum_ms": 29.6113,
+          "mean_ms": 4.230185714285715,
+          "fraction": 0.02034712555013333
+        },
+        "CGAME": {
+          "sum_ms": 29.5915,
+          "mean_ms": 4.227357142857143,
+          "fraction": 0.020333520166854222
+        },
+        "Snapshots": {
+          "sum_ms": 11.8824,
+          "mean_ms": 1.6974857142857143,
+          "fraction": 0.008164879104831746
+        },
+        "SERVER": {
+          "sum_ms": 10.426400000000001,
+          "mean_ms": 1.4894857142857145,
+          "fraction": 0.007164402435418578
+        },
+        "Sound": {
+          "sum_ms": 1.5650000000000002,
+          "mean_ms": 0.2235714285714286,
+          "fraction": 0.0010753749915052247
+        },
+        "Unscoped": {
+          "sum_ms": 0.035,
+          "mean_ms": 0.005,
+          "fraction": 2.4049919937816526e-05
+        }
+      },
+      "functions": [
+        {
+          "name": "G_Cod1NavigationWorldCurrent",
+          "group": "PathNodes",
+          "calls": 129,
+          "calls_per_sample": {
+            "n": 7,
+            "mean": 18.428571428571427,
+            "max": 44,
+            "sum": 129,
+            "p50": 16,
+            "p95": 44,
+            "p99": 44,
+            "p999": 44
+          },
+          "self_ms_per_sample": {
+            "n": 7,
+            "mean": 8.890757142857144,
+            "max": 18.099600000000002,
+            "sum": 62.2353,
+            "p50": 7.3063,
+            "p95": 18.099600000000002,
+            "p99": 18.099600000000002,
+            "p999": 18.099600000000002
+          },
+          "sum_ms": 82.9293,
+          "self_ms": 62.2353,
+          "fraction": 0.04276439949445694,
+          "mean_us": 642.8627906976744,
+          "max_us": 3925.4,
+          "max_self_us": 3586.0000000000005,
+          "cycles": null,
+          "own_cycles": null,
+          "cpu_ms": null,
+          "own_cpu_ms": null,
+          "copied": 0,
+          "cleared": 3856120,
+          "compared": 253872,
+          "allocated": 0
+        },
+        {
+          "name": "wgl_swap",
+          "group": "Wait",
+          "calls": 7,
+          "calls_per_sample": {
+            "n": 7,
+            "mean": 1.0,
+            "max": 1,
+            "sum": 7,
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "p999": 1
+          },
+          "self_ms_per_sample": {
+            "n": 7,
+            "mean": 8.599914285714286,
+            "max": 10.155700000000001,
+            "sum": 60.199400000000004,
+            "p50": 8.4879,
+            "p95": 10.155700000000001,
+            "p99": 10.155700000000001,
+            "p999": 10.155700000000001
+          },
+          "sum_ms": 60.199400000000004,
+          "self_ms": 60.199400000000004,
+          "fraction": 0.041365450008702634,
+          "mean_us": 8599.914285714285,
+          "max_us": 10155.7,
+          "max_self_us": 10155.7,
+          "cycles": null,
+          "own_cycles": null,
+          "cpu_ms": null,
+          "own_cpu_ms": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        {
+          "name": "G_Cod1NavigationWorldBegin",
+          "group": "PathNodes",
+          "calls": 65,
+          "calls_per_sample": {
+            "n": 7,
+            "mean": 9.285714285714286,
+            "max": 12,
+            "sum": 65,
+            "p50": 10,
+            "p95": 12,
+            "p99": 12,
+            "p999": 12
+          },
+          "self_ms_per_sample": {
+            "n": 7,
+            "mean": 8.425571428571429,
+            "max": 12.024700000000001,
+            "sum": 58.979000000000006,
+            "p50": 8.2492,
+            "p95": 12.024700000000001,
+            "p99": 12.024700000000001,
+            "p999": 12.024700000000001
+          },
+          "sum_ms": 130.5891,
+          "self_ms": 58.979000000000006,
+          "fraction": 0.040526863657499454,
+          "mean_us": 2009.063076923077,
+          "max_us": 5191.400000000001,
+          "max_self_us": 2281.5000000000005,
+          "cycles": null,
+          "own_cycles": null,
+          "cpu_ms": null,
+          "own_cpu_ms": null,
+          "copied": 3328240,
+          "cleared": 1942632,
+          "compared": 127920,
+          "allocated": 0
+        },
+        {
+          "name": "ActorFaceTagCurrent",
+          "group": "DObj",
+          "calls": 3092,
+          "calls_per_sample": {
+            "n": 7,
+            "mean": 441.7142857142857,
+            "max": 608,
+            "sum": 3092,
+            "p50": 476,
+            "p95": 608,
+            "p99": 608,
+            "p999": 608
+          },
+          "self_ms_per_sample": {
+            "n": 7,
+            "mean": 7.444042857142857,
+            "max": 15.0972,
+            "sum": 52.1083,
+            "p50": 6.7896,
+            "p95": 15.0972,
+            "p99": 15.0972,
+            "p999": 15.0972
+          },
+          "sum_ms": 52.7969,
+          "self_ms": 52.1083,
+          "fraction": 0.03580572694559214,
+          "mean_us": 17.075323415265203,
+          "max_us": 6967.2,
+          "max_self_us": 6967.000000000001,
+          "cycles": null,
+          "own_cycles": null,
+          "cpu_ms": null,
+          "own_cpu_ms": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 79118,
+          "allocated": 0
+        },
+        {
+          "name": "results_eval_continuation",
+          "group": "VM",
+          "calls": 15101,
+          "calls_per_sample": {
+            "n": 7,
+            "mean": 2157.285714285714,
+            "max": 2745,
+            "sum": 15101,
+            "p50": 2387,
+            "p95": 2745,
+            "p99": 2745,
+            "p999": 2745
+          },
+          "self_ms_per_sample": {
+            "n": 7,
+            "mean": 7.075928571428571,
+            "max": 10.1628,
+            "sum": 49.5315,
+            "p50": 6.170100000000001,
+            "p95": 10.1628,
+            "p99": 10.1628,
+            "p999": 10.1628
+          },
+          "sum_ms": 192.305,
+          "self_ms": 49.5315,
+          "fraction": 0.034035103125713125,
+          "mean_us": 12.734587113436197,
+          "max_us": 7680.6,
+          "max_self_us": 1056.1000000000001,
+          "cycles": null,
+          "own_cycles": null,
+          "cpu_ms": null,
+          "own_cpu_ms": null,
+          "copied": 0,
+          "cleared": 4297440,
+          "compared": 0,
+          "allocated": 0
+        },
+        {
+          "name": "actor_look_invoke",
+          "group": "VM",
+          "calls": 133,
+          "calls_per_sample": {
+            "n": 7,
+            "mean": 19.0,
+            "max": 38,
+            "sum": 133,
+            "p50": 12,
+            "p95": 38,
+            "p99": 38,
+            "p999": 38
+          },
+          "self_ms_per_sample": {
+            "n": 7,
+            "mean": 5.9572142857142865,
+            "max": 17.2222,
+            "sum": 41.700500000000005,
+            "p50": 3.539,
+            "p95": 17.2222,
+            "p99": 17.2222,
+            "p999": 17.2222
+          },
+          "sum_ms": 82.4376,
+          "self_ms": 41.700500000000005,
+          "fraction": 0.02865410532476909,
+          "mean_us": 619.8315789473685,
+          "max_us": 5349.8,
+          "max_self_us": 4023.9,
+          "cycles": null,
+          "own_cycles": null,
+          "cpu_ms": null,
+          "own_cpu_ms": null,
+          "copied": 2049,
+          "cleared": 221312,
+          "compared": 79800,
+          "allocated": 0
+        },
+        {
+          "name": "run_task_results",
+          "group": "VM",
+          "calls": 484,
+          "calls_per_sample": {
+            "n": 7,
+            "mean": 69.14285714285714,
+            "max": 98,
+            "sum": 484,
+            "p50": 66,
+            "p95": 98,
+            "p99": 98,
+            "p999": 98
+          },
+          "self_ms_per_sample": {
+            "n": 7,
+            "mean": 5.651485714285714,
+            "max": 19.6832,
+            "sum": 39.5604,
+            "p50": 3.535,
+            "p95": 19.6832,
+            "p99": 19.6832,
+            "p999": 19.6832
+          },
+          "sum_ms": 534.0585,
+          "self_ms": 39.5604,
+          "fraction": 0.027183555791657054,
+          "mean_us": 1103.426652892562,
+          "max_us": 19357.100000000002,
+          "max_self_us": 15250.2,
+          "cycles": null,
+          "own_cycles": null,
+          "cpu_ms": null,
+          "own_cpu_ms": null,
+          "copied": 0,
+          "cleared": 101136,
+          "compared": 0,
+          "allocated": 0
+        },
+        {
+          "name": "ActorSightSame",
+          "group": "Sentient",
+          "calls": 1961,
+          "calls_per_sample": {
+            "n": 7,
+            "mean": 280.14285714285717,
+            "max": 439,
+            "sum": 1961,
+            "p50": 237,
+            "p95": 439,
+            "p99": 439,
+            "p999": 439
+          },
+          "self_ms_per_sample": {
+            "n": 7,
+            "mean": 5.629542857142858,
+            "max": 21.1413,
+            "sum": 39.406800000000004,
+            "p50": 3.5014000000000003,
+            "p95": 21.1413,
+            "p99": 21.1413,
+            "p999": 21.1413
+          },
+          "sum_ms": 45.9608,
+          "self_ms": 39.406800000000004,
+          "fraction": 0.027078011000158525,
+          "mean_us": 23.437429882712898,
+          "max_us": 13625.2,
+          "max_self_us": 13625.2,
+          "cycles": null,
+          "own_cycles": null,
+          "cpu_ms": null,
+          "own_cpu_ms": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 1407232,
+          "allocated": 0
+        },
+        {
+          "name": "G_RunFrameSlice",
+          "group": "GAME",
+          "calls": 25,
+          "calls_per_sample": {
+            "n": 7,
+            "mean": 3.5714285714285716,
+            "max": 4,
+            "sum": 25,
+            "p50": 4,
+            "p95": 4,
+            "p99": 4,
+            "p999": 4
+          },
+          "self_ms_per_sample": {
+            "n": 7,
+            "mean": 5.5125,
+            "max": 6.4447,
+            "sum": 38.5875,
+            "p50": 5.8703,
+            "p95": 6.4447,
+            "p99": 6.4447,
+            "p999": 6.4447
+          },
+          "sum_ms": 1218.7828,
+          "self_ms": 38.5875,
+          "fraction": 0.02651503673144272,
+          "mean_us": 48751.312000000005,
+          "max_us": 81225.7,
+          "max_self_us": 2167.3,
+          "cycles": null,
+          "own_cycles": null,
+          "cpu_ms": null,
+          "own_cpu_ms": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        {
+          "name": "GscVehicleSessionAdvance",
+          "group": "VM",
+          "calls": 25,
+          "calls_per_sample": {
+            "n": 7,
+            "mean": 3.5714285714285716,
+            "max": 4,
+            "sum": 25,
+            "p50": 4,
+            "p95": 4,
+            "p99": 4,
+            "p999": 4
+          },
+          "self_ms_per_sample": {
+            "n": 7,
+            "mean": 5.447971428571429,
+            "max": 6.6759,
+            "sum": 38.1358,
+            "p50": 5.903700000000001,
+            "p95": 6.6759,
+            "p99": 6.6759,
+            "p999": 6.6759
+          },
+          "sum_ms": 490.6967,
+          "self_ms": 38.1358,
+          "fraction": 0.026204655336130957,
+          "mean_us": 19627.868000000002,
+          "max_us": 44083.5,
+          "max_self_us": 2150.2,
+          "cycles": null,
+          "own_cycles": null,
+          "cpu_ms": null,
+          "own_cpu_ms": null,
+          "copied": 0,
+          "cleared": 1000,
+          "compared": 0,
+          "allocated": 0
+        },
+        {
+          "name": "G_Cod1MapActorPublish",
+          "group": "Actor",
+          "calls": 200,
+          "calls_per_sample": {
+            "n": 7,
+            "mean": 28.571428571428573,
+            "max": 32,
+            "sum": 200,
+            "p50": 32,
+            "p95": 32,
+            "p99": 32,
+            "p999": 32
+          },
+          "self_ms_per_sample": {
+            "n": 7,
+            "mean": 4.270242857142857,
+            "max": 5.424300000000001,
+            "sum": 29.8917,
+            "p50": 4.0372,
+            "p95": 5.424300000000001,
+            "p99": 5.424300000000001,
+            "p999": 5.424300000000001
+          },
+          "sum_ms": 310.1512,
+          "self_ms": 29.8917,
+          "fraction": 0.02053979976586372,
+          "mean_us": 1550.756,
+          "max_us": 17741.600000000002,
+          "max_self_us": 2623.6000000000004,
+          "cycles": null,
+          "own_cycles": null,
+          "cpu_ms": null,
+          "own_cpu_ms": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        {
+          "name": "RB_RenderDrawSurfList",
+          "group": "Renderer",
+          "calls": 28,
+          "calls_per_sample": {
+            "n": 7,
+            "mean": 4.0,
+            "max": 4,
+            "sum": 28,
+            "p50": 4,
+            "p95": 4,
+            "p99": 4,
+            "p999": 4
+          },
+          "self_ms_per_sample": {
+            "n": 7,
+            "mean": 3.4488142857142856,
+            "max": 5.4,
+            "sum": 24.1417,
+            "p50": 3.0583,
+            "p95": 5.4,
+            "p99": 5.4,
+            "p999": 5.4
+          },
+          "sum_ms": 27.0808,
+          "self_ms": 24.1417,
+          "fraction": 0.016588741490365294,
+          "mean_us": 967.1714285714286,
+          "max_us": 5718.8,
+          "max_self_us": 5278.1,
+          "cycles": null,
+          "own_cycles": null,
+          "cpu_ms": null,
+          "own_cpu_ms": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        }
+      ],
+      "metrics": [
+        {
+          "name": "clock_bucket_request",
+          "group": "Actor",
+          "kind": "work",
+          "calls": 20,
+          "units": 20,
+          "repeated": 0,
+          "per_sample": 2.857142857142857
+        },
+        {
+          "name": "clock_prepared",
+          "group": "Actor",
+          "kind": "work",
+          "calls": 425,
+          "units": 425,
+          "repeated": 0,
+          "per_sample": 60.714285714285715
+        },
+        {
+          "name": "command_receiver",
+          "group": "Actor",
+          "kind": "query",
+          "calls": 413,
+          "units": 0,
+          "repeated": 115,
+          "per_sample": 59.0
+        },
+        {
+          "name": "controller_body",
+          "group": "Actor",
+          "kind": "work",
+          "calls": 225,
+          "units": 225,
+          "repeated": 0,
+          "per_sample": 32.142857142857146
+        },
+        {
+          "name": "controller_call_copy",
+          "group": "Actor",
+          "kind": "work",
+          "calls": 1122,
+          "units": 3662208,
+          "repeated": 0,
+          "per_sample": 523172.5714285714
+        },
+        {
+          "name": "controller_fence",
+          "group": "Actor",
+          "kind": "query",
+          "calls": 1122,
+          "units": 0,
+          "repeated": 888,
+          "per_sample": 160.28571428571428
+        },
+        {
+          "name": "controller_prefix",
+          "group": "Actor",
+          "kind": "work",
+          "calls": 25,
+          "units": 25,
+          "repeated": 0,
+          "per_sample": 3.5714285714285716
+        },
+        {
+          "name": "controller_publish",
+          "group": "Actor",
+          "kind": "work",
+          "calls": 200,
+          "units": 200,
+          "repeated": 0,
+          "per_sample": 28.571428571428573
+        },
+        {
+          "name": "controller_route_direct",
+          "group": "Actor",
+          "kind": "work",
+          "calls": 175,
+          "units": 175,
+          "repeated": 0,
+          "per_sample": 25.0
+        },
+        {
+          "name": "controller_row_bytes",
+          "group": "Actor",
+          "kind": "work",
+          "calls": 425,
+          "units": 27200,
+          "repeated": 0,
+          "per_sample": 3885.714285714286
+        },
+        {
+          "name": "controller_snap_bytes",
+          "group": "Actor",
+          "kind": "work",
+          "calls": 225,
+          "units": 7245000,
+          "repeated": 0,
+          "per_sample": 1035000.0
+        },
+        {
+          "name": "controller_visit",
+          "group": "Actor",
+          "kind": "work",
+          "calls": 425,
+          "units": 425,
+          "repeated": 0,
+          "per_sample": 60.714285714285715
+        },
+        {
+          "name": "face_changes",
+          "group": "Actor",
+          "kind": "work",
+          "calls": 9,
+          "units": 21,
+          "repeated": 0,
+          "per_sample": 3.0
+        },
+        {
+          "name": "face_native_steps",
+          "group": "Actor",
+          "kind": "work",
+          "calls": 229,
+          "units": 229,
+          "repeated": 0,
+          "per_sample": 32.714285714285715
+        },
+        {
+          "name": "actor_fire_dispatch",
+          "group": "CGAME",
+          "kind": "work",
+          "calls": 1,
+          "units": 1,
+          "repeated": 0,
+          "per_sample": 0.14285714285714285
+        },
+        {
+          "name": "actor_fire_no_variant",
+          "group": "CGAME",
+          "kind": "work",
+          "calls": 1,
+          "units": 1,
+          "repeated": 0,
+          "per_sample": 0.14285714285714285
+        },
+        {
+          "name": "cg_actor_compare",
+          "group": "CGAME",
+          "kind": "work",
+          "calls": 112,
+          "units": 0,
+          "repeated": 0,
+          "per_sample": 0.0
+        },
+        {
+          "name": "cg_actor_direct",
+          "group": "CGAME",
+          "kind": "work",
+          "calls": 112,
+          "units": 0,
+          "repeated": 0,
+          "per_sample": 0.0
+        },
+        {
+          "name": "cg_actor_valid",
+          "group": "CGAME",
+          "kind": "work",
+          "calls": 112,
+          "units": 112,
+          "repeated": 0,
+          "per_sample": 16.0
+        },
+        {
+          "name": "cg_bone_map_misses",
+          "group": "CGAME",
+          "kind": "work",
+          "calls": 10,
+          "units": 10,
+          "repeated": 0,
+          "per_sample": 1.4285714285714286
+        },
+        {
+          "name": "cg_catalog_hits",
+          "group": "CGAME",
+          "kind": "work",
+          "calls": 110,
+          "units": 110,
+          "repeated": 0,
+          "per_sample": 15.714285714285714
+        },
+        {
+          "name": "cg_catalog_scan_limit",
+          "group": "CGAME",
+          "kind": "work",
+          "calls": 2,
+          "units": 85,
+          "repeated": 0,
+          "per_sample": 12.142857142857142
+        },
+        {
+          "name": "cg_catalog_search",
+          "group": "CGAME",
+          "kind": "work",
+          "calls": 2,
+          "units": 2,
+          "repeated": 0,
+          "per_sample": 0.2857142857142857
+        },
+        {
+          "name": "cg_endpoint_submitted",
+          "group": "CGAME",
+          "kind": "work",
+          "calls": 112,
+          "units": 112,
+          "repeated": 0,
+          "per_sample": 16.0
+        },
+        {
+          "name": "cg_find_actor_slots",
+          "group": "CGAME",
+          "kind": "work",
+          "calls": 112,
+          "units": 18288,
+          "repeated": 0,
+          "per_sample": 2612.5714285714284
+        },
+        {
+          "name": "cg_lease_identity",
+          "group": "CGAME",
+          "kind": "query",
+          "calls": 1183,
+          "units": 0,
+          "repeated": 885,
+          "per_sample": 169.0
+        },
+        {
+          "name": "cg_lease_scan_slots",
+          "group": "CGAME",
+          "kind": "work",
+          "calls": 1183,
+          "units": 194666,
+          "repeated": 0,
+          "per_sample": 27809.428571428572
+        },
+        {
+          "name": "cg_normal_actor_rows",
+          "group": "CGAME",
+          "kind": "work",
+          "calls": 112,
+          "units": 112,
+          "repeated": 0,
+          "per_sample": 16.0
+        },
+        {
+          "name": "cg_packet_entities",
+          "group": "CGAME",
+          "kind": "work",
+          "calls": 7,
+          "units": 1143,
+          "repeated": 0,
+          "per_sample": 163.28571428571428
+        },
+        {
+          "name": "cg_pose_blends",
+          "group": "CGAME",
+          "kind": "work",
+          "calls": 93,
+          "units": 93,
+          "repeated": 0,
+          "per_sample": 13.285714285714286
+        },
+        {
+          "name": "cg_pose_exact_hits",
+          "group": "CGAME",
+          "kind": "work",
+          "calls": 94,
+          "units": 94,
+          "repeated": 0,
+          "per_sample": 13.428571428571429
+        },
+        {
+          "name": "cg_pose_lookup_misses",
+          "group": "CGAME",
+          "kind": "work",
+          "calls": 111,
+          "units": 111,
+          "repeated": 0,
+          "per_sample": 15.857142857142858
+        },
+        {
+          "name": "cg_pose_rebuilt",
+          "group": "CGAME",
+          "kind": "work",
+          "calls": 111,
+          "units": 111,
+          "repeated": 0,
+          "per_sample": 15.857142857142858
+        },
+        {
+          "name": "cg_register_config_sum",
+          "group": "CGAME",
+          "kind": "work",
+          "calls": 2,
+          "units": 2869,
+          "repeated": 0,
+          "per_sample": 409.85714285714283
+        },
+        {
+          "name": "cg_register_owner_sum",
+          "group": "CGAME",
+          "kind": "work",
+          "calls": 2,
+          "units": 831,
+          "repeated": 0,
+          "per_sample": 118.71428571428571
+        },
+        {
+          "name": "cg_resource_cold",
+          "group": "CGAME",
+          "kind": "work",
+          "calls": 2,
+          "units": 2,
+          "repeated": 0,
+          "per_sample": 0.2857142857142857
+        },
+        {
+          "name": "cg_resource_registered",
+          "group": "CGAME",
+          "kind": "work",
+          "calls": 2,
+          "units": 2,
+          "repeated": 0,
+          "per_sample": 0.2857142857142857
+        },
+        {
+          "name": "cg_skeleton_input_bones",
+          "group": "CGAME",
+          "kind": "work",
+          "calls": 111,
+          "units": 11909,
+          "repeated": 0,
+          "per_sample": 1701.2857142857142
+        },
+        {
+          "name": "cg_source_leaves",
+          "group": "CGAME",
+          "kind": "work",
+          "calls": 111,
+          "units": 283,
+          "repeated": 0,
+          "per_sample": 40.42857142857143
+        },
+        {
+          "name": "cg_source_nodes",
+          "group": "CGAME",
+          "kind": "work",
+          "calls": 111,
+          "units": 1005,
+          "repeated": 0,
+          "per_sample": 143.57142857142858
+        },
+        {
+          "name": "cg_wire_exact_hits",
+          "group": "CGAME",
+          "kind": "work",
+          "calls": 1090,
+          "units": 1090,
+          "repeated": 0,
+          "per_sample": 155.71428571428572
+        },
+        {
+          "name": "cg_wire_source_checks",
+          "group": "CGAME",
+          "kind": "work",
+          "calls": 205,
+          "units": 205,
+          "repeated": 0,
+          "per_sample": 29.285714285714285
+        },
+        {
+          "name": "nav_first_target",
+          "group": "Collision",
+          "kind": "work",
+          "calls": 7,
+          "units": 7,
+          "repeated": 0,
+          "per_sample": 1.0
+        },
+        {
+          "name": "trace_area_rows",
+          "group": "Collision",
+          "kind": "work",
+          "calls": 780,
+          "units": 578,
+          "repeated": 0,
+          "per_sample": 82.57142857142857
+        },
+        {
+          "name": "trace_target_pass",
+          "group": "Collision",
+          "kind": "work",
+          "calls": 375,
+          "units": 375,
+          "repeated": 0,
+          "per_sample": 53.57142857142857
+        },
+        {
+          "name": "dobj_full_bones",
+          "group": "DObj",
+          "kind": "work",
+          "calls": 529,
+          "units": 55069,
+          "repeated": 0,
+          "per_sample": 7867.0
+        },
+        {
+          "name": "resource_cold",
+          "group": "DObj",
+          "kind": "work",
+          "calls": 3,
+          "units": 3,
+          "repeated": 0,
+          "per_sample": 0.42857142857142855
+        },
+        {
+          "name": "tag_cached",
+          "group": "DObj",
+          "kind": "work",
+          "calls": 314,
+          "units": 314,
+          "repeated": 0,
+          "per_sample": 44.857142857142854
+        },
+        {
+          "name": "tag_created",
+          "group": "DObj",
+          "kind": "work",
+          "calls": 3,
+          "units": 3,
+          "repeated": 0,
+          "per_sample": 0.42857142857142855
+        },
+        {
+          "name": "engine_pool_batches",
+          "group": "ENGINE",
+          "kind": "work",
+          "calls": 7,
+          "units": 7,
+          "repeated": 0,
+          "per_sample": 1.0
+        },
+        {
+          "name": "engine_pool_chunks",
+          "group": "ENGINE",
+          "kind": "work",
+          "calls": 7,
+          "units": 49,
+          "repeated": 0,
+          "per_sample": 7.0
+        },
+        {
+          "name": "engine_pool_workers",
+          "group": "ENGINE",
+          "kind": "work",
+          "calls": 7,
+          "units": 21,
+          "repeated": 0,
+          "per_sample": 3.0
+        },
+        {
+          "name": "vfs_deflated_size",
+          "group": "ENGINE",
+          "kind": "work",
+          "calls": 178,
+          "units": 875794,
+          "repeated": 0,
+          "per_sample": 125113.42857142857
+        },
+        {
+          "name": "vfs_names",
+          "group": "ENGINE",
+          "kind": "work",
+          "calls": 96,
+          "units": 96,
+          "repeated": 0,
+          "per_sample": 13.714285714285714
+        },
+        {
+          "name": "vfs_sound_input_bytes",
+          "group": "ENGINE",
+          "kind": "work",
+          "calls": 36,
+          "units": 314538,
+          "repeated": 0,
+          "per_sample": 44934.0
+        },
+        {
+          "name": "vfs_zip_read_bytes",
+          "group": "ENGINE",
+          "kind": "work",
+          "calls": 214,
+          "units": 855042,
+          "repeated": 0,
+          "per_sample": 122148.85714285714
+        },
+        {
+          "name": "vfs_zip_replay",
+          "group": "ENGINE",
+          "kind": "work",
+          "calls": 36,
+          "units": 36,
+          "repeated": 0,
+          "per_sample": 5.142857142857143
+        },
+        {
+          "name": "capsule_shape",
+          "group": "Motion",
+          "kind": "query",
+          "calls": 160,
+          "units": 0,
+          "repeated": 0,
+          "per_sample": 22.857142857142858
+        },
+        {
+          "name": "nav_begin",
+          "group": "Motion",
+          "kind": "query",
+          "calls": 65,
+          "units": 0,
+          "repeated": 0,
+          "per_sample": 9.285714285714286
+        },
+        {
+          "name": "nav_first_direct",
+          "group": "Motion",
+          "kind": "work",
+          "calls": 58,
+          "units": 58,
+          "repeated": 0,
+          "per_sample": 8.285714285714286
+        },
+        {
+          "name": "nav_first_full",
+          "group": "Motion",
+          "kind": "work",
+          "calls": 7,
+          "units": 7,
+          "repeated": 0,
+          "per_sample": 1.0
+        },
+        {
+          "name": "nav_first_import",
+          "group": "Motion",
+          "kind": "work",
+          "calls": 65,
+          "units": 65,
+          "repeated": 0,
+          "per_sample": 9.285714285714286
+        },
+        {
+          "name": "nav_pair_direct",
+          "group": "Motion",
+          "kind": "work",
+          "calls": 38,
+          "units": 38,
+          "repeated": 0,
+          "per_sample": 5.428571428571429
+        },
+        {
+          "name": "nav_pair_import",
+          "group": "Motion",
+          "kind": "work",
+          "calls": 38,
+          "units": 38,
+          "repeated": 0,
+          "per_sample": 5.428571428571429
+        },
+        {
+          "name": "aid_resource_calls",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 3298,
+          "units": 3298,
+          "repeated": 0,
+          "per_sample": 471.14285714285717
+        },
+        {
+          "name": "aid_resource_readonly",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 3298,
+          "units": 3298,
+          "repeated": 0,
+          "per_sample": 471.14285714285717
+        },
+        {
+          "name": "aid_weapons",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 194,
+          "units": 194,
+          "repeated": 0,
+          "per_sample": 27.714285714285715
+        },
+        {
+          "name": "body_live_pass",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 1746,
+          "units": 1746,
+          "repeated": 0,
+          "per_sample": 249.42857142857142
+        },
+        {
+          "name": "body_live_reads",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 1746,
+          "units": 1746,
+          "repeated": 0,
+          "per_sample": 249.42857142857142
+        },
+        {
+          "name": "nav_capture_pass",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 65,
+          "units": 65,
+          "repeated": 0,
+          "per_sample": 9.285714285714286
+        },
+        {
+          "name": "nav_capture_rows",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 65,
+          "units": 43160,
+          "repeated": 0,
+          "per_sample": 6165.714285714285
+        },
+        {
+          "name": "nav_current_pass",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 129,
+          "units": 129,
+          "repeated": 0,
+          "per_sample": 18.428571428571427
+        },
+        {
+          "name": "nav_current_rows",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 129,
+          "units": 85656,
+          "repeated": 0,
+          "per_sample": 12236.57142857143
+        },
+        {
+          "name": "nav_idle_rows",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 194,
+          "units": 20564,
+          "repeated": 0,
+          "per_sample": 2937.714285714286
+        },
+        {
+          "name": "nav_projected_once",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 194,
+          "units": 9118,
+          "repeated": 0,
+          "per_sample": 1302.5714285714287
+        },
+        {
+          "name": "nav_receipt",
+          "group": "PathNodes",
+          "kind": "query",
+          "calls": 129,
+          "units": 0,
+          "repeated": 64,
+          "per_sample": 18.428571428571427
+        },
+        {
+          "name": "nav_scope",
+          "group": "PathNodes",
+          "kind": "query",
+          "calls": 65,
+          "units": 0,
+          "repeated": 40,
+          "per_sample": 9.285714285714286
+        },
+        {
+          "name": "nearest_candidates",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 200,
+          "units": 1586,
+          "repeated": 0,
+          "per_sample": 226.57142857142858
+        },
+        {
+          "name": "route_built",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 2,
+          "units": 2,
+          "repeated": 0,
+          "per_sample": 0.2857142857142857
+        },
+        {
+          "name": "route_goal_requests",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 2,
+          "units": 2,
+          "repeated": 0,
+          "per_sample": 0.2857142857142857
+        },
+        {
+          "name": "route_parent_pass",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 2,
+          "units": 2,
+          "repeated": 0,
+          "per_sample": 0.2857142857142857
+        },
+        {
+          "name": "route_parent_rows",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 2,
+          "units": 2114,
+          "repeated": 0,
+          "per_sample": 302.0
+        },
+        {
+          "name": "route_search",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 2,
+          "units": 2,
+          "repeated": 0,
+          "per_sample": 0.2857142857142857
+        },
+        {
+          "name": "route_start_requests",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 2,
+          "units": 1,
+          "repeated": 0,
+          "per_sample": 0.14285714285714285
+        },
+        {
+          "name": "search_check_pass",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 77,
+          "units": 77,
+          "repeated": 0,
+          "per_sample": 11.0
+        },
+        {
+          "name": "search_check_rows",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 77,
+          "units": 81389,
+          "repeated": 0,
+          "per_sample": 11627.0
+        },
+        {
+          "name": "search_expanded",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 77,
+          "units": 39400,
+          "repeated": 0,
+          "per_sample": 5628.571428571428
+        },
+        {
+          "name": "search_found",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 2,
+          "units": 2,
+          "repeated": 0,
+          "per_sample": 0.2857142857142857
+        },
+        {
+          "name": "search_init_rows",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 77,
+          "units": 81389,
+          "repeated": 0,
+          "per_sample": 11627.0
+        },
+        {
+          "name": "search_relaxed",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 77,
+          "units": 54627,
+          "repeated": 0,
+          "per_sample": 7803.857142857143
+        },
+        {
+          "name": "search_reopened",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 77,
+          "units": 25,
+          "repeated": 0,
+          "per_sample": 3.5714285714285716
+        },
+        {
+          "name": "stop_pool_span",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 1,
+          "units": 32,
+          "repeated": 0,
+          "per_sample": 4.571428571428571
+        },
+        {
+          "name": "tree_node_rows",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 200,
+          "units": 147800,
+          "repeated": 0,
+          "per_sample": 21114.285714285714
+        },
+        {
+          "name": "tree_order_rows",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 200,
+          "units": 211400,
+          "repeated": 0,
+          "per_sample": 30200.0
+        },
+        {
+          "name": "tree_seen_rows",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 200,
+          "units": 211400,
+          "repeated": 0,
+          "per_sample": 30200.0
+        },
+        {
+          "name": "tree_vfy_pass",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 200,
+          "units": 200,
+          "repeated": 0,
+          "per_sample": 28.571428571428573
+        },
+        {
+          "name": "r_accepted_actor",
+          "group": "Renderer",
+          "kind": "work",
+          "calls": 203,
+          "units": 203,
+          "repeated": 0,
+          "per_sample": 29.0
+        },
+        {
+          "name": "r_accepted_bones",
+          "group": "Renderer",
+          "kind": "work",
+          "calls": 203,
+          "units": 18629,
+          "repeated": 0,
+          "per_sample": 2661.285714285714
+        },
+        {
+          "name": "r_actor_bind_requested",
+          "group": "Renderer",
+          "kind": "work",
+          "calls": 4,
+          "units": 67108864,
+          "repeated": 0,
+          "per_sample": 9586980.57142857
+        },
+        {
+          "name": "r_actor_bind_used",
+          "group": "Renderer",
+          "kind": "work",
+          "calls": 4,
+          "units": 571040,
+          "repeated": 0,
+          "per_sample": 81577.14285714286
+        },
+        {
+          "name": "r_actor_levels",
+          "group": "Renderer",
+          "kind": "work",
+          "calls": 4,
+          "units": 12,
+          "repeated": 0,
+          "per_sample": 1.7142857142857142
+        },
+        {
+          "name": "r_actor_registration_parts",
+          "group": "Renderer",
+          "kind": "work",
+          "calls": 4,
+          "units": 24,
+          "repeated": 0,
+          "per_sample": 3.4285714285714284
+        },
+        {
+          "name": "r_backend_surfaces",
+          "group": "Renderer",
+          "kind": "work",
+          "calls": 28,
+          "units": 3537,
+          "repeated": 0,
+          "per_sample": 505.2857142857143
+        },
+        {
+          "name": "r_submit_bounds",
+          "group": "Renderer",
+          "kind": "work",
+          "calls": 203,
+          "units": 203,
+          "repeated": 0,
+          "per_sample": 29.0
+        },
+        {
+          "name": "r_submit_lod",
+          "group": "Renderer",
+          "kind": "work",
+          "calls": 203,
+          "units": 203,
+          "repeated": 0,
+          "per_sample": 29.0
+        },
+        {
+          "name": "r_world_tri_cull",
+          "group": "Renderer",
+          "kind": "work",
+          "calls": 23709,
+          "units": 23709,
+          "repeated": 0,
+          "per_sample": 3387.0
+        },
+        {
+          "name": "sv_advanced_publish",
+          "group": "SERVER",
+          "kind": "work",
+          "calls": 7,
+          "units": 7,
+          "repeated": 0,
+          "per_sample": 1.0
+        },
+        {
+          "name": "sv_due_steps",
+          "group": "SERVER",
+          "kind": "work",
+          "calls": 25,
+          "units": 25,
+          "repeated": 0,
+          "per_sample": 3.5714285714285716
+        },
+        {
+          "name": "sv_due_visits",
+          "group": "SERVER",
+          "kind": "work",
+          "calls": 7,
+          "units": 7,
+          "repeated": 0,
+          "per_sample": 1.0
+        },
+        {
+          "name": "sv_full_calls",
+          "group": "SERVER",
+          "kind": "work",
+          "calls": 25,
+          "units": 25,
+          "repeated": 0,
+          "per_sample": 3.5714285714285716
+        },
+        {
+          "name": "sv_partial_calls",
+          "group": "SERVER",
+          "kind": "work",
+          "calls": 25,
+          "units": 0,
+          "repeated": 0,
+          "per_sample": 0.0
+        },
+        {
+          "name": "sv_sealed_tails",
+          "group": "SERVER",
+          "kind": "work",
+          "calls": 25,
+          "units": 0,
+          "repeated": 0,
+          "per_sample": 0.0
+        },
+        {
+          "name": "sight_committed",
+          "group": "Sentient",
+          "kind": "work",
+          "calls": 188,
+          "units": 188,
+          "repeated": 0,
+          "per_sample": 26.857142857142858
+        },
+        {
+          "name": "sight_controller_tail_reused",
+          "group": "Sentient",
+          "kind": "work",
+          "calls": 275,
+          "units": 18022400,
+          "repeated": 0,
+          "per_sample": 2574628.5714285714
+        },
+        {
+          "name": "sight_issued",
+          "group": "Sentient",
+          "kind": "work",
+          "calls": 188,
+          "units": 188,
+          "repeated": 0,
+          "per_sample": 26.857142857142858
+        },
+        {
+          "name": "sight_peer_eye_miss",
+          "group": "Sentient",
+          "kind": "work",
+          "calls": 14,
+          "units": 14,
+          "repeated": 0,
+          "per_sample": 2.0
+        },
+        {
+          "name": "sight_peer_rechecked_local",
+          "group": "Sentient",
+          "kind": "work",
+          "calls": 8,
+          "units": 8,
+          "repeated": 0,
+          "per_sample": 1.1428571428571428
+        },
+        {
+          "name": "sight_query_prechecked",
+          "group": "Sentient",
+          "kind": "work",
+          "calls": 103,
+          "units": 103,
+          "repeated": 0,
+          "per_sample": 14.714285714285714
+        },
+        {
+          "name": "sight_request",
+          "group": "Sentient",
+          "kind": "query",
+          "calls": 188,
+          "units": 0,
+          "repeated": 0,
+          "per_sample": 26.857142857142858
+        },
+        {
+          "name": "sight_self_eye",
+          "group": "Sentient",
+          "kind": "work",
+          "calls": 188,
+          "units": 188,
+          "repeated": 0,
+          "per_sample": 26.857142857142858
+        },
+        {
+          "name": "sight_self_eye_miss",
+          "group": "Sentient",
+          "kind": "work",
+          "calls": 125,
+          "units": 125,
+          "repeated": 0,
+          "per_sample": 17.857142857142858
+        },
+        {
+          "name": "vis_candidates",
+          "group": "Sentient",
+          "kind": "work",
+          "calls": 190,
+          "units": 295,
+          "repeated": 0,
+          "per_sample": 42.142857142857146
+        },
+        {
+          "name": "vis_pool_rows",
+          "group": "Sentient",
+          "kind": "work",
+          "calls": 190,
+          "units": 6840,
+          "repeated": 0,
+          "per_sample": 977.1428571428571
+        },
+        {
+          "name": "vis_rank_select",
+          "group": "Sentient",
+          "kind": "work",
+          "calls": 188,
+          "units": 188,
+          "repeated": 0,
+          "per_sample": 26.857142857142858
+        },
+        {
+          "name": "vis_rank_visit",
+          "group": "Sentient",
+          "kind": "work",
+          "calls": 190,
+          "units": 190,
+          "repeated": 0,
+          "per_sample": 27.142857142857142
+        },
+        {
+          "name": "cg_assign_current_bytes",
+          "group": "Snapshots",
+          "kind": "work",
+          "calls": 7,
+          "units": 1289304,
+          "repeated": 0,
+          "per_sample": 184186.2857142857
+        },
+        {
+          "name": "cl_assign_entity_bytes",
+          "group": "Snapshots",
+          "kind": "work",
+          "calls": 7,
+          "units": 1299456,
+          "repeated": 0,
+          "per_sample": 185636.57142857142
+        },
+        {
+          "name": "cl_assign_header_bytes",
+          "group": "Snapshots",
+          "kind": "work",
+          "calls": 7,
+          "units": 22960,
+          "repeated": 0,
+          "per_sample": 3280.0
+        },
+        {
+          "name": "cl_assign_player_bytes",
+          "group": "Snapshots",
+          "kind": "work",
+          "calls": 7,
+          "units": 10976,
+          "repeated": 0,
+          "per_sample": 1568.0
+        },
+        {
+          "name": "cl_assign_unchanged_bytes",
+          "group": "Snapshots",
+          "kind": "work",
+          "calls": 929,
+          "units": 1047912,
+          "repeated": 0,
+          "per_sample": 149701.7142857143
+        },
+        {
+          "name": "cl_copied_entities",
+          "group": "Snapshots",
+          "kind": "work",
+          "calls": 7,
+          "units": 1152,
+          "repeated": 0,
+          "per_sample": 164.57142857142858
+        },
+        {
+          "name": "cl_copied_snapshots",
+          "group": "Snapshots",
+          "kind": "work",
+          "calls": 7,
+          "units": 7,
+          "repeated": 0,
+          "per_sample": 1.0
+        },
+        {
+          "name": "cl_decoded_entities",
+          "group": "Snapshots",
+          "kind": "work",
+          "calls": 7,
+          "units": 1152,
+          "repeated": 0,
+          "per_sample": 164.57142857142858
+        },
+        {
+          "name": "cl_delta_distance",
+          "group": "Snapshots",
+          "kind": "work",
+          "calls": 7,
+          "units": 7,
+          "repeated": 0,
+          "per_sample": 1.0
+        },
+        {
+          "name": "cl_valid_snapshots",
+          "group": "Snapshots",
+          "kind": "work",
+          "calls": 7,
+          "units": 7,
+          "repeated": 0,
+          "per_sample": 1.0
+        },
+        {
+          "name": "sv_assign_entity_bytes",
+          "group": "Snapshots",
+          "kind": "work",
+          "calls": 7,
+          "units": 1299456,
+          "repeated": 0,
+          "per_sample": 185636.57142857142
+        },
+        {
+          "name": "sv_assign_player_bytes",
+          "group": "Snapshots",
+          "kind": "work",
+          "calls": 7,
+          "units": 10976,
+          "repeated": 0,
+          "per_sample": 1568.0
+        },
+        {
+          "name": "sv_delta_distance",
+          "group": "Snapshots",
+          "kind": "work",
+          "calls": 7,
+          "units": 7,
+          "repeated": 0,
+          "per_sample": 1.0
+        },
+        {
+          "name": "sv_local_sent",
+          "group": "Snapshots",
+          "kind": "work",
+          "calls": 7,
+          "units": 7,
+          "repeated": 0,
+          "per_sample": 1.0
+        },
+        {
+          "name": "sv_snapshot_actor_rows",
+          "group": "Snapshots",
+          "kind": "work",
+          "calls": 112,
+          "units": 112,
+          "repeated": 0,
+          "per_sample": 16.0
+        },
+        {
+          "name": "sv_snapshot_attempt_bytes",
+          "group": "Snapshots",
+          "kind": "work",
+          "calls": 7,
+          "units": 17406,
+          "repeated": 0,
+          "per_sample": 2486.5714285714284
+        },
+        {
+          "name": "sv_snapshot_entities",
+          "group": "Snapshots",
+          "kind": "work",
+          "calls": 7,
+          "units": 1152,
+          "repeated": 0,
+          "per_sample": 164.57142857142858
+        },
+        {
+          "name": "snd_cache_absent",
+          "group": "Sound",
+          "kind": "work",
+          "calls": 30,
+          "units": 30,
+          "repeated": 0,
+          "per_sample": 4.285714285714286
+        },
+        {
+          "name": "snd_cache_reparse",
+          "group": "Sound",
+          "kind": "work",
+          "calls": 6,
+          "units": 6,
+          "repeated": 0,
+          "per_sample": 0.8571428571428571
+        },
+        {
+          "name": "snd_csv_bytes",
+          "group": "Sound",
+          "kind": "work",
+          "calls": 36,
+          "units": 3666960,
+          "repeated": 0,
+          "per_sample": 523851.4285714286
+        },
+        {
+          "name": "snd_csv_count",
+          "group": "Sound",
+          "kind": "work",
+          "calls": 6,
+          "units": 36,
+          "repeated": 0,
+          "per_sample": 5.142857142857143
+        },
+        {
+          "name": "snd_enter_valid",
+          "group": "Sound",
+          "kind": "work",
+          "calls": 6,
+          "units": 6,
+          "repeated": 0,
+          "per_sample": 0.8571428571428571
+        },
+        {
+          "name": "snd_indexed",
+          "group": "Sound",
+          "kind": "work",
+          "calls": 6,
+          "units": 6,
+          "repeated": 0,
+          "per_sample": 0.8571428571428571
+        },
+        {
+          "name": "snd_reused_no_nul_bytes",
+          "group": "Sound",
+          "kind": "work",
+          "calls": 6,
+          "units": 1092018,
+          "repeated": 0,
+          "per_sample": 156002.57142857142
+        },
+        {
+          "name": "snd_same_alias",
+          "group": "Sound",
+          "kind": "query",
+          "calls": 6,
+          "units": 0,
+          "repeated": 1,
+          "per_sample": 0.8571428571428571
+        },
+        {
+          "name": "snd_valid_variants",
+          "group": "Sound",
+          "kind": "work",
+          "calls": 6,
+          "units": 24,
+          "repeated": 0,
+          "per_sample": 3.4285714285714284
+        },
+        {
+          "name": "snd_verified_image_bytes",
+          "group": "Sound",
+          "kind": "work",
+          "calls": 36,
+          "units": 3666960,
+          "repeated": 0,
+          "per_sample": 523851.4285714286
+        },
+        {
+          "name": "anim_readonly",
+          "group": "VM",
+          "kind": "work",
+          "calls": 4576,
+          "units": 4576,
+          "repeated": 0,
+          "per_sample": 653.7142857142857
+        },
+        {
+          "name": "anim_same_reader",
+          "group": "VM",
+          "kind": "work",
+          "calls": 4576,
+          "units": 4576,
+          "repeated": 0,
+          "per_sample": 653.7142857142857
+        },
+        {
+          "name": "bucket_pass",
+          "group": "VM",
+          "kind": "work",
+          "calls": 187,
+          "units": 187,
+          "repeated": 0,
+          "per_sample": 26.714285714285715
+        },
+        {
+          "name": "cow_appended",
+          "group": "VM",
+          "kind": "work",
+          "calls": 251,
+          "units": 316,
+          "repeated": 0,
+          "per_sample": 45.142857142857146
+        },
+        {
+          "name": "cow_candidate_fields",
+          "group": "VM",
+          "kind": "work",
+          "calls": 251,
+          "units": 18078,
+          "repeated": 0,
+          "per_sample": 2582.5714285714284
+        },
+        {
+          "name": "cow_empty_wait",
+          "group": "VM",
+          "kind": "work",
+          "calls": 251,
+          "units": 251,
+          "repeated": 0,
+          "per_sample": 35.857142857142854
+        },
+        {
+          "name": "cow_entries",
+          "group": "VM",
+          "kind": "work",
+          "calls": 251,
+          "units": 277960,
+          "repeated": 0,
+          "per_sample": 39708.57142857143
+        },
+        {
+          "name": "cow_events",
+          "group": "VM",
+          "kind": "work",
+          "calls": 251,
+          "units": 2622,
+          "repeated": 0,
+          "per_sample": 374.57142857142856
+        },
+        {
+          "name": "cow_field_index",
+          "group": "VM",
+          "kind": "work",
+          "calls": 251,
+          "units": 251,
+          "repeated": 0,
+          "per_sample": 35.857142857142854
+        },
+        {
+          "name": "cow_fields",
+          "group": "VM",
+          "kind": "work",
+          "calls": 251,
+          "units": 514048,
+          "repeated": 0,
+          "per_sample": 73435.42857142857
+        },
+        {
+          "name": "cow_frames",
+          "group": "VM",
+          "kind": "work",
+          "calls": 251,
+          "units": 47625,
+          "repeated": 0,
+          "per_sample": 6803.571428571428
+        },
+        {
+          "name": "cow_live",
+          "group": "VM",
+          "kind": "work",
+          "calls": 251,
+          "units": 22779,
+          "repeated": 0,
+          "per_sample": 3254.1428571428573
+        },
+        {
+          "name": "cow_nodes",
+          "group": "VM",
+          "kind": "work",
+          "calls": 251,
+          "units": 210,
+          "repeated": 0,
+          "per_sample": 30.0
+        },
+        {
+          "name": "cow_omitted_slots",
+          "group": "VM",
+          "kind": "work",
+          "calls": 251,
+          "units": 128151,
+          "repeated": 0,
+          "per_sample": 18307.285714285714
+        },
+        {
+          "name": "cow_one_array",
+          "group": "VM",
+          "kind": "work",
+          "calls": 15,
+          "units": 15,
+          "repeated": 0,
+          "per_sample": 2.142857142857143
+        },
+        {
+          "name": "cow_pair_rhs",
+          "group": "VM",
+          "kind": "work",
+          "calls": 60,
+          "units": 60,
+          "repeated": 0,
+          "per_sample": 8.571428571428571
+        },
+        {
+          "name": "cow_pending",
+          "group": "VM",
+          "kind": "work",
+          "calls": 251,
+          "units": 561,
+          "repeated": 0,
+          "per_sample": 80.14285714285714
+        },
+        {
+          "name": "cow_single_rhs",
+          "group": "VM",
+          "kind": "work",
+          "calls": 176,
+          "units": 176,
+          "repeated": 0,
+          "per_sample": 25.142857142857142
+        },
+        {
+          "name": "cow_task_visit",
+          "group": "VM",
+          "kind": "work",
+          "calls": 251,
+          "units": 30983,
+          "repeated": 0,
+          "per_sample": 4426.142857142857
+        },
+        {
+          "name": "cow_touched",
+          "group": "VM",
+          "kind": "work",
+          "calls": 251,
+          "units": 75,
+          "repeated": 0,
+          "per_sample": 10.714285714285714
+        },
+        {
+          "name": "endon_cancel_span",
+          "group": "VM",
+          "kind": "work",
+          "calls": 74,
+          "units": 46916,
+          "repeated": 0,
+          "per_sample": 6702.285714285715
+        },
+        {
+          "name": "endon_cancelled",
+          "group": "VM",
+          "kind": "work",
+          "calls": 117,
+          "units": 117,
+          "repeated": 0,
+          "per_sample": 16.714285714285715
+        },
+        {
+          "name": "endon_task_visit",
+          "group": "VM",
+          "kind": "work",
+          "calls": 9,
+          "units": 5706,
+          "repeated": 0,
+          "per_sample": 815.1428571428571
+        },
+        {
+          "name": "field_index_probe",
+          "group": "VM",
+          "kind": "work",
+          "calls": 4157,
+          "units": 4157,
+          "repeated": 0,
+          "per_sample": 593.8571428571429
+        },
+        {
+          "name": "field_lookup",
+          "group": "VM",
+          "kind": "work",
+          "calls": 2851,
+          "units": 2851,
+          "repeated": 0,
+          "per_sample": 407.2857142857143
+        },
+        {
+          "name": "frame_classic_bytes",
+          "group": "VM",
+          "kind": "work",
+          "calls": 507,
+          "units": 5970432,
+          "repeated": 0,
+          "per_sample": 852918.8571428572
+        },
+        {
+          "name": "frame_classic_reused",
+          "group": "VM",
+          "kind": "work",
+          "calls": 537,
+          "units": 6323712,
+          "repeated": 0,
+          "per_sample": 903387.4285714285
+        },
+        {
+          "name": "gc_candidate_fields",
+          "group": "VM",
+          "kind": "work",
+          "calls": 387,
+          "units": 27869,
+          "repeated": 0,
+          "per_sample": 3981.285714285714
+        },
+        {
+          "name": "gc_containers",
+          "group": "VM",
+          "kind": "work",
+          "calls": 387,
+          "units": 144555,
+          "repeated": 0,
+          "per_sample": 20650.714285714286
+        },
+        {
+          "name": "gc_empty_wait",
+          "group": "VM",
+          "kind": "work",
+          "calls": 387,
+          "units": 386,
+          "repeated": 0,
+          "per_sample": 55.142857142857146
+        },
+        {
+          "name": "gc_entries",
+          "group": "VM",
+          "kind": "work",
+          "calls": 387,
+          "units": 427336,
+          "repeated": 0,
+          "per_sample": 61048.0
+        },
+        {
+          "name": "gc_entries_removed",
+          "group": "VM",
+          "kind": "work",
+          "calls": 43,
+          "units": 415,
+          "repeated": 0,
+          "per_sample": 59.285714285714285
+        },
+        {
+          "name": "gc_events",
+          "group": "VM",
+          "kind": "work",
+          "calls": 387,
+          "units": 4004,
+          "repeated": 0,
+          "per_sample": 572.0
+        },
+        {
+          "name": "gc_fields",
+          "group": "VM",
+          "kind": "work",
+          "calls": 387,
+          "units": 792576,
+          "repeated": 0,
+          "per_sample": 113225.14285714286
+        },
+        {
+          "name": "gc_frames",
+          "group": "VM",
+          "kind": "work",
+          "calls": 387,
+          "units": 73478,
+          "repeated": 0,
+          "per_sample": 10496.857142857143
+        },
+        {
+          "name": "gc_full",
+          "group": "VM",
+          "kind": "work",
+          "calls": 387,
+          "units": 387,
+          "repeated": 0,
+          "per_sample": 55.285714285714285
+        },
+        {
+          "name": "gc_index_entry_writes",
+          "group": "VM",
+          "kind": "work",
+          "calls": 344,
+          "units": 379562,
+          "repeated": 0,
+          "per_sample": 54223.142857142855
+        },
+        {
+          "name": "gc_index_published",
+          "group": "VM",
+          "kind": "work",
+          "calls": 344,
+          "units": 344,
+          "repeated": 0,
+          "per_sample": 49.142857142857146
+        },
+        {
+          "name": "gc_live",
+          "group": "VM",
+          "kind": "work",
+          "calls": 387,
+          "units": 35224,
+          "repeated": 0,
+          "per_sample": 5032.0
+        },
+        {
+          "name": "gc_logged_roots",
+          "group": "VM",
+          "kind": "work",
+          "calls": 387,
+          "units": 75922,
+          "repeated": 0,
+          "per_sample": 10846.0
+        },
+        {
+          "name": "gc_nodes",
+          "group": "VM",
+          "kind": "work",
+          "calls": 387,
+          "units": 21,
+          "repeated": 0,
+          "per_sample": 3.0
+        },
+        {
+          "name": "gc_omitted_slots",
+          "group": "VM",
+          "kind": "work",
+          "calls": 387,
+          "units": 198387,
+          "repeated": 0,
+          "per_sample": 28341.0
+        },
+        {
+          "name": "gc_pending",
+          "group": "VM",
+          "kind": "work",
+          "calls": 387,
+          "units": 21,
+          "repeated": 0,
+          "per_sample": 3.0
+        },
+        {
+          "name": "gc_removed",
+          "group": "VM",
+          "kind": "work",
+          "calls": 43,
+          "units": 123,
+          "repeated": 0,
+          "per_sample": 17.571428571428573
+        },
+        {
+          "name": "gc_sparse_remap",
+          "group": "VM",
+          "kind": "work",
+          "calls": 30,
+          "units": 30,
+          "repeated": 0,
+          "per_sample": 4.285714285714286
+        },
+        {
+          "name": "gc_task_visit",
+          "group": "VM",
+          "kind": "work",
+          "calls": 387,
+          "units": 46971,
+          "repeated": 0,
+          "per_sample": 6710.142857142857
+        },
+        {
+          "name": "gs_local_next",
+          "group": "VM",
+          "kind": "work",
+          "calls": 5093,
+          "units": 5093,
+          "repeated": 0,
+          "per_sample": 727.5714285714286
+        },
+        {
+          "name": "guard_eligible",
+          "group": "VM",
+          "kind": "work",
+          "calls": 11853,
+          "units": 11853,
+          "repeated": 0,
+          "per_sample": 1693.2857142857142
+        },
+        {
+          "name": "guard_enter",
+          "group": "VM",
+          "kind": "work",
+          "calls": 11977,
+          "units": 11977,
+          "repeated": 0,
+          "per_sample": 1711.0
+        },
+        {
+          "name": "look_readonly",
+          "group": "VM",
+          "kind": "work",
+          "calls": 2633,
+          "units": 2633,
+          "repeated": 0,
+          "per_sample": 376.14285714285717
+        },
+        {
+          "name": "look_same_reader",
+          "group": "VM",
+          "kind": "work",
+          "calls": 2633,
+          "units": 2633,
+          "repeated": 0,
+          "per_sample": 376.14285714285717
+        },
+        {
+          "name": "main_changed",
+          "group": "VM",
+          "kind": "work",
+          "calls": 1,
+          "units": 1,
+          "repeated": 0,
+          "per_sample": 0.14285714285714285
+        },
+        {
+          "name": "notify_awakened",
+          "group": "VM",
+          "kind": "work",
+          "calls": 136,
+          "units": 136,
+          "repeated": 0,
+          "per_sample": 19.428571428571427
+        },
+        {
+          "name": "notify_ordered_matches",
+          "group": "VM",
+          "kind": "work",
+          "calls": 600,
+          "units": 136,
+          "repeated": 0,
+          "per_sample": 19.428571428571427
+        },
+        {
+          "name": "notify_slots",
+          "group": "VM",
+          "kind": "work",
+          "calls": 600,
+          "units": 380400,
+          "repeated": 0,
+          "per_sample": 54342.857142857145
+        },
+        {
+          "name": "notify_task_visit",
+          "group": "VM",
+          "kind": "work",
+          "calls": 600,
+          "units": 10016,
+          "repeated": 0,
+          "per_sample": 1430.857142857143
+        },
+        {
+          "name": "queue_choice",
+          "group": "VM",
+          "kind": "query",
+          "calls": 923,
+          "units": 0,
+          "repeated": 61,
+          "per_sample": 131.85714285714286
+        },
+        {
+          "name": "queue_dispatch_live",
+          "group": "VM",
+          "kind": "work",
+          "calls": 286,
+          "units": 286,
+          "repeated": 0,
+          "per_sample": 40.857142857142854
+        },
+        {
+          "name": "queue_scans",
+          "group": "VM",
+          "kind": "work",
+          "calls": 923,
+          "units": 923,
+          "repeated": 0,
+          "per_sample": 131.85714285714286
+        },
+        {
+          "name": "queue_selected",
+          "group": "VM",
+          "kind": "work",
+          "calls": 286,
+          "units": 286,
+          "repeated": 0,
+          "per_sample": 40.857142857142854
+        },
+        {
+          "name": "queue_task_visit",
+          "group": "VM",
+          "kind": "work",
+          "calls": 923,
+          "units": 585182,
+          "repeated": 0,
+          "per_sample": 83597.42857142857
+        },
+        {
+          "name": "results_alloc_bytes",
+          "group": "VM",
+          "kind": "work",
+          "calls": 67,
+          "units": 31947208,
+          "repeated": 0,
+          "per_sample": 4563886.857142857
+        },
+        {
+          "name": "results_reclaim_bytes",
+          "group": "VM",
+          "kind": "work",
+          "calls": 51,
+          "units": 24318024,
+          "repeated": 0,
+          "per_sample": 3474003.4285714286
+        },
+        {
+          "name": "results_reclaim_skipped",
+          "group": "VM",
+          "kind": "work",
+          "calls": 17,
+          "units": 17,
+          "repeated": 0,
+          "per_sample": 2.4285714285714284
+        },
+        {
+          "name": "results_reclaimed",
+          "group": "VM",
+          "kind": "work",
+          "calls": 51,
+          "units": 51,
+          "repeated": 0,
+          "per_sample": 7.285714285714286
+        },
+        {
+          "name": "results_reused",
+          "group": "VM",
+          "kind": "work",
+          "calls": 131,
+          "units": 131,
+          "repeated": 0,
+          "per_sample": 18.714285714285715
+        },
+        {
+          "name": "results_saved",
+          "group": "VM",
+          "kind": "work",
+          "calls": 80,
+          "units": 80,
+          "repeated": 0,
+          "per_sample": 11.428571428571429
+        },
+        {
+          "name": "results_sleep",
+          "group": "VM",
+          "kind": "work",
+          "calls": 168,
+          "units": 168,
+          "repeated": 0,
+          "per_sample": 24.0
+        },
+        {
+          "name": "results_wait_event",
+          "group": "VM",
+          "kind": "work",
+          "calls": 195,
+          "units": 195,
+          "repeated": 0,
+          "per_sample": 27.857142857142858
+        },
+        {
+          "name": "results_written_frames",
+          "group": "VM",
+          "kind": "work",
+          "calls": 80,
+          "units": 151,
+          "repeated": 0,
+          "per_sample": 21.571428571428573
+        },
+        {
+          "name": "results_written_nodes",
+          "group": "VM",
+          "kind": "work",
+          "calls": 80,
+          "units": 381,
+          "repeated": 0,
+          "per_sample": 54.42857142857143
+        },
+        {
+          "name": "rs_prefix_claim",
+          "group": "VM",
+          "kind": "work",
+          "calls": 51,
+          "units": 43,
+          "repeated": 0,
+          "per_sample": 6.142857142857143
+        },
+        {
+          "name": "rs_reset_bytes",
+          "group": "VM",
+          "kind": "work",
+          "calls": 51,
+          "units": 3955856,
+          "repeated": 0,
+          "per_sample": 565122.2857142857
+        },
+        {
+          "name": "rs_wait_saved",
+          "group": "VM",
+          "kind": "work",
+          "calls": 43,
+          "units": 1862920,
+          "repeated": 0,
+          "per_sample": 266131.4285714286
+        },
+        {
+          "name": "statement_enter",
+          "group": "VM",
+          "kind": "work",
+          "calls": 11706,
+          "units": 11706,
+          "repeated": 0,
+          "per_sample": 1672.2857142857142
+        },
+        {
+          "name": "storage_program_visit",
+          "group": "VM",
+          "kind": "work",
+          "calls": 1226,
+          "units": 18738,
+          "repeated": 0,
+          "per_sample": 2676.8571428571427
+        },
+        {
+          "name": "storage_range",
+          "group": "VM",
+          "kind": "query",
+          "calls": 1226,
+          "units": 0,
+          "repeated": 0,
+          "per_sample": 175.14285714285714
+        },
+        {
+          "name": "storage_task_visit",
+          "group": "VM",
+          "kind": "work",
+          "calls": 1226,
+          "units": 11412,
+          "repeated": 0,
+          "per_sample": 1630.2857142857142
+        },
+        {
+          "name": "thread_child_run",
+          "group": "VM",
+          "kind": "work",
+          "calls": 188,
+          "units": 188,
+          "repeated": 0,
+          "per_sample": 26.857142857142858
+        },
+        {
+          "name": "thread_start_args",
+          "group": "VM",
+          "kind": "work",
+          "calls": 188,
+          "units": 404,
+          "repeated": 0,
+          "per_sample": 57.714285714285715
+        },
+        {
+          "name": "vm_controller_copy",
+          "group": "VM",
+          "kind": "work",
+          "calls": 3083,
+          "units": 1701816,
+          "repeated": 0,
+          "per_sample": 243116.57142857142
+        },
+        {
+          "name": "map_dense_pass",
+          "group": "XAnim",
+          "kind": "work",
+          "calls": 327,
+          "units": 327,
+          "repeated": 0,
+          "per_sample": 46.714285714285715
+        },
+        {
+          "name": "map_dense_rows",
+          "group": "XAnim",
+          "kind": "work",
+          "calls": 327,
+          "units": 679506,
+          "repeated": 0,
+          "per_sample": 97072.28571428571
+        },
+        {
+          "name": "map_leaf_rows",
+          "group": "XAnim",
+          "kind": "work",
+          "calls": 327,
+          "units": 1278,
+          "repeated": 0,
+          "per_sample": 182.57142857142858
+        },
+        {
+          "name": "map_positive_rows",
+          "group": "XAnim",
+          "kind": "work",
+          "calls": 327,
+          "units": 3755,
+          "repeated": 0,
+          "per_sample": 536.4285714285714
+        },
+        {
+          "name": "pose_cached_local",
+          "group": "XAnim",
+          "kind": "work",
+          "calls": 54,
+          "units": 54,
+          "repeated": 0,
+          "per_sample": 7.714285714285714
+        },
+        {
+          "name": "pose_enclosed",
+          "group": "XAnim",
+          "kind": "work",
+          "calls": 54,
+          "units": 54,
+          "repeated": 0,
+          "per_sample": 7.714285714285714
+        },
+        {
+          "name": "pose_local",
+          "group": "XAnim",
+          "kind": "work",
+          "calls": 188,
+          "units": 188,
+          "repeated": 0,
+          "per_sample": 26.857142857142858
+        },
+        {
+          "name": "pose_physical",
+          "group": "XAnim",
+          "kind": "work",
+          "calls": 10,
+          "units": 10,
+          "repeated": 0,
+          "per_sample": 1.4285714285714286
+        },
+        {
+          "name": "pose_sight",
+          "group": "XAnim",
+          "kind": "work",
+          "calls": 139,
+          "units": 139,
+          "repeated": 0,
+          "per_sample": 19.857142857142858
+        },
+        {
+          "name": "pose_state",
+          "group": "XAnim",
+          "kind": "query",
+          "calls": 327,
+          "units": 0,
+          "repeated": 83,
+          "per_sample": 46.714285714285715
+        },
+        {
+          "name": "pose_tree",
+          "group": "XAnim",
+          "kind": "query",
+          "calls": 327,
+          "units": 0,
+          "repeated": 75,
+          "per_sample": 46.714285714285715
+        },
+        {
+          "name": "review_edits",
+          "group": "XAnim",
+          "kind": "work",
+          "calls": 2426,
+          "units": 56,
+          "repeated": 0,
+          "per_sample": 8.0
+        },
+        {
+          "name": "review_high",
+          "group": "XAnim",
+          "kind": "work",
+          "calls": 2426,
+          "units": 51882,
+          "repeated": 0,
+          "per_sample": 7411.714285714285
+        },
+        {
+          "name": "xanim_apply_edits",
+          "group": "XAnim",
+          "kind": "work",
+          "calls": 1271,
+          "units": 2030,
+          "repeated": 0,
+          "per_sample": 290.0
+        },
+        {
+          "name": "xanim_bind_bones",
+          "group": "XAnim",
+          "kind": "work",
+          "calls": 1290,
+          "units": 47036,
+          "repeated": 0,
+          "per_sample": 6719.428571428572
+        },
+        {
+          "name": "xanim_invalidate",
+          "group": "XAnim",
+          "kind": "work",
+          "calls": 401,
+          "units": 401,
+          "repeated": 0,
+          "per_sample": 57.285714285714285
+        },
+        {
+          "name": "xanim_packet_rows",
+          "group": "XAnim",
+          "kind": "work",
+          "calls": 425,
+          "units": 3803,
+          "repeated": 0,
+          "per_sample": 543.2857142857143
+        },
+        {
+          "name": "xanim_sample_rows",
+          "group": "XAnim",
+          "kind": "work",
+          "calls": 529,
+          "units": 4942,
+          "repeated": 0,
+          "per_sample": 706.0
+        }
+      ],
+      "entities": [
+        {
+          "slot": 247,
+          "calls": 23007,
+          "self_ms": 185.9866,
+          "mean_self_ms": 26.569514285714288,
+          "max_scope_ms": 15.250200000000001
+        },
+        {
+          "slot": 625,
+          "calls": 23642,
+          "self_ms": 144.1668,
+          "mean_self_ms": 20.595257142857143,
+          "max_scope_ms": 15.296800000000001
+        },
+        {
+          "slot": 580,
+          "calls": 16204,
+          "self_ms": 139.08280000000002,
+          "mean_self_ms": 19.86897142857143,
+          "max_scope_ms": 4.0239
+        },
+        {
+          "slot": 588,
+          "calls": 16664,
+          "self_ms": 128.101,
+          "mean_self_ms": 18.300142857142855,
+          "max_scope_ms": 5.1873000000000005
+        },
+        {
+          "slot": 584,
+          "calls": 16158,
+          "self_ms": 117.0677,
+          "mean_self_ms": 16.72395714285714,
+          "max_scope_ms": 6.9670000000000005
+        },
+        {
+          "slot": 559,
+          "calls": 20258,
+          "self_ms": 113.7745,
+          "mean_self_ms": 16.2535,
+          "max_scope_ms": 1.4054
+        },
+        {
+          "slot": 597,
+          "calls": 14009,
+          "self_ms": 84.1683,
+          "mean_self_ms": 12.024042857142858,
+          "max_scope_ms": 1.5002
+        },
+        {
+          "slot": 660,
+          "calls": 8671,
+          "self_ms": 72.89710000000001,
+          "mean_self_ms": 10.41387142857143,
+          "max_scope_ms": 13.625200000000001
+        },
+        {
+          "slot": 605,
+          "calls": 4135,
+          "self_ms": 25.6203,
+          "mean_self_ms": 3.6600428571428574,
+          "max_scope_ms": 0.6054
+        },
+        {
+          "slot": 143,
+          "calls": 395,
+          "self_ms": 18.6396,
+          "mean_self_ms": 2.6628000000000003,
+          "max_scope_ms": 0.7712
+        },
+        {
+          "slot": 575,
+          "calls": 201,
+          "self_ms": 16.5821,
+          "mean_self_ms": 2.3688714285714285,
+          "max_scope_ms": 0.4017
+        },
+        {
+          "slot": 380,
+          "calls": 2859,
+          "self_ms": 15.648000000000001,
+          "mean_self_ms": 2.2354285714285718,
+          "max_scope_ms": 0.5369
+        },
+        {
+          "slot": 632,
+          "calls": 2000,
+          "self_ms": 9.4746,
+          "mean_self_ms": 1.353514285714286,
+          "max_scope_ms": 0.2116
+        },
+        {
+          "slot": 586,
+          "calls": 2379,
+          "self_ms": 6.6829,
+          "mean_self_ms": 0.9547,
+          "max_scope_ms": 0.2761
+        },
+        {
+          "slot": 0,
+          "calls": 142,
+          "self_ms": 6.5886000000000005,
+          "mean_self_ms": 0.9412285714285715,
+          "max_scope_ms": 2.7393
+        },
+        {
+          "slot": 141,
+          "calls": 2195,
+          "self_ms": 6.3401000000000005,
+          "mean_self_ms": 0.9057285714285715,
+          "max_scope_ms": 0.8913000000000001
+        },
+        {
+          "slot": 406,
+          "calls": 2195,
+          "self_ms": 3.6874000000000002,
+          "mean_self_ms": 0.5267714285714286,
+          "max_scope_ms": 1.2191
+        },
+        {
+          "slot": 573,
+          "calls": 2187,
+          "self_ms": 3.5633000000000004,
+          "mean_self_ms": 0.5090428571428572,
+          "max_scope_ms": 0.6354000000000001
+        },
+        {
+          "slot": 425,
+          "calls": 2195,
+          "self_ms": 3.1796,
+          "mean_self_ms": 0.4542285714285715,
+          "max_scope_ms": 0.9309000000000001
+        },
+        {
+          "slot": 153,
+          "calls": 2195,
+          "self_ms": 2.6317,
+          "mean_self_ms": 0.3759571428571428,
+          "max_scope_ms": 0.112
+        },
+        {
+          "slot": 549,
+          "calls": 2195,
+          "self_ms": 2.3307,
+          "mean_self_ms": 0.3329571428571429,
+          "max_scope_ms": 0.054200000000000005
+        },
+        {
+          "slot": 179,
+          "calls": 2195,
+          "self_ms": 2.3136,
+          "mean_self_ms": 0.3305142857142857,
+          "max_scope_ms": 0.0839
+        },
+        {
+          "slot": 165,
+          "calls": 2195,
+          "self_ms": 2.2150000000000003,
+          "mean_self_ms": 0.31642857142857145,
+          "max_scope_ms": 0.0471
+        },
+        {
+          "slot": 558,
+          "calls": 2195,
+          "self_ms": 2.0989,
+          "mean_self_ms": 0.29984285714285713,
+          "max_scope_ms": 0.038
+        },
+        {
+          "slot": 658,
+          "calls": 522,
+          "self_ms": 1.8035,
+          "mean_self_ms": 0.2576428571428572,
+          "max_scope_ms": 0.528
+        },
+        {
+          "slot": 423,
+          "calls": 388,
+          "self_ms": 0.8695,
+          "mean_self_ms": 0.12421428571428572,
+          "max_scope_ms": 0.3116
+        },
+        {
+          "slot": 147,
+          "calls": 347,
+          "self_ms": 0.8679,
+          "mean_self_ms": 0.12398571428571428,
+          "max_scope_ms": 0.21300000000000002
+        },
+        {
+          "slot": 618,
+          "calls": 346,
+          "self_ms": 0.8515,
+          "mean_self_ms": 0.12164285714285715,
+          "max_scope_ms": 0.23240000000000002
+        },
+        {
+          "slot": 386,
+          "calls": 378,
+          "self_ms": 0.8330000000000001,
+          "mean_self_ms": 0.11900000000000001,
+          "max_scope_ms": 0.2043
+        },
+        {
+          "slot": 384,
+          "calls": 346,
+          "self_ms": 0.787,
+          "mean_self_ms": 0.11242857142857143,
+          "max_scope_ms": 0.2564
+        },
+        {
+          "slot": 137,
+          "calls": 388,
+          "self_ms": 0.7741,
+          "mean_self_ms": 0.11058571428571429,
+          "max_scope_ms": 0.0114
+        },
+        {
+          "slot": 596,
+          "calls": 347,
+          "self_ms": 0.743,
+          "mean_self_ms": 0.10614285714285714,
+          "max_scope_ms": 0.1728
+        },
+        {
+          "slot": 622,
+          "calls": 346,
+          "self_ms": 0.7385,
+          "mean_self_ms": 0.10550000000000001,
+          "max_scope_ms": 0.2092
+        },
+        {
+          "slot": 610,
+          "calls": 346,
+          "self_ms": 0.7009000000000001,
+          "mean_self_ms": 0.10012857142857144,
+          "max_scope_ms": 0.1844
+        },
+        {
+          "slot": 615,
+          "calls": 23,
+          "self_ms": 0.6693,
+          "mean_self_ms": 0.09561428571428572,
+          "max_scope_ms": 0.2712
+        },
+        {
+          "slot": 387,
+          "calls": 106,
+          "self_ms": 0.5776,
+          "mean_self_ms": 0.08251428571428572,
+          "max_scope_ms": 0.09680000000000001
+        },
+        {
+          "slot": 250,
+          "calls": 388,
+          "self_ms": 0.4807,
+          "mean_self_ms": 0.06867142857142858,
+          "max_scope_ms": 0.019100000000000002
+        },
+        {
+          "slot": 619,
+          "calls": 67,
+          "self_ms": 0.4743,
+          "mean_self_ms": 0.06775714285714286,
+          "max_scope_ms": 0.1555
+        },
+        {
+          "slot": 603,
+          "calls": 107,
+          "self_ms": 0.45120000000000005,
+          "mean_self_ms": 0.06445714285714287,
+          "max_scope_ms": 0.11370000000000001
+        },
+        {
+          "slot": 659,
+          "calls": 67,
+          "self_ms": 0.4466,
+          "mean_self_ms": 0.0638,
+          "max_scope_ms": 0.1193
+        },
+        {
+          "slot": 139,
+          "calls": 388,
+          "self_ms": 0.42110000000000003,
+          "mean_self_ms": 0.06015714285714286,
+          "max_scope_ms": 0.0364
+        },
+        {
+          "slot": 149,
+          "calls": 388,
+          "self_ms": 0.379,
+          "mean_self_ms": 0.054142857142857145,
+          "max_scope_ms": 0.0111
+        },
+        {
+          "slot": 163,
+          "calls": 67,
+          "self_ms": 0.3639,
+          "mean_self_ms": 0.05198571428571429,
+          "max_scope_ms": 0.08800000000000001
+        },
+        {
+          "slot": 172,
+          "calls": 388,
+          "self_ms": 0.36110000000000003,
+          "mean_self_ms": 0.05158571428571429,
+          "max_scope_ms": 0.0132
+        },
+        {
+          "slot": 255,
+          "calls": 388,
+          "self_ms": 0.34940000000000004,
+          "mean_self_ms": 0.049914285714285724,
+          "max_scope_ms": 0.044700000000000004
+        },
+        {
+          "slot": 572,
+          "calls": 71,
+          "self_ms": 0.34040000000000004,
+          "mean_self_ms": 0.04862857142857143,
+          "max_scope_ms": 0.0906
+        },
+        {
+          "slot": 252,
+          "calls": 388,
+          "self_ms": 0.33,
+          "mean_self_ms": 0.047142857142857146,
+          "max_scope_ms": 0.0223
+        },
+        {
+          "slot": 251,
+          "calls": 388,
+          "self_ms": 0.31880000000000003,
+          "mean_self_ms": 0.04554285714285715,
+          "max_scope_ms": 0.0108
+        },
+        {
+          "slot": 424,
+          "calls": 388,
+          "self_ms": 0.3185,
+          "mean_self_ms": 0.0455,
+          "max_scope_ms": 0.0239
+        },
+        {
+          "slot": 259,
+          "calls": 388,
+          "self_ms": 0.3146,
+          "mean_self_ms": 0.04494285714285714,
+          "max_scope_ms": 0.0344
+        },
+        {
+          "slot": 254,
+          "calls": 388,
+          "self_ms": 0.2992,
+          "mean_self_ms": 0.042742857142857145,
+          "max_scope_ms": 0.0275
+        },
+        {
+          "slot": 623,
+          "calls": 67,
+          "self_ms": 0.2847,
+          "mean_self_ms": 0.040671428571428574,
+          "max_scope_ms": 0.08990000000000001
+        },
+        {
+          "slot": 611,
+          "calls": 71,
+          "self_ms": 0.27490000000000003,
+          "mean_self_ms": 0.039271428571428575,
+          "max_scope_ms": 0.097
+        },
+        {
+          "slot": 328,
+          "calls": 66,
+          "self_ms": 0.27040000000000003,
+          "mean_self_ms": 0.038628571428571436,
+          "max_scope_ms": 0.10840000000000001
+        },
+        {
+          "slot": 256,
+          "calls": 388,
+          "self_ms": 0.2586,
+          "mean_self_ms": 0.036942857142857145,
+          "max_scope_ms": 0.0048000000000000004
+        },
+        {
+          "slot": 253,
+          "calls": 388,
+          "self_ms": 0.25730000000000003,
+          "mean_self_ms": 0.03675714285714286,
+          "max_scope_ms": 0.0055000000000000005
+        },
+        {
+          "slot": 257,
+          "calls": 388,
+          "self_ms": 0.2565,
+          "mean_self_ms": 0.036642857142857144,
+          "max_scope_ms": 0.0048000000000000004
+        },
+        {
+          "slot": 581,
+          "calls": 70,
+          "self_ms": 0.24200000000000002,
+          "mean_self_ms": 0.03457142857142857,
+          "max_scope_ms": 0.0466
+        },
+        {
+          "slot": 258,
+          "calls": 388,
+          "self_ms": 0.23820000000000002,
+          "mean_self_ms": 0.03402857142857143,
+          "max_scope_ms": 0.0049
+        },
+        {
+          "slot": 602,
+          "calls": 67,
+          "self_ms": 0.23240000000000002,
+          "mean_self_ms": 0.0332,
+          "max_scope_ms": 0.06330000000000001
+        },
+        {
+          "slot": 620,
+          "calls": 66,
+          "self_ms": 0.227,
+          "mean_self_ms": 0.03242857142857143,
+          "max_scope_ms": 0.0603
+        },
+        {
+          "slot": 414,
+          "calls": 12,
+          "self_ms": 0.2169,
+          "mean_self_ms": 0.030985714285714287,
+          "max_scope_ms": 0.0719
+        },
+        {
+          "slot": 612,
+          "calls": 70,
+          "self_ms": 0.21580000000000002,
+          "mean_self_ms": 0.03082857142857143,
+          "max_scope_ms": 0.0444
+        },
+        {
+          "slot": 624,
+          "calls": 66,
+          "self_ms": 0.2048,
+          "mean_self_ms": 0.02925714285714286,
+          "max_scope_ms": 0.0548
+        },
+        {
+          "slot": 595,
+          "calls": 14,
+          "self_ms": 0.18610000000000002,
+          "mean_self_ms": 0.02658571428571429,
+          "max_scope_ms": 0.0349
+        },
+        {
+          "slot": 587,
+          "calls": 42,
+          "self_ms": 0.16770000000000002,
+          "mean_self_ms": 0.02395714285714286,
+          "max_scope_ms": 0.027800000000000002
+        },
+        {
+          "slot": 633,
+          "calls": 66,
+          "self_ms": 0.16060000000000002,
+          "mean_self_ms": 0.022942857142857147,
+          "max_scope_ms": 0.043000000000000003
+        },
+        {
+          "slot": 600,
+          "calls": 42,
+          "self_ms": 0.1587,
+          "mean_self_ms": 0.02267142857142857,
+          "max_scope_ms": 0.031900000000000005
+        },
+        {
+          "slot": 601,
+          "calls": 14,
+          "self_ms": 0.1432,
+          "mean_self_ms": 0.020457142857142858,
+          "max_scope_ms": 0.031400000000000004
+        },
+        {
+          "slot": 568,
+          "calls": 14,
+          "self_ms": 0.1364,
+          "mean_self_ms": 0.019485714285714283,
+          "max_scope_ms": 0.0275
+        },
+        {
+          "slot": 447,
+          "calls": 12,
+          "self_ms": 0.1326,
+          "mean_self_ms": 0.018942857142857143,
+          "max_scope_ms": 0.0287
+        },
+        {
+          "slot": 394,
+          "calls": 10,
+          "self_ms": 0.11710000000000001,
+          "mean_self_ms": 0.01672857142857143,
+          "max_scope_ms": 0.046700000000000005
+        },
+        {
+          "slot": 567,
+          "calls": 14,
+          "self_ms": 0.115,
+          "mean_self_ms": 0.016428571428571428,
+          "max_scope_ms": 0.0342
+        },
+        {
+          "slot": 271,
+          "calls": 20,
+          "self_ms": 0.1003,
+          "mean_self_ms": 0.014328571428571428,
+          "max_scope_ms": 0.0159
+        },
+        {
+          "slot": 274,
+          "calls": 34,
+          "self_ms": 0.0978,
+          "mean_self_ms": 0.01397142857142857,
+          "max_scope_ms": 0.0081
+        },
+        {
+          "slot": 444,
+          "calls": 12,
+          "self_ms": 0.08750000000000001,
+          "mean_self_ms": 0.0125,
+          "max_scope_ms": 0.0373
+        },
+        {
+          "slot": 275,
+          "calls": 26,
+          "self_ms": 0.08700000000000001,
+          "mean_self_ms": 0.01242857142857143,
+          "max_scope_ms": 0.008700000000000001
+        },
+        {
+          "slot": 393,
+          "calls": 10,
+          "self_ms": 0.058300000000000005,
+          "mean_self_ms": 0.00832857142857143,
+          "max_scope_ms": 0.0177
+        },
+        {
+          "slot": 404,
+          "calls": 12,
+          "self_ms": 0.0579,
+          "mean_self_ms": 0.008271428571428572,
+          "max_scope_ms": 0.0129
+        },
+        {
+          "slot": 569,
+          "calls": 14,
+          "self_ms": 0.056400000000000006,
+          "mean_self_ms": 0.008057142857142858,
+          "max_scope_ms": 0.012100000000000001
+        },
+        {
+          "slot": 272,
+          "calls": 10,
+          "self_ms": 0.0398,
+          "mean_self_ms": 0.005685714285714286,
+          "max_scope_ms": 0.009600000000000001
+        },
+        {
+          "slot": 280,
+          "calls": 10,
+          "self_ms": 0.035300000000000005,
+          "mean_self_ms": 0.005042857142857143,
+          "max_scope_ms": 0.0081
+        },
+        {
+          "slot": 281,
+          "calls": 10,
+          "self_ms": 0.0332,
+          "mean_self_ms": 0.004742857142857143,
+          "max_scope_ms": 0.0077
+        },
+        {
+          "slot": 277,
+          "calls": 10,
+          "self_ms": 0.032600000000000004,
+          "mean_self_ms": 0.004657142857142858,
+          "max_scope_ms": 0.008400000000000001
+        },
+        {
+          "slot": 278,
+          "calls": 10,
+          "self_ms": 0.0325,
+          "mean_self_ms": 0.004642857142857143,
+          "max_scope_ms": 0.0086
+        },
+        {
+          "slot": 279,
+          "calls": 10,
+          "self_ms": 0.0324,
+          "mean_self_ms": 0.004628571428571428,
+          "max_scope_ms": 0.0086
+        },
+        {
+          "slot": 273,
+          "calls": 10,
+          "self_ms": 0.028,
+          "mean_self_ms": 0.004,
+          "max_scope_ms": 0.0056
+        },
+        {
+          "slot": 276,
+          "calls": 10,
+          "self_ms": 0.0275,
+          "mean_self_ms": 0.003928571428571429,
+          "max_scope_ms": 0.005200000000000001
+        },
+        {
+          "slot": 188,
+          "calls": 7,
+          "self_ms": 0.0135,
+          "mean_self_ms": 0.0019285714285714286,
+          "max_scope_ms": 0.0021000000000000003
+        },
+        {
+          "slot": 599,
+          "calls": 7,
+          "self_ms": 0.0114,
+          "mean_self_ms": 0.0016285714285714287,
+          "max_scope_ms": 0.0021000000000000003
+        },
+        {
+          "slot": 628,
+          "calls": 2,
+          "self_ms": 0.010100000000000001,
+          "mean_self_ms": 0.001442857142857143,
+          "max_scope_ms": 0.0085
+        },
+        {
+          "slot": 410,
+          "calls": 7,
+          "self_ms": 0.0057,
+          "mean_self_ms": 0.0008142857142857143,
+          "max_scope_ms": 0.0011
+        },
+        {
+          "slot": 429,
+          "calls": 7,
+          "self_ms": 0.0057,
+          "mean_self_ms": 0.0008142857142857143,
+          "max_scope_ms": 0.0019
+        },
+        {
+          "slot": 306,
+          "calls": 7,
+          "self_ms": 0.0055000000000000005,
+          "mean_self_ms": 0.0007857142857142857,
+          "max_scope_ms": 0.0021000000000000003
+        },
+        {
+          "slot": 430,
+          "calls": 7,
+          "self_ms": 0.004,
+          "mean_self_ms": 0.0005714285714285715,
+          "max_scope_ms": 0.0007
+        },
+        {
+          "slot": 578,
+          "calls": 7,
+          "self_ms": 0.0037,
+          "mean_self_ms": 0.0005285714285714286,
+          "max_scope_ms": 0.0009000000000000001
+        }
+      ]
+    },
+    "ticks": {
+      "wall_ms": {
+        "n": 24,
+        "mean": 49.27624583333334,
+        "max": 81.23830000000001,
+        "sum": 1182.6299000000001,
+        "p50": 48.2049,
+        "p95": 79.08630000000001,
+        "p99": 81.23830000000001,
+        "p999": 81.23830000000001
+      },
+      "thread_cpu_ms": {
+        "n": 24,
+        "mean": 41.666666666666664,
+        "max": 62.5,
+        "sum": 1000.0,
+        "p50": 46.875,
+        "p95": 62.5,
+        "p99": 62.5,
+        "p999": 62.5
+      },
+      "thread_cycles": {
+        "n": 24,
+        "mean": 96700223.625,
+        "max": 161599477,
+        "sum": 2320805367,
+        "p50": 92470865,
+        "p95": 159853698,
+        "p99": 161599477,
+        "p999": 161599477
+      },
+      "over_2_ms": 24,
+      "over_60hz": 24,
+      "over_90hz": 24,
+      "first": 246300,
+      "last": 247450,
+      "parts": 24,
+      "foreign_scopes": 0,
+      "max_depth": 0,
+      "groups": {
+        "VM": {
+          "sum_ms": 434.3106,
+          "mean_ms": 18.096275000000002,
+          "fraction": 0.3672413491321334
+        },
+        "PathNodes": {
+          "sum_ms": 206.30890000000002,
+          "mean_ms": 8.596204166666668,
+          "fraction": 0.17444925077574988
+        },
+        "Actor": {
+          "sum_ms": 152.97410000000002,
+          "mean_ms": 6.373920833333334,
+          "fraction": 0.12935077998619857
+        },
+        "DObj": {
+          "sum_ms": 130.3314,
+          "mean_ms": 5.430475,
+          "fraction": 0.11020472254253
+        },
+        "XAnim": {
+          "sum_ms": 64.44460000000001,
+          "mean_ms": 2.685191666666667,
+          "fraction": 0.05449261852757147
+        },
+        "Sentient": {
+          "sum_ms": 62.2969,
+          "mean_ms": 2.5957041666666667,
+          "fraction": 0.052676581236445995
+        },
+        "Collision": {
+          "sum_ms": 39.7336,
+          "mean_ms": 1.6555666666666669,
+          "fraction": 0.03359766229485657
+        },
+        "GAME": {
+          "sum_ms": 37.4306,
+          "mean_ms": 1.5596083333333333,
+          "fraction": 0.03165030750533197
+        },
+        "Motion": {
+          "sum_ms": 28.021600000000003,
+          "mean_ms": 1.1675666666666669,
+          "fraction": 0.023694310451646793
+        },
+        "ENGINE": {
+          "sum_ms": 24.6155,
+          "mean_ms": 1.0256458333333334,
+          "fraction": 0.020814204004143647
+        },
+        "Sound": {
+          "sum_ms": 1.5502,
+          "mean_ms": 0.06459166666666667,
+          "fraction": 0.001310807379383863
+        },
+        "SERVER": {
+          "sum_ms": 0.4914,
+          "mean_ms": 0.020475,
+          "fraction": 0.0004155146085854924
+        },
+        "Unscoped": {
+          "sum_ms": 0.12050000000000001,
+          "mean_ms": 0.005020833333333334,
+          "fraction": 0.00010189155542236841
+        }
+      },
+      "functions": [
+        {
+          "name": "G_Cod1NavigationWorldCurrent",
+          "group": "PathNodes",
+          "calls": 127,
+          "calls_per_sample": {
+            "n": 24,
+            "mean": 5.291666666666667,
+            "max": 11,
+            "sum": 127,
+            "p50": 4,
+            "p95": 11,
+            "p99": 11,
+            "p999": 11
+          },
+          "self_ms_per_sample": {
+            "n": 24,
+            "mean": 2.562,
+            "max": 6.1724000000000006,
+            "sum": 61.488,
+            "p50": 2.1142000000000003,
+            "p95": 4.966200000000001,
+            "p99": 6.1724000000000006,
+            "p999": 6.1724000000000006
+          },
+          "sum_ms": 81.9212,
+          "self_ms": 61.488,
+          "fraction": 0.051992597176851355,
+          "mean_us": 645.0488188976377,
+          "max_us": 3925.4,
+          "max_self_us": 3586.0000000000005,
+          "cycles": null,
+          "own_cycles": null,
+          "cpu_ms": null,
+          "own_cpu_ms": null,
+          "copied": 0,
+          "cleared": 3796824,
+          "compared": 249936,
+          "allocated": 0
+        },
+        {
+          "name": "G_Cod1NavigationWorldBegin",
+          "group": "PathNodes",
+          "calls": 63,
+          "calls_per_sample": {
+            "n": 24,
+            "mean": 2.625,
+            "max": 3,
+            "sum": 63,
+            "p50": 3,
+            "p95": 3,
+            "p99": 3,
+            "p999": 3
+          },
+          "self_ms_per_sample": {
+            "n": 24,
+            "mean": 2.3948541666666667,
+            "max": 4.3659,
+            "sum": 57.4765,
+            "p50": 2.2001,
+            "p95": 4.2231000000000005,
+            "p99": 4.3659,
+            "p999": 4.3659
+          },
+          "sum_ms": 127.51880000000001,
+          "self_ms": 57.4765,
+          "fraction": 0.04860058079032164,
+          "mean_us": 2024.1079365079368,
+          "max_us": 5191.400000000001,
+          "max_self_us": 2281.5000000000005,
+          "cycles": null,
+          "own_cycles": null,
+          "cpu_ms": null,
+          "own_cpu_ms": null,
+          "copied": 3214288,
+          "cleared": 1883336,
+          "compared": 123984,
+          "allocated": 0
+        },
+        {
+          "name": "ActorFaceTagCurrent",
+          "group": "DObj",
+          "calls": 3020,
+          "calls_per_sample": {
+            "n": 24,
+            "mean": 125.83333333333333,
+            "max": 194,
+            "sum": 3020,
+            "p50": 116,
+            "p95": 188,
+            "p99": 194,
+            "p999": 194
+          },
+          "self_ms_per_sample": {
+            "n": 24,
+            "mean": 2.1242,
+            "max": 9.4605,
+            "sum": 50.9808,
+            "p50": 1.5849,
+            "p95": 3.4848000000000003,
+            "p99": 9.4605,
+            "p999": 9.4605
+          },
+          "sum_ms": 51.646100000000004,
+          "self_ms": 50.9808,
+          "fraction": 0.04310799177325045,
+          "mean_us": 17.10135761589404,
+          "max_us": 6967.2,
+          "max_self_us": 6967.000000000001,
+          "cycles": null,
+          "own_cycles": null,
+          "cpu_ms": null,
+          "own_cpu_ms": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 77274,
+          "allocated": 0
+        },
+        {
+          "name": "results_eval_continuation",
+          "group": "VM",
+          "calls": 14524,
+          "calls_per_sample": {
+            "n": 24,
+            "mean": 605.1666666666666,
+            "max": 1528,
+            "sum": 14524,
+            "p50": 490,
+            "p95": 1038,
+            "p99": 1528,
+            "p999": 1528
+          },
+          "self_ms_per_sample": {
+            "n": 24,
+            "mean": 1.9896083333333336,
+            "max": 7.0231,
+            "sum": 47.750600000000006,
+            "p50": 1.5471000000000001,
+            "p95": 4.3445,
+            "p99": 7.0231,
+            "p999": 7.0231
+          },
+          "sum_ms": 186.3821,
+          "self_ms": 47.750600000000006,
+          "fraction": 0.04037662162947174,
+          "mean_us": 12.83269760396585,
+          "max_us": 7680.6,
+          "max_self_us": 1056.1000000000001,
+          "cycles": null,
+          "own_cycles": null,
+          "cpu_ms": null,
+          "own_cpu_ms": null,
+          "copied": 0,
+          "cleared": 4143720,
+          "compared": 0,
+          "allocated": 0
+        },
+        {
+          "name": "actor_look_invoke",
+          "group": "VM",
+          "calls": 130,
+          "calls_per_sample": {
+            "n": 24,
+            "mean": 5.416666666666667,
+            "max": 23,
+            "sum": 130,
+            "p50": 6,
+            "p95": 14,
+            "p99": 23,
+            "p999": 23
+          },
+          "self_ms_per_sample": {
+            "n": 24,
+            "mean": 1.7047708333333336,
+            "max": 10.1028,
+            "sum": 40.914500000000004,
+            "p50": 1.3725,
+            "p95": 5.2907,
+            "p99": 10.1028,
+            "p999": 10.1028
+          },
+          "sum_ms": 80.57560000000001,
+          "self_ms": 40.914500000000004,
+          "fraction": 0.03459619953799578,
+          "mean_us": 619.8123076923077,
+          "max_us": 5349.8,
+          "max_self_us": 4023.9,
+          "cycles": null,
+          "own_cycles": null,
+          "cpu_ms": null,
+          "own_cpu_ms": null,
+          "copied": 2002,
+          "cleared": 216320,
+          "compared": 78000,
+          "allocated": 0
+        },
+        {
+          "name": "run_task_results",
+          "group": "VM",
+          "calls": 470,
+          "calls_per_sample": {
+            "n": 24,
+            "mean": 19.583333333333332,
+            "max": 47,
+            "sum": 470,
+            "p50": 16,
+            "p95": 35,
+            "p99": 47,
+            "p999": 47
+          },
+          "self_ms_per_sample": {
+            "n": 24,
+            "mean": 1.6250083333333334,
+            "max": 16.3852,
+            "sum": 39.0002,
+            "p50": 0.9295,
+            "p95": 2.1137,
+            "p99": 16.3852,
+            "p999": 16.3852
+          },
+          "sum_ms": 519.9878,
+          "self_ms": 39.0002,
+          "fraction": 0.0329775190023523,
+          "mean_us": 1106.3570212765958,
+          "max_us": 19357.100000000002,
+          "max_self_us": 15250.2,
+          "cycles": null,
+          "own_cycles": null,
+          "cpu_ms": null,
+          "own_cpu_ms": null,
+          "copied": 0,
+          "cleared": 98336,
+          "compared": 0,
+          "allocated": 0
+        },
+        {
+          "name": "ActorSightSame",
+          "group": "Sentient",
+          "calls": 1901,
+          "calls_per_sample": {
+            "n": 24,
+            "mean": 79.20833333333333,
+            "max": 145,
+            "sum": 1901,
+            "p50": 64,
+            "p95": 139,
+            "p99": 145,
+            "p999": 145
+          },
+          "self_ms_per_sample": {
+            "n": 24,
+            "mean": 1.6196000000000002,
+            "max": 14.7559,
+            "sum": 38.870400000000004,
+            "p50": 0.8111,
+            "p95": 5.8096000000000005,
+            "p99": 14.7559,
+            "p999": 14.7559
+          },
+          "sum_ms": 45.2365,
+          "self_ms": 38.870400000000004,
+          "fraction": 0.03286776361734132,
+          "mean_us": 23.796159915833773,
+          "max_us": 13625.2,
+          "max_self_us": 13625.2,
+          "cycles": null,
+          "own_cycles": null,
+          "cpu_ms": null,
+          "own_cpu_ms": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 1364232,
+          "allocated": 0
+        },
+        {
+          "name": "G_RunFrameSlice",
+          "group": "GAME",
+          "calls": 24,
+          "calls_per_sample": {
+            "n": 24,
+            "mean": 1.0,
+            "max": 1,
+            "sum": 24,
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "p999": 1
+          },
+          "self_ms_per_sample": {
+            "n": 24,
+            "mean": 1.5596083333333333,
+            "max": 2.1673,
+            "sum": 37.4306,
+            "p50": 1.4803000000000002,
+            "p95": 2.0947,
+            "p99": 2.1673,
+            "p999": 2.1673
+          },
+          "sum_ms": 1182.018,
+          "self_ms": 37.4306,
+          "fraction": 0.03165030750533197,
+          "mean_us": 49250.75,
+          "max_us": 81225.7,
+          "max_self_us": 2167.3,
+          "cycles": null,
+          "own_cycles": null,
+          "cpu_ms": null,
+          "own_cpu_ms": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        {
+          "name": "GscVehicleSessionAdvance",
+          "group": "VM",
+          "calls": 24,
+          "calls_per_sample": {
+            "n": 24,
+            "mean": 1.0,
+            "max": 1,
+            "sum": 24,
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "p999": 1
+          },
+          "self_ms_per_sample": {
+            "n": 24,
+            "mean": 1.5295416666666668,
+            "max": 2.1502,
+            "sum": 36.709,
+            "p50": 1.4572,
+            "p95": 2.0637000000000003,
+            "p99": 2.1502,
+            "p999": 2.1502
+          },
+          "sum_ms": 474.0192,
+          "self_ms": 36.709,
+          "fraction": 0.031040141975101423,
+          "mean_us": 19750.8,
+          "max_us": 44083.5,
+          "max_self_us": 2150.2,
+          "cycles": null,
+          "own_cycles": null,
+          "cpu_ms": null,
+          "own_cpu_ms": null,
+          "copied": 0,
+          "cleared": 960,
+          "compared": 0,
+          "allocated": 0
+        },
+        {
+          "name": "G_Cod1MapActorPublish",
+          "group": "Actor",
+          "calls": 192,
+          "calls_per_sample": {
+            "n": 24,
+            "mean": 8.0,
+            "max": 8,
+            "sum": 192,
+            "p50": 8,
+            "p95": 8,
+            "p99": 8,
+            "p999": 8
+          },
+          "self_ms_per_sample": {
+            "n": 24,
+            "mean": 1.1939666666666666,
+            "max": 3.7352000000000003,
+            "sum": 28.6552,
+            "p50": 1.0324,
+            "p95": 1.7385000000000002,
+            "p99": 3.7352000000000003,
+            "p999": 3.7352000000000003
+          },
+          "sum_ms": 302.56850000000003,
+          "self_ms": 28.6552,
+          "fraction": 0.02423006555136142,
+          "mean_us": 1575.8776041666667,
+          "max_us": 17741.600000000002,
+          "max_self_us": 2623.6000000000004,
+          "cycles": null,
+          "own_cycles": null,
+          "cpu_ms": null,
+          "own_cpu_ms": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        {
+          "name": "payload_deliver_source",
+          "group": "VM",
+          "calls": 578,
+          "calls_per_sample": {
+            "n": 24,
+            "mean": 24.083333333333332,
+            "max": 33,
+            "sum": 578,
+            "p50": 24,
+            "p95": 30,
+            "p99": 33,
+            "p999": 33
+          },
+          "self_ms_per_sample": {
+            "n": 24,
+            "mean": 0.9033333333333333,
+            "max": 15.455300000000001,
+            "sum": 21.68,
+            "p50": 0.2311,
+            "p95": 0.8467,
+            "p99": 15.455300000000001,
+            "p999": 15.455300000000001
+          },
+          "sum_ms": 25.756600000000002,
+          "self_ms": 21.68,
+          "fraction": 0.018332024245285867,
+          "mean_us": 44.56159169550173,
+          "max_us": 15296.800000000001,
+          "max_self_us": 15296.800000000001,
+          "cycles": null,
+          "own_cycles": null,
+          "cpu_ms": null,
+          "own_cpu_ms": null,
+          "copied": 0,
+          "cleared": 550200,
+          "compared": 0,
+          "allocated": 0
+        },
+        {
+          "name": "actor_animation_invoke",
+          "group": "VM",
+          "calls": 452,
+          "calls_per_sample": {
+            "n": 24,
+            "mean": 18.833333333333332,
+            "max": 40,
+            "sum": 452,
+            "p50": 18,
+            "p95": 38,
+            "p99": 40,
+            "p999": 40
+          },
+          "self_ms_per_sample": {
+            "n": 24,
+            "mean": 0.8803291666666667,
+            "max": 2.283,
+            "sum": 21.1279,
+            "p50": 0.7701,
+            "p95": 1.5193,
+            "p99": 2.283,
+            "p999": 2.283
+          },
+          "sum_ms": 55.224000000000004,
+          "self_ms": 21.1279,
+          "fraction": 0.01786518335110587,
+          "mean_us": 122.17699115044249,
+          "max_us": 644.2,
+          "max_self_us": 280.5,
+          "cycles": null,
+          "own_cycles": null,
+          "cpu_ms": null,
+          "own_cpu_ms": null,
+          "copied": 643,
+          "cleared": 435992,
+          "compared": 399168,
+          "allocated": 0
+        }
+      ],
+      "metrics": [
+        {
+          "name": "clock_bucket_request",
+          "group": "Actor",
+          "kind": "work",
+          "calls": 17,
+          "units": 17,
+          "repeated": 0,
+          "per_sample": 0.7083333333333334
+        },
+        {
+          "name": "clock_prepared",
+          "group": "Actor",
+          "kind": "work",
+          "calls": 408,
+          "units": 408,
+          "repeated": 0,
+          "per_sample": 17.0
+        },
+        {
+          "name": "command_receiver",
+          "group": "Actor",
+          "kind": "query",
+          "calls": 399,
+          "units": 0,
+          "repeated": 113,
+          "per_sample": 16.625
+        },
+        {
+          "name": "controller_body",
+          "group": "Actor",
+          "kind": "work",
+          "calls": 216,
+          "units": 216,
+          "repeated": 0,
+          "per_sample": 9.0
+        },
+        {
+          "name": "controller_call_copy",
+          "group": "Actor",
+          "kind": "work",
+          "calls": 1083,
+          "units": 3534912,
+          "repeated": 0,
+          "per_sample": 147288.0
+        },
+        {
+          "name": "controller_fence",
+          "group": "Actor",
+          "kind": "query",
+          "calls": 1083,
+          "units": 0,
+          "repeated": 858,
+          "per_sample": 45.125
+        },
+        {
+          "name": "controller_prefix",
+          "group": "Actor",
+          "kind": "work",
+          "calls": 24,
+          "units": 24,
+          "repeated": 0,
+          "per_sample": 1.0
+        },
+        {
+          "name": "controller_publish",
+          "group": "Actor",
+          "kind": "work",
+          "calls": 192,
+          "units": 192,
+          "repeated": 0,
+          "per_sample": 8.0
+        },
+        {
+          "name": "controller_route_direct",
+          "group": "Actor",
+          "kind": "work",
+          "calls": 168,
+          "units": 168,
+          "repeated": 0,
+          "per_sample": 7.0
+        },
+        {
+          "name": "controller_row_bytes",
+          "group": "Actor",
+          "kind": "work",
+          "calls": 408,
+          "units": 26112,
+          "repeated": 0,
+          "per_sample": 1088.0
+        },
+        {
+          "name": "controller_snap_bytes",
+          "group": "Actor",
+          "kind": "work",
+          "calls": 216,
+          "units": 6955200,
+          "repeated": 0,
+          "per_sample": 289800.0
+        },
+        {
+          "name": "controller_visit",
+          "group": "Actor",
+          "kind": "work",
+          "calls": 408,
+          "units": 408,
+          "repeated": 0,
+          "per_sample": 17.0
+        },
+        {
+          "name": "face_changes",
+          "group": "Actor",
+          "kind": "work",
+          "calls": 9,
+          "units": 21,
+          "repeated": 0,
+          "per_sample": 0.875
+        },
+        {
+          "name": "face_native_steps",
+          "group": "Actor",
+          "kind": "work",
+          "calls": 218,
+          "units": 218,
+          "repeated": 0,
+          "per_sample": 9.083333333333334
+        },
+        {
+          "name": "nav_first_target",
+          "group": "Collision",
+          "kind": "work",
+          "calls": 7,
+          "units": 7,
+          "repeated": 0,
+          "per_sample": 0.2916666666666667
+        },
+        {
+          "name": "trace_area_rows",
+          "group": "Collision",
+          "kind": "work",
+          "calls": 752,
+          "units": 566,
+          "repeated": 0,
+          "per_sample": 23.583333333333332
+        },
+        {
+          "name": "trace_target_pass",
+          "group": "Collision",
+          "kind": "work",
+          "calls": 370,
+          "units": 370,
+          "repeated": 0,
+          "per_sample": 15.416666666666666
+        },
+        {
+          "name": "dobj_full_bones",
+          "group": "DObj",
+          "kind": "work",
+          "calls": 315,
+          "units": 35210,
+          "repeated": 0,
+          "per_sample": 1467.0833333333333
+        },
+        {
+          "name": "resource_cold",
+          "group": "DObj",
+          "kind": "work",
+          "calls": 3,
+          "units": 3,
+          "repeated": 0,
+          "per_sample": 0.125
+        },
+        {
+          "name": "tag_cached",
+          "group": "DObj",
+          "kind": "work",
+          "calls": 302,
+          "units": 302,
+          "repeated": 0,
+          "per_sample": 12.583333333333334
+        },
+        {
+          "name": "tag_created",
+          "group": "DObj",
+          "kind": "work",
+          "calls": 3,
+          "units": 3,
+          "repeated": 0,
+          "per_sample": 0.125
+        },
+        {
+          "name": "vfs_deflated_size",
+          "group": "ENGINE",
+          "kind": "work",
+          "calls": 38,
+          "units": 24588,
+          "repeated": 0,
+          "per_sample": 1024.5
+        },
+        {
+          "name": "vfs_names",
+          "group": "ENGINE",
+          "kind": "work",
+          "calls": 96,
+          "units": 96,
+          "repeated": 0,
+          "per_sample": 4.0
+        },
+        {
+          "name": "vfs_sound_input_bytes",
+          "group": "ENGINE",
+          "kind": "work",
+          "calls": 36,
+          "units": 314538,
+          "repeated": 0,
+          "per_sample": 13105.75
+        },
+        {
+          "name": "vfs_zip_read_bytes",
+          "group": "ENGINE",
+          "kind": "work",
+          "calls": 74,
+          "units": 329338,
+          "repeated": 0,
+          "per_sample": 13722.416666666666
+        },
+        {
+          "name": "vfs_zip_replay",
+          "group": "ENGINE",
+          "kind": "work",
+          "calls": 36,
+          "units": 36,
+          "repeated": 0,
+          "per_sample": 1.5
+        },
+        {
+          "name": "capsule_shape",
+          "group": "Motion",
+          "kind": "query",
+          "calls": 156,
+          "units": 0,
+          "repeated": 0,
+          "per_sample": 6.5
+        },
+        {
+          "name": "nav_begin",
+          "group": "Motion",
+          "kind": "query",
+          "calls": 63,
+          "units": 0,
+          "repeated": 0,
+          "per_sample": 2.625
+        },
+        {
+          "name": "nav_first_direct",
+          "group": "Motion",
+          "kind": "work",
+          "calls": 56,
+          "units": 56,
+          "repeated": 0,
+          "per_sample": 2.3333333333333335
+        },
+        {
+          "name": "nav_first_full",
+          "group": "Motion",
+          "kind": "work",
+          "calls": 7,
+          "units": 7,
+          "repeated": 0,
+          "per_sample": 0.2916666666666667
+        },
+        {
+          "name": "nav_first_import",
+          "group": "Motion",
+          "kind": "work",
+          "calls": 63,
+          "units": 63,
+          "repeated": 0,
+          "per_sample": 2.625
+        },
+        {
+          "name": "nav_pair_direct",
+          "group": "Motion",
+          "kind": "work",
+          "calls": 36,
+          "units": 36,
+          "repeated": 0,
+          "per_sample": 1.5
+        },
+        {
+          "name": "nav_pair_import",
+          "group": "Motion",
+          "kind": "work",
+          "calls": 36,
+          "units": 36,
+          "repeated": 0,
+          "per_sample": 1.5
+        },
+        {
+          "name": "aid_resource_calls",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 3230,
+          "units": 3230,
+          "repeated": 0,
+          "per_sample": 134.58333333333334
+        },
+        {
+          "name": "aid_resource_readonly",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 3230,
+          "units": 3230,
+          "repeated": 0,
+          "per_sample": 134.58333333333334
+        },
+        {
+          "name": "aid_weapons",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 190,
+          "units": 190,
+          "repeated": 0,
+          "per_sample": 7.916666666666667
+        },
+        {
+          "name": "body_live_pass",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 1710,
+          "units": 1710,
+          "repeated": 0,
+          "per_sample": 71.25
+        },
+        {
+          "name": "body_live_reads",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 1710,
+          "units": 1710,
+          "repeated": 0,
+          "per_sample": 71.25
+        },
+        {
+          "name": "nav_capture_pass",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 63,
+          "units": 63,
+          "repeated": 0,
+          "per_sample": 2.625
+        },
+        {
+          "name": "nav_capture_rows",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 63,
+          "units": 41832,
+          "repeated": 0,
+          "per_sample": 1743.0
+        },
+        {
+          "name": "nav_current_pass",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 127,
+          "units": 127,
+          "repeated": 0,
+          "per_sample": 5.291666666666667
+        },
+        {
+          "name": "nav_current_rows",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 127,
+          "units": 84328,
+          "repeated": 0,
+          "per_sample": 3513.6666666666665
+        },
+        {
+          "name": "nav_idle_rows",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 190,
+          "units": 20140,
+          "repeated": 0,
+          "per_sample": 839.1666666666666
+        },
+        {
+          "name": "nav_projected_once",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 190,
+          "units": 8930,
+          "repeated": 0,
+          "per_sample": 372.0833333333333
+        },
+        {
+          "name": "nav_receipt",
+          "group": "PathNodes",
+          "kind": "query",
+          "calls": 127,
+          "units": 0,
+          "repeated": 64,
+          "per_sample": 5.291666666666667
+        },
+        {
+          "name": "nav_scope",
+          "group": "PathNodes",
+          "kind": "query",
+          "calls": 63,
+          "units": 0,
+          "repeated": 39,
+          "per_sample": 2.625
+        },
+        {
+          "name": "nearest_candidates",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 192,
+          "units": 1526,
+          "repeated": 0,
+          "per_sample": 63.583333333333336
+        },
+        {
+          "name": "route_built",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 1,
+          "units": 1,
+          "repeated": 0,
+          "per_sample": 0.041666666666666664
+        },
+        {
+          "name": "route_goal_requests",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 1,
+          "units": 1,
+          "repeated": 0,
+          "per_sample": 0.041666666666666664
+        },
+        {
+          "name": "route_parent_pass",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 1,
+          "units": 1,
+          "repeated": 0,
+          "per_sample": 0.041666666666666664
+        },
+        {
+          "name": "route_parent_rows",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 1,
+          "units": 1057,
+          "repeated": 0,
+          "per_sample": 44.041666666666664
+        },
+        {
+          "name": "route_search",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 1,
+          "units": 1,
+          "repeated": 0,
+          "per_sample": 0.041666666666666664
+        },
+        {
+          "name": "route_start_requests",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 1,
+          "units": 0,
+          "repeated": 0,
+          "per_sample": 0.0
+        },
+        {
+          "name": "search_check_pass",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 73,
+          "units": 73,
+          "repeated": 0,
+          "per_sample": 3.0416666666666665
+        },
+        {
+          "name": "search_check_rows",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 73,
+          "units": 77161,
+          "repeated": 0,
+          "per_sample": 3215.0416666666665
+        },
+        {
+          "name": "search_expanded",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 73,
+          "units": 37824,
+          "repeated": 0,
+          "per_sample": 1576.0
+        },
+        {
+          "name": "search_found",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 1,
+          "units": 1,
+          "repeated": 0,
+          "per_sample": 0.041666666666666664
+        },
+        {
+          "name": "search_init_rows",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 73,
+          "units": 77161,
+          "repeated": 0,
+          "per_sample": 3215.0416666666665
+        },
+        {
+          "name": "search_relaxed",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 73,
+          "units": 52438,
+          "repeated": 0,
+          "per_sample": 2184.9166666666665
+        },
+        {
+          "name": "search_reopened",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 73,
+          "units": 24,
+          "repeated": 0,
+          "per_sample": 1.0
+        },
+        {
+          "name": "stop_pool_span",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 1,
+          "units": 32,
+          "repeated": 0,
+          "per_sample": 1.3333333333333333
+        },
+        {
+          "name": "tree_node_rows",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 192,
+          "units": 141888,
+          "repeated": 0,
+          "per_sample": 5912.0
+        },
+        {
+          "name": "tree_order_rows",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 192,
+          "units": 202944,
+          "repeated": 0,
+          "per_sample": 8456.0
+        },
+        {
+          "name": "tree_seen_rows",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 192,
+          "units": 202944,
+          "repeated": 0,
+          "per_sample": 8456.0
+        },
+        {
+          "name": "tree_vfy_pass",
+          "group": "PathNodes",
+          "kind": "work",
+          "calls": 192,
+          "units": 192,
+          "repeated": 0,
+          "per_sample": 8.0
+        },
+        {
+          "name": "sv_full_calls",
+          "group": "SERVER",
+          "kind": "work",
+          "calls": 24,
+          "units": 24,
+          "repeated": 0,
+          "per_sample": 1.0
+        },
+        {
+          "name": "sv_partial_calls",
+          "group": "SERVER",
+          "kind": "work",
+          "calls": 24,
+          "units": 0,
+          "repeated": 0,
+          "per_sample": 0.0
+        },
+        {
+          "name": "sv_sealed_tails",
+          "group": "SERVER",
+          "kind": "work",
+          "calls": 24,
+          "units": 0,
+          "repeated": 0,
+          "per_sample": 0.0
+        },
+        {
+          "name": "sight_committed",
+          "group": "Sentient",
+          "kind": "work",
+          "calls": 180,
+          "units": 180,
+          "repeated": 0,
+          "per_sample": 7.5
+        },
+        {
+          "name": "sight_controller_tail_reused",
+          "group": "Sentient",
+          "kind": "work",
+          "calls": 268,
+          "units": 17563648,
+          "repeated": 0,
+          "per_sample": 731818.6666666666
+        },
+        {
+          "name": "sight_issued",
+          "group": "Sentient",
+          "kind": "work",
+          "calls": 180,
+          "units": 180,
+          "repeated": 0,
+          "per_sample": 7.5
+        },
+        {
+          "name": "sight_peer_eye_miss",
+          "group": "Sentient",
+          "kind": "work",
+          "calls": 13,
+          "units": 13,
+          "repeated": 0,
+          "per_sample": 0.5416666666666666
+        },
+        {
+          "name": "sight_peer_rechecked_local",
+          "group": "Sentient",
+          "kind": "work",
+          "calls": 7,
+          "units": 7,
+          "repeated": 0,
+          "per_sample": 0.2916666666666667
+        },
+        {
+          "name": "sight_query_prechecked",
+          "group": "Sentient",
+          "kind": "work",
+          "calls": 96,
+          "units": 96,
+          "repeated": 0,
+          "per_sample": 4.0
+        },
+        {
+          "name": "sight_request",
+          "group": "Sentient",
+          "kind": "query",
+          "calls": 180,
+          "units": 0,
+          "repeated": 0,
+          "per_sample": 7.5
+        },
+        {
+          "name": "sight_self_eye",
+          "group": "Sentient",
+          "kind": "work",
+          "calls": 180,
+          "units": 180,
+          "repeated": 0,
+          "per_sample": 7.5
+        },
+        {
+          "name": "sight_self_eye_miss",
+          "group": "Sentient",
+          "kind": "work",
+          "calls": 120,
+          "units": 120,
+          "repeated": 0,
+          "per_sample": 5.0
+        },
+        {
+          "name": "vis_candidates",
+          "group": "Sentient",
+          "kind": "work",
+          "calls": 182,
+          "units": 280,
+          "repeated": 0,
+          "per_sample": 11.666666666666666
+        },
+        {
+          "name": "vis_pool_rows",
+          "group": "Sentient",
+          "kind": "work",
+          "calls": 182,
+          "units": 6552,
+          "repeated": 0,
+          "per_sample": 273.0
+        },
+        {
+          "name": "vis_rank_select",
+          "group": "Sentient",
+          "kind": "work",
+          "calls": 180,
+          "units": 180,
+          "repeated": 0,
+          "per_sample": 7.5
+        },
+        {
+          "name": "vis_rank_visit",
+          "group": "Sentient",
+          "kind": "work",
+          "calls": 182,
+          "units": 182,
+          "repeated": 0,
+          "per_sample": 7.583333333333333
+        },
+        {
+          "name": "snd_cache_absent",
+          "group": "Sound",
+          "kind": "work",
+          "calls": 30,
+          "units": 30,
+          "repeated": 0,
+          "per_sample": 1.25
+        },
+        {
+          "name": "snd_cache_reparse",
+          "group": "Sound",
+          "kind": "work",
+          "calls": 6,
+          "units": 6,
+          "repeated": 0,
+          "per_sample": 0.25
+        },
+        {
+          "name": "snd_csv_bytes",
+          "group": "Sound",
+          "kind": "work",
+          "calls": 36,
+          "units": 3666960,
+          "repeated": 0,
+          "per_sample": 152790.0
+        },
+        {
+          "name": "snd_csv_count",
+          "group": "Sound",
+          "kind": "work",
+          "calls": 6,
+          "units": 36,
+          "repeated": 0,
+          "per_sample": 1.5
+        },
+        {
+          "name": "snd_enter_valid",
+          "group": "Sound",
+          "kind": "work",
+          "calls": 6,
+          "units": 6,
+          "repeated": 0,
+          "per_sample": 0.25
+        },
+        {
+          "name": "snd_indexed",
+          "group": "Sound",
+          "kind": "work",
+          "calls": 6,
+          "units": 6,
+          "repeated": 0,
+          "per_sample": 0.25
+        },
+        {
+          "name": "snd_reused_no_nul_bytes",
+          "group": "Sound",
+          "kind": "work",
+          "calls": 6,
+          "units": 1092018,
+          "repeated": 0,
+          "per_sample": 45500.75
+        },
+        {
+          "name": "snd_same_alias",
+          "group": "Sound",
+          "kind": "query",
+          "calls": 6,
+          "units": 0,
+          "repeated": 1,
+          "per_sample": 0.25
+        },
+        {
+          "name": "snd_valid_variants",
+          "group": "Sound",
+          "kind": "work",
+          "calls": 6,
+          "units": 24,
+          "repeated": 0,
+          "per_sample": 1.0
+        },
+        {
+          "name": "snd_verified_image_bytes",
+          "group": "Sound",
+          "kind": "work",
+          "calls": 36,
+          "units": 3666960,
+          "repeated": 0,
+          "per_sample": 152790.0
+        },
+        {
+          "name": "anim_readonly",
+          "group": "VM",
+          "kind": "work",
+          "calls": 4433,
+          "units": 4433,
+          "repeated": 0,
+          "per_sample": 184.70833333333334
+        },
+        {
+          "name": "anim_same_reader",
+          "group": "VM",
+          "kind": "work",
+          "calls": 4433,
+          "units": 4433,
+          "repeated": 0,
+          "per_sample": 184.70833333333334
+        },
+        {
+          "name": "bucket_pass",
+          "group": "VM",
+          "kind": "work",
+          "calls": 179,
+          "units": 179,
+          "repeated": 0,
+          "per_sample": 7.458333333333333
+        },
+        {
+          "name": "cow_appended",
+          "group": "VM",
+          "kind": "work",
+          "calls": 235,
+          "units": 292,
+          "repeated": 0,
+          "per_sample": 12.166666666666666
+        },
+        {
+          "name": "cow_candidate_fields",
+          "group": "VM",
+          "kind": "work",
+          "calls": 235,
+          "units": 16926,
+          "repeated": 0,
+          "per_sample": 705.25
+        },
+        {
+          "name": "cow_empty_wait",
+          "group": "VM",
+          "kind": "work",
+          "calls": 235,
+          "units": 235,
+          "repeated": 0,
+          "per_sample": 9.791666666666666
+        },
+        {
+          "name": "cow_entries",
+          "group": "VM",
+          "kind": "work",
+          "calls": 235,
+          "units": 259826,
+          "repeated": 0,
+          "per_sample": 10826.083333333334
+        },
+        {
+          "name": "cow_events",
+          "group": "VM",
+          "kind": "work",
+          "calls": 235,
+          "units": 2446,
+          "repeated": 0,
+          "per_sample": 101.91666666666667
+        },
+        {
+          "name": "cow_field_index",
+          "group": "VM",
+          "kind": "work",
+          "calls": 235,
+          "units": 235,
+          "repeated": 0,
+          "per_sample": 9.791666666666666
+        },
+        {
+          "name": "cow_fields",
+          "group": "VM",
+          "kind": "work",
+          "calls": 235,
+          "units": 481280,
+          "repeated": 0,
+          "per_sample": 20053.333333333332
+        },
+        {
+          "name": "cow_frames",
+          "group": "VM",
+          "kind": "work",
+          "calls": 235,
+          "units": 44481,
+          "repeated": 0,
+          "per_sample": 1853.375
+        },
+        {
+          "name": "cow_live",
+          "group": "VM",
+          "kind": "work",
+          "calls": 235,
+          "units": 21275,
+          "repeated": 0,
+          "per_sample": 886.4583333333334
+        },
+        {
+          "name": "cow_nodes",
+          "group": "VM",
+          "kind": "work",
+          "calls": 235,
+          "units": 194,
+          "repeated": 0,
+          "per_sample": 8.083333333333334
+        },
+        {
+          "name": "cow_omitted_slots",
+          "group": "VM",
+          "kind": "work",
+          "calls": 235,
+          "units": 119936,
+          "repeated": 0,
+          "per_sample": 4997.333333333333
+        },
+        {
+          "name": "cow_one_array",
+          "group": "VM",
+          "kind": "work",
+          "calls": 15,
+          "units": 15,
+          "repeated": 0,
+          "per_sample": 0.625
+        },
+        {
+          "name": "cow_pair_rhs",
+          "group": "VM",
+          "kind": "work",
+          "calls": 54,
+          "units": 54,
+          "repeated": 0,
+          "per_sample": 2.25
+        },
+        {
+          "name": "cow_pending",
+          "group": "VM",
+          "kind": "work",
+          "calls": 235,
+          "units": 529,
+          "repeated": 0,
+          "per_sample": 22.041666666666668
+        },
+        {
+          "name": "cow_single_rhs",
+          "group": "VM",
+          "kind": "work",
+          "calls": 166,
+          "units": 166,
+          "repeated": 0,
+          "per_sample": 6.916666666666667
+        },
+        {
+          "name": "cow_task_visit",
+          "group": "VM",
+          "kind": "work",
+          "calls": 235,
+          "units": 29054,
+          "repeated": 0,
+          "per_sample": 1210.5833333333333
+        },
+        {
+          "name": "cow_touched",
+          "group": "VM",
+          "kind": "work",
+          "calls": 235,
+          "units": 69,
+          "repeated": 0,
+          "per_sample": 2.875
+        },
+        {
+          "name": "endon_cancel_span",
+          "group": "VM",
+          "kind": "work",
+          "calls": 73,
+          "units": 46282,
+          "repeated": 0,
+          "per_sample": 1928.4166666666667
+        },
+        {
+          "name": "endon_cancelled",
+          "group": "VM",
+          "kind": "work",
+          "calls": 115,
+          "units": 115,
+          "repeated": 0,
+          "per_sample": 4.791666666666667
+        },
+        {
+          "name": "endon_task_visit",
+          "group": "VM",
+          "kind": "work",
+          "calls": 9,
+          "units": 5706,
+          "repeated": 0,
+          "per_sample": 237.75
+        },
+        {
+          "name": "field_index_probe",
+          "group": "VM",
+          "kind": "work",
+          "calls": 4092,
+          "units": 4092,
+          "repeated": 0,
+          "per_sample": 170.5
+        },
+        {
+          "name": "field_lookup",
+          "group": "VM",
+          "kind": "work",
+          "calls": 2795,
+          "units": 2795,
+          "repeated": 0,
+          "per_sample": 116.45833333333333
+        },
+        {
+          "name": "frame_classic_bytes",
+          "group": "VM",
+          "kind": "work",
+          "calls": 495,
+          "units": 5829120,
+          "repeated": 0,
+          "per_sample": 242880.0
+        },
+        {
+          "name": "frame_classic_reused",
+          "group": "VM",
+          "kind": "work",
+          "calls": 522,
+          "units": 6147072,
+          "repeated": 0,
+          "per_sample": 256128.0
+        },
+        {
+          "name": "gc_candidate_fields",
+          "group": "VM",
+          "kind": "work",
+          "calls": 373,
+          "units": 26861,
+          "repeated": 0,
+          "per_sample": 1119.2083333333333
+        },
+        {
+          "name": "gc_containers",
+          "group": "VM",
+          "kind": "work",
+          "calls": 373,
+          "units": 139241,
+          "repeated": 0,
+          "per_sample": 5801.708333333333
+        },
+        {
+          "name": "gc_empty_wait",
+          "group": "VM",
+          "kind": "work",
+          "calls": 373,
+          "units": 372,
+          "repeated": 0,
+          "per_sample": 15.5
+        },
+        {
+          "name": "gc_entries",
+          "group": "VM",
+          "kind": "work",
+          "calls": 373,
+          "units": 411548,
+          "repeated": 0,
+          "per_sample": 17147.833333333332
+        },
+        {
+          "name": "gc_entries_removed",
+          "group": "VM",
+          "kind": "work",
+          "calls": 41,
+          "units": 391,
+          "repeated": 0,
+          "per_sample": 16.291666666666668
+        },
+        {
+          "name": "gc_events",
+          "group": "VM",
+          "kind": "work",
+          "calls": 373,
+          "units": 3850,
+          "repeated": 0,
+          "per_sample": 160.41666666666666
+        },
+        {
+          "name": "gc_fields",
+          "group": "VM",
+          "kind": "work",
+          "calls": 373,
+          "units": 763904,
+          "repeated": 0,
+          "per_sample": 31829.333333333332
+        },
+        {
+          "name": "gc_frames",
+          "group": "VM",
+          "kind": "work",
+          "calls": 373,
+          "units": 70740,
+          "repeated": 0,
+          "per_sample": 2947.5
+        },
+        {
+          "name": "gc_full",
+          "group": "VM",
+          "kind": "work",
+          "calls": 373,
+          "units": 373,
+          "repeated": 0,
+          "per_sample": 15.541666666666666
+        },
+        {
+          "name": "gc_index_entry_writes",
+          "group": "VM",
+          "kind": "work",
+          "calls": 332,
+          "units": 366050,
+          "repeated": 0,
+          "per_sample": 15252.083333333334
+        },
+        {
+          "name": "gc_index_published",
+          "group": "VM",
+          "kind": "work",
+          "calls": 332,
+          "units": 332,
+          "repeated": 0,
+          "per_sample": 13.833333333333334
+        },
+        {
+          "name": "gc_live",
+          "group": "VM",
+          "kind": "work",
+          "calls": 373,
+          "units": 33903,
+          "repeated": 0,
+          "per_sample": 1412.625
+        },
+        {
+          "name": "gc_logged_roots",
+          "group": "VM",
+          "kind": "work",
+          "calls": 373,
+          "units": 73066,
+          "repeated": 0,
+          "per_sample": 3044.4166666666665
+        },
+        {
+          "name": "gc_nodes",
+          "group": "VM",
+          "kind": "work",
+          "calls": 373,
+          "units": 19,
+          "repeated": 0,
+          "per_sample": 0.7916666666666666
+        },
+        {
+          "name": "gc_omitted_slots",
+          "group": "VM",
+          "kind": "work",
+          "calls": 373,
+          "units": 191207,
+          "repeated": 0,
+          "per_sample": 7966.958333333333
+        },
+        {
+          "name": "gc_pending",
+          "group": "VM",
+          "kind": "work",
+          "calls": 373,
+          "units": 19,
+          "repeated": 0,
+          "per_sample": 0.7916666666666666
+        },
+        {
+          "name": "gc_removed",
+          "group": "VM",
+          "kind": "work",
+          "calls": 41,
+          "units": 115,
+          "repeated": 0,
+          "per_sample": 4.791666666666667
+        },
+        {
+          "name": "gc_sparse_remap",
+          "group": "VM",
+          "kind": "work",
+          "calls": 29,
+          "units": 29,
+          "repeated": 0,
+          "per_sample": 1.2083333333333333
+        },
+        {
+          "name": "gc_task_visit",
+          "group": "VM",
+          "kind": "work",
+          "calls": 373,
+          "units": 45275,
+          "repeated": 0,
+          "per_sample": 1886.4583333333333
+        },
+        {
+          "name": "gs_local_next",
+          "group": "VM",
+          "kind": "work",
+          "calls": 4954,
+          "units": 4954,
+          "repeated": 0,
+          "per_sample": 206.41666666666666
+        },
+        {
+          "name": "guard_eligible",
+          "group": "VM",
+          "kind": "work",
+          "calls": 11349,
+          "units": 11349,
+          "repeated": 0,
+          "per_sample": 472.875
+        },
+        {
+          "name": "guard_enter",
+          "group": "VM",
+          "kind": "work",
+          "calls": 11473,
+          "units": 11473,
+          "repeated": 0,
+          "per_sample": 478.0416666666667
+        },
+        {
+          "name": "look_readonly",
+          "group": "VM",
+          "kind": "work",
+          "calls": 2572,
+          "units": 2572,
+          "repeated": 0,
+          "per_sample": 107.16666666666667
+        },
+        {
+          "name": "look_same_reader",
+          "group": "VM",
+          "kind": "work",
+          "calls": 2572,
+          "units": 2572,
+          "repeated": 0,
+          "per_sample": 107.16666666666667
+        },
+        {
+          "name": "main_changed",
+          "group": "VM",
+          "kind": "work",
+          "calls": 1,
+          "units": 1,
+          "repeated": 0,
+          "per_sample": 0.041666666666666664
+        },
+        {
+          "name": "notify_awakened",
+          "group": "VM",
+          "kind": "work",
+          "calls": 131,
+          "units": 131,
+          "repeated": 0,
+          "per_sample": 5.458333333333333
+        },
+        {
+          "name": "notify_ordered_matches",
+          "group": "VM",
+          "kind": "work",
+          "calls": 578,
+          "units": 131,
+          "repeated": 0,
+          "per_sample": 5.458333333333333
+        },
+        {
+          "name": "notify_slots",
+          "group": "VM",
+          "kind": "work",
+          "calls": 578,
+          "units": 366452,
+          "repeated": 0,
+          "per_sample": 15268.833333333334
+        },
+        {
+          "name": "notify_task_visit",
+          "group": "VM",
+          "kind": "work",
+          "calls": 578,
+          "units": 9645,
+          "repeated": 0,
+          "per_sample": 401.875
+        },
+        {
+          "name": "queue_choice",
+          "group": "VM",
+          "kind": "query",
+          "calls": 906,
+          "units": 0,
+          "repeated": 57,
+          "per_sample": 37.75
+        },
+        {
+          "name": "queue_dispatch_live",
+          "group": "VM",
+          "kind": "work",
+          "calls": 277,
+          "units": 277,
+          "repeated": 0,
+          "per_sample": 11.541666666666666
+        },
+        {
+          "name": "queue_scans",
+          "group": "VM",
+          "kind": "work",
+          "calls": 906,
+          "units": 906,
+          "repeated": 0,
+          "per_sample": 37.75
+        },
+        {
+          "name": "queue_selected",
+          "group": "VM",
+          "kind": "work",
+          "calls": 277,
+          "units": 277,
+          "repeated": 0,
+          "per_sample": 11.541666666666666
+        },
+        {
+          "name": "queue_task_visit",
+          "group": "VM",
+          "kind": "work",
+          "calls": 906,
+          "units": 574404,
+          "repeated": 0,
+          "per_sample": 23933.5
+        },
+        {
+          "name": "results_alloc_bytes",
+          "group": "VM",
+          "kind": "work",
+          "calls": 66,
+          "units": 31470384,
+          "repeated": 0,
+          "per_sample": 1311266.0
+        },
+        {
+          "name": "results_reclaim_bytes",
+          "group": "VM",
+          "kind": "work",
+          "calls": 49,
+          "units": 23364376,
+          "repeated": 0,
+          "per_sample": 973515.6666666666
+        },
+        {
+          "name": "results_reclaim_skipped",
+          "group": "VM",
+          "kind": "work",
+          "calls": 17,
+          "units": 17,
+          "repeated": 0,
+          "per_sample": 0.7083333333333334
+        },
+        {
+          "name": "results_reclaimed",
+          "group": "VM",
+          "kind": "work",
+          "calls": 49,
+          "units": 49,
+          "repeated": 0,
+          "per_sample": 2.0416666666666665
+        },
+        {
+          "name": "results_reused",
+          "group": "VM",
+          "kind": "work",
+          "calls": 127,
+          "units": 127,
+          "repeated": 0,
+          "per_sample": 5.291666666666667
+        },
+        {
+          "name": "results_saved",
+          "group": "VM",
+          "kind": "work",
+          "calls": 78,
+          "units": 78,
+          "repeated": 0,
+          "per_sample": 3.25
+        },
+        {
+          "name": "results_sleep",
+          "group": "VM",
+          "kind": "work",
+          "calls": 162,
+          "units": 162,
+          "repeated": 0,
+          "per_sample": 6.75
+        },
+        {
+          "name": "results_wait_event",
+          "group": "VM",
+          "kind": "work",
+          "calls": 189,
+          "units": 189,
+          "repeated": 0,
+          "per_sample": 7.875
+        },
+        {
+          "name": "results_written_frames",
+          "group": "VM",
+          "kind": "work",
+          "calls": 78,
+          "units": 147,
+          "repeated": 0,
+          "per_sample": 6.125
+        },
+        {
+          "name": "results_written_nodes",
+          "group": "VM",
+          "kind": "work",
+          "calls": 78,
+          "units": 371,
+          "repeated": 0,
+          "per_sample": 15.458333333333334
+        },
+        {
+          "name": "rs_prefix_claim",
+          "group": "VM",
+          "kind": "work",
+          "calls": 49,
+          "units": 41,
+          "repeated": 0,
+          "per_sample": 1.7083333333333333
+        },
+        {
+          "name": "rs_reset_bytes",
+          "group": "VM",
+          "kind": "work",
+          "calls": 49,
+          "units": 3949424,
+          "repeated": 0,
+          "per_sample": 164559.33333333334
+        },
+        {
+          "name": "rs_wait_saved",
+          "group": "VM",
+          "kind": "work",
+          "calls": 41,
+          "units": 1776864,
+          "repeated": 0,
+          "per_sample": 74036.0
+        },
+        {
+          "name": "statement_enter",
+          "group": "VM",
+          "kind": "work",
+          "calls": 11277,
+          "units": 11277,
+          "repeated": 0,
+          "per_sample": 469.875
+        },
+        {
+          "name": "storage_program_visit",
+          "group": "VM",
+          "kind": "work",
+          "calls": 1179,
+          "units": 18738,
+          "repeated": 0,
+          "per_sample": 780.75
+        },
+        {
+          "name": "storage_range",
+          "group": "VM",
+          "kind": "query",
+          "calls": 1179,
+          "units": 0,
+          "repeated": 0,
+          "per_sample": 49.125
+        },
+        {
+          "name": "storage_task_visit",
+          "group": "VM",
+          "kind": "work",
+          "calls": 1179,
+          "units": 11412,
+          "repeated": 0,
+          "per_sample": 475.5
+        },
+        {
+          "name": "thread_child_run",
+          "group": "VM",
+          "kind": "work",
+          "calls": 183,
+          "units": 183,
+          "repeated": 0,
+          "per_sample": 7.625
+        },
+        {
+          "name": "thread_start_args",
+          "group": "VM",
+          "kind": "work",
+          "calls": 183,
+          "units": 392,
+          "repeated": 0,
+          "per_sample": 16.333333333333332
+        },
+        {
+          "name": "vm_controller_copy",
+          "group": "VM",
+          "kind": "work",
+          "calls": 2976,
+          "units": 1642752,
+          "repeated": 0,
+          "per_sample": 68448.0
+        },
+        {
+          "name": "map_dense_pass",
+          "group": "XAnim",
+          "kind": "work",
+          "calls": 315,
+          "units": 315,
+          "repeated": 0,
+          "per_sample": 13.125
+        },
+        {
+          "name": "map_dense_rows",
+          "group": "XAnim",
+          "kind": "work",
+          "calls": 315,
+          "units": 654570,
+          "repeated": 0,
+          "per_sample": 27273.75
+        },
+        {
+          "name": "map_leaf_rows",
+          "group": "XAnim",
+          "kind": "work",
+          "calls": 315,
+          "units": 1226,
+          "repeated": 0,
+          "per_sample": 51.083333333333336
+        },
+        {
+          "name": "map_positive_rows",
+          "group": "XAnim",
+          "kind": "work",
+          "calls": 315,
+          "units": 3609,
+          "repeated": 0,
+          "per_sample": 150.375
+        },
+        {
+          "name": "pose_cached_local",
+          "group": "XAnim",
+          "kind": "work",
+          "calls": 48,
+          "units": 48,
+          "repeated": 0,
+          "per_sample": 2.0
+        },
+        {
+          "name": "pose_enclosed",
+          "group": "XAnim",
+          "kind": "work",
+          "calls": 48,
+          "units": 48,
+          "repeated": 0,
+          "per_sample": 2.0
+        },
+        {
+          "name": "pose_local",
+          "group": "XAnim",
+          "kind": "work",
+          "calls": 182,
+          "units": 182,
+          "repeated": 0,
+          "per_sample": 7.583333333333333
+        },
+        {
+          "name": "pose_physical",
+          "group": "XAnim",
+          "kind": "work",
+          "calls": 10,
+          "units": 10,
+          "repeated": 0,
+          "per_sample": 0.4166666666666667
+        },
+        {
+          "name": "pose_sight",
+          "group": "XAnim",
+          "kind": "work",
+          "calls": 133,
+          "units": 133,
+          "repeated": 0,
+          "per_sample": 5.541666666666667
+        },
+        {
+          "name": "pose_state",
+          "group": "XAnim",
+          "kind": "query",
+          "calls": 315,
+          "units": 0,
+          "repeated": 81,
+          "per_sample": 13.125
+        },
+        {
+          "name": "pose_tree",
+          "group": "XAnim",
+          "kind": "query",
+          "calls": 315,
+          "units": 0,
+          "repeated": 73,
+          "per_sample": 13.125
+        },
+        {
+          "name": "review_edits",
+          "group": "XAnim",
+          "kind": "work",
+          "calls": 2329,
+          "units": 48,
+          "repeated": 0,
+          "per_sample": 2.0
+        },
+        {
+          "name": "review_high",
+          "group": "XAnim",
+          "kind": "work",
+          "calls": 2329,
+          "units": 49737,
+          "repeated": 0,
+          "per_sample": 2072.375
+        },
+        {
+          "name": "xanim_apply_edits",
+          "group": "XAnim",
+          "kind": "work",
+          "calls": 1221,
+          "units": 1930,
+          "repeated": 0,
+          "per_sample": 80.41666666666667
+        },
+        {
+          "name": "xanim_bind_bones",
+          "group": "XAnim",
+          "kind": "work",
+          "calls": 1226,
+          "units": 44347,
+          "repeated": 0,
+          "per_sample": 1847.7916666666667
+        },
+        {
+          "name": "xanim_invalidate",
+          "group": "XAnim",
+          "kind": "work",
+          "calls": 382,
+          "units": 382,
+          "repeated": 0,
+          "per_sample": 15.916666666666666
+        },
+        {
+          "name": "xanim_packet_rows",
+          "group": "XAnim",
+          "kind": "work",
+          "calls": 408,
+          "units": 3641,
+          "repeated": 0,
+          "per_sample": 151.70833333333334
+        },
+        {
+          "name": "xanim_sample_rows",
+          "group": "XAnim",
+          "kind": "work",
+          "calls": 315,
+          "units": 3609,
+          "repeated": 0,
+          "per_sample": 150.375
+        }
+      ],
+      "entities": [
+        {
+          "slot": 247,
+          "calls": 21441,
+          "self_ms": 167.9675,
+          "mean_self_ms": 6.998645833333334,
+          "max_scope_ms": 15.250200000000001
+        },
+        {
+          "slot": 625,
+          "calls": 23039,
+          "self_ms": 140.1526,
+          "mean_self_ms": 5.839691666666667,
+          "max_scope_ms": 15.296800000000001
+        },
+        {
+          "slot": 580,
+          "calls": 14664,
+          "self_ms": 132.8377,
+          "mean_self_ms": 5.534904166666667,
+          "max_scope_ms": 4.0239
+        },
+        {
+          "slot": 588,
+          "calls": 16104,
+          "self_ms": 123.4184,
+          "mean_self_ms": 5.142433333333334,
+          "max_scope_ms": 5.1873000000000005
+        },
+        {
+          "slot": 559,
+          "calls": 19799,
+          "self_ms": 109.9698,
+          "mean_self_ms": 4.582075000000001,
+          "max_scope_ms": 1.4054
+        },
+        {
+          "slot": 584,
+          "calls": 14476,
+          "self_ms": 96.5043,
+          "mean_self_ms": 4.0210125,
+          "max_scope_ms": 6.9670000000000005
+        },
+        {
+          "slot": 597,
+          "calls": 13483,
+          "self_ms": 80.4191,
+          "mean_self_ms": 3.350795833333333,
+          "max_scope_ms": 1.5002
+        },
+        {
+          "slot": 660,
+          "calls": 8396,
+          "self_ms": 71.3306,
+          "mean_self_ms": 2.9721083333333334,
+          "max_scope_ms": 13.625200000000001
+        },
+        {
+          "slot": 605,
+          "calls": 3529,
+          "self_ms": 22.756600000000002,
+          "mean_self_ms": 0.9481916666666668,
+          "max_scope_ms": 0.6054
+        },
+        {
+          "slot": 143,
+          "calls": 380,
+          "self_ms": 18.265800000000002,
+          "mean_self_ms": 0.7610750000000001,
+          "max_scope_ms": 0.7712
+        },
+        {
+          "slot": 575,
+          "calls": 190,
+          "self_ms": 16.2677,
+          "mean_self_ms": 0.6778208333333334,
+          "max_scope_ms": 0.4017
+        },
+        {
+          "slot": 380,
+          "calls": 2859,
+          "self_ms": 15.648000000000001,
+          "mean_self_ms": 0.652,
+          "max_scope_ms": 0.5369
+        },
+        {
+          "slot": 632,
+          "calls": 2000,
+          "self_ms": 9.4746,
+          "mean_self_ms": 0.39477500000000004,
+          "max_scope_ms": 0.2116
+        },
+        {
+          "slot": 586,
+          "calls": 2285,
+          "self_ms": 6.4542,
+          "mean_self_ms": 0.268925,
+          "max_scope_ms": 0.2761
+        },
+        {
+          "slot": 141,
+          "calls": 1898,
+          "self_ms": 3.3818,
+          "mean_self_ms": 0.14090833333333333,
+          "max_scope_ms": 0.1297
+        },
+        {
+          "slot": 406,
+          "calls": 1898,
+          "self_ms": 2.8693,
+          "mean_self_ms": 0.11955416666666667,
+          "max_scope_ms": 1.2191
+        },
+        {
+          "slot": 658,
+          "calls": 522,
+          "self_ms": 1.8035,
+          "mean_self_ms": 0.07514583333333334,
+          "max_scope_ms": 0.528
+        },
+        {
+          "slot": 573,
+          "calls": 1890,
+          "self_ms": 1.5986,
+          "mean_self_ms": 0.06660833333333334,
+          "max_scope_ms": 0.044700000000000004
+        },
+        {
+          "slot": 153,
+          "calls": 1898,
+          "self_ms": 1.5166000000000002,
+          "mean_self_ms": 0.06319166666666667,
+          "max_scope_ms": 0.0502
+        },
+        {
+          "slot": 179,
+          "calls": 1898,
+          "self_ms": 1.328,
+          "mean_self_ms": 0.05533333333333334,
+          "max_scope_ms": 0.0839
+        },
+        {
+          "slot": 425,
+          "calls": 1898,
+          "self_ms": 1.3144,
+          "mean_self_ms": 0.054766666666666665,
+          "max_scope_ms": 0.0454
+        },
+        {
+          "slot": 549,
+          "calls": 1898,
+          "self_ms": 1.3017,
+          "mean_self_ms": 0.0542375,
+          "max_scope_ms": 0.054200000000000005
+        },
+        {
+          "slot": 165,
+          "calls": 1898,
+          "self_ms": 1.2691000000000001,
+          "mean_self_ms": 0.05287916666666667,
+          "max_scope_ms": 0.0471
+        },
+        {
+          "slot": 558,
+          "calls": 1898,
+          "self_ms": 1.1962000000000002,
+          "mean_self_ms": 0.04984166666666667,
+          "max_scope_ms": 0.0367
+        },
+        {
+          "slot": 147,
+          "calls": 347,
+          "self_ms": 0.8679,
+          "mean_self_ms": 0.0361625,
+          "max_scope_ms": 0.21300000000000002
+        },
+        {
+          "slot": 423,
+          "calls": 380,
+          "self_ms": 0.8612000000000001,
+          "mean_self_ms": 0.035883333333333337,
+          "max_scope_ms": 0.3116
+        },
+        {
+          "slot": 618,
+          "calls": 346,
+          "self_ms": 0.8515,
+          "mean_self_ms": 0.035479166666666666,
+          "max_scope_ms": 0.23240000000000002
+        },
+        {
+          "slot": 386,
+          "calls": 378,
+          "self_ms": 0.8330000000000001,
+          "mean_self_ms": 0.034708333333333334,
+          "max_scope_ms": 0.2043
+        },
+        {
+          "slot": 384,
+          "calls": 346,
+          "self_ms": 0.787,
+          "mean_self_ms": 0.03279166666666667,
+          "max_scope_ms": 0.2564
+        },
+        {
+          "slot": 137,
+          "calls": 380,
+          "self_ms": 0.7593000000000001,
+          "mean_self_ms": 0.031637500000000006,
+          "max_scope_ms": 0.0114
+        },
+        {
+          "slot": 596,
+          "calls": 347,
+          "self_ms": 0.743,
+          "mean_self_ms": 0.030958333333333334,
+          "max_scope_ms": 0.1728
+        },
+        {
+          "slot": 622,
+          "calls": 346,
+          "self_ms": 0.7385,
+          "mean_self_ms": 0.030770833333333334,
+          "max_scope_ms": 0.2092
+        },
+        {
+          "slot": 610,
+          "calls": 346,
+          "self_ms": 0.7009000000000001,
+          "mean_self_ms": 0.02920416666666667,
+          "max_scope_ms": 0.1844
+        },
+        {
+          "slot": 615,
+          "calls": 23,
+          "self_ms": 0.6693,
+          "mean_self_ms": 0.0278875,
+          "max_scope_ms": 0.2712
+        },
+        {
+          "slot": 387,
+          "calls": 106,
+          "self_ms": 0.5776,
+          "mean_self_ms": 0.024066666666666667,
+          "max_scope_ms": 0.09680000000000001
+        },
+        {
+          "slot": 619,
+          "calls": 67,
+          "self_ms": 0.4743,
+          "mean_self_ms": 0.0197625,
+          "max_scope_ms": 0.1555
+        },
+        {
+          "slot": 250,
+          "calls": 380,
+          "self_ms": 0.4687,
+          "mean_self_ms": 0.019529166666666667,
+          "max_scope_ms": 0.019100000000000002
+        },
+        {
+          "slot": 603,
+          "calls": 107,
+          "self_ms": 0.45120000000000005,
+          "mean_self_ms": 0.0188,
+          "max_scope_ms": 0.11370000000000001
+        },
+        {
+          "slot": 659,
+          "calls": 67,
+          "self_ms": 0.4466,
+          "mean_self_ms": 0.018608333333333334,
+          "max_scope_ms": 0.1193
+        },
+        {
+          "slot": 139,
+          "calls": 380,
+          "self_ms": 0.41450000000000004,
+          "mean_self_ms": 0.017270833333333336,
+          "max_scope_ms": 0.0364
+        },
+        {
+          "slot": 149,
+          "calls": 380,
+          "self_ms": 0.36810000000000004,
+          "mean_self_ms": 0.015337500000000002,
+          "max_scope_ms": 0.0111
+        },
+        {
+          "slot": 163,
+          "calls": 67,
+          "self_ms": 0.3639,
+          "mean_self_ms": 0.0151625,
+          "max_scope_ms": 0.08800000000000001
+        },
+        {
+          "slot": 172,
+          "calls": 380,
+          "self_ms": 0.3519,
+          "mean_self_ms": 0.0146625,
+          "max_scope_ms": 0.0132
+        },
+        {
+          "slot": 255,
+          "calls": 380,
+          "self_ms": 0.3425,
+          "mean_self_ms": 0.014270833333333335,
+          "max_scope_ms": 0.044700000000000004
+        },
+        {
+          "slot": 572,
+          "calls": 67,
+          "self_ms": 0.3246,
+          "mean_self_ms": 0.013525,
+          "max_scope_ms": 0.0906
+        },
+        {
+          "slot": 252,
+          "calls": 380,
+          "self_ms": 0.322,
+          "mean_self_ms": 0.013416666666666667,
+          "max_scope_ms": 0.0223
+        },
+        {
+          "slot": 424,
+          "calls": 380,
+          "self_ms": 0.3135,
+          "mean_self_ms": 0.0130625,
+          "max_scope_ms": 0.0239
+        },
+        {
+          "slot": 251,
+          "calls": 380,
+          "self_ms": 0.312,
+          "mean_self_ms": 0.013,
+          "max_scope_ms": 0.0108
+        },
+        {
+          "slot": 259,
+          "calls": 380,
+          "self_ms": 0.30920000000000003,
+          "mean_self_ms": 0.012883333333333335,
+          "max_scope_ms": 0.0344
+        },
+        {
+          "slot": 254,
+          "calls": 380,
+          "self_ms": 0.2932,
+          "mean_self_ms": 0.012216666666666667,
+          "max_scope_ms": 0.0275
+        },
+        {
+          "slot": 623,
+          "calls": 67,
+          "self_ms": 0.2847,
+          "mean_self_ms": 0.0118625,
+          "max_scope_ms": 0.08990000000000001
+        },
+        {
+          "slot": 328,
+          "calls": 66,
+          "self_ms": 0.27040000000000003,
+          "mean_self_ms": 0.011266666666666668,
+          "max_scope_ms": 0.10840000000000001
+        },
+        {
+          "slot": 611,
+          "calls": 67,
+          "self_ms": 0.2576,
+          "mean_self_ms": 0.010733333333333333,
+          "max_scope_ms": 0.097
+        },
+        {
+          "slot": 256,
+          "calls": 380,
+          "self_ms": 0.2509,
+          "mean_self_ms": 0.010454166666666667,
+          "max_scope_ms": 0.0048000000000000004
+        },
+        {
+          "slot": 253,
+          "calls": 380,
+          "self_ms": 0.2505,
+          "mean_self_ms": 0.0104375,
+          "max_scope_ms": 0.0055000000000000005
+        },
+        {
+          "slot": 257,
+          "calls": 380,
+          "self_ms": 0.2499,
+          "mean_self_ms": 0.0104125,
+          "max_scope_ms": 0.0048000000000000004
+        },
+        {
+          "slot": 258,
+          "calls": 380,
+          "self_ms": 0.2325,
+          "mean_self_ms": 0.0096875,
+          "max_scope_ms": 0.0049
+        },
+        {
+          "slot": 602,
+          "calls": 67,
+          "self_ms": 0.23240000000000002,
+          "mean_self_ms": 0.009683333333333334,
+          "max_scope_ms": 0.06330000000000001
+        },
+        {
+          "slot": 620,
+          "calls": 66,
+          "self_ms": 0.227,
+          "mean_self_ms": 0.009458333333333334,
+          "max_scope_ms": 0.0603
+        },
+        {
+          "slot": 624,
+          "calls": 66,
+          "self_ms": 0.2048,
+          "mean_self_ms": 0.008533333333333334,
+          "max_scope_ms": 0.0548
+        },
+        {
+          "slot": 581,
+          "calls": 66,
+          "self_ms": 0.16740000000000002,
+          "mean_self_ms": 0.006975000000000001,
+          "max_scope_ms": 0.0466
+        },
+        {
+          "slot": 612,
+          "calls": 66,
+          "self_ms": 0.1671,
+          "mean_self_ms": 0.0069625,
+          "max_scope_ms": 0.0444
+        },
+        {
+          "slot": 633,
+          "calls": 66,
+          "self_ms": 0.16060000000000002,
+          "mean_self_ms": 0.006691666666666668,
+          "max_scope_ms": 0.043000000000000003
+        },
+        {
+          "slot": 587,
+          "calls": 28,
+          "self_ms": 0.1015,
+          "mean_self_ms": 0.004229166666666667,
+          "max_scope_ms": 0.027800000000000002
+        },
+        {
+          "slot": 600,
+          "calls": 28,
+          "self_ms": 0.0975,
+          "mean_self_ms": 0.0040625,
+          "max_scope_ms": 0.031900000000000005
+        },
+        {
+          "slot": 274,
+          "calls": 32,
+          "self_ms": 0.0915,
+          "mean_self_ms": 0.0038125,
+          "max_scope_ms": 0.0081
+        },
+        {
+          "slot": 271,
+          "calls": 16,
+          "self_ms": 0.08650000000000001,
+          "mean_self_ms": 0.003604166666666667,
+          "max_scope_ms": 0.0159
+        },
+        {
+          "slot": 275,
+          "calls": 16,
+          "self_ms": 0.0494,
+          "mean_self_ms": 0.0020583333333333335,
+          "max_scope_ms": 0.008700000000000001
+        },
+        {
+          "slot": 272,
+          "calls": 8,
+          "self_ms": 0.0332,
+          "mean_self_ms": 0.0013833333333333334,
+          "max_scope_ms": 0.009600000000000001
+        },
+        {
+          "slot": 280,
+          "calls": 8,
+          "self_ms": 0.028900000000000002,
+          "mean_self_ms": 0.0012041666666666668,
+          "max_scope_ms": 0.0081
+        },
+        {
+          "slot": 277,
+          "calls": 8,
+          "self_ms": 0.0263,
+          "mean_self_ms": 0.0010958333333333334,
+          "max_scope_ms": 0.008400000000000001
+        },
+        {
+          "slot": 278,
+          "calls": 8,
+          "self_ms": 0.025900000000000003,
+          "mean_self_ms": 0.0010791666666666669,
+          "max_scope_ms": 0.0086
+        },
+        {
+          "slot": 279,
+          "calls": 8,
+          "self_ms": 0.0256,
+          "mean_self_ms": 0.0010666666666666667,
+          "max_scope_ms": 0.0086
+        },
+        {
+          "slot": 281,
+          "calls": 8,
+          "self_ms": 0.0251,
+          "mean_self_ms": 0.0010458333333333333,
+          "max_scope_ms": 0.0077
+        },
+        {
+          "slot": 273,
+          "calls": 8,
+          "self_ms": 0.021500000000000002,
+          "mean_self_ms": 0.0008958333333333334,
+          "max_scope_ms": 0.0048000000000000004
+        },
+        {
+          "slot": 276,
+          "calls": 8,
+          "self_ms": 0.0213,
+          "mean_self_ms": 0.0008874999999999999,
+          "max_scope_ms": 0.0051
+        }
+      ]
+    },
+    "call_edges": []
+  },
+  "stalls": {
+    "schema": "actor-stalls-v1",
+    "simulation_window": [
+      246300,
+      247800
+    ],
+    "frames": 7,
+    "completed_ticks": 24,
+    "slices_with_uncommitted_target": 0,
+    "by_completed_ticks": {
+      "2": {
+        "wall_ms": {
+          "n": 1,
+          "mean": 118.28190000000001,
+          "max": 118.28190000000001,
+          "sum": 118.28190000000001,
+          "p50": 118.28190000000001,
+          "p95": 118.28190000000001,
+          "p99": 118.28190000000001,
+          "p999": 118.28190000000001
+        },
+        "charged_server_ms": {
+          "n": 1,
+          "mean": 93.54440000000001,
+          "max": 93.54440000000001,
+          "sum": 93.54440000000001,
+          "p50": 93.54440000000001,
+          "p95": 93.54440000000001,
+          "p99": 93.54440000000001,
+          "p999": 93.54440000000001
+        },
+        "outside_slices_ms": {
+          "n": 1,
+          "mean": 24.7375,
+          "max": 24.7375,
+          "sum": 24.7375,
+          "p50": 24.7375,
+          "p95": 24.7375,
+          "p99": 24.7375,
+          "p999": 24.7375
+        }
+      },
+      "3": {
+        "wall_ms": {
+          "n": 1,
+          "mean": 219.1973,
+          "max": 219.1973,
+          "sum": 219.1973,
+          "p50": 219.1973,
+          "p95": 219.1973,
+          "p99": 219.1973,
+          "p999": 219.1973
+        },
+        "charged_server_ms": {
+          "n": 1,
+          "mean": 196.0352,
+          "max": 196.0352,
+          "sum": 196.0352,
+          "p50": 196.0352,
+          "p95": 196.0352,
+          "p99": 196.0352,
+          "p999": 196.0352
+        },
+        "outside_slices_ms": {
+          "n": 1,
+          "mean": 23.162100000000002,
+          "max": 23.162100000000002,
+          "sum": 23.162100000000002,
+          "p50": 23.162100000000002,
+          "p95": 23.162100000000002,
+          "p99": 23.162100000000002,
+          "p999": 23.162100000000002
+        }
+      },
+      "4": {
+        "wall_ms": {
+          "n": 5,
+          "mean": 223.56542,
+          "max": 270.48720000000003,
+          "sum": 1117.8271,
+          "p50": 228.5034,
+          "p95": 270.48720000000003,
+          "p99": 270.48720000000003,
+          "p999": 270.48720000000003
+        },
+        "charged_server_ms": {
+          "n": 5,
+          "mean": 185.96646,
+          "max": 208.03490000000002,
+          "sum": 929.8323,
+          "p50": 187.172,
+          "p95": 208.03490000000002,
+          "p99": 208.03490000000002,
+          "p999": 208.03490000000002
+        },
+        "outside_slices_ms": {
+          "n": 5,
+          "mean": 37.59896,
+          "max": 83.3152,
+          "sum": 187.9948,
+          "p50": 27.472900000000003,
+          "p95": 83.3152,
+          "p99": 83.3152,
+          "p999": 83.3152
+        }
+      }
+    },
+    "longest_over_budget": {
+      "90": {
+        "n": 7,
+        "wall_ms": 1455.3063,
+        "first_frame": 4532,
+        "last_frame": 4538
+      },
+      "60": {
+        "n": 7,
+        "wall_ms": 1455.3063,
+        "first_frame": 4532,
+        "last_frame": 4538
+      },
+      "20": {
+        "n": 7,
+        "wall_ms": 1455.3063,
+        "first_frame": 4532,
+        "last_frame": 4538
+      },
+      "10": {
+        "n": 7,
+        "wall_ms": 1455.3063,
+        "first_frame": 4532,
+        "last_frame": 4538
+      }
+    },
+    "worst_frames": [
+      {
+        "frame": 4537,
+        "simulation_ms": 247250,
+        "wall_ms": 270.48720000000003,
+        "cpu_ms": 250.0,
+        "groups_ms": {
+          "VM": 54.691,
+          "PathNodes": 50.848400000000005,
+          "ENGINE": 40.7975,
+          "Actor": 26.784000000000002,
+          "Renderer": 22.8958,
+          "DObj": 14.222100000000001,
+          "Collision": 9.3073,
+          "Sentient": 9.017100000000001,
+          "Wait": 8.9022,
+          "XAnim": 8.5318,
+          "CGAME": 8.4365,
+          "GAME": 6.3533,
+          "Motion": 5.5941,
+          "Snapshots": 1.8415000000000001,
+          "SERVER": 1.6525,
+          "Sound": 0.6072000000000001,
+          "Unscoped": 0.0049
+        },
+        "functions": [
+          {
+            "name": "G_Cod1NavigationWorldCurrent",
+            "group": "PathNodes",
+            "calls": 44,
+            "self_ms": 18.099600000000002
+          },
+          {
+            "name": "VfsDirTry",
+            "group": "ENGINE",
+            "calls": 162,
+            "self_ms": 12.706700000000001
+          },
+          {
+            "name": "G_Cod1NavigationWorldBegin",
+            "group": "PathNodes",
+            "calls": 12,
+            "self_ms": 12.024700000000001
+          },
+          {
+            "name": "wgl_swap",
+            "group": "Wait",
+            "calls": 1,
+            "self_ms": 8.9015
+          },
+          {
+            "name": "RE_RegisterCod1TurretActor",
+            "group": "Renderer",
+            "calls": 4,
+            "self_ms": 8.5227
+          },
+          {
+            "name": "VfsInflate",
+            "group": "ENGINE",
+            "calls": 140,
+            "self_ms": 7.2739
+          },
+          {
+            "name": "GscVehicleSessionAdvance",
+            "group": "VM",
+            "calls": 4,
+            "self_ms": 6.6759
+          },
+          {
+            "name": "G_RunFrameSlice",
+            "group": "GAME",
+            "calls": 4,
+            "self_ms": 6.3533
+          },
+          {
+            "name": "unzOpenCurrentFile",
+            "group": "ENGINE",
+            "calls": 140,
+            "self_ms": 6.2620000000000005
+          },
+          {
+            "name": "results_eval_continuation",
+            "group": "VM",
+            "calls": 1771,
+            "self_ms": 6.170100000000001
+          }
+        ],
+        "actor_scopes": [
+          {
+            "slot": 247,
+            "calls": 1977,
+            "self_ms": 38.4565
+          },
+          {
+            "slot": 597,
+            "calls": 5596,
+            "self_ms": 28.9483
+          },
+          {
+            "slot": 584,
+            "calls": 1938,
+            "self_ms": 24.1289
+          },
+          {
+            "slot": 588,
+            "calls": 2842,
+            "self_ms": 23.442400000000003
+          },
+          {
+            "slot": 580,
+            "calls": 1276,
+            "self_ms": 17.2101
+          }
+        ],
+        "charged_server_ms": 187.172,
+        "outside_slices_ms": 83.3152,
+        "slices": [
+          {
+            "target_ms": 247100,
+            "completed": true,
+            "wall_ms": 45.7475
+          },
+          {
+            "target_ms": 247150,
+            "completed": true,
+            "wall_ms": 54.249700000000004
+          },
+          {
+            "target_ms": 247200,
+            "completed": true,
+            "wall_ms": 47.5332
+          },
+          {
+            "target_ms": 247250,
+            "completed": true,
+            "wall_ms": 39.641600000000004
+          }
+        ]
+      },
+      {
+        "frame": 4534,
+        "simulation_ms": 246650,
+        "wall_ms": 235.5078,
+        "cpu_ms": 187.5,
+        "groups_ms": {
+          "VM": 89.946,
+          "DObj": 32.1017,
+          "PathNodes": 27.8214,
+          "Actor": 23.1405,
+          "XAnim": 14.8663,
+          "Wait": 9.1747,
+          "Renderer": 8.110800000000001,
+          "Collision": 6.843,
+          "GAME": 6.367900000000001,
+          "Sentient": 6.0198,
+          "CGAME": 3.7089000000000003,
+          "Motion": 3.5171,
+          "Snapshots": 2.0789,
+          "SERVER": 1.1476,
+          "ENGINE": 0.6587000000000001,
+          "Unscoped": 0.0028,
+          "Sound": 0.0017000000000000001
+        },
+        "functions": [
+          {
+            "name": "payload_deliver_source",
+            "group": "VM",
+            "calls": 95,
+            "self_ms": 16.796
+          },
+          {
+            "name": "ActorFaceTagCurrent",
+            "group": "DObj",
+            "calls": 608,
+            "self_ms": 15.0972
+          },
+          {
+            "name": "results_eval_continuation",
+            "group": "VM",
+            "calls": 2745,
+            "self_ms": 9.9549
+          },
+          {
+            "name": "wgl_swap",
+            "group": "Wait",
+            "calls": 1,
+            "self_ms": 9.1732
+          },
+          {
+            "name": "G_Cod1NavigationWorldBegin",
+            "group": "PathNodes",
+            "calls": 12,
+            "self_ms": 8.4002
+          },
+          {
+            "name": "actor_look_invoke",
+            "group": "VM",
+            "calls": 38,
+            "self_ms": 8.1935
+          },
+          {
+            "name": "G_Cod1NavigationWorldCurrent",
+            "group": "PathNodes",
+            "calls": 16,
+            "self_ms": 7.885700000000001
+          },
+          {
+            "name": "G_RunFrameSlice",
+            "group": "GAME",
+            "calls": 4,
+            "self_ms": 6.367900000000001
+          },
+          {
+            "name": "GscVehicleSessionAdvance",
+            "group": "VM",
+            "calls": 4,
+            "self_ms": 5.5804
+          },
+          {
+            "name": "RB_RenderDrawSurfList",
+            "group": "Renderer",
+            "calls": 4,
+            "self_ms": 5.4
+          }
+        ],
+        "actor_scopes": [
+          {
+            "slot": 625,
+            "calls": 6153,
+            "self_ms": 45.639700000000005
+          },
+          {
+            "slot": 584,
+            "calls": 4178,
+            "self_ms": 26.5023
+          },
+          {
+            "slot": 247,
+            "calls": 4187,
+            "self_ms": 25.7501
+          },
+          {
+            "slot": 559,
+            "calls": 4004,
+            "self_ms": 19.8823
+          },
+          {
+            "slot": 580,
+            "calls": 1056,
+            "self_ms": 15.353200000000001
+          }
+        ],
+        "charged_server_ms": 208.03490000000002,
+        "outside_slices_ms": 27.472900000000003,
+        "slices": [
+          {
+            "target_ms": 246500,
+            "completed": true,
+            "wall_ms": 57.4727
+          },
+          {
+            "target_ms": 246550,
+            "completed": true,
+            "wall_ms": 42.6786
+          },
+          {
+            "target_ms": 246600,
+            "completed": true,
+            "wall_ms": 51.4147
+          },
+          {
+            "target_ms": 246650,
+            "completed": true,
+            "wall_ms": 56.468900000000005
+          }
+        ]
+      },
+      {
+        "frame": 4536,
+        "simulation_ms": 247050,
+        "wall_ms": 228.5034,
+        "cpu_ms": 187.5,
+        "groups_ms": {
+          "VM": 75.1232,
+          "PathNodes": 38.4287,
+          "Actor": 25.104000000000003,
+          "DObj": 20.657500000000002,
+          "XAnim": 10.3002,
+          "Collision": 8.8398,
+          "Wait": 8.434800000000001,
+          "Renderer": 8.2163,
+          "ENGINE": 7.9141,
+          "Sentient": 7.2704,
+          "GAME": 5.5722000000000005,
+          "Motion": 4.953600000000001,
+          "CGAME": 4.339700000000001,
+          "Snapshots": 2.1455,
+          "SERVER": 1.1983000000000001,
+          "Unscoped": 0.0038,
+          "Sound": 0.0013000000000000002
+        },
+        "functions": [
+          {
+            "name": "run_task_results",
+            "group": "VM",
+            "calls": 62,
+            "self_ms": 19.6832
+          },
+          {
+            "name": "G_Cod1NavigationWorldCurrent",
+            "group": "PathNodes",
+            "calls": 23,
+            "self_ms": 12.3389
+          },
+          {
+            "name": "G_Cod1NavigationWorldBegin",
+            "group": "PathNodes",
+            "calls": 10,
+            "self_ms": 10.151
+          },
+          {
+            "name": "wgl_swap",
+            "group": "Wait",
+            "calls": 1,
+            "self_ms": 8.401
+          },
+          {
+            "name": "ActorFaceTagCurrent",
+            "group": "DObj",
+            "calls": 510,
+            "self_ms": 8.2456
+          },
+          {
+            "name": "GscVehicleSessionAdvance",
+            "group": "VM",
+            "calls": 4,
+            "self_ms": 6.173
+          },
+          {
+            "name": "G_RunFrameSlice",
+            "group": "GAME",
+            "calls": 4,
+            "self_ms": 5.5722000000000005
+          },
+          {
+            "name": "results_eval_continuation",
+            "group": "VM",
+            "calls": 1830,
+            "self_ms": 5.418200000000001
+          },
+          {
+            "name": "G_Cod1MapActorPublish",
+            "group": "Actor",
+            "calls": 32,
+            "self_ms": 4.7013
+          },
+          {
+            "name": "G_Cod1GameScriptSlice",
+            "group": "VM",
+            "calls": 4,
+            "self_ms": 3.6752000000000002
+          }
+        ],
+        "actor_scopes": [
+          {
+            "slot": 247,
+            "calls": 5302,
+            "self_ms": 52.932100000000005
+          },
+          {
+            "slot": 580,
+            "calls": 1221,
+            "self_ms": 18.8394
+          },
+          {
+            "slot": 584,
+            "calls": 2449,
+            "self_ms": 18.2138
+          },
+          {
+            "slot": 588,
+            "calls": 2700,
+            "self_ms": 16.9638
+          },
+          {
+            "slot": 559,
+            "calls": 3170,
+            "self_ms": 16.6848
+          }
+        ],
+        "charged_server_ms": 200.53,
+        "outside_slices_ms": 27.9734,
+        "slices": [
+          {
+            "target_ms": 246900,
+            "completed": true,
+            "wall_ms": 41.993
+          },
+          {
+            "target_ms": 246950,
+            "completed": true,
+            "wall_ms": 27.0774
+          },
+          {
+            "target_ms": 247000,
+            "completed": true,
+            "wall_ms": 79.08630000000001
+          },
+          {
+            "target_ms": 247050,
+            "completed": true,
+            "wall_ms": 52.3733
+          }
+        ]
+      },
+      {
+        "frame": 4533,
+        "simulation_ms": 246450,
+        "wall_ms": 219.1973,
+        "cpu_ms": 125.0,
+        "groups_ms": {
+          "VM": 80.4513,
+          "Sentient": 23.628400000000003,
+          "PathNodes": 22.908900000000003,
+          "Actor": 20.8685,
+          "DObj": 20.6688,
+          "XAnim": 10.6236,
+          "Wait": 8.4886,
+          "Collision": 7.111000000000001,
+          "Renderer": 5.875900000000001,
+          "GAME": 4.6549000000000005,
+          "Motion": 3.8472000000000004,
+          "ENGINE": 3.7503,
+          "CGAME": 3.6138000000000003,
+          "Snapshots": 1.3648,
+          "SERVER": 0.9605,
+          "Sound": 0.378,
+          "Unscoped": 0.0028
+        },
+        "functions": [
+          {
+            "name": "ActorSightSame",
+            "group": "Sentient",
+            "calls": 175,
+            "self_ms": 21.1413
+          },
+          {
+            "name": "actor_look_invoke",
+            "group": "VM",
+            "calls": 36,
+            "self_ms": 17.2222
+          },
+          {
+            "name": "results_eval_continuation",
+            "group": "VM",
+            "calls": 2482,
+            "self_ms": 10.1628
+          },
+          {
+            "name": "wgl_swap",
+            "group": "Wait",
+            "calls": 1,
+            "self_ms": 8.4879
+          },
+          {
+            "name": "G_Cod1NavigationWorldBegin",
+            "group": "PathNodes",
+            "calls": 9,
+            "self_ms": 8.0878
+          },
+          {
+            "name": "ActorFaceTagCurrent",
+            "group": "DObj",
+            "calls": 426,
+            "self_ms": 5.8447000000000005
+          },
+          {
+            "name": "G_Cod1NavigationWorldCurrent",
+            "group": "PathNodes",
+            "calls": 11,
+            "self_ms": 5.6254
+          },
+          {
+            "name": "G_Cod1MapActorPublish",
+            "group": "Actor",
+            "calls": 24,
+            "self_ms": 5.424300000000001
+          },
+          {
+            "name": "GscVehicleSessionAdvance",
+            "group": "VM",
+            "calls": 3,
+            "self_ms": 5.030200000000001
+          },
+          {
+            "name": "G_RunFrameSlice",
+            "group": "GAME",
+            "calls": 3,
+            "self_ms": 4.6549000000000005
+          }
+        ],
+        "actor_scopes": [
+          {
+            "slot": 580,
+            "calls": 3150,
+            "self_ms": 30.1915
+          },
+          {
+            "slot": 559,
+            "calls": 4532,
+            "self_ms": 23.6625
+          },
+          {
+            "slot": 588,
+            "calls": 2500,
+            "self_ms": 22.669600000000003
+          },
+          {
+            "slot": 660,
+            "calls": 942,
+            "self_ms": 21.334
+          },
+          {
+            "slot": 584,
+            "calls": 3071,
+            "self_ms": 21.1291
+          }
+        ],
+        "charged_server_ms": 196.0352,
+        "outside_slices_ms": 23.162100000000002,
+        "slices": [
+          {
+            "target_ms": 246350,
+            "completed": true,
+            "wall_ms": 48.2049
+          },
+          {
+            "target_ms": 246400,
+            "completed": true,
+            "wall_ms": 81.23830000000001
+          },
+          {
+            "target_ms": 246450,
+            "completed": true,
+            "wall_ms": 66.592
+          }
+        ]
+      }
+    ],
+    "worst_ticks": [
+      {
+        "frame": 4533,
+        "simulation_ms": 246400,
+        "wall_ms": 81.23830000000001,
+        "cpu_ms": 62.5,
+        "groups_ms": {
+          "VM": 46.8569,
+          "DObj": 8.582,
+          "PathNodes": 7.736800000000001,
+          "Actor": 7.4775,
+          "XAnim": 4.2393,
+          "Collision": 2.5446,
+          "Sentient": 1.4658,
+          "GAME": 1.2861,
+          "Motion": 1.0367,
+          "SERVER": 0.0091,
+          "Unscoped": 0.0035
+        },
+        "functions": [
+          {
+            "name": "actor_look_invoke",
+            "group": "VM",
+            "calls": 23,
+            "self_ms": 10.1028
+          },
+          {
+            "name": "results_eval_continuation",
+            "group": "VM",
+            "calls": 1528,
+            "self_ms": 7.0231
+          },
+          {
+            "name": "G_Cod1NavigationWorldBegin",
+            "group": "PathNodes",
+            "calls": 3,
+            "self_ms": 3.1523000000000003
+          },
+          {
+            "name": "state_field_value",
+            "group": "VM",
+            "calls": 304,
+            "self_ms": 2.5282
+          },
+          {
+            "name": "ActorFaceTagCurrent",
+            "group": "DObj",
+            "calls": 178,
+            "self_ms": 2.3597
+          },
+          {
+            "name": "actor_animation_invoke",
+            "group": "VM",
+            "calls": 40,
+            "self_ms": 2.283
+          },
+          {
+            "name": "GscVehicleSessionAdvance",
+            "group": "VM",
+            "calls": 1,
+            "self_ms": 2.1502
+          },
+          {
+            "name": "run_task_results",
+            "group": "VM",
+            "calls": 47,
+            "self_ms": 2.1137
+          },
+          {
+            "name": "results_guard_read",
+            "group": "VM",
+            "calls": 1071,
+            "self_ms": 1.9006
+          },
+          {
+            "name": "ActorFaceTagFence",
+            "group": "DObj",
+            "calls": 93,
+            "self_ms": 1.7938
+          }
+        ],
+        "actor_scopes": [
+          {
+            "slot": 580,
+            "calls": 2500,
+            "self_ms": 19.6985
+          },
+          {
+            "slot": 559,
+            "calls": 3324,
+            "self_ms": 17.114900000000002
+          },
+          {
+            "slot": 588,
+            "calls": 1791,
+            "self_ms": 10.072000000000001
+          },
+          {
+            "slot": 584,
+            "calls": 921,
+            "self_ms": 5.1668
+          },
+          {
+            "slot": 247,
+            "calls": 978,
+            "self_ms": 5.0669
+          }
+        ],
+        "parts": 1
+      },
+      {
+        "frame": 4536,
+        "simulation_ms": 247000,
+        "wall_ms": 79.08630000000001,
+        "cpu_ms": 46.875,
+        "groups_ms": {
+          "VM": 36.2441,
+          "PathNodes": 12.323300000000001,
+          "Actor": 8.501100000000001,
+          "DObj": 8.1273,
+          "ENGINE": 3.6925000000000003,
+          "XAnim": 3.1041000000000003,
+          "Collision": 2.4247,
+          "Sentient": 1.8866,
+          "GAME": 1.492,
+          "Motion": 1.2796,
+          "SERVER": 0.0082,
+          "Unscoped": 0.0028
+        },
+        "functions": [
+          {
+            "name": "run_task_results",
+            "group": "VM",
+            "calls": 29,
+            "self_ms": 16.3852
+          },
+          {
+            "name": "G_Cod1NavigationWorldCurrent",
+            "group": "PathNodes",
+            "calls": 6,
+            "self_ms": 4.3196
+          },
+          {
+            "name": "ActorFaceTagCurrent",
+            "group": "DObj",
+            "calls": 194,
+            "self_ms": 3.4848000000000003
+          },
+          {
+            "name": "G_Cod1NavigationWorldBegin",
+            "group": "PathNodes",
+            "calls": 3,
+            "self_ms": 3.2965
+          },
+          {
+            "name": "results_eval_continuation",
+            "group": "VM",
+            "calls": 978,
+            "self_ms": 2.5889
+          },
+          {
+            "name": "G_RunFrameSlice",
+            "group": "GAME",
+            "calls": 1,
+            "self_ms": 1.492
+          },
+          {
+            "name": "actor_animation_invoke",
+            "group": "VM",
+            "calls": 30,
+            "self_ms": 1.4803000000000002
+          },
+          {
+            "name": "GscVehicleSessionAdvance",
+            "group": "VM",
+            "calls": 1,
+            "self_ms": 1.4054
+          },
+          {
+            "name": "actor_look_invoke",
+            "group": "VM",
+            "calls": 3,
+            "self_ms": 1.3725
+          },
+          {
+            "name": "G_Cod1MapActorRoute",
+            "group": "Actor",
+            "calls": 7,
+            "self_ms": 1.323
+          }
+        ],
+        "actor_scopes": [
+          {
+            "slot": 247,
+            "calls": 2789,
+            "self_ms": 35.8264
+          },
+          {
+            "slot": 597,
+            "calls": 1088,
+            "self_ms": 8.033800000000001
+          },
+          {
+            "slot": 588,
+            "calls": 1825,
+            "self_ms": 7.6055
+          },
+          {
+            "slot": 580,
+            "calls": 303,
+            "self_ms": 5.7305
+          },
+          {
+            "slot": 559,
+            "calls": 327,
+            "self_ms": 2.5964
+          }
+        ],
+        "parts": 1
+      },
+      {
+        "frame": 4533,
+        "simulation_ms": 246450,
+        "wall_ms": 66.592,
+        "cpu_ms": 15.625,
+        "groups_ms": {
+          "VM": 17.822300000000002,
+          "Sentient": 15.5814,
+          "Actor": 8.166400000000001,
+          "PathNodes": 7.5486,
+          "DObj": 6.277200000000001,
+          "ENGINE": 3.246,
+          "XAnim": 2.7388000000000003,
+          "Motion": 1.8608,
+          "Collision": 1.6352,
+          "GAME": 1.3286,
+          "Sound": 0.37520000000000003,
+          "SERVER": 0.0088,
+          "Unscoped": 0.0027
+        },
+        "functions": [
+          {
+            "name": "ActorSightSame",
+            "group": "Sentient",
+            "calls": 57,
+            "self_ms": 14.7559
+          },
+          {
+            "name": "actor_look_invoke",
+            "group": "VM",
+            "calls": 6,
+            "self_ms": 5.2907
+          },
+          {
+            "name": "G_Cod1MapActorPublish",
+            "group": "Actor",
+            "calls": 8,
+            "self_ms": 3.7352000000000003
+          },
+          {
+            "name": "G_Cod1NavigationWorldBegin",
+            "group": "PathNodes",
+            "calls": 3,
+            "self_ms": 2.7354000000000003
+          },
+          {
+            "name": "array_collect_mark_graph",
+            "group": "VM",
+            "calls": 15,
+            "self_ms": 1.762
+          },
+          {
+            "name": "G_Cod1NavigationWorldCurrent",
+            "group": "PathNodes",
+            "calls": 4,
+            "self_ms": 1.7274
+          },
+          {
+            "name": "ActorFaceTagMatrixRead",
+            "group": "DObj",
+            "calls": 14,
+            "self_ms": 1.6007
+          },
+          {
+            "name": "ActorFaceTagCurrent",
+            "group": "DObj",
+            "calls": 116,
+            "self_ms": 1.5849
+          },
+          {
+            "name": "results_eval_continuation",
+            "group": "VM",
+            "calls": 448,
+            "self_ms": 1.5471000000000001
+          },
+          {
+            "name": "G_RunFrameSlice",
+            "group": "GAME",
+            "calls": 1,
+            "self_ms": 1.3286
+          }
+        ],
+        "actor_scopes": [
+          {
+            "slot": 660,
+            "calls": 327,
+            "self_ms": 16.3183
+          },
+          {
+            "slot": 584,
+            "calls": 918,
+            "self_ms": 10.3856
+          },
+          {
+            "slot": 580,
+            "calls": 195,
+            "self_ms": 6.4401
+          },
+          {
+            "slot": 625,
+            "calls": 472,
+            "self_ms": 6.3825
+          },
+          {
+            "slot": 247,
+            "calls": 922,
+            "self_ms": 6.356800000000001
+          }
+        ],
+        "parts": 1
+      },
+      {
+        "frame": 4534,
+        "simulation_ms": 246500,
+        "wall_ms": 57.4727,
+        "cpu_ms": 46.875,
+        "groups_ms": {
+          "VM": 23.954900000000002,
+          "DObj": 13.670900000000001,
+          "PathNodes": 6.1207,
+          "Actor": 4.8348,
+          "XAnim": 3.8837,
+          "Collision": 1.7112,
+          "GAME": 1.2598,
+          "Sentient": 1.137,
+          "Motion": 0.8822000000000001,
+          "SERVER": 0.0106,
+          "Unscoped": 0.006900000000000001
+        },
+        "functions": [
+          {
+            "name": "ActorFaceTagCurrent",
+            "group": "DObj",
+            "calls": 188,
+            "self_ms": 9.4605
+          },
+          {
+            "name": "results_eval_continuation",
+            "group": "VM",
+            "calls": 962,
+            "self_ms": 4.3445
+          },
+          {
+            "name": "actor_look_invoke",
+            "group": "VM",
+            "calls": 14,
+            "self_ms": 3.0864000000000003
+          },
+          {
+            "name": "G_Cod1NavigationWorldBegin",
+            "group": "PathNodes",
+            "calls": 3,
+            "self_ms": 1.9837
+          },
+          {
+            "name": "G_Cod1NavigationWorldCurrent",
+            "group": "PathNodes",
+            "calls": 4,
+            "self_ms": 1.5489000000000002
+          },
+          {
+            "name": "GscVehicleSessionAdvance",
+            "group": "VM",
+            "calls": 1,
+            "self_ms": 1.4299000000000002
+          },
+          {
+            "name": "G_RunFrameSlice",
+            "group": "GAME",
+            "calls": 1,
+            "self_ms": 1.2598
+          },
+          {
+            "name": "run_task_results",
+            "group": "VM",
+            "calls": 34,
+            "self_ms": 1.2245000000000001
+          },
+          {
+            "name": "actor_animation_invoke",
+            "group": "VM",
+            "calls": 29,
+            "self_ms": 1.1528
+          },
+          {
+            "name": "array_collect_roots",
+            "group": "VM",
+            "calls": 19,
+            "self_ms": 1.1082
+          }
+        ],
+        "actor_scopes": [
+          {
+            "slot": 625,
+            "calls": 3185,
+            "self_ms": 13.7893
+          },
+          {
+            "slot": 584,
+            "calls": 913,
+            "self_ms": 11.5992
+          },
+          {
+            "slot": 559,
+            "calls": 916,
+            "self_ms": 5.516900000000001
+          },
+          {
+            "slot": 247,
+            "calls": 1027,
+            "self_ms": 4.8684
+          },
+          {
+            "slot": 380,
+            "calls": 356,
+            "self_ms": 3.8943000000000003
+          }
+        ],
+        "parts": 1
+      }
+    ]
+  }
+}

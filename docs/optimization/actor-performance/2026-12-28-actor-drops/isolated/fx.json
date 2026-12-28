@@ -1,0 +1,237 @@
+{
+  "scope": "Production loop owners and movement sweep in Windows x86 synthetic fixture. Empty/one/fx48/gap48 use complete Begin/End on a sparse 879-slot world. Tail cases isolate the actual final capture and verification rows, scanning 684 additional unrelated live entities as potential children. Every pair verifies all output hashes. No mission FPS measured.",
+  "revisions": {
+    "baseline": {
+      "g_cod1_navigation_world.inc": "55fcb1353cd9c049c5ebbebe2473a5555d3cea1e4ca8f6b05477932154682ef1",
+      "g_cod1_loop_fx_host.inc": "8866b325db93a82699513262cbf7c1e4df02e69e8b74d2fe3f721d851960a678"
+    },
+    "candidate_sha256": "92f4104e94a1325b15b7be6c6aec5a04c520a942ddb96c72eed6e954206af595",
+    "case_sha256": "f3e8e6b0e12c6d04efd6fd29dfbad457d7e3c8bb77bc28aae4280097f5cd6b65",
+    "a_binary": "2063ccd405d055901c98ff0572f9a4b8ad342b3d84232e096206ac9ec2487b0d",
+    "b_binary": "d5dbe8c8a8f95b25bf554c30b5acca2e922ca6051ffb054b229969415cde17b1",
+    "data_sha256": "0076c6f0e504c72ed5bd57a5abb427616aefe084355338600b9b588083d0b28c"
+  },
+  "settings": {
+    "optimization": "MSVC x86 /O2 /fp:precise /MT",
+    "pairs": 32,
+    "warmup_pairs": 2,
+    "order": "AB / BA alternating",
+    "one_core_affinity": true,
+    "entities": 879,
+    "body_bytes": 3128,
+    "warmups_per_scenario": 5,
+    "clock": "QueryPerformanceCounter and QueryThreadCycleTime",
+    "percentages": "median of 32 pairwise reductions relative to A",
+    "criterion": "mechanism only"
+  },
+  "cases": [
+    {
+      "name": "empty",
+      "operations": 360,
+      "fx": 0,
+      "checksum": 1819279388,
+      "microseconds": {
+        "a_median": 12.7078,
+        "b_median": 13.4964,
+        "delta_median": -0.4192,
+        "percent": -3.3076,
+        "mad_pct": 10.774,
+        "ab_percent": -1.9394,
+        "ba_percent": -4.5663,
+        "faster": 13
+      },
+      "cycles": {
+        "a_median": 27508.2708,
+        "b_median": 29080.65,
+        "delta_median": -1051.2014,
+        "percent": -3.9657,
+        "mad_pct": 10.0137,
+        "ab_percent": -1.6042,
+        "ba_percent": -6.2641,
+        "faster": 12
+      }
+    },
+    {
+      "name": "one",
+      "operations": 270,
+      "fx": 1,
+      "checksum": 2458052661,
+      "microseconds": {
+        "a_median": 16.3096,
+        "b_median": 16.7787,
+        "delta_median": -0.6533,
+        "percent": -3.6267,
+        "mad_pct": 16.564,
+        "ab_percent": -8.097,
+        "ba_percent": -0.9808,
+        "faster": 15
+      },
+      "cycles": {
+        "a_median": 34511.6167,
+        "b_median": 36754.1796,
+        "delta_median": -2127.4278,
+        "percent": -6.1916,
+        "mad_pct": 15.1976,
+        "ab_percent": -7.7494,
+        "ba_percent": -5.9972,
+        "faster": 13
+      }
+    },
+    {
+      "name": "fx48",
+      "operations": 54,
+      "fx": 48,
+      "checksum": 203145500,
+      "microseconds": {
+        "a_median": 243.3639,
+        "b_median": 116.1398,
+        "delta_median": 123.3009,
+        "percent": 52.1249,
+        "mad_pct": 6.4231,
+        "ab_percent": 52.9635,
+        "ba_percent": 51.1911,
+        "faster": 32
+      },
+      "cycles": {
+        "a_median": 513803.0093,
+        "b_median": 253139.1481,
+        "delta_median": 251096.7222,
+        "percent": 50.9072,
+        "mad_pct": 6.4735,
+        "ab_percent": 50.8287,
+        "ba_percent": 50.9072,
+        "faster": 32
+      }
+    },
+    {
+      "name": "gap48",
+      "operations": 54,
+      "fx": 48,
+      "checksum": 1335885538,
+      "microseconds": {
+        "a_median": 252.588,
+        "b_median": 229.5843,
+        "delta_median": 22.387,
+        "percent": 8.0799,
+        "mad_pct": 12.4834,
+        "ab_percent": 5.9867,
+        "ba_percent": 12.4298,
+        "faster": 21
+      },
+      "cycles": {
+        "a_median": 514976.8241,
+        "b_median": 489831.3241,
+        "delta_median": 18149.7037,
+        "percent": 3.7698,
+        "mad_pct": 6.9879,
+        "ab_percent": 2.5636,
+        "ba_percent": 4.7003,
+        "faster": 21
+      }
+    },
+    {
+      "name": "tail_empty",
+      "operations": 5000,
+      "fx": 0,
+      "checksum": 0,
+      "microseconds": {
+        "a_median": 0.7225,
+        "b_median": 0.7336,
+        "delta_median": -0.0467,
+        "percent": -6.7965,
+        "mad_pct": 14.6717,
+        "ab_percent": 2.5653,
+        "ba_percent": -11.1311,
+        "faster": 12
+      },
+      "cycles": {
+        "a_median": 1535.9008,
+        "b_median": 1575.5565,
+        "delta_median": -73.1383,
+        "percent": -4.4494,
+        "mad_pct": 11.2719,
+        "ab_percent": 1.5688,
+        "ba_percent": -9.4169,
+        "faster": 13
+      }
+    },
+    {
+      "name": "tail_one",
+      "operations": 800,
+      "fx": 1,
+      "checksum": 1434642931,
+      "microseconds": {
+        "a_median": 5.6167,
+        "b_median": 5.2284,
+        "delta_median": 0.404,
+        "percent": 6.2624,
+        "mad_pct": 9.9552,
+        "ab_percent": 0.3541,
+        "ba_percent": 10.6712,
+        "faster": 20
+      },
+      "cycles": {
+        "a_median": 12065.5125,
+        "b_median": 11230.3775,
+        "delta_median": 905.7119,
+        "percent": 7.4733,
+        "mad_pct": 9.663,
+        "ab_percent": 3.4868,
+        "ba_percent": 10.3495,
+        "faster": 20
+      }
+    },
+    {
+      "name": "tail_fx48",
+      "operations": 48,
+      "fx": 48,
+      "checksum": 1617674496,
+      "microseconds": {
+        "a_median": 268.7146,
+        "b_median": 107.1094,
+        "delta_median": 158.5708,
+        "percent": 59.2621,
+        "mad_pct": 4.8609,
+        "ab_percent": 59.286,
+        "ba_percent": 59.2621,
+        "faster": 32
+      },
+      "cycles": {
+        "a_median": 555538.9375,
+        "b_median": 224267.9375,
+        "delta_median": 329376.0833,
+        "percent": 59.2878,
+        "mad_pct": 4.2812,
+        "ab_percent": 58.4875,
+        "ba_percent": 59.9377,
+        "faster": 32
+      }
+    },
+    {
+      "name": "tail_gap48",
+      "operations": 48,
+      "fx": 48,
+      "checksum": 602930942,
+      "microseconds": {
+        "a_median": 264.3656,
+        "b_median": 252.8031,
+        "delta_median": 2.6635,
+        "percent": 1.1005,
+        "mad_pct": 10.5699,
+        "ab_percent": 4.1366,
+        "ba_percent": -3.8925,
+        "faster": 18
+      },
+      "cycles": {
+        "a_median": 555875.3438,
+        "b_median": 541311.0417,
+        "delta_median": 24926.75,
+        "percent": 4.2106,
+        "mad_pct": 7.9892,
+        "ab_percent": 5.4703,
+        "ba_percent": 0.6863,
+        "faster": 19
+      }
+    }
+  ]
+}
