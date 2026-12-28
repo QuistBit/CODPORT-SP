@@ -249,7 +249,7 @@ def case_evidence(shot, slot, entry, section):
     return rec
 
 
-def evidence(home, pages, baseline=None, requested_size=None, *, static=False, bsp=None, fog=False):
+def evidence(home, pages, baseline=None, requested_size=None, *, static=False, bsp=None, fog=False, seed=None):
     """Analyze the private profile/main directory of a single run."""
     home = Path(home)
     plan = decode((home/"render_test.plan").read_bytes(), pages)
@@ -266,6 +266,12 @@ def evidence(home, pages, baseline=None, requested_size=None, *, static=False, b
     record = dict(schema="render_test_evidence_v1", console_sha256=digest(log),
                   complete=False, errors=errors, warnings=list(dict.fromkeys(warnings)),
                   shots=[], attempted=len(plan))
+    if seed is not None:
+        seeds = [(i, e.get("value")) for i, e in enumerate(parsed) if e["stage"] == "seed"]
+        if len(seeds) != 1 or seeds[0][1] != str(seed) or not selected or seeds[0][0] >= selected[0]:
+            errors.append(dict(reason="seed-mismatch", expected=seed))
+        else:
+            record["rt_seed"] = seed
     if bsp:
         bsp_pages.admission(parsed, bsp, errors)
     for k, s in enumerate(plan):

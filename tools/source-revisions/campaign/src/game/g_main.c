@@ -62,6 +62,30 @@ static unsigned g_actorBenchmarkSeed;
 static int g_actorBenchmarkStart, g_actorBenchmarkDuration;
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
 #include "g_cod1_actor_benchmark_input.inc"
+/* Set once at fresh render_test batch admission. The automated runner
+ * records the seed in the plan metadata and checks the GAME receipt.
+ * Live inspection, campaign levels and save loads keep their own clocks. */
+static unsigned g_renderTestSeed;
+#define C1_RENDER_TEST_SEED g_renderTestSeed
+static unsigned G_RenderTestBatchSeed(const char *map,int restart) {
+	char seed[12],batch[3],exitMode[3];
+	unsigned value=0,digit;
+	int i;
+	if (restart || !map || strcmp(map,"render_test") ||
+	    trap_Cvar_VariableIntegerValue("g_gametype")!=GT_SINGLE_PLAYER ||
+	    trap_Cvar_VariableIntegerValue("savegame_loading")) return 0;
+	trap_Cvar_VariableStringBuffer("rt_batch",batch,sizeof(batch));
+	trap_Cvar_VariableStringBuffer("rt_exit",exitMode,sizeof(exitMode));
+	if (strcmp(batch,"1") || strcmp(exitMode,"1")) return 0;
+	trap_Cvar_VariableStringBuffer("rt_seed",seed,sizeof(seed));
+	if (!seed[0] || seed[0]=='0') return 0;
+	for (i=0;seed[i];++i) {
+		digit=(unsigned)(seed[i]-'0');
+		if (digit>9 || value>(2147483647u-digit)/10u) return 0;
+		value=value*10u+digit;
+	}
+	return value;
+}
 #endif
 #define C1_ACTOR_BENCHMARK_SEED (g_actorBenchmarkActive ? g_actorBenchmarkSeed : 0u)
 
@@ -1585,6 +1609,8 @@ void G_InitGame( int levelTime, int randomSeed, int restart, int coldBotRestart 
 		trap_Cvar_Set("ab_phase", "0");
 		G_Printf("[ActorBench] init seed=%u duration=%d\n", g_actorBenchmarkSeed, g_actorBenchmarkDuration);
 	}
+	g_renderTestSeed = G_RenderTestBatchSeed(map,restart);
+	if (g_renderTestSeed) randomSeed = (int)g_renderTestSeed;
 	{
 		extern void G_Cod1ActorBenchmarkReset(int active);
 		G_Cod1ActorBenchmarkReset(g_actorBenchmarkActive);
@@ -1606,6 +1632,10 @@ void G_InitGame( int levelTime, int randomSeed, int restart, int coldBotRestart 
 
 	/* New no-save GAME epoch seed (initial or fast restart) precedes spawn. */
 	G_Cod1RngOwnerBegin( restart );
+#if defined(C1_RENDER_TEST_SEED)
+	if (g_renderTestSeed && G_Cod1RngOwnerReady())
+		G_Printf("[render_test] stage=seed value=%u\n",g_renderTestSeed);
+#endif
 
 	level.numSecrets = 0;   //----(SA)	added
 
