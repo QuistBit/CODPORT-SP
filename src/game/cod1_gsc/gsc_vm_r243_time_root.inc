@@ -66,6 +66,17 @@ static int r237_owner_current(const GscRuntime *r,uint64_t seal){
  if(!r243_time_root_required_found(r,a))return seal==0;
  return r243_time_root_active_found(r,a)&&seal!=0&&a->incarnation==seal;
 }
+/* Issue only a currently usable stamp. The membership check also
+ * supplies the active binding since no callback separates the two.
+ * A registered but inactive owner can never use legacy storage. */
+static int r237_owner_enter(const GscRuntime *r,uint64_t *stamp){
+ R243TimeRoot *a;
+ if(!r)return 0;
+ a=r243_time_root_find(r);
+ if(!r243_time_root_required_found(r,a)){*stamp=0;return 1;}
+ if(!r243_time_root_active_found(r,a))return 0;
+ *stamp=a->incarnation;return 1;
+}
 static int r237_bucket(const GscRuntime *r){
  R243TimeRoot *a;
  if(!r)return -1;

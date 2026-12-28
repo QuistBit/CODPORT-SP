@@ -33,8 +33,7 @@ static int returning_body_current(GscRuntime *r,Task *t,uint64_t root){
 static int entity_certificate_current(GscRuntime *r,Task *task) {
     GscEntityExecutionCertificate copy;int current;uint64_t time_root;
     if(!task)return 1;
-    time_root=r237_owner_stamp(r);
-    if(!r237_owner_current(r,time_root))return rfail(r,0,"Task has no current time-root allocation");
+    if(!r237_owner_enter(r,&time_root))return rfail(r,0,"Task has no current time-root allocation");
     if(!developer_runtime_current(r))return 0;
     if(!r237_owner_current(r,time_root))return rfail(r,0,"time-root changed during developer validation");
     /* GscMapDeveloperCurrent checks the live campaign program before its
@@ -75,11 +74,12 @@ static int entity_certificate_current(GscRuntime *r,Task *task) {
         if(r->entity_prepare_busy||r->entity_certificate_busy)
             return rfail(r,0,"map execution certificate callback reentered");
         if(checkedAnimationMap && map.receipt==r->anim_data.receipt && map.current==r->anim_data.current){
+            /* The animation check above already fenced this read. */
             current=1;
         }else{
             r->entity_certificate_busy=1;current=map.current(map.receipt);r->entity_certificate_busy=0;
+            if(!r237_owner_current(r,time_root))return rfail(r,0,"time-root changed during map execution certificate");
         }
-        if(!r237_owner_current(r,time_root))return rfail(r,0,"time-root changed during map execution certificate");
         if(r->error[0])return 0;
         if(current!=0&&current!=1)return rfail(r,0,"invalid map execution certificate result");
         if(!current){r54_dirty_mark_task(r,task);entity_task_retire(task);return 0;}

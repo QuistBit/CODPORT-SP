@@ -1325,8 +1325,52 @@ static void string_comparison_cases(void) {
     }
     puts("PASS 144 exact string comparisons with both scalar modes and ordered observers");
 }
+/* Issuing a certificate and checking the new stamp used to make two
+ * independent lookups before any callback. Compare all admitted modes
+ * and invalid bindings, with a second unrelated entry in front. */
+static void root_issue_cases(void){
+    GscRuntime *r=&runtime;
+    R243TimeRoot prefix={0},current={0},other={0};
+    uint64_t stamp;
+    int count=0,ok;
+    assert(!r243_time_root_registry);
+    memset(r,0,sizeof(*r));r->program=&program;
+    assert(!r237_owner_enter(NULL,&stamp));
+    for(unsigned mask=0;mask<1024;mask++){
+        prefix.registry_next=(mask&1)?&current:NULL;
+        r243_time_root_registry=(mask&2)?&prefix:prefix.registry_next;
+        r->r243_controller_enabled=!!(mask&4);
+        r->r243s_profile.enabled=!!(mask&8);
+        r->r243_time_root_teardown=!!(mask&16);
+        current.runtime=r;
+        current.program=(mask&32)?&program:NULL;
+        current.closing=!!(mask&64);
+        current.incarnation=(mask&128)?39:(mask&256)?UINT64_MAX:0;
+        for(int p=0;p<3;p++){
+            r->r243_time_root=p==0?NULL:p==1?&current:&other;
+            if(mask&512)r->program=NULL;else r->program=&program;
+            uint64_t old=r237_owner_stamp(r);
+            ok=r237_owner_current(r,old);
+            stamp=UINT64_MAX;
+            assert(r237_owner_enter(r,&stamp)==ok);
+            if(ok)assert(stamp==old);
+            count++;
+        }
+    }
+    r243_time_root_registry=&current;
+    memset(r,0,sizeof(*r));r->program=&program;
+    r->r243_time_root=&current;r->r243_controller_enabled=1;
+    current.program=&program;current.closing=0;current.incarnation=42;
+    assert(r237_owner_enter(r,&stamp)&&stamp==42);
+    current.incarnation++;
+    assert(!r237_owner_current(r,stamp));
+    r243_time_root_registry=NULL;memset(r,0,sizeof(*r));
+    assert(count==3072);
+    puts("PASS 3072 registration, legacy, binding and teardown combinations, and seal replacement");
+}
 int main(void){
     int m,one=0;
+    root_issue_cases();
     string_comparison_cases();
     boundary_cases();
     statement_cases();
