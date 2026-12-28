@@ -51,19 +51,41 @@ static const char *drawRows[] = {
     "[GSC_FRAME] map=training time=400 frame=19 wall_us=4000.000 slice_us=2000.000 service_us=0.000 yields=0 closed=2 idle_n=0\n",
     "[GSC_FRAME_INVALID] server segment outside frame 20\n"
 };
-static int emitted;
+static int emitted, threadRows;
+static const char *cpuOutput[] = {
+    " time=450 step=50 n=1 due=2 split=1 total_us=2000.000 ",
+    " time=500 step=50 n=2 due=2 split=0 total_us=800.000 ",
+    " time=500 frame=21 wall_us=4000.000 ",
+    " time=550 step=50 n=1 due=1 split=0 total_us=300.000 ",
+    " time=600 step=50 n=1 due=1 split=1 total_us=600.000 "
+};
+static const char *cpuFields[] = {
+    " thread_100ns=8000 thread_cycles=1800000\n",
+    " thread_100ns=3200 thread_cycles=720000\n",
+    " thread_100ns=16000 thread_cycles=3600000\n",
+    " thread_100ns=-1 thread_cycles=270000\n",
+    " thread_100ns=-1 thread_cycles=-1\n"
+};
 static void Com_Printf(const char *format, ...) {
     char text[512];
     va_list args;
     va_start(args, format);
     vsnprintf(text, sizeof(text), format, args);
     va_end(args);
+    if(emitted==10) {
+        assert(threadRows<5 && strstr(text,cpuOutput[threadRows]));
+        assert(strstr(text,cpuFields[threadRows]));
+        ++threadRows;
+        return;
+    }
     if(emitted>=4)assert(emitted<10 && !strcmp(text,drawRows[emitted-4]));
     else assert(!strcmp(text,rows[emitted]));
     ++emitted;
     if(emitted!=10)fputs(text, stdout);
 }
 
+static unsigned cpuCalls, good=3;
+#define SV_PROFILE_THREAD_READ() (++cpuCalls,(svProfileStamp_t){clockUS*4,clockUS*900,good})
 #include "../../src/server/sv_tick_profile.inc"
 
 static void publish(unsigned durationUS) {
@@ -148,6 +170,32 @@ int main(void) {
         svTickProbe.start=clockUS-1;
         clockUS+=50;SV_TickYield();
         SV_ProfileFrameEnd(entry,20);
+    }
+    /* Discard the intentionally invalid segment before starting a fresh
+     * independent series. The optional counters were never queried above. */
+    memset(&svTickProbe,0,sizeof(svTickProbe));
+    assert(!cpuCalls && emitted==10);
+    enabled.integer=2;
+    {
+        uint64_t entry;
+        sv.timeResidual=10; SV_TickOpenPartial(SV_TickEntry(),50);
+        clockUS+=800; SV_TickYield();
+        clockUS+=20000;
+        entry=SV_ProfileFrameStart(); clockUS+=1000;
+        sv.timeResidual=100; SV_TickOpen(SV_TickEntry(),50);
+        clockUS+=1200; SV_TickNext(500);
+        clockUS+=700; publish(100);
+        svs.time=500; clockUS+=1000; SV_ProfileFrameEnd(entry,21);
+        assert(cpuCalls==8 && threadRows==3);
+        sv.timeResidual=50; SV_TickOpen(SV_TickEntry(),50);
+        good=2; clockUS+=200; publish(100);
+        svs.time=550; good=3;
+        sv.timeResidual=10; SV_TickOpenPartial(SV_TickEntry(),50);
+        clockUS+=300; SV_TickYield();
+        enabled.integer=1;
+        sv.timeResidual=50; SV_TickOpen(SV_TickEntry(),50);
+        clockUS+=200; publish(100);
+        assert(cpuCalls==12 && threadRows==5);
     }
     return emitted != 10;
 }

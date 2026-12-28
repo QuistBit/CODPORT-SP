@@ -20,6 +20,27 @@ def parse(data, **options):
 
 
 class ConsoleTimingTests(unittest.TestCase):
+    def test_thread_counters_are_independent_and_optional(self):
+        def sample(row, cpu, cycles):
+            return row.rstrip() + f" thread_100ns={cpu} thread_cycles={cycles}\n".encode()
+
+        data = (sample(tick(1000), 0, 100000) + sample(frame(1000, 1), 156250, -1) +
+                sample(tick(1050), 156250, 70000) + sample(frame(1050, 2), 0, -1) +
+                sample(tick(1100), -1, 99999))
+        q = parse(data, stop=1100)["observed"]
+        self.assertEqual(q["thread_ticks"]["samples"], 2)
+        self.assertEqual(q["thread_ticks"]["cpu_ms"]["zero"], 1)
+        self.assertEqual(q["thread_ticks"]["cpu_ms"]["observed"]["sum"], 15.625)
+        self.assertEqual(q["thread_ticks"]["cycles"]["observed"]["sum"], 170000)
+        self.assertEqual(q["thread_frames"]["cycles"]["unavailable"], 2)
+        self.assertIsNone(q["thread_frames"]["cycles"]["observed"])
+        self.assertEqual(parse(data)["observed"]["thread_ticks"]["cpu_ms"]["unavailable"], 1)
+        self.assertNotIn("thread_ticks", parse(tick(1000))["observed"])
+        for bad in (sample(tick(1000), -2, 1), sample(tick(1000), 0, 1 << 64),
+                    sample(tick(1000), 0, 10) + tick(1050), tick(1000).rstrip() + b" thread_100ns=50\n"):
+            with self.assertRaises(ValueError):
+                parse(bad)
+
     def test_complete_loops_are_separate(self):
         observe = parse(tick(1000, 11500) + frame(1000, 1) + frame(1000, 2) +
                         tick(1050) + frame(1050, 3) + tick(1100, 70000), stop=1100)

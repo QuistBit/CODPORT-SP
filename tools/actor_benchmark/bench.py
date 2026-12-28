@@ -19,6 +19,7 @@ import time
 
 from build import CASES, COUNTS, MAX_ACTORS, install
 from report import Profile, require, stats
+from campaign_log import extract
 from bench_progress import Progress, batches
 # build.py adds the existing diagnostic tools directory to the import path.
 from run import MODULES, assets, resolution, store
@@ -162,6 +163,8 @@ def retry_start(args):
     args.software = conf["software"]
     args.commands = conf.get("commands", "legacy")
     require(args.commands in ("legacy", "fixed", "stationary"), "unknown player command mode")
+    args.thread_clock = conf.get("thread_clock", False)
+    require(type(args.thread_clock) is bool, "invalid saved thread option")
     args.clock_offset = conf.get("clock_offset", 0)
     require(clock_valid(args.clock_offset), "invalid saved clock offset")
     args.resolution = resolution("x".join(map(str, conf["resolution"])))
@@ -263,7 +266,7 @@ def command(args, folder, case, count):
                com_introplayed=1, com_recommendedSet=1, r_fullscreen=0, r_mode=-1,
                r_customwidth=width, r_customheight=height, r_ignorehwgamma=1,
                r_picmip=1, r_cod1NativeXModel=3, sv_fps=20, com_maxfps=args.cap,
-               sv_gscTickProfile=1, g_skill=1, ab_batch=1,
+               sv_gscTickProfile=2 if getattr(args, "thread_clock", False) else 1, g_skill=1, ab_batch=1,
                ab_case=case, ab_count=count, ab_seed=args.seed, ab_exit=1,
                ab_duration=args.warmup + args.duration)
     offset = getattr(args, "clock_offset", 0)
@@ -375,6 +378,12 @@ def trial(args, folder, case, count, repeat):
         frames = frame_times(text, *rec["window"])
         require(frames, "missing measured frames, check com_speeds 4 support")
         rec["frame_ms"] = frames
+    if getattr(args, "thread_clock", False):
+        measured = extract(text.encode("latin1"), "actor_benchmark", "other",
+                           start=rec["window"][0], stop=rec["window"][1])["observed"]
+        for key in ("thread_ticks", "thread_frames"):
+            require(key in measured, "missing " + key + ", check sv_gscTickProfile 2 support")
+            rec[key] = measured[key]
     if args.profile:
         p = Profile(folder/"main/actor_profile.bin")
         require(p.mode == args.profile, "unexpected profile mode")
@@ -408,6 +417,8 @@ def run(args):
                  source=args.source, archives=original, trials=records)
     if args.commands != "legacy":
         bench["settings"]["commands"] = args.commands
+    if getattr(args, "thread_clock", False):
+        bench["settings"]["thread_clock"] = True
     if args.clock_offset:
         bench["settings"]["clock_offset"] = args.clock_offset
     if args.retry:
@@ -459,6 +470,8 @@ def options(argv=None):
     p.add_argument("--resolution", type=resolution, default=(960, 540))
     p.add_argument("--cap", type=int, default=60)
     p.add_argument("--profile", type=int, choices=range(4), default=0)
+    p.add_argument("--thread-clock", action="store_true",
+                   help="sample foreground thread CPU time and cycles once per segment and frame")
     p.add_argument("--commands", choices=("fixed", "legacy", "stationary"), default="fixed",
                    help="fixed input per tick, stationary leader even in follow, or legacy client input")
     p.add_argument("--clock-offset", type=int, default=0,
@@ -485,6 +498,8 @@ def options(argv=None):
         args.duration = 11000 if "cover" in args.case else 6000
     if not (0 < args.repeat <= 100 and 0 < args.seed < 2**31 and 1 <= args.cap <= 1000 and args.timeout > 0):
         p.error("invalid repeat count, seed, cap or timeout")
+    if args.thread_clock and args.profile:
+        p.error("--thread-clock requires --profile 0, use separate runs for instrumented timings")
     if not clock_valid(args.clock_offset):
         p.error("clock offset must be in 0..3600000 ms, aligned to 50 ms")
     if min(args.count) < 0 or max(args.count) > MAX_ACTORS:

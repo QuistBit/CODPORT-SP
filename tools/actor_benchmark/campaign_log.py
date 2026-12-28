@@ -17,12 +17,13 @@ from report import require, stats
 MAP = r"[a-zA-Z0-9_./-]{1,96}"
 CLOCK = r"-?[0-9]{1,11}"
 US = r"[0-9]{1,12}(?:\.[0-9]{1,6})?"
+THREAD = r"(?: thread_100ns=(-1|[0-9]{1,20}) thread_cycles=(-1|[0-9]{1,20}))?"
 TICK = re.compile(rf"\[GSC_TICK\] map=({MAP}) active=([01]) time=({CLOCK}) step=(\d+) "
                   rf"n=(\d+) due=(\d+) split=(\d+) total_us=({US}) publish_us=({US}) "
-                  rf"idle_us=({US}) idle_n=(\d+) segments=(\d+) max_segment_us=({US}) partial_calls=(\d+)")
+                  rf"idle_us=({US}) idle_n=(\d+) segments=(\d+) max_segment_us=({US}) partial_calls=(\d+)" + THREAD)
 FRAME = re.compile(rf"\[GSC_FRAME\] map=({MAP}) time=({CLOCK}) frame=({CLOCK}) wall_us=({US})"
                    rf"(?: slice_us=({US}) service_us=({US}) yields=([0-9]{{1,10}}) closed=([0-9]{{1,10}})"
-                   rf" idle_n=([0-9]{{1,10}}))?")
+                   rf" idle_n=([0-9]{{1,10}}))?" + THREAD)
 DEPLOY = re.compile(r"^(?:\^[0-9])?\s*SWAP PARACHUTES\s*$")
 PLATFORMS = ("windows-x86", "steam-deck", "droiddeck-fex", "other")
 
@@ -83,10 +84,15 @@ def read_log(data, wanted):
             markers = 0
             continue
         stamp = int(m[3] if step else m[2])
+        counters = m.groups()[-2:]
+        thread = None if counters[0] is None else tuple(map(int, counters))
+        if thread and max(thread) >= 1 << 64:
+            errors.append(ix)
+            continue
         if step:
             if window is None or (window["ticks"] and stamp <= window["ticks"][-1][0]):
                 window = {"ticks": [], "frames": [], "tick_ends": [], "slices": [], "deploy": [],
-                          "meta": meta.copy()}
+                          "thread_ticks": [], "thread_frames": [], "meta": meta.copy()}
                 records.append(window)
             dt, n, due, split = map(int, m.group(4, 5, 6, 7))
             total, publish, idle = map(float, m.group(8, 9, 10))
@@ -96,6 +102,7 @@ def read_log(data, wanted):
             if markers:
                 window["deploy"].extend([stamp] * markers)
                 markers = 0
+            window["thread_ticks"].append(thread)
             window["ticks"].append((stamp, total, dt, n, due, split, publish, idle))
         elif window is not None:
             wall = float(m[4])
@@ -121,6 +128,7 @@ def read_log(data, wanted):
             if window["slices"] and (window["slices"][-1] is None) != (part is None):
                 errors.append(ix)
             window["slices"].append(part)
+            window["thread_frames"].append(thread)
             window["frames"].append((stamp, wall, int(m[3])))
             window["tick_ends"].append(len(window["ticks"]))
     return records, errors
@@ -197,6 +205,21 @@ def completed_steps(record, start, stop, limit=5):
     return result
 
 
+def thread_distribution(series):
+    """Report CPU time and cycles independently, without turning a failed
+    counter into zero work or interpreting wall-minus-CPU as measured waits.
+    """
+    if not any(row is not None for row in series):
+        return None
+    require(all(row is not None for row in series), "mixed thread-clock mode within window")
+    out = {"samples": len(series)}
+    for index, key, scale in ((0, "cpu_ms", .0001), (1, "cycles", 1.)):
+        values = [row[index] for row in series if row[index] >= 0]
+        out[key] = dict(unavailable=len(series)-len(values), zero=values.count(0),
+                        observed=stats(values, scale) if values else None)
+    return out
+
+
 def interval(record, start, stop):
     ticks = [x for x in record["ticks"] if start <= x[0] < stop]
     frames = [x for x in record["frames"] if start <= x[0] < stop]
@@ -207,8 +230,15 @@ def interval(record, start, stop):
             "tick window has gaps or different step sizes")
     require(all(b[2] == a[2]+1 and b[0] >= a[0] for a, b in zip(frames, frames[1:])),
             "frame sequence interrupted")
-    return dict(window_ms=[start, stop], step_ms=step, engine_tick_ms=distribution(ticks, True),
-                frame_ms=distribution(frames, False), frame_work=completed_steps(record, start, stop))
+    result = dict(window_ms=[start, stop], step_ms=step, engine_tick_ms=distribution(ticks, True),
+                  frame_ms=distribution(frames, False), frame_work=completed_steps(record, start, stop))
+    for key in ("ticks", "frames"):
+        series = [sample for row, sample in zip(record[key], record.get("thread_"+key, ()))
+                  if start <= row[0] < stop]
+        counts = thread_distribution(series)
+        if counts:
+            result["thread_"+key] = counts
+    return result
 
 
 def extract(data, name, platform, run=None, start=None, stop=None, deployment=False):

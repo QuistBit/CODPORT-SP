@@ -208,6 +208,18 @@ class ActorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify(ok, False)
 
+    def test_thread_clock_is_opt_in(self):
+        opts = ["--port", ".", "--game", ".", "--out", ".", "--source", "test",
+                "--commands", "stationary", "--clock-offset", "117300", "--software"]
+        for flags, value in (([], "1"), (["--thread-clock"], "2")):
+            args = bench.options(opts + flags)
+            cmd = bench.command(args, args.out, "follow", 16)
+            self.assertEqual(cmd[cmd.index("sv_gscTickProfile")+1], value)
+            self.assertEqual(cmd[cmd.index("com_speeds")+1], "4")
+            self.assertLessEqual(cmd.count("+set") + 2, 32)
+        with self.assertRaises(SystemExit):
+            bench.options(opts + ["--profile", "1", "--thread-clock"])
+
     def test_stationary_follow(self):
         opts = ["--port", ".", "--game", ".", "--out", ".", "--source", "test",
                 "--commands", "stationary", "--clock-offset", "117300",
