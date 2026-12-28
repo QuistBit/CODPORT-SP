@@ -214,6 +214,34 @@ def brush_pose(shot, plan, game):
     return dict(origin=origin, angles=angles, forward=forward)
 
 
+def brush_index(text):
+    return int(text) if isinstance(text, str) and re.fullmatch(r"[0-9]{1,10}", text) else -1
+
+
+def brush_source(event):
+    """Distinguish a raw BSP material index from a registered renderer handle."""
+    index = brush_index(event.get("surface"))
+    count = brush_index(event.get("surfaceCount"))
+    soup = brush_index(event.get("soup"))
+    material = brush_index(event.get("bspMaterial"))
+    name = event.get("bspName", "")
+    if (not 0 <= index < count <= 0x7fffffff or not index <= soup <= 0x7fffffff or
+            not 0 <= material <= 65535 or not isinstance(name, str) or
+            not name or name in ("-", "<default>") or name.strip() != name or len(name) >= 64 or
+            not all(isinstance(event.get(k), str) and re.fullmatch(r"[0-9a-fA-F]{8}", event[k])
+                    for k in ("flags", "contents"))):
+        return None
+    flags = int(event["flags"], 16)
+    if event["stage"] == "brush_skip":
+        reason = "nodraw" if flags & 0x80 else "skip" if flags & 0x200 else "sky-skip" if flags & 4 else ""
+        if (not reason or event.get("material") != "-1" or event.get("shader") != "-" or
+                event.get("default") != "-1" or event.get("reason") != reason):
+            return None
+    elif flags & 0x280 or event.get("reason") != "queued" or event.get("default") not in ("0", "1"):
+        return None
+    return count, soup-index
+
+
 def brush_observation(shot, entry, source, section, serial, errors, case_evidence, placement, view):
     result = case_evidence(shot, shot.slot, entry, section)
     result.update(bsp_plan=placement, bsp_view=view, route="inline")
@@ -222,11 +250,13 @@ def brush_observation(shot, entry, source, section, serial, errors, case_evidenc
     client = result.get("client") or {}
     snapshot = result.get("snapshot") or {}
     if (game.get("name") != model or game.get("model") != model[1:] or
+            client.get("name", entry.name) != entry.name or client.get("serial", serial) != serial or
             game.get("source") != placement.get("source") or
             game.get("class") != placement.get("class") or
             game.get("pose") != ("move" if shot.zone == "B" else "source")):
         errors.append(dict(shot=shot.label, reason="brush-binding"))
         result["flags"].append("brush-binding")
+        result["outcome"] = "unavailable"
         return result
     try:
         result["expected_pose"] = brush_pose(shot, placement, game)
@@ -237,20 +267,81 @@ def brush_observation(shot, entry, source, section, serial, errors, case_evidenc
         return result
     if view.get("cluster") == "-1" or view.get("cell") == "-1":
         result["flags"].append("camera-outside-bsp")
-    draws = [e for e in section if e["stage"] == "brush_draw" and e.get("serial") == serial
-             and e.get("map") == source["path"] and e.get("model") == model
-             and e.get("ent") == game.get("ent") and e.get("handle") == client.get("handle")
-             and e["line"] > placement["line"] and e["line"] > snapshot.get("line", 0)
-             and vector_match(game.get("xyz"), e.get("xyz"), 0.125)
-             and vector_match(game.get("forward"), e.get("forward"))]
+    samples = [e for e in section if e["stage"] in ("brush_draw", "brush_skip")
+               and e.get("serial") == serial and e.get("map") == source["path"] and e.get("model") == model
+               and e.get("ent") == game.get("ent") and e.get("handle") == client.get("handle")
+               and e["line"] > placement["line"] and e["line"] > snapshot.get("line", 0)
+               and vector_match(game.get("xyz"), e.get("xyz"), 0.125)
+               and vector_match(game.get("forward"), e.get("forward"))]
     if (snapshot.get("model") != model[1:] or client.get("received") != "1" or
-            client.get("submitted") != "1" or client.get("route") != "brush" or not draws):
+            client.get("submitted") != "1" or client.get("route") != "brush"):
         result["flags"].append("brush-submission-unobserved")
         result["outcome"] = "unavailable"
         return result
-    result.update(brush_surfaces=draws, renderer=draws[-1], outcome="attention", status="PARTIAL",
-                  materials=sorted({(d["material"], d["shader"]) for d in draws}))
-    result["flags"].append("brush-sampled-pose")
+
+    # Legacy captures contain only registered draw material/shader pairs.
+    # A default shader remains a real finding, including on a mixed brush.
+    draws = [e for e in samples if e["stage"] == "brush_draw"]
+    skips = [e for e in samples if e["stage"] == "brush_skip"]
+    if (any(e.get("default") == "1" or e.get("shader") == "<default>" for e in draws)
+            and "renderer/default-shader" not in result["flags"]):
+        result["flags"].append("renderer/default-shader")
+    if any(brush_index(e.get("surface")) < 0 or brush_index(e.get("material")) < 0 or
+           not e.get("shader") or e["shader"] == "-" for e in draws):
+        result["flags"].append("brush-material-invalid")
+        result["outcome"] = "unavailable"
+        return result
+    raw = {"soup", "bspMaterial", "surfaceCount", "bspName", "flags", "contents"}
+    marked = [e for e in samples if e["stage"] == "brush_skip" or not raw.isdisjoint(e)]
+    if marked and client.get("name") != entry.name:
+        result["flags"].append("brush-binding")
+        result["outcome"] = "unavailable"
+        return result
+    reported = {(e.get("material"), e.get("shader"), e.get("default"))
+                for e in result.get("renderer_samples", [])
+                if e.get("route") == "brush" and e.get("serial") == serial
+                and e["line"] > placement["line"] and e["line"] > snapshot.get("line", 0)
+                and vector_match(game.get("xyz"), e.get("xyz"), 0.125)
+                and vector_match(game.get("forward"), e.get("forward"))}
+    if marked and any((e["material"], e["shader"], e.get("default")) not in reported for e in draws):
+        result["flags"].append("brush-material-mismatch")
+        result["outcome"] = "unavailable"
+        return result
+    ranges = {brush_source(e) for e in marked}
+    skipped = {brush_index(e.get("surface")) for e in skips}
+    drawn = {brush_index(e.get("surface")) for e in draws}
+    sources = {(e.get("surface"), e.get("bspMaterial"), e.get("bspName"), e.get("flags"),
+                e.get("contents")) for e in marked}
+    # Repeated reports for one surface are valid. A BSP material index must
+    # still identify exactly one (name, flags, contents) tuple across surfaces.
+    conflicting = len({v[1:] for v in sources}) != len({v[1] for v in sources})
+    if marked and (len(marked) != len(samples) or None in ranges or len(ranges) != 1 or
+                   skipped & drawn or conflicting or len(sources) != len(skipped | drawn)):
+        result["flags"].append("brush-source-invalid")
+        result["outcome"] = "unavailable"
+        return result
+    if marked:
+        result["bsp_materials"] = sorted({(e["bspMaterial"], e["bspName"]) for e in marked})
+    if skips:
+        result["brush_skips"] = skips
+        result["flags"].extend(sorted({"brush-" + e["reason"] for e in skips}))
+    if draws:
+        result.update(brush_surfaces=draws, renderer=draws[-1], outcome="attention", status="PARTIAL",
+                      materials=sorted({(d["material"], d["shader"]) for d in draws}))
+        result["flags"].append("brush-sampled-pose")
+    else:
+        route = result.get("renderer") or {}
+        # A culled mixed brush may have some skipped surfaces and no draws.
+        # Only a complete, matching set explains the whole missing geometry.
+        total = next(iter(ranges))[0] if skips else 0
+        if (not skips or len(skipped) != total or
+                route.get("route") != "brush-skip" or route.get("material") != "-1" or
+                route.get("shader") != "-" or route.get("default") != "-1" or
+                route.get("serial") != serial or route["line"] <= max(placement["line"], snapshot.get("line", 0)) or
+                not vector_match(game.get("xyz"), route.get("xyz"), 0.125) or
+                not vector_match(game.get("forward"), route.get("forward")) or result.get("materials")):
+            result["flags"].append("brush-submission-unobserved")
+        result.update(outcome="unavailable", status="NOT_TESTED")
     if placement.get("clear") != "1":
         result["flags"].append("camera-path-obstructed")
     if game.get("class") == "trigger_use":
