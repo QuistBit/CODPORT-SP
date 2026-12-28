@@ -354,7 +354,7 @@
       },
       {
         "hot": true,
-        "anchor": "if(!results_return(r,task,&undefined,0,entryRead))return 0;",
+        "anchor": "if(!results_return(r,task,&undefined,0,entryRead,&nextRead))return 0;",
         "before": "C1PERF_WORK(\"gs_step_return\",1);"
       },
       {

@@ -1472,6 +1472,68 @@ static void boundary_cases(void){
     }
     puts("PASS nested transfers, budget, parent array captures and R237 sleep/notify order");
 }
+/* Compare the same nested calls with and without map storage. Only
+ * ordinary classic scalar returns can share the caller's final check.
+ * Advance both programs through the actual evaluator and task epilogue. */
+static Counts pop_trial(int storage,int path,int mode){
+    Task*t=setup_pair();
+    Value result={0};
+    GscBreakdown55 scope={0};
+    int budget=8000;
+    assemble(mode);
+    runtime.readonly_context.developer_after_program=program_pair;
+    runtime.lifetime_enabled=runtime.r243_thread_start_enabled=1;
+    runtime.r237_frame_buckets_enabled=runtime.r238_array_value_cow_enabled=1;
+    runtime.expand_map_tasks=storage;
+    runtime.lifetime_tasks[0]=t;runtime.r237_next_insertion=1;
+    if(path==1)runtime.native_readonly_scan=0;
+    if(path==2){scope.clock=clock_read;runtime.r55_breakdown_scope=&scope;}
+    if(path==3)runtime.readonly_context.developer_after_program=NULL;
+    if(path==4)t->map_certificate.current=foreign_map;
+    if(path==5)t->certificate.current=runtime.readonly_context.vehicle_current=foreign_actor;
+    if(path==6)t->certificate.serial=0;
+    if(path==7)instructions[6].expr=4; /* self requires the full return fences */
+    if(path==8)instructions[6].expr=5; /* host read, followed by a fresh validation */
+    assert(push_frame(&runtime,t,0,NULL,0,&t->initial_self,0));
+    t->initial_thread_result=&result;
+    assert(run_task_results(&runtime,t,&budget));
+    if(mode==WAIT_ARGUMENT){
+        int before=actors;
+        assert(t->depth==2&&t->status==TASK_SLEEP);
+        live=0;t->status=TASK_READY;
+        assert(!run_task_results(&runtime,t,&budget)&&t->context_retired&&actors>before);
+        assert(result.kind==V_UNDEFINED);
+    }else{
+        assert(result.kind==V_NUMBER&&result.number==1);
+        assert(!t->context_retired);
+        if(path==8)assert(host_reads==4);
+    }
+    assert(!t->depth&&t->status==TASK_DEAD&&!runtime.error[0]);
+    assert(path==2?(ticks>0&&!scope.failures):!ticks);
+    if(runtime.classic_spare){
+        assert(storage&&path!=1&&path!=2);
+        GSC_RUNTIME_FREE(runtime.classic_spare);
+        runtime.classic_spare=NULL;
+    }
+    runtime.r55_breakdown_scope=NULL;t->initial_thread_result=NULL;
+    return (Counts){owners,actors,allocations,8000-budget};
+}
+static void pop_cases(void){
+    static const int modes[]={EMPTY_RETURN,FOUR_ARGUMENTS,METHOD_ONE,METHOD_FOUR,WAIT_ARGUMENT};
+    int pairs=0;
+    for(int k=0;k<5;k++)for(int path=0;path<=8;path++){
+        if((path==7||path==8)&&modes[k]!=FOUR_ARGUMENTS)continue;
+        if(modes[k]==WAIT_ARGUMENT&&path)continue;
+        Counts a=pop_trial(0,path,modes[k]),b=pop_trial(1,path,modes[k]);
+        int shared=(!path||path==8)&&modes[k]!=WAIT_ARGUMENT?4:0;
+        assert(a.steps==b.steps&&a.maps-b.maps==shared&&a.certs-b.certs==shared);
+        assert(shared?a.reads>b.reads:a.reads==b.reads);
+        ++pairs;
+    }
+    memset(&runtime,0,sizeof(runtime));
+    memset(&program,0,sizeof(program));
+    printf("PASS %d caller checks across ordinary returns, methods, host reads, observer and waits\n",pairs);
+}
 static void statement_cases(void){
     for(int k=0;k<=15;k++) {
         Counts a=statement_trial(k,0,0,8000),b=statement_trial(k,1,0,8000);
@@ -1778,6 +1840,7 @@ int main(void){
     string_comparison_cases();
     boundary_cases();
     statement_cases();
+    pop_cases();
     composite_program_cases();
     actor_bound_cases();
     numeric_cases();

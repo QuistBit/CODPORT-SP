@@ -48,7 +48,8 @@ typedef struct {
 static struct {unsigned actors;Cod1ActorPrepassRecord rows[COD1_ACTOR_RECORD_CAPACITY];} cod1ActorPrepassRecords;
 static struct {
     unsigned placedRows,accountedRows,prepassReady,prepassRows;
-    uint64_t epoch;
+    unsigned runComplete;
+    uint64_t epoch,receipt;
     cod1ActorBootstrapRow_t rows[COD1_ACTOR_CAPACITY];
 } cod1ActorPrefix;
 static struct {unsigned invalid,sealed,unaccountedRows,constructorRows;} cod1AiDomain;
@@ -98,7 +99,23 @@ int main(void){
         memset(&cod1ActorPrefix,0,sizeof(cod1ActorPrefix));
         memset(cod1ActorRecordOwners,0,sizeof(cod1ActorRecordOwners));
         memset(cod1PrepassFieldSealed,0,sizeof(cod1PrepassFieldSealed));
-        cod1ActorPrefix.placedRows=cod1ActorPrefix.accountedRows=count;
+        {
+            GscMapExecutionCertificate active={39,Cod1ActorBspCohortCurrent};
+            cod1ActorPrefix.receipt=39;
+            assert(!G_Cod1NativeAnimationCohort(active));
+            cod1ActorPrefix.runComplete=1;
+            assert(G_Cod1NativeAnimationCohort(active));
+            active.current=Cod1NodeScriptMapCurrent;
+            assert(!G_Cod1NativeAnimationCohort(active));
+            active.current=Cod1ActorBspCohortCurrent;
+            active.receipt=40;
+            assert(!G_Cod1NativeAnimationCohort(active));
+            active.receipt=cod1ActorPrefix.receipt=0;
+            assert(!G_Cod1NativeAnimationCohort(active));
+            active.receipt=cod1ActorPrefix.receipt=39;
+            cod1ActorPrefix.placedRows=cod1ActorPrefix.accountedRows=count;
+            assert(!G_Cod1NativeAnimationCohort(active));
+        }
         cod1ActorPrefix.prepassReady=cod1AiDomain.sealed=1;
         cod1ActorPrefix.epoch=87;
         cod1ActorPrepassRecords.actors=cod1ActorPrefix.prepassRows=cod1AiDomain.constructorRows=records;

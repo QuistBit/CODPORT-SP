@@ -711,8 +711,8 @@ script_call:
                 (e->kind==E_METHOD_CALL&&(e->receiver_binding_kind==GSC_RECEIVER_TARGET_LOCAL_SCRIPT||
                  e->receiver_binding_kind==GSC_RECEIVER_TARGET_QUALIFIED_SCRIPT));
             if(node->phase==RESULTS_CALL_READY) {
-                /* The resumed frame took a new entry guard after the
-                 * callee popped. Only the returned Value is copied here. */
+                /* Entry validated the resumed caller. An ordinary scalar
+                 * pop can carry the last read covering this same caller. */
                 memset(&value,0,sizeof(value));value=node->a;
                 localOnly=results_local_read(r,nativeRead);
                 done=1;break;
@@ -1090,7 +1090,10 @@ static int results_eval_data(GscRuntime *r,Task *task,Frame *f,int expression,Va
     *entryRead=0;
     return results_eval_continuation(r,task,f,expression,out,line,budget,checked,entryRead);
 }
-static int results_return(GscRuntime *r,Task *task,const Value *value,int line,int entryRead) {
+static int results_actor_statement(GscRuntime *,Task *,const ResultsTask *,int);
+static int results_return(GscRuntime *r,Task *task,const Value *value,int line,int entryRead,int *nextRead) {
+    int ordinary;
+    *nextRead=0;
     ResultsTask *state=task->results;int frame=task->depth-1,consumed;Value returned=*value;
     consumed=frame>0&&state->node_count&&
         state->nodes[state->node_count-1].frame==frame-1&&
@@ -1118,7 +1121,7 @@ static int results_return(GscRuntime *r,Task *task,const Value *value,int line,i
      * at this depth can reuse it directly. Retirement discards the whole
      * continuation before a task slot is acquired again. */
     results_clear_statement(state,frame,-1);
-    if(!r243_pop_normal_frame(r,task,line))return 0;
+    if(!r243_pop_with_scope(r,task,line,&ordinary))return 0;
     if(frame==0 && task->initial_thread_result && !task->context_retired)*task->initial_thread_result=returned;
     if(task->depth&&state->node_count) {
         ResultsNode *node=&state->nodes[state->node_count-1];
@@ -1126,6 +1129,12 @@ static int results_return(GscRuntime *r,Task *task,const Value *value,int line,i
             node->a=returned;node->phase=RESULTS_CALL_READY;
         }
     }
+    /* The final native read already checked each caller, including all
+     * receivers and ancestor paths. The ordinary pop only removes its
+     * own frame. The scalar goes to a, never to the guarded b or receiver.
+     * A captured function, observer or postinit always requires a new read. */
+    if(frame>0&&ordinary&&local)
+        *nextRead=results_actor_statement(r,task,state,entryRead);
     return 1;
 }
 static int results_mutation(GscRuntime *r,int lhs,int op,const Value *current,const Value *arg,int line,Value *out) {
@@ -1452,7 +1461,7 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
                 state->active[statementFrame]=1;p->boundary=1;p->instruction=f->classic->loops[f->loop_count-1].owner;
             } else if(f->pc>=fun->end) {
                 Value undefined;memset(&undefined,0,sizeof(undefined));
-                if(!results_return(r,task,&undefined,0,entryRead))return 0;
+                if(!results_return(r,task,&undefined,0,entryRead,&nextRead))return 0;
                 continue;
             } else {
                 int next_pc=developer_skip_region(g,f->pc);
@@ -1484,7 +1493,7 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
           case I_RETURN:
             if(i->expr>=0)status=results_eval_data(r,task,f,i->expr,&p->value,i->line,budget,&entryRead);
             if(status==1) {
-                if(!results_return(r,task,&p->value,i->line,entryRead))return 0;
+                if(!results_return(r,task,&p->value,i->line,entryRead,&nextRead))return 0;
                 continue;
             }
             break;
@@ -1676,7 +1685,8 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
          * loop condition, then clear them with the rest of this statement. */
         /* I_JZ and I_SET use the final read after expression evaluation,
          * never the guard preceding a host call. All other effects and
-         * every frame push, pop, yield or loop boundary discard the read. */
+         * every frame push, yield or loop boundary discard the read.
+         * Returns above use the explicit ordinary-pop result. */
         if(!p->boundary&&entryRead&&
            (i->kind==I_EMPTY||i->kind==I_JUMP||i->kind==I_BREAK||i->kind==I_CONTINUE||
             i->kind==I_JZ||(i->kind==I_SET&&results_plain_local(r,f,i,&p->value))))

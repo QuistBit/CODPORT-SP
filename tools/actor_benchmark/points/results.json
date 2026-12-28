@@ -106,6 +106,11 @@
         "hot": true,
         "anchor": "if(consumed&&returned.kind==V_LEVEL)return rfail(r,line,\"whole level result is unsupported\");",
         "after": " if(!local){C1PERF_WORK(\"guard_call_return_out\",1);}"
+      },
+      {
+        "hot": true,
+        "anchor": "        *nextRead=results_actor_statement(r,task,state,entryRead);",
+        "after": "\n    if(*nextRead){C1PERF_WORK(\"guard_return_shared\",1);}"
       }
     ]
   },
@@ -142,7 +147,7 @@
   },
   {
     "path": "game/cod1_gsc/gsc_vm_r243_controller_return.inc",
-    "name": "r243_pop_normal_frame",
+    "name": "r243_pop_with_scope",
     "group": "VM",
     "actor": "-1",
     "metrics": [

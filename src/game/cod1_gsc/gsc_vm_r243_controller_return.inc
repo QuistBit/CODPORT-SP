@@ -28,8 +28,11 @@ static int r243_init_return_current(void*context){
 static int r243_postinit_return(const GscRuntime *r,const Func *fn){
  return r->r243_controller_enabled&&!strcmp(r->program->modules[fn->module],"animscripts/init")&&!strcmp(fn->name,"main");
 }
-static int r243_pop_normal_frame(GscRuntime*r,Task*t,int line){
+/* Report only an ordinary, callback-free classic pop. Other successful
+ * returns can execute INIT fragments and require new caller validation. */
+static int r243_pop_with_scope(GscRuntime*r,Task*t,int line,int*ordinary){
  Frame*f;const Func*fn;R243InitReturnLease l;Value self;char error[384];int ok;
+ if(ordinary)*ordinary=0;
  if(!r||!t||t->status!=TASK_READY||t->depth<=0)return rfail(r,line,"normal return has no live frame");
  f=t->frames+t->depth-1;fn=r->program->funcs+f->fn;
  if(r->r243s_profile.enabled){
@@ -48,6 +51,9 @@ static int r243_pop_normal_frame(GscRuntime*r,Task*t,int line){
  if(placed_return_matches(r,t,f->fn))return placed_return_pop(r,t,line);
  if(!r243_postinit_return(r,fn)){
 #ifdef GSC_CLASSIC_FRAME_FINISH
+#if defined(GSC_FRAME_LIBC_FREE)
+  if(ordinary&&f->classic&&!f->compact&&f->allocation&&classic_frame_lane(r,t))*ordinary=1;
+#endif
   classic_frame_finish(r,t,f);
 #endif
   frame_release(f);--t->depth;return 1;
@@ -77,4 +83,7 @@ static int r243_pop_normal_frame(GscRuntime*r,Task*t,int line){
 retired:
  r->r243_controller_callback_busy=0;if(!r->error[0])rfail(r,line,"postinit return context retired after actual pop");
 failed:--t->host_entry_pins;return 0;
+}
+static int r243_pop_normal_frame(GscRuntime*r,Task*t,int line){
+ return r243_pop_with_scope(r,t,line,NULL);
 }

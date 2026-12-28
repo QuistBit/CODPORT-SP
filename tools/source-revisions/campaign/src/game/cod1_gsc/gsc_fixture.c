@@ -39,6 +39,7 @@
 #endif
 #ifndef GSC_RUNTIME_FREE
 #define GSC_RUNTIME_FREE free
+#define GSC_FRAME_LIBC_FREE 1
 #endif
 
 #define MAX_SOURCE 131072
