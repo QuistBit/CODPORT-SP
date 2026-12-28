@@ -7,6 +7,22 @@
     "wrap": false,
     "metrics": [
       {
+        "anchor": "C1NWAmmoRead ammo={0};",
+        "after": "unsigned c1nwStatic=0,c1nwProjected=0;"
+      },
+      {
+        "anchor": "projectionChecked=1;",
+        "after": "++c1nwStatic;"
+      },
+      {
+        "anchor": "if((!projectionChecked&&!Cod1PathProjectionRecord(&v.ref))||",
+        "before": "if(projectionChecked)++c1nwProjected;"
+      },
+      {
+        "anchor": "if((int)slot>=cod1NavigationWorld.count)return 1;",
+        "before": "if((int)slot>=cod1NavigationWorld.count){C1PERF_WORK(\"nav_idle_rows\",c1nwStatic);C1PERF_WORK(\"nav_projected_once\",c1nwProjected);}"
+      },
+      {
         "anchor": "v.player=G_Cod1PlayerLifetimeValue(&v.ref);\n  if(!v.player.completion||!G_Cod1PlayerLifetimeSameCompleted(&v.player)",
         "before": "(action==C1NW_CURRENT?C1PERF_BEGIN(\"PathNodes\",\"C1NW_PlayerCurrent\",(int)slot):action==C1NW_CAPTURE?C1PERF_BEGIN(\"PathNodes\",\"C1NW_PlayerCapture\",(int)slot):C1PERF_BEGIN(\"PathNodes\",\"C1NW_PlayerRow\",(int)slot));",
         "after": "?(C1PERF_END(),1):(C1PERF_END(),0)",

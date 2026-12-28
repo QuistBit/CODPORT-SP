@@ -15,7 +15,13 @@ HEADER=r"""
 #include "../qcommon/cod1_model_read.h"
 #include "g_cod1_navigation_world.h"
 static int scans,compared,adjacent,sideReads,probeReads,bodyReads,scriptReads,failures;
+static int healthScans;
+static void changeSavedHealth(void);
+static void selectDuringRead(void);
+static int lateActor;
+static GscEntityRef lateOwner;
 static int agreement,fallbackMutation,gapMutation,forgedModel,selectedSlot,selectedReads;
+static int projectionReads;
 static uint64_t activeReceipt;
 static struct {unsigned bodyByEntity[MAX_GENTITIES];} cod1MapTrees;
 static struct {int born;} scriptModelThreads[MAX_GENTITIES];
@@ -29,6 +35,13 @@ int G_Cod1ModelReadsActive(void){return agreement;}
 DRIVER=r"""
 #define GAP (SLOT+6)
 static int slots[]={SLOT,SLOT+2,SLOT+4,SLOT+5,SLOT+6,SLOT+7,SLOT+8,SLOT+9,SLOT+10,SLOT+12,SLOT+13,SLOT+14};
+static void changeSavedHealth(void){
+ cod1HealthMasks[slots[2]].snapshot.s.modelindex2^=1;
+}
+static void selectDuringRead(void){
+ CHECK(cod1HealthMasks[slots[2]].phase==4);
+ cod1HealthMasks[slots[2]].phase=5;
+}
 static void setupRows(void){
  int i;
  for(i=0;i<12;i++){
@@ -38,10 +51,11 @@ static void setupRows(void){
  player.inuse=0;weaponSlot=SLOT;activeReceipt=0;
 }
 static void reset(void){
- scans=compared=queries=adjacent=sideReads=probeReads=bodyReads=scriptReads=selectedReads=failures=0;
+ healthScans=scans=compared=queries=adjacent=sideReads=probeReads=bodyReads=scriptReads=selectedReads=failures=0;
 }
 static void observed(int n,int loads,int reused){
  CHECK(queries==n&&scans==loads&&compared==loads*CW_Count()&&adjacent==reused);
+ CHECK(healthScans==n*(agreement?1:2));
  CHECK(sideReads==n*2&&bodyReads==n&&probeReads==n&&scriptReads==n);
 }
 static uint64_t start(unsigned mask){
@@ -128,7 +142,15 @@ static void cases(unsigned mask){
    fallbackMutation=cwDefs[CW_Count()-1].text[CW_TEXT_SIZE-1]=0;
    id=start(mask);fallbackMutation=2;reset();invalid(id);
    CHECK(queries==3&&scans==6);
+   id=start(mask);fallbackMutation=3;reset();invalid(id);
+   CHECK(queries==3&&healthScans==6);
+   changeSavedHealth();
    fallbackMutation=0;
+   /* The ordinary import may re-enter GAME. A phase transition alone
+    * must fail before the second snapshot or selected-owner lookup. */
+   id=start(mask);fallbackMutation=4;reset();invalid(id);
+   CHECK(queries==3&&healthScans==5&&!selectedReads&&cod1HealthMasks[slots[2]].phase==5);
+   cod1HealthMasks[slots[2]].phase=4;fallbackMutation=0;
   }
   /* A failed Begin publishes no scan and must not overwrite the caller. */
   id=912;cod1WeaponMaskBindings[GAP].revision++;reset();
@@ -137,8 +159,71 @@ static void cases(unsigned mask){
   id=start(mask);G_Cod1NavigationWorldEnd(id);
  }
 }
+/* Actual completed damage trigger. Its serializable projection must
+ * still be checked in full, even if its second local read was redundant. */
+static void damage(unsigned mask){
+ gentity_t*e=g_entities+SLOT;
+ C1PathEntityRecord*r=cod1PathEntities+SLOT;
+ C1NWRow row;
+ GscEntityRef q;
+ uint64_t id;
+ unsigned i;
+ memset(g_entities,0,sizeof(g_entities));memset(cod1PathEntities,0,sizeof(cod1PathEntities));
+ level.num_entities=SLOT+1;level.spawning=1;
+ cod1EntityGeneration[SLOT]++;
+ e->inuse=1;e->s.number=SLOT;e->classname="noclass";
+ Cod1PathEntityMapBirth(e);e->classname="trigger_damage";Cod1PathEntityDispatch(e);
+ e->s.eType=ET_INVISIBLE;e->s.modelindex=27;
+ e->r.bmodel=1;e->r.contents=CONTENTS_TRIGGER;e->r.linked=1;e->r.svFlags=SVF_NOCLIENT;
+ CHECK(G_Cod1EntityCapture(e,&q));
+ G_Cod1PathTriggerProjectedBorn(e,&q,5);
+ CHECK(r->birth==3&&r->kind==5&&r->present&&r->projected);level.spawning=0;
+ reset();projectionReads=0;
+ CHECK(G_Cod1NavigationWorldBegin(mask,&id)&&G_Cod1NavigationWorldCurrent(id));
+ CHECK(Cod1NavigationInspect(SLOT,mask,&row,NULL)&&row.kind==10&&row.nativeContents==0x405c0008u);
+ CHECK(projectionReads==4&&!sideReads&&!bodyReads&&!scriptReads);
+ ++e->spawnflags;
+ CHECK(!G_Cod1NavigationWorldCurrent(id)&&!cod1NavigationWorld.receipt);
+ --e->spawnflags;
+ for(i=0;i<sizeof(r->shape);i++){
+  unsigned char*p=(unsigned char*)&r->shape+i;
+  *p^=1;CHECK(!Cod1NavigationInspect(SLOT,mask,&row,NULL));*p^=1;
+ }
+ for(i=0;i<4;i++){
+  if(i==0)cod1ActorByEntity[SLOT]=1;
+  if(i==1)cod1SentientByEntity[SLOT]=1;
+  if(i==2)cod1MapTrees.bodyByEntity[SLOT]=1;
+  if(i==3)scriptModelThreads[SLOT].born=1;
+  reset();projectionReads=0;
+  CHECK(Cod1NavigationInspect(SLOT,mask,&row,NULL)&&row.kind==10);
+  CHECK(projectionReads==2&&sideReads==2&&bodyReads==1&&scriptReads==1);
+  cod1ActorByEntity[SLOT]=cod1SentientByEntity[SLOT]=0;
+  cod1MapTrees.bodyByEntity[SLOT]=scriptModelThreads[SLOT].born=0;
+ }
+ /* A competing test provider claims an Actor only after the script
+  * probe. The same allocation must reach the second lookup and fail
+  * before the registered trigger can return its projection. */
+ CHECK(G_Cod1NavigationWorldBegin(mask,&id));
+ reset();projectionReads=0;lateOwner=q;lateActor=1;scriptModelThreads[SLOT].born=1;
+ invalid(id);
+ CHECK(lateActor==3&&sideReads==2&&scriptReads==1&&bodyReads==1&&!projectionReads);
+ CHECK(G_Cod1EntitySameAllocation(&q)&&!memcmp(&q,&r->entity,sizeof(q)));
+ lateActor=0;cod1ActorByEntity[SLOT]=0;scriptModelThreads[SLOT].born=0;
+ reset();projectionReads=0;
+ CHECK(Cod1NavigationInspect(SLOT,mask,&row,NULL)&&projectionReads==1&&!sideReads);
+ reset();r->entity.generation++;
+ CHECK(!Cod1NavigationInspect(SLOT,mask,&row,NULL)&&sideReads==2&&bodyReads==1&&scriptReads==1);
+ --r->entity.generation;
+ reset();r->kind=81;
+ CHECK(Cod1NavigationInspect(SLOT,mask,&row,NULL)&&sideReads==2&&bodyReads==1&&scriptReads==1);
+ r->kind=5;r->nativeContents|=mask;
+ CHECK(!Cod1NavigationInspect(SLOT,mask,&row,NULL));
+ r->nativeContents=0x405c0008u;
+ CHECK(Cod1NavigationInspect(SLOT,mask,&row,NULL));
+ printf("projection bytes=%u mask=%u restored, sidecars=4\n",(unsigned)sizeof(r->shape),mask);
+}
 int main(void){
- int n;
+ int n,final;
  load();g_gametype.integer=GT_SINGLE_PLAYER;
  n=word();CHECK(n>0&&CW_Count()>=4&&CW_Count()<=CW_MAX_DEFS);
  printf("definitions=%d\n",CW_Count());
@@ -147,8 +232,10 @@ int main(void){
  setupRows();
  cases(0x820011u);cases(0x2820011u);
  CHECK(!cod1NavigationWorld.receipt);
- CHECK(passed==(FULL?700:84));
- printf("refusals=%d final=%d\n",passed,level.num_entities);
+ final=level.num_entities;
+ damage(0x820011u);damage(0x2820011u);
+ CHECK(passed==(FULL?706:90));
+ printf("refusals=%d final=%d\n",passed,final);
  return 0;
 }
 """
@@ -169,21 +256,40 @@ def fixture(full):
     mask=one(mask,"  if(c->revision!=b->revision||","  ++compared;if(c->revision!=b->revision||")
     mask=one(mask,"  /* Adjacent complete image already checked. */","  ++adjacent;")
     c=one(c,'#include "g_cod1_weapon_mask.inc"',HEADER+mask)
+    c=one(c," const gentity_t*expected=&h->snapshot;", " ++healthScans;const gentity_t*expected=&h->snapshot;")
     c=one(c," strcpy(out,model);",r"""
  ++queries;
  if(!agreement&&queries==3){
   if(fallbackMutation==1)cwDefs[CW_Count()-1].text[CW_TEXT_SIZE-1]^=1;
   if(fallbackMutation==2)CHECK(!G_Cod1NavigationWorldCurrent(activeReceipt));
+  if(fallbackMutation==3)changeSavedHealth();
+  if(fallbackMutation==4)selectDuringRead();
  }
  strcpy(out,queries==forgedModel?"xmodel/changed":model);
 """)
-    c=one(c,"#define G_Cod1ActorPathRead(...) 0","#define G_Cod1ActorPathRead(...) (++sideReads,0)")
+    c=one(c,"#define G_Cod1ActorPathRead(...) 0",r"""
+static int actorPathProbe(const GscEntityRef*ref,cod1ActorPathView_t*out){
+ ++sideReads;
+ if(!lateActor)return 0;
+ CHECK(!memcmp(ref,&lateOwner,sizeof(lateOwner)));
+ if(lateActor==1){CHECK(sideReads==1&&!bodyReads&&!scriptReads);return 0;}
+ CHECK(lateActor==2&&sideReads==2&&scriptReads==1&&bodyReads==1&&cod1ActorByEntity[ref->slot]);
+ memset(out,0,sizeof(*out));out->linked=1;
+ lateActor=3;
+ return 1;
+}
+#define G_Cod1ActorPathRead actorPathProbe""")
     c=one(c,"#define G_Cod1ActorPresenceRead(r,a,err,n) (*(a)=0,1)",
              "#define G_Cod1ActorPresenceRead(r,a,err,n) (++probeReads,*(a)=0,1)")
     c=one(c,"#define G_Cod1MapBodyPhysical(...) 0","#define G_Cod1MapBodyPhysical(...) (++bodyReads,0)")
     c=one(c,"#define G_Cod1RuntimeScriptContents(...) (-1)",r"""
 static int runtimeContents(const GscEntityRef*r){
  ++scriptReads;
+ if(lateActor){
+  CHECK(lateActor==1&&sideReads==1&&bodyReads==1&&scriptModelThreads[r->slot].born);
+  CHECK(!memcmp(r,&lateOwner,sizeof(lateOwner))&&!cod1ActorByEntity[r->slot]);
+  cod1ActorByEntity[r->slot]=1;lateActor=2;
+ }
  if(gapMutation&&scriptModelThreads[r->slot].born)cwDefs[CW_Count()-1].text[CW_TEXT_SIZE-1]^=1;
  return -1;
 }
@@ -194,6 +300,14 @@ static int runtimeContents(const GscEntityRef*r){
             "#define G_Cod1ItemLifecycleMaskCurrent(...) (++selectedReads,1)")
     c=one(c,"#define G_Printf(...) abort()","#define G_Printf(...) (++failures)")
     nav=health.source("g_cod1_navigation_world.inc")
+    c=one(c,"#define Cod1PathProjectionRecord(...) 0","")
+    registry=health.source("g_cod1_path_entity_registry.inc")
+    projection="\n".join(health.function(registry, name) for name in (
+        "static C1PathEntityRecord*Cod1PathEntityPending(",
+        "void G_Cod1PathTriggerProjectedBorn(",
+        "static C1PathEntityRecord*Cod1PathProjectionRecord("))
+    projection=one(projection," C1PathEntityRecord*r;gentity_t*e;", " ++projectionReads;C1PathEntityRecord*r;gentity_t*e;")
+    c=one(c,"static int Cod1PathFlagsCurrent(",projection+"\nstatic int Cod1PathFlagsCurrent(")
     helpers=health.function(health.source("gsc_host/g_cod1_entity_host.c"),"int G_Cod1WeaponItemReadersIdle(")+"\n"
     helpers+=health.function(nav,"static int C1NW_WeaponCandidate(")+"\n"
     c=one(c,"static int Cod1NavigationObserveRun(",helpers+"static int Cod1NavigationObserveRun(")

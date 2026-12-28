@@ -219,6 +219,13 @@ static int Cod1HealthCurrentRun(const GscEntityRef*ref,uint64_t*checked){
  if(r->kind==9&&G_Cod1ItemLifecycleOwns(ref))return 0;
  if(!Cod1HealthSnapshotMatches(e,h))return 0;
  if(!G_Cod1ActorPresenceRead(ref,&actor,error,sizeof(error))||actor)return 0;
+#if defined(COD1_MODEL_READ_API)
+ /* The presence lookup above only wrote local results. With the
+  * negotiated import, the intervening fields and weapon table reads
+  * are pure and SV_GetConfigstring may only fill its private buffer.
+  * Keep that real read even when the path string is already known. */
+ if(G_Cod1ModelReadsActive())return Cod1HealthReadResourceRun(ref,NULL,0,checked);
+#endif
  return Cod1HealthReadResourceRun(ref,NULL,0,checked)&&Cod1HealthSnapshotMatches(e,h);
 }
 static int Cod1HealthCurrent(const GscEntityRef*ref){

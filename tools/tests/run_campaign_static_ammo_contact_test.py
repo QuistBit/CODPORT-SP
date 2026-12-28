@@ -515,6 +515,39 @@ int main(void){
  assert(navigation(SLOT,0x2820011u,&row)&&row.itemSerial!=first.itemSerial);
  assert(Cod1ContactRow(SLOT,0x840000u,&row,&read)&&read.index==66&&memcmp(&snap,&read,sizeof(read)));
  assert(!DeleteItemCapture(&again,&deletion)&&links==2&&reentered==2);
+ /* Reload the exact same source, model and position into the same slot.
+  * The former contact and its navigation proof cannot authorize this life. */
+ {
+  GscEntityRef prior=again;
+  C1CWItem expected=read,received;
+  C1NWRow oldContact=row;
+  int before;
+  G_FreeEntity(e);deny(prior);
+  assert(G_Cod1ItemLifecycleSpawn(closed,pos,0,&again,NULL,0));
+  assert(again.epoch==prior.epoch&&again.slot==prior.slot&&again.generation==prior.generation+1);
+  assert(links==3&&reentered==3);
+  deny(prior);
+  received=agree(again);
+  assert(received.serial>expected.serial);
+  expected.serial=received.serial;
+  assert(!memcmp(&expected,&received,sizeof(received)));
+  assert(Cod1ContactRow(SLOT,0x840000u,&row,&read)&&!memcmp(&read,&received,sizeof(read)));
+  assert(!memcmp(&oldContact.ref,&prior,sizeof(prior))&&!memcmp(&row.ref,&again,sizeof(again)));
+  oldContact.ref=again;
+  assert(!memcmp(&row,&oldContact,sizeof(row)));
+  assert(navigation(SLOT,0x2820011u,&row)&&row.itemSerial==received.serial);
+  assert(row.itemSelection==received.selection&&!memcmp(&row.ref,&again,sizeof(again)));
+  cod1NavigationWorld.count=level.num_entities;cod1NavigationWorld.now=level.time;
+  cod1NavigationWorld.epoch=again.epoch;cod1NavigationWorld.busy=1;
+  cod1NavigationWorld.ammo.ref=prior;
+  cod1NavigationWorld.ammo.selection=received.selection;
+  cod1NavigationWorld.ammo.registry=received.registry;
+  before=registryReads;
+  read=G_Cod1ContactItemValue(again);
+  assert(!memcmp(&read,&received,sizeof(read))&&registryReads==before+1);
+  assert(!cod1NavigationWorld.ammo.selection);
+  memset(&cod1NavigationWorld,0,sizeof(cod1NavigationWorld));
+ }
  /* An independently authorized immediate weapon keeps its own DELETE path. */
  assert(CI_Descriptor(43,&r->descriptor));e->classname=r->descriptor.classname;
  e->r.mins[2]=-1;e->r.maxs[2]=1;r->immediate=1;

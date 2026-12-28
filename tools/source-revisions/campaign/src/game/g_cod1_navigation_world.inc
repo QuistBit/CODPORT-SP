@@ -279,7 +279,7 @@ static int Cod1NavigationObserveRun(unsigned slot,unsigned mask,C1NWRow*out,cons
  gentity_t*e=g_entities+slot;C1PathEntityRecord*r=cod1PathEntities+slot;unsigned contents;
  const size_t middle=offsetof(C1NWRow,shape)+sizeof(v.shape);
  const size_t end=offsetof(C1NWRow,state)+sizeof(v.state);
- int scriptContents;
+ int scriptContents,projectionChecked;
  if(!e->inuse){
   if(walk){
    *checked=0;
@@ -352,6 +352,28 @@ static int Cod1NavigationObserveRun(unsigned slot,unsigned mask,C1NWRow*out,cons
   v.kind=C1NW_SCRIPT_ITEM;v.nativeContents=0x407c0108u;
   v.itemSelection=item.selection;v.itemSerial=item.serial;
  }
+#ifdef C1WM_NAVIGATION_READ
+ /* On these completed, nonempty BSP rows the dispatcher has no
+  * client, turret, translated trigger, model or nonsolid brush path.
+  * The same live indices used for weapon reads rule out Actor, body
+  * and runtime script owners before any callback. Keep every class
+  * check, real resource import and current entity test in FlagsCurrent.
+  * Unknown kinds, stale registrations and every ambiguous sidecar take
+  * the ordinary resolver in its original order. */
+ else if(!checked&&e->r.contents&&!e->client&&r->present&&r->birth==3&&
+    (r->kind==2||r->kind==5||r->kind==8||r->kind==12||r->kind==13||
+     r->kind==14||r->kind==16)&&!memcmp(&r->entity,&v.ref,sizeof(v.ref))&&
+    G_Cod1WeaponItemReadersIdle(slot)){
+  if(Cod1PathEntityOverlap(&v.flags,sizeof(v.flags))||
+     !G_Cod1EntitySameAllocation(&v.ref)||
+     !Cod1PathFlagsCurrent(&v.ref,&v.flags,0,NULL,NULL))return 0;
+  /* The matching registered owner entered the main flags branch.
+   * Success at its common exit includes the complete projection.
+   * No call or live-state write intervenes before the mask below. */
+  projectionChecked=1;
+  goto flagsAvailable;
+ }
+#endif
  else if(G_Cod1ActorPathRead(&v.ref,&v.actor)){
   if(!!v.actor.linked!=!!e->r.linked)return 0;v.kind=4;v.nativeContents=v.actor.contents;v.flags=v.actor.flags;
  }else if((v.bodyModel=G_Cod1MapBodyPhysical(&v.ref))!=0){
@@ -394,6 +416,10 @@ static int Cod1NavigationObserveRun(unsigned slot,unsigned mask,C1NWRow*out,cons
   }else
 #endif
   if(!G_Cod1PathEntityRead(&v.ref,&v.flags))return 0;
+  projectionChecked=0;
+#ifdef C1WM_NAVIGATION_READ
+flagsAvailable:
+#endif
   v.kind=10;
   /* EntityRead checked Cod1DoorCurrent, including the reciprocal child.
    * Keep the rotating solid in the trace and the touch volume on its own
@@ -406,7 +432,9 @@ static int Cod1NavigationObserveRun(unsigned slot,unsigned mask,C1NWRow*out,cons
   else if(r->kind==8||r->kind==9){if((r->nativeContents|(unsigned)e->r.contents)&mask)return 0;v.nativeContents=r->nativeContents;}
   else if(r->kind==6||r->kind==15){if(e->r.linked||e->r.contents)return 0;}
   else if(r->projected){
-   if(!Cod1PathProjectionRecord(&v.ref)||((unsigned)e->r.contents!=r->nativeContents&&(((unsigned)e->r.contents|r->nativeContents)&mask)))return 0;v.nativeContents=r->nativeContents;
+   if((!projectionChecked&&!Cod1PathProjectionRecord(&v.ref))||
+      ((unsigned)e->r.contents!=r->nativeContents&&(((unsigned)e->r.contents|r->nativeContents)&mask)))return 0;
+   v.nativeContents=r->nativeContents;
   }else if(r->kind==1){if(e->r.contents)return 0;}
   else if(r->kind==16){
         if(r->nativeContents!=0x405c0008u||(unsigned)e->r.contents!=r->nativeContents)return 0;
