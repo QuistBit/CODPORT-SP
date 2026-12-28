@@ -14,11 +14,11 @@ CHECK = r"""
 #include "src/qcommon/cod1_actor_perception14.h"
 #define COD1_SENTIENT_CAPACITY C1PER14_SLOTS
 #define COD1_ACTOR_NO_INDEX UINT32_MAX
-enum {COD1_ACTOR_CAPACITY=32,MAX_GENTITIES=1024,COD1_ACTOR_LEASE_ACTOR=1,COD1_ACTOR_LEASE_PLAYER=2};
+enum {COD1_CRITICAL_STATE=8,COD1_ACTOR_CAPACITY=32,MAX_GENTITIES=1024,COD1_ACTOR_LEASE_ACTOR=1,COD1_ACTOR_LEASE_PLAYER=2};
 typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct {GscEntityRef entity;uint64_t serial;unsigned sentientIndex,actorIndex,kind;} cod1ActorLease_t;
 typedef struct {uint64_t serial;GscEntityRef owner;} Cod1ObservationTarget;
-typedef struct {int timer34,invalid;uint64_t revision;} cod1ActorScriptedController_t;
+typedef struct {int timer34,invalid,currentSource;uint64_t revision,lastSelectionFrame,selectionSerial;} cod1ActorScriptedController_t;
 typedef struct {unsigned since;GscEntityRef source;int friendly;} Cod1ActorSuppressionPlane;
 typedef struct {
  int activation, nativeEnemyDeadline38;
@@ -41,7 +41,8 @@ typedef struct {
  struct {int active;GscEntityRef enemy;} combat;
  c1per14Memory_t observations;
  Cod1ObservationTarget observationTargets[C1PER14_SLOTS],avoidance778,avoidance77c;
- struct {cod1ActorLease_t contact;int timeout,singleWait;} mapPath;
+ struct {cod1ActorLease_t contact;int timeout,singleWait,source,kind,category;uint64_t frame;} mapPath;
+ struct {int currentTop,currentStack[2];} turretMount;
  struct {uint32_t pathWords[244],lifeWords[65];} defaults;
  struct {struct {GscEntityRef ref;uint64_t actorSerial;} hit,ground;} contacts;
  Cod1ActorSuppressionPlane suppressionPlanes[4];
@@ -364,9 +365,36 @@ static void retirementPath(void){
  }
  puts("PASS 64 route releases, detach versus free, high half only, hit provenance and pool reuse");
 }
+/* Retirement clears an existing yield pair without renewing the deadline.
+ * A critical STOP can still own the visit on either side of expiration. */
+static void retirementYield(void){
+ for(int source=1;source<=3;source++)for(int lag=-1;lag<=2;lag++)for(int delay=-1;delay<=1;delay++){
+  cod1ActorLease_t t,x,y;
+  cod1ActorRecord_t *p;
+  int owned=source!=2 && lag>=0 && lag<=1;
+  reset();
+  t=spawn(0,0,179,1,1);
+  x=spawn(1,1,165,4,2);
+  y=spawn(2,2,549,2,1);
+  level.time=21350;p=cod1Actors+x.actorIndex;
+  p->avoidance778.serial=t.serial;p->avoidance778.owner=t.entity;
+  p->avoidance77c.serial=y.serial;p->avoidance77c.owner=y.entity;
+  p->turretMount.currentTop=1;p->turretMount.currentStack[1]=COD1_CRITICAL_STATE;
+  p->scriptedController.selectionSerial=1;p->scriptedController.lastSelectionFrame=100;
+  p->scriptedController.currentSource=p->mapPath.source=source;
+  p->mapPath.frame=100+lag;p->mapPath.category=7;p->mapPath.timeout=level.time+delay;
+  p->favoriteEnemy10f8=t.entity;cod1Sentients[x.sentientIndex].enemy=y.entity;
+  retire(&t);
+  assert(!p->avoidance778.serial && !p->avoidance77c.serial && !p->favoriteEnemy10f8.epoch);
+  assert(ActorRefEqual(&cod1Sentients[x.sentientIndex].enemy,&y.entity));
+  assert(p->mapPath.timeout==level.time+delay && p->mapPath.singleWait==(delay>0 || owned));
+ }
+ puts("PASS 36 yield releases, critical stop ownership, deadlines and independent favorite retirement");
+}
 int main(void){
  unsigned j,team,cases=0;
  retirementPath();
+ retirementYield();
  for(unsigned p=0;p<2;p++)for(unsigned d=0;d<2;d++)
   for(unsigned w=0;w<12;w++)for(unsigned freeNow=0;freeNow<2;freeNow++)
    formation(p,d,w,freeNow);
@@ -383,7 +411,9 @@ int main(void){
 
 def source():
     def read(name):
-        return (HOST / f"g_cod1_actor_{name}.inc").read_text(encoding="utf-8")
+        filename = f"g_cod1_actor_{name}.inc"
+        path = HOST / filename
+        return (path if path.is_file() else ROOT / "src/game/gsc_host" / filename).read_text(encoding="utf-8")
 
     def part(text, start, end):
         i = text.index(start)
@@ -399,6 +429,8 @@ def source():
     reset = part(registry, "    memset( cod1Actors, 0,", "    memset( cod1SentientByEntity, 0,")
     reset += "    memset(cod1SentientByEntity,0,sizeof(cod1SentientByEntity));"
     production = [
+        body(read("locomotion_select"), "static int ActorMapCriticalStopOwner("),
+        body(read("map_route"), "static void ActorMapReleaseYield("),
         part(registry, "static int ActorLeaseRecordsValid(", "/* +40 is an owned"),
         part(registry, "static int32_t ActorRetirementStamp(", "static int ActorMapTreeReserve("),
         body(registry, "static void ActorRetireActor( uint32_t index ) {"),
