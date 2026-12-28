@@ -271,7 +271,7 @@ static int state_field_value(GscRuntime *r,const Value *receiver,const char *nam
         /* Classification can supply a read only for the VM table.
          * All provider paths below discard it before dispatch. */
         /* Only the resumed native read path supplies checked, immediately
-         * after state_receiver_after_entry. Writes and ordinary reads pass 0. */
+         * after state_receiver_after_entry. Ordinary reads pass 0. */
         int native=entity_field_classify_read(r,&receiver->entity,name,line,&classified,checked!=NULL);
         if(native<0)return 0;
         if(native==GSC_ENTITY_FIELD_REFERENCE || native==GSC_ENTITY_FIELD_ASSIGNABLE_REFERENCE)
@@ -319,7 +319,10 @@ static int state_field_write(GscRuntime *r,const Value *receiver,const char *nam
     if(!state_field_receiver(r,receiver,name,line))return 0;
     if(r->executing_task&&r->executing_task->status==TASK_DEAD)return 1;
     if(receiver->kind==V_ENTITY) {
-        int native=entity_field_classify(r,&receiver->entity,name,line);
+        /* state_field_receiver just renewed the task and this receiver.
+         * Only the native classification can finish on that check. No
+         * proof is passed into a setter or a later assignment. */
+        int native=entity_field_classify_read(r,&receiver->entity,name,line,NULL,1);
         if(native<0)return r->executing_task&&r->executing_task->status==TASK_DEAD&&!r->error[0];
         if(native==GSC_ENTITY_FIELD_ASSIGNABLE_REFERENCE)
             return entity_field_write_reference(r,receiver,name,value,line);

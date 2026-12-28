@@ -9,7 +9,7 @@
       {
         "hot": true,
         "anchor": "    if((!held||!entity_field_classification_known(r,native))&&!entity_task_current(r))return r->error[0]?-1:-2;",
-        "before": "    if(entry){C1PERF_WORK(\"field_read_entry\",1);}if(held&&entity_field_classification_known(r,native)){C1PERF_WORK(\"field_read_native\",1);}\n"
+        "before": "    if(entry){if(checked){C1PERF_WORK(\"field_read_entry\",1);}else{C1PERF_WORK(\"field_write_entry\",1);}}\n    if(held&&entity_field_classification_known(r,native)){if(checked){C1PERF_WORK(\"field_read_native\",1);}else{C1PERF_WORK(\"field_write_native\",1);}}\n"
       }
     ]
   },
