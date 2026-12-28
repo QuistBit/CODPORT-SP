@@ -2278,6 +2278,25 @@ static int session_map_scan_matches(const GscSession*s,const GscReadOnlyContext*
         c->developer.receipt==s->developer.certificate.receipt &&
         c->developer.current==s->developer.certificate.current;
 }
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+/* Recognize the actual native classifier before dispatch. Both ordered
+ * Session map checks still execute. Declaration items, Item.count, plan
+ * refreshes and foreign providers must renew the task independently. */
+int gsc_session_actor_classification(const GscRuntime *runtime,const GscReadOnlyContext *scan,
+    const GscEntityFieldHost *fields,int (*validate)(void*,const GscEntityRef*),
+    const GscEntityRef *owner,const char *name){
+    extern int G_Cod1NativeActorClassifier(const GscEntityFieldHost *,const GscEntityHost *,
+        const GscEntityRef *,const GscReadOnlyContext *);
+    GscSession *s=fields->user;
+    if(validate!=session_entity_validate||!s||
+       (fields->classify!=session_actor_classify&&fields->classify!=session_map_item_actor_classify)||
+       session_map_item_count(name))return 0;
+    return s->busy&&!s->abort_requested&&!s->view.error[0]&&s->view.state==GSC_SESSION_RUNNING&&
+        s->runtime==runtime&&!s->declaration_items_enabled&&session_map_scan_matches(s,scan)&&
+        G_Cod1NativeActorClassifier(&s->actor_bootstrap.fields,&s->entities,owner,scan)&&
+        session_actor_native_pair(s);
+}
+#endif
 void gsc_session_bind_scan(GscSession *s, uint64_t id,
     const GscEntityHost *host, const GscReadOnlyContext *context,int native) {
     if (!s || !host || !context || s->busy || s->abort_requested ||

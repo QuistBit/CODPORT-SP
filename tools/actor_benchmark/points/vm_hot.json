@@ -4,7 +4,14 @@
     "name": "entity_field_classify_read",
     "group": "VM",
     "actor": "-1",
-    "hot": true
+    "hot": true,
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "    if((!held||!entity_field_classification_known(r,native))&&!entity_task_current(r))return r->error[0]?-1:-2;",
+        "before": "    if(entry){C1PERF_WORK(\"field_read_entry\",1);}if(held&&entity_field_classification_known(r,native)){C1PERF_WORK(\"field_read_native\",1);}\n"
+      }
+    ]
   },
   {
     "path": "game/cod1_gsc/gsc_vm_entity_fields.inc",

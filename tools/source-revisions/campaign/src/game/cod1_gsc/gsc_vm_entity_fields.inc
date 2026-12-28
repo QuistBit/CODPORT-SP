@@ -11,9 +11,8 @@ int gsc_runtime_select_entity_fields(GscRuntime *r,const GscEntityFieldHost *hos
 }
 /* -2 means cancellation without a script error. Callback inputs are owned
  * local copies; the compiler's names and caller Value records stay untouched. */
-/* Called immediately after the field host returned and entity_task_current
- * succeeded. In native Training these allocation reads cannot dispatch VM
- * code. A refusal falls through to the ordered retirement/error path. */
+/* Called with a fresh task certificate. Native allocation reads do not
+ * dispatch VM code. A refusal follows the ordered retirement/error path. */
 static int entity_field_native_receivers(GscRuntime *r,const GscEntityRef *ref){
     Task *task=r->executing_task;
     GscEntityRef borrowed;
@@ -30,8 +29,9 @@ static int entity_field_finish(GscRuntime *r,const GscEntityRef *ref,int line,in
     int alive;
     if(checked)*checked=0;
     if(r->error[0])return -1;
-    /* Only the task certificate just taken AFTER the field callback
-     * and successful native allocation reads can supply this result. */
+    /* Renew after every provider. Only a recognized read-only Actor
+     * classification can retain the immediately preceding entry proof.
+     * Always recheck the complete receiver chain and allocation below. */
     if(entity_field_native_receivers(r,ref)){
         if(checked)*checked=1;
         return 1;
@@ -51,25 +51,55 @@ static int entity_field_begin(GscRuntime *r,int line) {
     if(r->entity_field_busy||r->entity_method_busy)return rfail(r,line,"native entity field callback reentered");
     r->entity_field_busy=1;return 1;
 }
-static int entity_field_classify_read(GscRuntime *r,const GscEntityRef *owner,const char *name,int line,int *checked) {
-    GscEntityRef ref;char copied[128],error[256];int native,finished;
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+/* state_receiver_after_entry just fenced this actor and its self chain.
+ * For this exact classifier, only plain GAME allocation, cohort and name
+ * reads can intervene. Nothing is retained for the field value provider. */
+static int entity_field_actor_classification(const GscRuntime *r,const GscEntityRef *owner,const char *name){
+    extern int gsc_session_actor_classification(const GscRuntime *,const GscReadOnlyContext *,
+        const GscEntityFieldHost *,int (*)(void *,const GscEntityRef *),const GscEntityRef *,const char *);
+    const Task *task=r->executing_task;
+    const GscReadOnlyContext *scan=&r->readonly_context;
+    return r->native_readonly_scan==1&&r->map_actor_animations_enabled&&
+        !r->r55_breakdown_scope&&r->program&&!r->program->developer_value_only&&
+        r->state_enabled&&!r->state_arena_busy&&task&&task->status==TASK_READY&&
+        task->certificate.serial&&!task->returned_body.serial&&!task->context_retired&&
+        (!task->map_certificate.receipt||
+         (task->map_certificate.receipt==scan->map.receipt&&task->map_certificate.current==scan->map.current)||
+         (task->map_certificate.receipt==scan->animation.receipt&&task->map_certificate.current==scan->animation.current))&&
+        task->certificate.current==scan->actor_current&&state_ref_equal(&task->certificate.owner,owner)&&
+        r->entities_enabled&&r->entities.user==r->readonly_entity_user&&
+        r->entities.validate==r->readonly_entity_validate&&r->entity_fields.user==r->readonly_entity_user&&
+        gsc_session_actor_classification(r,scan,&r->entity_fields,r->entities.validate,owner,name);
+}
+#endif
+static int entity_field_classification_known(const GscRuntime *r,int native) {
+    return native==GSC_ENTITY_FIELD_DYNAMIC||native==GSC_ENTITY_FIELD_VALUE||
+        ((native==GSC_ENTITY_FIELD_REFERENCE||native==GSC_ENTITY_FIELD_ASSIGNABLE_REFERENCE)&&
+         r->entity_fields.read_reference);
+}
+static int entity_field_classify_read(GscRuntime *r,const GscEntityRef *owner,const char *name,int line,int *checked,int entry) {
+    GscEntityRef ref;char copied[128],error[256];int native,finished,held=0;
     if(!r->entity_fields_enabled)return 0;
     if(!name||!name[0]||strlen(name)>=sizeof(copied))return -1;
     ref=*owner;str_copy(copied,sizeof(copied),name);memset(error,0,sizeof(error));
     if(!entity_field_begin(r,line))return -1;
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+    held=entry&&entity_field_actor_classification(r,owner,copied);
+#else
+    (void)entry;
+#endif
     native=r->entity_fields.classify(r->entity_fields.user,&ref,copied,error,sizeof(error));
     r->entity_field_busy=0;error[sizeof(error)-1]=0;
     if(r->error[0])return -1;
-    if(!entity_task_current(r))return r->error[0]?-1:-2;
-    if(native!=GSC_ENTITY_FIELD_DYNAMIC && native!=GSC_ENTITY_FIELD_VALUE &&
-       ((native!=GSC_ENTITY_FIELD_REFERENCE && native!=GSC_ENTITY_FIELD_ASSIGNABLE_REFERENCE) ||
-        !r->entity_fields.read_reference)){
+    if((!held||!entity_field_classification_known(r,native))&&!entity_task_current(r))return r->error[0]?-1:-2;
+    if(!entity_field_classification_known(r,native)){
         rfail(r,line,"native field namespace unavailable: %s",error);return -1;
     }
     finished=entity_field_finish(r,owner,line,checked);return finished<0?finished:native;
 }
 static int entity_field_classify(GscRuntime *r,const GscEntityRef *owner,const char *name,int line) {
-    return entity_field_classify_read(r,owner,name,line,NULL);
+    return entity_field_classify_read(r,owner,name,line,NULL,0);
 }
 static int entity_field_export(const Value *v,GscStringCastValue *out) {
     memset(out,0,sizeof(*out));
