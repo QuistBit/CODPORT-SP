@@ -85,6 +85,13 @@ def add_actor_benchmark(data, binary):
     data["main/actor_profile.cfg"] = (b"set logfile 1\r\n"
                                       b"set sv_gscTickProfile 1\r\n"
                                       b"set com_speeds 4\r\n")
+    # EXE-only launchers can load either diagnostic with a single +exec.
+    # These are interactive sessions. Never close the game at sample end.
+    for case, count in (("standing", 5), ("follow", 16)):
+        controls = ("set ab_batch 0\r\nset ab_exit 0\r\nset ab_seed 2003\r\n"
+                    f"set ab_case {case}\r\nset ab_count {count}\r\n"
+                    "set ab_duration 60000\r\nspmap actor_benchmark\r\n")
+        data[f"main/actor_{case}{count}.cfg"] = data["main/actor_profile.cfg"] + controls.encode("ascii")
     cmd = data["Pathfinder.cmd"].decode("ascii")
     home = 'set "home=%~dp0profile"'
     if cmd.count(home) != 1 or cmd.count("+spmap pathfinder") != 1:

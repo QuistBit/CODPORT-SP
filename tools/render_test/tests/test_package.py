@@ -53,10 +53,18 @@ class PackageTests(unittest.TestCase):
             self.assertEqual(set(data) - set(original),
                              {"ActorBenchmark.cmd", "main/maps/actor_benchmark.bsp",
                               "main/maps/actor_benchmark.gsc", "PathfinderProfile.cmd",
-                              "main/actor_profile.cfg"})
+                              "main/actor_profile.cfg", "main/actor_follow16.cfg",
+                              "main/actor_standing5.cfg"})
             self.assertIn(b"+spmap actor_benchmark", data["ActorBenchmark.cmd"])
             self.assertEqual(data["main/actor_profile.cfg"].splitlines(),
                              [b"set logfile 1", b"set sv_gscTickProfile 1", b"set com_speeds 4"])
+            for case, count in (("standing", 5), ("follow", 16)):
+                cfg = data[f"main/actor_{case}{count}.cfg"]
+                self.assertEqual(cfg.splitlines(), data["main/actor_profile.cfg"].splitlines() + [
+                    b"set ab_batch 0", b"set ab_exit 0", b"set ab_seed 2003",
+                    f"set ab_case {case}".encode(), f"set ab_count {count}".encode(),
+                    b"set ab_duration 60000", b"spmap actor_benchmark"])
+                self.assertNotIn(b"\n", cfg.replace(b"\r\n", b""))
             cmd = data["PathfinderProfile.cmd"]
             self.assertIn(b'set "home=%~dp0profile-pathfinder-timing"', cmd)
             self.assertIn(b'+exec actor_profile.cfg +spmap pathfinder\r\n', cmd)
