@@ -66,8 +66,13 @@ static int ActorMapClockOwner(const C1MCOperation*o){
        (!G_Cod1ActorReserveSettled()&&!ActorMapReservedClock(o))||
        cod1ControllerOperation.busy||cod1ActorCriticalBusy||cod1NormalOperation.busy||cod1NormalUpdate.busy||
        cod1TurretAnimationOperation.busy||freshOperation.busy||
-       !ActorClockLease(&l->entity,&current)||memcmp(l,&current,sizeof(current))||
-       !ActorCriticalReady(l)||!ActorInheritedCertificate(&l->entity,l->serial))return 0;
+       !ActorClockLease(&l->entity,&current)||memcmp(l,&current,sizeof(current)))return 0;
+    /* The freshly built Actor lease already proves the allocation, both
+     * reverse indices and the sentient serial. No callout or state write
+     * separates these reads. Keep the critical-state gate and the distinct
+     * script generation check, including a vehicle handoff. */
+    if(!cod1EntityReady||level.spawning||level.restarted||cod1Actors[l->actorIndex].criticalBusy||
+       !EntityValidate(NULL,&l->entity))return 0;
     a=cod1Actors+i;m=&a->scriptedController;
     r=cod1GenericActors+i;f=cod1FaceFrames+i;x=cod1ActorXAnim+i;
     if(!m->initialized||!m->entered||!m->initTask||m->invalid||m->actorSerial!=l->serial||
