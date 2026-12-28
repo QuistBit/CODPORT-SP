@@ -1363,7 +1363,14 @@ void Touch_Item( gentity_t *ent, gentity_t *other, trace_t *trace ) {
 	}
 	healthBefore = other->client->ps.stats[STAT_HEALTH];
 
-	G_LogPrintf( "Item: %i %s\n", other->s.number, ent->item->classname );
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+    /* The owned drop or swap carries WeaponDef.radiantName. Its transport
+     * item may still have a Wolf inventory key, e.g. NOT_weapon_garandRifle. */
+    if ( cod1DropTouchOwned )
+        G_LogPrintf( "Item: %i %s\n", other->s.number, ent->classname );
+    else
+#endif
+        G_LogPrintf( "Item: %i %s\n", other->s.number, ent->item->classname );
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
     if(cod1DropTouchOwned&&!G_Cod1DroppedItemPickupCurrent(&cod1DropTouchRef))return;
 #endif

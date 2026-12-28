@@ -4,7 +4,8 @@
 Requires the installed SP data via --main or --manifest. No game, saved profile,
 diagnostic log or original executable is used. Asset contents stay in memory.
 The hand position, world trace, model services, render calls, GSC and entity
-leases are controlled test boundaries. No animation sampling or visual claim.
+lease services are controlled test boundaries. The drop body, pickup ownership,
+model configstring checks and retirement use GAME code. No animation sampling or visual claim.
 """
 import argparse
 from collections import Counter
@@ -112,6 +113,12 @@ def server():
     actor=source("gsc_host/g_cod1_actor_drop_factory.inc")
     base=game.fixture().split("static void load(void)")[0]
     base=base.replace('#include "g_local.h"','#include "g_local.h"\n#include "g_cod1_dropped_item.h"')
+    # The placed-item fixture bypasses the drop lifecycle. Restore the real
+    # callbacks here, including identity checks before and after the log trap.
+    base,n=re.subn(r"(?m)^#define G_Cod1DroppedItemPickup\w+\(\.\.\.\) [^\n]+\n","",base)
+    if n!=6 or base.count("#define G_LogPrintf(...) ((void)0)")!=1:
+        raise ValueError("unexpected placed-item callback boundary")
+    base=base.replace("#define G_LogPrintf(...) ((void)0)",PICKUP_LOG)
     return "\n".join((
         base,
         PRE,
@@ -125,6 +132,10 @@ def server():
         line(drop,"static int DropPortId("),
         line(drop,"static int DropKind("),
         line(drop,"static void DropApply("),
+        line(drop,"static int DropBody("),
+        line(drop,"static int DropModelCurrent("),
+        drop[drop.index("/* An inventory swap stays"):drop.index("static int cod1DropsStopping;")],
+        drop[drop.index("static int DropUnownedPickup("):drop.index('#include "g_cod1_actor_drop_factory.inc"')],
         actor[actor.index("static int DropActorFinalize("):actor.index("/* DropWeapon reads")],
         FRAME,
         TEST.replace("@RESOLVE@",drop[drop.index("def=CW_Get(q.cwIndex);if(!def)goto done;"):
@@ -205,6 +216,18 @@ static void load(void){
 }
 """
 
+PICKUP_LOG=r"""
+static int checkedLogs,stalePlayer,rejected,recycled,retired;
+static void pickupLog(const char *format,int client,const char *name){
+    gentity_t *e=g_entities+SLOT;
+    CHECK(!strcmp(format,"Item: %i %s\n") && client==0 && e->inuse);
+    CHECK(name && e->classname && !strcmp(name,e->classname));
+    ++checkedLogs;
+    if(stalePlayer)++g_clients[0].ps.persistant[PERS_SPAWN_COUNT];
+}
+#define G_LogPrintf pickupLog
+"""
+
 SUPPORT=r"""
 static struct {int registered;cod1AmmoRegistryReceipt_t registry;gentity_t before;} cod1DropCall;
 static struct {int cwIndex;GscEntityRef item;} cod1ActorDrop;
@@ -221,10 +244,18 @@ static int modelSlot(const char *requested,const char **received){
 #define G_Cod1ScriptModelResolve modelSlot
 #define DropActorFence(...) 1
 #define DropFence(...) 1
-#define DropBody(...) 1
+#define DropBuffers(...) 1
+#define DropActorBusy() 0
+#define ExchangeBody(...) (abort(),0)
+#define DropQuarantine(...) abort()
 #define DropBegin(...) 1
 #define DropEnd() ((void)0)
-#define DropModelCurrent(...) 1
+static int wrongModel;
+static void dropConfig(int index,char *out,int size){
+    CHECK(index==CS_MODELS+85 && size>=MAX_QPATH);
+    Q_strncpyz(out,wrongModel?"xmodel/changed":path,size);
+}
+#define trap_GetConfigstring dropConfig
 #define LiveItemRefEqual(a,b) (!memcmp((a),(b),sizeof(GscEntityRef)))
 """
 
@@ -304,6 +335,7 @@ static void checkItem(const char *weaponName,int owned,int a,int b,int pose){
     c1daPlan ammo={0};c1dtPlan flight={0};
     cod1DroppedItemRequest_t q={0};
     vec3_t owner={0,0,0},mins={-16,-16,0},maxs={16,16,72},center;
+    level.maxclients=1;level.clients=g_clients;
     level.time=5000;level.num_entities=SLOT+1;level.spawning=0;
     cod1EntityEpoch=19;cod1EntityGeneration[SLOT]++;cod1EntityGeneration[0]=1;
     inCampaign=1;selected=0;cod1Drops.world=1;
@@ -332,6 +364,13 @@ static void checkItem(const char *weaponName,int owned,int a,int b,int pose){
     row->state.alive=1;row->state.kind=5;row->state.flags=16;row->state.ground=0;
     row->state.owner=2047;row->state.number=SLOT;row->state.weapon=1;
     for(i=0;i<3;i++){row->state.mins[i]=-C1DM_RADIUS;row->state.maxs[i]=C1DM_RADIUS;}
+    row->wp=wp;row->cwIndex=q.cwIndex;row->itemIndex=item;row->definitionHash=def->hash;
+    row->state.time=level.time;
+    ref=row->ref;
+    dropped->r.svFlags=SVF_USE_CURRENT_ORIGIN;dropped->r.ownerNum=ENTITYNUM_NONE;
+    VectorCopy(row->state.mins,dropped->r.mins);VectorCopy(row->state.maxs,dropped->r.maxs);
+    DropApply(row,&row->state);
+    CHECK(DropBody(row));
     cod1ActorDrop.cwIndex=q.cwIndex;cod1ActorDrop.item=row->ref;
     checkDistribution(def,a,b,&ammo);
     q.clip=ammo.clip;q.reserve=ammo.reserve;
@@ -350,6 +389,7 @@ static void checkItem(const char *weaponName,int owned,int a,int b,int pose){
     CHECK(dropped->s.pos.trType==TR_GRAVITY && dropped->s.apos.trType==TR_LINEAR);
     if(pose)show(&dropped->s,wp);
     place();
+    CHECK(DropBody(row));
     if(pose)show(&dropped->s,wp);
     clip=BG_FindClipForWeapon(wp);stock=BG_PlayerAmmoIndex(ps,wp);
     maxClip=(int)CW_Number(def,"clipSize");maximum=(int)CW_Number(def,"maxAmmo");
@@ -364,6 +404,7 @@ static void checkItem(const char *weaponName,int owned,int a,int b,int pose){
     if(owned==3){
         CHECK(!candidate() && !G_Cod1ApplyAimedPickupCandidate(p0,dropped,qtrue));
         CHECK(!G_Cod1ApplyAimedPickupCandidate(p0,dropped,qfalse) && !events);
+        CHECK(!freed && !cod1DropPickup.active && !row->touching && DropBody(row));
         ++full;return;
     }
     blocked=1;CHECK(!candidate());blocked=0;
@@ -384,7 +425,35 @@ static void checkItem(const char *weaponName,int owned,int a,int b,int pose){
     CHECK(G_Cod1ApplyAimedPickupCandidate(p0,dropped,qtrue));
     CHECK(ps->serverCursorHint==(owned?HINT_AMMO:HINT_WEAPON) && ps->serverCursorHintVal==item);
     if(pose || owned==1)prompt(&dropped->s,ps,wp);
+    if(pose){
+        GscEntityRef probe;
+        int logs=checkedLogs;
+        /* Same visible item, different generation or different model owner. */
+        ++cod1EntityGeneration[SLOT];
+        CHECK(G_Cod1DroppedItemPickupBegin(dropped,p0,&probe)==-1);
+        --cod1EntityGeneration[SLOT];
+        wrongModel=1;
+        CHECK(G_Cod1DroppedItemPickupBegin(dropped,p0,&probe)==-1);
+        wrongModel=0;
+        CHECK(!cod1DropPickup.active && !row->touching && logs==checkedLogs);
+        /* The log occurs before inventory commit. A respawn inside this
+         * callback must invalidate the player's captured lifetime. */
+        stalePlayer=1;
+        CHECK(G_Cod1ApplyAimedPickupCandidate(p0,dropped,qfalse));
+        stalePlayer=0;
+        CHECK(!events && !freed && !uses && !cod1DropPickup.active && !row->touching);
+        CHECK(!COM_BitCheck(ps->weapons,wp) && !ps->ammo[stock] && !ps->ammoclip[clip]);
+        CHECK(checkedLogs==logs+1 && DropBody(row));++rejected;
+    }
+    reuse=!owned && !pose && a==32767 && b==32767;
     CHECK(!events && G_Cod1ApplyAimedPickupCandidate(p0,dropped,qfalse));
+    CHECK(uses==1 && !cod1DropPickup.active && !row->touching && !G_Cod1EntitySameAllocation(&ref));
+    if(reuse){
+        CHECK(!freed && dropped->inuse && dropped->s.eType==ET_GENERAL && dropped->r.contents==0x4567);
+        ++recycled;
+    }else{
+        CHECK(freed==1 && !dropped->inuse && !row->ref.epoch);++retired;
+    }
     CHECK(events==1 && kind==(owned?EV_COD1_WEAPON_AMMO_PICKUP:EV_ITEM_PICKUP));
     CHECK(COM_BitCheck(ps->weapons,wp) && ps->cod1Slots[slot]==wp);
     if(clipOnly){
@@ -415,6 +484,8 @@ int main(void){
     }
     printf("files=%d carried=%d class_alias=%d new=%d duplicate=%d full=%d clip_only=%d swap_hints=%d\n",
            fileCount,resolved,aliases,received,ammoCases,full,clipCases,swapHints);
+    printf("drop_logs=%d rejected_respawn=%d recycled=%d retired=%d\n",checkedLogs,rejected,recycled,retired);
+    CHECK(checkedLogs==rejected+received+ammoCases && rejected==33 && recycled==33 && retired==249);
     CHECK(received==116 && ammoCases==166 && full==83 && resolved==33 && swapHints>0);
     return 0;
 }
