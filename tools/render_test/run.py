@@ -356,6 +356,8 @@ def parser():
     mode.add_argument("--world", action="store_true", help="inspect zone I installed SP BSPs without a mission")
     mode.add_argument("--static", action="store_true",
                    help="capture A or I XModels as world misc_model, one layout per process (LOD0 only)")
+    p.add_argument("--inline-range", type=int, nargs=2, metavar=("FIRST", "LAST"),
+                   help="only BSP brush handles in this inclusive range, requires --inline")
     p.add_argument("--map", metavar="LEVEL", help="one installed SP level with --world or --inline")
     p.add_argument("--zone", type=str.upper, help="one or more zone letters, e.g. DE")
     which = p.add_mutually_exclusive_group()
