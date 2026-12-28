@@ -499,7 +499,7 @@
         "after": "\n    static struct {\n        uintptr_t vm,program;\n        uint64_t runtime;\n        int valid,arrays,entries,game,cow;\n        unsigned char roots[GSC_ARRAY_CONTAINER_STORAGE],up[GSC_ARRAY_CONTAINER_STORAGE],down[GSC_ARRAY_CONTAINER_STORAGE];\n        struct { int owner; uint32_t child; uint64_t token; } edge[GSC_ARRAY_ENTRY_CAPACITY];\n    } c1Dense;\n    const int c1Base=c1Dense.valid&&c1Dense.vm==(uintptr_t)(const void*)r&&c1Dense.program==(uintptr_t)(const void*)r->program&&\n        c1Dense.runtime==r->array_token&&(!r->game_array_enabled||r->array_token)&&\n        c1Dense.arrays==r->array_count&&c1Dense.entries==r->array_entry_count&&\n        c1Dense.game==r->game_array_enabled&&c1Dense.cow==r->r238_array_value_cow_enabled;\n    int c1Roots=c1Base,c1Contains=c1Base,c1Graph=c1Base,c1Direct=c->count;\n    c1Dense.valid=0;"
       },
       {
-        "anchor": "    memset(head,0,sizeof(head));memset(tail,0,sizeof(tail));",
+        "anchor": "    memset(head,0,active);memset(tail,0,active);",
         "hot": true,
         "before": "    c1Dense.vm=(uintptr_t)(const void*)r;c1Dense.program=(uintptr_t)(const void*)r->program;c1Dense.runtime=r->array_token;\n    c1Dense.arrays=r->array_count;c1Dense.entries=r->array_entry_count;\n    c1Dense.game=r->game_array_enabled;c1Dense.cow=r->r238_array_value_cow_enabled;\n    for(n=0;n<r->array_count;n++){\n        if(c1Dense.roots[n]!=c->marked[n])c1Roots=0;\n        if(c1Dense.roots[n]&&!c->marked[n])c1Contains=0;\n        c1Dense.roots[n]=c1Dense.up[n]=c1Dense.down[n]=c->marked[n];\n    }\n"
       },

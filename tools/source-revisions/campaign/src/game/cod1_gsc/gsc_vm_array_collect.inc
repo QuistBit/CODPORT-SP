@@ -239,7 +239,8 @@ static void array_collect_mark_graph(GscRuntime *r,ArrayCollection *c){
     uint16_t next[GSC_ARRAY_ENTRY_CAPACITY],slot;
     int n,k,owner;
     if(c->failed||!c->count)return;
-    memset(head,0,sizeof(head));memset(tail,0,sizeof(tail));
+    const size_t active=(size_t)r->array_count*sizeof(head[0]);
+    memset(head,0,active);memset(tail,0,active);
     for(n=r->array_entry_count-1;n>=0;n--){
         owner=r->array_entries[n].owner;
         if(owner<1||owner>r->array_count){c->failed=1;return;}
@@ -255,8 +256,12 @@ static void array_collect_mark_graph(GscRuntime *r,ArrayCollection *c){
         /* The mark queue holds each valid ID once. Every reachable
          * token and every owner has been validated before this write.
          * As in array_index_rebuild55, preserve the unused next suffix. */
-        memcpy(r->array_lookup_head,head,sizeof(head));
-        memcpy(r->array_lookup_tail,tail,sizeof(tail));
+        /* Publish the full directory, including a clean unused suffix.
+         * No active owner can address the private scratch beyond active. */
+        memcpy(r->array_lookup_head,head,active);
+        memcpy(r->array_lookup_tail,tail,active);
+        memset(r->array_lookup_head+r->array_count,0,sizeof(head)-active);
+        memset(r->array_lookup_tail+r->array_count,0,sizeof(tail)-active);
         memcpy(r->array_lookup_next,next,(size_t)r->array_entry_count*sizeof(next[0]));
         r->array_lookup_entries=r->array_entry_count;
     }
@@ -286,7 +291,11 @@ static int array_collect_selected(GscRuntime *r,Task *root,const int *hook_budge
     if(r->array_count<0||r->array_count>array_container_limit(r)||
        r->array_entry_count<0||r->array_entry_count>GSC_ARRAY_ENTRY_CAPACITY)
         return rfail(r,0,"selected array collector arena invalid");
-    memset(&c,0,sizeof(c));log.count=0;c.record=&log;
+    /* The queue is append-only. A read of queue[k] is bounded by the
+     * number of marked IDs and map is never consulted while marking.
+     * Reserve its initialization for an actual remap. */
+    memset(c.marked,0,(size_t)r->array_count);
+    c.count=c.failed=c.remap=0;log.count=0;c.record=&log;
     array_collect_roots(r,&c);c.record=NULL;
     array_collect_mark_graph(r,&c);
     if(c.failed)return rfail(r,0,"selected array collector root invalid");
@@ -298,7 +307,8 @@ static int array_collect_selected(GscRuntime *r,Task *root,const int *hook_budge
         for(n=0;n<r->array_entry_count;n++)if(r->array_entries[n].owner<1||r->array_entries[n].owner>r->array_count)
             return rfail(r,0,"selected array collector entry owner invalid");
     }
-    for(n=1;n<=r->array_count;n++)if(c.marked[n-1])c.map[n]=(uint32_t)++live;
+    c.map[0]=0;
+    for(n=1;n<=r->array_count;n++)c.map[n]=c.marked[n-1]?(uint32_t)++live:0;
     old_arrays=r->array_count;old_entries=r->array_entry_count;c.remap=1;
     if(live&&c.map[live]!=(uint32_t)live){
         if(log.count<0)array_collect_roots(r,&c);

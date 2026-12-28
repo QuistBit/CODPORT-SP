@@ -210,9 +210,59 @@ static void check_collection_directory(void){
         assert(!memcmp(links,v.array_lookup_next,sizeof(links)));
     }
 }
+/* Alternate a full extended arena, a small reverse chain, an empty
+ * edge set and a sparse graph with a hole before the retained ID. The
+ * runner poisons the three scratch arrays before every collection. */
+static void check_collection_capacity(void){
+    static StateField seeds[GSC_ARRAY_CONTAINER_CAPACITY];
+    for(int pass=0;pass<8;pass++){
+        int kind=pass%4,roots=kind==0?GSC_ARRAY_CONTAINER_CAPACITY:kind==2?N:1;
+        int n=kind==0?GSC_ARRAY_CONTAINER_STORAGE:kind==1?230:N;
+        int entries=kind==0?GSC_ARRAY_ENTRY_CAPACITY:kind==2?0:n;
+        reset();
+        v.expand_map_tasks=v.lifetime_enabled=v.r237_frame_buckets_enabled=v.r243_thread_start_enabled=1;
+        memset(v.arrays,0,sizeof(v.arrays));memset(v.array_entries,0,sizeof(v.array_entries));
+        memset(seeds,0,sizeof(seeds));
+        v.state_fields=seeds;v.state_field_capacity=roots;
+        v.array_count=n;v.array_entry_count=entries;
+        for(int i=0;i<roots;i++){
+            seeds[i].used=1;reference(&seeds[i].value,kind==1||kind==3?n:i+1);
+        }
+        for(int i=0;i<entries;i++){
+            ArrayEntry *a=v.array_entries+i;
+            a->owner=i+1;a->key.kind=V_NUMBER;
+            v.arrays[i].count=1;v.arrays[i].numeric_count=1;
+            reference(&a->value,kind==0?i+1+roots:kind==1?(i?i:n):i+1);
+        }
+        memset(v.array_lookup_head,0xa7,sizeof(v.array_lookup_head));
+        memset(v.array_lookup_tail,0x93,sizeof(v.array_lookup_tail));
+        memset(v.array_lookup_next,0x6d,sizeof(v.array_lookup_next));
+        if(kind!=2){
+            Value *edge=&v.array_entries[entries-1].value;
+            edge->object_token++;
+            assert(!array_collect_safe_point(&v)&&strstr(v.error,"root invalid"));
+            assert(v.array_lookup_head[0]==0xa7a7&&v.array_lookup_tail[n-1]==0x9393);
+            edge->object_token--;v.error[0]=0;
+        }
+        assert(array_collect_safe_point(&v));
+        if(kind==3){
+            assert(v.array_count==1&&v.array_entry_count==1&&seeds[0].value.array==1);
+            assert(v.array_entries[0].owner==1&&v.array_entries[0].value.array==1);
+            n=entries=1;
+        }else assert(v.array_count==n&&v.array_entry_count==entries);
+        assert(v.array_lookup_entries==entries);
+        for(int i=0;i<GSC_ARRAY_CONTAINER_STORAGE;i++){
+            const int expected=i<entries?i+1:0;
+            assert(v.array_lookup_head[i]==expected&&v.array_lookup_tail[i]==expected);
+        }
+        for(int i=0;i<entries;i++)assert(!v.array_lookup_next[i]);
+        for(int i=entries;i<GSC_ARRAY_ENTRY_CAPACITY;i++)assert(v.array_lookup_next[i]==0x6d6d);
+    }
+    puts("PASS extended directory, reverse and sparse remap with dirty scratch");
+}
 static void check_identity(void){
     int i;
-    check_single_store();check_classic_roots();check_collection_directory();
+    check_single_store();check_classic_roots();check_collection_directory();check_collection_capacity();
     reset();
     reference(&v.game_array_root,1);
     for(i=0;i<N;i++)reference(&v.array_entries[i].value,1+(i+1)%N);
@@ -728,6 +778,14 @@ def main():
         site = "static void array_collect_roots(GscRuntime *r,ArrayCollection *c) {"
         if code.count(site) != 1:
             raise RuntimeError("array root walker changed")
+        # Make stale scratch visible even when the OS handed out zeroed pages.
+        for anchor, fill in (
+            ("    memset(c.marked,0,(size_t)r->array_count);", "memset(&c,0xa5,sizeof(c));"),
+            ("    memset(head,0,active);memset(tail,0,active);",
+             "memset(head,0x35,sizeof(head));memset(tail,0x72,sizeof(tail));memset(next,0x95,sizeof(next));"),
+        ):
+            assert code.count(anchor) == 1
+            code = code.replace(anchor, "    " + fill + "\n" + anchor)
         unit.write_text(code.replace(site, site + "\n    ++rootPasses;"), encoding="utf-8")
         cow = (path / "src/game/cod1_gsc/gsc_vm_array_cow_r238.inc").read_text(encoding="utf-8")
         eager = cow[cow.index("static int r238_array_cow_commit("):]
