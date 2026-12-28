@@ -1954,9 +1954,10 @@ static int EntityLinkPlacedGun(const GscEntityRef *ref,const float *origin,const
 
 #include "g_cod1_actor_map_clock.inc"
 #include "g_cod1_actor_map_ready.inc"
-/* Only the built-in movement callback runs between the initial replay
- * and this trace. c is the private automatic movement context of the
- * current actor. No prediction, recovery or later callback can enroll. */
+/* Between the initial replay and a promoted trace only the built-in
+ * movement check, local arithmetic and a confirmed static-world trace
+ * may run. c is the same private automatic movement context throughout.
+ * Prediction, recovery and subsequent movement calls cannot enroll. */
 static int ActorMapFirstCapsule(int(*current)(void*),void*ctx,uint64_t*world,unsigned slot,unsigned mask){
     const C1MapMovement *c=ctx;
     const cod1ActorLease_t *lease;

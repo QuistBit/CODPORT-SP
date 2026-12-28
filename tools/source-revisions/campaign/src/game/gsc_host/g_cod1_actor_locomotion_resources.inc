@@ -974,11 +974,11 @@ static unsigned ActorPredictionMask(const unsigned char*life){
 static int ActorCapsuleMoveTrace(uint64_t *world,unsigned slot,unsigned ownerMask,
                                  int (*current)(void *),void *ctx,
                                  const float *start,const float *end,const float *lo,
-                                 const float *hi,int pass,unsigned mask,C1APTrace *out) {
+                                 const float *hi,int pass,unsigned mask,C1APTrace *out,uint64_t *adjacent) {
     cod1SpatialTraceQuery_t q={0},sent;
     trace_t tr={0};
 #ifdef COD1_CAPSULE_READ_API
-    uint64_t fresh=0;
+    uint64_t fresh=0,issued=0;
 #endif
     int replay=1;
     if(pass!=(int)slot || !ownerMask ||
@@ -987,10 +987,16 @@ static int ActorCapsuleMoveTrace(uint64_t *world,unsigned slot,unsigned ownerMas
     if(!*world){
         if(!G_Cod1NavigationWorldBegin(ownerMask,world)||!*world)return 0;
 #ifdef COD1_CAPSULE_READ_API
-        fresh=*world;
+        issued=fresh=*world;
 #endif
         if(!current(ctx))return 0;
     }
+#ifdef COD1_CAPSULE_READ_API
+    /* Only the adjacent query in this C1APMove can redeem the first
+     * static-world read. Never carry the receipt over a movement call,
+     * a startsolid retry, a mask change or a previous full replay. */
+    else if(adjacent && *adjacent==*world && mask==ownerMask)fresh=*world;
+#endif
     q.version=COD1_SPATIAL_VERSION;q.bytes=sizeof(q);
     q.passEntity[0]=pass;q.passEntity[1]=ENTITYNUM_NONE;q.contentsMask=mask;
     memcpy(q.start,start,12);memcpy(q.end,end,12);memcpy(q.mins,lo,12);memcpy(q.maxs,hi,12);
@@ -1018,6 +1024,11 @@ static int ActorCapsuleMoveTrace(uint64_t *world,unsigned slot,unsigned ownerMas
     out->allsolid=(uint8_t)tr.allsolid;out->startsolid=(uint8_t)tr.startsolid;
     out->surface=tr.surfaceFlags;out->contents=tr.contents;
     out->entity=tr.entityNum==ENTITYNUM_WORLD?2046:tr.entityNum==ENTITYNUM_NONE?2047:(uint16_t)tr.entityNum;
+#ifdef COD1_CAPSULE_READ_API
+    /* issued is nonzero only on the query which acquired the world.
+     * Any failure aborts C1APMove and destroys the local pair. */
+    if(adjacent)*adjacent=!replay && mask==ownerMask && !tr.allsolid && !tr.startsolid ? issued:0;
+#endif
     return 1;
 }
 static int ActorPredictionTraceCurrent(void *ctx) {
@@ -1027,7 +1038,7 @@ static int ActorPredictionTrace(void *ctx,const float *start,const float *end,co
                                  const float *hi,int pass,unsigned mask,C1APTrace *out) {
     C1PredictionRead *c=ctx;
     return ActorCapsuleMoveTrace(&c->world,c->lease.entity.slot,ActorPredictionMask(c->fields.image+0x10),
-        ActorPredictionTraceCurrent,c,start,end,lo,hi,pass,mask,out);
+        ActorPredictionTraceCurrent,c,start,end,lo,hi,pass,mask,out,NULL);
 }
 /* Ground and hit fields carry GAME slots. Bind them before returning
  * the trace world, then project only a current support into the paired

@@ -73,11 +73,11 @@
       },
       {
         "anchor": "if(status==COD1_CAPSULE_READ_WORLD){",
-        "before": "C1PERF_WORK(\"nav_first_import\",1);"
+        "before": "{if(c1perfNewWorld901){C1PERF_WORK(\"nav_first_import\",1);}else{C1PERF_WORK(\"nav_pair_import\",1);}}"
       },
       {
         "anchor": "if(memcmp(&sent,&q,sizeof(q)) ||",
-        "before": "{if(c1perfNewWorld901){if(replay){C1PERF_WORK(\"nav_first_full\",1);}else{C1PERF_WORK(\"nav_first_direct\",1);}}}"
+        "before": "{if(c1perfNewWorld901){if(replay){C1PERF_WORK(\"nav_first_full\",1);}else{C1PERF_WORK(\"nav_first_direct\",1);}}else if(adjacent&&*adjacent){if(replay){C1PERF_WORK(\"nav_pair_full\",1);}else{C1PERF_WORK(\"nav_pair_direct\",1);}}}"
       }
     ]
   },

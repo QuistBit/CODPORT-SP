@@ -377,7 +377,7 @@ static int ActorMapMovementTrace(void*ctx,const float*start,const float*end,cons
  const float*hi,int pass,unsigned mask,C1APTrace*out){
  C1MapMovement*c=ctx;
  return ActorCapsuleMoveTrace(&c->world,c->owner->clock.owner.lease.entity.slot,ActorPredictionMask(c->fields.image+0x10),
-     ActorMapMovementCurrent,c,start,end,lo,hi,pass,mask,out);
+     ActorMapMovementCurrent,c,start,end,lo,hi,pass,mask,out,NULL);
 }
 
 /* 55560 uses the target origin while visible, for 300 ms from the
@@ -689,13 +689,34 @@ static int ActorMapWallPlan(C1MapReplan*c,C1MapMovement*move,unsigned char*p){
 /* 5128B calls 4FEB0 instead of the stationary solver. A completed
  * move returning zero has a separate path fallback at 512E5. An absent
  * collision result or stale provider is still an error. */
+/* Only this stack-local pair is passed to the single travel solve.
+ * Between the queries C1APMove uses private arithmetic and C1APQueryHull
+ * validates private copies. Recovery, prediction, wall retries and later
+ * movement calls have no access to the first read. */
+typedef struct {C1MapMovement*move;uint64_t adjacent;} C1MapTravelQueries;
+static int ActorMapTravelTrace(void*ctx,const float*start,const float*end,const float*lo,
+ const float*hi,int pass,unsigned mask,C1APTrace*out){
+ C1MapTravelQueries*run=ctx;
+ C1MapMovement*c=run->move;
+ unsigned index=c->owner->clock.owner.lease.actorIndex;
+ /* No player-lifetime observation or external write-watch check may
+  * be part of the transfer. Preserve the ordinary first-trace path. */
+ if(index>=COD1_ACTOR_CAPACITY||c->contact.serial||cod1Actors[index].avoidance77c.serial||
+    cod1TurretWatches[0].base||cod1TurretWatches[1].base){
+  run->adjacent=0;
+  return ActorMapMovementTrace(c,start,end,lo,hi,pass,mask,out);
+ }
+ return ActorCapsuleMoveTrace(&c->world,c->owner->clock.owner.lease.entity.slot,ActorPredictionMask(c->fields.image+0x10),
+     ActorMapMovementCurrent,c,start,end,lo,hi,pass,mask,out,&run->adjacent);
+}
 static int ActorMapTravelSolve(C1MapMovement*c,C1PredictionStep*s,const unsigned char*life){
+ C1MapTravelQueries run={c,0};
  unsigned char input[C1AP_BYTES],local[C1AP_LOCAL_BYTES]={0};
  memcpy(input,life,sizeof(input));memcpy(input,c->fields.origin,12);
  memcpy(input+0x2c,s->motion.world,12);
  C1APSetU(input,0x40,s->motion.physics);C1APSetF(input,0x44,c->gravity);
  s->flags=c->flags&~12u;
- if(!C1APMove(&s->move,input,local,0,ActorMapMovementTrace,c)||!ActorMapMovementCurrent(c))return 0;
+ if(!C1APMove(&s->move,input,local,0,ActorMapTravelTrace,&run)||!ActorMapMovementCurrent(c))return 0;
  C1APSetU(s->move.physics,0x40,0);
  s->ground=C1APS(s->move.physics,0x18);s->changed=s->ground!=C1APS(life,0x18);
  return 1;

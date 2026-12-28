@@ -1,4 +1,4 @@
-"""Test the paired first-movement capsule, including legacy and reentrant boundaries."""
+"""Test direct actor capsules, including the paired travel solve and reentrant boundaries."""
 import argparse
 from pathlib import Path
 import subprocess
@@ -13,6 +13,7 @@ cm = src / "qcommon/cm_v59.c"
 sp = ov / "server/sv_cod1_spatial.inc"
 host = g / "gsc_host/g_cod1_entity_host.c"
 loco = g / "gsc_host/g_cod1_actor_locomotion_resources.inc"
+step = src / "game/gsc_host/g_cod1_actor_path_step.inc"
 PROBE = r"""
 /* Synthetic external boundaries for actual GAME movement import, view and
  * SV capsule dispatch. These tests never substitute gameplay production. */
@@ -24,7 +25,7 @@ PROBE = r"""
 #include <float.h>
 #include <stdarg.h>
 #include "g_local.h"
-#include "bg_cod1_actor_physics.h"
+#include "bg_cod1_actor_move_api.h"
 #include "cod1_capsule_read.h"
 enum { BASE, FIRST, OLD, PREDICTION, ENTITY, ENTITY_BAD, DIAG, FLUSH, CHANGE, REFUSE,
  FAILED, REBOUND, PAUSE, COUNT, EPOCH, LOST, CANCEL, TAMPER, MOUNTED, STALE, MUTATE,
@@ -48,6 +49,17 @@ static int C1NW_Visit(int*i,unsigned mask,int phase,uint64_t*checked){
 static int codWorld=1,codContext=1,diagWasEnabled;
 static struct { int integer; }diag,*cod1Diag=&diag;
 @CM@
+/* Select a provider boundary per actual trace. No artificial
+ * callback runs between the C1APMove ground and slide queries. */
+enum { START_RETRY=END_CASES+1, BUMP_THEN_FAIL, WATCH0, WATCH1, CONTACT, PEER };
+static int travel,initial,following,firstMask,secondMask;
+static void boundary(void){
+ if(!travel)return;
+ mode=calls==1?initial:calls==2?following:following==BUMP_THEN_FAIL?MUTATE:BASE;
+ diag.integer=mode==DIAG||mode==CHANGE;
+ diagWasEnabled=mode==FLUSH;
+ cod1Diag=mode==INACTIVE?NULL:&diag;
+}
 static int sv_numworldSectors=1;
 static int sv_worldSectors;
 
@@ -74,7 +86,7 @@ vec3_t vec3_origin={0};
 static int Target(trace_t*t,int slot){
  targets++;
  if(mode==ENTITY_BAD)body++;
- memset(t,0,sizeof(*t));t->fraction=0.25f;
+ memset(t,0,sizeof(*t));t->fraction=travel?1.0f:0.25f;
  if(mode==TARGET_ERROR)return COD1_SPATIAL_STALE;
  return COD1_SPATIAL_OK;
 }
@@ -86,6 +98,19 @@ static int CS_Area_r(int sec,cod1SpatialArea_t*a,int skip){
 static int CM_Cod1NativeWorldTrace(trace_t*t,const float*start,const float*end,const float*mins,const float*maxs,int mask,int capsule){
  assert(capsule);queries++;memset(t,0,sizeof(*t));
  t->fraction=mode==CLIPPED?0:1;t->entityNum=ENTITYNUM_NONE;
+ if(travel){
+  assert(queries==calls&&queries<=3);
+  if(queries==1)firstMask=mask;
+  if(queries==2)secondMask=mask;
+  memcpy(t->endpos,end,12);
+  if(mode==START_RETRY||mode==BUMP_THEN_FAIL){
+   t->fraction=0;t->startsolid=1;t->entityNum=ENTITYNUM_WORLD;
+   t->contents=mask&0x2000000;memcpy(t->endpos,start,12);
+  }else if(end[2]<start[2]){
+   t->fraction=(start[2]-15)/(start[2]-end[2]);t->endpos[2]=15;
+   t->plane.normal[2]=1;t->entityNum=ENTITYNUM_WORLD;
+  }
+ }
  if(cod1Diag&&cod1Diag->integer){events++;if(mode==CHANGE)body++;}
  if(mode==FLUSH)diagWasEnabled=0;
  if(mode==FAILED)return 0;
@@ -108,6 +133,7 @@ static int QDECL mockSyscall(int which,...){
  trace_t *out;
  va_start(args,which);in=va_arg(args,const cod1SpatialTraceQuery_t*);out=va_arg(args,trace_t*);va_end(args);
  int status;assert(which==G_COD1_NAVIGATION_CAPSULE);calls++;qualified++;
+ boundary();
  status=SV_Cod1NavigationCapsule(in,out);
  if(mode==REBOUND){cod1CapsuleReads=0;body++;}
  if(mode==TAMPER)((cod1SpatialTraceQuery_t*)in)->start[1]++;
@@ -115,24 +141,29 @@ static int QDECL mockSyscall(int which,...){
 }
 @DLL@
 int trap_Cod1SpatialCapsuleTrace(const cod1SpatialTraceQuery_t*in,trace_t*out){
- legacy++;calls++;
+ legacy++;calls++;boundary();
  if(mode==MUTATE||mode==SECOND||mode==INTRO)body++;
  return SV_Cod1SpatialCapsuleTrace(in,out);
 }
 typedef struct {unsigned actorIndex;struct {unsigned slot;}entity;}cod1ActorLease_t;
 typedef struct {struct {struct {cod1ActorLease_t lease;}owner;}clock;}MapOwner;
-typedef struct {MapOwner*owner;uint64_t world;struct{unsigned char image[264];}fields;}C1MapMovement;
+typedef struct {MapOwner*owner;uint64_t world;struct{unsigned char image[264];float origin[3];}fields;
+ float gravity;unsigned flags;struct{uint64_t serial;}contact;}C1MapMovement;
+typedef struct {struct {float world[3];unsigned physics;}motion;C1APMovement move;
+ unsigned flags,ground;int changed;} C1PredictionStep;
 enum { COD1_ACTOR_CAPACITY=32 };
-static struct {struct{int mounted;}turretMount;}cod1Actors[COD1_ACTOR_CAPACITY];
+static struct {struct{int mounted;}turretMount;struct{uint64_t serial;}avoidance77c;}cod1Actors[COD1_ACTOR_CAPACITY];
 static int ActorMapMovementCurrent(void*ctx){ownerChecks++;return mode!=REFUSE&&!(mode==AFTER&&ownerChecks==2);}
 static int prediction(void*ctx){ownerChecks++;if(mode==INTRO)body++;return 1;}
 @MASK@
 @CALL@
 @ACTOR@
+static struct{int base;}cod1TurretWatches[2];
+@TRAVEL@
 static int query(void*ctx,const float*a,const float*b,const float*lo,const float*hi,int pass,uint32_t mask,C1APTrace*out){
  C1MapMovement *c=ctx;
  int (*f)(void*)=mode==PREDICTION||mode==MUTATE||mode==INTRO?prediction:ActorMapMovementCurrent;
- return ActorCapsuleMoveTrace(&c->world,72,ActorPredictionMask(c->fields.image+16),f,c,a,b,lo,hi,pass,mask,out);
+ return ActorCapsuleMoveTrace(&c->world,72,ActorPredictionMask(c->fields.image+16),f,c,a,b,lo,hi,pass,mask,out,NULL);
 }
 static void run(int scenario,unsigned ownerMask){
  MapOwner owner={0};C1MapMovement c={0};
@@ -201,12 +232,85 @@ static void aliases(void){
  assert(!CS_ReadOverlaps(&q,8,(char*)&q+8,2));
  assert(!queries&&!calls);
 }
+static C1APMovement pairReference;
+static void pair(unsigned mask,int first,int second,int accept,int traces,int imports,int visits){
+ MapOwner owner={0};C1MapMovement c={0};
+ C1PredictionStep s={0};
+ C1APMovement old;
+ unsigned char life[C1AP_BYTES]={0};
+ int ok;
+ travel=1;initial=first;following=second;mode=BASE;firstMask=secondMask=0;
+ calls=replays=captures=queries=targets=ownerChecks=events=legacy=qualified=body=original=0;
+ epoch=41;level.time=700;level.num_entities=80;
+ cod1PathWorldPhase=cod1NavigationWorld.cancelled=cod1NavigationWorld.busy=0;
+ cod1NavigationWorld.receipt=0;diagWasEnabled=diag.integer=0;cod1Diag=&diag;
+ memset(cod1Actors,0,sizeof(cod1Actors));cod1Actors->turretMount.mounted=first==MOUNTED;
+ owner.clock.owner.lease.entity.slot=72;c.owner=&owner;c.gravity=800;
+ c.contact.serial=first==CONTACT;cod1Actors->avoidance77c.serial=first==PEER;
+ cod1TurretWatches[0].base=first==WATCH0;cod1TurretWatches[1].base=first==WATCH1;
+ c.fields.origin[0]=10;c.fields.origin[1]=12;c.fields.origin[2]=15;
+ C1APSetU(c.fields.image+16,0x64,mask);
+ C1APSetS(life,0x18,2046);C1APSetU(life,0x3c,72);C1APSetU(life,0x48,50);
+ C1APSetU(life,0x64,mask);C1APSetF(life,0x4c,-12);C1APSetF(life,0x50,-12);
+ C1APSetF(life,0x58,12);C1APSetF(life,0x5c,12);C1APSetF(life,0x60,50);
+ s.motion.world[0]=4;s.motion.physics=1;
+ cod1ModelReads=1;cod1CapsuleReads=0;
+ if(first!=OLD)assert(G_Cod1AcceptCapsuleReads(COD1_SPATIAL_VERSION,sizeof(cod1SpatialTraceQuery_t),
+                       sizeof(trace_t))==COD1_CAPSULE_READ_API);
+ if(first==STALE){assert(G_Cod1NavigationWorldBegin(mask,&c.world));body++;}
+ old=s.move;ok=ActorMapTravelSolve(&c,&s,life);
+ if(ok!=accept||calls!=traces||queries!=traces||qualified!=imports||replays!=visits){
+  fprintf(stderr,"travel %d/%d mask %x, accept %d calls %d queries %d imports %d visits %d\\n",
+       first,second,mask,ok,calls,queries,qualified,replays);abort();
+ }
+ assert(captures==1&&qualified+legacy==calls&&firstMask==(int)mask);
+ if(traces>=2)assert(secondMask==(int)(first==START_RETRY?mask&~0x2000000u:mask));
+ if(first==ENTITY||second==ENTITY||second==ENTITY_BAD||second==TARGET_ERROR)assert(targets==1);
+ if(first==DIAG||second==DIAG||second==CHANGE)assert(events==1);
+ if(!ok)assert(!memcmp(&s.move,&old,sizeof(old)));
+ else{
+  assert(ownerChecks==2+calls&&s.ground==2046&&!s.changed&&s.move.result==1&&s.move.counter==1);
+  assert(C1APF(s.move.physics,0)==14&&C1APF(s.move.physics,8)==15);
+  if(first==OLD)pairReference=s.move;
+  else if(first!=START_RETRY)assert(!memcmp(&pairReference,&s.move,sizeof(pairReference)));
+ }
+ if(first==BASE&&second==BASE){
+  /* Re-enter the solve on the very same receipt. An altered row
+   * must fail ordinary replay before any movement can be published. */
+  old=s.move;body++;
+  assert(!ActorMapTravelSolve(&c,&s,life));
+  assert(legacy==1&&calls==3&&replays==2&&!memcmp(&s.move,&old,sizeof(old)));
+ }
+ if(c.world)G_Cod1NavigationWorldEnd(c.world);
+ travel=0;
+}
+static void pairs(unsigned mask){
+ /* Geometry and all 364 bytes of the solver result match a legacy engine. */
+ pair(mask,OLD,BASE,1,2,0,3);
+ pair(mask,BASE,BASE,1,2,2,1);
+ pair(mask,MOUNTED,BASE,1,2,0,3);
+ for(int i=WATCH0;i<=PEER;i++)pair(mask,i,BASE,1,2,1,2);
+ pair(mask,STALE,BASE,0,1,0,2);
+ pair(mask,START_RETRY,BASE,1,3,1,3);
+ pair(mask,BASE,BUMP_THEN_FAIL,0,3,2,2);
+ int fallback[]={ENTITY,DIAG,FLUSH,INACTIVE};
+ for(unsigned i=0;i<sizeof(fallback)/sizeof(*fallback);i++){
+  pair(mask,fallback[i],BASE,1,2,1,3);
+  pair(mask,BASE,fallback[i],1,2,2,2);
+ }
+ int mutation[]={CHANGE,ENTITY_BAD,REBOUND,FENCE};
+ for(unsigned i=0;i<sizeof(mutation)/sizeof(*mutation);i++)pair(mask,BASE,mutation[i],0,2,2,2);
+ int failure[]={REFUSE,COUNT,EPOCH,PAUSE,LOST,CANCEL,TAMPER,FRESH_TICK,BAD_RESULT,FAILED,TARGET_ERROR};
+ for(unsigned i=0;i<sizeof(failure)/sizeof(*failure);i++)pair(mask,BASE,failure[i],0,2,2,1);
+}
 int main(void){
  dllEntry(mockSyscall);
  aliases();
  assert(G_Cod1AcceptCapsuleReads(COD1_SPATIAL_VERSION+1,sizeof(cod1SpatialTraceQuery_t),sizeof(trace_t))==-1);
  assert(G_Cod1AcceptCapsuleReads(COD1_SPATIAL_VERSION,sizeof(cod1SpatialTraceQuery_t),sizeof(trace_t)-1)==-1);
  for(int j=0;j<2;j++)for(int i=1;i<END_CASES;i++)run(i,j?0x2820011:0x820011);
+ pairs(0x820011);pairs(0x2820011);
+ puts("PASS real C1APMove, both masks, adjacent travel, legacy replay, retry, dynamic and stale inputs");
  printf("PASS %d navigation capsule cases\n",2*(END_CASES-1));return 0;
 }
 """
@@ -234,6 +338,7 @@ def probe(m):
   'MASK':routine(m[loco],'static unsigned ActorPredictionMask('),
   'CALL':routine(m[host],'static int ActorMapFirstCapsule(int(*current)'),
   'ACTOR':routine(m[loco],'static int ActorCapsuleMoveTrace('),
+   'TRAVEL':routine(m[step],'static int ActorMapMovementTrace(')+'\n'+chunk(m[step],'typedef struct {C1MapMovement*move;uint64_t adjacent;}', '/* A step can touch'),
  }.items():code=replace(code,'@'+key+'@',body)
  return code
 
@@ -242,7 +347,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--asan", action="store_true")
     flags = ["/Od", "/Zi", "/fsanitize=address"] if parser.parse_args().asan else ["/O2"]
-    files = (world, cm, sp, host, loco, g / "g_syscalls.c")
+    files = (world, cm, sp, host, loco, step, g / "g_syscalls.c")
     code = probe({p: p.read_text(encoding="utf-8") for p in files})
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
