@@ -977,17 +977,41 @@ static int ActorCapsuleMoveTrace(uint64_t *world,unsigned slot,unsigned ownerMas
                                  const float *hi,int pass,unsigned mask,C1APTrace *out) {
     cod1SpatialTraceQuery_t q={0},sent;
     trace_t tr={0};
+#ifdef COD1_CAPSULE_READ_API
+    uint64_t fresh=0;
+#endif
+    int replay=1;
     if(pass!=(int)slot || !ownerMask ||
        (mask!=ownerMask && mask!=0x00820011u))return 0;
     /* Acquire lazily. Stationary and direct movement need no world scan. */
-    if(!*world && (!G_Cod1NavigationWorldBegin(ownerMask,world) ||
-       !*world || !current(ctx)))return 0;
+    if(!*world){
+        if(!G_Cod1NavigationWorldBegin(ownerMask,world)||!*world)return 0;
+#ifdef COD1_CAPSULE_READ_API
+        fresh=*world;
+#endif
+        if(!current(ctx))return 0;
+    }
     q.version=COD1_SPATIAL_VERSION;q.bytes=sizeof(q);
     q.passEntity[0]=pass;q.passEntity[1]=ENTITYNUM_NONE;q.contentsMask=mask;
     memcpy(q.start,start,12);memcpy(q.end,end,12);memcpy(q.mins,lo,12);memcpy(q.maxs,hi,12);
     sent=q;
-    if(trap_Cod1SpatialCapsuleTrace(&sent,&tr)!=COD1_SPATIAL_OK || memcmp(&sent,&q,sizeof(q)) ||
-       !G_Cod1NavigationWorldCurrent(*world) || !current(ctx) ||
+#ifdef COD1_CAPSULE_READ_API
+    /* Both syscall arguments are private automatic objects. C1APQueryHull
+     * also owns its copies. No input, result or mutable pointer to a world
+     * row crosses the fence. Even the direct lane makes the real trace. */
+    if(fresh && *world==fresh && G_Cod1CapsuleReadsActive() &&
+       ActorMapFirstCapsule(current,ctx,world,slot,ownerMask) &&
+       G_Cod1NavigationWorldSameTurn(fresh,ownerMask)){
+        int status=trap_Cod1NavigationCapsule(&sent,&tr);
+        if(status==COD1_CAPSULE_READ_WORLD){
+            replay=*world!=fresh || !G_Cod1CapsuleReadsActive() ||
+                !G_Cod1NavigationWorldSameTurn(fresh,ownerMask);
+        }else if(status!=COD1_SPATIAL_OK)return 0;
+    }else
+#endif
+    if(trap_Cod1SpatialCapsuleTrace(&sent,&tr)!=COD1_SPATIAL_OK)return 0;
+    if(memcmp(&sent,&q,sizeof(q)) ||
+       (replay&&!G_Cod1NavigationWorldCurrent(*world)) || !current(ctx) ||
        tr.entityNum<0 || tr.entityNum>ENTITYNUM_NONE ||
        (unsigned)tr.allsolid>1 || (unsigned)tr.startsolid>1)return 0;
     out->fraction=tr.fraction;memcpy(out->end,tr.endpos,12);memcpy(out->normal,tr.plane.normal,12);

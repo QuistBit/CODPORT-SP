@@ -60,7 +60,7 @@
     "actor": "(int)slot",
     "metrics": [
       {
-        "anchor": "if(!*world && (!G_Cod1NavigationWorldBegin(ownerMask,world) ||",
+        "anchor": "if(!*world){",
         "before": "int c1perfNewWorld901=!*world;"
       },
       {
@@ -70,6 +70,14 @@
       {
         "anchor": "sent=q;",
         "before": "{uint32_t c1mv[16]={(uint32_t)q.passEntity[0],(uint32_t)q.passEntity[1],q.contentsMask,ownerMask};memcpy(c1mv+4,q.start,12);memcpy(c1mv+7,q.end,12);memcpy(c1mv+10,q.mins,12);memcpy(c1mv+13,q.maxs,12);C1PERF_QUERY(\"capsule_shape\",slot,c1mv,sizeof(c1mv));}"
+      },
+      {
+        "anchor": "if(status==COD1_CAPSULE_READ_WORLD){",
+        "before": "C1PERF_WORK(\"nav_first_import\",1);"
+      },
+      {
+        "anchor": "if(memcmp(&sent,&q,sizeof(q)) ||",
+        "before": "{if(c1perfNewWorld901){if(replay){C1PERF_WORK(\"nav_first_full\",1);}else{C1PERF_WORK(\"nav_first_direct\",1);}}}"
       }
     ]
   },
@@ -740,7 +748,7 @@
   },
   {
     "path": "server/sv_cod1_spatial.inc",
-    "name": "SV_Cod1SpatialCapsuleTrace",
+    "name": "CS_CapsuleTrace",
     "group": "Collision",
     "actor": "-1"
   },
@@ -787,6 +795,10 @@
       {
         "anchor": "status=CS_TargetTrace(&candidate,slot,ent,start,end,mins,maxs,mask,capsule,contents,locational);",
         "before": "C1PERF_WORK(\"trace_target_pass\",1);"
+      },
+      {
+        "anchor": "if(worldOnly)*worldOnly=0;",
+        "before": "{if(worldOnly&&*worldOnly)C1PERF_WORK(\"nav_first_target\",1);}"
       }
     ]
   },

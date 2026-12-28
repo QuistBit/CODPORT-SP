@@ -791,6 +791,7 @@ int SV_PointContents( const vec3_t p, int passEntityNum ) {
 	return contents;
 }
 
+#include "../qcommon/cod1_capsule_read.h"
 #include "sv_cod1_spatial.inc"
 #include "sv_cod1_dobj.inc"
 

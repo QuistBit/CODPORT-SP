@@ -1861,6 +1861,8 @@ static int EntityLinkPlacedGun(const GscEntityRef*,const float*,const float*,int
 #include "g_cod1_spatial_natives.inc"
 #include "../g_cod1_campaign_api47.h"
 #include "g_cod1_actor_tag_fx.h"
+#include "../../qcommon/cod1_capsule_read.h"
+static int ActorMapFirstCapsule(int(*)(void*),void*,uint64_t*,unsigned,unsigned);
 #include "g_cod1_turret_host.inc"
 #include "g_cod1_actor_damage_finish.inc"
 /* Spawn registers this allocation only during level.spawning. Reuse requires
@@ -1952,6 +1954,18 @@ static int EntityLinkPlacedGun(const GscEntityRef *ref,const float *origin,const
 
 #include "g_cod1_actor_map_clock.inc"
 #include "g_cod1_actor_map_ready.inc"
+/* Only the built-in movement callback runs between the initial replay
+ * and this trace. c is the private automatic movement context of the
+ * current actor. No prediction, recovery or later callback can enroll. */
+static int ActorMapFirstCapsule(int(*current)(void*),void*ctx,uint64_t*world,unsigned slot,unsigned mask){
+    const C1MapMovement *c=ctx;
+    const cod1ActorLease_t *lease;
+    if(current!=ActorMapMovementCurrent || !c || world!=&c->world || !c->owner)return 0;
+    lease=&c->owner->clock.owner.lease;
+    return lease->actorIndex<COD1_ACTOR_CAPACITY && lease->entity.slot==slot &&
+        !cod1Actors[lease->actorIndex].turretMount.mounted &&
+        ActorPredictionMask(c->fields.image+0x10)==mask;
+}
 #include "g_cod1_actor_map_record.inc"
 #include "g_cod1_actor_look_host.inc"
 #include "g_cod1_actor_tag_fx.inc"

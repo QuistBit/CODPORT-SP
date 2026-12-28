@@ -30,7 +30,7 @@ If you have questions concerning this license or the applicable additional terms
 
 #include "server.h"
 #include "../qcommon/cod1_program_controls.h"
-#include "../qcommon/cod1_model_read.h"
+#include "../qcommon/cod1_capsule_read.h"
 #include "sv_cod1_shared_api.h"
 #include "sv_cod1_dobj_pose.h"
 #include "sv_cod1_location_trace.h"
@@ -571,6 +571,8 @@ int SV_GameSystemCalls( int *args ) {
 	case G_TRACE_USE_ENTITY:
 		SV_TraceUseEntity(VMA(1), VMA(2), VMA(3), args[4]);
 		return 0;
+	case G_COD1_NAVIGATION_CAPSULE:
+		return SV_Cod1NavigationCapsule(VMA(1),VMA(2));
 	case G_COD1_SPATIAL_CAPSULE_TRACE:
 		return SV_Cod1SpatialCapsuleTrace(VMA(1), VMA(2));
 	case G_COD1_SPATIAL_BOX_TRACE:
@@ -1237,6 +1239,9 @@ static void SV_InitGameVM( qboolean restart ) {
 	 * independent. Old modules decline this offer without changing ABI. */
 	VM_Call(gvm, GAME_COD1_STATE_ABI, COD1_MODEL_READ_API,
 	        CS_MODELS, MAX_MODELS, MAX_QPATH);
+	/* Independent offer. An old module never sends this command. */
+	VM_Call(gvm, GAME_COD1_STATE_ABI, COD1_CAPSULE_READ_API,
+	        COD1_SPATIAL_VERSION, sizeof(cod1SpatialTraceQuery_t), sizeof(trace_t));
 
 	/* ABI checked; register before any GAME_INIT resource/registry intake. */
 	SV_Cod1NavigationBeginGameModule();

@@ -30,7 +30,7 @@ If you have questions concerning this license or the applicable additional terms
 //
 #include "g_local.h"
 #include "../qcommon/cod1_program_controls.h"
-#include "../qcommon/cod1_model_read.h"
+#include "../qcommon/cod1_capsule_read.h"
 #include "../qcommon/cod1_shared_dobj.h"
 #include "../qcommon/cod1_model_configstring_r50.h"
 
@@ -43,13 +43,13 @@ static int ( QDECL * syscall )( int arg, ... ) = ( int ( QDECL * )( int, ... ) )
 #pragma export on
 #endif
 static int cod1ProgramControls;
-static int cod1ModelReads;
+static int cod1ModelReads,cod1CapsuleReads;
 void dllEntry( int ( QDECL *syscallptr )( int arg,... ) ) {
 #if defined( __MACOS__ )
 #pragma export off
 #endif
 	cod1ProgramControls = 0;
-	cod1ModelReads = 0;
+	cod1ModelReads = cod1CapsuleReads = 0;
 	syscall = syscallptr;
 }
 
@@ -196,6 +196,20 @@ qboolean trap_Cod1KeyBindingQuery( cod1KeyBindingQuery_t *query ) {
 
 void trap_SetConfigstring( int num, const char *string ) {
 	syscall( G_SET_CONFIGSTRING, num, string );
+}
+
+int G_Cod1AcceptCapsuleReads(int version,int queryBytes,int resultBytes) {
+    cod1CapsuleReads=version==COD1_SPATIAL_VERSION &&
+        queryBytes==sizeof(cod1SpatialTraceQuery_t) && resultBytes==sizeof(trace_t);
+    return cod1CapsuleReads ? COD1_CAPSULE_READ_API : -1;
+}
+int G_Cod1CapsuleReadsActive(void) {
+    /* The world replay can read the current weapon model names. */
+    return cod1CapsuleReads && cod1ModelReads;
+}
+int trap_Cod1NavigationCapsule(const cod1SpatialTraceQuery_t *query,trace_t *result) {
+    if(!G_Cod1CapsuleReadsActive())return COD1_SPATIAL_UNAVAILABLE;
+    return syscall(G_COD1_NAVIGATION_CAPSULE,query,result);
 }
 
 int G_Cod1AcceptModelReads(int base, int count, int width) {

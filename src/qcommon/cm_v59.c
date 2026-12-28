@@ -22,6 +22,13 @@ static unsigned lastDiagReport;
 static qboolean diagWasEnabled;
 static int warnedRotation;
 
+/* Neither a report nor the enabled-to-disabled transition may cross
+ * an uninterrupted navigation read. Keep the native query counters and
+ * the ordinary v59_context scratch exactly as on an unqualified trace. */
+int CM_Cod1CapsuleReadAvailable(void) {
+    return codWorld && codContext && cod1Diag && !cod1Diag->integer && !diagWasEnabled;
+}
+
 static void CM_Cod1DiagReport(void) {
     unsigned now;
     if (!codWorld || !cod1Diag || !cod1Diag->integer) {

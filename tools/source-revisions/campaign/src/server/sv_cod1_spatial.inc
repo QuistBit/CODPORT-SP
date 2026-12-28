@@ -314,10 +314,12 @@ static int CS_TargetTrace( trace_t *trace, int slot, const sharedEntity_t *ent,
 
 static int CS_QueryTrace( trace_t *output, const float *start, const float *end,
     const float *mins, const float *maxs, const int32_t *passes, uint32_t mask, int capsule, int sight, int locational,
-    const unsigned char *priorities,unsigned priorityCount,cod1LocationPart_t *part,int suppressedEntity ) {
+    const unsigned char *priorities,unsigned priorityCount,cod1LocationPart_t *part,int suppressedEntity,int *worldOnly ) {
     trace_t result;
     cod1SpatialArea_t area;
     int i, status;
+    if(worldOnly && (!capsule || sight || locational || part || priorities || priorityCount ||
+        suppressedEntity!=ENTITYNUM_NONE))*worldOnly=0;
     if (!CS_TableReady() || !CM_HasV59() || !sv_numworldSectors) return COD1_SPATIAL_UNAVAILABLE;
     if (!CS_Passes(passes)) return COD1_SPATIAL_INVALID;
     /* Validate arithmetic before entering the CM kernel. Finite endpoints
@@ -376,6 +378,9 @@ static int CS_QueryTrace( trace_t *output, const float *start, const float *end,
            VectorCompare(mins,vec3_origin) && VectorCompare(maxs,vec3_origin) &&
            CS_PointMissesArea(start,end,cod1SpatialActors[slot].areaMins,cod1SpatialActors[slot].areaMaxs))
             continue;
+        /* Even a missed target can change the CM temporary box and
+         * its native contents flag. Never promote these calls. */
+        if(worldOnly)*worldOnly=0;
         status=CS_TargetTrace(&candidate,slot,ent,start,end,mins,maxs,mask,capsule,contents,locational);
         if (status!=COD1_SPATIAL_OK) {
             Com_Printf("[R234] shot target trace refusal status=%d slot=%d native=%d dobj=%d flags=%08x svFlags=%08x bmodel=%d contents=%08x origin=(%g %g %g) mins=(%g %g %g) maxs=(%g %g %g) start=(%g %g %g) end=(%g %g %g) worldFraction=%g\n",status,slot,cod1SpatialActors[slot].active,cod1SpatialActors[slot].hasDObj,cod1SpatialActors[slot].flags,ent->r.svFlags,ent->r.bmodel,contents,ent->r.currentOrigin[0],ent->r.currentOrigin[1],ent->r.currentOrigin[2],ent->r.mins[0],ent->r.mins[1],ent->r.mins[2],ent->r.maxs[0],ent->r.maxs[1],ent->r.maxs[2],start[0],start[1],start[2],end[0],end[1],end[2],result.fraction);
@@ -403,7 +408,7 @@ static int CS_QueryTrace( trace_t *output, const float *start, const float *end,
     return COD1_SPATIAL_OK;
 }
 
-int SV_Cod1SpatialCapsuleTrace( const cod1SpatialTraceQuery_t *query, trace_t *output ) {
+static int CS_CapsuleTrace(const cod1SpatialTraceQuery_t *query,trace_t *output,int *worldOnly) {
     cod1SpatialTraceQuery_t input;
     trace_t result;
     int status,zeroHull;
@@ -420,9 +425,38 @@ int SV_Cod1SpatialCapsuleTrace( const cod1SpatialTraceQuery_t *query, trace_t *o
     if (!zeroHull&&!(widthX>0 && widthX==widthY && widthX<=FLT_MAX && height>0 && height<=FLT_MAX))
         return COD1_SPATIAL_INVALID;
     status=CS_QueryTrace(&result,input.start,input.end,input.mins,input.maxs,
-        input.passEntity,input.contentsMask,qtrue,qfalse,qfalse,NULL,0,NULL,ENTITYNUM_NONE);
+        input.passEntity,input.contentsMask,qtrue,qfalse,qfalse,NULL,0,NULL,ENTITYNUM_NONE,worldOnly);
     if (status==COD1_SPATIAL_OK) *output=result;
     return status;
+}
+
+int SV_Cod1SpatialCapsuleTrace(const cod1SpatialTraceQuery_t *query,trace_t *output) {
+    return CS_CapsuleTrace(query,output,NULL);
+}
+/* The movement call uses two separate automatic objects. Reject an
+ * overlapping request at the import as well, before touching the world
+ * or returning a result into shared GAME or SV records. */
+static int CS_ReadOverlaps(const void*a,size_t n,const void*b,size_t m){
+    uintptr_t x=(uintptr_t)a,y=(uintptr_t)b;
+    if(!x || !y || !n || !m || n-1>UINTPTR_MAX-x || m-1>UINTPTR_MAX-y)return 1;
+    return x<=y ? y-x<n : x-y<m;
+}
+static int CS_ReadPrivate(const void *p,size_t bytes){
+    return !CS_ReadOverlaps(p,bytes,&sv,sizeof(sv)) &&
+        !CS_ReadOverlaps(p,bytes,cod1SpatialActors,sizeof(cod1SpatialActors)) &&
+        !CS_ReadOverlaps(p,bytes,sv.gentities,(size_t)sv.gentitySize*MAX_GENTITIES) &&
+        !CS_ReadOverlaps(p,bytes,sv.gameClients,(size_t)sv.gameClientSize*MAX_CLIENTS);
+}
+int SV_Cod1NavigationCapsule(const cod1SpatialTraceQuery_t *query,trace_t *output) {
+    int status,worldOnly;
+    if(CS_ReadOverlaps(query,sizeof(*query),output,sizeof(*output)))return COD1_SPATIAL_INVALID;
+    if(!CS_TableReady() || !sv.gameClients || sv.gameClientSize<(int)sizeof(playerState_t) ||
+       sv.gameClientSize>INT_MAX/MAX_CLIENTS)return CS_CapsuleTrace(query,output,NULL);
+    if(!CS_ReadPrivate(query,sizeof(*query)) || !CS_ReadPrivate(output,sizeof(*output)))return COD1_SPATIAL_INVALID;
+    worldOnly=CM_Cod1CapsuleReadAvailable();
+    status=CS_CapsuleTrace(query,output,&worldOnly);
+    if(status!=COD1_SPATIAL_OK || !worldOnly || !CM_Cod1CapsuleReadAvailable())return status;
+    return COD1_CAPSULE_READ_WORLD;
 }
 
 /* R113 reuses the versioned typed trace shape with an exact zero-size hull.
@@ -438,7 +472,7 @@ int SV_Cod1SpatialBoxTrace(const cod1SpatialTraceQuery_t *query,trace_t *output)
  input=*query;
  if(input.version!=COD1_SPATIAL_VERSION||input.bytes!=sizeof(input)||
     !CS_Finite(input.start)||!CS_Finite(input.end)||!CS_Bounds(input.mins,input.maxs))return COD1_SPATIAL_INVALID;
- status=CS_QueryTrace(&result,input.start,input.end,input.mins,input.maxs,input.passEntity,input.contentsMask,qfalse,qfalse,qfalse,NULL,0,NULL,ENTITYNUM_NONE);
+ status=CS_QueryTrace(&result,input.start,input.end,input.mins,input.maxs,input.passEntity,input.contentsMask,qfalse,qfalse,qfalse,NULL,0,NULL,ENTITYNUM_NONE,NULL);
  if(status==COD1_SPATIAL_OK)*output=result;
  return status;
 }
@@ -454,7 +488,7 @@ int SV_Cod1SpatialPointTrace( const cod1SpatialTraceQuery_t *query, trace_t *out
     for (i=0;i<3;++i)
         if (input.mins[i]!=0.0f || input.maxs[i]!=0.0f) return COD1_SPATIAL_INVALID;
     status=CS_QueryTrace(&result,input.start,input.end,input.mins,input.maxs,
-        input.passEntity,input.contentsMask,qfalse,qfalse,qtrue,NULL,0,NULL,ENTITYNUM_NONE);
+        input.passEntity,input.contentsMask,qfalse,qfalse,qtrue,NULL,0,NULL,ENTITYNUM_NONE,NULL);
     if (status==COD1_SPATIAL_OK) *output=result;
     return status;
 }
@@ -474,7 +508,7 @@ int SV_Cod1SpatialLocationTrace(const cod1SpatialTraceQuery_t *query,
         return COD1_SPATIAL_INVALID;
     memcpy(table,priorities,priorityCount);
     status=CS_QueryTrace(&result.trace,input.start,input.end,input.mins,input.maxs,
-        input.passEntity,input.contentsMask,qfalse,qfalse,qtrue,table,priorityCount,&result.part,suppressedEntity);
+        input.passEntity,input.contentsMask,qfalse,qfalse,qtrue,table,priorityCount,&result.part,suppressedEntity,NULL);
     if (status==COD1_SPATIAL_OK) *output=result;
     return status;
 }
@@ -488,7 +522,7 @@ int SV_Cod1SpatialSight( const cod1SpatialSightQuery_t *query, int *blocked ) {
     if (input.version!=COD1_SPATIAL_VERSION || input.bytes!=sizeof(input) ||
         !CS_Finite(input.start) || !CS_Finite(input.end)) return COD1_SPATIAL_INVALID;
     status=CS_QueryTrace(&result,input.start,input.end,vec3_origin,vec3_origin,
-        input.passEntity,input.contentsMask,qfalse,qtrue,qtrue,NULL,0,NULL,ENTITYNUM_NONE);
+        input.passEntity,input.contentsMask,qfalse,qtrue,qtrue,NULL,0,NULL,ENTITYNUM_NONE,NULL);
     if (status==COD1_SPATIAL_OK)
         *blocked=result.fraction<1.0f || result.startsolid || result.allsolid;
     return status;

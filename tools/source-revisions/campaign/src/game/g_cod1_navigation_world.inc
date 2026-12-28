@@ -446,6 +446,14 @@ void G_Cod1NavigationWorldEnd(uint64_t receipt){
   * before publication. Failure and cancellation publish nothing. */
  cod1NavigationWorld.receipt=0;cod1NavigationWorld.epoch=0;
 }
+/* Header identity only. This cannot validate any world row or certify
+ * an arbitrary trace, a later movement call, or a retained receipt. */
+int G_Cod1NavigationWorldSameTurn(uint64_t receipt,unsigned mask){
+ return receipt && receipt==cod1NavigationWorld.receipt && receipt==cod1NavigationWorld.serial &&
+  !cod1NavigationWorld.busy && !cod1NavigationWorld.cancelled && g_cod1MapEntities && !cod1PathWorldPhase &&
+  cod1NavigationWorld.epoch==G_Cod1EntityMapEpoch() && cod1NavigationWorld.count==level.num_entities &&
+  cod1NavigationWorld.now==level.time && cod1NavigationWorld.mask==mask;
+}
 int G_Cod1NavigationWorldCurrent(uint64_t receipt){
  int i,ok=0;uint64_t checked=0;
  if(!receipt||receipt!=cod1NavigationWorld.receipt)return 0;
