@@ -318,6 +318,47 @@ static void ActorReserveTransfer(C1ActorReserveFields*f,const C1GARecord*r,int w
  assert(r==cod1GenericActors&&!write);f->state=77;
 }
 @MOVE@
+static void heldTravelMovement(void){
+ cod1ActorRecord_t*a=cod1Actors,original;
+ for(int gait=2;gait<=3;gait++)for(int pop=0;pop<=1;pop++){
+  C1MapMovement m={0};
+  setup(4,0);
+  a->goal.changed=a->goal.assigned=1;
+  ++a->goal.assignment;
+  a->serial=a->scriptedController.actorSerial=43;a->scriptedController.entered=1;
+  a->mapPath.source=a->scriptedController.currentSource=gait;
+  a->scriptedController.lastSelectionFrame=a->mapPath.frame;
+  a->scriptedController.timer28=500;
+  a->defaults.allocation.cell0120=4;
+  a->defaults.allocation.cell025c=7;
+  a->turretMount.currentTop=a->critical.top=1;
+  a->turretMount.currentStack[1]=a->critical.stack[1]=COD1_CRITICAL_STATE;
+  if(pop)assert(Cod1ActorCriticalEnd(&a->critical,0)==COD1_CRITICAL_LEFT);
+  original=*a;
+  m.owner=&operation.frame;m.selection=a->scriptedController.selectionSerial;
+  m.graph=a->goalGraphReceipt;m.goal=a->goal.assignment;m.gravity=g_gravity.value;
+  memcpy(m.path,a->defaults.pathWords,sizeof(m.path));
+  cod1GenericActors->lease=operation.frame.clock.owner.lease;
+  g_entities[0].r.linked=1;
+  ActorReserveTransfer(&m.fields,cod1GenericActors,0);
+  assert(!ActorMapSelectedPath(a)&&ActorMapHeldTravelGoal(a)&&ActorMapControllerPath(a));
+  assert(ActorMapMovementCurrent(&m)&&ActorMapMovementCheck(&m,m.graph));
+  assert(!ActorMapMovementCheck(&m,m.graph+1));
+#define EXPIRED(change) do{change;assert(!ActorMapMovementCurrent(&m));*a=original;}while(0)
+  EXPIRED(a->mapPath.goal=0);EXPIRED(++a->goal.assignment);EXPIRED(a->goal.changed=0);
+  EXPIRED(++a->mapPath.frame);EXPIRED(++a->scriptedController.actorSerial);
+  EXPIRED(++a->scriptedController.currentSource);EXPIRED(a->turretMount.currentTop=0);
+  EXPIRED(a->turretMount.currentStack[1]=7);EXPIRED(++a->goalGraphReceipt);
+  EXPIRED(++a->defaults.pathWords[0]);EXPIRED(++a->motion.route.turnCount);
+  EXPIRED(a->critical.command_count=2);EXPIRED(a->defaults.allocation.cell025c=1);
+#undef EXPIRED
+  ++m.goal;assert(!ActorMapMovementCurrent(&m));--m.goal;
+  ++m.selection;assert(!ActorMapMovementCurrent(&m));--m.selection;
+  ++m.fields.state;assert(!ActorMapMovementCurrent(&m));--m.fields.state;
+  assert(ActorMapMovementCurrent(&m)&&!memcmp(a,&original,sizeof(original)));
+ }
+ puts("PASS active and leaving state-8 movement readback across both outgoing travel sources");
+}
 static void checkMotion(cod1ActorRecord_t*a){
  C1MapMovement m={0};
  cod1ActorRecord_t prior=*a;
@@ -463,7 +504,7 @@ static void replaceCritical(void){
  puts("PASS 32 REPLACE(8,7) cases, repeated injury, node identity and one release before re-entry");
 }
 int main(void){
- traverseTest();replaceCritical();
+ heldTravelMovement();traverseTest();replaceCritical();
  coverResult=dispatches=0;
  cod1ActorRecord_t*a=cod1Actors;
  cod1ActorScriptedController_t*m=&a->scriptedController;

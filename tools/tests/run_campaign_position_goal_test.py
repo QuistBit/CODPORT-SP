@@ -833,6 +833,35 @@ static void first_visit(void){
   a.goal.position[0]=1;a.goal.position[1]=2;a.goal.position[2]=3;
   memcpy(s->rawGoal.position,a.goal.position,12);before=a;nodeReads=0;
   assert(ActorMapFirstGoal(&l,&a)&&nodeReads==1&&!memcmp(&before,&a,sizeof(a)));
+   if(a.goal.changed)for(int gait=2;gait<=3;gait++)for(int visit=0;visit<=1;visit++){
+    C1ControllerOperation step=o;
+    cod1ActorRecord_t held=a,captured;
+    step.before=&captured;
+    held.mapPath.source=held.scriptedController.currentSource=step.q.step.locomotion_source=gait;
+    held.scriptedController.selectionSerial=3;
+    held.mapPath.frame=step.q.step.frame_generation;
+    held.scriptedController.lastSelectionFrame=held.mapPath.frame-1;
+    held.mapPath.goal=held.goal.assignment-1;
+    held.mapPath.category=7;
+    held.defaults.allocation.cell025c=visit?7:1;
+    held.defaults.allocation.cell0120=4;
+    held.turretMount.currentStack[0]=held.critical.stack[0]=4;
+    held.turretMount.currentTop=held.critical.top=1;
+    held.turretMount.currentStack[1]=held.critical.stack[1]=COD1_CRITICAL_STATE;
+    captured=held;
+    assert(!ActorMapSelectedPath(&held)&&ActorMapHeldTravelGoal(&held)&&ActorMapControllerPath(&held));
+    assert(ActorMapRouteDomain(&step,&held));
+#define HELD_LOST(change) do{change;assert(!ActorMapRouteDomain(&step,&held));held=captured;}while(0)
+    HELD_LOST(++held.goal.node.generation);HELD_LOST(++held.goalGraphReceipt);
+    HELD_LOST(held.mapPath.goal=0);HELD_LOST(--held.scriptedController.lastSelectionFrame);
+    HELD_LOST(++held.mapPath.frame);HELD_LOST(++held.serial);HELD_LOST(++held.mapPath.kind);
+    HELD_LOST(held.turretMount.currentTop=0);HELD_LOST(held.critical.stack[1]=7);
+    HELD_LOST(held.defaults.pathWords[0x380/4]=1);HELD_LOST(held.pathGraphReceipt=5);
+    HELD_LOST(held.defaults.allocation.cell025c=4);
+#undef HELD_LOST
+    ++captured.goal.assignment;assert(!ActorMapRouteDomain(&step,&held));--captured.goal.assignment;
+    assert(ActorMapRouteDomain(&step,&held)&&!memcmp(&held,&captured,sizeof(held)));
+   }
   {
    int type;
    for(type=2;type<=17;type++){
@@ -864,6 +893,7 @@ static void first_visit(void){
   assert(!ActorMapFirstGoal(&l,&a)&&!memcmp(&before,&a,sizeof(a)));
  }
  assert(tracked==accepted);
+ puts("PASS 256 first and repeated held SELECT owners with an outgoing assignment");
  printf("PASS direct tree binds, revisits and scripted comparisons across %d selections\n",tracked);
  printf("PASS 768 goal and 768 combat PUSH transitions, area carry, record retargeting and POP to the same base\n");
  printf("PASS 2176 placed node dispatches, 128 first and retained run selections, stale identities\n");

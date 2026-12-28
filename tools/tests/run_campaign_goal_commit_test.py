@@ -12,6 +12,7 @@ FIXTURE = r"""
 #include <string.h>
 #include "cod1_gsc/gsc_fixture.h"
 #include "g_cod1_actor_postinit_target.h"
+#include "g_cod1_actor_critical_core.h"
 typedef struct {GscEntityRef entity;unsigned actorIndex,sentientIndex;uint64_t serial;} cod1ActorLease_t;
 typedef struct {int assigned;GscNodeRef node;float position[3];uint64_t assignment;int changed;} cod1ActorGoalSnapshot_t;
 typedef struct {float position[3],yaw;int status;} cod1PlacedGoal_t;
@@ -22,8 +23,8 @@ typedef struct {int active,model,busy,arrived;uint64_t assignment,notified;} cod
 typedef struct {
  cod1ActorNativeData_t nativeData;
  struct {int active;} combat;
- struct {int currentStack[4],mounted;} turretMount;
- struct {struct {uint64_t serial;} contact;} mapPath;
+ struct {int currentStack[4],currentTop,mounted;} turretMount;
+ struct {struct {uint64_t serial;} contact;uint64_t goal;int category,kind,source;} mapPath;
  cod1ActorGoalSnapshot_t goal;
  cod1ActorMotion_t motion;
  struct {uint32_t pathWords[246],cell0774;} defaults;
@@ -32,7 +33,7 @@ typedef struct {
  int positionPostinit,targetAttempted,placedTargetApplied,dynamicTargetApplied,pathPlanning;
  int stationaryGoal,stationaryGoalTick,towerGoalTick;
  struct {int linked;} spatial;
- struct {int stack[2],top;} critical;
+ cod1ActorCriticalState_t critical;
 } cod1ActorRecord_t;
 typedef struct {
  int enemyKnown;GscEntityRef enemy;
@@ -99,12 +100,13 @@ uint64_t G_Cod1PositionGoalGraph(uint64_t epoch){
 typedef struct {int type;float origin[3];} Cod1NodeRecord;
 static Cod1NodeRecord cod1Nodes[732];
 static int Cod1NodeAvailable(void){return 1;}
+static unsigned repeatNode=731;
 static int Cod1NodeRefCurrent(const GscNodeRef*n){
- return n&&n->epoch==770&&n->index==731&&n->generation==6;
+ return n&&n->epoch==770&&n->index==repeatNode&&n->generation==6;
 }
 static cod1NodeGoalSource_t Cod1PublishedNode(unsigned index){
  cod1NodeGoalSource_t v=source;
- assert(index==731);
+ assert(index==repeatNode);
  ++nodeCount;
  if(cod1ActorGoalBusy&&fault==9)v.receipt++;
  if(cod1ActorGoalBusy&&fault==10)v.yaw++;
@@ -112,7 +114,7 @@ static cod1NodeGoalSource_t Cod1PublishedNode(unsigned index){
 }
 @NODE@
 static int validate(void*u,const GscNodeRef*n,int now,int*alive,char*e,size_t size,int(*current)(void*),void*c){
- assert(cod1ActorGoalBusy&&now==level.time&&n->index==731);
+ assert(cod1ActorGoalBusy&&now==level.time&&n->index==repeatNode);
  if(fault==1&&e&&size)snprintf(e,size,"retired node");
  *alive=fault!=2;
  return fault!=1&&current(c);
@@ -218,6 +220,68 @@ static int vectorInvoke(void){
  assert(!cod1ActorGoalBusy&&!cod1ActorGoalCancelled);
  if(!ok)assert(strstr(why,"actor 21/3: ")==why);
  return ok;
+}
+static void repeatedTravel(void){
+ cod1ActorRecord_t*a=cod1Actors;
+ const int faults[]={1,2,3,4,7,8,9,10,11,12,13,14,15,16,17,18,19,30};
+ for(int active=0;active<=1;active++)for(int gait=2;gait<=3;gait++)
+ for(unsigned k=0;k<=sizeof(faults)/sizeof(*faults);k++){
+  cod1ActorGoalSnapshot_t next;
+  C1PostinitPosition prior;
+  cod1ActorLease_t enemy;
+  preset(2,0,0,0);
+  request.positional=0;request.node=(GscNodeRef){770,731,6};
+  source.yaw=-96;cod1Sentients->defaults.cell0020=source.yaw;
+  a->goal.assigned=1;a->goal.node=request.node;
+  a->rawGoalCell078f=1;memcpy(a->nativeData.entity.origin,source.position,12);
+  memcpy(g_entities[lease.entity.slot].r.currentOrigin,source.position,12);
+  memcpy(a->goal.position,source.position,12);
+  memcpy(cod1Sentients->rawGoal.position,source.position,12);
+  a->mapPath.goal=a->goal.assignment;
+  a->mapPath.category=1;a->mapPath.source=gait;
+  a->turretMount.currentStack[0]=4;
+  assert(Cod1ActorCriticalBegin(&a->critical,0)==COD1_CRITICAL_READ_LABEL);
+  if(active){
+   a->turretMount.currentTop=1;a->turretMount.currentStack[1]=COD1_CRITICAL_STATE;
+   a->critical.command_count=0;
+  }
+  if(k){
+   fault=faults[k-1];
+   assert(!invoke()&&a->goal.assignment==7&&a->mapPath.goal==7);
+   continue;
+  }
+  next=a->goal;++next.assignment;
+  assert(ActorGoalReadPosition(&lease,&prior,&enemy,0));
+  assert(ActorMapRepeatTravelNode(a,&next,&prior,source.receipt));
+#define NO_REPEAT(change) do{cod1ActorRecord_t bad=*a;cod1ActorGoalSnapshot_t n=next; \
+ C1PostinitPosition p=prior;change;assert(!ActorMapRepeatTravelNode(&bad,&n,&p,source.receipt));}while(0)
+  NO_REPEAT(++n.node.epoch);NO_REPEAT(++n.node.generation);NO_REPEAT(++n.node.index);
+  NO_REPEAT(n.position[0]++);NO_REPEAT(p.goal[0]++);NO_REPEAT(n.changed=1);
+  NO_REPEAT(bad.goal.assigned=0);NO_REPEAT(n.assigned=0);NO_REPEAT(bad.goal.assignment=0);
+  NO_REPEAT(++n.assignment);NO_REPEAT(--bad.mapPath.goal);NO_REPEAT(bad.positionAssignment=7);
+  NO_REPEAT(++bad.goalGraphReceipt);NO_REPEAT(++bad.pathGraphReceipt);NO_REPEAT(bad.combat.active=1);
+  NO_REPEAT(p.node8=1);NO_REPEAT(p.node4c=1);NO_REPEAT(p.node40=1);
+  NO_REPEAT(bad.defaults.pathWords[0x380/4]=0);NO_REPEAT(p.path6f4=bad.defaults.pathWords[0x380/4]=0);
+  NO_REPEAT(bad.mapPath.category=7);NO_REPEAT(bad.mapPath.source=1);NO_REPEAT(bad.mapPath.kind=1);
+  NO_REPEAT(bad.critical.stack[0]=2);NO_REPEAT(bad.turretMount.currentStack[0]=2);
+  NO_REPEAT(bad.critical.top=0);NO_REPEAT(bad.critical.stack[1]=7);
+  NO_REPEAT(bad.critical.command_count=2);
+  if(active){NO_REPEAT(bad.turretMount.currentStack[1]=7);NO_REPEAT(bad.critical.command_count=1);}
+  else{NO_REPEAT(bad.critical.commands[0].operation=1);NO_REPEAT(bad.critical.commands[0].state=7);}
+#undef NO_REPEAT
+  for(unsigned serial=8;serial<=9;serial++){
+   assert(invoke()&&a->goal.assignment==serial&&a->mapPath.goal==serial&&!a->goal.changed);
+   assert(cod1Sentients->defaults.cell0020==-96&&a->pathGraphReceipt==source.receipt);
+   assert(a->defaults.pathWords[0x380/4]==prior.path6f4&&a->defaults.cell0774==49&&a->rawGoalCell07e4==98&&a->rawGoalCell078f);
+   assert(a->defaults.pathWords[0x384/4]==(2u<<16));
+  }
+  request.node.index=repeatNode=730;cod1Nodes[730].type=1;source.position[0]+=64;
+  assert(invoke()&&a->mapPath.goal==9&&a->goal.assignment==10&&a->goal.changed);
+  assert(!a->pathGraphReceipt&&!a->defaults.pathWords[0x380/4]);
+  repeatNode=731;
+ }
+ memset(g_entities[lease.entity.slot].r.currentOrigin,0,12);
+ puts("PASS repeated travel nodes on RUN and WALK during PUSH and state 8, 72 changed callbacks");
 }
 static void pushedGoals(void){
  cod1ActorRecord_t*a=cod1Actors;
@@ -384,7 +448,7 @@ static void currentPosition(void){
 }
 int main(void){
  cod1Nodes[731].type=1;
- pushedGoals();
+ repeatedTravel();pushedGoals();
  vectorGoals();nodeFromFollow();currentPosition();
  int count=0,rejected=0;
  {
@@ -463,7 +527,7 @@ def main():
         start = source.index(("static void " if name in ("ActorGoalPublishPosition", "ActorGoalReleasePoint") else "static int ") + name + "(")
         return source[start:source.index("\n}", start) + 2]
     methods = "\n".join(get(name) for name in (
-        "ActorGoalReadPosition", "ActorGoalPositionBound", "ActorGoalPosition", "ActorGoalSetStationary", "ActorGoalFailure", "ActorGoalPublishPosition", "ActorGoalReleasePoint", "ActorMapSetDestination", "ActorGoalInvoke"))
+        "ActorGoalReadPosition", "ActorGoalPositionBound", "ActorGoalPosition", "ActorGoalSetStationary", "ActorGoalFailure", "ActorGoalPublishPosition", "ActorGoalReleasePoint", "ActorMapSetDestination", "ActorMapRepeatTravelNode", "ActorGoalInvoke"))
     graph = (overlay / "g_cod1_node_registry.inc").read_text(encoding="utf-8")
     start = graph.index("cod1NodeGoalSource_t G_Cod1NodeActorGoalSource(")
     types = graph[graph.index("static const char *const cod1NodeClasses"):graph.index("static const char *const cod1NodeTypes")]

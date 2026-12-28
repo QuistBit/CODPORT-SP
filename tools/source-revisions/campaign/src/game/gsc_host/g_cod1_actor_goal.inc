@@ -278,6 +278,27 @@ done:
     if(!ok&&ActorGoalBuffers(input,sizeof(*input),NULL,0,error,size))ActorGoalFailure(q,error,size,failure);
     return ok;
 }
+/* 739A0 leaves a live route untouched for equal XYZ. The host still
+ * assigns a fresh serial. Carry the retained route to that serial only
+ * after revalidating the same mapped node, Sentient and graph, while
+ * the ordinary controller owns the current or incoming state 8. */
+static int ActorMapRepeatTravelNode(const cod1ActorRecord_t*a,const cod1ActorGoalSnapshot_t*next,
+                                    const C1PostinitPosition*prior,uint64_t graph){
+ const cod1ActorGoalSnapshot_t*old=&a->goal;
+ if(next->changed||old->assigned!=1||next->assigned!=1||!old->assignment||
+    !next->assignment||next->assignment-1!=old->assignment||a->mapPath.goal!=old->assignment||
+    memcmp(&old->node,&next->node,sizeof(next->node))||memcmp(old->position,next->position,12)||
+    memcmp(prior->goal,next->position,12)||!graph||a->goalGraphReceipt!=graph||a->pathGraphReceipt!=graph||
+    prior->node8||prior->node4c||prior->node40||a->positionAssignment||a->combat.active||
+    (int16_t)prior->path6f4<=0||prior->path6f4!=a->defaults.pathWords[0x380/4]||
+    a->mapPath.category!=1||a->mapPath.kind||(a->mapPath.source!=2&&a->mapPath.source!=3)||
+    a->turretMount.currentStack[0]!=4||a->critical.stack[0]!=4||
+    a->critical.top!=1||a->critical.stack[1]!=COD1_CRITICAL_STATE)return 0;
+ if(a->turretMount.currentTop==1)
+  return a->turretMount.currentStack[1]==COD1_CRITICAL_STATE&&!a->critical.command_count;
+ return !a->turretMount.currentTop&&a->critical.command_count==1&&
+    a->critical.commands[0].operation==2&&a->critical.commands[0].state==COD1_CRITICAL_STATE;
+}
 static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *error,size_t size,int (*current)(void *),void *context) {
     GscActorGoalRequest q;cod1ActorLease_t lease,after;cod1ActorGoalSnapshot_t goal,old;
     C1PostinitPosition prior,check,applied;
@@ -417,6 +438,8 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
         ActorGoalPublishPosition(cod1Actors+lease.actorIndex,cod1Sentients+lease.sentientIndex,
                                  mapped,node.receipt,0);
     }else{
+        if(mapped==2&&applyPosition&&ActorMapRepeatTravelNode(cod1Actors+lease.actorIndex,&goal,&prior,node.receipt))
+            cod1Actors[lease.actorIndex].mapPath.goal=goal.assignment;
         cod1Actors[lease.actorIndex].goalGraphReceipt=node.receipt;
         cod1Actors[lease.actorIndex].positionAssignment=0;
         cod1Actors[lease.actorIndex].initialGoalAssignment=mapped==3&&applyPosition?goal.assignment:0;
