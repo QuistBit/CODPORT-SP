@@ -907,6 +907,52 @@
     "actor": "-1"
   },
   {
+    "path": "renderer/tr_cod1_turret_actor_resource.inc",
+    "name": "R_RegisteredActorPart",
+    "group": "Renderer",
+    "actor": "-1"
+  },
+  {
+    "path": "renderer/cod1_actor_assembly14.h",
+    "name": "C1AA14_Assemble",
+    "group": "Renderer",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "   p->source=prior->source;",
+        "before": "C1PERF_WORK(\"r_actor_ready_parts\",1);"
+      },
+      {
+        "anchor": "  if(p->mesh.numSurfaces!=p->model.ns[0])goto bad;",
+        "before": "C1PERF_WORK(\"r_actor_assembled_parts\",1);"
+      }
+    ]
+  },
+  {
+    "path": "renderer/cod1_actor_assembly14.h",
+    "name": "C1AA14_CopyRegisteredLod",
+    "group": "Renderer",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": " mesh->count=(int)view.count;",
+        "before": "C1PERF_WORK(\"r_actor_ready_lods\",1);"
+      }
+    ]
+  },
+  {
+    "path": "renderer/cod1_actor_assembly14.h",
+    "name": "C1AA14_CopySurfaces",
+    "group": "Renderer",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": " memcpy(dst,owned,count*sizeof(*dst));",
+        "before": "C1PERF_WORK(\"r_actor_surface_reuse_bytes\",bytes);"
+      }
+    ]
+  },
+  {
     "path": "renderer/cod1_actor_assembly14.h",
     "name": "C1AA14_Create",
     "group": "Renderer",

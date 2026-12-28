@@ -80,23 +80,93 @@ static void C1AA14_Free(c1aa14Resource_t *r){
  for(p=0;p<C1AA14_PARTS;p++)CN_SourceFree(&r->part[p].mesh);
  free(r);
 }
-static int C1AA14_Create(const c1aa14PartInput_t *inputs,unsigned count,c1aa14Resource_t **out){
+/* A decoded surface belongs to its composition. Even if the source is
+ * already immutable, copy its variable storage before publishing the new
+ * part. Destruction, an optional failed seal and delayed draw commands can
+ * then retain the two resources for different lifetimes. */
+static int C1AA14_CopySurfaces(cnSourceSurface_t *dst,const cnSourceSurface_t *src,
+                              unsigned count,size_t limit,size_t *added){
+ cnSourceSurface_t owned[XM14_SURFS]={0};
+ unsigned i;size_t bytes=0;
+ if(!count||count>XM14_SURFS)return 0;
+ for(i=0;i<count;i++){
+  const cnSourceSurface_t *a=src+i;
+  cnSourceSurface_t *b=owned+i;
+  size_t nv,ni;
+  if(!a->verts||a->numVerts<1||a->numVerts>CV14_VERTS||
+     !a->indexes||a->numIndexes<3||a->numIndexes>CV14_TRIS*3||a->numIndexes%3)goto failed;
+  nv=(size_t)a->numVerts*sizeof(*a->verts);ni=(size_t)a->numIndexes*sizeof(*a->indexes);
+  if(!C1AA14_Add(&bytes,nv)||!C1AA14_Add(&bytes,ni)||bytes>limit)goto failed;
+  b->numVerts=a->numVerts;b->numIndexes=a->numIndexes;
+  b->verts=malloc(nv);b->indexes=malloc(ni);
+  if(!b->verts||!b->indexes)goto failed;
+  memcpy(b->verts,a->verts,nv);memcpy(b->indexes,a->indexes,ni);
+ }
+ memcpy(dst,owned,count*sizeof(*dst));*added=bytes;return 1;
+failed:
+ for(i=0;i<count;i++){free(owned[i].verts);free(owned[i].indexes);}
+ return 0;
+}
+/* Only a complete, validated registered mesh can enter here. Its raw
+ * skeleton is local to the XModel. Tags, indices in the combined DObj,
+ * material selection, skin pose, per-level bounds and current transforms
+ * belong to the new assembly. */
+static int C1AA14_CopyRegisteredLod(c1aa14Resource_t *r,unsigned p,unsigned lod,
+                                    const c1aa14Part_t *src){
+ c1aa14Part_t *part;c1aa14LodMesh_t *mesh;c1aa14MeshView_t view;size_t bytes;
+ if(!src||!r||r->sourceBytes>C1AA14_LIMIT||r->partCount>C1AA14_PARTS||
+    p>=r->partCount||!lod||lod>=C1AA14_LODS)return 0;
+ part=r->part+p;mesh=part->alternate+lod-1;
+ if(mesh->count||!C1AA14_MeshView(src,(int)lod,&view)||
+    memcmp(&part->source,&src->source,sizeof(part->source))||
+    memcmp(&part->model,&src->model,sizeof(part->model))||
+    memcmp(&part->mesh.bind,&src->mesh.bind,sizeof(part->mesh.bind))||
+    !C1AA14_CopySurfaces(mesh->surfaces,view.surfaces,view.count,C1AA14_LIMIT-r->sourceBytes,&bytes))return 0;
+ mesh->count=(int)view.count;mesh->bytes=bytes;r->sourceBytes+=bytes;return 1;
+}
+/* Inputs and registered parts are exclusive alternatives at each index.
+ * A registered part is borrowed only during this synchronous construction.
+ * It has already been decoded and validated in the same model registry. */
+static int C1AA14_Assemble(const c1aa14PartInput_t *inputs,unsigned count,
+                           const c1aa14Part_t *const *registered,c1aa14Resource_t **out){
  c1aa14Resource_t *r;c1dtModelInput_t in[C1AA14_PARTS];unsigned i,j;size_t total;int v;
- if(!inputs||!count||count>C1AA14_PARTS||!out||*out||C1AA14_Overlap(out,sizeof(*out),inputs,count*sizeof(*inputs)))return 0;
- for(i=0;i<count;i++)if(!inputs[i].model||!inputs[i].parts||!inputs[i].mesh||!inputs[i].modelBytes||!inputs[i].partsBytes||!inputs[i].meshBytes||
- inputs[i].modelBytes>16u*1024u*1024u||inputs[i].partsBytes>16u*1024u*1024u||inputs[i].meshBytes>16u*1024u*1024u||
- C1AA14_Overlap(out,sizeof(*out),inputs[i].model,inputs[i].modelBytes)||C1AA14_Overlap(out,sizeof(*out),inputs[i].parts,inputs[i].partsBytes)||C1AA14_Overlap(out,sizeof(*out),inputs[i].mesh,inputs[i].meshBytes))return 0;
+ if(!inputs||!count||count>C1AA14_PARTS||!out||*out||C1AA14_Overlap(out,sizeof(*out),inputs,count*sizeof(*inputs))||
+    C1AA14_Overlap(out,sizeof(*out),registered,count*sizeof(*registered)))return 0;
+ for(i=0;i<count;i++){
+  const c1aa14PartInput_t *src=inputs+i;
+  const c1aa14Part_t *prior=registered?registered[i]:NULL;
+  if(prior){
+   if(src->model||src->parts||src->mesh||src->modelBytes||src->partsBytes||src->meshBytes||
+      C1AA14_Overlap(out,sizeof(*out),prior,sizeof(*prior))||
+      !src->modelName||!src->partsName||strcmp(src->modelName,prior->source.modelName)||
+      strcmp(src->partsName,prior->source.partsName)||!prior->source.skeleton.boneCount||
+      prior->source.skeleton.boneCount>C1MR_BONES_MAX)return 0;
+  }else if(!src->model||!src->parts||!src->mesh||!src->modelBytes||!src->partsBytes||!src->meshBytes||
+      src->modelBytes>16u*1024u*1024u||src->partsBytes>16u*1024u*1024u||src->meshBytes>16u*1024u*1024u||
+      C1AA14_Overlap(out,sizeof(*out),src->model,src->modelBytes)||
+      C1AA14_Overlap(out,sizeof(*out),src->parts,src->partsBytes)||
+      C1AA14_Overlap(out,sizeof(*out),src->mesh,src->meshBytes))return 0;
+ }
  r=(c1aa14Resource_t*)calloc(1,sizeof(*r));if(!r)return 0;total=sizeof(*r);r->partCount=count;
  for(i=0;i<count;i++){
   c1aa14Part_t *p=&r->part[i];const c1aa14PartInput_t *src=inputs+i;
-  if(!C1MR_DecodeResource(src->modelName,src->model,src->modelBytes,src->partsName,src->parts,src->partsBytes,&p->source)||
-     !XM14_Model(src->model,src->modelBytes,&p->model)||strcmp(p->model.lod[0],p->source.partsName)||
-     !CV14_Parts(src->parts,src->partsBytes,&p->mesh.bind)||p->mesh.bind.n!=(int)p->source.skeleton.boneCount||
+  const c1aa14Part_t *prior=registered?registered[i]:NULL;
+  if(prior){
+   p->source=prior->source;p->model=prior->model;p->mesh.bind=prior->mesh.bind;
+  }else if(!C1MR_DecodeResource(src->modelName,src->model,src->modelBytes,src->partsName,src->parts,src->partsBytes,&p->source)||
+           !XM14_Model(src->model,src->modelBytes,&p->model)||!CV14_Parts(src->parts,src->partsBytes,&p->mesh.bind))goto bad;
+  if(strcmp(p->model.lod[0],p->source.partsName)||p->mesh.bind.n!=(int)p->source.skeleton.boneCount||
      (src->tag&&!C1DT_String(src->tag)))goto bad;
   if(src->tag)memcpy(p->tag,src->tag,strlen(src->tag)+1);
   for(j=0;j<p->source.skeleton.boneCount;j++)if(strcmp(p->mesh.bind.name[j],p->source.skeleton.boneName[j])||p->mesh.bind.parent[j]!=p->source.skeleton.parent[j]||
      !C1AA14_TransformValid(&p->mesh.bind.local[j]))goto bad;
-  if(!CN_SourceParseMesh(src->mesh,src->meshBytes,&p->mesh.bind,&p->mesh)||p->mesh.numSurfaces!=p->model.ns[0])goto bad;
+  if(prior){
+   c1aa14MeshView_t view;size_t bytes;
+   if(!C1AA14_MeshView(prior,0,&view)||
+      !C1AA14_CopySurfaces(p->mesh.surfaces,view.surfaces,view.count,C1AA14_LIMIT-total,&bytes))goto bad;
+   p->mesh.numSurfaces=(int)view.count;
+  }else if(!CN_SourceParseMesh(src->mesh,src->meshBytes,&p->mesh.bind,&p->mesh))goto bad;
+  if(p->mesh.numSurfaces!=p->model.ns[0])goto bad;
   for(j=0;j<(unsigned)p->mesh.numSurfaces;j++){
    const cnSourceSurface_t *s=&p->mesh.surfaces[j];
    if(!p->model.skin[0][j][0]||!C1AA14_Add(&total,(size_t)s->numVerts*sizeof(*s->verts))||!C1AA14_Add(&total,(size_t)s->numIndexes*sizeof(*s->indexes)))goto bad;
@@ -107,6 +177,9 @@ static int C1AA14_Create(const c1aa14PartInput_t *inputs,unsigned count,c1aa14Re
  if(C1DT_Build(in,count,&r->topology)!=C1DT_OK||r->topology.modelCount!=count||r->topology.missingTagInputMask||r->topology.unmeldedRootInputMask)goto bad;
  r->sourceBytes=total;*out=r;return 1;
 bad:C1AA14_Free(r);return 0;
+}
+static int C1AA14_Create(const c1aa14PartInput_t *inputs,unsigned count,c1aa14Resource_t **out){
+ return C1AA14_Assemble(inputs,count,NULL,out);
 }
 /* Construction only, before sealing or registering the resource. Publish the
  * owned arrays only after every surface satisfies this level's material map. */
