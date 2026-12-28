@@ -1,5 +1,7 @@
 # Производительность Actor на Windows x86
 
+[Все 89 запусков Actor Benchmark в E0739](2026-12-28-matrix/README.md)
+
 [Follow и ранения, E0739, цена движения и два отказа Actor](2026-12-28-follow/README.md)
 
 [VM и навигация, 48 запусков и регрессия при движении 32 NPC](2026-12-28-scaling/README.md)
