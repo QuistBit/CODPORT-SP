@@ -132,9 +132,14 @@ def server():
         line(drop,"static int DropPortId("),
         line(drop,"static int DropKind("),
         line(drop,"static void DropApply("),
+        "static int queueLookups;",
+        "static int measuredRoot(int wp){++queueLookups;return CW_WeaponRoot(wp);}",
+        drop[drop.index("/* A coverage scan has"):drop.index("static int DropBody(")].replace(
+            "CW_WeaponRoot(", "measuredRoot("),
         line(drop,"static int DropBody("),
         line(drop,"static int DropModelCurrent("),
         drop[drop.index("/* An inventory swap stays"):drop.index("static int cod1DropsStopping;")],
+        f(actor,"static int DropActorQueueCovered("),
         drop[drop.index("static int DropUnownedPickup("):drop.index('#include "g_cod1_actor_drop_factory.inc"')],
         actor[actor.index("static int DropActorFinalize("):actor.index("/* DropWeapon reads")],
         FRAME,
@@ -328,6 +333,77 @@ static void checkDistribution(const cwDef_t *d,int a,int b,c1daPlan *p){
         CHECK(p->clip==(clip?clip:-1) && p->reserve==(clip==total?-1:total-clip));
     }
 }
+/* Duplicate one live moving row into separated slots. The middle slot
+ * keeps a different real weapon after the first weapon has been tested. */
+static void queueRows(const C1DroppedRow *row){
+    static C1DroppedRow previous;
+    static gentity_t old;
+    const unsigned ids[]={SLOT+2,SLOT+35,SLOT+63};
+    int j,expected=previous.ref.epoch&&previous.wp!=row->wp?2:1;
+    int count=level.num_entities;
+    GscEntityRef keep[32];
+    CHECK(count==SLOT+1);
+    level.num_entities=ids[2]+1;
+    memcpy(keep,cod1Drops.queue,sizeof(keep));
+    cod1Drops.queue[0]=row->ref;
+    for(j=0;j<3;j++){
+        unsigned i=ids[j];
+        int alt=j==1&&previous.ref.epoch;
+        gentity_t *e=g_entities+i;
+        C1DroppedRow *copy=cod1Drops.rows+i;
+        CHECK(!e->inuse&&!copy->ref.epoch);
+        *copy=alt?previous:*row;*e=alt?old:*dropped;
+        e->s.number=i;e->classname=copy->classname;copy->state.number=i;
+        ++cod1EntityGeneration[i];
+        CHECK(G_Cod1EntityCapture(e,&copy->ref));
+        cod1Drops.queue[j+1]=copy->ref;
+        CHECK(DropBody(copy));
+    }
+    int covered=0;
+    queueLookups=0;
+    CHECK(DropActorQueueCovered(&covered)&&covered&&queueLookups==expected);
+    CHECK(DropActorQueueCovered(NULL)&&queueLookups==expected*2);
+    /* Standalone reads do not inherit anything from a completed scan. */
+    CHECK(DropBody(row)&&DropBody(row)&&queueLookups==expected*2+2);
+    for(j=0;j<3;j++){
+        unsigned i=ids[j];
+        gentity_t *e=g_entities+i;
+        C1DroppedRow *copy=cod1Drops.rows+i;
+        int wp=copy->wp,index=copy->cwIndex,other=CW_Find(wp==WP_BAR?"thompson":"bar");
+        unsigned hash=copy->definitionHash;
+        CHECK(other>=0&&CW_FamilyRoot(other)!=CW_FamilyRoot(index));
+        ++cod1EntityGeneration[i];CHECK(!DropActorQueueCovered(NULL));--cod1EntityGeneration[i];
+        ++copy->definitionHash;CHECK(!DropActorQueueCovered(NULL));copy->definitionHash=hash;
+        copy->cwIndex=other;copy->definitionHash=CW_Get(other)->hash;
+        CHECK(!DropActorQueueCovered(NULL));copy->definitionHash=hash;copy->cwIndex=index;
+        copy->wp=-1;CHECK(!DropActorQueueCovered(NULL));
+        copy->wp=WP_NUM_WEAPONS+wp;CHECK(!DropActorQueueCovered(NULL));copy->wp=wp;
+        copy->broken=1;CHECK(!DropActorQueueCovered(NULL));copy->broken=0;
+        ++e->cod1DropClip;CHECK(!DropActorQueueCovered(NULL));--e->cod1DropClip;
+        ++e->s.pos.trTime;CHECK(!DropActorQueueCovered(NULL));--e->s.pos.trTime;
+        ((unsigned char*)&e->s.apos.trBase)[0]^=1;CHECK(!DropActorQueueCovered(NULL));
+        ((unsigned char*)&e->s.apos.trBase)[0]^=1;
+        CHECK(DropActorQueueCovered(NULL));
+    }
+    /* An unregistered item between two valid owners still invalidates
+     * the scan, including when its slot has no entry in the queue. */
+    gentity_t *extra=g_entities+SLOT+8;
+    CHECK(!extra->inuse);*extra=*dropped;extra->s.number=SLOT+8;
+    ++cod1EntityGeneration[SLOT+8];CHECK(!DropActorQueueCovered(&covered)&&!covered);
+    {
+        gitem_t foreign=*extra->item;
+        foreign.giType=0;extra->item=&foreign;
+        covered=1;CHECK(DropActorQueueCovered(&covered)&&!covered);
+        extra->item=NULL;
+    }
+    memset(extra,0,sizeof(*extra));CHECK(DropActorQueueCovered(NULL));
+    for(j=0;j<3;j++){
+        memset(g_entities+ids[j],0,sizeof(gentity_t));
+        memset(cod1Drops.rows+ids[j],0,sizeof(C1DroppedRow));
+    }
+    memcpy(cod1Drops.queue,keep,sizeof(keep));level.num_entities=count;
+    previous=*row;old=*dropped;
+}
 static void checkItem(const char *weaponName,int owned,int a,int b,int pose){
     int i,wp=-1,item=-1,clip,stock,clipOnly,maxClip,maximum,loaded,spare,slot;
     const cwDef_t *def;
@@ -390,6 +466,7 @@ static void checkItem(const char *weaponName,int owned,int a,int b,int pose){
     if(pose)show(&dropped->s,wp);
     place();
     CHECK(DropBody(row));
+    if(pose)queueRows(row);
     if(pose)show(&dropped->s,wp);
     clip=BG_FindClipForWeapon(wp);stock=BG_PlayerAmmoIndex(ps,wp);
     maxClip=(int)CW_Number(def,"clipSize");maximum=(int)CW_Number(def,"maxAmmo");

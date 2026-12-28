@@ -108,7 +108,18 @@
     "name": "DropActorFence",
     "group": "Actor",
     "actor": "-1",
-    "hot": true
+    "hot": true,
+    "implementation": "DropActorFenceCurrent",
+    "metrics": [
+      {
+        "anchor": " if(nativeRead)*nativeRead=1;",
+        "before": " C1PERF_WORK(\"drop_actor_native_read\",1);\n"
+      },
+      {
+        "anchor": " cod1ActorDrop.checking=1;",
+        "before": " if(nested&&native){C1PERF_WORK(\"drop_owner_shared\",1);}\n"
+      }
+    ]
   },
   {
     "path": "game/gsc_host/g_cod1_actor_drop_factory.inc",
@@ -121,7 +132,8 @@
         "before": " C1PERF_WORK(\"drop_actor_record_bytes\",sizeof(cod1ActorDrop.record));\n C1PERF_WORK(\"drop_actor_body_bytes\",sizeof(cod1ActorDrop.body));\n"
       }
     ],
-    "hot": true
+    "hot": true,
+    "implementation": "DropActorScopeRead"
   },
   {
     "path": "game/gsc_host/g_cod1_actor_drop_factory.inc",
@@ -155,14 +167,26 @@
     "name": "DropFence",
     "group": "GAME",
     "actor": "-1",
-    "hot": true
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": " if(ok&&nativeRead)return cod1DropCall.busy&&!cod1DropCall.cancelled;",
+        "before": " if(ok&&nativeRead){C1PERF_WORK(\"drop_item_native_read\",1);if(cod1DropCall.registered){C1PERF_WORK(\"drop_registered_native\",1);}}\n"
+      }
+    ]
   },
   {
     "path": "game/gsc_host/g_cod1_dropped_item.inc",
     "name": "DropScope",
     "group": "GAME",
     "actor": "-1",
-    "hot": true
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "return DropActorScopeRead(covered)&&cod1DropCall.busy",
+        "before": "if(cod1DropCall.registered){C1PERF_WORK(\"drop_scope_registered\",1);}"
+      }
+    ]
   },
   {
     "path": "game/gsc_host/g_cod1_dropped_item.inc",
@@ -176,6 +200,25 @@
     "name": "DropBody",
     "group": "GAME",
     "actor": "-1",
-    "hot": true
+    "hot": true,
+    "implementation": "DropBodyRead"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_dropped_item.inc",
+    "name": "DropWeaponRoot",
+    "group": "GAME",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": " if(roots->seen[wp>>5]&bit)return roots->root[wp];",
+        "before": " if(roots->seen[wp>>5]&bit){C1PERF_WORK(\"drop_root_reuse\",1);}\n"
+      },
+      {
+        "anchor": " roots->root[wp]=CW_WeaponRoot(weapon);",
+        "before": " C1PERF_WORK(\"drop_root_first\",1);\n"
+      }
+    ]
   }
 ]

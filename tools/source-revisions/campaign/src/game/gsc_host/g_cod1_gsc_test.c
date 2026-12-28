@@ -1061,6 +1061,21 @@ static int GscMapDropInvoke(void*user,const GscActorDropRequest*input,char*error
                &result,error,cap,current,ctx)==1&&current(ctx)==1&&
            input->now_ms==level.time&&GscMapDropCurrent(&gscMapDrops);
 }
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+/* This exact current() reads the live map header only. The Session
+ * separately verifies the second callback, its borrowed request and
+ * the complete native VM binding. Neither result outlives one read. */
+int G_Cod1NativeDropReader(int (*map)(void *),void *mapUser,int (*current)(void *),void *ctx,
+    const GscEntityRef *owner,const char *name,const char *hand){
+    extern int gsc_session_actor_drop_reader(GscSession *,uint64_t,const GscActorDropHost *,
+        int (*)(void *),void *,const GscEntityRef *,const char *,const char *);
+    const GscActorDropHost expected={gscTestSession,GscMapDropInvoke};
+    return map==GscMapDropCurrent&&mapUser==&gscMapDrops&&
+        gscMapDrops.session==gscTestSession&&gscMapDrops.id==gscTestId&&
+        gsc_session_actor_drop_reader(gscTestSession,gscTestId,&expected,
+            current,ctx,owner,name,hand);
+}
+#endif
 static int GscMapSelectActorDrop(GscSession*s,char*error,size_t cap){
     const GscActorDropHost host={s,GscMapDropInvoke};
     if(!s||gscMapDrops.session||gscTestTurret.dropSelected)return 0;

@@ -79,6 +79,12 @@ static int DropMap(void){return !!cod1Drops.key;}
 static int DropActorBusy(void){return 0;}
 static int movingCurrent;
 static int DropBody(const C1DroppedRow*x){return movingCurrent&&x==cod1Drops.rows+3;}
+/* This fixture controls the moving-row verdict. The real family lookup
+ * and live moving rows are exercised in the Actor pickup fixture. */
+typedef struct {unsigned seen[1];} C1DropRoots;
+static int DropBodyRead(const C1DroppedRow*row,C1DropRoots*roots){
+ assert(roots&&roots->seen[0]==0);return DropBody(row);
+}
 static void Touch_Item_Auto(void){}
 static void G_FreeEntity(void*p){
  gentity_t*d=p;int i=(int)(d-g_entities);assert(i>=MAX_CLIENTS&&live[i]);frees++;d->inuse=live[i]=0;generations[i]++;
@@ -215,20 +221,21 @@ int main(void){
  cod1Drops.epoch=7;cod1Drops.key=44;cod1Drops.serial=13;
  /* The taken item still has its moving owner before the pickup commits.
   * The next Actor DropWeapon must accept both current registrations. */
- assert(!DropActorQueueCovered());
+ assert(!DropActorQueueCovered(NULL));
  assert(G_Cod1EntityCapture(p,&cod1Drops.rows[3].ref));
  cod1Drops.queue[0]=cod1Drops.rows[3].ref;
- assert(!DropActorQueueCovered());
- movingCurrent=1;assert(DropActorQueueCovered());
- cod1Drops.rows[8].ref=w;assert(!DropActorQueueCovered());
+ assert(!DropActorQueueCovered(NULL));
+ int covered=0;
+ movingCurrent=1;assert(DropActorQueueCovered(&covered)&&covered);
+ cod1Drops.rows[8].ref=w;assert(!DropActorQueueCovered(&covered)&&!covered);
  memset(&cod1Drops.rows[8].ref,0,sizeof(w));
- cod1Drops.queue[1]=w;assert(!DropActorQueueCovered());
- --cod1Drops.queue[1].generation;assert(DropActorQueueCovered());
- ++generations[8];assert(!DropActorQueueCovered());--generations[8];
- ++d->cod1DropClip;assert(!DropActorQueueCovered());--d->cod1DropClip;
- ++d->s.modelindex2;assert(!DropActorQueueCovered());--d->s.modelindex2;
- d->cod1DroppedAmmo=0;assert(!DropActorQueueCovered());d->cod1DroppedAmmo=1;
- p->inuse=live[3]=0;assert(DropActorQueueCovered());
+ cod1Drops.queue[1]=w;assert(!DropActorQueueCovered(NULL));
+ --cod1Drops.queue[1].generation;assert(DropActorQueueCovered(NULL));
+ ++generations[8];assert(!DropActorQueueCovered(NULL));--generations[8];
+ ++d->cod1DropClip;assert(!DropActorQueueCovered(NULL));--d->cod1DropClip;
+ ++d->s.modelindex2;assert(!DropActorQueueCovered(NULL));--d->s.modelindex2;
+ d->cod1DroppedAmmo=0;assert(!DropActorQueueCovered(NULL));d->cod1DroppedAmmo=1;
+ p->inuse=live[3]=0;assert(DropActorQueueCovered(NULL));
  level.time+=499;assert(!G_Cod1PickupWeapon(d,player)&&links==1);
  level.time+=30002;assert(G_Cod1DroppedItemFrame(d)&&!frees);
  assert(G_Cod1ContactDropRead(&w,&again)&&!memcmp(&first,&again,sizeof(first)));
@@ -247,13 +254,13 @@ int main(void){
  assert(G_Cod1DroppedItemPickupOwner(d,&o)==-1);
  assert(G_Cod1DroppedItemPickupBegin(d,player,&b)==1&&LiveItemRefEqual(&b,&w));
  assert(G_Cod1DroppedItemPickupOwner(d,&o)==1&&G_Cod1DroppedItemPickupCurrent(&b));
- assert(!DropActorQueueCovered());
+ assert(!DropActorQueueCovered(NULL));
  ps->ammoclip[37]++;assert(!G_Cod1DroppedItemPickupCurrent(&b));ps->ammoclip[37]--;
  assert(G_Cod1PickupWeapon(d,player)==RESPAWN_SP&&links==2);
  assert(G_Cod1DroppedItemPickupCommit(&b,RESPAWN_SP)==1&&frees==1);
  assert(G_Cod1DroppedItemPickupPlayerAlive(&b,player));
  G_Cod1DroppedItemPickupEnd(&b);
- assert(DropActorQueueCovered());
+ assert(DropActorQueueCovered(NULL));
  assert(!live[8]&&live[9]&&ps->ammo[36]==300&&ps->ammoclip[36]==15&&ps->cod1Slots[1]==36);
  assert(g_entities[9].cod1DropClip==3&&g_entities[9].cod1DropReserve==21&&g_entities[9].s.modelindex2==6);
  assert(!G_Cod1MapDroppedWeapon(&w)&&!G_Cod1ContactDropRead(&w,&again));

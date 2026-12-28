@@ -2338,6 +2338,26 @@ int gsc_session_actor_classification(const GscRuntime *runtime,const GscReadOnly
         G_Cod1NativeActorClassifier(&s->actor_bootstrap.fields,&s->entities,owner,scan)&&
         session_actor_native_pair(s);
 }
+/* The physical request is borrowed from this particular active drop.
+ * Only the selected, synchronous spawner-only map may qualify. All map,
+ * program and entity callbacks still execute on every invocation. */
+int gsc_session_actor_drop_reader(GscSession *s,uint64_t id,const GscActorDropHost *expected,
+    int (*current)(void *),void *ctx,const GscEntityRef *owner,const char *name,const char *hand){
+    extern int G_Cod1ProgramValuesActive(void);
+    extern int gsc_runtime_actor_drop_reader(const GscRuntime *,const GscActorDropHost *,
+        const GscActorDropRequest *,int (*)(void *),void *);
+    const SessionMapActorDrop *l=ctx;
+    const GscActorDropHost vm={s,session_map_drop_invoke};
+    if(!s||!id||!expected||current!=session_map_drop_current||!ctx||s->map_actor_drop_call!=ctx||
+       l->s!=s||l->id!=id||l->checking||l->taken!=1||l->host.user!=expected->user||
+       l->host.invoke!=expected->invoke||owner!=&l->physical.entity||name!=l->physical.name||
+       (hand&&hand!=l->physical.hand)||!session_map_drop_scope(l))return 0;
+    return s->actor_program.epoch==s->root_map.receipt&&
+        s->actor_program.receipt==s->actor_bootstrap.map_certificate.receipt&&
+        G_Cod1NativeProgramReader(s->actor_program.current,s->actor_program.user)&&
+        G_Cod1ProgramValuesActive()==1&&session_actor_native_pair(s)&&
+        gsc_runtime_actor_drop_reader(l->r,&vm,l->input,l->current,l->ctx);
+}
 #endif
 void gsc_session_bind_scan(GscSession *s, uint64_t id,
     const GscEntityHost *host, const GscReadOnlyContext *context,int native) {

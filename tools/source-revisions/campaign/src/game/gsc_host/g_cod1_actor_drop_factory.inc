@@ -18,12 +18,23 @@ static void DropActorReset(void){if(cod1ActorDrop.active)cod1ActorDrop.cancelled
 /* The 32-slot queue owns moving drops. A stationary inventory exchange
  * has its own generation and no queue cell. An unregistered dropped gun,
  * a broken owner or conflicting registrations still invalidate the scan. */
-static int DropActorQueueCovered(void){
- int i;
+static int DropActorQueueCovered(int *covered){
+ int i,local=1;C1DropRoots roots;
+ if(covered)*covered=0;
+ memset(roots.seen,0,sizeof(roots.seen));
  for(i=MAX_CLIENTS;i<level.num_entities;i++){
   gentity_t*e=g_entities+i;
   GscEntityRef ref;
-  if(!e->inuse||e->s.eType!=ET_ITEM||!e->item||e->item->giType!=IT_WEAPON||
+  if(!e->inuse||e->s.eType!=ET_ITEM||!e->item)continue;
+  /* Even an ignored item's type participates in ownership. An external
+   * item could refer to the private registry cache or a checking flag.
+   * Keep the original result, but withhold the nested read in that case. */
+  if(covered&&local){
+   uintptr_t offset=(uintptr_t)e->item-(uintptr_t)bg_itemlist;
+   if(bg_numItems<=0||bg_numItems>MAX_ITEMS||
+      offset>=sizeof(*e->item)*(size_t)bg_numItems||offset%sizeof(*e->item))local=0;
+  }
+  if(e->item->giType!=IT_WEAPON||
      (!e->cod1DroppedAmmo&&!(e->flags&FL_DROPPED_ITEM)))continue;
   if(!G_Cod1EntityCapture(e,&ref))return 0;
   if(LiveItemRefEqual(&ref,&cod1Exchanges[i].ref)){
@@ -33,23 +44,78 @@ static int DropActorQueueCovered(void){
    for(j=0;j<32;j++)if(LiveItemRefEqual(&ref,cod1Drops.queue+j))return 0;
    continue;
   }
-  if(!LiveItemRefEqual(&ref,&cod1Drops.rows[i].ref)||!DropBody(cod1Drops.rows+i))return 0;
+  if(!LiveItemRefEqual(&ref,&cod1Drops.rows[i].ref)||!DropBodyRead(cod1Drops.rows+i,&roots))return 0;
  }
+ if(covered)*covered=local;
  return 1;
 }
 static int DropActorLease(const GscEntityRef*ref,cod1ActorLease_t*l){
  if(!ActorClockLease(ref,l))return 0;
  return cod1Actors[l->actorIndex].alive||ActorMapDeathSource(cod1Actors+l->actorIndex);
 }
-static int DropActorScope(void){cod1ActorLease_t lease;const cwDef_t*d;
+static int DropActorScopeRead(int *covered){cod1ActorLease_t lease;const cwDef_t*d;
+ if(covered)*covered=0;
  if(!cod1ActorDrop.active)return 1;
- if(cod1ActorDrop.cancelled||cod1ActorDrop.epoch!=cod1EntityEpoch||level.time!=cod1ActorDrop.now||!DropMap()||cod1ActorDrop.key!=cod1Drops.key||cod1ActorDrop.current!=cod1Drops.current||cod1ActorDrop.user!=cod1Drops.user||!DropActorLease(&cod1ActorDrop.actor,&lease)||memcmp(&lease,&cod1ActorDrop.lease,sizeof(lease))||memcmp(&cod1ActorDrop.record,cod1Actors+lease.actorIndex,sizeof(cod1ActorDrop.record))||memcmp(&cod1ActorDrop.body,g_entities+lease.entity.slot,sizeof(gentity_t)))return 0;
+ if(cod1ActorDrop.cancelled||cod1ActorDrop.epoch!=cod1EntityEpoch||level.time!=cod1ActorDrop.now||
+    !DropMap()||cod1ActorDrop.key!=cod1Drops.key||cod1ActorDrop.current!=cod1Drops.current||
+    cod1ActorDrop.user!=cod1Drops.user||!DropActorLease(&cod1ActorDrop.actor,&lease)||
+    memcmp(&lease,&cod1ActorDrop.lease,sizeof(lease)))return 0;
+ /* Check the whole Actor and entity images, including padding, on every read. */
+ if(!R242ExactATRBytesEqual(&cod1ActorDrop.record,cod1Actors+lease.actorIndex,sizeof(cod1ActorDrop.record))||
+    !R242ExactATRBytesEqual(&cod1ActorDrop.body,g_entities+lease.entity.slot,sizeof(gentity_t)))return 0;
  if(!ActorGoalBuffers(cod1ActorDrop.borrowed,sizeof(GscEntityRef),NULL,0,NULL,0)||memcmp(cod1ActorDrop.borrowed,&cod1ActorDrop.actor,sizeof(GscEntityRef))||!ActorGoalBuffers(cod1ActorDrop.nameSource,cod1ActorDrop.nameBytes,NULL,0,NULL,0)||memcmp(cod1ActorDrop.nameSource,cod1ActorDrop.name,cod1ActorDrop.nameBytes))return 0;
  if(cod1ActorDrop.handBytes&&(!ActorGoalBuffers(cod1ActorDrop.handSource,cod1ActorDrop.handBytes,NULL,0,NULL,0)||memcmp(cod1ActorDrop.handSource,cod1ActorDrop.hand,cod1ActorDrop.handBytes)))return 0;
- d=cod1ActorDrop.cwIndex<0?NULL:CW_Get(cod1ActorDrop.cwIndex);return cod1ActorDrop.cwIndex<0||(d&&d->hash==cod1ActorDrop.definitionHash&&DropActorQueueCovered());
+ d=cod1ActorDrop.cwIndex<0?NULL:CW_Get(cod1ActorDrop.cwIndex);return cod1ActorDrop.cwIndex<0||(d&&d->hash==cod1ActorDrop.definitionHash&&DropActorQueueCovered(covered));
 }
-static int DropActorFence(void*u){int ok;(void)u;if(!cod1ActorDrop.active||!DropActorScope()||cod1ActorDrop.checking){cod1ActorDrop.cancelled=1;return 0;}cod1ActorDrop.checking=1;ok=cod1ActorDrop.current(cod1ActorDrop.user)==1&&DropActorScope();if(ok&&cod1ActorDrop.callerCurrent)ok=cod1ActorDrop.callerCurrent(cod1ActorDrop.callerUser)==1&&DropActorScope();cod1ActorDrop.checking=0;return ok&&DropActorScope();}
-static int DropActorProfileCurrent(void){return cod1ActorDrop.active?DropActorFence(NULL):cod1Drops.current&&cod1Drops.current(cod1Drops.user)==1;}
+static int DropActorScope(void){return DropActorScopeRead(NULL);}
+/* A positive native admission covers only this one synchronous read.
+ * Its full Actor, weapon, allocation and queue check has already succeeded.
+ * GAME reads the map header. The private Session reader validates only the
+ * bound VM, program and allocation. It cannot change the active registry,
+ * queues, entity storage or Actor snapshot. Every other provider retains
+ * every ordered check, including the final one after clearing checking. */
+static int DropActorFenceCurrent(int *nativeRead,int covered){
+ int ok,native=0;
+ /* Only DropFence may supply a completed scope from its own entry.
+  * Until this point DropScope only reads GAME and can populate CAR's
+  * separate cache. The checking flag and that cache are outside all live
+  * rows. The native reader also requires exact VM owner/name/hand storage.
+  * Any other provider repeats the original check before its first call. */
+ int nested=covered&&!cod1ActorDrop.checking&&!cod1ActorDrop.cancelled;
+ if(!cod1ActorDrop.active||(!nested&&!DropActorScopeRead(&covered))||cod1ActorDrop.checking){
+  cod1ActorDrop.cancelled=1;return 0;
+ }
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP && defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
+ {
+  extern int G_Cod1NativeDropReader(int (*)(void *),void *,int (*)(void *),void *,
+      const GscEntityRef *,const char *,const char *);
+  /* Even an ignored external item can alias this inner checking flag.
+   * Keep every ordered scope while either flag changes unless the queue
+   * read used canonical item storage. Before lookup no item was read. */
+  native=(cod1ActorDrop.cwIndex<0||covered)&&
+      G_Cod1NativeDropReader(cod1ActorDrop.current,cod1ActorDrop.user,
+      cod1ActorDrop.callerCurrent,cod1ActorDrop.callerUser,cod1ActorDrop.borrowed,
+      cod1ActorDrop.nameSource,cod1ActorDrop.handSource);
+ }
+#endif
+ if(nested&&!native&&!DropActorScope()){
+  cod1ActorDrop.cancelled=1;return 0;
+ }
+ cod1ActorDrop.checking=1;
+ ok=cod1ActorDrop.current(cod1ActorDrop.user)==1&&(native||DropActorScope());
+ if(ok&&cod1ActorDrop.callerCurrent)
+  ok=cod1ActorDrop.callerCurrent(cod1ActorDrop.callerUser)==1&&(native||DropActorScope());
+ cod1ActorDrop.checking=0;
+ if(!ok||!native)return ok&&DropActorScope();
+ if(!cod1ActorDrop.active||cod1ActorDrop.cancelled)return 0;
+ if(nativeRead)*nativeRead=1;
+ return 1;
+}
+static int DropActorFence(void*u){(void)u;return DropActorFenceCurrent(NULL,0);}
+static int DropActorProfileCurrent(int *nativeRead,int covered){
+ return cod1ActorDrop.active?DropActorFenceCurrent(nativeRead,covered):
+    cod1Drops.current&&cod1Drops.current(cod1Drops.user)==1;
+}
 static int DropActorDraw(void*u,int*out){int value;(void)u;if(!out||!DropActorFence(NULL))return 0;value=rand();if(value<0||value>32767||!DropActorFence(NULL))return 0;*out=value;return 1;}
 static int DropActorString(const char*input,int allowEmpty,char copy[64],size_t*bytes,GscEntityRef*out,char*error,size_t cap){size_t n;if(!input)return 0;for(n=0;n<64&&input[n];n++){}if(n==64||(!n&&!allowEmpty)||!DropBuffers(input,n+1,out,sizeof(*out),error,cap)||!ActorGoalBuffers(input,n+1,out,sizeof(*out),error,cap))return 0;memcpy(copy,input,n+1);*bytes=n+1;return 1;}
 /* Original DropWeapon calls engine83 on a real Actor after collision is

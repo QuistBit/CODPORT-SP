@@ -28,6 +28,31 @@ int gsc_runtime_select_r233_actor_drop(GscRuntime*r,const GscActorDropHost*input
 typedef struct {GscRuntime*r;Task*task;uint64_t serial,instance;int now,checking,cancelled;GscActorDropHost host;GscActorDropRequest*input,copy;} ActorDropLease;
 static int actor_drop_scope(const ActorDropLease*l){GscRuntime*r=l->r;return !l->cancelled&&r&&!r->error[0]&&r->entity_method_busy&&r->actor_drop_enabled&&r->array_token==l->instance&&r->now_ms==l->now&&r->executing_task==l->task&&l->task&&l->task->serial==l->serial&&l->task->status!=TASK_DEAD&&animation_namespace_scope(r)&&!memcmp(&r->actor_drop,&l->host,sizeof(l->host))&&!memcmp(l->input,&l->copy,sizeof(l->copy));}
 static int actor_drop_current(void*opaque){ActorDropLease*l=opaque;int ok;if(!actor_drop_scope(l))return 0;if(l->checking){l->cancelled=1;return 0;}l->checking=1;ok=entity_task_current(l->r)&&actor_drop_scope(l)&&anim_data_current(l->r,l->task)&&actor_drop_scope(l)&&state_entity_live(l->r,&l->copy.entity)==1&&actor_drop_scope(l)&&entity_task_current(l->r)&&actor_drop_scope(l);l->checking=0;return ok;}
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+/* Recognise the actual lease before the first outer owner runs. Do not
+ * call a borrowed reader, inspect a substituted context or grant an
+ * ordinary script a certificate. Both callbacks still run in full. */
+int gsc_runtime_actor_drop_reader(const GscRuntime *r,const GscActorDropHost *expected,
+    const GscActorDropRequest *request,int (*current)(void *),void *ctx){
+    extern int gsc_session_actor_receiver_read(const GscRuntime *,const GscReadOnlyContext *,
+        void *,int (*)(void *,const GscEntityRef *),const GscEntityRef *);
+    const ActorDropLease *l=ctx;
+    const Task *t;
+    if(!r||!expected||!request||!ctx||current!=actor_drop_current||
+       r->actor_drop.user!=expected->user||r->actor_drop.invoke!=expected->invoke||
+       r->entities.user!=expected->user||!r->state_enabled||r->state_arena_busy||
+       r->entity_prepare_busy||r->entity_certificate_busy||!r->program||
+       l->r!=r||l->input!=request||l->checking||!actor_drop_scope(l))return 0;
+    t=l->task;
+    return t->status==TASK_READY&&!t->context_retired&&
+        actor_same_native_reader(r,t,&request->entity)&&
+        (!t->map_certificate.receipt||
+         readonly_certificate_matches(&t->map_certificate,&r->readonly_context.map)||
+         readonly_certificate_matches(&t->map_certificate,&r->readonly_context.animation))&&
+        gsc_session_actor_receiver_read(r,&r->readonly_context,r->entities.user,
+            r->entities.validate,&request->entity);
+}
+#endif
 static int actor_drop_invoke(GscRuntime*r,const Value*receiver,const Value*args,int argc,int line){GscActorDropRequest q;ActorDropLease l;char error[384];const char*end;int ok;
  if(!r->actor_drop_enabled||!receiver||receiver->kind!=V_ENTITY||!args||argc<1||argc>MAX_PARAMS)return rfail(r,line,"DropWeapon receiver/capability/arity unavailable");
  if(r->entity_method_busy||r->entity_field_busy||r->entity_inheritance_busy||r->entity_prepare_busy||r->entity_certificate_busy)return rfail(r,line,"DropWeapon callback reentered");

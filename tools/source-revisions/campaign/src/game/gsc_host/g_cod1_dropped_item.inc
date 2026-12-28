@@ -19,7 +19,8 @@ static C1ExchangeWeapon cod1Exchanges[MAX_GENTITIES];
 static struct {int active,cancelled;GscEntityRef item,player;gentity_t body;gclient_t client;} cod1DropPickup;
 static int DropPickupPlayer(int full){gentity_t*e;return cod1DropPickup.active&&!cod1DropPickup.cancelled&&G_Cod1EntitySameAllocation(&cod1DropPickup.player)&&(e=g_entities+cod1DropPickup.player.slot)->client==cod1DropPickup.body.client&&e->client&&e->client->ps.persistant[PERS_SPAWN_COUNT]==cod1DropPickup.client.ps.persistant[PERS_SPAWN_COUNT]&&(!full||(!memcmp(e,&cod1DropPickup.body,sizeof(*e))&&!memcmp(e->client,&cod1DropPickup.client,sizeof(gclient_t))));}
 static int cod1DropsStopping;
-static int DropActorProfileCurrent(void);
+static int DropActorProfileCurrent(int *,int);
+static int DropActorScopeRead(int *);
 static int DropActorScope(void);
 static int DropActorStorage(const void*,size_t);
 static void DropActorReset(void);
@@ -28,8 +29,22 @@ int G_Cod1DroppedItemStorageProtected(const void*p,size_t n){return CAR_Overlap(
 static int DropBuffers(const void*a,size_t n,void*out,size_t m,char*error,size_t cap){return LiveItemBuffers(a,n,out,m,error,cap)&&!G_Cod1DroppedItemStorageProtected(a,n)&&!G_Cod1DroppedItemStorageProtected(out,m)&&!G_Cod1DroppedItemStorageProtected(error,cap);}
 static int DropMap(void){return !cod1DropsStopping&&LiveItemMap()&&cod1Drops.epoch==cod1EntityEpoch&&cod1Drops.key&&cod1Drops.current;}
 static int DropQueuePinned(void){int i;if(!cod1DropCall.queuePinned)return 1;if(!G_Cod1EntitySameAllocation(&cod1DropCall.player)||memcmp(cod1DropCall.playerOrigin,g_entities[0].r.currentOrigin,12)||memcmp(cod1DropCall.queueRefs,cod1Drops.queue,sizeof(cod1Drops.queue)))return 0;for(i=0;i<32;i++)if(cod1DropCall.queueRefs[i].epoch){int live=G_Cod1EntitySameAllocation(cod1DropCall.queueRefs+i)?1:0;if(live!=cod1DropCall.queueAlive[i]||(live&&memcmp(cod1DropCall.queueOrigins[i],g_entities[cod1DropCall.queueRefs[i].slot].r.currentOrigin,12)))return 0;}return 1;}
-static int DropScope(void){return DropActorScope()&&cod1DropCall.busy&&!cod1DropCall.cancelled&&DropMap()&&cod1DropCall.epoch==cod1Drops.epoch&&cod1DropCall.key==cod1Drops.key&&cod1DropCall.serial==cod1Drops.serial&&cod1DropCall.current==cod1Drops.current&&cod1DropCall.user==cod1Drops.user&&DropQueuePinned()&&(!cod1DropCall.registered||CAR_Current(&cod1DropCall.registry))&&level.time==cod1DropCall.time&&level.num_entities==cod1DropCall.count&&(!cod1DropCall.source||!memcmp(cod1DropCall.source,&cod1DropCall.request,sizeof(cod1DropCall.request)))&&(!cod1DropCall.hasItem||(G_Cod1EntitySameAllocation(&cod1DropCall.ref)&&!memcmp(g_entities+cod1DropCall.ref.slot,&cod1DropCall.before,sizeof(gentity_t))));}
-static int DropFence(void*u){int ok;(void)u;if(!DropScope())return 0;if(cod1DropCall.checking){cod1DropCall.cancelled=1;return 0;}cod1DropCall.checking=1;ok=DropActorProfileCurrent()==1;cod1DropCall.checking=0;return ok&&DropScope();}
+static int DropScope(int *covered){return DropActorScopeRead(covered)&&cod1DropCall.busy&&!cod1DropCall.cancelled&&DropMap()&&cod1DropCall.epoch==cod1Drops.epoch&&cod1DropCall.key==cod1Drops.key&&cod1DropCall.serial==cod1Drops.serial&&cod1DropCall.current==cod1Drops.current&&cod1DropCall.user==cod1Drops.user&&DropQueuePinned()&&(!cod1DropCall.registered||CAR_Current(&cod1DropCall.registry))&&level.time==cod1DropCall.time&&level.num_entities==cod1DropCall.count&&(!cod1DropCall.source||!memcmp(cod1DropCall.source,&cod1DropCall.request,sizeof(cod1DropCall.request)))&&(!cod1DropCall.hasItem||(G_Cod1EntitySameAllocation(&cod1DropCall.ref)&&!memcmp(g_entities+cod1DropCall.ref.slot,&cod1DropCall.before,sizeof(gentity_t))));}
+/* Always read the current registry at entry. Neither checking flag
+ * belongs to its image. No successful native read can publish an item,
+ * change a weapon definition or modify the borrowed request. Never pass
+ * this local result through the next trap, queue write or another call. */
+static int DropFence(void*u){
+ int ok,nativeRead=0,covered=0;
+ (void)u;
+ if(!DropScope(&covered))return 0;
+ if(cod1DropCall.checking){cod1DropCall.cancelled=1;return 0;}
+ cod1DropCall.checking=1;
+ ok=DropActorProfileCurrent(&nativeRead,covered)==1;
+ cod1DropCall.checking=0;
+ if(ok&&nativeRead)return cod1DropCall.busy&&!cod1DropCall.cancelled;
+ return ok&&DropScope(NULL);
+}
 static int DropBegin(const GscEntityRef*ref){if(cod1DropCall.busy){cod1DropCall.cancelled=1;return 0;}if(!DropMap()||cod1Drops.serial==UINT64_MAX)return 0;memset(&cod1DropCall,0,sizeof(cod1DropCall));cod1DropCall.busy=1;cod1DropCall.epoch=cod1Drops.epoch;cod1DropCall.key=cod1Drops.key;cod1DropCall.serial=++cod1Drops.serial;cod1DropCall.current=cod1Drops.current;cod1DropCall.user=cod1Drops.user;cod1DropCall.time=level.time;cod1DropCall.count=level.num_entities;if(ref){if(!G_Cod1EntitySameAllocation(ref)){cod1DropCall.busy=0;return 0;}cod1DropCall.ref=*ref;cod1DropCall.hasItem=1;cod1DropCall.before=g_entities[ref->slot];}if(!DropFence(NULL)){cod1DropCall.busy=0;return 0;}return 1;}
 static void DropEnd(void){memset(&cod1DropCall,0,sizeof(cod1DropCall));}
 void G_Cod1DroppedItemsReset(void){DropActorReset();memset(cod1Exchanges,0,sizeof(cod1Exchanges));memset(&cod1DropPickup,0,sizeof(cod1DropPickup));if(cod1DropCall.busy)cod1DropCall.cancelled=1;memset(&cod1Drops,0,sizeof(cod1Drops));}
@@ -38,7 +53,24 @@ int G_Cod1DroppedItemsSelect(uint64_t key,int(*current)(void*),void*user){if(cod
 static int DropNativeId(int port){if(port==ENTITYNUM_NONE)return 2047;if(port==ENTITYNUM_WORLD)return 2046;return port>=0&&port<ENTITYNUM_WORLD?port:-1;}
 static int DropPortId(int native){if(native==2047)return ENTITYNUM_NONE;if(native==2046)return ENTITYNUM_WORLD;return native>=0&&native<ENTITYNUM_WORLD?native:-1;}
 static int DropKind(int native){return native==0?TR_STATIONARY:native==2?TR_LINEAR:native==5?TR_GRAVITY:native==8?TR_GRAVITY_PAUSED:-1;}
-static int DropBody(const C1DroppedRow*r){const gentity_t*e;if(!r||r->broken||!r->ref.epoch||!G_Cod1EntitySameAllocation(&r->ref))return 0;e=g_entities+r->ref.slot;if(!CW_Get(r->cwIndex)||CW_Get(r->cwIndex)->hash!=r->definitionHash||CW_WeaponRoot(r->wp)!=CW_FamilyRoot(r->cwIndex))return 0;return !e->client&&!e->aiCharacter&&!cod1ActorByEntity[r->ref.slot]&&!e->r.bmodel&&!e->neverFree&&!e->physicsObject&&e->s.eType==ET_ITEM&&e->s.modelindex==r->itemIndex&&e->s.modelindex2==r->modelSlot&&e->item==bg_itemlist+r->itemIndex&&e->item->giType==IT_WEAPON&&e->item->giTag==r->wp&&e->classname==r->classname&&!strcmp(e->classname,r->classname)&&e->touch==Touch_Item_Auto&&!e->use&&e->cod1DroppedAmmo&&e->count==r->reserve&&e->cod1DropClip==(r->clip<0?0:r->clip)&&e->cod1DropReserve==(r->reserve<0?0:r->reserve)&&!e->wait&&!e->random&&!e->spawnflags&&!e->target&&!e->targetname&&e->r.contents==(CONTENTS_TRIGGER|CONTENTS_ITEM)&&e->r.svFlags==SVF_USE_CURRENT_ORIGIN&&(e->flags&FL_DROPPED_ITEM)&&!(e->flags&FL_NODRAW)&&!(e->s.eFlags&(EF_NODRAW|EF_SPINNING))&&e->r.ownerNum==ENTITYNUM_NONE&&e->s.pos.trType==DropKind(r->state.kind)&&e->s.pos.trTime==r->state.time&&!e->s.pos.trDuration&&!memcmp(e->s.pos.trBase,r->state.base,12)&&!memcmp(e->s.pos.trDelta,r->state.delta,12)&&!memcmp(e->r.currentOrigin,r->state.origin,12)&&!memcmp(e->s.origin,r->state.origin,12)&&e->s.apos.trType==DropKind(r->state.angularKind)&&e->s.apos.trTime==r->state.angularTime&&!e->s.apos.trDuration&&!memcmp(e->s.apos.trBase,r->state.angularBase,12)&&!memcmp(e->s.apos.trDelta,r->state.angularDelta,12)&&!memcmp(e->r.currentAngles,r->state.angles,12)&&!memcmp(e->s.angles,r->state.angles,12)&&!memcmp(e->r.mins,r->state.mins,12)&&!memcmp(e->r.maxs,r->state.maxs,12)&&e->s.groundEntityNum==DropPortId(r->state.ground)&&e->physicsBounce==0&&(!e->think||e->think==G_FreeEntity);}
+/* A coverage scan has no callbacks. Only the pure name-to-root lookup
+ * is shared for the same weapon inside that scan. Never retain a result
+ * across an owner callback, trap, queue write or subsequent coverage scan. */
+typedef struct {
+ uint32_t seen[(WP_NUM_WEAPONS+31)/32];
+ int root[WP_NUM_WEAPONS];
+} C1DropRoots;
+static int DropWeaponRoot(C1DropRoots*roots,int weapon){
+ unsigned wp=(unsigned)weapon;
+ if(!roots||wp>=WP_NUM_WEAPONS)return CW_WeaponRoot(weapon);
+ uint32_t bit=1u<<(wp&31);
+ if(roots->seen[wp>>5]&bit)return roots->root[wp];
+ roots->root[wp]=CW_WeaponRoot(weapon);
+ roots->seen[wp>>5]|=bit;
+ return roots->root[wp];
+}
+static int DropBodyRead(const C1DroppedRow*r,C1DropRoots*roots){const gentity_t*e;if(!r||r->broken||!r->ref.epoch||!G_Cod1EntitySameAllocation(&r->ref))return 0;e=g_entities+r->ref.slot;if(!CW_Get(r->cwIndex)||CW_Get(r->cwIndex)->hash!=r->definitionHash||DropWeaponRoot(roots,r->wp)!=CW_FamilyRoot(r->cwIndex))return 0;return !e->client&&!e->aiCharacter&&!cod1ActorByEntity[r->ref.slot]&&!e->r.bmodel&&!e->neverFree&&!e->physicsObject&&e->s.eType==ET_ITEM&&e->s.modelindex==r->itemIndex&&e->s.modelindex2==r->modelSlot&&e->item==bg_itemlist+r->itemIndex&&e->item->giType==IT_WEAPON&&e->item->giTag==r->wp&&e->classname==r->classname&&!strcmp(e->classname,r->classname)&&e->touch==Touch_Item_Auto&&!e->use&&e->cod1DroppedAmmo&&e->count==r->reserve&&e->cod1DropClip==(r->clip<0?0:r->clip)&&e->cod1DropReserve==(r->reserve<0?0:r->reserve)&&!e->wait&&!e->random&&!e->spawnflags&&!e->target&&!e->targetname&&e->r.contents==(CONTENTS_TRIGGER|CONTENTS_ITEM)&&e->r.svFlags==SVF_USE_CURRENT_ORIGIN&&(e->flags&FL_DROPPED_ITEM)&&!(e->flags&FL_NODRAW)&&!(e->s.eFlags&(EF_NODRAW|EF_SPINNING))&&e->r.ownerNum==ENTITYNUM_NONE&&e->s.pos.trType==DropKind(r->state.kind)&&e->s.pos.trTime==r->state.time&&!e->s.pos.trDuration&&!memcmp(e->s.pos.trBase,r->state.base,12)&&!memcmp(e->s.pos.trDelta,r->state.delta,12)&&!memcmp(e->r.currentOrigin,r->state.origin,12)&&!memcmp(e->s.origin,r->state.origin,12)&&e->s.apos.trType==DropKind(r->state.angularKind)&&e->s.apos.trTime==r->state.angularTime&&!e->s.apos.trDuration&&!memcmp(e->s.apos.trBase,r->state.angularBase,12)&&!memcmp(e->s.apos.trDelta,r->state.angularDelta,12)&&!memcmp(e->r.currentAngles,r->state.angles,12)&&!memcmp(e->s.angles,r->state.angles,12)&&!memcmp(e->r.mins,r->state.mins,12)&&!memcmp(e->r.maxs,r->state.maxs,12)&&e->s.groundEntityNum==DropPortId(r->state.ground)&&e->physicsBounce==0&&(!e->think||e->think==G_FreeEntity);}
+static int DropBody(const C1DroppedRow*r){return DropBodyRead(r,NULL);}
 static int ExchangeBody(const C1ExchangeWeapon*x){
  const gentity_t*e;
  const gitem_t*item;
