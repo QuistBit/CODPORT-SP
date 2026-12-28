@@ -1257,6 +1257,11 @@ static void SV_InitGameVM( qboolean restart ) {
 	VM_Call(gvm, GAME_COD1_STATE_ABI, COD1_REGISTRATION_READ_API,
 	        CS_COD1_ITEM_PRECACHE, COD1_MODEL_RESOURCE_REFERENCE_VERSION,
 	        sizeof(cod1ModelResourceReference_t));
+	/* Completed actor drops can use only the private, synchronous
+	 * VALIDATE and CS_MODELS reads. Older game modules decline. */
+	VM_Call(gvm, GAME_COD1_STATE_ABI, COD1_DROP_REGISTRATION_API,
+	        COD1_MODEL_RESOURCE_REFERENCE_VERSION,
+	        sizeof(cod1ModelResourceReference_t), MAX_STRING_CHARS);
 	/* Independent offer. An old module never sends this command. */
 	VM_Call(gvm, GAME_COD1_STATE_ABI, COD1_CAPSULE_READ_API,
 	        COD1_SPATIAL_VERSION, sizeof(cod1SpatialTraceQuery_t), sizeof(trace_t));

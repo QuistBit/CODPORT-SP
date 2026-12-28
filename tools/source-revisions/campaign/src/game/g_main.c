@@ -481,6 +481,8 @@ int vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int a
             return G_Cod1AcceptCapsuleReads(arg1,arg2,arg3);
         if(arg0==COD1_SOUND_CATALOG_API)
             return G_Cod1AcceptAliasCatalog(arg1,arg2,arg3);
+        if(arg0==COD1_DROP_REGISTRATION_API)
+            return G_Cod1AcceptDropRegistrationReads(arg1,arg2,arg3);
         if(arg0==COD1_REGISTRATION_READ_API)
             return G_Cod1AcceptRegistrationReads(arg1,arg2,arg3);
         if(arg0==COD1_MODEL_READ_API)

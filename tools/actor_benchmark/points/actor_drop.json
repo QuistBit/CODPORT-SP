@@ -165,12 +165,13 @@
   {
     "path": "game/gsc_host/g_cod1_dropped_item.inc",
     "name": "DropFence",
+    "implementation": "DropFenceRead",
     "group": "GAME",
     "actor": "-1",
     "hot": true,
     "metrics": [
       {
-        "anchor": " if(ok&&nativeRead)return cod1DropCall.busy&&!cod1DropCall.cancelled;",
+        "anchor": "    if(ok&&nativeRead) {",
         "before": " if(ok&&nativeRead){C1PERF_WORK(\"drop_item_native_read\",1);if(cod1DropCall.registered){C1PERF_WORK(\"drop_registered_native\",1);}}\n"
       }
     ]
@@ -191,6 +192,7 @@
   {
     "path": "game/gsc_host/g_cod1_dropped_item.inc",
     "name": "DropModelCurrent",
+    "implementation": "DropReadModel",
     "group": "GAME",
     "actor": "-1",
     "hot": true

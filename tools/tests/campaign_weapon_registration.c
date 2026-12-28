@@ -90,6 +90,8 @@ static int observeRegistry(const cod1AmmoRegistryReceipt_t *r){
 #include "gsc_host/g_cod1_weapon_registration.inc"
 #undef CAR_Current
 
+static int originalRoot,reprimes,revocations;
+static const char *originalToken;
 static int owner(void *context){
  CHECK(context==&session);++callbacks;
  if(callbacks!=phase)return 1;
@@ -113,6 +115,23 @@ static int owner(void *context){
  case 17:gscTestItem.registered[2]=0;break;
  case 18:gscTestItemBusy=1;break;
  case 19:registry.weapons[1].cwIndex++;break;
+ case 20:++gscTestItem.incarnation;break;
+ case 21:++gscTestItem.epoch;break;
+ case 22:++gscTestItem.module_id;break;
+ case 23:++gscTestItem.map_epoch;break;
+ case 24:++gscTestItem.registry_revision;break;
+ case 25:gscTestItem.session=NULL;break;
+ case 26:originalRoot=cwFamilyRoot[47];cwFamilyRoot[47]=(originalRoot+1)%48;break;
+ case 27:originalToken=cwDefs[47].value[0];cwDefs[47].value[0]=cwDefs[0].text;break;
+ case 28:cwRegistryMutationDepth=1;break;
+ case 29:carCurrentCache.receipt.metadataFingerprint^=1;break;
+ case 30:carCurrentCache.valid=0;carCurrentCache.owners[47]=CW_Get(0);break;
+ case 31:CHECK(G_Cod1AcceptRegistrationReads(0,0,0)==-1);tamperAt=reads+1;break;
+ case 32:carCurrentCache.owners[47]=CW_Get(0);break;
+ case 33:carCurrentCache.roots[47]^=1;break;
+ case 34:carCurrentCache.definitions[47].complement^=1;break;
+ case 35:++gscTestItem.id;break;
+ case 36:gscTestItem.owned=0;break;
  default:abort();
  }
  return 1;
@@ -186,9 +205,9 @@ int main(void){
   linked+=result.count>1;
   if(!chosen&&result.rows[0].models[0].configstringSlot>0){chosen=k;allReads=steps;}
   reset(1);run(k,1);
-  CHECK(reads==steps&&probes==11&&!memcmp(&reference,&result,sizeof(reference)));
+  CHECK(reads==steps&&probes==6&&!memcmp(&reference,&result,sizeof(reference)));
   after+=probes;probes=0;reads=0;
-  CHECK(G_Cod1WeaponRegistrationCurrent(&result)&&probes==5&&reads*3==steps);
+  CHECK(G_Cod1WeaponRegistrationCurrent(&result)&&probes==2&&reads*3==steps);
  }
  CHECK(chosen&&linked&&before>after);
  reset(0);legacyScan=1;run(chosen,1);reference=result;
@@ -196,8 +215,13 @@ int main(void){
  for(int fast=0;fast<=1;fast++){
   for(int i=1;i<=allReads;i++){
    reset(fast);badAt=i;run(chosen,0);CHECK(reads==i);++negative;
-   if(!fast){
-    reset(0);tamperAt=i;run(chosen,0);CHECK(reads==i);++negative;
+   {
+    int per=allReads/3;
+    CHECK(per>0&&per*3==allReads);
+    reset(fast);tamperAt=i;run(chosen,0);
+    /* Even a provider violating the paired read contract cannot get
+     * a changed final definition past the exit of a projection. */
+    CHECK(reads==(fast?((i+per-1)/per)*per:i));++negative;
     cwDefs[47].text[CW_TEXT_SIZE-1]^=1;CHECK(CAR_Current(&base));
    }
   }
@@ -205,6 +229,26 @@ int main(void){
    reset(fast);phase=j;fault=k;run(chosen,0);
    CHECK(callbacks==j);++negative;
    if(k==9){cwDefs[47].text[CW_TEXT_SIZE-1]^=1;CHECK(CAR_Current(&base));}
+  }
+  for(int j=1;j<=2;j++)for(int k=20;k<=36;k++){
+   reset(fast);phase=j;fault=k;
+   if(k==30||(k>=32&&k<=34)){
+    /* Owner can expose an invalid private comparison image. A fresh
+     * CAR_Current must rebuild it before the next projection publishes. */
+    run(chosen,1);CHECK(!memcmp(&reference,&result,sizeof(reference)));
+    CHECK(carCurrentCache.valid&&CAR_CacheMatches()&&carCurrentCache.owners[47]==CW_Get(47));
+    ++reprimes;continue;
+   }
+   run(chosen,0);CHECK(callbacks==j);++negative;
+   if(k==26)cwFamilyRoot[47]=originalRoot;
+   if(k==27)cwDefs[47].value[0]=originalToken;
+   if(k==28)cwRegistryMutationDepth=0;
+   if(k==29)carCurrentCache.receipt.metadataFingerprint^=1;
+   if(k==31){
+    CHECK(!G_Cod1RegistrationReadsActive()&&reads==tamperAt);
+    cwDefs[47].text[CW_TEXT_SIZE-1]^=1;++revocations;
+   }
+   CHECK(CAR_Current(&base));
   }
   reset(fast);run(chosen,1);CHECK(!memcmp(&reference,&result,sizeof(reference)));
   ++bank;CHECK(!G_Cod1WeaponRegistrationCurrent(&reference));
@@ -214,8 +258,12 @@ int main(void){
   CHECK(!G_Cod1WeaponRegistrationCurrent(&weaponRegistrationStage));
   CHECK(!G_Cod1ReadWeaponRegistration(&registry,chosen,&weaponRegistrationFresh,NULL,0,owner,&session));
   CHECK(!G_Cod1ReadWeaponRegistration(&registry,chosen,&result,(char*)&result,1,owner,&session));
+  CHECK(!G_Cod1ReadWeaponRegistration(&carCurrentCache.receipt,chosen,&result,NULL,0,owner,&session));
+  CHECK(!G_Cod1ReadWeaponRegistration(&registry,chosen,&result,(char*)&carCurrentCache,1,owner,&session));
   CHECK(!memcmp(&sentinel,&result,sizeof(result))&&!callbacks);
  }
+ CHECK(reprimes==16&&revocations==4);
+ printf("revalidated %d changed images, %d revoked readers\n",reprimes,revocations);
  printf("PASS 48 rows, %d linked, %u models, CAR %d -> %d, %d imports, %d injected failures\n",
         linked,installed,before,after,allReads,negative);
  return 0;

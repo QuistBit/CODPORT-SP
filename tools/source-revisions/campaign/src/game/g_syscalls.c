@@ -48,7 +48,7 @@ static int cod1ProgramControls;
 static int cod1ProgramValues;
 static int cod1ModelReads,cod1CapsuleReads;
 static int cod1AliasCatalogActive;
-static int cod1RegistrationReads;
+static int cod1RegistrationReads,cod1DropRegistrationReads;
 void dllEntry( int ( QDECL *syscallptr )( int arg,... ) ) {
 #if defined( __MACOS__ )
 #pragma export off
@@ -57,7 +57,7 @@ void dllEntry( int ( QDECL *syscallptr )( int arg,... ) ) {
 	cod1ProgramValues = 0;
 	cod1ModelReads = cod1CapsuleReads = 0;
 	cod1AliasCatalogActive = 0;
-	cod1RegistrationReads = 0;
+	cod1RegistrationReads = cod1DropRegistrationReads = 0;
 	syscall = syscallptr;
 }
 
@@ -256,14 +256,27 @@ int G_Cod1AcceptRegistrationReads(int marker, int version, int bytes) {
     cod1RegistrationReads = marker == CS_COD1_ITEM_PRECACHE &&
         version == COD1_MODEL_RESOURCE_REFERENCE_VERSION &&
         bytes == sizeof(cod1ModelResourceReference_t);
+    if (!cod1RegistrationReads) cod1DropRegistrationReads = 0;
     return cod1RegistrationReads ? COD1_REGISTRATION_READ_API : -1;
 }
 int G_Cod1RegistrationReadsActive(void) {
     return cod1RegistrationReads && G_Cod1ModelReadsActive();
 }
 
+int G_Cod1AcceptDropRegistrationReads(int version,int bytes,int width) {
+    cod1DropRegistrationReads = G_Cod1RegistrationReadsActive() &&
+        version == COD1_MODEL_RESOURCE_REFERENCE_VERSION &&
+        bytes == sizeof(cod1ModelResourceReference_t) && width == MAX_STRING_CHARS;
+    return cod1DropRegistrationReads ? COD1_DROP_REGISTRATION_API : -1;
+}
+
+int G_Cod1DropRegistrationReadsActive(void) {
+    return cod1DropRegistrationReads && G_Cod1RegistrationReadsActive();
+}
+
 int G_Cod1AcceptModelReads(int base, int count, int width) {
     cod1ModelReads = base == CS_MODELS && count == MAX_MODELS && width == MAX_QPATH;
+    if (!cod1ModelReads) cod1DropRegistrationReads = 0;
     return cod1ModelReads ? COD1_MODEL_READ_API : -1;
 }
 

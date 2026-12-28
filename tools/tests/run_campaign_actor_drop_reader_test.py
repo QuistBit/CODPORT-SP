@@ -76,8 +76,18 @@ static cwDef_t weapon;
 typedef struct {GscEntityRef ref;} Row;
 static Row cod1Exchanges[MAX_GENTITIES];
 static struct {int active;GscEntityRef item;} cod1DropPickup;
-typedef struct {int revision;unsigned char bytes[16];} Registry;
-static Registry registry;
+/* This independent D3 control deliberately remains an unpaired reader.
+ * The registration integration test covers actual publication lifetimes. */
+#ifndef CW_MAX_DEFS
+#define CW_MAX_DEFS 63
+#endif
+typedef struct {int revision,registryRevision,weaponCount;unsigned char bytes[16];} Registry;
+typedef struct {int cwIndex;} DropSample;
+typedef struct {const Registry *table;uint64_t epoch,key,serial;int selected,typed;} cod1DropPublication_t;
+static int G_Cod1DropRegistrationReadsActive(void){return 0;}
+static int CW_RegistryRevision(void){return 8;}
+static int CW_Count(void){return 48;}
+static Registry registry, cod1DropTable;
 static cod1ActorRecord_t cod1Actors[1];
 static int car_reads,actor_reads,queue_reads,map_reads,armed;
 static unsigned world_calls,accepted;
@@ -88,8 +98,9 @@ static struct {
 static struct {
     int(*current)(void*);void*user;int busy,cancelled,time,count,registered,hasItem;
     union {int checking; Item flag_item;};
-    uint64_t epoch,key,serial;Registry registry;gentity_t before;GscEntityRef ref;
-    const int *source;int request;
+    uint64_t epoch,key,serial;gentity_t before;GscEntityRef ref;
+    const DropSample *source;DropSample request;cod1DropPublication_t owner;
+    const cod1DropPublication_t *publication;
 } cod1DropCall;
 static int DropMap(void){return cod1Drops.epoch==7;}
 static int DropQueuePinned(void){return 1;}
@@ -208,7 +219,8 @@ static void check_images(void){
 }
 static int G_Cod1ActorDropWeaponChecked(const GscEntityRef*owner,const char*name,const char*hand,
     float speed,GscEntityRef*out,char*error,size_t cap,int(*current)(void*),void*ctx){
-    int before=resources,programs=plan_reads,request=57,ok;
+    int before=resources,programs=plan_reads,ok;DropSample request={57};
+    Registry copy;cod1DropPublication_t foreign;
     GscEntityRef local=*owner;
     char aliasName[64],aliasHand[64];
     (void)out;(void)error;(void)cap;(void)speed;
@@ -254,7 +266,16 @@ static int G_Cod1ActorDropWeaponChecked(const GscEntityRef*owner,const char*name
     strcpy(cod1ActorDrop.hand,hand);cod1ActorDrop.handBytes=strlen(hand)+1;
     cod1DropCall.registered=variant!=UNREGISTERED;cod1DropCall.busy=1;cod1DropCall.count=level.num_entities;
     cod1DropCall.source=&request;cod1DropCall.request=request;
-    registry.revision=8;cod1DropCall.registry=registry;
+    registry.revision=8;cod1DropTable=registry;
+    DropOwnRegistry(request.cwIndex+1,0);
+    /* Equal bytes in a foreign header or table must not confer ownership. */
+    foreign=cod1DropCall.owner;
+    cod1DropCall.publication=&foreign;
+    assert(!DropRegistryCurrent(0,NULL));
+    cod1DropCall.publication=&cod1DropCall.owner;
+    copy=cod1DropTable;cod1DropCall.owner.table=&copy;
+    assert(!DropRegistryCurrent(0,NULL));
+    cod1DropCall.owner.table=&cod1DropTable;
     if(variant==BEFORE_LOOKUP){
         cod1ActorDrop.handSource=NULL;cod1ActorDrop.handBytes=0;cod1ActorDrop.cwIndex=-1;
     }
@@ -400,8 +421,8 @@ def body(game):
     for name in ("DropActorQueueCovered", "DropActorScopeRead", "DropActorScope", "DropActorFenceCurrent",
                  "DropActorFence", "DropActorProfileCurrent"):
         code += function(actor, "static int " + name + "(")
-    for name in ("DropScope", "DropFence"):
-        code += function(items, "static int " + name + "(")
+    for name in ("DropOwnRegistry", "DropRegistryCurrent", "DropScope", "DropFenceRead", "DropFence"):
+        code += function(items, ("static void " if name == "DropOwnRegistry" else "static int ") + name + "(")
     return code + CASES
 
 

@@ -128,6 +128,7 @@ def server():
         line(drop,"typedef struct {GscEntityRef ref;c1dfState state;"),
         line(drop,"static struct {uint64_t epoch,key,serial;"),
         SUPPORT,
+        f(drop,"static void DropOwnRegistry("),
         f(drop,"static int DropWorldModel("),
         line(drop,"static int DropPortId("),
         line(drop,"static int DropKind("),
@@ -137,7 +138,8 @@ def server():
         drop[drop.index("/* A coverage scan has"):drop.index("static int DropBody(")].replace(
             "CW_WeaponRoot(", "measuredRoot("),
         line(drop,"static int DropBody("),
-        line(drop,"static int DropModelCurrent("),
+        f(drop,"static int DropReadModel("),
+        f(drop,"static int DropModelCurrent("),
         drop[drop.index("/* An inventory swap stays"):drop.index("static int cod1DropsStopping;")],
         f(actor,"static int DropActorQueueCovered("),
         drop[drop.index("static int DropUnownedPickup("):drop.index('#include "g_cod1_actor_drop_factory.inc"')],
@@ -234,7 +236,14 @@ static void pickupLog(const char *format,int client,const char *name){
 """
 
 SUPPORT=r"""
-static struct {int registered;cod1AmmoRegistryReceipt_t registry;gentity_t before;} cod1DropCall;
+#include "gsc_host/g_cod1_drop_registration.h"
+static cod1AmmoRegistryReceipt_t cod1DropTable;
+static struct {
+    int registered;gentity_t before;
+    uint64_t epoch,key,serial;
+    cod1DropPublication_t owner;
+    const cod1DropPublication_t *publication;
+} cod1DropCall;
 static struct {int cwIndex;GscEntityRef item;} cod1ActorDrop;
 static const char *path;
 int trap_Cod1ModelPrecache(const cod1ModelPrecache_t *request){
@@ -249,6 +258,7 @@ static int modelSlot(const char *requested,const char **received){
 #define G_Cod1ScriptModelResolve modelSlot
 #define DropActorFence(...) 1
 #define DropFence(...) 1
+#define DropFenceRead(prior,covered) ((prior)==NULL && (covered)==NULL && DropFence(NULL))
 #define DropBuffers(...) 1
 #define DropActorBusy() 0
 #define ExchangeBody(...) (abort(),0)
@@ -428,6 +438,9 @@ static void checkItem(const char *weaponName,int owned,int a,int b,int pose){
     memset(row,0,sizeof(*row));
     CHECK(G_Cod1EntityCapture(dropped,&row->ref));
     CHECK(DropWorldModel(q.cwIndex,row));
+    CHECK(cod1DropCall.registered && cod1DropCall.publication==&cod1DropCall.owner &&
+          cod1DropCall.owner.table==&cod1DropTable && cod1DropCall.owner.selected==q.cwIndex+1 &&
+          !cod1DropCall.owner.typed && CAR_Current(&cod1DropTable));
     CHECK(row->modelSlot==85 && !strcmp(row->classname,CW_String(def,"radiantName")));
     if(pose){
         ++resolved;
