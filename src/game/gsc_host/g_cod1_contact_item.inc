@@ -59,7 +59,8 @@ static int ContactItemBody(GscEntityRef ref,C1CWItem*out,int checked){
  if(ref.slot<MAX_CLIENTS||ref.slot>=ENTITYNUM_MAX_NORMAL)return 0;
  row=cod1LiveItems.rows+ref.slot;
  if(!row->immediate)return ContactStaticAmmo(&ref,row,out,checked);
- if(!EntityLinkOwner(&ref)||!ScriptItemBody(&ref))return 0;
+ /* An adjacent static item never vouches for an immediate weapon. */
+ if(!EntityLinkOwner(&ref)||!ScriptItemBodyChecked(&ref,checked==2))return 0;
  if(!cod1LiveItems.serial||row->immediate!=1||row->descriptor.type!=1||!row->descriptor.dynamic||
     row->cap!=row->descriptor.index||row->cap!=row->descriptor.weapon_index+1||
     row->wp<=0||row->wp>=WP_NUM_WEAPONS||CW_WeaponRoot(row->wp)!=row->descriptor.weapon_index||
@@ -110,12 +111,18 @@ int G_Cod1ContactItemRead(const GscEntityRef*input,C1CWItem*out){
 /* Navigation owns both values. No caller buffer is borrowed. Keep the
  * active pool and every CW row check before the registry or model lookup,
  * even for a rejected reference. The pointer API retains all alias checks. */
+int G_Cod1NavigationFirstItemClaim(const GscEntityRef*,uint64_t,uint64_t,uint64_t,int,int);
 int G_Cod1NavigationAmmoClaim(const GscEntityRef*,uint64_t,uint64_t);
 C1CWItem G_Cod1ContactItemValue(GscEntityRef ref){
  C1CWItem item;
  if(!cod1EntityLinkBusy&&!cod1LiveItemGuard.active&&AmmoInventoryPoolSafe()&&
     CAR_Output(&item,sizeof(item),CW_Count())){
   int checked=G_Cod1NavigationAmmoClaim(&ref,cod1LiveItems.serial,cod1LiveItems.registry.registryRevision);
+  if(!checked&&ref.slot<MAX_GENTITIES){
+   const Cod1LiveItem*r=cod1LiveItems.rows+ref.slot;
+   if(G_Cod1NavigationFirstItemClaim(&ref,cod1LiveItems.serial,r->serial,
+      cod1LiveItems.registry.registryRevision,r->descriptor.index,r->immediate))checked=2;
+  }
   /* A different installation cannot redeem a preceding row's check,
    * even when the live item still has its original receipt. */
   if(checked&&(cod1LiveItems.registry.registryRevision!=CW_RegistryRevision()||

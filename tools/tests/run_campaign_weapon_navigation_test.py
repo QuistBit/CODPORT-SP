@@ -21,6 +21,9 @@ static void selectDuringRead(void);
 static int lateActor;
 static GscEntityRef lateOwner;
 static int agreement,fallbackMutation,gapMutation,forgedModel,selectedSlot,selectedReads;
+static struct {unsigned char*base;}cod1TurretWatches[2];
+static int cod1EntityLinkBusy;
+static struct {int active;}cod1LiveItemGuard;
 static int projectionReads;
 static uint64_t activeReceipt;
 static struct {unsigned bodyByEntity[MAX_GENTITIES];} cod1MapTrees;
@@ -62,7 +65,8 @@ static uint64_t start(unsigned mask){
  uint64_t id=0;
  reset();
  CHECK(G_Cod1NavigationWorldBegin(mask,&id)&&id&&!failures);
- if(agreement)observed(24,8,16);
+ CHECK(!cod1NavigationWorld.first.phase&&!cod1NavigationWorld.first.weapon&&!cod1NavigationWorld.first.armed);
+ if(agreement)observed(24,7,17);
  else observed(24,48,0);
  activeReceipt=id;return id;
 }
@@ -84,6 +88,32 @@ static void cases(unsigned mask){
   observed(12,agreement?4:24,agreement?8:0);
   printf("contract=%d slots=%d masks=%d scans=%d rows=%d adjacent=%d\n",agreement,queries,mask,scans,compared,adjacent);
   G_Cod1NavigationWorldEnd(id);
+  if(agreement){
+   /* No result is carried through a foreign owner or ambiguous role.
+    * Both passes keep all twelve configstring and side-provider calls. */
+   for(i=0;i<4;i++){
+    if(i<2)cod1TurretWatches[i].base=(unsigned char*)&mask;
+    else if(i==2)cod1EntityLinkBusy=1;
+    else cod1LiveItemGuard.active=1;
+    reset();CHECK(G_Cod1NavigationWorldBegin(mask,&id)&&id);observed(24,8,16);
+    CHECK(!cod1NavigationWorld.first.phase);G_Cod1NavigationWorldEnd(id);
+    cod1TurretWatches[0].base=cod1TurretWatches[1].base=NULL;
+    cod1EntityLinkBusy=cod1LiveItemGuard.active=0;
+   }
+   scriptModelThreads[GAP].born=1;
+   reset();CHECK(G_Cod1NavigationWorldBegin(mask,&id)&&id);observed(24,12,12);
+   G_Cod1NavigationWorldEnd(id);scriptModelThreads[GAP].born=0;
+   selectedSlot=GAP;cod1HealthMasks[GAP].phase=5;
+   reset();CHECK(G_Cod1NavigationWorldBegin(mask,&id)&&id);
+   CHECK(scans==14&&compared==scans*CW_Count()&&queries==22&&selectedReads==2);
+   G_Cod1NavigationWorldEnd(id);selectedSlot=0;cod1HealthMasks[GAP].phase=4;
+   /* The first model reply of the second pass fails. A valid initial
+    * definition scan cannot validate a different registered model. */
+   forgedModel=13;id=912;reset();
+   CHECK(!G_Cod1NavigationWorldBegin(mask,&id)&&id==912&&queries==13);
+   CHECK(!cod1NavigationWorld.first.phase&&!cod1NavigationWorld.receipt&&!cod1NavigationWorld.busy);
+   CHECK(scans==4&&adjacent==9);forgedModel=0;
+  }
   /* The selected item has two independent checks around its own callback. */
   id=start(mask);
   selectedSlot=GAP;cod1HealthMasks[GAP].phase=5;
@@ -155,6 +185,7 @@ static void cases(unsigned mask){
   /* A failed Begin publishes no scan and must not overwrite the caller. */
   id=912;cod1WeaponMaskBindings[GAP].revision++;reset();
   CHECK(!G_Cod1NavigationWorldBegin(mask,&id)&&id==912&&failures==1&&!cod1NavigationWorld.receipt);
+  CHECK(!cod1NavigationWorld.first.phase&&!cod1NavigationWorld.first.weapon);
   --cod1WeaponMaskBindings[GAP].revision;
   id=start(mask);G_Cod1NavigationWorldEnd(id);
  }
@@ -309,6 +340,7 @@ static int runtimeContents(const GscEntityRef*r){
     projection=one(projection," C1PathEntityRecord*r;gentity_t*e;", " ++projectionReads;C1PathEntityRecord*r;gentity_t*e;")
     c=one(c,"static int Cod1PathFlagsCurrent(",projection+"\nstatic int Cod1PathFlagsCurrent(")
     helpers=health.function(health.source("gsc_host/g_cod1_entity_host.c"),"int G_Cod1WeaponItemReadersIdle(")+"\n"
+    helpers+=health.function(health.source("gsc_host/g_cod1_entity_host.c"),"int G_Cod1NavigationDefinitionReadersReady(")+"\n"
     helpers+=health.function(nav,"static int C1NW_WeaponCandidate(")+"\n"
     c=one(c,"static int Cod1NavigationObserveRun(",helpers+"static int Cod1NavigationObserveRun(")
     rows=nav[nav.index("static int C1NW_Visit("):nav.index('#include "g_cod1_contact_world.inc"')]

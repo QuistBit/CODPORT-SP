@@ -298,13 +298,16 @@ static int ScriptItemClass(const char *name,Cod1LiveItem *out,char *error,size_t
     out->count=out->ordinary?0:(d.quantity>0?d.quantity:1);
     return 1;
 }
-static int ScriptItemBody(const GscEntityRef *ref) {
+static int ScriptItemBodyChecked(const GscEntityRef *ref,int checked) {
     const gentity_t *e;
     if(!G_Cod1ItemLifecycleOwns(ref)||!cod1LiveItems.rows[ref->slot].immediate||
-        !ScriptItemService()||!LiveItemBody(ref))return 0;
+        !ScriptItemService()||!(checked?LiveItemBodyWithCurrentRegistry(ref):LiveItemBody(ref)))return 0;
     e=g_entities+ref->slot;
     return !e->tagParent&&!e->tagName&&!e->teamchain&&!e->teammaster&&
         !(e->flags&FL_TEAMSLAVE)&&!e->cod1DroppedAmmo;
+}
+static int ScriptItemBody(const GscEntityRef *ref) {
+    return ScriptItemBodyChecked(ref,0);
 }
 static int LiveItemClass(const char *name,Cod1LiveItem *out) {
     Cod1LiveItem r;cod1ItemDescriptor_t d;int cap=0,wp=0,i,index=0;

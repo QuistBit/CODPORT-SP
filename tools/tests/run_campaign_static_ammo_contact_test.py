@@ -53,6 +53,7 @@ def source():
                 part(life, "static int LiveItemRefEqual(", "static int LiveItemOriginalOwner(") +
                 part(life, "int G_Cod1ItemLifecycleOwns(", "static int LiveItemBodyWithCurrentRegistry(") +
                 routine(life, "static int LiveItemBodyWithCurrentRegistry(") +
+                routine(life, "static int ScriptItemBodyChecked(") +
                 routine(life, "static int ScriptItemBody(") +
                 routine(life, "static int LiveItemClass(") +
                 routine(life, "static void LiveItemPose(") +
@@ -64,7 +65,8 @@ def source():
                  "static struct {int busy,cancelled,count,now;uint64_t epoch;C1NWAmmoRead ammo;} cod1NavigationWorld;\n" +
                  routine(nav, "static uint64_t C1NW_AmmoNext(") +
                  routine(nav, "static unsigned C1NW_AmmoTarget(") +
-                 routine(nav, "int G_Cod1NavigationAmmoClaim(")),
+                 routine(nav, "int G_Cod1NavigationAmmoClaim(") +
+                 routine(nav, "int G_Cod1NavigationFirstItemClaim(")),
         "NAV": part(nav, " else if(e->s.eType==ET_ITEM && !e->cod1DroppedAmmo", " else if(G_Cod1ActorPathRead("),
         "CONTACT": part(area, "static int Cod1ContactRow(", " if(r->present&&r->birth==3"),
     }

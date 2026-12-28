@@ -2381,6 +2381,13 @@ static int BodyModelBind(const C1BodyBind*in,int(*current)(void*),void*ctx){
 
 #include "g_cod1_pose_ground.inc"
 #include "g_cod1_actor_map_death.inc"
+/* The first navigation replay stays within GAME, except for negotiated
+ * read-only model lookups. A fallback ATR watch can consult the platform
+ * while validating a body. Decline the shortcut in that configuration. */
+int G_Cod1NavigationDefinitionReadersReady(void){
+ return !cod1TurretWatches[0].base&&!cod1TurretWatches[1].base&&
+   !cod1LiveItemGuard.active&&!cod1EntityLinkBusy;
+}
 /* This is a gate for sharing the registry comparison, not item validation.
  * The ordinary Actor, corpse and runtime model checks still run. Require
  * their callback-free negative paths even for stale or overlapping data. */

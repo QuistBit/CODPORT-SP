@@ -51,6 +51,9 @@ static int observed(const cod1AmmoRegistryReceipt_t*registry){
     world += nav[nav.index("typedef struct {int active,kind;"):nav.index("/* Keep the original constructor receipt.")]
     world += nav[nav.index("enum { C1NW_TRIGGER="):].split(";", 1)[0] + ";\n"
     world += nav[nav.index("static int Cod1NavigationObserveRun("):nav.index('#include "g_cod1_contact_world.inc"')]
+    # Only the complete production sweep has a paired lifetime. The single
+    # row helper below retains the original no-cursor build.
+    world += "\n#undef C1WM_NAVIGATION_READ\n"
     src = replace(src, "typedef struct {GscEntityRef entity;int present,birth;}", "static int navigationRun(", world)
     return src + "\n#define CHECK(x) assert(x)\n" + image.READER + DRIVER
 
@@ -61,7 +64,16 @@ static C1PathEntityRecord cod1PathEntities[MAX_GENTITIES];
 typedef struct {GscEntityRef entity;uint64_t completion,activity;int32_t spawn_count,completed_time;}cod1PlayerLifetime_t;
 typedef struct {int linked;unsigned contents,flags;}cod1ActorPathView_t;
 static int cod1PathWorldPhase,g_cod1MapEntities=1;
-static int refuses;
+static int refuses,useProof,allowReader=1;
+#define C1WM_NAVIGATION_READ 1
+#define G_Cod1ModelReadsActive() useProof
+int G_Cod1NavigationDefinitionReadersReady(void){return allowReader;}
+/* No BSP weapon in this fixture. That path is covered in weapon_navigation. */
+#define C1NW_WeaponCandidate(...) 0
+#define G_Cod1WeaponItemReadersIdle(...) ((void)abort(),0)
+#define Cod1PathEntityOverlap(...) ((void)abort(),0)
+#define Cod1PathFlagsCurrent(...) ((void)abort(),0)
+#define Cod1PathEntityReadRun(...) ((void)abort(),0)
 static uint64_t loop_probe(const GscEntityRef*);
 gclient_t g_clients[MAX_CLIENTS];
 #define G_Cod1EntityMapEpoch() cod1EntityEpoch
@@ -76,7 +88,12 @@ static unsigned foreign;
 static uint64_t nested;
 static uint64_t loop_probe(const GscEntityRef*ref){
  const int before=registryReads;
- CHECK(!cod1NavigationWorld.ammo.selection);
+ CHECK(!cod1NavigationWorld.ammo.selection&&!cod1NavigationWorld.first.phase&&!cod1NavigationWorld.first.armed);
+ if(foreign==4){
+  CHECK(ref->slot==SLOT+3);
+  cwDefs[47].text[CW_TEXT_SIZE-1]^=1;
+  return 92;
+ }
  if(foreign==3){
   CHECK(ref->slot==514||ref->slot==828);
   return 92;
@@ -129,6 +146,33 @@ static void duplicate(unsigned dest,unsigned source,char*name){
  cod1EntityGeneration[dest]=r->entity.generation;
  *e=g_entities[source];e->s.number=dest;e->classname=name;
 }
+static void offerTest(GscEntityRef ref){
+ C1CWItem proof=G_Cod1ContactItemValue(ref);
+ C1NWFirstRead *f=&cod1NavigationWorld.first;
+ int i;
+ CHECK(proof.serial&&proof.selection&&proof.registry&&proof.index==66);
+ CHECK(cod1NavigationWorld.busy&&cod1NavigationWorld.serial&&!cod1NavigationWorld.receipt);
+ cod1NavigationWorld.receipt=cod1NavigationWorld.serial;
+ for(i=0;i<11;i++){
+  GscEntityRef actual=ref;
+  *f=(C1NWFirstRead){0};f->phase=C1NW_CURRENT;f->armed=1;
+  f->itemRef=ref;f->serial=proof.serial;f->selection=proof.selection;
+  f->registry=proof.registry;f->index=proof.index;
+  if(i==1)actual.generation++;
+  if(i==2)actual.slot++;
+  if(i==3)actual.epoch++;
+  if(i==4)f->serial++;
+  if(i==5)f->selection++;
+  if(i==6)f->registry++;
+  if(i==7)f->index++;
+  if(i==8)f->phase=C1NW_CAPTURE;
+  if(i==9)cod1NavigationWorld.cancelled=1;
+  CHECK(G_Cod1NavigationFirstItemClaim(&actual,proof.selection,proof.serial,proof.registry,proof.index,i==10)==!i);
+  cod1NavigationWorld.cancelled=0;
+  CHECK(!f->armed&&!G_Cod1NavigationFirstItemClaim(&ref,proof.selection,proof.serial,proof.registry,proof.index,0));
+ }
+ *f=(C1NWFirstRead){0};cod1NavigationWorld.receipt=0;
+}
 int main(void){
  GscEntityRef now,again;
  C1NWRow row;
@@ -172,6 +216,26 @@ int main(void){
   CHECK(navigationRun(SLOT+2,0x820011u,&row,&run)&&run.selection&&registryReads==before+3);
   CHECK(navigationRun(SLOT+3,0x820011u,&row,&run)&&run.selection&&registryReads==before+3);
   printf("PASS immediate ordinal=%d split=1,1,1,0\n",r->cap);
+  /* One immediate item before the static run. Both original bodies and
+   * the first row of the unrelated second run must still be checked. */
+  {
+   uint64_t id;
+   useProof=1;g_entities[SLOT].inuse=0;cod1NavigationWorld.busy=0;
+   before=registryReads;
+   CHECK(G_Cod1NavigationWorldBegin(0x820011u,&id)&&id&&registryReads==before+3);
+   CHECK(!cod1NavigationWorld.first.phase&&!cod1NavigationWorld.first.armed);
+   CHECK(G_Cod1NavigationWorldCurrent(id)&&registryReads==before+5);
+   ++r->serial;
+   CHECK(!G_Cod1NavigationWorldCurrent(id)&&!cod1NavigationWorld.receipt);
+   --r->serial;
+   before=registryReads;
+   CHECK(G_Cod1NavigationWorldBegin(0x820011u,&id)&&id&&registryReads==before+3);
+   cwDefs[47].text[CW_TEXT_SIZE-1]^=1;
+   CHECK(!G_Cod1NavigationWorldCurrent(id)&&registryReads==before+4&&!cod1NavigationWorld.receipt);
+   cwDefs[47].text[CW_TEXT_SIZE-1]^=1;
+   g_entities[SLOT].inuse=1;cod1NavigationWorld.busy=1;cod1NavigationWorld.epoch=again.epoch;
+   offerTest(again);useProof=0;
+  }
   *r=saved;*e=body;memset(cod1EntityLinks+pos,0,sizeof(C1EntityLink));
  }
  /* Compare against complete Begin/capture/Current passes, not just
@@ -180,7 +244,29 @@ int main(void){
   unsigned mask=i?0x820011u:0x2820011u;
   uint64_t id=0;
   int before;
-  cod1NavigationWorld.busy=0;
+  cod1NavigationWorld.busy=0;useProof=1;
+  before=registryReads;
+  CHECK(G_Cod1NavigationWorldBegin(mask,&id)&&id&&registryReads==before+1);
+  CHECK(!cod1NavigationWorld.first.phase&&!cod1NavigationWorld.first.serial);
+  CHECK(G_Cod1NavigationWorldCurrent(id)&&registryReads==before+2);
+  G_Cod1NavigationWorldEnd(id);
+  allowReader=0;
+  before=registryReads;
+  CHECK(G_Cod1NavigationWorldBegin(mask,&id)&&id&&registryReads==before+2);
+  G_Cod1NavigationWorldEnd(id);allowReader=1;
+  {
+   /* A mutation after the last item cannot be hidden by a shared proof
+    * when the engine returns from a foreign scene callback. */
+   gentity_t*e=g_entities+SLOT+3;
+   char*saved=e->classname;
+   e->classname="cod1_loop_fx";foreign=4;id=912;
+   before=registryReads;
+   CHECK(!G_Cod1NavigationWorldBegin(mask,&id)&&id==912&&registryReads==before+2);
+   CHECK(!cod1NavigationWorld.first.phase&&!cod1NavigationWorld.receipt&&!cod1NavigationWorld.busy);
+   cwDefs[47].text[CW_TEXT_SIZE-1]^=1;
+   e->classname=saved;foreign=0;
+  }
+  useProof=0;
   before=registryReads;
   CHECK(G_Cod1NavigationWorldBegin(mask,&id)&&id&&registryReads==before+2);
   CHECK(G_Cod1NavigationWorldCurrent(id)&&registryReads==before+3);
@@ -203,7 +289,7 @@ int main(void){
   {
    gentity_t*e=g_entities+SLOT+1;
    gentity_t body=*e;
-   e->s.eType=ET_ITEM;e->classname="cod1_loop_fx";
+   useProof=1;e->s.eType=ET_ITEM;e->classname="cod1_loop_fx";
    before=registryReads;
    CHECK(G_Cod1NavigationWorldBegin(mask,&id)&&id&&registryReads==before+6);
    foreign=1;
@@ -212,7 +298,7 @@ int main(void){
    CHECK(G_Cod1NavigationWorldBegin(mask,&id)&&id);
    nested=id;foreign=2;
    CHECK(!G_Cod1NavigationWorldCurrent(id)&&!cod1NavigationWorld.receipt&&!cod1NavigationWorld.busy);
-   foreign=0;*e=body;
+   useProof=0;foreign=0;*e=body;
    CHECK(G_Cod1NavigationWorldBegin(mask,&id)&&id);
    G_Cod1NavigationWorldEnd(id);
   }

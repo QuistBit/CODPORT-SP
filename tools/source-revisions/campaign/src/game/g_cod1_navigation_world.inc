@@ -38,7 +38,23 @@ typedef char C1NWTight[(sizeof(C1NWView)==sizeof(unsigned)+offsetof(C1NWRow,shap
  * definition comparison. The proof is local to one sweep. Only the next
  * call by value can consume the offer, before dispatching its own row. */
 typedef struct {uint64_t selection,registry;GscEntityRef ref;unsigned nextSlot;} C1NWAmmoRead;
+#ifdef C1WM_NAVIGATION_READ
+/* Only Begin's immediate replay may use an earlier definition read. The
+ * weapon mask and CAR retain independent owners. A successful visit can
+ * bind at most one exact entity of each type, never another occurrence.
+ * No check survives a return to the caller, even within the same tick. */
+typedef struct {
+ C1NWAction phase;
+ int armed,index;
+ uint64_t weapon,selection,serial,registry;
+ GscEntityRef weaponRef,itemRef;
+} C1NWFirstRead;
+int G_Cod1NavigationDefinitionReadersReady(void);
+#endif
 static struct {uint64_t serial,receipt,epoch;int now,count,busy,cancelled;unsigned mask;
+#ifdef C1WM_NAVIGATION_READ
+ C1NWFirstRead first;
+#endif
  C1NWAmmoRead ammo;
  C1NWView rows[MAX_GENTITIES];unsigned char span[MAX_GENTITIES][C1NW_SPAN];
 } cod1NavigationWorld;
@@ -78,6 +94,25 @@ int G_Cod1NavigationAmmoClaim(const GscEntityRef*ref,uint64_t serial,uint64_t re
     cod1NavigationWorld.count==level.num_entities&&cod1NavigationWorld.now==level.time&&
     ref->epoch==cod1NavigationWorld.epoch&&ref->generation&&
     ref->slot==r->ref.slot&&ref->generation==r->ref.generation&&ref->epoch==r->ref.epoch;
+}
+/* The contact owner asks by value after checking the inventory pool.
+ * Match the same lifetime, exact item and installation. This offer is
+ * distinct from the ordinary adjacent-ammo cursor and is consumed once. */
+int G_Cod1NavigationFirstItemClaim(const GscEntityRef*ref,uint64_t selection,uint64_t serial,
+ uint64_t registry,int index,int immediate){
+#ifdef C1WM_NAVIGATION_READ
+ C1NWFirstRead*f=&cod1NavigationWorld.first;
+ if(!f->armed)return 0;
+ f->armed=0;
+ return ref&&f->phase==C1NW_CURRENT&&cod1NavigationWorld.busy&&!cod1NavigationWorld.cancelled&&
+    cod1NavigationWorld.receipt&&cod1NavigationWorld.receipt==cod1NavigationWorld.serial&&
+    cod1NavigationWorld.count==level.num_entities&&cod1NavigationWorld.now==level.time&&
+    ref->epoch==cod1NavigationWorld.epoch&&ref->generation&&!memcmp(ref,&f->itemRef,sizeof(*ref))&&
+    selection&&selection==f->selection&&serial&&serial==f->serial&&registry&&registry==f->registry&&
+    index>0&&index==f->index&&immediate==(index!=65&&index!=66)&&G_Cod1ModelReadsActive();
+#else
+ return 0;
+#endif
 }
 /* The three short spans have known lengths, including the owner's
  * internal padding. Combine exact deltas before reducing to a boolean.
@@ -265,6 +300,10 @@ static int Cod1NavigationObserveRun(unsigned slot,unsigned mask,C1NWRow*out,cons
  static const C1NWRow empty={0};
  C1NWRow v;
  C1NWAmmoRead ammo={0};
+#ifdef C1WM_NAVIGATION_READ
+ C1NWFirstRead*first=walk&&action!=C1NW_ROW&&cod1NavigationWorld.first.phase==action?
+     &cod1NavigationWorld.first:NULL;
+#endif
  memset(&v,0,offsetof(C1NWRow,shape));
  /* A sweep owns one stack row. Single-slot contact reads share the same
   * classifier, without a cursor, cancellation state or traversal. */
@@ -298,6 +337,12 @@ static int Cod1NavigationObserveRun(unsigned slot,unsigned mask,C1NWRow*out,cons
  if(!G_Cod1EntityCapture(e,&v.ref))return 0;
 #ifdef C1WM_NAVIGATION_READ
  if(checked&&!C1NW_WeaponCandidate(slot,&v.ref)){
+  /* An ambiguous weapon, notably phase 5, can validate its model through
+   * an arbitrary resource service. Break before any of its side readers.
+   * Plain health rows also require the negotiated configstring import. */
+  if(first&&(r->kind==9||(r->kind==8&&!G_Cod1ModelReadsActive()))){
+   first->phase=C1NW_ROW;first=NULL;
+  }
   *checked=0;checked=NULL;
  }
 #endif
@@ -314,6 +359,10 @@ static int Cod1NavigationObserveRun(unsigned slot,unsigned mask,C1NWRow*out,cons
   v.nativeContents=(unsigned)e->r.contents;v.flags=kind==1?0x1000u:0;
  }
  else if(e->classname&&!strcmp(e->classname,"cod1_loop_fx")){
+#ifdef C1WM_NAVIGATION_READ
+  /* The FX scene is owned by a different session provider. */
+  if(first){first->phase=C1NW_ROW;first=NULL;}
+#endif
   v.loopOperation=G_Cod1LoopFxNavigation(&v.ref);
   if(!v.loopOperation)return 0;
   v.kind=C1NW_LOOP_FX;
@@ -342,7 +391,20 @@ static int Cod1NavigationObserveRun(unsigned slot,unsigned mask,C1NWRow*out,cons
    ammo.ref=v.ref;ammo.selection=prior;
    cod1NavigationWorld.ammo=ammo;
   }
+#ifdef C1WM_NAVIGATION_READ
+  if(first&&action==C1NW_CURRENT&&!prior&&first->serial&&
+     !memcmp(&first->itemRef,&v.ref,sizeof(v.ref)))first->armed=1;
+#endif
   item=G_Cod1ContactItemValue(v.ref);
+#ifdef C1WM_NAVIGATION_READ
+  if(first){
+   first->armed=0;
+   if(action==C1NW_CAPTURE&&!prior&&!first->serial&&item.selection&&item.serial&&item.registry){
+    first->itemRef=v.ref;first->selection=item.selection;first->serial=item.serial;
+    first->registry=item.registry;first->index=item.index;
+   }
+  }
+#endif
   if(prior)cod1NavigationWorld.ammo=(C1NWAmmoRead){0};
   if(!item.selection||!item.serial)return 0;
   /* 65/66 are the only static ammo definitions. The item owner rejects
@@ -412,7 +474,16 @@ static int Cod1NavigationObserveRun(unsigned slot,unsigned mask,C1NWRow*out,cons
  }else{
 #ifdef C1WM_NAVIGATION_READ
   if(checked){
+   /* Candidate already checked this row's generation, phase and idle
+    * readers. InRun still validates its binding, count and live revision. */
+   if(first&&action==C1NW_CURRENT&&!*checked&&first->weapon&&
+      !memcmp(&first->weaponRef,&v.ref,sizeof(v.ref))){
+    *checked=first->weapon;first->weapon=0;
+   }
    if(!Cod1PathEntityReadRun(&v.ref,&v.flags,checked))return 0;
+   if(first&&action==C1NW_CAPTURE&&!first->weapon&&*checked){
+    first->weaponRef=v.ref;first->weapon=*checked;
+   }
   }else
 #endif
   if(!G_Cod1PathEntityRead(&v.ref,&v.flags))return 0;
@@ -546,16 +617,37 @@ int G_Cod1NavigationWorldCurrent(uint64_t receipt){
 done:cod1NavigationWorld.busy=0;if(!ok)G_Cod1NavigationWorldEnd(receipt);return ok;
 }
 int G_Cod1NavigationWorldBegin(unsigned mask,uint64_t*out){
- int i;uint64_t receipt,checked=0;
+ int i,replayed;uint64_t receipt,checked=0;
  if(!out||(mask!=0x820011&&mask!=0x2820011)||G_Cod1EntityStorageProtected(out,sizeof(*out))||
   Cod1PathWorldOverlap(out,sizeof(*out),&cod1NavigationWorld,sizeof(cod1NavigationWorld))||
   cod1NavigationWorld.receipt||cod1NavigationWorld.busy||cod1NavigationWorld.serial==UINT64_MAX||
   !g_cod1MapEntities||cod1PathWorldPhase||!G_Cod1EntityMapEpoch()||level.num_entities<0||level.num_entities>MAX_GENTITIES)return 0;
  cod1NavigationWorld.busy=1;cod1NavigationWorld.cancelled=0;cod1NavigationWorld.epoch=G_Cod1EntityMapEpoch();cod1NavigationWorld.now=level.time;cod1NavigationWorld.count=level.num_entities;cod1NavigationWorld.mask=mask;
+#ifdef C1WM_NAVIGATION_READ
+ /* No game or simulation step occurs in this interval. Actor, player,
+  * vehicle, trigger, brush and link readers inspect local state. Neither
+  * a script-thread rejection nor an expired player writes CW or CAR.
+  * A new external reader in this sweep must disarm the pair before entry.
+  * All bodies, configuration strings and owner comparisons still run. */
+ cod1NavigationWorld.first=(C1NWFirstRead){0};
+ if(G_Cod1ModelReadsActive()&&G_Cod1NavigationDefinitionReadersReady())
+  cod1NavigationWorld.first.phase=C1NW_CAPTURE;
+#endif
  if(!C1NW_Visit(&i,mask,C1NW_CAPTURE,&checked)){
+#ifdef C1WM_NAVIGATION_READ
+  cod1NavigationWorld.first=(C1NWFirstRead){0};
+#endif
   G_Printf("[549 navigation world] refused slot=%d class=%s tick=%d\n",i,g_entities[i].classname?g_entities[i].classname:"",level.time);cod1NavigationWorld.busy=0;return 0;
  }
  receipt=++cod1NavigationWorld.serial;cod1NavigationWorld.receipt=receipt;cod1NavigationWorld.busy=0;
- if(!G_Cod1NavigationWorldCurrent(receipt))return 0;*out=receipt;return 1;
+#ifdef C1WM_NAVIGATION_READ
+ if(cod1NavigationWorld.first.phase==C1NW_CAPTURE&&G_Cod1ModelReadsActive()&&
+    G_Cod1NavigationDefinitionReadersReady())cod1NavigationWorld.first.phase=C1NW_CURRENT;
+#endif
+ replayed=G_Cod1NavigationWorldCurrent(receipt);
+#ifdef C1WM_NAVIGATION_READ
+ cod1NavigationWorld.first=(C1NWFirstRead){0};
+#endif
+ if(!replayed)return 0;*out=receipt;return 1;
 }
 #include "g_cod1_contact_world.inc"

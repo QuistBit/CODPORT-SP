@@ -90,6 +90,10 @@
       {
         "anchor": "receipt=++cod1NavigationWorld.serial;cod1NavigationWorld.receipt=receipt;cod1NavigationWorld.busy=0;",
         "before": "C1PERF_WORK(\"nav_capture_pass\",1);C1PERF_WORK(\"nav_capture_rows\",cod1NavigationWorld.count);{uint64_t c1w[4]={cod1NavigationWorld.epoch,(uint64_t)cod1NavigationWorld.now,(uint64_t)cod1NavigationWorld.count,mask};C1PERF_QUERY(\"nav_scope\",0,c1w,sizeof(c1w));}"
+      },
+      {
+        "anchor": "replayed=G_Cod1NavigationWorldCurrent(receipt);\n#ifdef C1WM_NAVIGATION_READ\n",
+        "after": "{if(replayed&&cod1NavigationWorld.first.weaponRef.epoch&&!cod1NavigationWorld.first.weapon){C1PERF_WORK(\"nav_first_bsp\",1);}}"
       }
     ]
   },
@@ -157,7 +161,7 @@
     "metrics": [
       {
         "anchor": "if(!row->immediate)return ContactStaticAmmo(&ref,row,out,checked);",
-        "before": "{if(!row->immediate){if(checked){C1PERF_WORK(\"nav_ammo_reuse\",1);}else{C1PERF_WORK(\"ammo_full\",1);}}}"
+        "before": "{if(checked==2){C1PERF_WORK(\"nav_first_car\",1);}}{if(!row->immediate){if(checked){C1PERF_WORK(\"nav_ammo_reuse\",1);}else{C1PERF_WORK(\"ammo_full\",1);}}}"
       }
     ]
   },
