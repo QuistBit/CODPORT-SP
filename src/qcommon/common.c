@@ -2493,7 +2493,7 @@ void Com_Frame( void ) {
 	unsigned capExitMsec = 0;
 	qboolean sampledCapExit, measureClient;
 
-	int timeBeforeFirstEvents;
+	int timeBeforeFirstEvents, speedMode;
 	int timeBeforeServer;
 	int timeBeforeEvents;
 	int timeBeforeClient;
@@ -2509,7 +2509,11 @@ void Com_Frame( void ) {
         CL_R241TraceAbort();
 		return;         // an ERR_DROP was thrown
 	}
-    wallStart = com_speeds->integer == 4 ? SV_ProfileFrameStart() : 0;
+    /* Keep one sample admission decision across commands and map loads.
+     * Paused servers and suppressed draws can return without reporting
+     * GAME or renderer work. Do not debit the preceding frame again. */
+    speedMode = com_speeds->integer;
+    wallStart = speedMode == 4 ? SV_ProfileFrameStart() : 0;
     C1J_Configure(com_multithreading->integer,com_workerThreads->integer);
     if(logfile && FS_Initialized())FS_EnableAsyncLog(logfile,com_asyncLog->integer);
     CL_R241TraceFrameBegin(com_frameNumber);
@@ -2540,7 +2544,7 @@ void Com_Frame( void ) {
 	//
 	// main event loop
 	//
-	if ( com_speeds->integer ) {
+	if ( speedMode ) {
 		timeBeforeFirstEvents = Sys_Milliseconds();
 	}
 
@@ -2597,7 +2601,8 @@ void Com_Frame( void ) {
 	//
 	// server side
 	//
-	if ( com_speeds->integer ) {
+	if ( speedMode ) {
+		time_game = 0;
 		timeBeforeServer = Sys_Milliseconds();
 	}
 
@@ -2653,7 +2658,7 @@ void Com_Frame( void ) {
 		// run event loop a second time to get server to client packets
 		// without a frame of latency
 		//
-		if ( com_speeds->integer ) {
+		if ( speedMode ) {
 			timeBeforeEvents = Sys_Milliseconds();
 		}
         /* Retail 42F3E6 delivers input even while GAME 11 is suspended.
@@ -2664,7 +2669,8 @@ void Com_Frame( void ) {
 		//
 		// client side
 		//
-		if ( com_speeds->integer ) {
+		if ( speedMode ) {
+			time_frontend = time_backend = 0;
 			timeBeforeClient = Sys_Milliseconds();
 		}
 
@@ -2688,7 +2694,7 @@ void Com_Frame( void ) {
             lastClientRate = (SV_FrameSlicePending() || lastClientRate == frameRate) ? frameRate : 0;
         }
 
-		if ( com_speeds->integer ) {
+		if ( speedMode ) {
 			timeAfter = Sys_Milliseconds();
 		}
 	}
@@ -2696,8 +2702,12 @@ void Com_Frame( void ) {
 	//
 	// report timing information
 	//
-	if ( com_speeds->integer ) {
+    if ( speedMode && speedMode == com_speeds->integer ) {
 		int all, sv, ev, cl;
+        if ( com_dedicated->integer ) {
+            timeBeforeEvents = timeBeforeClient = timeAfter = Sys_Milliseconds();
+            time_frontend = time_backend = 0;
+        }
 
 		all = timeAfter - timeBeforeServer;
 		sv = timeBeforeEvents - timeBeforeServer;
