@@ -2,6 +2,7 @@
 """Compare same-host Actor runs. Return nonzero on incomplete evidence or a material regression."""
 import argparse
 import json
+import re
 from pathlib import Path
 from statistics import median
 import sys
@@ -18,11 +19,32 @@ def difference(old, new):
             "reduction_pct": (old-new)*100/old if old else None, "speedup": old/new if new else None}
 
 
-def checks(a, b):
+def checks(a, b, *, compare_vm=False):
     for run in (a, b):
         require(run.get("schema") == "actor-matrix-v1" and run["unchanged"], "installation not verified")
         require(run["trials"] and run["source"], "incomplete run")
-    for field in ("settings", "platform", "cpu", "archives"):
+        if "vm" in run["settings"]:
+            mode = run["settings"]["vm"]
+            require(mode in ("results", "stack") and
+                    all(t.get("executor") == mode for t in run["trials"].values()),
+                    "missing or inconsistent GSC executor receipt")
+        else:
+            require(all("executor" not in t for t in run["trials"].values()),
+                    "GSC executor without a matching setting")
+    if compare_vm:
+        require({a["settings"].get("vm"), b["settings"].get("vm")} == {"results", "stack"},
+                "select two different explicit GSC executors")
+        require(a["source"] == b["source"] and a.get("files") == b.get("files") and
+                isinstance(a.get("files"), dict) and
+                all(re.fullmatch(r"[a-f0-9]{64}", a["files"].get(name, ""))
+                    for name in ("WolfSP.exe", "qagamex86.dll", "cgamex86.dll", "uix86.dll")),
+                "comparing executors requires one source and identical binaries")
+        def shared(run):
+            return {k: v for k, v in run["settings"].items() if k != "vm"}
+        require(shared(a) == shared(b), "different settings")
+    else:
+        require(a["settings"] == b["settings"], "different settings")
+    for field in ("platform", "cpu", "archives"):
         require(a[field] == b[field], f"different {field}")
     require(a["trials"].keys() == b["trials"].keys(), "different trials")
     grouped = {}
@@ -81,8 +103,8 @@ def thread_costs(xs, ys, domain, timing):
     return result
 
 
-def compare(a, b, relative=0.1, tick_floor=0.2, frame_floor=1.0, minimum=3):
-    groups = checks(a, b)
+def compare(a, b, relative=0.1, tick_floor=0.2, frame_floor=1.0, minimum=3, *, compare_vm=False):
+    groups = checks(a, b, compare_vm=compare_vm)
     evidence = []
     regressions = []
     warnings = []
@@ -129,8 +151,11 @@ def compare(a, b, relative=0.1, tick_floor=0.2, frame_floor=1.0, minimum=3):
             if "frame_ms" in domains:
                 trial["thread_frames"] = thread_costs(xs, ys, "thread_frames", "frame_ms")
         evidence.append(trial)
+    settings = a["settings"]
+    if compare_vm:
+        settings = dict(settings, vm=[a["settings"]["vm"], b["settings"]["vm"]])
     return dict(schema="actor-comparison-v1", source=[a["source"], b["source"]],
-                settings=a["settings"], policy=dict(relative=relative, tick_floor=tick_floor,
+                settings=settings, policy=dict(relative=relative, tick_floor=tick_floor,
                                                      frame_floor=frame_floor, minimum=minimum),
                 verdict="REGRESSION" if regressions else ("INSUFFICIENT" if warnings else "WITHIN_GATE"),
                 warnings=warnings, regressions=regressions, evidence=evidence)
@@ -145,11 +170,13 @@ def main():
     parser.add_argument("--tick-floor", type=float, default=.20)
     parser.add_argument("--frame-floor", type=float, default=1)
     parser.add_argument("--minimum", type=int, default=3)
+    parser.add_argument("--compare-vm", action="store_true",
+                        help="compare two explicit GSC executors of the exact same build")
     args = parser.parse_args()
     require(args.minimum >= 1 and all(0 <= v < float("inf") for v in
             (args.relative, args.tick_floor, args.frame_floor)), "invalid policy")
     result = compare(*(json.loads(path.read_text("utf8")) for path in (args.baseline, args.candidate)),
-                     args.relative, args.tick_floor, args.frame_floor, args.minimum)
+                     args.relative, args.tick_floor, args.frame_floor, args.minimum, compare_vm=args.compare_vm)
     with args.out.open("x", encoding="utf8") as f:
         json.dump(result, f, indent=2, allow_nan=False)
         f.write("\n")

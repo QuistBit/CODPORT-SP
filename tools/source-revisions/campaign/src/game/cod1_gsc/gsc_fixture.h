@@ -1409,6 +1409,7 @@ int gsc_notify_entity_with_payload(GscRuntime *, const GscEntityRef *owner,
 int gsc_blast_notify_captured(GscRuntime *, const GscBlastWaiterSet *,
     const GscEventValue *, size_t, int *out_awakened);
 /* Select the experimental bytecode backend after linking and before execution. */
+const char *gsc_runtime_executor_name(const GscRuntime *);
 int gsc_runtime_select_stack_vm(GscRuntime *, char *error, size_t cap);
 void gsc_runtime_free(GscRuntime *runtime);
 int gsc_start(GscRuntime *runtime);                 /* starts main at logical t=0 */

@@ -6618,9 +6618,28 @@ static int run_task(GscRuntime *r,Task *task,int *budget) {
 #include "gsc_stack_host.inc"
 #include "gsc_stack_exec.inc"
 
+typedef enum { EXEC_DIRECT, EXEC_RESULTS, EXEC_STACK } RuntimeExecutor;
+
+static RuntimeExecutor runtime_executor(const GscRuntime *r) {
+    return r->stack_program.words ? EXEC_STACK : r->results_enabled ? EXEC_RESULTS : EXEC_DIRECT;
+}
+
+const char *gsc_runtime_executor_name(const GscRuntime *r) {
+    if (!r || r->error[0]) return NULL;
+    switch (runtime_executor(r)) {
+    case EXEC_STACK: return "stack";
+    case EXEC_RESULTS: return "results";
+    default: return "direct";
+    }
+}
+
 static int run_selected_task(GscRuntime *r, Task *task, int *budget) {
-    int ok=r->stack_program.words?run_task_stack(r,task,budget):
-        r->results_enabled?run_task_results(r,task,budget):run_task(r,task,budget);
+    int ok;
+    switch (runtime_executor(r)) {
+    case EXEC_STACK: ok=run_task_stack(r,task,budget); break;
+    case EXEC_RESULTS: ok=run_task_results(r,task,budget); break;
+    default: ok=run_task(r,task,budget); break;
+    }
     if(task->returned_body.serial){
         memset(&task->returned_body,0,sizeof(task->returned_body));task->returned_serial=0;
     }

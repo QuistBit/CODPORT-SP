@@ -2352,6 +2352,12 @@ void gsc_session_bind_readonly_context(GscSession *s, uint64_t id,
     const GscEntityHost *host, const GscReadOnlyContext *context) {
     gsc_session_bind_scan(s,id,host,context,0);
 }
+const char *gsc_session_prepared_executor(const GscSession *s, uint64_t id) {
+    if (!s || s->busy || s->view.state != GSC_SESSION_PREPARED || !session_id_matches(s,id))
+        return NULL;
+    return gsc_runtime_executor_name(s->runtime);
+}
+
 int gsc_session_select_stack_vm(GscSession *s, uint64_t id, char *error, size_t cap) {
     int selected;
     if (!session_enter(s, error, cap)) return 0;

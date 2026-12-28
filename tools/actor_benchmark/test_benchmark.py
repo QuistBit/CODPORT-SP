@@ -220,6 +220,66 @@ class ActorTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             bench.options(opts + ["--profile", "1", "--thread-clock"])
 
+    def test_vm_selection(self):
+        opts = ["--port", ".", "--game", ".", "--out", ".", "--source", "test",
+                "--commands", "stationary", "--clock-offset", "117300",
+                "--profile", "3", "--software"]
+        base = bench.options(opts)
+        self.assertNotIn("+exec", bench.command(base, base.out, "follow", 16))
+        for mode, value in (("results", 0), ("stack", 1)):
+            args = bench.options(opts + ["--vm", mode])
+            cmd = bench.command(args, args.out, "follow", 16)
+            self.assertLessEqual(cmd.count("+set") + cmd.count("+exec") + 2, 32)
+            self.assertEqual(cmd[cmd.index("+exec")+1], "ab_vm.cfg")
+            self.assertLess(cmd.index("+exec"), cmd.index("+spmap"))
+            self.assertEqual(cmd[cmd.index("ab_from")+1], "119350")
+            self.assertEqual(bench.vm_config(mode),
+                             f"set g_skill 1\nset g_cod1GscStackVm {value}\n".encode())
+            with tempfile.TemporaryDirectory() as name:
+                folder = Path(name)
+                (folder/"main").mkdir()
+                cfg = folder/"main/ab_vm.cfg"
+                cfg.write_bytes(bench.vm_config(mode))
+                launch = dict(vm_config=bench.digest(cfg))
+                bench.verify_vm_config(folder, mode, launch)
+                cfg.write_bytes(cfg.read_bytes() + b"\n")
+                with self.assertRaises(ValueError):
+                    bench.verify_vm_config(folder, mode, launch)
+            line = f"[ActorBench] executor={mode} skill=1\n"
+            self.assertEqual(bench.verify_executor(line, mode), mode)
+            for s in ("", line + line, line.replace("skill=1", "skill=2"), line.replace(mode, "direct")):
+                with self.assertRaises(ValueError):
+                    bench.verify_executor(s, mode)
+
+    def test_compare_vm(self):
+        x, y = matrix(), matrix()
+        k = "move-02-00"
+        for m, mode in ((x, "results"), (y, "stack")):
+            m["settings"]["vm"] = m["trials"][k]["executor"] = mode
+            m["files"] = dict.fromkeys(("WolfSP.exe", "cgamex86.dll", "qagamex86.dll", "uix86.dll"), "a"*64)
+        with self.assertRaises(ValueError):
+            compare.compare(x, y)
+        with self.assertRaises(ValueError):
+            compare.compare(x, x, compare_vm=True)
+        result = compare.compare(x, y, minimum=1, compare_vm=True)
+        self.assertEqual(result["settings"]["vm"], ["results", "stack"])
+        self.assertEqual(result["verdict"], "WITHIN_GATE")
+        self.assertEqual(x["settings"]["vm"], "results")
+        for path, value in ((("settings", "seed"), 2), (("files", "WolfSP.exe"), "b"*64),
+                            (("source",), "other"), (("trials", k, "executor"), None),
+                            (("trials", k, "samples"), []), (("trials", k, "leader"), {"moved": 1})):
+            bad = copy.deepcopy(y)
+            p = bad
+            for part in path[:-1]:
+                p = p[part]
+            p[path[-1]] = value
+            with self.assertRaises(ValueError):
+                compare.compare(x, bad, compare_vm=True)
+        for m in (x, y):
+            m["files"].pop("WolfSP.exe")
+        with self.assertRaises(ValueError):
+            compare.compare(x, y, compare_vm=True)
+
     def test_stationary_follow(self):
         opts = ["--port", ".", "--game", ".", "--out", ".", "--source", "test",
                 "--commands", "stationary", "--clock-offset", "117300",

@@ -24,7 +24,7 @@ from bench_progress import Progress, batches
 # build.py adds the existing diagnostic tools directory to the import path.
 from run import MODULES, assets, resolution, store
 
-ERROR = re.compile(rb"^(?:ERROR:|\[GSC R77\].*failed|Campaign GSC.*failed|Com_Error|"
+ERROR = re.compile(rb"^(?:ERROR:|\[GSC\] stack VM compilation failed:|\[GSC R77\].*failed|Campaign GSC.*failed|Com_Error|"
                    rb"\[ActorBench\] pregame Start unavailable|Campaign Actor.*failed|Actor controller failed|drop:|\*+ ERROR:)", re.M)
 FIELDS = "ms steps actors live wire moving enemies peak born moved hurt died acquired poses state".split()
 WITNESSES = "contact animation playing done hit lastspawn waited".split()
@@ -161,6 +161,8 @@ def retry_start(args):
         setattr(args, field, conf[field])
     require(type(conf["software"]) is bool and args.profile in range(4), "invalid saved profile")
     args.software = conf["software"]
+    args.vm = conf.get("vm")
+    require(args.vm in (None, "results", "stack"), "unknown saved executor")
     args.commands = conf.get("commands", "legacy")
     require(args.commands in ("legacy", "fixed", "stationary"), "unknown player command mode")
     args.thread_clock = conf.get("thread_clock", False)
@@ -188,6 +190,8 @@ def retry_start(args):
               process["progress"]["end"]["time"] == epoch + args.duration + args.warmup)
     require(legacy or row["reason"] == process["aborted"] == reason,
             "an invalid end, timeout or engine error cannot be retried")
+    if args.vm:
+        verify_vm_config(folder, args.vm, launch)
     require(launch["command"] == command(args, folder, case, count), "original launch settings changed")
     link = dict(matrix=Path(os.path.relpath(path, args.out)).as_posix(),
                 matrix_sha256=hashlib.sha256(encoded).hexdigest(), original=key,
@@ -258,6 +262,27 @@ def inspect(text, case, count, seed, length, warmup, fixed=False, stationary=Fal
                 engine_tick_ms=stats(totals, .001), window=[lo+50, hi])
 
 
+def vm_config(mode):
+    # Put two settings into one startup line. The software + profile +
+    # stationary + clock-offset combination already uses all 32 lines.
+    require(mode in ("results", "stack"), "invalid executor")
+    return f"set g_skill 1\nset g_cod1GscStackVm {int(mode == 'stack')}\n".encode("ascii")
+
+
+def verify_vm_config(folder, mode, launch):
+    cfg = folder/"main/ab_vm.cfg"
+    require(cfg.read_bytes() == vm_config(mode) and digest(cfg) == launch["vm_config"],
+            "benchmark executor config changed")
+
+
+def verify_executor(text, mode):
+    require(mode in ("results", "stack"), "invalid executor")
+    found = [line for line in text.splitlines() if line.startswith("[ActorBench] executor")]
+    require(found == [f"[ActorBench] executor={mode} skill=1"],
+            "missing, duplicate or wrong prepared GSC executor")
+    return mode
+
+
 def command(args, folder, case, count):
     width, height = args.resolution
     # execute() pins the working directory to the verified port. A relative
@@ -287,6 +312,9 @@ def command(args, folder, case, count):
         cfg.update(com_speeds=4)
     cmd = [str(args.port/MODULES[0])]
     for k, v in cfg.items():
+        if k == "g_skill" and getattr(args, "vm", None):
+            cmd.extend(["+exec", "ab_vm.cfg"])
+            continue
         require(not re.search(r'[;"\r\n+]', str(v)), "reserved character in path")
         cmd.extend(["+set", k, str(v)])
     cmd.extend(["+spmap", "actor_benchmark"])
@@ -366,7 +394,14 @@ def trial(args, folder, case, count, repeat):
     for name, h in pair.items():
         p = args.port/"main/maps"/name
         require(not p.exists() or digest(p) == h, "installed benchmark differs from generator")
-    store(folder/"launch.json", dict(command=cmd, maps=pair))
+    launch = dict(command=cmd, maps=pair)
+    mode = getattr(args, "vm", None)
+    if mode:
+        cfg = folder/"main/ab_vm.cfg"
+        with cfg.open("xb") as f:
+            f.write(vm_config(mode))
+        launch["vm_config"] = digest(cfg)
+    store(folder/"launch.json", launch)
     text = execute(args, folder, cmd)
     require([line for line in text.splitlines() if line.startswith("[ActorBench] pregame ")] ==
             ["[ActorBench] pregame start=1 pause=0 catcher=0"], "missing or failed benchmark Start")
@@ -374,6 +409,9 @@ def trial(args, folder, case, count, repeat):
                   getattr(args, "commands", "legacy") == "fixed",
                   getattr(args, "commands", "legacy") == "stationary", getattr(args, "clock_offset", 0))
     rec.update(case=case, count=count, repeat=repeat, maps=pair)
+    if mode:
+        verify_vm_config(folder, mode, launch)
+        rec["executor"] = verify_executor(text, mode)
     if not args.profile:
         frames = frame_times(text, *rec["window"])
         require(frames, "missing measured frames, check com_speeds 4 support")
@@ -415,6 +453,8 @@ def run(args):
                  settings={k: getattr(args,k) for k in ("duration", "warmup", "seed", "resolution", "cap",
                                                        "profile", "software")},
                  source=args.source, archives=original, trials=records)
+    if getattr(args, "vm", None):
+        bench["settings"]["vm"] = args.vm
     if args.commands != "legacy":
         bench["settings"]["commands"] = args.commands
     if getattr(args, "thread_clock", False):
@@ -470,6 +510,8 @@ def options(argv=None):
     p.add_argument("--resolution", type=resolution, default=(960, 540))
     p.add_argument("--cap", type=int, default=60)
     p.add_argument("--profile", type=int, choices=range(4), default=0)
+    p.add_argument("--vm", choices=("results", "stack"),
+                   help="force a GSC executor and require GAME to confirm its selection")
     p.add_argument("--thread-clock", action="store_true",
                    help="sample foreground thread CPU time and cycles once per segment and frame")
     p.add_argument("--commands", choices=("fixed", "legacy", "stationary"), default="fixed",

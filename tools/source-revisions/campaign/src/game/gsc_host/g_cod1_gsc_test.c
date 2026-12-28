@@ -2600,6 +2600,11 @@ admit_program:
         }
         G_Printf("[GSC] experimental stack VM selected\n");
     }
+    if (!strcmp(path,"maps/actor_benchmark.gsc")) {
+        const char *executor = gsc_session_prepared_executor(gscTestSession,gscTestId);
+        G_Printf("[ActorBench] executor=%s skill=%d\n",executor ? executor : "unavailable",
+                 trap_Cvar_VariableIntegerValue("g_skill"));
+    }
     if(gscVehicleFramesSelected&&!gscTestTurret.selected&&readonlyContext.map.current&&!readonlyContext.animation.current&&
        gscNativeProgram.epoch&&GscCampaignLane47()==1&&gscMapDeveloper.token){
         readonlyContext.animation.receipt=gscNativeProgram.epoch;
