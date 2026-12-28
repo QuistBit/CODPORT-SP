@@ -92,15 +92,53 @@ class BSPTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 bsp.select(self.pages, opts)
 
+    def test_inline_range_is_inclusive_and_never_uses_model_configstrings(self):
+        names = [1, 255, 256, 378, 509]
+        self.pages["B", 2] = [
+            catalog.Entry("B", 2, i, "inline", "script_brushmodel", f"{self.path}#*{n}")
+            for i, n in enumerate(names)]
+        opts = self.options("--inline", "--inline-range", "256", "509")
+        shots = bsp.select(self.pages, opts)
+        self.assertEqual([s.slot for s in shots], [2, 3, 4])
+        opts.inline_range = [378, 378]
+        hit, = bsp.select(self.pages, opts)
+        self.assertEqual(hit.slot, 3)
+        opts.plan = self.root/"probe.plan"
+        opts.plan.write_bytes(plans.encode(shots))
+        with self.assertRaisesRegex(ValueError, "outside"):
+            bsp.select(self.pages, opts)
+        for limits in (["0", "1"], ["1", "510"], ["509", "511"], ["257", "256"]):
+            with self.assertRaisesRegex(ValueError, "1..509"):
+                bsp.select(self.pages, self.options("--inline", "--inline-range", *limits))
+        for mode in ([], ["--world"], ["--static"]):
+            with self.assertRaisesRegex(ValueError, "--inline"):
+                bsp.requested(self.options(*mode, "--inline-range", "256", "509"))
+
+    def test_inline_motion_uses_bsp_pivot_and_time(self):
+        pose = dict(origin="100,20,3", angles="0,90,7")
+        g = dict(source="4", visible="1", linked="1", time="1500",
+                 xyz="189.775,20,3", angles="0,127.50,7", forward="-.6088,.7934,0")
+        moving = plans.Shot("moving", "B", 1, 2, ms=1500)
+        fixed = plans.Shot("fixed", "A", 1, 2, ms=1500)
+        base = dict(g, xyz="100,20,3", angles="0,90,7", forward="0,1,0")
+        self.assertAlmostEqual(bsp.brush_pose(moving, pose, g)["origin"][0], 189.775, places=3)
+        self.assertEqual(bsp.brush_pose(fixed, pose, base)["angles"], [0, 90, 7])
+        for shot, row in ((fixed, g), (moving, base), (moving, dict(g, time="1499")),
+                          (moving, dict(g, forward="0,1,0")), (moving, dict(g, source="0")),
+                          (moving, dict(g, xyz="nan,20,3")), (moving, dict(g, linked="0")),
+                          (moving, dict(g, angles="0,127.50,8")), (moving, dict(g, visible="0"))):
+            with self.assertRaises(ValueError):
+                bsp.brush_pose(shot, pose, row)
+
     def test_inline_submit_requires_same_world_entity_and_pose(self):
         path = "maps/base.bsp"
         self.pages["B", 0] = [catalog.Entry("B", 0, 0, "inline", "script_brushmodel", path+"#*3")]
-        shot = plans.Shot("test", "B", 0, 0)
+        shot = plans.Shot("test", "B", 0, 0, ms=0)
         source = dict(path=path)
         stages = [
-            "game zone=B page=0 slot=0 ent=80 type=4 model=3 source=15 class=script_brushmodel pose=move "
+            "game zone=B page=0 slot=0 ent=80 type=4 model=3 source=15 class=script_brushmodel pose=move time=0 angles=0,0,0 "
             "xyz=100,20,3 forward=1,0,0 visible=1 linked=1 name=*3",
-            "bsp_plan zone=B page=0 slot=0 serial=5 source=15 class=script_brushmodel clear=1 "
+            "bsp_plan zone=B page=0 slot=0 serial=5 source=15 class=script_brushmodel origin=100,20,3 angles=0,0,0 clear=1 "
             "eye=32,54,30 name=maps/base.bsp#*3",
             "snapshot ent=80 type=4 model=3 visible=1",
             "bsp_draw serial=5 map=maps/base.bsp surfaces=62 eye=32,54,30",
@@ -119,6 +157,7 @@ class BSPTests(unittest.TestCase):
         self.assertEqual(good["materials"], [("17", "wood")])
         self.assertEqual(good["brush_surfaces"][0]["model"], "*3")
         for change in [(0, "source=15", "source=16"), (2, "model=3", "model=4"),
+                       (0, "time=0", "time=1500"), (1, "origin=100", "origin=101"),
                        (5, "serial=5", "serial=4"), (5, "maps/base.", "maps/base2."),
                        (5, "ent=80", "ent=81"), (5, "model=*3", "model=*4"),
                        (5, "100,20", "101,20"), (5, "1,0,0", "0,1,0"), (6, "submitted=1", "submitted=0")]:

@@ -1,7 +1,9 @@
 """Opt-in probes of installed SP BSPs. No map data leaves the engine's VFS."""
 from copy import copy
 from itertools import groupby
+import math
 import re
+import struct
 from zipfile import BadZipFile, ZipFile
 
 from plans import segments, selection
@@ -9,7 +11,15 @@ from plans import segments, selection
 MARKER = "render_test.bspcase"
 
 
+def model_range(args):
+    bounds = getattr(args, "inline_range", None)
+    if bounds is not None and (not args.inline or not 1 <= bounds[0] <= bounds[1] < 510):
+        raise ValueError("use --inline-range FIRST LAST with --inline and indices 1..509")
+    return bounds
+
+
 def requested(args):
+    model_range(args)
     return args.world or args.inline
 
 
@@ -32,6 +42,7 @@ def subject(shot, pages):
 
 
 def select(pages, args):
+    bounds = model_range(args)
     opts = copy(args)
     default = "AB" if opts.inline else "I"
     opts.zone = opts.zone or default
@@ -54,6 +65,12 @@ def select(pages, args):
             if opts.plan:
                 raise ValueError("the supplied plan uses a different level")
             continue
+        if bounds:
+            token = pages[shot.zone, shot.page][shot.slot].name.rsplit("#*", 1)[1]
+            if not bounds[0] <= int(token) <= bounds[1]:
+                if opts.plan:
+                    raise ValueError("the supplied plan uses an index outside --inline-range")
+                continue
         shots.append(shot)
     if not shots:
         raise ValueError("no SP BSP cases selected")
@@ -126,6 +143,45 @@ def vector_match(a, b, delta=0.025):
         return False
 
 
+def float32(value):
+    return struct.unpack("<f", struct.pack("<f", value))[0]
+
+
+def brush_pose(shot, plan, game):
+    """Derive the requested pose from the BSP pivot, independently of CGAME."""
+    def xyz(record, field):
+        values = [float(v) for v in record[field].split(",")]
+        if len(values) != 3 or not all(math.isfinite(v) for v in values):
+            raise ValueError(f"invalid {field}")
+        return values
+
+    def close(a, b, delta):
+        return all(abs(x-y) <= delta for x, y in zip(a, b))
+
+    if (game.get("time") != str(shot.ms) or game.get("visible") != "1" or
+            game.get("linked") != "1" or not str(game.get("source", "")).isdigit() or
+            int(game["source"]) < 1):
+        raise ValueError("invalid brush state")
+    origin, angles = xyz(plan, "origin"), xyz(plan, "angles")
+    if shot.zone == "B":
+        # RT_BspBrush uses float seconds and a float sinf argument. Retain
+        # that rounding even near the maximum supported time of 24 hours.
+        seconds = float32(float32(0.001)*float32(shot.ms))
+        origin[0] = float32(origin[0]+float32(90*float32(math.sin(seconds))))
+        angles[1] = float32(angles[1]+float32(25*seconds))
+    live = xyz(game, "angles")
+    # The source log rounds to .01 units. One further rounding in a large
+    # float yaw can cross a bin boundary, so allow one float ulp there.
+    if (not close(xyz(game, "xyz"), origin, 0.025) or
+            any(abs(a-b) > 0.012+abs(b)*2**-23 for a, b in zip(live, angles))):
+        raise ValueError("unexpected brush transform")
+    pitch, yaw = map(math.radians, live[:2])
+    forward = [math.cos(pitch)*math.cos(yaw), math.cos(pitch)*math.sin(yaw), -math.sin(pitch)]
+    if not close(xyz(game, "forward"), forward, 0.001+abs(yaw)*2**-23):
+        raise ValueError("unexpected brush orientation")
+    return dict(origin=origin, angles=angles, forward=forward)
+
+
 def brush_observation(shot, entry, source, section, serial, errors, case_evidence, placement, view):
     result = case_evidence(shot, shot.slot, entry, section)
     result.update(bsp_plan=placement, bsp_view=view, route="inline")
@@ -139,6 +195,13 @@ def brush_observation(shot, entry, source, section, serial, errors, case_evidenc
             game.get("pose") != ("move" if shot.zone == "B" else "source")):
         errors.append(dict(shot=shot.label, reason="brush-binding"))
         result["flags"].append("brush-binding")
+        return result
+    try:
+        result["expected_pose"] = brush_pose(shot, placement, game)
+    except (AttributeError, KeyError, TypeError, ValueError, OverflowError) as error:
+        errors.append(dict(shot=shot.label, reason="brush-pose", detail=str(error)))
+        result["flags"].append("brush-pose")
+        result["outcome"] = "unavailable"
         return result
     draws = [e for e in section if e["stage"] == "brush_draw" and e.get("serial") == serial
              and e.get("map") == source["path"] and e.get("model") == model
