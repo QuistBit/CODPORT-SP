@@ -41,6 +41,7 @@ static int result;
 static C1MCPrepared owner={{{41,3,7},101},88};
 #define NATIVE_BEGIN 0
 #define GSC_MAP_DEATH 17
+#define GSC_MAP_PAIN 18
 #define GT_SINGLE_PLAYER 2
 #define GSC_SESSION_RUNNING 3
 typedef struct {int type;} GscStringCastValue;
@@ -57,18 +58,24 @@ static int gsc_session_timing(void*session,GscSessionTiming*out){
 }
 static int MapSessionPoseWrite(const void*s,uint64_t id,int logical,const GscEntityRef*e,
  const GscStringCastValue*v,uint64_t runtime,uint64_t catalog,uint64_t serial,
- uint64_t selection,uint64_t frame,int source,uint64_t selected){
+ uint64_t selection,uint64_t frame,int source,uint64_t selected,int rootOnly){
  return s==&timing&&id==12&&logical==450&&e->slot==41&&v->type==1&&runtime==21&&catalog==31&&
-    serial==101&&selection==3&&frame==10&&(source==2||source==GSC_MAP_DEATH)&&selected==9;
+    serial==101&&selection==3&&frame==10&&selected==9&&
+    ((source==2&&!rootOnly)||(source==GSC_MAP_DEATH&&rootOnly)||
+     (source==GSC_MAP_PAIN&&rootOnly==1));
 }
 /* pose store */
 static int stepped(void){
  GscStringCastValue v={1};
- return G_Cod1GscMapPoseStore(&owner.lease,80,&owner.lease.entity,&v,21,31,3,10,2,9);
+ return G_Cod1GscMapPoseStore(&owner.lease,80,&owner.lease.entity,&v,21,31,3,10,2,9,0);
 }
 static int drained(void){
  GscStringCastValue v={1};
- return G_Cod1GscMapPoseStore(&owner.lease,80,&owner.lease.entity,&v,21,31,3,10,GSC_MAP_DEATH,9);
+ return G_Cod1GscMapPoseStore(&owner.lease,80,&owner.lease.entity,&v,21,31,3,10,GSC_MAP_DEATH,9,0);
+}
+static int pain(unsigned identity,int source,int partial){
+ GscStringCastValue v={1};
+ return G_Cod1GscMapPoseStore(&owner.lease,identity,&owner.lease.entity,&v,21,31,3,10,source,9,partial);
 }
 static int match(void){return G_Cod1GscMapPathPartial(&owner.lease,owner.identity,10);}
 #define REJECT(x,val) do { \
@@ -80,6 +87,28 @@ static int GscProfilePhase53(int s,int id,int gen,int exclusive,void*p,char*err,
  ++visits;
  assert(s==5&&id==12&&gen==10&&!exclusive&&!p&&!err&&!cap&&phase==GSC53_CURRENT);
  assert(!drained()&&stepped()&&!GscMapSteppedActor(&owner.lease,81,10,0)&&!GscMapSteppedActor(&owner.lease,88,10,0));
+ {
+  const C1MCCursor saved=*w;
+  w->owners[0].lease.entity.slot=40;w->owners[2].lease.entity.slot=42;q->slot=41;
+#define PAIN_HERE pain(81,GSC_MAP_PAIN,1)
+  assert(PAIN_HERE&&!pain(80,GSC_MAP_PAIN,1)&&!pain(88,GSC_MAP_PAIN,1));
+  assert(!pain(81,GSC_MAP_PAIN,0)&&!pain(81,GSC_MAP_PAIN,2)&&!pain(81,2,1)&&!pain(81,GSC_MAP_DEATH,1));
+#define OPAQUE(x,y) do{unsigned char orig[sizeof(x)];memcpy(orig,&(x),sizeof(x)); \
+   (x)=(y);assert(!PAIN_HERE);memcpy(&(x),orig,sizeof(x));assert(PAIN_HERE);}while(0)
+  OPAQUE(w->next,0);OPAQUE(w->next,3);OPAQUE(w->owners[0].lease.entity.slot,41);
+  OPAQUE(w->owners[2].lease.entity.slot,41);OPAQUE(q->slot,40);OPAQUE(q->expected.identity,1234);
+  OPAQUE(owner.lease.serial,102);OPAQUE(owner.lease.entity.generation,2);
+  OPAQUE(gscMapClockCall,1);OPAQUE(gscMapClockBucket,NULL);OPAQUE(q->stage,0);
+  OPAQUE(q->generation,11);OPAQUE(q->now,600);OPAQUE(q->gameFrame,12);
+  OPAQUE(entered,0);OPAQUE(gscFrameCursor.nativeStage,1);OPAQUE(timing.busy,0);
+  OPAQUE(timing.has_error,1);OPAQUE(timing.logical_ms,500);OPAQUE(timing.session_id,13);
+  w->owners[1].body=1;q->expected=w->owners[1];assert(!PAIN_HERE);
+  w->owners[1].body=0;q->expected=w->owners[1];assert(PAIN_HERE);
+  *w=saved;
+  assert(!PAIN_HERE);
+#undef OPAQUE
+#undef PAIN_HERE
+ }
 #define CLOSED(x,y) do{unsigned char orig[sizeof(x)];memcpy(orig,&(x),sizeof(x)); \
  (x)=(y);assert(!stepped());memcpy(&(x),orig,sizeof(x));assert(stepped());}while(0)
  CLOSED(w->owners[0].body,1);CLOSED(w->owners[0].identity,99);CLOSED(w->owners[0].lease.serial,102);
@@ -128,7 +157,7 @@ int main(void){
  w->owners[1].lease.entity.slot=42;w->owners[2].lease.entity.slot=43;
  w->next=w->count;q->expected=w->owners[2];q->slot=(int)q->expected.lease.entity.slot;
  assert(!drained());q->stage=0;
- assert(drained()&&!stepped()&&!match());
+ assert(drained()&&!stepped()&&!match()&&!pain(80,GSC_MAP_PAIN,1));
 #define STALE(x,y) do{unsigned char orig[sizeof(x)];memcpy(orig,&(x),sizeof(x)); \
  (x)=(y);assert(!drained());memcpy(&(x),orig,sizeof(x));assert(drained());}while(0)
  STALE(gscMapClockBucket,w);STALE(gscMapClockCall,1);STALE(gscFrameCursor.stage,2);

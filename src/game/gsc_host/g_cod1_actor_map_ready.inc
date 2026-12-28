@@ -176,12 +176,12 @@ static int ActorMapDeathClockLease(const GscEntityRef*ref,cod1ActorLease_t*l,uin
 static int ActorMapDeathPoseLease(const GscEntityRef*ref,cod1ActorLease_t*l){
  return ActorMapDeathClockLease(ref,l,0);
 }
-/* Only a resumed, authenticated map script may borrow a completed
- * pose one frame ahead of its selection. A queued SET 6 keeps the
- * previous family until replacement. Once death has the selection,
- * only that MAIN may consume a note after the whole map has stepped. */
+/* Lethal damage queues SET 6 before the outgoing MAIN is replaced.
+ * Only its own pending pain note can also borrow an open STEP. An
+ * ordinary caller still needs a completed row, and a selected death
+ * MAIN still needs the entire frame to have drained. */
 extern int G_Cod1GscMapPoseStore(const cod1ActorLease_t*,uint64_t,const GscEntityRef*,
- const GscStringCastValue*,uint64_t,uint64_t,uint64_t,uint64_t,int,uint64_t);
+ const GscStringCastValue*,uint64_t,uint64_t,uint64_t,uint64_t,int,uint64_t,int);
 static int ActorMapResumedPoseWrite(const GscEntityRef*ref,const GscStringCastValue*value,cod1ActorLease_t*l){
  const cod1ActorRecord_t*a;
  const cod1ActorScriptedController_t*m;
@@ -197,16 +197,21 @@ static int ActorMapResumedPoseWrite(const GscEntityRef*ref,const GscStringCastVa
      a->pathPlanning||a->stationaryGoal||m->timer28!=400||m->force250||m->resumed4||
      !m->selectionSerial||m->lastSelectionFrame!=a->mapPath.frame)return 0;
  }else if(!ActorMapPendingCommand(a,NULL))return 0;
+ if(f->open){
+  if(f->open!=1||f->done||m->currentSource!=GSC_MAP_PAIN||
+     a->mapPath.category!=4||a->mapPath.kind||a->defaults.allocation.cell0120!=1||
+     a->pathGraphReceipt||a->pathPlanning||a->stationaryGoal||m->force250||m->resumed4)return 0;
+ }else if(!f->done)return 0;
  if(!a->spatial.linked||!e->r.linked||
     e->r.contents||e->clipmask||e->client||e->r.bmodel||e->physicsObject||e->neverFree||
     (e->r.svFlags&(SVF_CASTAI|SVF_BOT))||a->turretMount.mounted||
     a->motion.busy||a->motion.active||a->motion.model||
     !m->initialized||!m->initTask||m->actorSerial!=l->serial||m->runtime!=f->runtime||m->catalog!=f->catalog||
     !ActorMapFaceBound(l->actorIndex)||f->suppressed||f->count||f->nextNote||
-    f->open||!f->done||f->tick!=level.time||f->gameFrame!=level.framenum||
+    f->tick!=level.time||f->gameFrame!=level.framenum||
     f->frame<=m->lastSelectionFrame||f->frame-m->lastSelectionFrame!=1)return 0;
  return G_Cod1GscMapPoseStore(l,f->identity,ref,value,m->runtime,m->catalog,
-     m->selectionSerial,f->frame,m->currentSource,m->lastSelectionFrame);
+     m->selectionSerial,f->frame,m->currentSource,m->lastSelectionFrame,f->open);
 }
 /* Only a selected death MAIN can predict movement of a dead Actor.
  * A corpse, a reused slot or a queued transition is not that controller. */

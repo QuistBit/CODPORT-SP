@@ -369,10 +369,10 @@ typedef struct {
 } SessionActorFieldWrite;
 static const SessionActorFieldWrite*sessionActorFieldWrite;
 extern int R243MapPoseWrite(GscRuntime*,const GscEntityRef*,const GscStringCastValue*,
- int,uint64_t,uint64_t,uint64_t,uint64_t,uint64_t,int,uint64_t,GscMapExecutionCertificate);
+ int,uint64_t,uint64_t,uint64_t,uint64_t,uint64_t,int,uint64_t,GscMapExecutionCertificate,int);
 int MapSessionPoseWrite(const void*instance,uint64_t id,int logical,const GscEntityRef*entity,
  const GscStringCastValue*value,uint64_t runtime,uint64_t catalog,uint64_t serial,
- uint64_t selection,uint64_t frame,int source,uint64_t selected){
+ uint64_t selection,uint64_t frame,int source,uint64_t selected,int rootOnly){
  const SessionActorFieldWrite*l=sessionActorFieldWrite;
  const GscSession*s;
  if(!l||!(s=l->s)||s!=instance||!id||id!=s->view.session_id||logical!=s->view.logical_ms||
@@ -382,7 +382,7 @@ int MapSessionPoseWrite(const void*instance,uint64_t id,int logical,const GscEnt
     entity!=l->entity||value!=l->value||!session_actor_ref_same(entity,l->owner)||
     memcmp(value,l->source,sizeof(*value)))return 0;
  return R243MapPoseWrite(s->runtime,l->owner,l->source,logical,runtime,catalog,serial,selection,
-     frame,source,selected,s->actor_bootstrap.map_certificate);
+     frame,source,selected,s->actor_bootstrap.map_certificate,rootOnly);
 }
 static int session_actor_write(void *user,const GscEntityRef *ref,const char *name,const GscStringCastValue *value,char *error,size_t cap) {
     GscSession *s=user;GscEntityRef copy;GscStringCastValue borrowed,original;char field[128],expected[128];int ok;

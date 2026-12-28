@@ -227,7 +227,7 @@ refused:
  * resumed instruction in the retained MAIN family may authorize it. */
 int R243MapPoseWrite(GscRuntime*r,const GscEntityRef*entity,const GscStringCastValue*value,int now,
  uint64_t runtime,uint64_t catalog,uint64_t serial,uint64_t selection,uint64_t frame,
- int source,uint64_t selected,GscMapExecutionCertificate map){
+ int source,uint64_t selected,GscMapExecutionCertificate map,int rootOnly){
  const R243PoseField*p=r243PoseField;
  const Task*t;
  const Frame*f;
@@ -235,10 +235,13 @@ int R243MapPoseWrite(GscRuntime*r,const GscEntityRef*entity,const GscStringCastV
  if(!r||!p||r!=p->r||!entity||!state_ref_equal(entity,p->entity)||value!=p->value||r->error[0]||
     !(t=r->executing_task)||t!=p->task||!task_member(r,t)||t->serial!=p->serial||
     t->depth!=p->depth||!GscMapOrdinarySource(source))return 0;
- /* A dying actor's children may outlive their root. Only the retained
-  * MAIN itself can use the completed-frame pose write. */
- if(source==GSC_MAP_DEATH&&(t->map_path_main!=t->serial||t->retained_owner_refs!=1||
-    frame<=selected||frame-selected!=1))return 0;
+ /* The complete death drain and the outgoing pain note inside
+  * its own STEP require the retained MAIN, never a child. */
+ if(rootOnly){
+  if(rootOnly!=1||(source!=GSC_MAP_DEATH&&source!=GSC_MAP_PAIN)||
+     t->map_path_main!=t->serial||t->retained_owner_refs!=1||
+     frame<=selected||frame-selected!=1)return 0;
+ }else if(source==GSC_MAP_DEATH)return 0;
  f=t->frames+t->depth-1;
  return f->self.kind==V_ENTITY&&state_ref_equal(&f->self.entity,entity)&&
     f->allocation&&f->allocation==p->allocation&&f->fn==p->fn&&f->pc==p->pc&&

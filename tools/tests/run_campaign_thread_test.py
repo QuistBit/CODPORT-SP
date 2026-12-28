@@ -143,7 +143,7 @@ static int copied_session_write(void*user,const GscEntityRef*e,const char*n,cons
  GscEntityRef copy=*e;
  return session_actor_write(user,&copy,n,v,err,cap);
 }
-static int poseSource=2;
+static int poseSource=2,poseRootOnly;
 static uint64_t poseSelected=472;
 static int pose_callback(void*ctx,const GscEntityRef*e,const char*n,const GscStringCastValue*v,char*err,size_t cap){
  GscSession*s=ctx;
@@ -151,7 +151,7 @@ static int pose_callback(void*ctx,const GscEntityRef*e,const char*n,const GscStr
  Task*t=r->executing_task;
  GscStringCastValue alias=*v;
  GscEntityRef copy=*e;
-#define STORE(a,b) MapSessionPoseWrite(s,27,23800,a,b,7,9,9,4,476,poseSource,poseSelected)
+#define STORE(a,b) MapSessionPoseWrite(s,27,23800,a,b,7,9,9,4,476,poseSource,poseSelected,poseRootOnly)
  if(!STORE(e,v))return 0;
  assert(!STORE(&copy,v)&&!STORE(e,&alias));
 #define CHECK_SCOPE(x,y) do{unsigned char orig[sizeof(x)];memcpy(orig,&(x),sizeof(x)); \
@@ -255,8 +255,11 @@ static void resumed(Task parent,Task child){
   NO_POSE(r.advancing,0);NO_POSE(r.r237_frame_open,0);
   {
    Task saved=parent;
-   poseSource=o->ordinary_source=GSC_MAP_DEATH;
+   poseSource=o->ordinary_source=GSC_MAP_PAIN;
    poseSelected=o->last_frame=475;
+   assert(POSE("anim_pose")); /* A family callback on a completed prefix. */
+   poseRootOnly=1;assert(!POSE("anim_pose"));
+   poseSource=o->ordinary_source=GSC_MAP_DEATH;
    assert(!POSE("anim_pose"));
    parent.status=TASK_READY;parent.depth=2;parent.frames[1]=child.frames[0];
    assert(!POSE("anim_pose"));
@@ -270,6 +273,20 @@ static void resumed(Task parent,Task child){
    NO_POSE(parent.status,TASK_EVENT);NO_POSE(parent.context_retired,1);
    poseSelected=o->last_frame=474;assert(!POSE("anim_pose"));
    poseSelected=o->last_frame=476;assert(!POSE("anim_pose"));
+   poseSelected=o->last_frame=475;
+   NO_POSE(poseRootOnly,0);
+   poseSource=o->ordinary_source=GSC_MAP_PAIN;
+   assert(POSE("anim_pose")&&!POSE("anim_movement"));
+   NO_POSE(poseRootOnly,2);NO_POSE(parent.retained_owner_refs,0);
+   NO_POSE(parent.map_path_main,0);NO_POSE(o->task_serial,child.serial);
+   NO_POSE(o->selection,7);NO_POSE(o->ordinary_source,GSC_MAP_DEATH);
+   NO_POSE(parent.frames[1].self.entity.generation,77);NO_POSE(parent.certificate.serial,0);
+   NO_POSE(r.r237_frame_open,0);NO_POSE(parent.context_retired,1);
+   poseSelected=o->last_frame=474;assert(!POSE("anim_pose"));
+   poseSelected=o->last_frame=476;assert(!POSE("anim_pose"));
+   poseSelected=o->last_frame=475;
+   poseSource=o->ordinary_source=2;assert(!POSE("anim_pose"));
+   poseRootOnly=0;
    poseSource=o->ordinary_source=2;poseSelected=o->last_frame=472;
    parent=saved;r.executing_task=&child;
    assert(POSE("anim_pose")&&!r243PoseField&&!sessionActorFieldWrite);

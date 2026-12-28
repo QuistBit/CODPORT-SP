@@ -146,11 +146,11 @@ static int ActorMapSuppressedDeath(const cod1ActorRecord_t*a,const C1FaceFrame*f
 static int G_Cod1GscMapPathPartial(const cod1ActorLease_t*l,uint64_t id,uint64_t frame){assert(0);return 0;}
 int G_Cod1GscMapPoseStore(const cod1ActorLease_t*l,uint64_t id,const GscEntityRef*r,
  const GscStringCastValue*v,uint64_t runtime,uint64_t catalog,uint64_t selection,
- uint64_t frame,int source,uint64_t selected){
+ uint64_t frame,int source,uint64_t selected,int partial){
  return poseOwned&&ActorLeaseValid(l)&&id==92&&G_Cod1EntitySameAllocation(r)&&v&&runtime==11&&
      catalog==23&&selection==93&&frame==10&&selected==9&&
      ((poseOwned==1&&source==2)||(poseOwned==2&&source==GSC_MAP_DEATH)||
-      (poseOwned==3&&source==GSC_MAP_PAIN));
+      (poseOwned==(partial?4:3)&&source==GSC_MAP_PAIN));
 }
 enum{FRESH_AUX_EMPTY=0,FRESH_LINK_UNATTACHED=0};
 static int cod1NormalRecords[1];
@@ -195,6 +195,17 @@ static void pose_writes(GscEntityRef ref,cod1ActorRecord_t*a){
   DENY_POSE(a->nativeData.actor.zeroCells[4],1);DENY_POSE(f->suppressed,1);DENY_POSE(f->frame,11);
   assert(!ActorPoseWrite(NULL,&ref,"anim_pose",&v,NULL,0));
   assert(!strcmp(a->scriptStrings.pose,"crouch"));
+  f->done=0;f->open=1;
+  assert(!WRITE_POSE);poseOwned=4;
+  assert(WRITE_POSE&&!strcmp(a->scriptStrings.pose,"stand"));
+  strcpy(v.string,"crouch");
+  DENY_POSE(f->done,1);DENY_POSE(f->open,2);DENY_POSE(f->nextNote,1);DENY_POSE(f->count,1);
+  DENY_POSE(f->identity,91);DENY_POSE(f->frame,11);DENY_POSE(f->gameFrame,213);
+  DENY_POSE(a->mapPath.category,7);DENY_POSE(m->force250,1);DENY_POSE(m->resumed4,1);
+  DENY_POSE(a->stationaryGoal,1);DENY_POSE(a->pathPlanning,1);DENY_POSE(m->currentSource,2);
+  DENY_POSE(m->actorSerial,124);DENY_POSE(m->selectionSerial,94);DENY_POSE(a->modelBusy,1);
+  assert(!strcmp(a->scriptStrings.pose,"stand")&&WRITE_POSE&&!strcmp(a->scriptStrings.pose,"crouch"));
+  f->done=1;f->open=0;
   poseOwned=1;*a=combat;
   puts("PASS pending pain note on base 4, owner and closed pose guards");
  }

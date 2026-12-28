@@ -107,6 +107,17 @@ static int GscMapSteppedActor(const cod1ActorLease_t*l,uint64_t identity,uint64_
  }
  return found;
 }
+/* Restrict a pose store to the interrupted actor itself. The broader
+ * read-side partial cursor can also see later, unstepped rows. */
+static int GscMapCurrentPoseRow(const cod1ActorLease_t*l,uint64_t identity,uint64_t frame){
+ const C1MCCursor*w=GscMapStepBucket(l,identity,frame,0);
+ unsigned i;
+ if(!w||w->q.slot!=(int)l->entity.slot||w->q.expected.body||
+    w->q.expected.identity!=identity||memcmp(&w->q.expected.lease,l,sizeof(*l)))return 0;
+ for(i=0;i<w->count;i++)
+  if(i!=w->next&&w->owners[i].lease.entity.slot==l->entity.slot)return 0;
+ return 1;
+}
 int G_Cod1GscMapPathPartial(const cod1ActorLease_t*l,uint64_t identity,uint64_t frame){
  const C1MCCursor*w=GscMapStepBucket(l,identity,frame,0);
  unsigned i;
