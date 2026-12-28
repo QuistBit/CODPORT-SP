@@ -1,0 +1,364 @@
+{
+  "schema": "actor-record-v1",
+  "status": "MEASURED",
+  "source": "c64458c251c5eb3837e9552b94d19934fae2e3c2",
+  "scene": "dawnville/full",
+  "platform": "win32-x86-llvmpipe",
+  "trace_sha256": "7c1b6cf68693afe777feecc870c958a1da0a530a0bb8d830e74a78a661711288",
+  "mode": 1,
+  "hz": 10000000,
+  "hot": false,
+  "memory": true,
+  "intervals": [
+    2500,
+    32500
+  ],
+  "uncommitted_steps": [],
+  "ticks": {
+    "first": 2550,
+    "last": 32450,
+    "parts": 599,
+    "wall_ms": {
+      "n": 599,
+      "mean": 19.41922604340568,
+      "max": 85.56530000000001,
+      "sum": 11632.1164,
+      "p50": 14.771600000000001,
+      "p95": 47.3665,
+      "p99": 69.4625,
+      "p999": 85.56530000000001
+    },
+    "thread_cpu_ms": {
+      "n": 599,
+      "mean": 17.50313021702838,
+      "max": 62.5,
+      "sum": 10484.375,
+      "p50": 15.625,
+      "p95": 46.875,
+      "p99": 46.875,
+      "p999": 62.5
+    },
+    "thread_cycles": {
+      "n": 599,
+      "mean": 38216607.11519199,
+      "max": 132510756,
+      "sum": 22891747662,
+      "p50": 31147969,
+      "p95": 84696112,
+      "p99": 115443997,
+      "p999": 132510756
+    },
+    "groups": {
+      "VM": {
+        "sum_ms": 4788.5769,
+        "mean_ms": 7.99428530884808,
+        "fraction": 0.4116685850908438
+      },
+      "PathNodes": {
+        "sum_ms": 2776.1421,
+        "mean_ms": 4.634627879799666,
+        "fraction": 0.23866182253815824
+      },
+      "Actor": {
+        "sum_ms": 1456.3018,
+        "mean_ms": 2.431221702838063,
+        "fraction": 0.12519663231705624
+      },
+      "DObj": {
+        "sum_ms": 636.8282,
+        "mean_ms": 1.0631522537562605,
+        "fraction": 0.05474740606962977
+      },
+      "GAME": {
+        "sum_ms": 427.8568,
+        "mean_ms": 0.7142851419031719,
+        "fraction": 0.03678236919981303
+      },
+      "Motion": {
+        "sum_ms": 404.44230000000005,
+        "mean_ms": 0.6751958263772956,
+        "fraction": 0.034769450897172934
+      },
+      "Collision": {
+        "sum_ms": 372.00710000000004,
+        "mean_ms": 0.6210469115191988,
+        "fraction": 0.03198103313340296
+      },
+      "ENGINE": {
+        "sum_ms": 359.7764,
+        "mean_ms": 0.6006283806343907,
+        "fraction": 0.03092957357269912
+      },
+      "XAnim": {
+        "sum_ms": 313.8142,
+        "mean_ms": 0.5238968280467446,
+        "fraction": 0.026978254791191737
+      },
+      "Sentient": {
+        "sum_ms": 50.359500000000004,
+        "mean_ms": 0.08407262103505844,
+        "fraction": 0.004329349730372368
+      },
+      "Sound": {
+        "sum_ms": 38.4863,
+        "mean_ms": 0.064250918196995,
+        "fraction": 0.0033086240436864954
+      },
+      "SERVER": {
+        "sum_ms": 5.6755,
+        "mean_ms": 0.009474958263772955,
+        "fraction": 0.0004879163692000194
+      },
+      "Unscoped": {
+        "sum_ms": 1.8493000000000002,
+        "mean_ms": 0.0030873121869782975,
+        "fraction": 0.00015898224677325271
+      }
+    },
+    "foreign_scopes": 0,
+    "max_depth": 0,
+    "over_2_ms": 599,
+    "over_60hz": 265,
+    "over_90hz": 390,
+    "wall_minus_thread_cpu_ms": 1147.7414000000008,
+    "explicit_wait_self_ms": 0,
+    "top_self": [
+      {
+        "name": "array_collect_mark_graph",
+        "calls": 42183,
+        "mean_self_ms": 2.5950262103505843
+      },
+      {
+        "name": "G_Cod1NavigationWorldCurrent",
+        "calls": 2669,
+        "mean_self_ms": 1.6471242070116863
+      },
+      {
+        "name": "Cod1HealthReadResourceRun",
+        "calls": 221817,
+        "mean_self_ms": 1.240088814691152
+      },
+      {
+        "name": "G_Cod1NavigationWorldBegin",
+        "calls": 772,
+        "mean_self_ms": 0.9732849749582638
+      },
+      {
+        "name": "G_RunFrameSlice",
+        "calls": 599,
+        "mean_self_ms": 0.7142851419031719
+      },
+      {
+        "name": "GscVehicleSessionAdvance",
+        "calls": 599,
+        "mean_self_ms": 0.5928704507512521
+      },
+      {
+        "name": "array_collect_roots",
+        "calls": 42183,
+        "mean_self_ms": 0.5823911519198665
+      },
+      {
+        "name": "results_guard_read",
+        "calls": 113895,
+        "mean_self_ms": 0.5052330550918197
+      },
+      {
+        "name": "results_eval_continuation",
+        "calls": 76161,
+        "mean_self_ms": 0.48602303839732897
+      },
+      {
+        "name": "G_Cod1MapActorRoute",
+        "calls": 3127,
+        "mean_self_ms": 0.4764530884808013
+      }
+    ]
+  },
+  "frames": {
+    "first": 2550,
+    "last": 32450,
+    "parts": 599,
+    "wall_ms": {
+      "n": 599,
+      "mean": 90.72920250417363,
+      "max": 293.3709,
+      "sum": 54346.7923,
+      "p50": 84.89200000000001,
+      "p95": 137.2238,
+      "p99": 172.2538,
+      "p999": 293.3709
+    },
+    "thread_cpu_ms": {
+      "n": 599,
+      "mean": 54.46577629382304,
+      "max": 203.125,
+      "sum": 32625.0,
+      "p50": 46.875,
+      "p95": 93.75,
+      "p99": 109.375,
+      "p999": 203.125
+    },
+    "thread_cycles": {
+      "n": 599,
+      "mean": 120380553.21869783,
+      "max": 462912282,
+      "sum": 72107951378,
+      "p50": 113703980,
+      "p95": 183883194,
+      "p99": 217738505,
+      "p999": 462912282
+    },
+    "groups": {
+      "Renderer": {
+        "sum_ms": 22450.2078,
+        "mean_ms": 37.47947879799666,
+        "fraction": 0.4130916812177708
+      },
+      "Wait": {
+        "sum_ms": 17357.266900000002,
+        "mean_ms": 28.977073288814694,
+        "fraction": 0.31937978610008966
+      },
+      "VM": {
+        "sum_ms": 4788.5769,
+        "mean_ms": 7.99428530884808,
+        "fraction": 0.08811149098858591
+      },
+      "PathNodes": {
+        "sum_ms": 2776.5753,
+        "mean_ms": 4.635351085141903,
+        "fraction": 0.051089957336819675
+      },
+      "ENGINE": {
+        "sum_ms": 1544.9346,
+        "mean_ms": 2.5791896494156927,
+        "fraction": 0.028427337375714814
+      },
+      "Actor": {
+        "sum_ms": 1456.3018,
+        "mean_ms": 2.431221702838063,
+        "fraction": 0.026796462833741156
+      },
+      "CGAME": {
+        "sum_ms": 996.8756000000001,
+        "mean_ms": 1.6642330550918198,
+        "fraction": 0.01834285995201229
+      },
+      "DObj": {
+        "sum_ms": 729.6495,
+        "mean_ms": 1.2181126878130217,
+        "fraction": 0.013425806181388925
+      },
+      "Collision": {
+        "sum_ms": 515.5804,
+        "mean_ms": 0.8607352253756261,
+        "fraction": 0.009486859816011625
+      },
+      "GAME": {
+        "sum_ms": 427.8568,
+        "mean_ms": 0.7142851419031719,
+        "fraction": 0.007872714872263032
+      },
+      "XAnim": {
+        "sum_ms": 427.55190000000005,
+        "mean_ms": 0.7137761268781303,
+        "fraction": 0.007867104605546333
+      },
+      "Motion": {
+        "sum_ms": 404.44230000000005,
+        "mean_ms": 0.6751958263772956,
+        "fraction": 0.0074418798770576194
+      },
+      "Snapshots": {
+        "sum_ms": 267.1107,
+        "mean_ms": 0.44592771285475796,
+        "fraction": 0.004914930370232725
+      },
+      "SERVER": {
+        "sum_ms": 112.2549,
+        "mean_ms": 0.18740383973288816,
+        "fraction": 0.0020655294498402254
+      },
+      "Sentient": {
+        "sum_ms": 50.359500000000004,
+        "mean_ms": 0.08407262103505844,
+        "fraction": 0.000926632426105487
+      },
+      "Sound": {
+        "sum_ms": 39.2155,
+        "mean_ms": 0.06546828046744574,
+        "fraction": 0.0007215789256434183
+      },
+      "Unscoped": {
+        "sum_ms": 2.0319000000000003,
+        "mean_ms": 0.0033921535893155262,
+        "fraction": 3.738767117631706e-05
+      }
+    },
+    "foreign_scopes": 0,
+    "max_depth": 29,
+    "over_2_ms": 599,
+    "over_60hz": 599,
+    "over_90hz": 599,
+    "wall_minus_thread_cpu_ms": 21721.7923,
+    "explicit_wait_self_ms": 17357.266900000002,
+    "top_self": [
+      {
+        "name": "RB_RenderDrawSurfList",
+        "calls": 2995,
+        "mean_self_ms": 31.685983138564275
+      },
+      {
+        "name": "wgl_swap",
+        "calls": 599,
+        "mean_self_ms": 28.3667101836394
+      },
+      {
+        "name": "array_collect_mark_graph",
+        "calls": 42183,
+        "mean_self_ms": 2.5950262103505843
+      },
+      {
+        "name": "RB_BeginDrawingView",
+        "calls": 2995,
+        "mean_self_ms": 1.9564899833055092
+      },
+      {
+        "name": "C1J_ParallelFor",
+        "calls": 9364,
+        "mean_self_ms": 1.6627223706176963
+      },
+      {
+        "name": "G_Cod1NavigationWorldCurrent",
+        "calls": 2669,
+        "mean_self_ms": 1.6471242070116863
+      },
+      {
+        "name": "Cod1HealthReadResourceRun",
+        "calls": 221817,
+        "mean_self_ms": 1.240088814691152
+      },
+      {
+        "name": "R_AddWorldSurfaces",
+        "calls": 2995,
+        "mean_self_ms": 1.1984696160267112
+      },
+      {
+        "name": "G_Cod1NavigationWorldBegin",
+        "calls": 772,
+        "mean_self_ms": 0.9732849749582638
+      },
+      {
+        "name": "RB_SurfaceCod1ActorGeometry",
+        "calls": 95978,
+        "mean_self_ms": 0.9708340567612689
+      }
+    ]
+  },
+  "tables": {
+    "functions.tsv": "1698f5a33c372bbc75fa1e6e3badb111654e21612e80e228ad95ea0322e4adbd",
+    "counters.tsv": "59039704481b28ad19616224af31745b05f51bc7a53a44e96679559ce88a349b",
+    "entities.tsv": "aa08153b520f68906ecc2b466fee3fdd28a23ee483dbca816ec33d8d4636b5b1"
+  }
+}
