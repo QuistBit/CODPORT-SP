@@ -78,7 +78,13 @@
     "name": "session_r237_frame_resources_current",
     "group": "VM",
     "actor": "-1",
-    "hot": true
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "    return session_animation_resources_current(s)&&",
+        "before": "    if(s&&s->view.state==GSC_SESSION_RUNNING&&s->runtime&&s->actor_bootstrap_enabled&&\n       s->animation_namespace_enabled&&s->developer_selected&&s->root_map_enabled&&s->actor_program_enabled){\n      const uint64_t key[]={\n        (uintptr_t)s, (uintptr_t)s->runtime, (uintptr_t)s->program, s->view.session_id,\n        s->view.logical_ms,s->view.last_host_ms,\n        s->root_map.receipt,(uintptr_t)s->root_map.current,\n        s->animation_namespace_map.receipt,(uintptr_t)s->animation_namespace_map.current,\n        s->developer.certificate.receipt,(uintptr_t)s->developer.certificate.current,\n        s->actor_bootstrap.map_certificate.receipt,(uintptr_t)s->actor_bootstrap.map_certificate.current,\n        s->actor_program.receipt,(uintptr_t)s->actor_program.current\n      };\n      C1PERF_QUERY(\"r237_resource_owner_key\",-1,key,sizeof(key));\n    }\n"
+      }
+    ]
   },
   {
     "path": "game/cod1_gsc/gsc_session_actor_bootstrap.inc",

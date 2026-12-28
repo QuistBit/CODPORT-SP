@@ -147,6 +147,12 @@
     "metrics": [
       {
         "anchor": "fsh[*file].handleFiles.file.o = fopen( netpath, \"rb\" );",
+        "hot": true,
+        "before": "{\n int c1DirKind = !uniqueFILE ? 0 : FS_IsSoundAliasTable( filename ) ? 1 :\n    (l > 10 && !strncmp( filename, \"sound/\", 6 ) && !Q_stricmp( filename + l - 4, \".wav\" )) ? 2 : 0;\n if ( c1DirKind == 1 ) { C1PERF_BEGIN(\"ENGINE\",\"VfsCsvDirectory\",-1); }\n else if ( c1DirKind == 2 ) { C1PERF_BEGIN(\"ENGINE\",\"VfsWavDirectory\",-1); }\n else { C1PERF_BEGIN(\"ENGINE\",\"VfsOtherDirectory\",-1); }\n ",
+        "after": "\n C1PERF_END();\n if ( c1DirKind == 1 ) { C1PERF_WORK(\"vfs_csv_loose\",fsh[*file].handleFiles.file.o != NULL); }\n else if ( c1DirKind == 2 ) { C1PERF_WORK(\"vfs_wav_loose\",fsh[*file].handleFiles.file.o != NULL); }\n else { C1PERF_WORK(\"vfs_other_loose\",fsh[*file].handleFiles.file.o != NULL); }\n}\n"
+      },
+      {
+        "anchor": "fsh[*file].handleFiles.file.o = fopen( netpath, \"rb\" );",
         "before": "C1PERF_BEGIN(\"ENGINE\",\"VfsDirTry\",-1);",
         "after": "C1PERF_END();"
       },

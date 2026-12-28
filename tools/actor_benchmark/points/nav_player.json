@@ -1,0 +1,17 @@
+[
+  {
+    "path": "game/g_cod1_navigation_world.inc",
+    "name": "Cod1NavigationObserve",
+    "group": "PathNodes",
+    "actor": "(int)slot",
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "!G_Cod1PlayerLifetimeRead(&v.ref,&v.player)||!G_Cod1PlayerLifetimeSameCompleted(&v.player)",
+        "before": "((action==C1NW_CURRENT?C1PERF_BEGIN(\"PathNodes\",\"C1NW_PlayerCurrent\",(int)slot):action==C1NW_CAPTURE?C1PERF_BEGIN(\"PathNodes\",\"C1NW_PlayerCapture\",(int)slot):C1PERF_BEGIN(\"PathNodes\",\"C1NW_PlayerRow\",(int)slot)), (",
+        "after": ")?(C1PERF_END(),1):(C1PERF_END(),0))",
+        "hot": true
+      }
+    ]
+  }
+]

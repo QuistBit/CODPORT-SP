@@ -469,7 +469,30 @@
     "path": "game/cod1_gsc/gsc_vm_array_collect.inc",
     "name": "array_collect_mark_graph",
     "group": "VM",
-    "actor": "-1"
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "    int n,k,owner;",
+        "hot": true,
+        "after": "\n    static struct {\n        uintptr_t vm,program;\n        uint64_t runtime;\n        int valid,arrays,entries,game,cow;\n        unsigned char roots[GSC_ARRAY_CONTAINER_STORAGE],up[GSC_ARRAY_CONTAINER_STORAGE],down[GSC_ARRAY_CONTAINER_STORAGE];\n        struct { int owner; uint32_t child; uint64_t token; } edge[GSC_ARRAY_ENTRY_CAPACITY];\n    } c1Dense;\n    const int c1Base=c1Dense.valid&&c1Dense.vm==(uintptr_t)(const void*)r&&c1Dense.program==(uintptr_t)(const void*)r->program&&\n        c1Dense.runtime==r->array_token&&(!r->game_array_enabled||r->array_token)&&\n        c1Dense.arrays==r->array_count&&c1Dense.entries==r->array_entry_count&&\n        c1Dense.game==r->game_array_enabled&&c1Dense.cow==r->r238_array_value_cow_enabled;\n    int c1Roots=c1Base,c1Contains=c1Base,c1Graph=c1Base,c1Direct=c->count;\n    c1Dense.valid=0;"
+      },
+      {
+        "anchor": "    memset(head,0,sizeof(head));memset(tail,0,sizeof(tail));",
+        "hot": true,
+        "before": "    c1Dense.vm=(uintptr_t)(const void*)r;c1Dense.program=(uintptr_t)(const void*)r->program;c1Dense.runtime=r->array_token;\n    c1Dense.arrays=r->array_count;c1Dense.entries=r->array_entry_count;\n    c1Dense.game=r->game_array_enabled;c1Dense.cow=r->r238_array_value_cow_enabled;\n    for(n=0;n<r->array_count;n++){\n        if(c1Dense.roots[n]!=c->marked[n])c1Roots=0;\n        if(c1Dense.roots[n]&&!c->marked[n])c1Contains=0;\n        c1Dense.roots[n]=c1Dense.up[n]=c1Dense.down[n]=c->marked[n];\n    }\n"
+      },
+      {
+        "anchor": "            array_collect_value(r,c,&r->array_entries[slot-1].value);",
+        "hot": true,
+        "before": "            {\n",
+        "after": "\n                const int ix=(int)slot-1;\n                const ArrayEntry *e=r->array_entries+ix;\n                const uint32_t child=e->value.kind==V_ARRAY?e->value.array:0;\n                const uint64_t token=child&&r->r238_array_value_cow_enabled?e->value.object_token:0;\n                if(c1Dense.edge[ix].owner!=e->owner||c1Dense.edge[ix].child!=child||c1Dense.edge[ix].token!=token)c1Graph=0;\n                c1Dense.edge[ix].owner=e->owner;c1Dense.edge[ix].child=child;c1Dense.edge[ix].token=token;\n            }"
+      },
+      {
+        "anchor": "    if(!c->failed&&c->count==r->array_count){",
+        "hot": true,
+        "after": "\n        int up=c1Direct,down=c1Direct;\n        c1Dense.valid=1;\n        for(n=0;n<r->array_entry_count;n++){\n            const uint32_t child=c1Dense.edge[n].child;\n            if(child&&c1Dense.up[c1Dense.edge[n].owner-1]&&!c1Dense.up[child-1]){c1Dense.up[child-1]=1;up++;}\n        }\n        for(n=r->array_entry_count-1;n>=0;n--){\n            const uint32_t child=c1Dense.edge[n].child;\n            if(child&&c1Dense.down[c1Dense.edge[n].owner-1]&&!c1Dense.down[child-1]){c1Dense.down[child-1]=1;down++;}\n        }\n        C1PERF_WORK(\"gc_dense_pass\",1);\n        C1PERF_WORK(\"gc_dense_entries\",r->array_entry_count);\n        C1PERF_WORK(\"gc_dense_same_size\",c1Base);\n        C1PERF_WORK(\"gc_dense_same_graph\",c1Graph);\n        C1PERF_WORK(\"gc_dense_same_roots\",c1Roots);\n        C1PERF_WORK(\"gc_dense_repeat\",c1Graph&&c1Roots);\n        C1PERF_WORK(\"gc_dense_superset\",c1Graph&&c1Contains&&!c1Roots);\n        if(c1Graph&&c1Contains){C1PERF_WORK(\"gc_dense_reuse_entries\",r->array_entry_count);}\n        C1PERF_WORK(\"gc_dense_direct\",c1Direct==r->array_count);\n        C1PERF_WORK(\"gc_dense_forward\",up==r->array_count);\n        C1PERF_WORK(\"gc_dense_reverse\",down==r->array_count);"
+      }
+    ]
   },
   {
     "path": "game/cod1_gsc/gsc_vm_array_lookup55.inc",
@@ -842,6 +865,10 @@
       {
         "anchor": "    if(r->anim_data_enabled&&!checkedProgram&&!anim_data_current(r,task))return 0;",
         "before": "C1PERF_WORK(\"program_pair_hit\",checkedProgram);"
+      },
+      {
+        "anchor": "    if(task->map_certificate.receipt) {",
+        "before": "    {\n      const uint64_t key[]={\n        (uintptr_t)r, r->array_token, time_root, r->r237_frame_generation, (uint32_t)r->now_ms,\n        (uintptr_t)r->program, (uintptr_t)task, task->serial,\n        task->map_certificate.receipt, task->map_certificate.receipt?(uintptr_t)task->map_certificate.current:0,\n        task->certificate.serial, task->certificate.serial?task->certificate.owner.epoch:0,\n        task->certificate.serial?((uint64_t)task->certificate.owner.generation<<32)|task->certificate.owner.slot:0,\n        task->certificate.serial?(uintptr_t)task->certificate.current:0,\n        task->returned_body.serial, r->anim_data_enabled?r->anim_data.receipt:0\n      };\n      C1PERF_QUERY(\"entity_cert_owner_key\",-1,key,sizeof(key));\n    }\n"
       }
     ]
   },
