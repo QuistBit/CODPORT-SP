@@ -45,6 +45,8 @@ class Progress:
         self.offset = 0
         self.pending = ""
         self.last = {}
+        self.first_begin = None
+        self.begin_count = 0
 
     def read(self, console, elapsed):
         """Keep the original 512-byte overlap for the independent error scan."""
@@ -61,6 +63,10 @@ class Progress:
         if new:
             text = self.pending + new.decode("latin1")
             for kind, row in _events(text):
+                if kind == "begin":
+                    self.begin_count += 1
+                    if self.first_begin is None:
+                        self.first_begin = row
                 if kind == "init" or (kind == "begin" and "begin" in self.last):
                     self.last.clear()
                 clock = {"tick": "time", "frame": "frame", "sample": "steps"}.get(kind)

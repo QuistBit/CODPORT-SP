@@ -115,12 +115,78 @@ def validate_actions(case, count, last, w, a, leader, length):
         require(leader is None, "unexpected player input playback")
 
 
+def start_error(epoch, seed, expected_seed):
+    if epoch != BEGIN or seed != expected_seed:
+        return (f"unexpected begin time={epoch} seed={seed}, "
+                f"expected time={BEGIN} seed={expected_seed}")
+    return None
+
+
+def poll_error(progress, args):
+    if progress.begin_count > 1:
+        return "incomplete or restarted benchmark"
+    row = progress.first_begin
+    return start_error(row["time"], row["seed"], args.seed) if row else None
+
+
+def retry_start(args):
+    """Check a rejected start from an immutable, completed matrix. Never replay a command from disk."""
+    name, key = args.retry_start
+    path = Path(name).resolve()
+    encoded = path.read_bytes()
+    old = json.loads(encoded)
+    require(old["schema"] == "actor-matrix-v1" and old.get("unchanged") is True and "retry" not in old,
+            "need a completed original matrix with unchanged inputs")
+    require(old["source"] == args.source, "different source build")
+    require(not args.out.is_relative_to(path.parent), "use a separate output outside the original matrix")
+    row = old["trials"][key]
+    case, count, repeat = row["case"], row["count"], row["repeat"]
+    require(row["status"] == "INVALID" and case in CASES and type(count) is int and
+            0 <= count <= MAX_ACTORS and (case != "empty" or count == 0) and
+            type(repeat) is int and 0 <= repeat < 100 and key == f"{case}-{count:02d}-{repeat:02d}",
+            "only one original INVALID start may be retried")
+    conf = old["settings"]
+    for field in ("duration", "warmup", "seed", "cap", "profile"):
+        require(type(conf[field]) is int, "invalid saved setting " + field)
+        setattr(args, field, conf[field])
+    require(type(conf["software"]) is bool and args.profile in range(4), "invalid saved profile")
+    args.software = conf["software"]
+    args.resolution = resolution("x".join(map(str, conf["resolution"])))
+    args.case, args.count, args.repeat = [case], [count], 1
+    args.hash_pk3 = any("sha256" in info for info in old["archives"].values())
+    folder = path.parent / key
+    launch = json.loads((folder/"launch.json").read_bytes())
+    process = json.loads((folder/"process.json").read_bytes())
+    log = (folder/"main/console.log").read_bytes()
+    begins = re.findall(rb"^\[ActorBench\] begin time=(\d+) seed=(\d+)\r?\n", log, re.M)
+    require(len(begins) == len(re.findall(rb"^\[ActorBench\] begin ", log, re.M)) == 1 and
+            not ERROR.search(log), "original log has no unique clean start")
+    epoch, seed = map(int, begins[0])
+    reason = start_error(epoch, seed, args.seed)
+    actual = process["progress"]["begin"]
+    require(reason and actual["time"] == epoch and actual["seed"] == seed,
+            "no confirmed begin mismatch")
+    # Earlier runners combined clock, seed and end-time failure in a single message.
+    legacy = (row["reason"] == "unexpected clock or seed" and process["aborted"] is None and
+              process["exit_code"] == 0 and
+              process["progress"]["end"]["time"] == epoch + args.duration + args.warmup)
+    require(legacy or row["reason"] == process["aborted"] == reason,
+            "an invalid end, timeout or engine error cannot be retried")
+    require(launch["command"] == command(args, folder, case, count), "original launch settings changed")
+    link = dict(matrix=Path(os.path.relpath(path, args.out)).as_posix(),
+                matrix_sha256=hashlib.sha256(encoded).hexdigest(), original=key,
+                attempt=key+"-retry-01", reason=reason)
+    return dict(link=link, repeat=repeat, maps=launch["maps"], matrix=old)
+
+
 def inspect(text, case, count, seed, length, warmup):
     start = re.findall(r"^\[ActorBench\] begin time=(\d+) seed=(\d+)", text, re.M)
     end = re.findall(r"^\[ActorBench\] end time=(\d+)", text, re.M)
     require(len(start) == len(end) == 1, "incomplete or restarted benchmark")
     epoch, actual = map(int, start[0])
-    require(epoch == BEGIN and actual == seed and int(end[0]) == epoch + length, "unexpected clock or seed")
+    why = start_error(epoch, actual, seed)
+    require(why is None, why)
+    require(int(end[0]) == epoch + length, f"unexpected end time={end[0]}, expected {epoch + length}")
     rows = [fields(x, FIELDS) for x in re.findall(r"^\[ActorBench\] sample (.*)", text, re.M)]
     events = [fields(x, WITNESSES) for x in re.findall(r"^\[ActorBench\] witnesses (.*)", text, re.M)]
     require(len(events) == 1 and rows and rows[0]["ms"] == 0 and rows[-1]["ms"] == length,
@@ -233,6 +299,9 @@ def execute(args, folder, cmd):
                     if problem:
                         why = tail[problem.start():].splitlines()[0][:256].decode("latin1")
                         break
+                    why = poll_error(progress, args)
+                    if why:
+                        break
         finally:
             if proc.poll() is None:
                 proc.terminate()
@@ -246,6 +315,8 @@ def execute(args, folder, cmd):
             # An unreadable final file must not replace the original exit reason.
             try:
                 progress.read(console, elapsed)
+                if why is None and proc.returncode == 0:
+                    why = poll_error(progress, args)
             except OSError:
                 pass
             store(folder/"process.json", dict(pid=proc.pid, exit_code=proc.returncode, aborted=why,
@@ -261,6 +332,8 @@ def trial(args, folder, case, count, repeat):
     cmd = command(args, folder, case, count)
     install(folder/"main")
     pair = {p.name: digest(p) for p in (folder/"main/maps").iterdir()}
+    if getattr(args, "retry", None):
+        require(pair == args.retry["maps"], "original benchmark content changed")
     # A Lite installation may have its own arena. Avoid mixing revisions.
     for name, h in pair.items():
         p = args.port/"main/maps"/name
@@ -301,19 +374,26 @@ def run(args):
     require(not args.software or (port/"opengl32.dll").is_file(), "missing software GL in --port")
     files = identify(port)
     original = assets(game, args.hash_pk3)
-    args.out.mkdir(parents=True)
     records = {}
     bench = dict(schema="actor-matrix-v1", files=files, platform=platform.platform(), cpu=platform.processor(),
                  settings={k: getattr(args,k) for k in ("duration", "warmup", "seed", "resolution", "cap",
                                                        "profile", "software")},
                  source=args.source, archives=original, trials=records)
+    if args.retry:
+        old = args.retry["matrix"]
+        require(all(bench[k] == old[k] for k in ("files", "archives", "platform", "cpu")),
+                "retry requires the original build, archives and host")
+        bench["retry"] = args.retry["link"]
+    args.out.mkdir(parents=True)
     ledger = args.out/"matrix.json"
     store(ledger, bench)
     try:
-        for i in range(args.repeat):
+        for i in ([args.retry["repeat"]] if args.retry else range(args.repeat)):
             for case in dict.fromkeys(args.case):
                 for count in dict.fromkeys([0] if case == "empty" else args.count):
                     key = f"{case}-{count:02d}-{i:02d}"
+                    if args.retry:
+                        key = args.retry["link"]["attempt"]
                     folder = args.out/key
                     print(key, flush=True)
                     try:
@@ -351,7 +431,19 @@ def options(argv=None):
     p.add_argument("--timeout", type=int, default=480)
     for k in ("software", "visible", "hash-pk3", "fail-fast"):
         p.add_argument("--"+k, action="store_true")
+    p.add_argument("--retry-start", nargs=2, metavar=("MATRIX", "KEY"),
+                   help="retry one rejected begin in a separate output with the original settings")
     args = p.parse_args(argv)
+    args.retry = None
+    if args.retry_start:
+        allowed = {"--port", "--game", "--out", "--source", "--timeout", "--visible", "--retry-start"}
+        if any(s.startswith("--") and s.split("=")[0] not in allowed
+               for s in (sys.argv[1:] if argv is None else argv)):
+            p.error("--retry-start inherits the original scenario and measurement settings")
+        try:
+            args.retry = retry_start(args)
+        except (ValueError, KeyError, TypeError, OSError, argparse.ArgumentTypeError) as exc:
+            p.error(f"cannot retry this start. {exc}")
     # One common interval for every entry, including zero-NPC controls.
     # The second hold follows movement and the first crouch at ~10 s.
     if args.duration is None:
