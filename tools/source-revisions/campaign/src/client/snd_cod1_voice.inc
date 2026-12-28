@@ -106,6 +106,15 @@ int S_Cod1VoiceStream(const struct cod1VoiceRequest_s *input){
  SCVOutput *mix=NULL;
  unsigned char *source=NULL;
  int begun=0,retain=0;
+#ifdef COD1_VOICE_TRACE
+ extern int FS_Cod1VoiceProbeFree(void);
+ const char *why="lease";
+ int voices=0,automatic=0,ambient=0,loops=0,legacy=0,music=0,freeSlots=0,bytes=0;
+ int vfsBefore=-1,vfsAfter=-1,readers=0,owned=0,memory=0,rawBytes=0,otherFree=0;
+#define SCV_TRACE_STAGE(label) (why=(label))
+#else
+#define SCV_TRACE_STAGE(label) ((void)0)
+#endif
  if(!input)return -1;r=*input;if(!C1V_RequestValid(&r)||!crit||!snd.s_soundStarted||cls.state!=CA_ACTIVE||!CL_Cod1AmbientAuthorityReady())return -1;
  if(r.operation!=C1V_STREAM_RESET&&(r.incarnation!=scvIncarnation||r.packet.sound.epoch!=scvEpoch||(r.packet.sound.epoch!=SCV_EffectsEpoch()||scvModule!=CL_Cod1AmbientServerId())))return -1;
  if(r.operation==C1V_STREAM_RESET){int previous=scvBusy;uint64_t operation;if(r.incarnation<=scvIncarnation||r.packet.sound.epoch!=SCV_EffectsEpoch())return -1;lock=crit;scvBusy=1;SCV_Advance();operation=scvRevision;Sys_EnterCriticalSection(lock);if(operation==scvRevision&&SCV_ClearOwned()){scvIncarnation=r.incarnation;scvEpoch=r.packet.sound.epoch;scvModule=CL_Cod1AmbientServerId();scvSequence=0;SCV_ResetResults();duration=0;}operation=scvRevision;Sys_LeaveCriticalSection(lock);if(operation!=scvRevision)duration=-1;scvBusy=previous;return duration;}
@@ -130,40 +139,60 @@ int S_Cod1VoiceStream(const struct cod1VoiceRequest_s *input){
       scvTracks[i].request.packet.sound.channel==3&&
       scvTracks[i].request.packet.sound.entity==r.packet.sound.entity){replace=i;break;}
  }
+#ifdef COD1_VOICE_TRACE
+ vfsBefore=FS_Cod1VoiceProbeFree();
+#endif
+ SCV_TRACE_STAGE("sequence");
  if(r.packet.sound.sequence<=scvSequence)goto done;
+ SCV_TRACE_STAGE("displace");
  if(r.packet.sound.channel==3&&(!SCL_DisplaceLoop(&r)||!SCV_Current(&lease)))goto done;
+ SCV_TRACE_STAGE("capacity");
  index=replace;
  if(!index){
   for(i=1;i<=SCV_CAPACITY&&SCV_Reserved(i);i++){}
   if(i>SCV_CAPACITY)goto done;
   index=i;
  }
+ SCV_TRACE_STAGE("open");
  length=FS_Cod1VoiceOpen(r.packet.sound.path,&file,&retain);
+#ifdef COD1_VOICE_TRACE
+ bytes=length;
+#endif
  lease.file=file;
  if(!file||length<44||!SCV_Current(&lease))goto done;
+ SCV_TRACE_STAGE("inspect");
  io.user=&lease;io.current=SCV_Current;io.read_at=SCV_ReadAt;if(!C1V_Inspect(&io,(uint32_t)length,&pcm)||!SCV_Current(&lease))goto done;
+ SCV_TRACE_STAGE("duration");
  rate=(int)((double)pcm.rate*r.packet.sound.pitch+0.5);duration=C1V_Duration(&pcm,rate);if(duration<=0||duration>C1N_MAX_DURATION_MS){duration=-1;goto done;}
+ SCV_TRACE_STAGE("position");
  if(!SCV_Position(&lease,pcm.offset)||!SCV_Current(&lease)){duration=-1;goto done;}
  memset(&pending,0,sizeof(pending));pending.file=file;pending.info.format=1;pending.info.channels=pcm.channels;pending.info.width=pcm.width;pending.info.rate=pcm.rate;pending.info.samples=pcm.frames;pending.samples=pcm.frames;pending.entnum=r.packet.sound.entity;pending.channel=r.packet.sound.channel?CHAN_VOICE:CHAN_AUTO;Q_strncpyz(pending.name,r.packet.sound.path,sizeof(pending.name));
  /* Build the next stream privately. No current channel is consumed
   * for a failed read, a refused allocation or an unsupported WAV. */
+ SCV_TRACE_STAGE("ring-allocation");
  mix=calloc(1,sizeof(*mix));
  if(!mix)goto fail;
+ SCV_TRACE_STAGE("begin");
  Sys_BeginStreamedFile(file,0x10000);begun=1;
  if(!SCV_Current(&lease))goto fail;
  if(!retain||scvFiles>=SCV_FILES){
+  SCV_TRACE_STAGE("owned-allocation");
   if(pcm.bytes>SCV_PCM_LIMIT-scvBytes||!(source=malloc(pcm.bytes)))goto fail;
+  SCV_TRACE_STAGE("owned-read");
   if(Sys_StreamedRead(source,1,(int)pcm.bytes,file)!=(int)pcm.bytes||!SCV_Current(&lease))goto fail;
+  SCV_TRACE_STAGE("owned-close");
   Sys_EndStreamedFile(file);begun=0;
   FS_FCloseFile(file);file=0;pending.file=0;
   if(!SCV_Current(&lease))goto fail;
  }
+ SCV_TRACE_STAGE("replace");
  if(replace){
   after=scvRevision;
   if(!SCV_Close(replace)||scvRevision!=after+1)goto fail;
   lease.revision=scvRevision;
  }
  if(!SCV_Current(&lease))goto fail;
+ SCV_TRACE_STAGE("result");
  resultIndex=SCV_ResultIndex(&r.packet,1);
  if(resultIndex<0)goto fail;
  {
@@ -189,9 +218,39 @@ int S_Cod1VoiceStream(const struct cod1VoiceRequest_s *input){
  if(begun)Sys_EndStreamedFile(file);
  if(file)FS_FCloseFile(file);
  free(source);free(mix);
+#ifdef COD1_VOICE_TRACE
+ if(r.operation==C1V_STREAM_PLAY){
+  if(duration>0)why="play";
+  music=streamingSounds[0].file!=0;
+  for(i=1;i<MAX_STREAMING_SOUNDS;i++){
+   if(SCA_Reserved(i))ambient++;
+   else if(SCL_Reserved(i))loops++;
+   else if(streamingSounds[i].file)legacy++;
+   else otherFree++;
+  }
+  for(i=1;i<=scvUpper;i++)if(SCV_Reserved(i)){
+   ++voices;
+   if(!scvTracks[i].request.packet.sound.channel)++automatic;
+  }
+  freeSlots=SCV_CAPACITY-voices;
+  readers=scvFiles;memory=(int)scvBytes;
+  rawBytes=voices*(int)sizeof(mix->raw);
+  owned=duration>0&&SCV_Reserved(index)&&scvTracks[index].source!=NULL;
+  vfsAfter=FS_Cod1VoiceProbeFree();
+ }
+#endif
  after=scvRevision;Sys_LeaveCriticalSection(lock);
- if(after!=scvRevision)duration=-1;
- scvBusy=0;return duration;
+ if(after!=scvRevision){duration=-1;SCV_TRACE_STAGE("revision");}
+ scvBusy=0;
+#ifdef COD1_VOICE_TRACE
+ if(r.operation==C1V_STREAM_PLAY)
+  Com_Printf("[R227 ENGINE] owner=%u gen=%u seq=%llu ch=%u reason=%s slot=%d replace=%d duration=%d bytes=%d slots=%d voices=%d auto=%d ambient=%d loops=%d legacy=%d free=%d music=%d owned=%d readers=%d pcmBytes=%d rawBytes=%d vfsBefore=%d vfsAfter=%d legacyFree=%d\n",
+   r.packet.sound.entity,r.packet.generation,(unsigned long long)r.packet.sound.sequence,r.packet.sound.channel,
+   why,index,replace,duration,bytes,SCV_CAPACITY,voices,automatic,ambient,loops,legacy,freeSlots,music,
+   owned,readers,memory,rawBytes,vfsBefore,vfsAfter,otherFree);
+#endif
+#undef SCV_TRACE_STAGE
+ return duration;
 }
 /* Native444B30 scans active/paused voices for alias master35; native444DCD
  * and444E6F cap only slave36 after distance gain, before channel/global gain.

@@ -1463,6 +1463,14 @@ int FS_Cod1VoiceOpen(const char *filename,fileHandle_t *file,int *retain){
     return FS_FOpenFileRead(filename,file,qtrue);
 }
 
+#ifdef COD1_VOICE_TRACE
+int FS_Cod1VoiceProbeFree(void){
+    int i,freeCount=0;
+    for(i=1;i<MAX_FILE_HANDLES;i++)if(fsh[i].handleFiles.file.o==NULL)++freeCount;
+    return freeCount;
+}
+#endif
+
 
 /*
 ==============

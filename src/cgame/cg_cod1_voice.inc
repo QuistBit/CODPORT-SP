@@ -58,6 +58,14 @@ int CG_Cod1BriefingElapsed(const entityState_t *s) {
 }
 #include "cg_cod1_subtitle_r240.inc"
 static int CGV_Scope(void){cod1VoiceRequest reset;uint64_t epoch=cgCod1ScriptQuakeEpoch,inc=cgCod1ScriptQuakeIncarnation;int i;if(cgvEpoch==epoch&&cgvIncarnation==inc)return epoch!=0;for(i=0;i<CGV_Limit();i++)CGV_Stop(i,0);memset(cgvTracks,0,sizeof(cgvTracks));memset(&cgvAuto,0,sizeof(cgvAuto));memset(&cgBriefing,0,sizeof(cgBriefing));cgvEpoch=0;cgvSequence=0;cgvCaption=-1;cgvIncarnation=inc;cgvLastTime=cg.time;if(!epoch)return 0;memset(&reset,0,sizeof(reset));reset.operation=C1V_STREAM_RESET;reset.incarnation=inc;reset.packet.sound.epoch=epoch;if(trap_Cod1VoiceStream(&reset)!=0||!CGV_Current(epoch,inc))return 0;cgvEpoch=epoch;return 1;}
+#ifdef COD1_VOICE_TRACE
+static void CGV_Refusal227(const C1NPacket *p,const char *reason,int value){
+ CG_Printf("[R227 CGAME] owner=%u gen=%u seq=%llu ch=%u reason=%s value=%d time=%d\n",
+  p->sound.entity,p->generation,(unsigned long long)p->sound.sequence,p->sound.channel,reason,value,cg.time);
+}
+#else
+#define CGV_Refusal227(packet,reason,value) ((void)0)
+#endif
 static void CG_Cod1VoiceCommand(void){
  char copied[C1V_ARGC][COD1_SS_PATH_BYTES];const char *a[C1V_ARGC];C1VPacket packet;cod1VoiceRequest request;CGVTrack track;uint64_t epoch=cgCod1ScriptQuakeEpoch,inc=cgCod1ScriptQuakeIncarnation;int i,duration,index;C1NIdentity id;const char *translated;
  if(!epoch||trap_Argc()!=C1V_ARGC)return;for(i=0;i<C1V_ARGC;i++){memset(copied[i],0,sizeof(copied[i]));trap_Argv(i,copied[i],sizeof(copied[i]));a[i]=copied[i];if(!CGV_Current(epoch,inc))return;}
@@ -67,18 +75,19 @@ static void CG_Cod1VoiceCommand(void){
     !Q_stricmp(packet.sound.sound.path,"sound/voiceovers/us/training/Training_Foley_01.wav")) {
     CGV_BriefingStart(&packet.sound,inc);
  }
- translated=packet.subtitle[0]?CG_Cod1LocaleLookupSubtitle(packet.subtitle):"";if((packet.subtitle[0]&&(!translated||!*translated))||cg.time<0||cg.time>INT_MAX-C1N_MAX_DURATION_MS){CGV_Report(&packet.sound,0,'f');return;}if(!CGV_Current(epoch,inc))return;
+ translated=packet.subtitle[0]?CG_Cod1LocaleLookupSubtitle(packet.subtitle):"";if((packet.subtitle[0]&&(!translated||!*translated))||cg.time<0||cg.time>INT_MAX-C1N_MAX_DURATION_MS){CGV_Refusal227(&packet.sound,"subtitle-or-clock",0);CGV_Report(&packet.sound,0,'f');return;}if(!CGV_Current(epoch,inc))return;
  id=C1N_PacketIdentity(&packet.sound);
  index=(int)id.entity;
  if(!packet.sound.sound.channel){
   index=C1V_AutoOpen(&cgvAuto,&id);
-  if(index<0){CGV_Report(&packet.sound,0,'f');return;}
+  if(index<0){CGV_Refusal227(&packet.sound,"auto-full",0);CGV_Report(&packet.sound,0,'f');return;}
   index+=C1V_ENTITY_TRACKS;
  }
   memset(&request,0,sizeof(request));request.operation=C1V_STREAM_PLAY;request.incarnation=inc;request.packet=packet.sound;request.mix_mode=packet.mix_mode;request.slave_cap=packet.slave_cap;
  duration=trap_Cod1VoiceStream(&request);
  if(!CGV_Current(epoch,inc))return;
  if(duration<=0||duration>C1N_MAX_DURATION_MS){
+  CGV_Refusal227(&packet.sound,"stream-play",duration);
   if(!packet.sound.sound.channel)C1V_AutoClose(&cgvAuto,&id);
   CGV_Report(&packet.sound,0,'f');return;
  }
@@ -107,7 +116,10 @@ void CG_Cod1VoiceFrame(void){int i,status;uint64_t epoch=cgCod1ScriptQuakeEpoch,
   if(!status){
    CGV_Clear(i);
    CGV_Report(&old.request.packet,old.duration,'f');
-  }else if(status<0||cg.time-old.start>old.duration+2000)CGV_Stop(i,1);
+  }else if(status<0||cg.time-old.start>old.duration+2000){
+   CGV_Refusal227(&old.request.packet,status<0?"stream-status":"timeout",status);
+   CGV_Stop(i,1);
+  }
   if(!CGV_Current(epoch,inc))return;
  }
 }
@@ -116,3 +128,6 @@ void CG_Cod1VoiceSubtitleDraw(void){const char*text;CGVTrack*t;
  if((!t->active&&!t->loadedCaption)||!CGV_Current(t->request.packet.sound.epoch,t->request.incarnation)||cg.time<t->start||cg.time-t->start>=t->duration)return;
  text=CG_Cod1LocaleLookupSubtitle(t->subtitle);if(text)CS240_SubtitleDraw(text);
 }
+#ifndef COD1_VOICE_TRACE
+#undef CGV_Refusal227
+#endif

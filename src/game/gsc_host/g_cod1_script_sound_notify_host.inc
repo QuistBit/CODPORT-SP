@@ -283,6 +283,10 @@ void G_Cod1GscVoiceReply(int clientNum){
        (unsigned)expected.entity,(unsigned long long)expected.sequence);
    return;
   }
+#ifdef COD1_VOICE_TRACE
+  G_Printf("[R227 GAME] cancelled owner=%u gen=%u seq=%llu waiting=%d notify=%d tick=%d\n",
+      expected.entity,expected.generation,(unsigned long long)expected.sequence,side->pending.pending,side->voiceHasNotify,level.time);
+#endif
   side->voiceFailed=1;C1N_Reset(&side->pending);return;
  }
  if(!side->voiceHasNotify && side->pendingSeparate){side->voiceActive=0;return;}

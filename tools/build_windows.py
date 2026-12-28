@@ -63,6 +63,8 @@ def main():
                         help="Use the matched campaign ENGINE/GAME 86 and CGAME/UI 61 source revisions.")
     parser.add_argument("--actor-profile", action="store_true",
                         help="Instrument a --campaign build for the actor benchmark.")
+    parser.add_argument("--voice-trace", action="store_true",
+                        help="Log finite voice admission and cancellations in --campaign.")
     parser.add_argument("--campaign-route", action="store_true",
                         help="Include local campaign command capture and replay in --actor-profile.")
     parser.add_argument("--actor-hot", action="store_true",
@@ -74,6 +76,8 @@ def main():
     parser.add_argument("--openal", type=Path,
                         help="Copy an x86 OpenAL Soft DLL to bin/soft_oal.dll for the launcher.")
     args = parser.parse_args()
+    if args.voice_trace and not args.campaign:
+        parser.error("--voice-trace requires --campaign")
     if args.actor_profile and not args.campaign:
         parser.error("--actor-profile requires --campaign")
     if args.campaign_route and not args.actor_profile:
@@ -166,6 +170,8 @@ def main():
             sources = [inputs / path for path in group["sources"]]
             flags = ["/I" + str(inputs / flag[2:]) if flag.startswith("/I") else flag
                      for flag in group["flags"]]
+            if args.voice_trace and name in ("wolf", "game", "cgame"):
+                flags.append("/DCOD1_VOICE_TRACE=1")
             flags.extend(["/MP2", "/sourceDependencies", str(dependencies)])
             run("cl.exe", flags + [str(path) for path in sources], objdir, f"compile-{index}")
         objects = [str(objdir / (Path(path).stem + ".obj")) for path in target["objects"]]

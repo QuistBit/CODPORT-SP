@@ -36,13 +36,15 @@ def check(ok, where):
 
 def check_flags(builder):
     for options in (["--actor-profile"], ["--campaign", "--actor-hot"],
-                    ["--campaign", "--actor-no-memory"], ["--campaign", "--campaign-route"]):
+                    ["--campaign", "--actor-no-memory"], ["--campaign", "--campaign-route"],
+                    ["--voice-trace"]):
         error = io.StringIO()
         with patch.object(sys, "argv", ["build_windows.py", *options]), contextlib.redirect_stderr(error):
             try:
                 builder.main()
             except SystemExit as exc:
-                check(exc.code == 2 and "--actor-profile" in error.getvalue(), str(options))
+                required = "--campaign" if "--voice-trace" in options else "--actor-profile"
+                check(exc.code == 2 and required in error.getvalue(), str(options))
             else:
                 raise AssertionError(f"accepted invalid options: {options}")
 
@@ -92,6 +94,8 @@ def check_recipe(builder, build, options, msvc, *, campaign=True):
     def observe(tool, args, directory, label):
         name = directory.name
         if tool == "cl.exe":
+            tracing = "--voice-trace" in options and name in MODULES
+            check(args.count("/DCOD1_VOICE_TRACE=1") == int(tracing), ("trace flag", name, label))
             # A different group must never restore a shorter command
             # ring, a displaced client_t, or a stale public game API.
             for rel in ("src/client/client.h", "src/server/server.h", "src/qcommon/qcommon.h",
@@ -199,7 +203,7 @@ def main():
     with tempfile.TemporaryDirectory() as output:
         check_recipe(builder, Path(output).resolve(), [], args.msvc, campaign=False)
     for options in ([], ["--actor-profile"], ["--actor-profile", "--actor-hot", "--actor-no-memory"],
-                    ["--actor-profile", "--campaign-route"]):
+                    ["--actor-profile", "--campaign-route"], ["--voice-trace"]):
         with tempfile.TemporaryDirectory() as output:
             check_recipe(builder, Path(output).resolve(), options, args.msvc)
     print("PASS actor profile Windows recipes")
