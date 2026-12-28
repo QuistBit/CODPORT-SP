@@ -43,6 +43,14 @@ static const char *rows[] = {
     "[GSC_TICK] map=training active=1 time=250 step=50 n=1 due=1 split=0 total_us=500.000 publish_us=50.000 idle_us=0.000 idle_n=0 segments=1 max_segment_us=500.000 partial_calls=0\n",
     "[GSC_TICK] map=training active=1 time=300 step=50 n=1 due=1 split=1 total_us=2100.000 publish_us=100.000 idle_us=0.000 idle_n=0 segments=3 max_segment_us=900.000 partial_calls=0\n"
 };
+static const char *drawRows[] = {
+    "[GSC_FRAME] map=training time=300 frame=17 wall_us=25000.000 slice_us=0.000 service_us=0.000 yields=0 closed=0 idle_n=0\n",
+    "[GSC_FRAME] map=training time=300 frame=18 wall_us=2050.000 slice_us=800.000 service_us=50.000 yields=2 closed=0 idle_n=1\n",
+    "[GSC_TICK] map=training active=1 time=350 step=50 n=1 due=2 split=1 total_us=2000.000 publish_us=0.000 idle_us=50.000 idle_n=1 segments=3 max_segment_us=1200.000 partial_calls=0\n",
+    "[GSC_TICK] map=training active=1 time=400 step=50 n=2 due=2 split=0 total_us=800.000 publish_us=100.000 idle_us=0.000 idle_n=0 segments=1 max_segment_us=800.000 partial_calls=0\n",
+    "[GSC_FRAME] map=training time=400 frame=19 wall_us=4000.000 slice_us=2000.000 service_us=0.000 yields=0 closed=2 idle_n=0\n",
+    "[GSC_FRAME_INVALID] server segment outside frame 20\n"
+};
 static int emitted;
 static void Com_Printf(const char *format, ...) {
     char text[512];
@@ -50,10 +58,10 @@ static void Com_Printf(const char *format, ...) {
     va_start(args, format);
     vsnprintf(text, sizeof(text), format, args);
     va_end(args);
-    if(emitted==4)assert(!strcmp(text,"[GSC_FRAME] map=training time=250 frame=17 wall_us=25000.000\n"));
-    else assert(emitted < 4 && !strcmp(text, rows[emitted]));
+    if(emitted>=4)assert(emitted<10 && !strcmp(text,drawRows[emitted-4]));
+    else assert(!strcmp(text,rows[emitted]));
     ++emitted;
-    fputs(text, stdout);
+    if(emitted!=10)fputs(text, stdout);
 }
 
 #include "../../src/server/sv_tick_profile.inc"
@@ -109,10 +117,37 @@ int main(void) {
     enabled.integer=0;assert(!SV_ProfileFrameStart());
     enabled.integer=1;
     {
-        uint64_t entry=SV_ProfileFrameStart();
+        uint64_t entry;
+        svs.time=300;entry=SV_ProfileFrameStart();
         clockUS+=25000;
         client.state=0;SV_ProfileFrameEnd(entry,16);assert(emitted==4);
-        client.state=CS_ACTIVE;SV_ProfileFrameEnd(entry,17);
+        client.state=CS_ACTIVE;entry=SV_ProfileFrameStart();
+        clockUS+=25000;SV_ProfileFrameEnd(entry,17);
+        SV_ProfileFrameEnd(entry,17);assert(emitted==5);
+
+        /* The next tick spans two frames. Idle service belongs to the first
+         * draw only. The second draw closes both the carried and a fresh tick. */
+        entry=SV_ProfileFrameStart();
+        sv.timeResidual=0;
+        SV_TickOpen(SV_TickEntry(),50);clockUS+=35;publish(15);
+        sv.timeResidual=10;clockUS+=100;
+        SV_TickOpenPartial(SV_TickEntry(),50);clockUS+=250;SV_TickYield();
+        clockUS+=900;
+        SV_TickOpenPartial(SV_TickEntry(),50);clockUS+=550;SV_TickYield();
+        clockUS+=200;SV_ProfileFrameEnd(entry,18);
+        entry=SV_ProfileFrameStart();clockUS+=1000;
+        sv.timeResidual=100;SV_TickOpen(SV_TickEntry(),50);
+        clockUS+=1200;SV_TickNext(400);
+        clockUS+=700;publish(100);
+        svs.time=400;clockUS+=1000;
+        SV_ProfileFrameEnd(entry,19);
+
+        entry=SV_ProfileFrameStart();
+        sv.timeResidual=10;SV_TickOpenPartial(SV_TickEntry(),50);
+        clockUS+=250;SV_TickYield();
+        svTickProbe.start=clockUS-1;
+        clockUS+=50;SV_TickYield();
+        SV_ProfileFrameEnd(entry,20);
     }
-    return emitted != 5;
+    return emitted != 10;
 }

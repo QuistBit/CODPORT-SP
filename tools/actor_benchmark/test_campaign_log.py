@@ -64,6 +64,37 @@ class ConsoleTimingTests(unittest.TestCase):
                 self.assertNotIn("completed_ms", q["worst"][1])
                 self.assertEqual(q["worst"][1]["unmatched"], reason)
 
+    def test_exact_server_segments_cross_draws(self):
+        def sliced(t, n, active, closed, yields=0, idle=0):
+            return frame(t, n)[:-1] + (
+                f" slice_us={active}.000 service_us={idle}.000 yields={yields}"
+                f" closed={closed} idle_n={int(bool(idle))}\n").encode()
+
+        start = tick(500) + sliced(500, 48, 1000, 1)
+        first = sliced(500, 49, 800, 0, 2, 50)
+        finish = (tick(550, 2000, due=2).replace(b"split=0", b"split=1").replace(
+            b"segments=1", b"segments=3") + tick(600, 800, due=2, n=2) +
+            sliced(600, 50, 2000, 2).replace(b"17500.125", b"23900.500"))
+        result = parse(start + first + finish)["observed"]["frame_work"]
+        self.assertEqual(result["unmatched"]["split_tick"], 1)
+        self.assertEqual(result["segments"]["closed_ticks"], 3)
+        self.assertEqual(result["segments"]["by_closed"], {"0": 1, "1": 1, "2": 1})
+        self.assertEqual(result["segments"]["with_yields"], 1)
+        self.assertAlmostEqual(result["segments"]["simulation_ms"]["sum"], 3.8)
+        self.assertAlmostEqual(result["segments"]["service_ms"]["sum"], .05)
+        top = result["worst"][0]
+        self.assertEqual(top["segments"]["simulation_ms"], 2.)
+        self.assertAlmostEqual(top["segments"]["other_ms"], 21.9005)
+        self.assertNotIn("completed_ms", top)
+        for extra in (sliced(500, 49, 18000, 0, 1), sliced(500, 49, 800, 0),
+                      sliced(500, 49, 800, 2), sliced(500, 49, 17000, 0, 1, 600),
+                      tick(550, 1200) + sliced(550, 49, 800, 1),
+                      first + finish.replace(b"slice_us=2000", b"slice_us=805"),
+                      frame(500, 49), first.replace(b"idle_n=1", b"idle_n=0"),
+                      first.replace(b" service_us=50.000", b"")):
+            with self.subTest(payload=extra), self.assertRaises(ValueError):
+                parse(start + extra)
+
     def test_matched_deployment(self):
         rows = [b"[CODPORT] WolfSP engine E0737 (campaign)\r\n", b"MODE: -1, 960 x 540 windowed hz:60\n",
                 b"GL_RENDERER: llvmpipe\n"]

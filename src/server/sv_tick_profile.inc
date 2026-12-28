@@ -78,16 +78,56 @@ static double SV_TickUsec(uint64_t ticks) {
     return (double)ticks*1000000.0/(double)svTickProbe.frequency;
 }
 
-/* A display-loop sample includes cap/event waits, all due ticks,
- * presentation and log publication. Never add it to GSC_TICK. */
-uint64_t SV_ProfileFrameStart(void) {
+/* Timings belong to two independent views. The tick may carry work over
+ * several draws. The display frame owns only nonoverlapping segments that
+ * actually ran between its two clock readings. Keep no-tick service distinct
+ * from partial simulation. Diagnostic formatting is outside this sum. */
+static struct {
+    uint64_t start, lastEnd, simulation, service;
+    unsigned yields, closed, idle;
+    int invalid;
+} svProfileDraw;
+
+static uint64_t SV_ProfileDrawClock(void) {
     return svGscTickProfile && svGscTickProfile->integer && !svTickProbe.badClock ? SV_TickClock() : 0;
 }
+uint64_t SV_ProfileFrameStart(void) {
+    uint64_t start=SV_ProfileDrawClock();
+    memset(&svProfileDraw,0,sizeof(svProfileDraw));
+    svProfileDraw.start=svProfileDraw.lastEnd=start;
+    return start;
+}
+static void SV_ProfileSegment(uint64_t end,int yielding) {
+    uint64_t begin=svTickProbe.start;
+    if(!svProfileDraw.start)return;
+    if(begin<svProfileDraw.lastEnd || end<begin) {
+        svProfileDraw.invalid=1;
+        return;
+    }
+    svProfileDraw.lastEnd=end;
+    if(!yielding && !svTickProbe.due) {
+        svProfileDraw.service+=end-begin;
+        ++svProfileDraw.idle;
+    } else {
+        svProfileDraw.simulation+=end-begin;
+        if(yielding)++svProfileDraw.yields;
+        else ++svProfileDraw.closed;
+    }
+}
 void SV_ProfileFrameEnd(uint64_t start,int number) {
-    uint64_t end=SV_ProfileFrameStart();
-    if(!start || !end || end<start || !sv_mapname || !svs.clients || svs.clients[0].state!=CS_ACTIVE)return;
-    Com_Printf("[GSC_FRAME] map=%s time=%d frame=%d wall_us=%.3f\n",
-        sv_mapname->string,svs.time,number,SV_TickUsec(end-start));
+    uint64_t end=SV_ProfileDrawClock();
+    if(!start || start!=svProfileDraw.start)return;
+    svProfileDraw.start=0;
+    if(!end || !sv_mapname || !svs.clients || svs.clients[0].state!=CS_ACTIVE)return;
+    if(svProfileDraw.invalid || end<svProfileDraw.lastEnd) {
+        Com_Printf("[GSC_FRAME_INVALID] server segment outside frame %d\n",number);
+        return;
+    }
+    Com_Printf("[GSC_FRAME] map=%s time=%d frame=%d wall_us=%.3f"
+               " slice_us=%.3f service_us=%.3f yields=%u closed=%u idle_n=%u\n",
+        sv_mapname->string,svs.time,number,SV_TickUsec(end-start),
+        SV_TickUsec(svProfileDraw.simulation),SV_TickUsec(svProfileDraw.service),
+        svProfileDraw.yields,svProfileDraw.closed,svProfileDraw.idle);
 }
 
 static void SV_TickReport(uint64_t end,uint64_t publish) {
@@ -96,6 +136,7 @@ static void SV_TickReport(uint64_t end,uint64_t publish) {
         Com_Printf("[GSC_TICK_INVALID] incomplete clock segment\n");
         return;
     }
+    SV_ProfileSegment(end,0);
     span=end-svTickProbe.start;
     total=svTickProbe.carried+span;
     if(!svTickProbe.due) {
@@ -135,6 +176,7 @@ static void SV_TickYield(void) {
         return;
     }
     if(now-svTickProbe.start>svTickProbe.longest)svTickProbe.longest=now-svTickProbe.start;
+    SV_ProfileSegment(now,1);
     ++svTickProbe.segments;
     svTickProbe.carried+=now-svTickProbe.start;
     svTickProbe.start=0;

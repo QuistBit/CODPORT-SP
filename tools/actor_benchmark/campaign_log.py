@@ -20,7 +20,9 @@ US = r"[0-9]{1,12}(?:\.[0-9]{1,6})?"
 TICK = re.compile(rf"\[GSC_TICK\] map=({MAP}) active=([01]) time=({CLOCK}) step=(\d+) "
                   rf"n=(\d+) due=(\d+) split=(\d+) total_us=({US}) publish_us=({US}) "
                   rf"idle_us=({US}) idle_n=(\d+) segments=(\d+) max_segment_us=({US}) partial_calls=(\d+)")
-FRAME = re.compile(rf"\[GSC_FRAME\] map=({MAP}) time=({CLOCK}) frame=({CLOCK}) wall_us=({US})")
+FRAME = re.compile(rf"\[GSC_FRAME\] map=({MAP}) time=({CLOCK}) frame=({CLOCK}) wall_us=({US})"
+                   rf"(?: slice_us=({US}) service_us=({US}) yields=([0-9]{{1,10}}) closed=([0-9]{{1,10}})"
+                   rf" idle_n=([0-9]{{1,10}}))?")
 DEPLOY = re.compile(r"^(?:\^[0-9])?\s*SWAP PARACHUTES\s*$")
 PLATFORMS = ("windows-x86", "steam-deck", "droiddeck-fex", "other")
 
@@ -83,7 +85,7 @@ def read_log(data, wanted):
         stamp = int(m[3] if step else m[2])
         if step:
             if window is None or (window["ticks"] and stamp <= window["ticks"][-1][0]):
-                window = {"ticks": [], "frames": [], "tick_ends": [], "deploy": [],
+                window = {"ticks": [], "frames": [], "tick_ends": [], "slices": [], "deploy": [],
                           "meta": meta.copy()}
                 records.append(window)
             dt, n, due, split = map(int, m.group(4, 5, 6, 7))
@@ -99,6 +101,26 @@ def read_log(data, wanted):
             wall = float(m[4])
             if not wall:
                 errors.append(ix)
+            part = None
+            if m[5] is not None:
+                active, service = map(float, m.group(5, 6))
+                yields, closed, idle_n = map(int, m.group(7, 8, 9))
+                if (active+service > wall+.0011 or (not idle_n and service) or
+                        (not yields and not closed and active)):
+                    errors.append(ix)
+                if window["frames"] and window["frames"][-1][2]+1 == int(m[3]):
+                    completed = window["ticks"][window["tick_ends"][-1]:]
+                    # Split ticks bring work from preceding frames. Every unsplit
+                    # tick here is wholly contained, as is each final publication.
+                    lower = sum(t[6] if t[5] else t[1] for t in completed)
+                    if closed != len(completed) or lower > active+.001*(1+closed):
+                        errors.append(ix)
+                part = dict(simulation_ms=active*.001, service_ms=service*.001,
+                            other_ms=max(0., wall-active-service)*.001,
+                            yields=yields, closed=closed, idle_n=idle_n)
+            if window["slices"] and (window["slices"][-1] is None) != (part is None):
+                errors.append(ix)
+            window["slices"].append(part)
             window["frames"].append((stamp, wall, int(m[3])))
             window["tick_ends"].append(len(window["ticks"]))
     return records, errors
@@ -137,6 +159,8 @@ def completed_steps(record, start, stop, limit=5):
         if not start <= stamp < stop:
             continue
         row = dict(frame=number, time_ms=stamp, wall_ms=wall*.001)
+        if record["slices"][i] is not None:
+            row["segments"] = record["slices"][i]
         samples.append(row)
         first = ends[i-1] if i else 0
         steps = record["ticks"][first:ends[i]]
@@ -160,8 +184,17 @@ def completed_steps(record, start, stop, limit=5):
     if not samples:
         return None
     samples.sort(key=lambda s: -s["wall_ms"])
-    return dict(frames=len(samples), by_completed_ticks=dict(sorted(groups.items())),
-                unmatched=dict(sorted(skipped.items())), worst=samples[:limit])
+    result = dict(frames=len(samples), by_completed_ticks=dict(sorted(groups.items())),
+                  unmatched=dict(sorted(skipped.items())), worst=samples[:limit])
+    if "segments" in samples[0]:
+        parts = [s["segments"] for s in samples]
+        result["segments"] = {
+            "frames": len(parts),
+            "with_yields": sum(bool(p["yields"]) for p in parts),
+            "closed_ticks": sum(p["closed"] for p in parts),
+            "by_closed": dict(sorted(Counter(str(p["closed"]) for p in parts).items())),
+            **{k: stats([p[k] for p in parts], 1.) for k in ("simulation_ms", "service_ms", "other_ms")}}
+    return result
 
 
 def interval(record, start, stop):
