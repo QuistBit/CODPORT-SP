@@ -286,6 +286,67 @@ static void reject(const char *field,int expected){
     assert(!ok && runtime.error[0] && writes==expected);
     ++checks;
 }
+/* The task runs on slot 5. Slot 7 is a distinct actor, so retirement
+ * of that receiver must not be mistaken for cancellation of self. */
+static int point,action,hits,oldOwner;
+static GscEntityRef *pendingRead;
+static GscEntityFieldHost savedHost;
+static int observing(void *u,const GscEntityRef *q,const char *n,GscEntityRef *out,
+    char *e,size_t size){
+    pendingRead=out;
+    return savedHost.read_reference(u,q,n,out,e,size);
+}
+static int switching(void *u,const GscEntityRef *q){
+    int slot=(int)q->slot;
+    if(!hits && ((point<2 && !slot && writes==point) ||
+        (point==2 && slot==7 && writes==1) || (point==3 && !slot && pendingRead))){
+        hits++;
+        switch(action){
+        case 0:receiver.entity.slot=5;break;
+        case 1:target.entity.slot=5;break;
+        case 2:receiver.entity.generation++;break;
+        case 3:target.entity.generation++;break;
+        case 4:oldOwner=1;break;
+        case 5:runtime.entities.validate=validate;break;
+        case 6:runtime.executing_task->serial++;break;
+        case 7:target.kind=V_ARRAY;break;
+        case 8:receiver.kind=V_LEVEL;break;
+        case 9:cancelTask();break;
+        case 10:assert(pendingRead);pendingRead->slot=5;break;
+        default:assert(0);
+        }
+    }
+    return validate(u,q) && !(slot==7 && oldOwner);
+}
+static void switchProbe(int native,int mode){
+    for(point=0;point<3;point++)for(action=0;action<10;action++){
+        prepare(native,mode,0,0);
+        hits=oldOwner=0;
+        receiver.entity.slot=7;
+        runtime.entities.validate=runtime.readonly_entity_validate=switching;
+        if(action==9){
+            int ok=writeTarget(name);
+            if(!ok || runtime.executing_task->status!=TASK_DEAD || runtime.error[0] || writes!=(point!=0))
+                fprintf(stderr,"cancellation mode=%d native=%d point=%d ok=%d dead=%d writes=%d error=%s\n",
+                        mode,native,point,ok,runtime.executing_task->status==TASK_DEAD,writes,runtime.error);
+            assert(ok && runtime.executing_task->status==TASK_DEAD && !runtime.error[0] && writes==(point!=0));
+        }else reject(name,point!=0);
+        assert(hits==1);
+    }
+    for(int k=0;k<2;k++){
+        Value result={0};
+        prepare(native,mode,0,0);
+        receiver.entity.slot=7;
+        assert(writeTarget(name) && writes==1);
+        hits=oldOwner=0;point=3;action=k?10:0;
+        savedHost=runtime.entity_fields;
+        runtime.entity_fields.read_reference=observing;
+        runtime.entities.validate=runtime.readonly_entity_validate=switching;
+        assert(!state_field_read(&runtime,&receiver,name,52,&result) && runtime.error[0] &&
+               !runtime.entity_field_busy && hits==1 && result.kind==V_UNDEFINED);
+        pendingRead=NULL;
+    }
+}
 static void trial(int native,int mode){
     int i;
 #define RESET prepare(native,mode,0,0)
@@ -329,7 +390,10 @@ static void trial(int native,int mode){
 int main(void){
     int mode;
     checkGame();
-    for(mode=0;mode<3;mode++){trial(0,mode);trial(1,mode);}
+    for(mode=0;mode<3;mode++){
+        trial(0,mode);trial(1,mode);
+        switchProbe(0,mode);switchProbe(1,mode);
+    }
     printf("PASS VM and Session reference assignment through all three providers, refusals=%u\n",checks);
     return 0;
 }

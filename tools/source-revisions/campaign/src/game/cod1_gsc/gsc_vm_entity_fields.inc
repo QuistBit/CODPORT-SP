@@ -136,7 +136,8 @@ static int entity_field_read(GscRuntime *r,const GscEntityRef *owner,const char 
 }
 static int entity_field_read_reference(GscRuntime *r,const GscEntityRef *owner,
     const char *name,int line,Value *out,int *checked) {
-    GscEntityRef borrowed=*owner,target={0,0,0};
+    const GscEntityRef original=*owner;
+    GscEntityRef borrowed=original,target={0,0,0},selected;
     Value result;
     char field[128],error[256]={0};
     int ok,present,live=1;
@@ -155,14 +156,18 @@ static int entity_field_read_reference(GscRuntime *r,const GscEntityRef *owner,
         r->entity_field_busy=0;
         return rfail(r,line,"native entity reference read refused: %s (field=%s)",error,name);
     }
+    selected=target;
     present=target.epoch || target.slot || target.generation;
     if(present)
-        live=target.epoch==owner->epoch && target.generation && state_entity_live(r,&target)==1;
+        live=selected.epoch==original.epoch && selected.generation && state_entity_live(r,&selected)==1;
     r->entity_field_busy=0;
-    if(!entity_task_current(r) || entity_field_finish(r,owner,line,checked)!=1)return 0;
+    if(!entity_task_current(r) || entity_field_finish(r,&original,line,checked)!=1)return 0;
+    if(!state_ref_equal(owner,&original) || !state_ref_equal(&borrowed,&original) ||
+       !state_ref_equal(&target,&selected))
+        return rfail(r,line,"native reference changed during validation");
     if(!live)return rfail(r,line,"native entity reference is stale or outside the receiver map");
     memset(&result,0,sizeof(result));
-    if(present){result.kind=V_ENTITY;result.entity=target;}
+    if(present){result.kind=V_ENTITY;result.entity=selected;}
     *out=result;
     return 1;
 }
@@ -206,47 +211,74 @@ static int entity_field_write(GscRuntime *r,const GscEntityRef *owner,const char
 
 /* Reference operands are values with allocation identity. Object type 7
  * in the scalar bridge also covers arrays and structs and carries no owner. */
-static int entity_field_write_reference(GscRuntime *r,const GscEntityRef *owner,
+/* A target validator can invalidate the receiver, or change a borrowed
+ * operand through another alias. Seal both values and the selected hosts
+ * for this call only. A retired task must never reread its stack operands. */
+typedef struct {
+    const Task *task;
+    uint64_t serial;
+    const Value *object,*value;
+    const char *name;
+    GscEntityRef owner,target;
+    GscEntityFieldHost fields;
+    int (*validate)(void *,const GscEntityRef *);
+    void *user;
+    char field[128];
+} EntityReferenceWrite;
+static int entity_reference_same(const GscRuntime *r,const EntityReferenceWrite *w) {
+    return r->executing_task==w->task &&
+           (!w->task || (w->task->status!=TASK_DEAD && w->task->serial==w->serial)) &&
+           r->entity_fields_enabled && !memcmp(&r->entity_fields,&w->fields,sizeof(w->fields)) &&
+           r->entities.validate==w->validate && r->entities.user==w->user &&
+           w->object->kind==V_ENTITY && w->value->kind==V_ENTITY &&
+           state_ref_equal(&w->owner,&w->object->entity) && state_ref_equal(&w->target,&w->value->entity) &&
+           !memcmp(w->name,w->field,strlen(w->field)+1);
+}
+static int entity_reference_fence(GscRuntime *r,const EntityReferenceWrite *w,int line) {
+    int live=state_entity_live(r,&w->target),finished,fast=0;
+    if(r->error[0] || !entity_task_current(r))return r->error[0]?-1:-2;
+    if(live!=1 || !entity_reference_same(r,w))
+        return rfail(r,line,"native reference write lost its target, owner or provider");
+    /* Revalidate the original receiver after the target callback. The
+     * GAME provider binds both current Sentients again at publication. */
+    finished=entity_field_finish(r,&w->owner,line,&fast);
+    if(finished!=1)return finished;
+    if(fast && !entity_task_current(r))return r->error[0]?-1:-2;
+    return entity_reference_same(r,w) || rfail(r,line,"native reference operands changed during receiver validation");
+}
+static int entity_field_write_reference(GscRuntime *r,const Value *object,
     const char *name,const Value *value,int line) {
-    const GscEntityFieldHost host=r->entity_fields;
-    GscEntityRef receiver=*owner,target;
+    EntityReferenceWrite w;
+    GscEntityRef receiver,target;
     char field[128],error[256]={0};
-    int ok,finished,live;
+    int ok,finished;
 
-    if(!host.write_reference)
+    if(!r->entity_fields.write_reference)
         return rfail(r,line,"native entity reference field is read-only");
-    if(value->kind!=V_ENTITY || !value->entity.generation || value->entity.epoch!=receiver.epoch)
+    if(object->kind!=V_ENTITY || value->kind!=V_ENTITY || !value->entity.generation ||
+       value->entity.epoch!=object->entity.epoch)
         return rfail(r,line,"native reference write requires an entity from the receiver map");
-    target=value->entity;
-    str_copy(field,sizeof(field),name);
+    w.task=r->executing_task;w.serial=w.task?w.task->serial:0;
+    w.fields=r->entity_fields;w.validate=r->entities.validate;w.user=r->entities.user;
+    w.object=object;w.value=value;w.name=name;
+    w.owner=object->entity;w.target=value->entity;
+    str_copy(w.field,sizeof(w.field),name);
     if(!entity_field_begin(r,line))return 0;
-    live=state_entity_live(r,&target);
-    if(r->error[0] || !entity_task_current(r)){
-        r->entity_field_busy=0;
-        return !r->error[0];
+    finished=entity_reference_fence(r,&w,line);
+    if(finished==1){
+        receiver=w.owner;target=w.target;
+        str_copy(field,sizeof(field),w.field);
+        ok=w.fields.write_reference(w.fields.user,&receiver,field,&target,error,sizeof(error));
+        error[sizeof(error)-1]=0;
+        if(r->error[0] || !entity_task_current(r))
+            finished=r->error[0]?-1:-2;
+        else if(ok!=1 || !state_ref_equal(&w.owner,&receiver) || !state_ref_equal(&w.target,&target) ||
+                memcmp(field,w.field,strlen(w.field)+1) || !entity_reference_same(r,&w))
+            finished=rfail(r,line,"native entity reference write refused: %s (field=%s owner=%u/%u target=%u/%u)",
+                error,w.field,(unsigned)w.owner.slot,(unsigned)w.owner.generation,
+                (unsigned)w.target.slot,(unsigned)w.target.generation);
+        else finished=entity_reference_fence(r,&w,line);
     }
-    if(live!=1 || !r->entity_fields_enabled || memcmp(&r->entity_fields,&host,sizeof(host))){
-        r->entity_field_busy=0;
-        return rfail(r,line,"native reference write lost its target or provider");
-    }
-    ok=host.write_reference(host.user,&receiver,field,&target,error,sizeof(error));
-    error[sizeof(error)-1]=0;
-    if(r->error[0] || !entity_task_current(r)){
-        r->entity_field_busy=0;
-        return !r->error[0];
-    }
-    if(ok!=1 || !state_ref_equal(owner,&receiver) || !state_ref_equal(&value->entity,&target) ||
-       !memchr(field,0,sizeof(field)) || strcmp(field,name) ||
-       !r->entity_fields_enabled || memcmp(&r->entity_fields,&host,sizeof(host))){
-        r->entity_field_busy=0;
-        return rfail(r,line,"native entity reference write refused: %s (field=%s owner=%u/%u target=%u/%u)",
-            error,name,(unsigned)owner->slot,(unsigned)owner->generation,
-            (unsigned)value->entity.slot,(unsigned)value->entity.generation);
-    }
-    live=state_entity_live(r,&target);
     r->entity_field_busy=0;
-    if(r->error[0] || !entity_task_current(r))return !r->error[0];
-    if(live!=1)return rfail(r,line,"native reference write retired its target");
-    finished=entity_field_finish(r,owner,line,NULL);
     return finished==1 || finished==-2;
 }
