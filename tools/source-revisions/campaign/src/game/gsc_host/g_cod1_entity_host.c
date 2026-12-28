@@ -2291,6 +2291,14 @@ static int BodyModelBind(const C1BodyBind*in,int(*current)(void*),void*ctx){
 
 #include "g_cod1_pose_ground.inc"
 #include "g_cod1_actor_map_death.inc"
+/* This is a gate for sharing the registry comparison, not item validation.
+ * The ordinary Actor, corpse and runtime model checks still run. Require
+ * their callback-free negative paths even for stale or overlapping data. */
+int G_Cod1WeaponItemReadersIdle(unsigned slot){
+ return slot>=MAX_CLIENTS&&slot<ENTITYNUM_MAX_NORMAL&&!cod1ActorByEntity[slot]&&!cod1SentientByEntity[slot]&&
+  !cod1MapTrees.bodyByEntity[slot]&&!scriptModelThreads[slot].born;
+}
+
 /* One key for the body record and the bound model. No Actor lease or
  * simulation permission follows from this key. It is local to GAME. */
 typedef struct {

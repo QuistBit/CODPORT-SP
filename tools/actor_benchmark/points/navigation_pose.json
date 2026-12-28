@@ -99,13 +99,13 @@
   },
   {
     "path": "game/g_cod1_health_mask.inc",
-    "name": "Cod1HealthCurrent",
+    "name": "Cod1HealthCurrentRun",
     "group": "PathNodes",
     "actor": "(ref?(int)(ref->slot):-1)"
   },
   {
     "path": "game/g_cod1_health_mask.inc",
-    "name": "Cod1HealthReadResource",
+    "name": "Cod1HealthReadResourceRun",
     "group": "PathNodes",
     "actor": "(ref?(int)(ref->slot):-1)",
     "metrics": [
@@ -851,6 +851,20 @@
       {
         "anchor": " /* Earlier dynamic radiantName rows affect original first-match dispatch. */",
         "before": "C1PERF_WORK(\"weapon_registry_pass\",1); C1PERF_WORK(\"weapon_registry_rows\",count);"
+      }
+    ]
+  },
+  {
+    "path": "game/g_cod1_weapon_mask.inc",
+    "name": "Cod1WeaponMaskInRun",
+    "group": "PathNodes",
+    "actor": "(int)slot",
+    "wrap": false,
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "  /* Adjacent complete image already checked. */",
+        "before": "C1PERF_WORK(\"weapon_registry_adjacent\",1);"
       }
     ]
   }

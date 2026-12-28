@@ -203,11 +203,23 @@ static int Cod1NavigationGrenade(const gentity_t*e,const GscEntityRef*ref){
    !e->freeAfterEvent&&!e->unlinkAfterEvent&&e->classname&&!strcmp(e->classname,"grenade")&&
    G_Cod1NativeGrenadeFrameRef(e,&missile)&&!memcmp(ref,&missile,sizeof(missile));
 }
+#ifdef C1WM_NAVIGATION_READ
+int G_Cod1WeaponItemReadersIdle(unsigned slot);
+static int C1NW_WeaponCandidate(unsigned slot,const GscEntityRef*ref){
+ const gentity_t*e=g_entities+slot;
+ const C1PathEntityRecord*r=cod1PathEntities+slot;
+ return e->s.eType==ET_ITEM&&!e->cod1DroppedAmmo&&r->kind==9&&r->birth==3&&
+  r->present&&!r->projected&&!memcmp(&r->entity,ref,sizeof(*ref))&&
+  cod1HealthMasks[slot].phase==4&&!e->client&&!e->neverFree&&e->r.linked&&!e->r.bmodel&&
+  e->r.contents==(CONTENTS_TRIGGER|CONTENTS_ITEM)&&e->classname&&!strncmp(e->classname,"weapon_",7)&&
+  G_Cod1ModelReadsActive()&&G_Cod1WeaponItemReadersIdle(slot);
+}
+#endif
 /* Capture and comparison run the same classification and lifetime checks.
  * During comparison the large shape and entity state still belong to the
  * live entity. Compare their complete bytes without two temporary copies.
  * All padding in a captured row is initially zero. */
-static int Cod1NavigationObserve(unsigned slot,unsigned mask,C1NWRow*out,const C1NWRow*expected,C1NWAction action){
+static int Cod1NavigationObserveRun(unsigned slot,unsigned mask,C1NWRow*out,const C1NWRow*expected,C1NWAction action,uint64_t*checked){
  C1NWView*view=action==C1NW_ROW?NULL:cod1NavigationWorld.rows+slot;
  static const C1NWRow empty={0};
  C1NWRow v;gentity_t*e=g_entities+slot;C1PathEntityRecord*r=cod1PathEntities+slot;unsigned contents;
@@ -221,6 +233,11 @@ static int Cod1NavigationObserve(unsigned slot,unsigned mask,C1NWRow*out,const C
  }
  memset(&v,0,offsetof(C1NWRow,shape));v.active=1;
  if(!G_Cod1EntityCapture(e,&v.ref))return 0;
+#ifdef C1WM_NAVIGATION_READ
+ if(checked&&!C1NW_WeaponCandidate(slot,&v.ref)){
+  *checked=0;checked=NULL;
+ }
+#endif
  /* Reject impossible classes before their sidecar probes. The reserve
   * and camera compare the complete constructor body. A class match is
   * never enough to grant a row without the original owner checks. */
@@ -296,6 +313,11 @@ static int Cod1NavigationObserve(unsigned slot,unsigned mask,C1NWRow*out,const C
   contents=(unsigned)scriptContents;
   if((contents|(unsigned)e->r.contents)&mask)return 0;v.kind=9;v.nativeContents=contents;
  }else{
+#ifdef C1WM_NAVIGATION_READ
+  if(checked){
+   if(!Cod1PathEntityReadRun(&v.ref,&v.flags,checked))return 0;
+  }else
+#endif
   if(!G_Cod1PathEntityRead(&v.ref,&v.flags))return 0;
   v.kind=10;
   /* EntityRead checked Cod1DoorCurrent, including the reciprocal child.
@@ -369,15 +391,23 @@ static int Cod1NavigationObserve(unsigned slot,unsigned mask,C1NWRow*out,const C
  if(end<sizeof(v))memset((unsigned char*)out+end,0,sizeof(v)-end);
  return 1;
 }
+static int Cod1NavigationObserve(unsigned slot,unsigned mask,C1NWRow*out,const C1NWRow*expected,C1NWAction action){
+ return Cod1NavigationObserveRun(slot,mask,out,expected,action,NULL);
+}
 static int Cod1NavigationInspect(unsigned slot,unsigned mask,C1NWRow*out,const C1NWRow*expected){
  return Cod1NavigationObserve(slot,mask,out,expected,C1NW_ROW);
 }
 static int Cod1NavigationWorldRow(unsigned slot,unsigned mask,C1NWRow*out){
  return Cod1NavigationInspect(slot,mask,out,NULL);
 }
-static int C1NW_Visit(unsigned i,unsigned mask,C1NWAction action){
- if(!g_entities[i].inuse)return C1NW_Empty(cod1NavigationWorld.rows+i,action);
- return Cod1NavigationObserve(i,mask,NULL,NULL,action);
+static int C1NW_Visit(unsigned i,unsigned mask,C1NWAction action,uint64_t*checked){
+ /* Keep the same slot order and call every original observer. Only the
+  * adjacent, initialized BSP weapon rows selected here can carry a scan
+  * forward. No value crosses a capture/current, trace or frame boundary. */
+ if(!g_entities[i].inuse){
+  *checked=0;return C1NW_Empty(cod1NavigationWorld.rows+i,action);
+ }
+ return Cod1NavigationObserveRun(i,mask,NULL,NULL,action,checked);
 }
 void G_Cod1NavigationWorldEnd(uint64_t receipt){
  if(!receipt||receipt!=cod1NavigationWorld.receipt)return;
@@ -388,24 +418,24 @@ void G_Cod1NavigationWorldEnd(uint64_t receipt){
  cod1NavigationWorld.receipt=0;cod1NavigationWorld.epoch=0;
 }
 int G_Cod1NavigationWorldCurrent(uint64_t receipt){
- int i,ok=0;
+ int i,ok=0;uint64_t checked=0;
  if(!receipt||receipt!=cod1NavigationWorld.receipt)return 0;
  if(cod1NavigationWorld.busy){cod1NavigationWorld.cancelled=1;return 0;}cod1NavigationWorld.busy=1;
  if(cod1NavigationWorld.cancelled||!g_cod1MapEntities||cod1PathWorldPhase||
   cod1NavigationWorld.epoch!=G_Cod1EntityMapEpoch()||cod1NavigationWorld.count!=level.num_entities||cod1NavigationWorld.now!=level.time)goto done;
  for(i=0;i<cod1NavigationWorld.count;i++)
-  if(!C1NW_Visit(i,cod1NavigationWorld.mask,C1NW_CURRENT)||cod1NavigationWorld.cancelled)goto done;
+  if(!C1NW_Visit(i,cod1NavigationWorld.mask,C1NW_CURRENT,&checked)||cod1NavigationWorld.cancelled)goto done;
  ok=cod1NavigationWorld.epoch==G_Cod1EntityMapEpoch()&&cod1NavigationWorld.count==level.num_entities&&cod1NavigationWorld.now==level.time&&!cod1NavigationWorld.cancelled;
 done:cod1NavigationWorld.busy=0;if(!ok)G_Cod1NavigationWorldEnd(receipt);return ok;
 }
 int G_Cod1NavigationWorldBegin(unsigned mask,uint64_t*out){
- int i;uint64_t receipt;
+ int i;uint64_t receipt,checked=0;
  if(!out||(mask!=0x820011&&mask!=0x2820011)||G_Cod1EntityStorageProtected(out,sizeof(*out))||
   Cod1PathWorldOverlap(out,sizeof(*out),&cod1NavigationWorld,sizeof(cod1NavigationWorld))||
   cod1NavigationWorld.receipt||cod1NavigationWorld.busy||cod1NavigationWorld.serial==UINT64_MAX||
   !g_cod1MapEntities||cod1PathWorldPhase||!G_Cod1EntityMapEpoch()||level.num_entities<0||level.num_entities>MAX_GENTITIES)return 0;
  cod1NavigationWorld.busy=1;cod1NavigationWorld.cancelled=0;cod1NavigationWorld.epoch=G_Cod1EntityMapEpoch();cod1NavigationWorld.now=level.time;cod1NavigationWorld.count=level.num_entities;cod1NavigationWorld.mask=mask;
- for(i=0;i<cod1NavigationWorld.count;i++)if(!C1NW_Visit(i,mask,C1NW_CAPTURE)||cod1NavigationWorld.cancelled){
+ for(i=0;i<cod1NavigationWorld.count;i++)if(!C1NW_Visit(i,mask,C1NW_CAPTURE,&checked)||cod1NavigationWorld.cancelled){
   G_Printf("[549 navigation world] refused slot=%d class=%s tick=%d\n",i,g_entities[i].classname?g_entities[i].classname:"",level.time);cod1NavigationWorld.busy=0;return 0;
  }
  receipt=++cod1NavigationWorld.serial;cod1NavigationWorld.receipt=receipt;cod1NavigationWorld.busy=0;

@@ -23,16 +23,38 @@ static int Cod1WeaponRegistrySnapshot(unsigned revision,int count){
  for(i=0;i<count;i++){c=cod1WeaponMaskDefinitions+i;d=CW_Get(i);c->owner=d;C1CWI_Capture(&c->bytes,d);c->count=count;c->revision=revision;}
  return 1;
 }
+static int Cod1WeaponMaskBindingCurrent(unsigned slot,int count){
+ const C1WeaponMaskBinding*b=cod1WeaponMaskBindings+slot;
+ if(!b->revision||CW_RegistryRevision()!=b->revision||b->cwIndex<0||b->cwIndex>=CW_MAX_DEFS||b->nativeItemIndex!=b->cwIndex+1)return 0;
+ return count>=1&&count<=CW_MAX_DEFS&&b->cwIndex<count;
+}
 static int Cod1WeaponMaskCurrent(unsigned slot){
  const C1WeaponMaskBinding*b=cod1WeaponMaskBindings+slot;const C1WeaponDefinition*c;const cwDef_t*d;int i,count=CW_Count();
- if(!b->revision||CW_RegistryRevision()!=b->revision||b->cwIndex<0||b->cwIndex>=CW_MAX_DEFS||b->nativeItemIndex!=b->cwIndex+1)return 0;
- if(count<1||count>CW_MAX_DEFS||b->cwIndex>=count)return 0;
+ if(!Cod1WeaponMaskBindingCurrent(slot,count))return 0;
  /* Earlier dynamic radiantName rows affect original first-match dispatch. */
  for(i=0;i<count;i++){c=cod1WeaponMaskDefinitions+i;d=CW_Get(i);
   if(c->revision!=b->revision||c->count!=count||!d||d!=c->owner||!C1CWI_Equal(&c->bytes,d))return 0;
  }
  return CW_RegistryRevision()==b->revision;
 }
+#if defined(COD1_MODEL_READ_API)
+#define C1WM_NAVIGATION_READ 1
+/* A nonzero value is produced only by a successful complete scan inside
+ * this visit loop. Neither count nor revision alone proves byte equality.
+ * The caller breaks the run before any untrusted import or other class. */
+static int Cod1WeaponMaskInRun(unsigned slot,uint64_t*checked){
+ int count=CW_Count();
+ uint64_t stamp=((uint64_t)CW_RegistryRevision()<<32)|(uint32_t)count;
+ if(stamp&&*checked==stamp){
+  if(!Cod1WeaponMaskBindingCurrent(slot,count))return 0;
+  /* Adjacent complete image already checked. */
+  return 1;
+ }
+ if(!Cod1WeaponMaskCurrent(slot))return 0;
+ *checked=stamp;
+ return 1;
+}
+#endif
 static int Cod1WeaponMaskCapture(const GscEntityRef*ref,const gentity_t*e,const gitem_t*item){
  const cwDef_t*d;unsigned revision=CW_RegistryRevision();
  int index,i,count=CW_Count(),radiant,model;char path[MAX_QPATH];const char*world;

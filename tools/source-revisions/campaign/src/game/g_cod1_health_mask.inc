@@ -62,7 +62,7 @@ static int Cod1HealthItemIndex(const gitem_t*item){
 }
 /* Share the registration check with the script model getter. Only the
  * engine reply is a string result. A cached path alone cannot supply it. */
-static int Cod1HealthReadResource(const GscEntityRef*ref,char*out,size_t size){
+static int Cod1HealthReadResourceRun(const GscEntityRef*ref,char*out,size_t size,uint64_t*checked){
  gentity_t before;char path[MAX_STRING_CHARS];const char*expected;
  const C1HealthMask*h;const C1PathEntityRecord*r;int phase,index;unsigned slot;
  if(cod1HealthReadBusy||!Cod1HealthDataFields(ref))return 0;
@@ -71,7 +71,13 @@ static int Cod1HealthReadResource(const GscEntityRef*ref,char*out,size_t size){
  /* Fields already matched the live model text. Even during construction
   * a resource read needs one full weapon registry check per side. No
   * provider runs between the local comparisons and this first check. */
- if(!*expected||index<=0||index>=MAX_MODELS||(r->kind==9&&!Cod1WeaponMaskCurrent(slot)))return 0;
+ if(!*expected||index<=0||index>=MAX_MODELS)return 0;
+#ifdef C1WM_NAVIGATION_READ
+ if(checked){
+  if(r->kind!=9||phase!=4||!G_Cod1ModelReadsActive()||!Cod1WeaponMaskInRun(slot,checked))return 0;
+ }else
+#endif
+ if(r->kind==9&&!Cod1WeaponMaskCurrent(slot))return 0;
 #if defined(COD1_MODEL_READ_API)
  /* The negotiated SV_GetConfigstring cannot reenter GAME or change the
   * item, definition table or owner. Validate them once on this call,
@@ -106,6 +112,9 @@ static int Cod1HealthReadResource(const GscEntityRef*ref,char*out,size_t size){
   memcpy(out,path,n+1);
  }
  return 1;
+}
+static int Cod1HealthReadResource(const GscEntityRef*ref,char*out,size_t size){
+ return Cod1HealthReadResourceRun(ref,out,size,NULL);
 }
 static int Cod1HealthResource(const GscEntityRef*ref){
  return Cod1HealthReadResource(ref,NULL,0);
@@ -199,7 +208,7 @@ static int Cod1HealthSelectedCurrent(const GscEntityRef*ref,const C1PathEntityRe
   !memcmp(h,&initialBefore,sizeof(*h))&&!memcmp(e,&bodyBefore,sizeof(*e))&&
   !memcmp(e->item,&h->item,sizeof(h->item))&&Cod1WeaponMaskCurrent(ref->slot);
 }
-static int Cod1HealthCurrent(const GscEntityRef*ref){
+static int Cod1HealthCurrentRun(const GscEntityRef*ref,uint64_t*checked){
  C1PathEntityRecord*r;C1HealthMask*h;gentity_t*e;uint64_t actor;char error[128];
  if(!G_Cod1EntitySameAllocation(ref))return 0;r=cod1PathEntities+ref->slot;h=cod1HealthMasks+ref->slot;e=g_entities+ref->slot;
  if((r->kind!=8&&r->kind!=9)||r->birth!=3||!r->present||r->entity.epoch!=ref->epoch||r->entity.generation!=ref->generation||
@@ -210,7 +219,10 @@ static int Cod1HealthCurrent(const GscEntityRef*ref){
  if(r->kind==9&&G_Cod1ItemLifecycleOwns(ref))return 0;
  if(!Cod1HealthSnapshotMatches(e,h))return 0;
  if(!G_Cod1ActorPresenceRead(ref,&actor,error,sizeof(error))||actor)return 0;
- return Cod1HealthResource(ref)&&Cod1HealthSnapshotMatches(e,h);
+ return Cod1HealthReadResourceRun(ref,NULL,0,checked)&&Cod1HealthSnapshotMatches(e,h);
+}
+static int Cod1HealthCurrent(const GscEntityRef*ref){
+ return Cod1HealthCurrentRun(ref,NULL);
 }
 
 /* A completed BSP weapon can leave the initial item mask only once.

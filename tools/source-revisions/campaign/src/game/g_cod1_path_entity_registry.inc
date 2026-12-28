@@ -411,7 +411,7 @@ static int Cod1PathVehicle(const GscEntityRef *ref){
  * visit. Null is a negative lookup, never permission to prefer a second
  * native owner over an existing Actor. */
 static int Cod1PathFlagsCurrent(const GscEntityRef*input,uint32_t*out,int contact,
- const cod1ActorPathView_t*actor){
+ const cod1ActorPathView_t*actor,uint64_t*checked){
  const GscEntityRef ref=*input;
  const C1PathEntityRecord*r=cod1PathEntities+ref.slot;
  if(!r->present||r->entity.epoch!=ref.epoch||r->entity.generation!=ref.generation||r->entity.slot!=ref.slot){
@@ -438,18 +438,26 @@ static int Cod1PathFlagsCurrent(const GscEntityRef*input,uint32_t*out,int contac
  if(r->kind==6&&!G_Cod1SpawnPointCurrent(&ref))return 0;
  if(r->kind==15&&!Cod1InfoPointCurrent(&ref))return 0;
  if(r->kind==7&&!Cod1PathEntityModelCurrent(&ref))return 0;
+#ifdef C1WM_NAVIGATION_READ
+ if(checked){
+  if(r->kind!=9||!Cod1HealthCurrentRun(&ref,checked))return 0;
+ }else
+#endif
  if((r->kind==8||r->kind==9)&&!Cod1HealthCurrent(&ref))return 0;
  if(r->projected&&(!Cod1PathProjectionRecord(&ref)||
     (g_entities[ref.slot].r.contents!=r->shape.contents&&
      !Cod1PathProjectionActive(&ref,(uint32_t)g_entities[ref.slot].r.contents))))return 0;
  *out=contact?(r->flags&0x5000u):r->flags;return 1;
 }
-int G_Cod1PathEntityRead(const GscEntityRef*input,uint32_t*out){
+static int Cod1PathEntityReadRun(const GscEntityRef*input,uint32_t*out,uint64_t*checked){
  GscEntityRef ref;cod1ActorPathView_t actor;
  if(!input||!out||Cod1PathEntityOverlap(out,sizeof(*out)))return 0;
  ref=*input;
  if(!G_Cod1EntitySameAllocation(&ref))return 0;
- return Cod1PathFlagsCurrent(&ref,out,0,G_Cod1ActorPathRead(&ref,&actor)?&actor:NULL);
+ return Cod1PathFlagsCurrent(&ref,out,0,G_Cod1ActorPathRead(&ref,&actor)?&actor:NULL,checked);
+}
+int G_Cod1PathEntityRead(const GscEntityRef*input,uint32_t*out){
+ return Cod1PathEntityReadRun(input,out,NULL);
 }
 cod1PathContact_t G_Cod1PathPhysicalContact(const GscEntityRef*input){
  cod1PathContact_t out={0};
@@ -459,7 +467,7 @@ cod1PathContact_t G_Cod1PathPhysicalContact(const GscEntityRef*input){
  if(!input)return out;
  ref=*input;
  if(!G_Cod1EntitySameAllocation(&ref)||
-  !Cod1PathFlagsCurrent(&ref,&flags,1,G_Cod1ActorPathRead(&ref,&actor)?&actor:NULL))return out;
+  !Cod1PathFlagsCurrent(&ref,&flags,1,G_Cod1ActorPathRead(&ref,&actor)?&actor:NULL,NULL))return out;
  if(flags&0x1000u)return G_Cod1NodeGraphContact(&ref);
  out.flags=flags&0x4000u;out.valid=1;
  return out;
@@ -735,7 +743,7 @@ static int Cod1PathWorldRow(int i,uint32_t mask,int noDynamic,int mode,C1SpawnTr
  spawner=r->kind==11&&Cod1PathEntitySpawnerCurrent(&ref);
  ordinary=!reserve&&!helper&&!turret&&!spawner;
  actor=(ordinary||row)?G_Cod1ActorPathRead(&ref,&a):0;
- if(ordinary&&!Cod1PathFlagsCurrent(&ref,&flags,0,actor?&a:NULL))return 0;
+ if(ordinary&&!Cod1PathFlagsCurrent(&ref,&flags,0,actor?&a:NULL,NULL))return 0;
  if(mode==C1_PATH_CAPTURE){
   row->ref=ref;row->isReserve=reserve;row->isHelper=helper;row->isTurret=turret;row->isSpawner=spawner;
   row->flags=flags;row->shared=e->r;row->state=e->s;row->isActor=actor;

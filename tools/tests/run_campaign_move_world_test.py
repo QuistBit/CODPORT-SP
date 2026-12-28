@@ -753,7 +753,7 @@ def main():
     fields += "\n" + host[a:host.index("\n}", a) + 2]
     row = (src[src.index("typedef struct {int active,kind;"):src.index("/* Keep the original constructor receipt.")] +
            src[src.index("enum { C1NW_TRIGGER="):].split(";", 1)[0] + ";\n" +
-           src[src.index("static int Cod1NavigationObserve("):src.index('#include "g_cod1_contact_world.inc"')])
+           src[src.index("static int Cod1NavigationObserveRun("):src.index('#include "g_cod1_contact_world.inc"')])
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
         fx = (GAME / "gsc_host/g_cod1_loop_fx_host.inc").read_text(encoding="utf-8")
