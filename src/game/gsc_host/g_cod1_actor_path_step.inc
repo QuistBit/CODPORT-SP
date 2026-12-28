@@ -107,7 +107,7 @@ typedef struct {
  cod1ActorLease_t target,contact;
  float enemy[3],neighbour[3];
  uint32_t offset130,overrideMode;
- int releasedFacing;
+ int releasedFacing,releasedGait;
  C1AIRecord immediate;
  int count;
 } C1MapMovement;
@@ -298,6 +298,20 @@ static int ActorMapReleasedFacing(const cod1ActorRecord_t*a,const cod1SentientRe
    a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==COD1_CRITICAL_STATE&&
    ActorMapCombatRoot(a);
 }
+/* Death can detach an enemy before a later actor's 593BE visit in
+ * the same frame. The critical state retains the selected gait. 55840
+ * resolves motion and fixed angles without a target, and 55700 selects
+ * the path or interest branch when both enemy references have gone.
+ * A missing lease on any nonempty reference remains an error. */
+static int ActorMapReleasedGait(const cod1ActorRecord_t*a,const cod1SentientRecord_t*t,
+                                unsigned mode){
+ const GscEntityRef empty={0};
+ return a->alive&&a->combat.active&&t->enemyKnown&&
+   ActorRefEqual(&t->enemy,&empty)&&ActorRefEqual(&a->combat.enemy,&empty)&&
+   a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==COD1_CRITICAL_STATE&&
+   a->defaults.allocation.cell0120==4&&a->defaults.allocation.cell0134==mode&&mode<=2&&
+   ActorMapCombatMoving(a)&&ActorMapSelectedPath(a);
+}
 static int ActorMapMovementCheck(const C1MapMovement*c,uint64_t interestGraph){
  const cod1ActorLease_t*l=&c->owner->clock.owner.lease;
  const unsigned i=l->actorIndex;
@@ -350,6 +364,8 @@ static int ActorMapMovementCheck(const C1MapMovement*c,uint64_t interestGraph){
    C1MapHeadingSight live;
    if(!ActorMapHeadingSight(l,a,&current,level.time,&live)||memcmp(&live,&c->sight,sizeof(live)))return 0;
   }
+ }else if(c->releasedGait){
+  if(c->releasedFacing||!ActorMapReleasedGait(a,cod1Sentients+l->sentientIndex,c->overrideMode))return 0;
  }else if(c->releasedFacing){
   if(!ActorMapReleasedFacing(a,cod1Sentients+l->sentientIndex,c->releasedFacing,c->overrideMode))return 0;
  }else if(a->combat.active&&a->alive&&a->mapPath.source!=GSC_MAP_PAIN)return 0;
@@ -1102,6 +1118,8 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
   const cod1SentientRecord_t*from=cod1Sentients+l->sentientIndex;
   if(!from->enemy.epoch&&aiming&&ActorMapReleasedFacing(a,from,orientation,c.overrideMode)){
    c.releasedFacing=orientation;
+  }else if(!from->enemy.epoch&&!aiming&&moving&&ActorMapReleasedGait(a,from,c.overrideMode)){
+   c.releasedGait=1;
   }else{
    if(!from->enemyKnown||!ActorRefEqual(&a->combat.enemy,&from->enemy)||
       !SentientLeaseForEntity(&from->enemy,&c.target)||!c.target.serial){headingRefused="target";goto fail;}
@@ -1126,7 +1144,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
  /* 55700 dispatches mode 4 to the path heading when there is no
   * current enemy and the Actor is still travelling. A standing Actor
   * instead requires 553E0, including its separate interest query. */
- if(!combat&&!c.overrideMode&&orientation==4){
+ if((!combat||c.releasedGait)&&!c.overrideMode&&orientation==4){
   float v[2];
   const cod1SentientRecord_t*from=cod1Sentients+l->sentientIndex;
   memcpy(v,life+0xc,sizeof(v));
@@ -1218,10 +1236,10 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
   }else if(c.overrideMode==2){
    const cod1ActorOrientationDefaults_t*o=&a->nativeData.orientation;
    if(!C1PathMotionFacing(&plan,t->category,o->pitch,o->yaw,o->yawCopy,t->alternate,t->base,&t->desired))goto fail;
-  }else if(!combat&&c.overrideMode){
+  }else if((!combat||c.releasedGait)&&c.overrideMode){
    const cod1ActorOrientationDefaults_t*o=&a->nativeData.orientation;
    if(!ActorMapFixedHeading(c.overrideMode,o->pitch,o->yaw,o->yawCopy,t->alternate,t->base,&t->desired))goto fail;
-  }else if((moving||held||(combat&&changedTravel))&&!ActorMapTravelAngles(&c,&plan,a,q->now,position,life,t))goto fail;
+  }else if(!c.releasedGait&&(moving||held||(combat&&changedTravel))&&!ActorMapTravelAngles(&c,&plan,a,q->now,position,life,t))goto fail;
   if(!plan.traverse&&c.notice.target.serial){
    float offset;
    memcpy(&offset,&c.notice.offset,4);
@@ -1340,10 +1358,15 @@ fail:
  if(headingRefused){
   const unsigned j=c.target.sentientIndex;
   const uint32_t*row=c.target.serial&&j<COD1_SENTIENT_CAPACITY?a->observations.row[j].word:NULL;
-  G_Printf("[map heading] owner=%u tick=%d guard=%s team=%u action=%d target=%u seen=%u fraction=%08x stamp=%u path=%d route=%d\n",
+  const cod1SentientRecord_t*from=cod1Sentients+l->sentientIndex;
+  G_Printf("[map heading] owner=%u tick=%d guard=%s team=%u action=%d target=%u seen=%u fraction=%08x stamp=%u path=%d route=%d "
+           "known=%d sentient=%u/%u/%u combat=%u/%u/%u top=%d current=%u moving=%d\n",
     l->entity.slot,q->now,headingRefused,cod1Sentients[l->sentientIndex].defaults.team,m->timer28,
     c.target.serial?(unsigned)c.target.entity.slot:2047u,row?row[0]&255u:0u,row?row[1]:0u,row?row[2]:0u,
-    (int32_t)C1PFWord(c.path,0x3bc),C1PFShort(c.path,0x380));
+    (int32_t)C1PFWord(c.path,0x3bc),C1PFShort(c.path,0x380),
+    from->enemyKnown,from->enemy.slot,(unsigned)from->enemy.epoch,(unsigned)from->enemy.generation,
+    a->combat.enemy.slot,(unsigned)a->combat.enemy.epoch,(unsigned)a->combat.enemy.generation,
+    (int)a->turretMount.currentTop,(unsigned)a->turretMount.currentStack[1],moving);
  }
  G_Printf("[map step] refused owner=%u tick=%d stage=%d lease=%d source=%d class=%d category=%d mode=%d orient=%d/%d peer=%u until=%d slot=%u ms=%u mask=%x life=%d same=%d ground=%d/%d hit=%u root=%.6f %.6f stride=%.4f length=%.3f\n",
   l->entity.slot,q->now,stage,!memcmp(l,&r->lease,sizeof(*l)),m->currentSource,m->nativeClass268,

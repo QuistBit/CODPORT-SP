@@ -54,9 +54,11 @@ typedef struct {
  struct {struct {uint32_t word[16];} row[COD1_SENTIENT_CAPACITY];} observations;
  int alive;
  struct {int currentTop,currentStack[2];}turretMount;
- struct {int source,category;}mapPath;
+ struct {int source,category,kind;uint64_t frame,goal;}mapPath;
+ struct {uint64_t assignment;}goal;
+ uint64_t pathGraphReceipt,goalGraphReceipt;
  struct {int active;Ref enemy;} combat;
- struct {struct {int cell0120,cell0134;} allocation;} defaults;
+ struct {struct {int cell0120,cell0134;} allocation;unsigned char pathWords[C1PF_BYTES];} defaults;
  struct {cod1ActorOrientationDefaults_t orientation;} nativeData;
  float orientAngles138[3];uint32_t orientWord130;
  struct {int timer28;} scriptedController;
@@ -80,7 +82,7 @@ static int SentientLeaseForEntity(const Ref*r,cod1ActorLease_t*t){
 CALL=r"""
 typedef struct {
  uint32_t offset130,overrideMode;
- int releasedFacing;
+ int releasedFacing,releasedGait;
  cod1ActorLease_t target;
  C1PathHeading history;
  unsigned char path[C1PF_BYTES];
@@ -90,6 +92,10 @@ typedef struct {
 @TRAVEL@
 static int rootValid,query,requests;
 static int ActorMapCombatRoot(const cod1ActorRecord_t*a){return rootValid&&a->alive&&a->combat.active;}
+/* The source-selector gates are independent of target lifetime.
+ * Use the real path and action predicates for moving state 2. */
+static int ActorMapCoverTravel(const cod1ActorRecord_t*a){assert(0);return 0;}
+static int ActorMapSelectedPath(const cod1ActorRecord_t*a){return rootValid;}
 @RELEASED@
 static int current(const C1MapMovement*c,const cod1ActorRecord_t*a,const cod1ActorLease_t*l){
  if(c->target.serial){
@@ -139,6 +145,9 @@ static int exercise(unsigned team,int action,unsigned age,int fraction,int categ
  row[2]=q->now-age;
  C1PFSetWord(c.path,0x3bc,q->now-3000);
  C1PFSetShort(c.path,0x380,remaining);
+ memcpy(a->defaults.pathWords,c.path,sizeof(c.path));a->pathGraphReceipt=a->goalGraphReceipt=9;
+ a->mapPath.frame=5;a->mapPath.goal=a->goal.assignment=8;
+ a->turretMount.currentStack[0]=2;
  c.history.direction[0][0]=-1;
  query=fault;requests=0;rootValid=1;
  if(fault>=12){
@@ -164,6 +173,7 @@ static int exercise(unsigned team,int action,unsigned age,int fraction,int categ
  case 10:row[1]=0x40000000;break;
  case 11:row[1]=0xbf800000;break;
  }
+ const int moving=ActorMapCombatMoving(a);
  @GATE@
  bound=c;
  if(!current(&c,a,l))goto fail;
@@ -178,7 +188,14 @@ static int exercise(unsigned team,int action,unsigned age,int fraction,int categ
   unsigned char life[256]={0};
   memcpy(plan.path,c.path,sizeof(c.path));plan.history=c.history;
   plan.heading=120;t->category=category;
-  if(!ActorMapTravelAngles(&c,&plan,a,q->now,position,life,t))goto fail;
+  if(c.releasedGait){
+   const cod1ActorOrientationDefaults_t*o=&a->nativeData.orientation;
+   C1PathStepFacing(&plan,o->pitch,o->yaw,o->yawCopy,t->base);
+   t->desired=t->base[2];memcpy(t->alternate,a->orientAngles138,12);
+   const int held=0,changedTravel=0;
+   if(plan.traverse)goto fail;
+   @DISPATCH@
+  }else if(!ActorMapTravelAngles(&c,&plan,a,q->now,position,life,t))goto fail;
  }
  return 1;
 fail:
@@ -222,6 +239,36 @@ int main(void){
  STALE(cod1Sentients[0].defaults.team=1,cod1Sentients[0].defaults.team=2);
  STALE(alive=0,alive=1);
  STALE(level.time+=401,level.time-=401);
+ /* Both owners have retired the enemy while 593BE still owns RUN.
+  * For a fixed override keep +124 and +138. Motion writes +138 only.
+  * An unforced travelling actor follows the path with nonzero XY. */
+ for(int action=211;action<=215;action+=4){
+  for(int mode=0;mode<=2;mode++){
+   assert(exercise(2,action,0,0,1,2,0,4,mode,12)&&same());
+   assert(bound.releasedGait&&!bound.releasedFacing&&!bound.target.serial&&!requests);
+   assert(result.desired==(mode==1?171:120));
+   assert(result.base[2]==(mode?39:120)&&result.alternate[2]==(mode==2?120:171));
+   STALE(++actor.combat.enemy.generation,--actor.combat.enemy.generation);
+   STALE(++cod1Sentients[0].enemy.slot,--cod1Sentients[0].enemy.slot);
+   STALE(--cod1Sentients[0].enemyKnown,++cod1Sentients[0].enemyKnown);
+   STALE(--actor.turretMount.currentTop,++actor.turretMount.currentTop);
+   STALE(++actor.turretMount.currentStack[1],--actor.turretMount.currentStack[1]);
+   STALE(++actor.defaults.allocation.cell0120,--actor.defaults.allocation.cell0120);
+   STALE(++actor.defaults.allocation.cell0134,--actor.defaults.allocation.cell0134);
+   STALE(++actor.goal.assignment,--actor.goal.assignment);
+   STALE(--actor.pathGraphReceipt,++actor.pathGraphReceipt);
+   STALE(++actor.scriptedController.timer28,--actor.scriptedController.timer28);
+   STALE(++actor.mapPath.category,--actor.mapPath.category);
+   STALE(rootValid=0,rootValid=1);
+   STALE(actor.alive=0,actor.alive=1);
+   STALE(actor.combat.active=0,actor.combat.active=1);
+   STALE(cod1Sentients[0].enemy=opponent.entity,cod1Sentients[0].enemy=(Ref){0});
+   for(int f=16;f<=21;f++)assert(!exercise(2,action,0,0,1,2,0,4,mode,f));
+   assert(!exercise(2,action,0,0,1,0,0,4,mode,12));
+   assert(!exercise(2,action,0,0,1,2,0,4,3,12));
+   assert(!exercise(2,action,0,0,7,2,0,4,mode,12));
+  }
+ }
  assert(exercise(2,101,0,0,3,0,1,1,3,12)&&same()&&requests==1&&result.desired==171);
  assert(!memcmp(result.base,(float[]){5,38,39},12)&&!memcmp(result.alternate,(float[]){10,170,171},12));
  STALE(++actor.combat.enemy.generation,--actor.combat.enemy.generation);
@@ -294,7 +341,11 @@ def source():
               " }else if(a->combat.active&&a->alive&&a->mapPath.source!=GSC_MAP_PAIN)")
     angles=take(step,"  f.useAlternate=c.overrideMode!=0;","  memcpy(plan.path,c.path,sizeof(plan.path));")
     code=CALL.replace("@SIGHT_FIELD@","C1MapHeadingSight sight;")
-    code=code.replace("@RELEASED@",fn(step,"ActorMapReleasedFacing"))
+    select=read(prefix+"locomotion_select.inc")
+    gait="\n".join(fn(select,k) for k in ("ActorMapCombatTravel","ActorMapCombatGaitSelection","ActorMapCombatMoving"))
+    code=code.replace("@RELEASED@","\n".join((gait,fn(step,"ActorMapReleasedFacing"),fn(step,"ActorMapReleasedGait"),fn(step,"ActorMapFixedHeading"))))
+    dispatch=take(step[step.index(" if(!rootMotion){"):],"  }else if(c.overrideMode==2){","  if(!plan.traverse&&c.notice.target.serial)")
+    code=code.replace("@DISPATCH@",dispatch.lstrip()[1:])
     code=code.replace("@TRAVEL@",direct).replace("@LIVE@",live).replace("@GATE@",target).replace("@ANGLE@",angles)
     return "\n".join((HEAD,fn(read(prefix+"registry.inc"),"ActorQuantizeAngle"),facing,
                       fn(read(prefix+"map_combat.inc"),"ActorMapSightFraction"),notice,watch,code))

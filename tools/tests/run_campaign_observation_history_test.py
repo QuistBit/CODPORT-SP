@@ -18,7 +18,7 @@ enum {COD1_CRITICAL_STATE=8,COD1_ACTOR_CAPACITY=32,MAX_GENTITIES=1024,COD1_ACTOR
 typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct {GscEntityRef entity;uint64_t serial;unsigned sentientIndex,actorIndex,kind;} cod1ActorLease_t;
 typedef struct {uint64_t serial;GscEntityRef owner;} Cod1ObservationTarget;
-typedef struct {int timer34,invalid,currentSource;uint64_t revision,lastSelectionFrame,selectionSerial;} cod1ActorScriptedController_t;
+typedef struct {int timer28,timer2c,timer34,invalid,currentSource;uint64_t revision,lastSelectionFrame,selectionSerial;} cod1ActorScriptedController_t;
 typedef struct {unsigned since;GscEntityRef source;int friendly;} Cod1ActorSuppressionPlane;
 typedef struct {
  int activation, nativeEnemyDeadline38;
@@ -43,7 +43,7 @@ typedef struct {
  Cod1ObservationTarget observationTargets[C1PER14_SLOTS],avoidance778,avoidance77c;
  struct {cod1ActorLease_t contact;int timeout,singleWait,source,kind,category;uint64_t frame;} mapPath;
  struct {int currentTop,currentStack[2];} turretMount;
- struct {uint32_t pathWords[244],lifeWords[65];} defaults;
+ struct {uint32_t pathWords[244],lifeWords[65];struct {unsigned cell0120,cell0134;} allocation;} defaults;
  struct {struct {GscEntityRef ref;uint64_t actorSerial;} hit,ground;} contacts;
  Cod1ActorSuppressionPlane suppressionPlanes[4];
  cod1ActorScriptedController_t scriptedController;
@@ -391,8 +391,64 @@ static void retirementYield(void){
  }
  puts("PASS 36 yield releases, critical stop ownership, deadlines and independent favorite retirement");
 }
+/* A target can detach during a critical run. The ordinary reaction timer
+ * changes but the live route, action 211, heading override and selected
+ * animation all remain owned until the next underlying Think. */
+static void releaseDuringTravel(void){
+ enum {LEN=0x380/4,START=0x3bc/4};
+ for(unsigned k=0;k<8;k++){
+  cod1ActorLease_t target,runner;
+  cod1ActorRecord_t *a,saved;
+  cod1SentientRecord_t *t,*s,expected;
+  reset();
+  target=spawn(0,0,247,2,1);runner=spawn(1,1,597,2,2);
+  a=cod1Actors+runner.actorIndex;s=cod1Sentients+runner.sentientIndex;
+  t=cod1Sentients+target.sentientIndex;
+  ActorMapCombatTimer(&cod1Actors[0].scriptedController,247000,400);
+  ActorMapCombatTimer(&a->scriptedController,247200,211);
+  a->mapPath.source=a->scriptedController.currentSource=2;
+  a->mapPath.frame=a->scriptedController.lastSelectionFrame=395;
+  a->mapPath.category=1;a->scriptedController.selectionSerial=21;
+  a->turretMount.currentTop=1;a->turretMount.currentStack[0]=2;
+  a->turretMount.currentStack[1]=COD1_CRITICAL_STATE;
+  a->defaults.pathWords[LEN]=2;a->defaults.pathWords[START]=247200;
+  a->defaults.allocation.cell0120=4;a->defaults.allocation.cell0134=1;
+  s->enemy=target.entity;s->nativeEnemyDeadline38=248200;
+  a->combat.active=1;a->combat.enemy=s->enemy;t->nativeAttackers3c=1;
+  a->observations.row[0].word[0]=1;a->observations.row[0].word[6]=247100;
+  if(k==1)a->combat.enemy.generation++;
+  if(k==2)s->enemy.generation++;
+  if(k==3)a->owner.generation++;
+  if(k==4)a->serial++;
+  if(k==5)a->scriptedController.timer34=248450;
+  if(k==6)a->scriptedController.revision=UINT64_MAX;
+  if(k==7)s->defaults.team=1;
+  saved=*a;expected=*s;
+  level.time=cod1Actors[0].scriptedController.timer2c+750;
+  assert(level.time==247800);
+  if(k!=3&&k!=4){
+   saved.observations.row[0].word[0]=0;
+   if(k!=2){
+    if(k!=1)memset(&saved.combat.enemy,0,sizeof(saved.combat.enemy));
+    memset(&expected.enemy,0,sizeof(expected.enemy));expected.nativeEnemyDeadline38=0;
+    if(k==6)saved.scriptedController.invalid=1;
+    else if(k!=5&&k!=7){
+     saved.scriptedController.timer34=248300;
+     ++saved.scriptedController.revision;
+    }
+   }
+  }
+  ActorDetachSentientRelations(0,0);
+  assert(!memcmp(a,&saved,sizeof(saved))&&!memcmp(s,&expected,sizeof(expected)));
+  assert(t->nativeAttackers3c==(k>=2&&k<=4));
+  ActorDetachSentientRelations(0,0);
+  assert(!memcmp(a,&saved,sizeof(saved))&&!memcmp(s,&expected,sizeof(expected)));
+ }
+ puts("PASS target detach during critical travel, stale generations, timers and independent combat owner");
+}
 int main(void){
  unsigned j,team,cases=0;
+ releaseDuringTravel();
  retirementPath();
  retirementYield();
  for(unsigned p=0;p<2;p++)for(unsigned d=0;d<2;d++)
@@ -439,6 +495,7 @@ def source():
         body(read("entity_goal"), "static cod1SentientRecord_t *ActorFollowTarget("),
         part(observation, "static int ActorPerceptionTailTeam(", "typedef struct C1MapPerception"),
         body(read("map_combat"), "static int ActorMapSightFraction("),
+        body(read("map_combat"), "static void ActorMapCombatTimer(cod1ActorScriptedController_t*m,"),
         part((ROOT / "src/game/gsc_host/g_cod1_actor_map_turret.inc").read_text(encoding="utf-8"),
              "static int ActorMapTurretOrders(", "static int ActorMapTurretEnter("),
     ]
