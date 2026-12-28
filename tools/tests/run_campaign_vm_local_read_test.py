@@ -252,11 +252,8 @@ static void expect_zero(const void *p,size_t size){
 /* Reverse evaluation fills the last argument first. Suspend on the next
  * one, relocate that live array and resume before checking slot reuse.
  * Also cover a yielding assignment through a full-length array path. */
-static void recycled_slots(int method,int count){
+static void prepare_recycled(int method,int count){
     static Expr expr[8+RESULTS_EXPR_CAPACITY];
-    Task*t=bind_task(1);
-    Value result={0};
-    int budget=8000;
     assemble(method?METHOD_FOUR:FOUR_ARGUMENTS);
     memcpy(expr,expressions,sizeof(expressions));
     program.expr=expr;
@@ -292,6 +289,12 @@ static void recycled_slots(int method,int count){
         instructions[1].kind=I_GAME_SET;
         instructions[1].dest=program.expr_count-1;instructions[1].expr=0;
     }
+}
+static void recycled_slots(int method,int count){
+    Task*t=bind_task(1);
+    Value result={0};
+    int budget=8000;
+    prepare_recycled(method,count);
     t->initial_thread_result=&result;
     assert(push_frame(&runtime,t,0,NULL,0,&t->initial_self,0));
     assert(run_task_results(&runtime,t,&budget)&&t->status==TASK_SLEEP&&t->depth==2);
@@ -318,6 +321,126 @@ static void recycled_slots(int method,int count){
         assert(results_node_push(&runtime,t,0,0,0,0));
         expect_zero(continuation.nodes+i,sizeof(ResultsNode));
     }
+}
+
+
+/* The first wait interrupts a reverse argument list or indexed store.
+ * A second, clean wait is eligible only after the nested frame returns.
+ * Keep the method one level below the root so its popped argument array
+ * is still physically present when the second wait reuses node zero. */
+enum { CANCEL_PARTIAL, CANCEL_TIMER, CANCEL_EVENT, CANCEL_DELIVERED };
+static void cancel_recycled(int method,int count,int phase) {
+    const int resume=phase!=CANCEL_PARTIAL;
+    static char modules[1][MAX_MODULE_PATH]={"fixture"};
+    static const ResultsTask clean;
+    GscRuntime *r=&runtime;
+    Task *t,*source;
+    ResultsTask *s;
+    Value *last=NULL;
+    int budget=8000;
+    uint64_t frame,serial,issued;
+    size_t head,tail;
+    memset(r,0,sizeof(*r));memset(&program,0,sizeof(program));
+    r->program=&program;program.linked=program.r237_frame_buckets_selected=1;
+    program.modules=modules;program.module_count=1;
+    r->lifetime_enabled=r->expand_map_tasks=r->r237_frame_buckets_enabled=1;
+    r->r243_controller_enabled=r->r243_thread_start_enabled=r->endon_enabled=1;
+    r->next_serial=1;r->entity_sequence_busy=r->advancing=1;
+    assert(r243_time_root_construct(r)&&r237_owner_stamp(r));
+    r->entity_sequence_busy=r->advancing=0;
+    t=task_acquire(r,0);assert(t&&t==task_at(r,0));
+    source=bind_task(1);
+    /* Use the same certificate fixture with a real, reclaimable allocation. */
+    t->serial=serial=r->next_serial++;t->status=TASK_READY;
+    t->initial_self=source->initial_self;t->certificate=source->certificate;
+    t->map_certificate=source->map_certificate;r->executing_task=t;
+    prepare_recycled(method,count);
+    if(method){
+        program.expr[5]=(Expr){.kind=E_UNARY,.op='!',.a=6};
+        instructions[1].expr=5;
+    }
+    if(phase>=CANCEL_EVENT){
+        r->events_enabled=r->event_payloads_enabled=1;r->next_blast_wait_serial=1;
+        program.expr[2]=(Expr){.kind=E_STRING};strcpy(program.expr[2].name,"resume");
+        instructions[5]=(Instr){.kind=I_WAITER,.argc=2,.args={2,1}};
+    }else instructions[5]=(Instr){.kind=I_WAIT,.expr=0};
+    r->array_count=GSC_ARRAY_CONTAINER_CAPACITY/2-1;
+    array_index_rebuild55(r);
+    assert(push_frame(r,t,0,NULL,0,&t->initial_self,0));
+    assert(endon_register(r,t,NULL,"drop",0,0));
+    assert(run_task_results(r,t,&budget)&&t->status==TASK_SLEEP&&t->depth==2);
+    s=t->results;
+    assert(s&&s->active[0]&&s->pending[0].expression_active&&s->node_count);
+    assert(!s->completed_wait&&!s->suspended_frames&&t->r237_enqueued&&t->wake_ms==1000);
+    if(count){
+        last=(method?s->nodes[1].args:s->pending[0].args)+count-1;
+        assert(method?s->nodes[1].argument==2:s->pending[0].argument==1);
+        assert(last->kind==V_ARRAY&&last->array==GSC_ARRAY_CONTAINER_CAPACITY/2);
+    }else{
+        assert(s->pending[0].path.count==RESULTS_EXPR_CAPACITY);
+        assert(s->pending[0].key_index==RESULTS_EXPR_CAPACITY-2);
+    }
+    r->advancing=0;r->executing_task=NULL;
+    assert(array_collect_safe_point(r)&&r->array_count==1);
+    if(last)assert(last->array==1&&last->object_token==r->array_token);
+    issued=t->r237_insertion;
+    if(resume){
+        Value garbage;
+        assert(gsc_r237_frame_begin(r,1001,&frame));
+        assert(gsc_r237_run_current_bucket(r,frame)&&gsc_r237_advance_exclusive(r,frame));
+        assert(t->depth==1&&t->results==s);
+        if(phase==CANCEL_TIMER){
+            assert(t->status==TASK_SLEEP&&t->wake_ms==2000);
+            assert(t->r237_enqueued&&t->r237_insertion>issued);
+        }else assert(t->status==TASK_EVENT&&!t->r237_enqueued&&t->event_count==1);
+        assert(s->completed_wait==1&&s->suspended_frames==2&&!s->node_count);
+        assert(!memcmp(s->pending,clean.pending,sizeof(s->pending)));
+        if(method)assert(s->nodes[1].argument==count&&last->kind==V_ARRAY&&last->array==1);
+        /* Dead physical operands must not retain an array on the next sweep. */
+        while(r->array_count<GSC_ARRAY_CONTAINER_CAPACITY/2)assert(array_new(r,0,&garbage));
+        assert(array_collect_safe_point(r)&&!r->array_count&&!r->array_entry_count);
+        if(method)assert(last->kind==V_ARRAY&&last->array==1);
+    }
+    if(phase==CANCEL_DELIVERED){
+        /* An event writes the reserved frame local, never the cleared args. */
+        Value sent={0},received;
+        int local=t->event_slots[0];
+        scalar_integer(&sent,37);
+        assert(payload_deliver(r,NULL,"resume",&sent,1,0)==1);
+        assert(t->status==TASK_READY&&t->r237_enqueued&&t->r237_insertion>issued);
+        assert(frame_local_read(r,t->frames,local,&received));
+        assert(received.kind==V_NUMBER&&received.number==37);
+        assert(s->completed_wait==1&&!memcmp(s->pending,clean.pending,sizeof(s->pending)));
+    }
+    assert(notify_internal(r,"drop"));
+    assert(t->status==TASK_DEAD&&t->context_retired&&t->retired_depth==(resume?1:2));
+    assert(t->results==s&&(phase==CANCEL_EVENT?!t->r237_enqueued:task_cancelled_queue_key(r,t)));
+    assert((results_reclaim_prefix(r,t,&head,&tail)!=NULL)==resume);
+    assert(task_acquire(r,0)==t&&!t->serial&&!t->results&&!t->r237_enqueued);
+    if(resume){
+        assert(r->results_spare==s&&!memcmp(s,&clean,sizeof(*s)));
+        t->serial=r->next_serial++;assert(t->serial!=serial);
+        results_take_spare(r,t);
+        assert(t->results==s&&!r->results_spare&&!memcmp(t->results,&clean,sizeof(*s)));
+    }else assert(!r->results_spare);
+    assert(!r->error[0]&&r243_time_root_free_begin(r));
+    r243_time_root_release_mains(r);
+    task_results_clear(t);GSC_RUNTIME_FREE(t);
+    r->lifetime_tasks[0]=NULL;r->task_count=0;
+    r243_time_root_free_end(r);
+    assert(!r->error[0]&&!r243_time_root_find(r));
+}
+static void cancelled_recycled_cases(void){
+    for(int resume=CANCEL_PARTIAL;resume<=CANCEL_TIMER;resume++){
+        cancel_recycled(0,0,resume);
+        for(int method=0;method<=1;method++){
+            cancel_recycled(method,3,resume);
+            cancel_recycled(method,MAX_PARAMS,resume);
+        }
+    }
+    cancel_recycled(1,MAX_PARAMS,CANCEL_EVENT);
+    cancel_recycled(1,MAX_PARAMS,CANCEL_DELIVERED);
+    puts("PASS endon during partial call or store, GC, timer, waittill, delivered payload and slot transfer");
 }
 
 /* Let an actual interpreter finish both call directions before it waits.
@@ -1086,6 +1209,7 @@ int main(void){
     }
     recycled_slots(0,0);
     for(int i=0;i<4;i++)retire_receiver(i&1,i>>1);
+    cancelled_recycled_cases();
     puts("PASS suspended argument roots, indexed assignment and fully reset continuation slots");
     puts("PASS native VM operand reads, observer, generic, wait, field store and owner loss");
     return 0;
