@@ -54,20 +54,113 @@ static int ciFileExists(const char *path) {
     fileHandle_t f=0;int n=trap_FS_FOpenFile(path,&f,FS_READ);
     if(f)trap_FS_FCloseFile(f);return f && n>0;
 }
+/* ciLoadSounds queries every impact alias in a single immutable CSV. Only a
+ * name-first header lets us discard other rows before the ordinary decoder.
+ * Preserve the physical rows, including malformed cells and CR/LF boundaries.
+ * The decoder still owns paths, numeric fields, loadspec and variant limits. */
+typedef struct { char name[96];int offset,bytes; } ciAliasGroup;
+typedef struct {
+    ciAliasGroup group[2*CI_MATERIALS];
+    const char *header;int headerBytes;
+    char *storage;
+} ciAliasBatch;
+
+static const char *ciAliasLine(const char *p,const char *end,const char **stop) {
+    while(p<end && *p!='\r' && *p!='\n')++p;
+    *stop=p;
+    while(p<end && (*p=='\r'||*p=='\n'))++p;
+    return p;
+}
+
+static const char *ciAliasHeader(ciAliasBatch *b,const char *p,const char *end) {
+    const char *stop,*next,*cursor;char cell[256];
+    if(end-p>=3 && !memcmp(p,"\xef\xbb\xbf",3))p+=3;
+    for(;p<end;p=next) {
+        int bad=0,file=0;
+        next=ciAliasLine(p,end,&stop);
+        cursor=CW_AliasCell(p,stop,cell,sizeof(cell),&bad);
+        if(!cell[0] || cell[0]=='#')continue;
+        if(bad || !CW_AliasEqual(cell,"name"))return NULL;
+        while(cursor<stop) {
+            cursor=CW_AliasCell(cursor,stop,cell,sizeof(cell),&bad);
+            if(bad || CW_AliasEqual(cell,"name"))return NULL;
+            if(CW_AliasEqual(cell,"file"))file=1;
+        }
+        if(!file)return NULL;
+        b->header=p;b->headerBytes=(int)(next-p);return next;
+    }
+    return NULL;
+}
+
+static void ciAliasScan(ciAliasBatch *b,const char *p,const char *end) {
+    const char *stop,*next;char name[256];
+    for(;p<end;p=next) {
+        int i,bad=0;
+        next=ciAliasLine(p,end,&stop);
+        CW_AliasCell(p,stop,name,sizeof(name),&bad);
+        if(bad || (name[0]!='b' && name[0]!='B'))continue;
+        for(i=0;i<2*CI_MATERIALS;i++) {
+            ciAliasGroup *g=&b->group[i];
+            if(CW_AliasEqual(name,g->name)) {
+                if(b->storage)memcpy(b->storage+b->headerBytes+g->offset+g->bytes,p,(size_t)(next-p));
+                g->bytes+=(int)(next-p);
+                break;
+            }
+        }
+    }
+}
+
+/* Two linear walks over the same text. Group storage includes one prefix
+ * for the header, so even fully interleaved rows need at most size bytes.
+ * A nonstandard header or allocation failure uses the original full scan. */
+static int ciAliasBatchBegin(ciAliasBatch *b,const char *text,int size) {
+    const char *rows;int i,bytes=0;
+    b->storage=NULL;
+    if(!text || size<=0)return 0;
+    rows=ciAliasHeader(b,text,text+size);
+    if(!rows)return 0;
+    for(i=0;i<2*CI_MATERIALS;i++)b->group[i].bytes=0;
+    ciAliasScan(b,rows,text+size);
+    for(i=0;i<2*CI_MATERIALS;i++) {
+        ciAliasGroup *g=&b->group[i];
+        g->offset=bytes;bytes+=g->bytes;g->bytes=0;
+    }
+    if(!bytes)return 1;
+    b->storage=(char *)malloc((size_t)(b->headerBytes+bytes));
+    if(!b->storage)return 0;
+    ciAliasScan(b,rows,text+size);
+    return 1;
+}
+
 static void ciLoadSounds(char (*names)[MAX_QPATH]) {
-    char *text,*chosen;int n,t,c,m,i,j,total=0;char path[128],alias[96];
+    char *text,*chosen;int n,t,c,m,i,j,total=0;char path[128];
+    ciAliasBatch batch;
     /* Each file is read once. First table with usable variants for an alias
      * wins, matching the existing CoD sound adapter, not full alias merging. */
     n=ciFileNames("soundaliases",names);if(n<0) {++ciState.tableErrors;return;}
+    for(c=0;c<2;c++)for(m=0;m<CI_MATERIALS;m++) {
+        ciAliasGroup *g=&batch.group[c*CI_MATERIALS+m];
+        snprintf(g->name,sizeof(g->name),"bullet_%s_%s",c?"large":"small",ciMaterials[m]);
+    }
     for(t=0;t<n;t++) {
-        int size;snprintf(path,sizeof(path),"soundaliases/%s",names[t]);
+        int size,grouped;snprintf(path,sizeof(path),"soundaliases/%s",names[t]);
         size=ceRead(path,&text,CE_CSV_LIMIT);if(size<0)continue;
         if(size>CI_SOUND_BYTES-total) {free(text);++ciState.tableErrors;break;}total+=size;
+        grouped=ciAliasBatchBegin(&batch,text,size);
         for(c=0;c<2;c++)for(m=0;m<CI_MATERIALS;m++) {
             cwSoundAliasVariant rows[CI_SOUND_VARIANTS+1];int count;
+            ciAliasGroup *g=&batch.group[c*CI_MATERIALS+m];
+            const char *alias=g->name,*data=text;int length=size;
             ciSound *s=&ciState.sound[c][m];if(s->count)continue;
-            snprintf(alias,sizeof(alias),"bullet_%s_%s",c?"large":"small",ciMaterials[m]);
-            count=CW_SoundAliasVariants(text,size,alias,rows,CI_SOUND_VARIANTS+1);
+            if(grouped) {
+                /* In ascending group order the preceding bytes are either
+                 * reserved or already consumed. Never overwrite new rows. */
+                if(!g->bytes)continue;
+                memcpy(batch.storage+g->offset,batch.header,(size_t)batch.headerBytes);
+                data=batch.storage+g->offset;
+                length=batch.headerBytes+g->bytes;
+            }
+            count=CW_SoundAliasVariants(data,length,alias,rows,CI_SOUND_VARIANTS+1);
             if(count>CI_SOUND_VARIANTS) {
                 CG_Printf("CoD1 IMPACT_R1: %s exceeds %d sound variants; using first supported variants.\n",alias,CI_SOUND_VARIANTS);
                 count=CI_SOUND_VARIANTS;
@@ -80,7 +173,7 @@ static void ciLoadSounds(char (*names)[MAX_QPATH]) {
                 s->variant[s->count].handle=h;s->variant[s->count].native=rows[i];s->count++;
             }
         }
-        free(text);
+        free(batch.storage);free(text);
     }
 }
 void CG_Cod1ImpactPrepare(void) {
