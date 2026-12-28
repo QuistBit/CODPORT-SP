@@ -345,6 +345,8 @@ static C1FaceFrameCall*cod1FaceFrameOperation;
 static int ActorMapClockPrivate(const void*,size_t);
 static int ActorMapClockCallBound(const C1FaceFrameCall*);
 static int ActorMapClockFrame(const C1FaceFrameCall*);
+static const void*ActorMapClockInput(const C1FaceFrameCall*);
+static int ActorMapClockFrameAfter(const C1FaceFrameCall*,const void*);
 static int ActorMapClockRead(const C1FaceFrameCall*,const C1GARecord*);
 static int ActorMapClockChanges(const C1FaceFrameCall*,const c1XAnimTxn_t*);
 static int ActorFaceFramePrivate(const void *p,size_t n){
@@ -361,12 +363,15 @@ static int ActorFaceFramePrivate(const void *p,size_t n){
         ActorFaceFrameWorkspacePrivate(p,n);
 }
 static int ActorControllerMapFrame(const C1FaceFrameCall*);
-static int ActorFaceFrameFence(C1FaceFrameCall *c){
+/* A successful map clock current excludes a busy controller. In this
+ * case the intervening controller test stops at that local flag. Check
+ * the call binding and the full frame and tree even on this direct path. */
+static int ActorFaceFrameFenceAfter(C1FaceFrameCall *c,const void*checked){
  cod1ActorLease_t after;
  const C1GARecord *r=c->tree;
  if(cod1FaceFrameOperation!=c || cod1GenericOperation.cancelled ||
     c->now!=level.time || c->epoch!=cod1EntityEpoch ||
-    (c->epoch!=cod1GenericEpoch && !ActorControllerMapFrame(c) && !ActorMapClockFrame(c)) ||
+    (c->epoch!=cod1GenericEpoch && !ActorControllerMapFrame(c) && !ActorMapClockFrameAfter(c,checked)) ||
     !cod1EntityReady || level.spawning || level.restarted || !ActorFaceReady(c->epoch) ||
     c->faceRevision!=cod1FaceResources.revision || c->scriptedRevision!=cod1ScriptedResources.revision ||
     (c->frame.scripted&&!ActorScriptedReady(c->epoch)))return 0;
@@ -379,8 +384,12 @@ static int ActorFaceFrameFence(C1FaceFrameCall *c){
         R242ExactATRBytesEqual(cod1Actors+c->lease.actorIndex,c->actor,sizeof(*c->actor)) &&
         R242ExactATRBytesEqual(g_entities+c->owner.slot,c->entity,sizeof(*c->entity));
 }
+static int ActorFaceFrameFence(C1FaceFrameCall *c){
+ return ActorFaceFrameFenceAfter(c,NULL);
+}
 static int ActorFaceFrameReadCurrent(C1FaceFrameCall *c){
- return c->current(c->ctx)==1 && ActorFaceFrameFence(c);
+ const void*checked=ActorMapClockInput(c);
+ return c->current(c->ctx)==1 && ActorFaceFrameFenceAfter(c,checked);
 }
 static void ActorFaceFrameLeave(C1FaceFrameCall *c){
  ActorGenericFreeOwned(&c->stage);

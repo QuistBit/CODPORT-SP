@@ -104,12 +104,22 @@ static int ActorMapClockCallBound(const C1FaceFrameCall*c){
         ((o->operation==C1MC_BEGIN_CALL&&o->q->stage==C1MC_PREPARE)||
          ((o->operation==C1MC_STEP_CALL||o->operation==C1MC_DRAIN_CALL)&&o->q->stage==C1MC_STEP));
 }
-static int ActorMapClockFrame(const C1FaceFrameCall*c){
+/* Only this exact callback finishes by checking its own clock owner.
+ * The synchronous operation lives until its issuing call returns.
+ * An arbitrary provider may replace both fields before returning. */
+static const void*ActorMapClockInput(const C1FaceFrameCall*c){
+    return c->current==ActorMapClockCurrent&&c->ctx==cod1MapActorCall?cod1MapActorCall:NULL;
+}
+static int ActorMapClockFrameAfter(const C1FaceFrameCall*c,const void*checked){
     if(!cod1MapActorCall)return ActorMapStepFrame(c)||ActorMapUpdateFrame(c);
     return c&&cod1FaceFrameOperation==c&&cod1GenericOperation.busy&&!cod1GenericOperation.cancelled&&
         ActorMapClockCallBound(c)&&c->tree==cod1GenericActors+c->lease.actorIndex&&
-        c->treeIdentity==cod1MapActorCall->owner.identity&&!c->stage.nodes&&ActorMapClockOwner(cod1MapActorCall)&&
+        c->treeIdentity==cod1MapActorCall->owner.identity&&!c->stage.nodes&&
+        (checked==cod1MapActorCall||ActorMapClockOwner(cod1MapActorCall))&&
         !memcmp(&cod1MapActorCall->before,&cod1ActorXAnim[c->lease.actorIndex].tree,sizeof(cod1MapActorCall->before));
+}
+static int ActorMapClockFrame(const C1FaceFrameCall*c){
+    return ActorMapClockFrameAfter(c,NULL);
 }
 /* Shared pre-edit review. A predictive step borrows the same model,
  * metadata, names and numeric rows without taking a frame clock call. */

@@ -75,6 +75,8 @@ static int ActorGoalBuffers(const void*p,size_t n,void*t,size_t m,char*error,siz
 #define ActorControllerProviderEnter(...) 1
 #define ActorControllerMapFrame(c) 0
 #define ActorMapClockFrame(c) (!legacy)
+#define ActorMapClockInput(c) NULL
+#define ActorMapClockFrameAfter(c,checked) ActorMapClockFrame(c)
 #define ActorMapClockCallBound(c) (!legacy)
 #define ActorMapClockRead(c,r) 1
 #define ActorMapMountedPhysical(l) 0
@@ -242,7 +244,7 @@ def build():
                   '#include "g_cod1_face_frame_workspace45.h"'))
     decode = routine(source("game/gsc_host/g_cod1_actor_locomotion_resources.inc"),
                      "static int ActorLocomotionDecodeFrame(")
-    calls = (part(code, "static int ActorFaceFrameFence(", "static int ActorFaceFrameStage(") +
+    calls = (part(code, "static int ActorFaceFrameFenceAfter(", "static int ActorFaceFrameStage(") +
              part(code, "static void ActorFaceFramePublish(", "static void ActorFaceFramePublishStage(") +
              routine(code, "static int ActorFrameCadence(") +
              routine(code, "static int ActorXAnimFrameCommit(") +
