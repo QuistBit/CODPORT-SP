@@ -67,6 +67,7 @@ static Frame *push(void){
     assert(push_frame(vm,task,0,NULL,0,NULL,0));
     Frame *f=&task->frames[task->depth-1];
     assert(f->classic&&!f->compact&&!f->local_count&&!f->loop_count);
+    assert(!f->classic_nonarrays);
     assert(f->allocation==task->frame_sequence&&!memcmp(f->classic,&zero,block));
     guard(f->classic);
     return f;
@@ -118,6 +119,42 @@ static void reuse(void){
     finish();
     assert(!tracked&&frees==1);
 }
+/* A normal pop returns the allocation. A later bind may fail while
+ * writing the first or the last parameter. No failed frame may donate. */
+static void binding_failure(void){
+    char names[MAX_PARAMS][64];
+    Value args[MAX_PARAMS]={0};
+    for(int fail=0;fail<=MAX_PARAMS;fail++){
+        int i,was=frees,before;
+        Frame *f;
+        start();vm->flow_enabled=1;
+        f=push();tracked=f->classic;
+        populate(f,MAX_LOCALS);
+        assert(f->classic_nonarrays==UINT32_MAX);
+        pop();assert(vm->classic_spare==tracked);
+        for(i=0;i<MAX_PARAMS;i++){
+            sprintf(names[i],"arg_%d",i);
+            scalar_integer(&args[i],i+1);
+        }
+        /* An ordinary formal assignment is performed for every argument
+         * preceding the reserved binding. The last trial rejects a surplus
+         * actual after binding all declared formals. */
+        if(fail<MAX_PARAMS)strcpy(names[fail],"self");
+        fn.params=names;
+        fn.argc=fail<MAX_PARAMS?MAX_PARAMS:MAX_PARAMS-1;
+        fn.params_capacity=MAX_PARAMS;
+        before=allocs;reject=1;
+        assert(!push_frame(vm,task,0,args,MAX_PARAMS,NULL,0));
+        reject=0;
+        assert(strstr(vm->error,fail<MAX_PARAMS?"reserved local binding":"too many parameters"));
+        assert(!tracked&&frees==was+1&&allocs==before&&!vm->classic_spare);
+        assert(!task->depth&&task->frame_sequence==2&&!f->allocation&&!f->classic&&!f->compact);
+        assert(!f->classic_nonarrays&&!f->local_count&&!f->loop_count);
+        fn.params=NULL;fn.argc=fn.params_capacity=0;
+        finish();assert(frees==was+1);
+    }
+    puts("PASS classic binding failures, surplus actual, mask reset and release");
+}
 static void fallback(void){
     int i;
     for(i=0;i<5;i++){
@@ -146,7 +183,7 @@ static void fallback(void){
 int main(void){
     program.funcs=&fn;program.func_count=program.func_capacity=1;program.linked=1;
     block=sizeof(ClassicFrameStorage);
-    reuse();fallback();
+    reuse();fallback();binding_failure();
     printf("PASS 1089 classic local counts, nested returns, privacy, retirement, refusal and release, bytes=%zu\n",block);
     return 0;
 }
