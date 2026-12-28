@@ -29,7 +29,7 @@ static struct {int busy,cancelled;uint64_t serial;} cod1ActorLookOperation;
 static int cod1FaceTagExhausted,cod1NativeDObjEnabled,cod1EntityReady;static uint64_t cod1FaceTagSerial,cod1EntityEpoch;
 static int cod1GenericMapPeer,cod1TurretAnimationReceipt,g_entities[2];
 static cod1ActorBankOwner_t cod1GenericMapOwner;
-static int providerCalls,scopes,full,action,live,pendingChecks,localCount;
+static int providerCalls,scopes,full,action,live,pendingChecks,localCount,partialCount;
 static int ActorGoalLease(const GscEntityRef*ref,cod1ActorLease_t*out){
  if(!live||memcmp(ref,&cod1GenericActors[1].lease.entity,sizeof(*ref)))return 0;
  *out=cod1GenericActors[1].lease;return 1;
@@ -108,6 +108,11 @@ static int provider(void*ctx){
  case 33:tag.poseRead=call.poseRead=&prior;break;
  case 34:tag.sourcePose=0;break;
  case 35:call.mapEye=0;break;
+ case 36:inBucket=0;break;
+ case 37:cod1FaceFrames[1].open=0;cod1FaceFrames[1].done=1;break;
+ case 38:++cod1FaceFrames[1].identity;break;
+ case 39:++cod1FaceFrames[1].frame;break;
+ case 40:++cod1FaceFrames[1].gameFrame;break;
  }
  return 1;
 }
@@ -155,6 +160,12 @@ static int runCase(int variant,int change,int patched){
  tag.actorBefore=*a;
  action=change;providerCalls=full=scopes=pendingChecks=0;
  ok=patched?ActorFaceTagFence(&tag):original(&tag);
+ if(variant==2&&!change){
+  assert(ok&&providerCalls==1&&full==2);
+  if(patched)partialCount=scopes;
+  else assert(scopes==4);
+ }
+ if(variant==2&&change>=36)assert(!ok&&providerCalls==1);
  if(!change&&!variant){
   assert(ok&&providerCalls==1&&full==2);
   if(patched)localCount=scopes;
@@ -164,16 +175,16 @@ static int runCase(int variant,int change,int patched){
 }
 int main(void){
  int n=0,v,k,ref,newValue,callbacks,checks,pending,oldScopes;
- for(v=0;v<=14;++v)for(k=0;k<=35;++k){
+ for(v=0;v<=14;++v)for(k=0;k<=40;++k){
   ref=runCase(v,k,0);callbacks=providerCalls;checks=full;pending=pendingChecks;oldScopes=scopes;
   newValue=runCase(v,k,1);
   assert(newValue==ref&&callbacks==providerCalls&&providerCalls<=1);
   if(full!=checks||pending!=pendingChecks){printf("mismatch %d %d %d %d %d %d\n",v,k,full,checks,pending,pendingChecks);return 72;}
-  if(v!=0)assert(scopes==oldScopes);
+  if(v!=0&&v!=2)assert(scopes==oldScopes);
   ++n;
  }
- printf("%d matched cases, ordinary GetEye scope visits 4 -> %d\n",n,localCount);
- return localCount==2?0:71;
+ printf("%d matched cases, ordinary GetEye scope visits 4 -> %d, partial 4 -> %d\n",n,localCount,partialCount);
+ return localCount==2&&partialCount==2?0:71;
 }
 """
 

@@ -987,19 +987,21 @@ done:
  return ok;
 }
 
-/* Only the live, closed GetEye route consists of local reads between
- * the inner and outer checks. Pending leases and open frames can consult
- * another owner. Classify both sides independently of the provider. */
+/* GetEye uses local reads for the live frame. Even at an open note
+ * boundary GscMapStepBucket reads the receiver and cursor without invoking
+ * a provider. The full ActorMapEyeRead checks the pending row independently
+ * on each side. Do not elide the pending lease or prior pose checks. */
 static int ActorMapEyeScopeLocal(const C1FActorTagCall*c,const C1ALCall*v){
  unsigned i;
  cod1ActorLease_t live;
  return c==cod1FaceTagOperation&&!cod1FaceTagExhausted&&c->serial==cod1FaceTagSerial&&
     c->sourcePose==3&&!c->poseRead&&v&&v->mapEye==1&&!v->mapCommand&&!v->poseRead&&
-    v->bytes==sizeof(GscSpatialNativeRequest)&&v->eye.tick==v->now&&!v->eye.partial&&
+    v->bytes==sizeof(GscSpatialNativeRequest)&&v->eye.tick==v->now&&
     !cod1NativeDObjEnabled&&c->genericBefore.used&&c->actorBefore.alive&&
     !c->actorBefore.turretMount.mounted&&!cod1TurretWatches[0].base&&!cod1TurretWatches[1].base&&
     (i=v->lease.actorIndex)<COD1_ACTOR_CAPACITY&&cod1FaceFrames[i].frame&&
-    cod1FaceFrames[i].done&&!cod1FaceFrames[i].open&&cod1Actors[i].alive&&
+    (v->eye.partial?(!cod1FaceFrames[i].done&&cod1FaceFrames[i].open):
+                    (cod1FaceFrames[i].done&&!cod1FaceFrames[i].open))&&cod1Actors[i].alive&&
     !cod1Actors[i].turretMount.mounted&&ActorMapEyeTagMatches(c,v)&&
     ActorGoalLease(&v->entity,&live)&&!memcmp(&live,&v->lease,sizeof(live));
 }
