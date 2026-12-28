@@ -32,10 +32,10 @@ static int slots[]={SLOT,SLOT+2,SLOT+4,SLOT+5,SLOT+6,SLOT+7,SLOT+8,SLOT+9,SLOT+1
 static void setupRows(void){
  int i;
  for(i=0;i<12;i++){
-  donor=slots[i];setup();
-  CHECK(cod1PathEntities[donor].present&&cod1HealthMasks[donor].phase==4);
+  weaponSlot=slots[i];setup();
+  CHECK(cod1PathEntities[weaponSlot].present&&cod1HealthMasks[weaponSlot].phase==4);
  }
- player.inuse=0;donor=SLOT;activeReceipt=0;
+ player.inuse=0;weaponSlot=SLOT;activeReceipt=0;
 }
 static void reset(void){
  scans=compared=queries=adjacent=sideReads=probeReads=bodyReads=scriptReads=selectedReads=failures=0;
@@ -163,7 +163,7 @@ def fixture(full):
     c = pickup.fixture()
     c=c[:c.index("static int contacts(void)")]
     setup=c[c.index("static gitem_t *setup(void)"):]
-    c=c[:-len(setup)]+"static unsigned donor;\n"+setup.replace("SLOT","donor")
+    c=c[:-len(setup)]+"static unsigned weaponSlot;\n"+setup.replace("SLOT","weaponSlot")
     mask=health.source("g_cod1_weapon_mask.inc")
     mask=one(mask," /* Earlier dynamic radiantName rows affect original first-match dispatch. */"," ++scans;")
     mask=one(mask,"  if(c->revision!=b->revision||","  ++compared;if(c->revision!=b->revision||")
