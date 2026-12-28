@@ -104,6 +104,7 @@ static int ActorMapDeathHitLease(const GscEntityRef*ref,cod1ActorLease_t*l){
 }
 static int ActorMapDropTagOwned(const C1FActorTagCall*,uint64_t*);
 static int ActorMapEyeTagOwned(const C1FActorTagCall*,uint64_t*);
+static int ActorMapEyeTagStep(C1FActorTagCall*);
 static int ActorMapLocalPoseOwned(const C1FActorTagCall*);
 static const c1ab14Clip_t*ActorSightClip(const C1FActorTagCall*,unsigned);
 static int ActorSourceTagSample(C1FActorTagCall*,C1FActorTagResource*,c1ab14Accumulator_t*,unsigned*);
@@ -189,6 +190,7 @@ static int ActorMapSightEnclosed(const C1FActorTagCall*);
 static int ActorFaceTagFence(C1FActorTagCall *c){
  int local;
  if(!ActorFaceTagCurrent(c))return 0;
+ if(c->sourcePose==3&&c->current==ActorLookFence)return ActorMapEyeTagStep(c);
  /* Classify before the callback. Only the synchronous path-bound sight
   * reader checks local data without a provider or a watched resource.
   * Every other reader may retire the allocation and needs both checks. */

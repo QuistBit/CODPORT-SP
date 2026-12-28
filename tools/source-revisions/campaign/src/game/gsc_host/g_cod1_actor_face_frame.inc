@@ -395,8 +395,10 @@ static C1FaceFrameCall *ActorFaceFrameRead(const GscEntityRef *input,int now,int
  C1FaceFrameCall *c;
  const C1GARecord *r;
  if(!ActorControllerProviderEnter(C1CP_FRAME_ENTER,input,now,current,ctx))return NULL;
+ /* ActorGoalBuffers includes ActorGenericPrivate via TurretStoragePrivate.
+  * Keep this independent read after the controller gate, including on Step. */
  if(!input||!current||now<0||now!=level.time||cod1GenericOperation.busy||
-    !ActorGoalBuffers(input,sizeof(*input),NULL,0,NULL,0)||ActorGenericPrivate(input,sizeof(*input)))return NULL;
+    !ActorGoalBuffers(input,sizeof(*input),NULL,0,NULL,0))return NULL;
  /* Admission reads the header only. Copy the complete private frame
   * below before publishing this operation or calling current(). */
  c=ActorFaceFrameCheckout45(offsetof(C1FaceFrameCall,frame));
@@ -686,7 +688,8 @@ static int ActorFaceFrameAdvanceNode(const C1GARecord *r,unsigned ordinal,float 
 }
 int G_Cod1ActorFaceFrameStep(const GscEntityRef*input,int now,uint64_t generation,int*resume,int(*current)(void*),void*ctx){
  C1FaceFrameCall*c;C1FaceFrame next;c1ClockChanges_t changes;c1anc14Step_t step,other;unsigned i,j,lead=0;float dt;int ok=0;
- if(!resume||!ActorGoalBuffers(input,input?sizeof(*input):0,resume,sizeof(*resume),NULL,0)||ActorGenericPrivate(resume,sizeof(*resume))||ActorOverlap(input,input?sizeof(*input):0,resume,sizeof(*resume)))return 0;
+ /* Check both private ranges and their overlap before entering the provider. */
+ if(!resume||!ActorGoalBuffers(input,input?sizeof(*input):0,resume,sizeof(*resume),NULL,0))return 0;
  c=ActorFaceFrameRead(input,now,current,ctx);if(!c)return 0;
  if(!c->frame.selected||!c->frame.open||c->frame.done||c->frame.count||!generation||generation!=c->frame.frame||c->saved.tick!=now||!ActorGenericDt(50,&dt))goto done;
  int zeroNotes=ActorFaceFrameProposal(&next,&c->frame);

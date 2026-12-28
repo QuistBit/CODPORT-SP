@@ -54,7 +54,7 @@ static int provider(void){
  if(behavior==6)valid=0;
  return 1;
 }
-static int ActorLookFence(int*query){return query&&*query==12&&provider()&&valid;}
+static int ActorLookFence(void*p){int*query=p;return query&&*query==12&&provider()&&valid;}
 static int ActorTargetScanCurrent(int init,int*observer){return init&&observer&&provider();}
 static int ActorSpawnControllerCurrent(int*scope){return scope&&provider();}
 static int ActorControllerScope(int owner){++scopes;return owner&&valid;}
@@ -94,6 +94,8 @@ static int ActorFaceTagCurrent(const C1FActorTagCall*c){
  ++statusReads;
  return c==cod1FaceTagOperation&&generation==17;
 }
+/* A sight-only call cannot use the GetEye owner. */
+static int ActorMapEyeTagStep(C1FActorTagCall*c){(void)c;assert(0);return 0;}
 /* production */
 static int eyes(C1ActorSight*o,int local,int*observed){
  int ref=1;

@@ -556,7 +556,14 @@
     "path": "game/gsc_host/g_cod1_actor_look_host.inc",
     "name": "ActorEyeInvoke",
     "group": "DObj",
-    "actor": "-1"
+    "actor": "-1",
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "  stage=2;if(!ActorLookPrepareQuery(&c,&read))goto done;",
+        "after": "\n  if(c.mapEye==1){\n   if(c.poseRead||c.eye.tick!=c.now){C1PERF_WORK(\"tag_eye_prior\",1);}\n   else if(c.eye.partial){C1PERF_WORK(\"tag_eye_partial\",1);}\n   else if(!c.eye.frame){C1PERF_WORK(\"tag_eye_init\",1);}\n   else if(!s->actor.alive||s->actor.turretMount.mounted||cod1NativeDObjEnabled||\n           cod1TurretWatches[0].base||cod1TurretWatches[1].base){C1PERF_WORK(\"tag_eye_special\",1);}\n   else {C1PERF_WORK(\"tag_eye_closed\",1);}\n  }"
+      }
+    ]
   },
   {
     "path": "game/gsc_host/g_cod1_actor_face_tags.inc",

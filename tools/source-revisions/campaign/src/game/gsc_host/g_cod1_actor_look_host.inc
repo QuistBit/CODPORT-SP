@@ -304,13 +304,16 @@ static int ActorMapTagName(const C1ALCall*v,const char*name){
  return (q->method==GSC_ACTOR_LOOK_TAG_ORIGIN||q->method==GSC_ACTOR_LOOK_TAG_ANGLES)&&
     memchr(q->tag,0,sizeof(q->tag))&&q->tag[0]&&!strcmp(name,q->tag);
 }
+static int ActorMapEyeTagMatches(const C1FActorTagCall*c,const C1ALCall*v){
+ return c&&c->current==ActorLookFence&&v&&c->context==v&&v->mapEye&&
+    c->scripted&&!c->jumper&&c->borrowed==&v->entity&&c->poseRead==v->poseRead&&
+    c->now==v->now&&ActorMapTagName(v,c->copiedName)&&
+    !memcmp(&c->lease,&v->lease,sizeof(v->lease))&&c->treeOwnerIdentity==v->eye.identity&&
+    c->genericBefore.revision==v->eye.record;
+}
 static int ActorMapEyeTagOwned(const C1FActorTagCall*c,uint64_t*bind){
- C1ALCall*v;
- if(!c||c->current!=ActorLookFence||!(v=c->context)||!v->mapEye||
-    !c->scripted||c->jumper||c->borrowed!=&v->entity||c->poseRead!=v->poseRead||
-    c->now!=v->now||!ActorMapTagName(v,c->copiedName)||
-    memcmp(&c->lease,&v->lease,sizeof(v->lease))||c->treeOwnerIdentity!=v->eye.identity||
-    c->genericBefore.revision!=v->eye.record||!ActorLookScope(v))return 0;
+ C1ALCall*v=c?c->context:NULL;
+ if(!ActorMapEyeTagMatches(c,v)||!ActorLookScope(v))return 0;
  if(bind){*bind=v->eye.bank;return 1;}
  return c->sourcePose==3&&c->sourceRevision==v->eye.bank;
 }
@@ -982,4 +985,31 @@ done:
  C1XAnimDiscard(&edit.tx);
  if(!ok)G_Printf("[map look] owner=%u tick=%d failed at stage %d prior=%d\n",ref.slot,now,stage,clock->tick);
  return ok;
+}
+
+/* Only the live, closed GetEye route consists of local reads between
+ * the inner and outer checks. Pending leases and open frames can consult
+ * another owner. Classify both sides independently of the provider. */
+static int ActorMapEyeScopeLocal(const C1FActorTagCall*c,const C1ALCall*v){
+ unsigned i;
+ cod1ActorLease_t live;
+ return c==cod1FaceTagOperation&&!cod1FaceTagExhausted&&c->serial==cod1FaceTagSerial&&
+    c->sourcePose==3&&!c->poseRead&&v&&v->mapEye==1&&!v->mapCommand&&!v->poseRead&&
+    v->bytes==sizeof(GscSpatialNativeRequest)&&v->eye.tick==v->now&&!v->eye.partial&&
+    !cod1NativeDObjEnabled&&c->genericBefore.used&&c->actorBefore.alive&&
+    !c->actorBefore.turretMount.mounted&&!cod1TurretWatches[0].base&&!cod1TurretWatches[1].base&&
+    (i=v->lease.actorIndex)<COD1_ACTOR_CAPACITY&&cod1FaceFrames[i].frame&&
+    cod1FaceFrames[i].done&&!cod1FaceFrames[i].open&&cod1Actors[i].alive&&
+    !cod1Actors[i].turretMount.mounted&&ActorMapEyeTagMatches(c,v)&&
+    ActorGoalLease(&v->entity,&live)&&!memcmp(&live,&v->lease,sizeof(live));
+}
+static int ActorMapEyeTagStep(C1FActorTagCall*c){
+ C1ALCall*v=c->context;
+ /* ActorFaceTagCurrent just called ActorLookScope through ActorMapEyeTagOwned. */
+ if(!ActorMapEyeScopeLocal(c,v))return ActorLookFence(v)==1&&ActorFaceTagCurrent(c);
+ if(v->current(v->ctx)!=1)return 0;
+ /* A changed route must finish the original inner fence. Otherwise the
+  * first owner test in ActorFaceTagCurrent performs that same scope check. */
+ if(!ActorMapEyeScopeLocal(c,v)&&!ActorLookScope(v))return 0;
+ return ActorFaceTagCurrent(c);
 }
