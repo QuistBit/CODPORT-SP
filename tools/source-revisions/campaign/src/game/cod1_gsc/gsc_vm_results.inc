@@ -586,14 +586,42 @@ static int results_source_refresh(const GscRuntime *r,const Expr *e,const Result
         (!node->a.integer||!node->b.integer)&&
         (e->op=='+'||e->op=='-'||e->op=='*'||e->op=='/');
 }
+/* Keep the first use of every stack slot on the regular path. Once an
+ * inactive slot exists, an already checked root that cannot call the host
+ * or suspend needs no temporary node. The same eval_inner owns all payload
+ * rules. Never admit the animation namespace, game root or compact locals. */
+static int results_local_atom(const GscRuntime *r,const Frame *f,const Expr *e){
+    if(e->kind==E_VAR)
+        return f->classic&&!f->compact&&(!r->anim_data_enabled||strcmp(e->name,"anim"))&&
+            !game_array_selected(r,e->name);
+    return e->kind==E_NUMBER||e->kind==E_STRING||
+        (e->kind==E_LOCALIZED_STRING&&r->objectives_enabled);
+}
 static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expression,Value *out,int line,int *budget,int entryChecked,int *exitRead) {
     ResultsTask *state=task->results;int frame=task->depth-1,k,target,argc,script;
     ResultsPending *pending=&state->pending[frame];
     /* Only the bound read-only context can carry a guard across a local
      * expression-stack change. Host results always take a fresh guard before
      * delivery. The proof is local to this evaluation and this task. */
+    int parentChecked;
     int continuationChecked=entryChecked;
     if(!pending->expression_active) {
+        /* Preserve the original stack and error image on budget/depth
+         * refusal. An older frame may be waiting below this root. Leave
+         * every such capture and the inactive high-water prefix intact.
+         * Placed cohort witnesses retain a byte image of the entire block. */
+        if(results_local_read(r,entryChecked)&&!r->placed_cohort&&state->active[frame]&&*budget>0&&
+           (unsigned)state->node_count<state->written_nodes&&state->written_nodes<=RESULTS_EXPR_CAPACITY&&
+           (!state->node_count||state->nodes[state->node_count-1].frame<frame)&&
+           expression>=0&&expression<r->program->expr_count&&
+           results_local_atom(r,f,&r->program->expr[expression])){
+            const Value *source=out;
+            if(!flow_budget(r,budget,line)||
+               !eval_inner(r,f,expression,0,out,line,NULL,&source))return 0;
+            if(source!=out)*out=*source;
+            parentChecked=1;
+            goto deliver;
+        }
         if(!results_node_push(r,task,frame,expression,0,line))return 0;
         pending->expression_active=1;
     }
@@ -1050,7 +1078,7 @@ script_call:
         }
         if(done) {
             int destination=node->destination;
-            int parentChecked=nativeRead && localOnly;
+            parentChecked=nativeRead && localOnly;
             state->node_count--;
             /* A field has already checked the task and self chain after
              * its last callback. A source number refreshes the task before
@@ -1069,8 +1097,7 @@ script_call:
                 *out=*delivery;pending->expression_active=0;
                 /* The final node either used only local values or has
                  * just taken the ordered post-call guard above. */
-                if(exitRead)*exitRead=results_local_read(r,parentChecked);
-                return 1;
+                goto deliver;
             }
             node=&state->nodes[state->node_count-1];
             if(destination>=0)node->args[destination]=*delivery;
@@ -1087,6 +1114,9 @@ script_call:
         }
     }
     return rfail(r,line,"lost expression continuation");
+deliver:
+    if(exitRead)*exitRead=results_local_read(r,parentChecked);
+    return 1;
 }
 static int results_eval_checked(GscRuntime *r,Task *task,Frame *f,int expression,Value *out,int line,int *budget,int entryChecked) {
     return results_eval_continuation(r,task,f,expression,out,line,budget,entryChecked,NULL);

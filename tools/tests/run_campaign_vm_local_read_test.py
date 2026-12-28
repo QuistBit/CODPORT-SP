@@ -1918,7 +1918,174 @@ static void fresh_checks(void){
     puts("PASS 112 exact statement images and 30 budget stops including restored and observed frames");
 }
 
+/* An older suspended call may own active operands below the current
+ * expression root. An inactive slot may still hold every previous argument.
+ * Only the former is a root and neither may become the new result. */
+static Task *atom_task(int nested,int prior){
+    Task *t=setup_pair();
+    ResultsTask *s=t->results;
+    assemble(EMPTY_RETURN);
+    runtime.scalar_switch_enabled=runtime.objectives_enabled=1;
+    assert(push_frame(&runtime,t,0,NULL,0,&t->initial_self,0));
+    s->active[0]=1;
+    if(nested){
+        s->node_count=1;s->pending[0].expression_active=1;
+        s->nodes[0].expression=3;s->nodes[0].phase=RESULTS_CALL_WAIT;
+        s->nodes[0].receiver_guard=1;s->nodes[0].receiver=t->initial_self;
+        assert(push_frame(&runtime,t,2,NULL,0,&t->initial_self,0));
+        s->active[1]=1;
+    }
+    s->written_frames=(unsigned char)t->depth;
+    s->written_nodes=(unsigned char)(nested+prior);
+    if(prior){
+        ResultsNode *slot=s->nodes+nested;
+        slot->phase=RESULTS_CALL_READY;slot->argument=MAX_PARAMS;slot->expression=7;
+        slot->function_guard=1;slot->b.kind=V_FUNCTION;
+        slot->receiver_guard=1;slot->receiver.kind=V_ENTITY;
+        for(int k=0;k<MAX_PARAMS;k++){
+            slot->args[k].kind=V_ARRAY;
+            slot->args[k].array=(unsigned)(k+1);
+        }
+    }
+    return t;
+}
+static void direct_root_cases(void){
+    static const char *names[]={"self","level","true","false","undefined","absent","x","x","x","x"};
+    static const int kinds[]={V_NUMBER,V_STRING,V_ENTITY,V_ARRAY};
+    enum {DIRECT,GENERIC,OBSERVED,UNCHECKED,COHORT,FIRST};
+    for(int mode=DIRECT;mode<=FIRST;mode++)for(int nested=0;nested<2;nested++)for(int i=0;i<14;i++){
+        Task *t=atom_task(nested,mode!=FIRST);
+        GscRuntime *r=&runtime;
+        ResultsTask *s=t->results;
+        Frame *f=&t->frames[nested];
+        Expr *e=expressions+1;
+        GscBreakdown55 scope={0};
+        PlacedCohortWitness witness={0};
+        ResultsNode prior=s->nodes[nested],parent=s->nodes[0];
+        Value expected,out;
+        int local=0,entry=0,exit=-1,budget=1;
+        if(mode==GENERIC)r->native_readonly_scan=0;
+        if(mode==COHORT)r->placed_cohort=&witness;
+        if(mode==OBSERVED){scope.clock=clock_read;r->r55_breakdown_scope=&scope;}
+        if(i<10){
+            strcpy(e->name,names[i]);
+            if(i>=6){
+                f->local_count=2;
+                for(int k=0;k<2;k++){
+                    Local *v=f->classic->locals+k;
+                    strcpy(v->name,"x");memset(&v->value,0x33+k,sizeof(v->value));
+                    v->value.kind=k?kinds[i-6]:V_UNDEFINED;
+                    v->value.number=5.0f;strcpy(v->value.str,"local");
+                    v->value.entity=t->initial_self.entity;v->value.array=3;
+                }
+            }
+        }else if(i<12){
+            e->kind=E_NUMBER;e->number=-0.0f;e->integer=i==11;e->integer_value=INT32_MAX-2;
+        }else{
+            e->kind=i==12?E_STRING:E_LOCALIZED_STRING;strcpy(e->name,"test_literal");
+        }
+        memset(&expected,0xc3,sizeof(expected));memset(&out,0x45,sizeof(out));
+        assert(eval_inner(r,f,1,0,&expected,17,&local,NULL)&&local);
+        assert(results_guard_read(r,t,17,&entry));
+        if(mode==UNCHECKED)entry=0;
+        int reads=owners,certs=actors;
+        assert(results_eval_continuation(r,t,f,1,&out,17,&budget,entry,&exit)==1);
+        assert(!memcmp(&expected,&out,sizeof(out)));
+        assert(budget==0&&s->node_count==nested&&!s->pending[nested].expression_active);
+        assert(s->written_nodes==nested+1&&!r->error[0]&&t->status==TASK_READY);
+        if(nested)assert(!memcmp(s->nodes,&parent,sizeof(parent))&&s->pending[0].expression_active);
+        if(mode==DIRECT){
+            assert(entry&&exit==1&&reads==owners&&certs==actors);
+            assert(!memcmp(s->nodes+nested,&prior,sizeof(prior)));
+        }else{
+            assert(s->nodes[nested].expression==1);
+            if(mode==UNCHECKED)assert(owners>reads&&actors>certs);
+            if(mode==GENERIC||mode==OBSERVED)assert(!exit);
+        }
+        /* The next ordinary push must still erase the dormant prefix. */
+        assert(results_node_push(r,t,nested,2,-1,17));
+        ResultsNode *slot=s->nodes+nested;
+        assert(!slot->phase&&!slot->argument&&!slot->receiver_guard&&!slot->function_guard);
+        expect_zero(&slot->a,sizeof(slot->a));expect_zero(&slot->b,sizeof(slot->b));
+        expect_zero(&slot->receiver,sizeof(slot->receiver));
+        for(int k=0;k<MAX_PARAMS;k++)expect_zero(slot->args+k,sizeof(slot->args[k]));
+        r->placed_cohort=NULL;r->r55_breakdown_scope=NULL;task_frames_clear(t);
+    }
+    enum {NO_BUDGET,FULL_STACK,BAD_INDEX,LOCALIZED_OFF,INVALID_GAME,ANIM,RESUMED};
+    for(int mode=NO_BUDGET;mode<=RESUMED;mode++){
+        Task *t=atom_task(0,1);
+        GscRuntime *r=&runtime;
+        ResultsTask *s=t->results;
+        Frame *f=t->frames;
+        Expr *e=expressions+1;
+        int entry=0,exit=-1,budget=mode==NO_BUDGET?0:1,index=mode==BAD_INDEX?8:1;
+        Value out,before;
+        memset(&out,0x45,sizeof(out));before=out;
+        if(mode==LOCALIZED_OFF){e->kind=E_LOCALIZED_STRING;r->objectives_enabled=0;}
+        if(mode==INVALID_GAME){strcpy(e->name,"game");r->game_array_enabled=1;}
+        if(mode==ANIM)strcpy(e->name,"anim");
+        assert(results_guard_read(r,t,17,&entry)&&entry);
+        if(mode==FULL_STACK)s->node_count=s->written_nodes=RESULTS_EXPR_CAPACITY;
+        if(mode==RESUMED){
+            memset(s->nodes,0,sizeof(s->nodes[0]));s->nodes[0].expression=0;
+            s->node_count=1;s->written_nodes=2;s->pending[0].expression_active=1;
+        }
+        int reads=owners,ok=results_eval_continuation(r,t,f,index,&out,17,&budget,entry,&exit);
+        if(mode==ANIM||mode==RESUMED){
+            assert(ok==1&&!s->node_count&&!s->pending[0].expression_active&&budget==0);
+            if(mode==ANIM)assert(owners>reads&&out.kind==V_ANIM&&s->nodes[0].expression==1);
+            else assert(out.kind==V_NUMBER&&out.integer_exact&&out.integer_value==1);
+        }else{
+            assert(!ok&&!memcmp(&out,&before,sizeof(out))&&exit==-1);
+            if(mode==BAD_INDEX||mode==FULL_STACK){
+                assert(!s->pending[0].expression_active&&budget==1);
+                assert(strstr(r->error,"resumable expression nesting limit"));
+            }else{
+                assert(s->node_count==1&&s->pending[0].expression_active&&s->nodes[0].expression==1);
+                assert(budget==(mode==NO_BUDGET?-1:0));
+                assert(strstr(r->error,mode==NO_BUDGET?"instruction budget exceeded":
+                    mode==LOCALIZED_OFF?"unsupported localized string":"selected game root is unavailable"));
+            }
+        }
+        task_frames_clear(t);
+    }
+    /* Invalid dormant array IDs must never enter either COW walk or
+     * collection. On a real wait, preserve the high-water claim and
+     * erase even those dormant operands before transferring the block. */
+    {
+        Task *t=atom_task(0,1);
+        GscRuntime *r=&runtime;
+        ResultsTask *s=t->results;
+        int budget=3,a[GSC_ARRAY_CONTAINER_STORAGE]={0},b[GSC_ARRAY_CONTAINER_STORAGE]={0};
+        size_t head=0,tail=0;
+        ArrayCollection walk={0};
+        r->lifetime_enabled=r->expand_map_tasks=r->r243_thread_start_enabled=1;
+        r->r237_frame_buckets_enabled=r->r238_array_value_cow_enabled=1;
+        r->lifetime_tasks[0]=t;r->r237_next_insertion=1;t->notify_slot=1;
+        s->active[0]=0;
+        instructions[0].kind=I_WAIT;instructions[0].expr=0;
+        assert(run_task_results(r,t,&budget)&&t->status==TASK_SLEEP&&budget==1);
+        assert(s->completed_wait&&s->suspended_nodes==1&&!s->node_count);
+        assert(!s->active[0]&&s->nodes[0].argument==MAX_PARAMS);
+        assert(t->wait_without_arrays==TASK_SLEEP&&array_task_next(r,0)==1);
+        array_task_dirty(r,t);
+        assert(!t->wait_without_arrays&&array_task_next(r,0)==0);
+        array_collect_roots(r,&walk);
+        assert(!walk.failed&&!walk.count);
+        assert(r238_cow_references(r,NULL,a,17)&&r238_cow_references_reference(r,NULL,b,17));
+        assert(!memcmp(a,b,sizeof(a)));
+        entity_task_retire(t);
+        assert(results_reclaim_prefix(r,t,&head,&tail)==s->pending);
+        static const ResultsTask empty={0};
+        results_reset_suspension(s,head,tail);assert(!memcmp(s,&empty,sizeof(*s)));
+        task_frames_clear(t);
+    }
+    memset(&runtime,0,sizeof(runtime));memset(&program,0,sizeof(program));
+    puts("PASS 168 direct root comparisons, 7 boundaries and dormant GC, COW and cancellation");
+}
+
 int main(void){
+    direct_root_cases();
     fresh_checks();
     lexical_reads();
     int m,one=0;

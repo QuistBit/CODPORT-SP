@@ -396,6 +396,11 @@
         "hot": true,
         "anchor": "                        entryRead=receiverRead;",
         "after": "\n                        if(receiverRead){C1PERF_WORK(\"guard_self_method\",1);}"
+      },
+      {
+        "hot": true,
+        "anchor": "        results_clear_statement(state,statementFrame,nextRead?freshKind:-1);",
+        "before": "        if(!nextRead&&!p->boundary&&i->kind==I_SET&&p->value.kind==V_ARRAY&&\n           f->classic&&!f->compact&&!game_array_selected(r,i->name)&&results_actor_statement(r,task,state,entryRead)){\n            C1PERF_WORK(\"guard_plain_array\",1);\n        }\n"
       }
     ]
   },

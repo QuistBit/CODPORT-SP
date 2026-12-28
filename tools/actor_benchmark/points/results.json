@@ -56,8 +56,13 @@
       },
       {
         "hot": true,
-        "anchor": "                if(exitRead)*exitRead=results_local_read(r,parentChecked);",
-        "after": "\n{\n if(parentChecked&&out==&pending->value&&state->active[frame]&&!pending->boundary&&\n    pending->instruction>=0&&r->program&&pending->instruction<r->program->code_count&&\n    r->program->code&&results_native_entry(r,task,1)&&task->results==state&&\n task->certificate.serial&&task->certificate.current&&\n task->certificate.current==r->readonly_context.actor_current&&\n r->readonly_context.developer_after_program&&r->map_actor_animations_enabled&&\n r->program&&!r->program->developer_value_only&&\n readonly_developer_selected(r,&r->readonly_context)&&\n readonly_certificate_matches(&r->anim_data,&r->readonly_context.developer_program)&&\n readonly_certificate_matches(&r->anim_data,&r->readonly_context.animation)&&\n (!task->map_certificate.receipt||\n  readonly_certificate_matches(&task->map_certificate,&r->readonly_context.map)||\n  readonly_certificate_matches(&task->map_certificate,&r->anim_data))){\n  const Instr *abI=r->program->code+pending->instruction;\n  if(expression==abI->expr&&((abI->kind==I_JZ&&(value.kind==V_NUMBER||value.kind==V_STRING))||\n (abI->kind==I_SET&&(f->classic&&!f->compact&&(value.kind==V_UNDEFINED||value.kind==V_NUMBER||\n value.kind==V_STRING||value.kind==V_LOCALIZED_STRING||value.kind==V_VECTOR||\n value.kind==V_ENTITY||value.kind==V_LEVEL))&&!game_array_selected(r,abI->name)))){\n   int abPath=0;\n if(abI->kind==I_SET)for(int abN=0;abN<frame;abN++)if(state->pending[abN].path_ready){abPath=1;break;}\n   if(abPath){C1PERF_WORK(\"gs_tail_path\",1);}\n   else if(abI->kind==I_JZ){C1PERF_WORK(\"gs_tail_jz\",1);}\n   else {C1PERF_WORK(\"gs_tail_set\",1);}\n  }\n }\n}\n"
+        "anchor": "            if(source!=out)*out=*source;",
+        "after": "\n            C1PERF_WORK(\"gs_root_direct\",1);"
+      },
+      {
+        "hot": true,
+        "anchor": "    if(exitRead)*exitRead=results_local_read(r,parentChecked);",
+        "after": "\n{\n if(parentChecked&&out==&pending->value&&state->active[frame]&&!pending->boundary&&\n    pending->instruction>=0&&r->program&&pending->instruction<r->program->code_count&&\n    r->program->code&&results_native_entry(r,task,1)&&task->results==state&&\n task->certificate.serial&&task->certificate.current&&\n task->certificate.current==r->readonly_context.actor_current&&\n r->readonly_context.developer_after_program&&r->map_actor_animations_enabled&&\n r->program&&!r->program->developer_value_only&&\n readonly_developer_selected(r,&r->readonly_context)&&\n readonly_certificate_matches(&r->anim_data,&r->readonly_context.developer_program)&&\n readonly_certificate_matches(&r->anim_data,&r->readonly_context.animation)&&\n (!task->map_certificate.receipt||\n  readonly_certificate_matches(&task->map_certificate,&r->readonly_context.map)||\n  readonly_certificate_matches(&task->map_certificate,&r->anim_data))){\n  const Instr *abI=r->program->code+pending->instruction;\n  if(expression==abI->expr&&((abI->kind==I_JZ&&(out->kind==V_NUMBER||out->kind==V_STRING))||\n (abI->kind==I_SET&&(f->classic&&!f->compact&&(out->kind==V_UNDEFINED||out->kind==V_NUMBER||\n out->kind==V_STRING||out->kind==V_LOCALIZED_STRING||out->kind==V_VECTOR||\n out->kind==V_ENTITY||out->kind==V_LEVEL))&&!game_array_selected(r,abI->name)))){\n   int abPath=0;\n if(abI->kind==I_SET)for(int abN=0;abN<frame;abN++)if(state->pending[abN].path_ready){abPath=1;break;}\n   if(abPath){C1PERF_WORK(\"gs_tail_path\",1);}\n   else if(abI->kind==I_JZ){C1PERF_WORK(\"gs_tail_jz\",1);}\n   else {C1PERF_WORK(\"gs_tail_set\",1);}\n  }\n }\n}\n"
       },
       {
         "hot": true,
@@ -72,6 +77,11 @@
     "group": "VM",
     "actor": "-1",
     "metrics": [
+      {
+        "hot": true,
+        "anchor": "            } else result=p->value;",
+        "after": "\n            if(e->kind==E_VAR&&local&&entryRead&&f->classic&&!f->compact&&\n               !p->owner_guard&&!p->path_ready&&!game_array_selected(r,e->name)&&\n               (result.kind==V_UNDEFINED||result.kind==V_NUMBER||result.kind==V_VECTOR||\n                result.kind==V_STRING||result.kind==V_LOCALIZED_STRING||result.kind==V_ENTITY||\n                result.kind==V_LEVEL||result.kind==V_ARRAY)&&\n               results_actor_statement(r,task,task->results,entryRead)){\n                if(p->boundary){C1PERF_WORK(\"guard_plain_back\",1);}\n                else if(p->instruction>=0&&p->instruction<r->program->code_count){\n                    int kind=r->program->code[p->instruction].kind;\n                    if(kind==I_MUTATE){C1PERF_WORK(\"guard_plain_mutate\",1);}\n                    else if(kind==I_GAME_SET){C1PERF_WORK(\"guard_plain_store\",1);}\n                    else if(kind==I_FOR){C1PERF_WORK(\"guard_plain_for\",1);}\n                }\n            }"
+      },
       {
         "hot": true,
         "anchor": "R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,line,&entryRead))",
