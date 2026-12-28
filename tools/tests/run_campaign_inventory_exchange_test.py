@@ -178,6 +178,26 @@ int main(void){
  gentity_t*player=g_entities,*p=g_entities+3,*d=g_entities+8;
  playerState_t*ps=&clients[0].ps;GscEntityRef w,b,o;
  C1CWItem first,again;int i;
+ seed();
+ /* A loose weapon with no matching drop or exchange allocation must
+  * not reach the map-weapon path, even after the slot is recycled. */
+ for(int marker=1;marker<=3;marker++){
+  p->cod1DroppedAmmo=marker&1;p->flags=(marker&2)?FL_DROPPED_ITEM:0;
+  for(int valid=0;valid<=1;valid++){
+   live[3]=valid;
+   assert(G_Cod1DroppedItemPickupBegin(p,player,&b)==-1&&G_Cod1DroppedItemPickupOwner(p,&o)==-1);
+   assert(!cod1DropPickup.active&&!links&&!launches&&!frees);
+   map=0;assert(!G_Cod1DroppedItemPickupBegin(p,player,&b)&&!G_Cod1DroppedItemPickupOwner(p,&o));map=1;
+   g_gametype.integer=GT_TEAM;
+   assert(!G_Cod1DroppedItemPickupBegin(p,player,&b)&&!G_Cod1DroppedItemPickupOwner(p,&o));
+   g_gametype.integer=GT_SINGLE_PLAYER;
+  }
+ }
+ p->item->giType=2;
+ assert(!G_Cod1DroppedItemPickupBegin(p,player,&b)&&!G_Cod1DroppedItemPickupOwner(p,&o));
+ p->item->giType=IT_WEAPON;
+ p->flags=p->cod1DroppedAmmo=0;
+ assert(!G_Cod1DroppedItemPickupBegin(p,player,&b)&&!G_Cod1DroppedItemPickupOwner(p,&o));
  seed();assert(G_Cod1PickupWeapon(p,player)==RESPAWN_SP);
  printf("GAME swap launches=%d links=%d lifetime=%d model=%d\n",launches,links,d->nextthink,d->s.modelindex2);fflush(stdout);
  assert(!launches&&links==1&&!d->think&&!d->nextthink&&!d->s.otherEntityNum2);
@@ -220,6 +240,10 @@ int main(void){
  REJECT(d->s.pos.trType);REJECT(d->s.apos.trType);REJECT(d->freeAfterEvent);
  assert(!memcmp(&first,&again,sizeof(first)));
  ps->weapon=37;
+ ++generations[8];
+ assert(G_Cod1DroppedItemPickupBegin(d,player,&b)==-1&&G_Cod1DroppedItemPickupOwner(d,&o)==-1);
+ assert(!cod1DropPickup.active);
+ --generations[8];
  assert(G_Cod1DroppedItemPickupOwner(d,&o)==-1);
  assert(G_Cod1DroppedItemPickupBegin(d,player,&b)==1&&LiveItemRefEqual(&b,&w));
  assert(G_Cod1DroppedItemPickupOwner(d,&o)==1&&G_Cod1DroppedItemPickupCurrent(&b));
@@ -303,7 +327,7 @@ def main():
     read = body[:body.index("\n}", body.index("int G_Cod1ContactDropRead(")) + 2]
     frame = drops[drops.index("int G_Cod1DroppedItemFrame("):drops.index("/* Direct ownership check")]
     nav = drops[drops.index("int G_Cod1MapDroppedWeapon("):]
-    pickup = drops[drops.index("int G_Cod1DroppedItemPickupOwner("):drops.index('#include "g_cod1_actor_drop_factory.inc"')]
+    pickup = drops[drops.index("static int DropUnownedPickup("):drops.index('#include "g_cod1_actor_drop_factory.inc"')]
     items = (HOST.parent / "g_items.c").read_text(encoding="utf-8")
     begin = items.rindex("//====", 0, items.index("/* A dropped CoD weapon"))
     inventory = items[begin:items.index("#if defined(COD1_GSC_TEST_WIP)",items.index("static int G_Cod1PickupWeapon("))]

@@ -109,6 +109,11 @@ void TossClientItems( gentity_t *self ) {
 	int i;
 	gentity_t   *drop = 0;
 
+	/* This is the RTCW client and cast inventory path. Campaign actors
+	 * use DropWeapon, including their own queue, pose and ammunition.
+	 * Disconnecting a player cannot grant a new weapon to the map. */
+	if ( g_gametype.integer == GT_SINGLE_PLAYER && G_Cod1MapEntities() ) return;
+
 	// drop the weapon if not a gauntlet or machinegun
 	weapon = self->s.weapon;
 

@@ -85,7 +85,10 @@ def fixture(overrides=None):
              f(items, "qboolean G_Cod1NativeHealthItem("),
              f(items, "void Fill_Clip("), f(items, "void Add_Ammo("),
              f(items, "static void G_AddPickupAmmo("),
-             f(items, "static int G_Cod1PickupWeapon("),
+             f(items, "static int G_Cod1PickupWeapon("), f(items, "int Pickup_Weapon("),
+             LEGACY, f(items, "static qboolean G_Cod1BlockLegacyLaunch("),
+             f(items, "gentity_t *LaunchItem("), f(items, "gentity_t *Drop_Item("),
+             f(health.source("g_combat.c"), "void TossClientItems("), LEGACY_END,
              f(items, "qboolean G_Cod1ApplyAimedPickupCandidate("),
              f(items, "qboolean G_ItemAutoTouchAllowed("),
              f(items, "void Touch_Item("), f(items, "void Touch_Item_Auto("),
@@ -93,6 +96,21 @@ def fixture(overrides=None):
              TEST]
     return "\n".join(parts)
 
+
+LEGACY = r"""
+static int launches,chairs;
+static gentity_t donor;
+#define G_Spawn() (++launches,&donor)
+#define G_SetOrigin(e,p) VectorCopy(p,(e)->r.currentOrigin)
+#define Team_DroppedFlagThink NULL
+#define G_ThrowChair(...) (++chairs)
+"""
+LEGACY_END = r"""
+#undef G_Spawn
+#undef G_SetOrigin
+#undef Team_DroppedFlagThink
+#undef G_ThrowChair
+"""
 
 PREAMBLE = r"""
 #include <fcntl.h>
@@ -236,7 +254,6 @@ static int mapFeature(c1cp47Feature feature) {
 #define G_TempEntity(o,t) (abort(),g_entities+SLOT)
 #define trap_LinkEntity(e) (++relinked)
 #define RespawnItem NULL
-#define Pickup_Weapon G_Cod1PickupWeapon
 #define Pickup_Ammo(e,p) 0
 #define Pickup_Armor(e,p) 0
 #define Pickup_Health(e,p) 0
@@ -325,6 +342,41 @@ int main(void) {
   stringfield(classname);stringfield(model);
   training=field();named=field();flags=field();count=field();
   wp=setup()->giTag;
+  {
+   int next;
+   gitem_t lost=*e->item;
+   gitem_t *known=e->item;
+   playerState_t saved=player.client->ps;
+   launches=chairs=0;
+   srand(2003);next=rand();srand(2003);
+   TossClientItems(&player);
+   CHECK(!Drop_Item(&player,known,0,qfalse));
+   CHECK(!LaunchItem(known,vec3_origin,vec3_origin));
+   player.client->ps.aiChar=1;
+   CHECK(!Pickup_Weapon(e,&player));
+   player.client->ps.aiChar=0;
+   lost.giTag=WP_NONE;e->item=&lost;
+   CHECK(!CW_WeaponDef(WP_NONE)&&!Pickup_Weapon(e,&player));
+   e->item=known;
+   CHECK(!launches&&!chairs&&!relinked&&rand()==next&&!memcmp(&saved,&player.client->ps,sizeof(saved)));
+   g_cod1MapEntities=0;
+   CHECK(Drop_Item(&player,known,0,qtrue)==&donor&&launches==1&&relinked==1);
+   CHECK(donor.nextthink==level.time+30000&&(donor.s.eFlags&EF_BOUNCE_HALF));
+   TossClientItems(&player);CHECK(chairs==1);
+   lost.giTag=WP_GARAND;e->item=&lost;e->count=1;player.client->ps.aiChar=1;
+   CHECK(Pickup_Weapon(e,&player)&&COM_BitCheck(player.client->ps.weapons,WP_SNOOPERSCOPE));
+   player.client->ps=saved;e->item=known;
+   g_cod1MapEntities=1;g_gametype.integer=GT_TEAM;
+   CHECK(LaunchItem(known,vec3_origin,vec3_origin)==&donor&&launches==2);
+   TossClientItems(&player);CHECK(chairs==2);
+   g_gametype.integer=GT_SINGLE_PLAYER;
+   CHECK(!Drop_Item(&player,NULL,0,qfalse));
+   CHECK(!LaunchItem(NULL,vec3_origin,vec3_origin));
+   gitem_t *health=bg_itemlist+1;
+   while(health->classname&&health->giType!=IT_HEALTH)++health;
+   CHECK(health->classname&&LaunchItem(health,vec3_origin,vec3_origin)==&donor&&launches==3);
+   setup();
+  }
   CHECK(contacts()&&navigation());
   Touch_Item_Auto(e,&player,NULL);
   CHECK(!uses&&!events&&!freed&&!relinked&&contacts()&&navigation());

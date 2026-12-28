@@ -1003,6 +1003,9 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 
 	weapon = ent->item->giTag;
     if(!other->client->ps.aiChar && CW_WeaponDef(weapon))return G_Cod1PickupWeapon(ent,other);
+    /* A missing SP definition or an RTCW cast client cannot authorize
+     * the donor ammo roll and paired weapon grants below. */
+    if(g_gametype.integer==GT_SINGLE_PLAYER && G_Cod1MapEntities())return 0;
 
 	if ( ent->count < 0 ) {
 		quantity = 0; // None for you, sir!
@@ -1586,9 +1589,17 @@ LaunchItem
 Spawns an item and tosses it forward
 ================
 */
+static qboolean G_Cod1BlockLegacyLaunch( const gitem_t *item ) {
+    return g_gametype.integer == GT_SINGLE_PLAYER && G_Cod1MapEntities() &&
+           ( !item || item->giType == IT_WEAPON );
+}
+
 gentity_t *LaunchItem( gitem_t *item, vec3_t origin, vec3_t velocity ) {
 	gentity_t   *dropped;
 
+	/* Only the SP drop queue and inventory exchange publish loose CoD
+	 * weapons. Props can reach this entry directly, without Drop_Item. */
+	if ( G_Cod1BlockLegacyLaunch( item ) ) return NULL;
 	dropped = G_Spawn();
 
 	dropped->s.eType = ET_ITEM;
@@ -1643,6 +1654,9 @@ Spawns an item and tosses it forward
 gentity_t *Drop_Item( gentity_t *ent, gitem_t *item, float angle, qboolean novelocity ) {
 	vec3_t velocity;
 	vec3_t angles;
+
+	/* Reject before crandom() advances the GAME stream. */
+	if ( G_Cod1BlockLegacyLaunch( item ) ) return NULL;
 
 	VectorCopy( ent->s.apos.trBase, angles );
 	angles[YAW] += angle;

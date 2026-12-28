@@ -244,17 +244,28 @@ int G_Cod1DroppedItemSpawn(const cod1DroppedItemRequest_t*input,GscEntityRef*out
  done:if(!ok&&ref.epoch&&G_Cod1EntitySameAllocation(&ref)){cod1DropCall.hasItem=0;G_FreeEntity(g_entities+ref.slot);if(row&&LiveItemRefEqual(&row->ref,&ref))memset(row,0,sizeof(*row));}DropEnd();return ok;
 }
 
-int G_Cod1DroppedItemPickupOwner(gentity_t*e,GscEntityRef*out){GscEntityRef ref;C1DroppedRow*r;if(!e||!out||!DropBuffers(NULL,0,out,sizeof(*out),NULL,0)||!G_Cod1EntityCapture(e,&ref)||ref.slot>=MAX_GENTITIES)return 0;
+/* Unmarked map weapons use the ordinary pickup path. A marked CoD SP
+ * drop must belong to this allocation's drop queue or exchange. */
+static int DropUnownedPickup(const gentity_t *e){
+ return e && (e->cod1DroppedAmmo||(e->flags&FL_DROPPED_ITEM)) && e->item &&
+        e->item->giType==IT_WEAPON && g_gametype.integer==GT_SINGLE_PLAYER &&
+        G_Cod1MapEntities() ? -1 : 0;
+}
+int G_Cod1DroppedItemPickupOwner(gentity_t*e,GscEntityRef*out){GscEntityRef ref;C1DroppedRow*r;if(!e||!out||!DropBuffers(NULL,0,out,sizeof(*out),NULL,0))return 0;
+ if(!G_Cod1EntityCapture(e,&ref)||ref.slot>=MAX_GENTITIES)return DropUnownedPickup(e);
  if(LiveItemRefEqual(&ref,&cod1Exchanges[ref.slot].ref)){
   if(!LiveItemRefEqual(&ref,&cod1DropPickup.item)||!DropPickupPlayer(1)||
      !ExchangeBody(cod1Exchanges+ref.slot))return -1;
   *out=ref;return 1;
  }
- r=cod1Drops.rows+ref.slot;if(!LiveItemRefEqual(&ref,&r->ref))return 0;if(r->touching!=1||!DropBody(r))return -1;*out=ref;return 1;}
-int G_Cod1DroppedItemPickupBegin(gentity_t*e,gentity_t*player,GscEntityRef*out){GscEntityRef ref,p;C1DroppedRow*r;int ok=0;if(!e||!out||!DropBuffers(NULL,0,out,sizeof(*out),NULL,0)||!G_Cod1EntityCapture(e,&ref)||ref.slot>=MAX_GENTITIES)return 0;
+ r=cod1Drops.rows+ref.slot;
+ if(!LiveItemRefEqual(&ref,&r->ref))return DropUnownedPickup(e);
+ if(r->touching!=1||!DropBody(r))return -1;*out=ref;return 1;}
+int G_Cod1DroppedItemPickupBegin(gentity_t*e,gentity_t*player,GscEntityRef*out){GscEntityRef ref,p;C1DroppedRow*r;int ok=0;if(!e||!out||!DropBuffers(NULL,0,out,sizeof(*out),NULL,0))return 0;
+ if(!G_Cod1EntityCapture(e,&ref)||ref.slot>=MAX_GENTITIES)return DropUnownedPickup(e);
  r=cod1Drops.rows+ref.slot;
  int exchange=LiveItemRefEqual(&ref,&cod1Exchanges[ref.slot].ref);
- if(!exchange&&!LiveItemRefEqual(&ref,&r->ref))return 0;
+ if(!exchange&&!LiveItemRefEqual(&ref,&r->ref))return DropUnownedPickup(e);
  if(DropActorBusy())return -1;if(cod1DropPickup.active){cod1DropPickup.cancelled=1;return -1;}if(!exchange&&r->touching){r->touching=-1;return -1;}
  if((exchange?!ExchangeBody(cod1Exchanges+ref.slot):!DropBody(r))||!G_Cod1EntityCapture(player,&p)||p.slot>=MAX_CLIENTS||p.slot>=(unsigned)level.maxclients||!level.clients||player->client!=level.clients+p.slot||player->client->ps.aiChar)return -1;
  memset(&cod1DropPickup,0,sizeof(cod1DropPickup));cod1DropPickup.active=1;cod1DropPickup.item=ref;cod1DropPickup.player=p;cod1DropPickup.body=*player;cod1DropPickup.client=*player->client;
