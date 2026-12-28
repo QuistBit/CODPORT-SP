@@ -20,13 +20,13 @@ COMMON = r"""
 typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct {entityState_t s;void *client;} gentity_t;
 static GscEntityRef current={0x124000008a1ull, 175, 19};
-static gentity_t ent;
+static gentity_t g_entities[MAX_GENTITIES];
 static struct {int time;} level={1000};
 static int G_Cod1EntitySameAllocation(const GscEntityRef *r){
     return r->epoch==current.epoch&&r->slot==current.slot&&r->generation==current.generation;
 }
 static int G_Cod1EntityCapture(const gentity_t *e,GscEntityRef *out){
-    if(e!=&ent||e->s.number!=(int)current.slot)return 0;*out=current;return 1;
+    if(e!=g_entities+current.slot||e->s.number!=(int)current.slot)return 0;*out=current;return 1;
 }
 static char cfg[2048][1024],names[128][128];
 static unsigned char *data[128];
@@ -56,7 +56,10 @@ static int trap_FS_ReadCount(void *p,int n,fileHandle_t f){
     return n-shortRead;
 }
 static void trap_FS_FCloseFile(fileHandle_t f){CHECK(opened&&f==opened);opened=0;}
+/* GAME decodes fixed root motion when creating an attachment. */
+#define GAMEDLL 1
 #include "g_cod1_render_actor.inc"
+#undef GAMEDLL
 
 typedef struct {entityState_t actor;} cgfa4Lease_t;
 typedef struct {c1ad14Resource_t *resource;c1asc14Cache_t sourceCache;} cgfa4Resource_t;
@@ -104,6 +107,8 @@ static const char moody[]="character_moody|head_moody|gear_us_helmet|gear_us_moo
 static const char driver[]="character_german_wehrmacta|basehead2_01";
 static const char *clips[]={"stand_alert_1","facial_alert01","combatrun_forward_1","germantruck_driver_drive_loop",
     "kubelwagon_moody_sitidle","death_stand_dropinplace","prone_crawl"};
+/* The pose host and the game rig code must address the same live slot. */
+#define ent (g_entities[current.slot])
 static void place(const char *model){
     int count=(int)strcspn(model,"|");
     snprintf(cfg[CS_MODELS+2],1024,"xmodel/%.*s",count,model);
@@ -184,6 +189,7 @@ static void rejection(void){
     CHECK(!strcmp(cfg[CS_COD1_JUMPER],"private"));
 }
 /* Script model XAnim, local vehicle tags and CGAME submissions. */
+#undef ent
 #include "g_cod1_render_rig.inc"
 typedef struct {entityState_t currentState,nextState;int interpolate;
     vec3_t lerpOrigin,lerpAngles;} centity_t;
@@ -219,7 +225,40 @@ static int trap_R_AddCod1TurretActorToScene(const cod1TurretActorRenderState_t *
     CHECK(geometry&&geometry->surfaceCount);++submitted;
     return refuse==2?0:1;
 }
+/* Instantiate the ordinary client layout separately in this shared TU.
+ * Only snapshot fields and configstrings cross the GAME/CGAME boundary. */
+#undef BG_COD1_RENDER_RIG_H
+#define c1rig14Resource_t client_c1rig14Resource_t
+#define c1rig14Read_t client_c1rig14Read_t
+#define C1RIG14_NameChar client_C1RIG14_NameChar
+#define C1RIG14_Composition client_C1RIG14_Composition
+#define C1RIG14_DObj client_C1RIG14_DObj
+#define C1RIG14_Name client_C1RIG14_Name
+#define C1RIG14_Model client_C1RIG14_Model
+#define C1RIG14_Primary client_C1RIG14_Primary
+#define C1RIG14_Text client_C1RIG14_Text
+#define C1RIG14_Valid client_C1RIG14_Valid
+#define C1RIG14_Index client_C1RIG14_Index
+#define C1RIG14_Free client_C1RIG14_Free
+#define C1RIG14_Load client_C1RIG14_Load
+#define C1RIG14_Sample client_C1RIG14_Sample
 #include "cg_cod1_render_rig.inc"
+#undef c1rig14Resource_t
+#undef c1rig14Read_t
+#undef C1RIG14_NameChar
+#undef C1RIG14_Composition
+#undef C1RIG14_DObj
+#undef C1RIG14_Name
+#undef C1RIG14_Model
+#undef C1RIG14_Primary
+#undef C1RIG14_Text
+#undef C1RIG14_Valid
+#undef C1RIG14_Index
+#undef C1RIG14_Free
+#undef C1RIG14_Load
+#undef C1RIG14_Sample
+_Static_assert(sizeof(client_c1rig14Resource_t)<sizeof(c1rig14Resource_t),"GAME-only root state");
+#define ent (g_entities[current.slot])
 
 static void match(const char *tag){
     vec3_t pos,ang,axis[3];float original[16];unsigned i;

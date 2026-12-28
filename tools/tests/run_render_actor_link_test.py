@@ -173,6 +173,9 @@ static int ActorMapAvailable(void){return cod1EntityActive && level.num_entities
 #define EntityGetOrigin NULL
 #define EntityGetAngles NULL
 #define ScriptItemService() 0
+/* Script models and vehicles must never route through ET_ITEM health. */
+#define G_Cod1ScriptHealthOwner(ref) (abort(),0)
+#define G_Cod1ScriptHealthPose(ref,value,angles) (abort(),0)
 #define G_Cod1ItemLifecycleOwns(...) 0
 #define G_Cod1ItemLifecycleSpawn(...) (abort(),0)
 #define G_Cod1ItemLifecycleSetAngles(...) (abort(),0)
