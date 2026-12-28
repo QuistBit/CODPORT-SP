@@ -122,11 +122,12 @@ static int ActorMapControllerStack(const cod1ActorRecord_t*a){
  if(ActorMapTraverseOwned(a))return ActorMapTraverseStack(a);
  return a->turretMount.currentStack[0]==3?ActorMapTurretStack(a):ActorMapOrdinaryStack(a);
 }
+static int ActorMapHeldTravelGoal(const cod1ActorRecord_t*);
 static int ActorMapControllerPath(const cod1ActorRecord_t*a){
  if(ActorMapTraverseOwned(a))return ActorMapTraverseActive(a)?ActorMapTraverseSource(a):
   ActorMapTraverseStack(a)&&a->mapPath.goal==a->goal.assignment;
  return a->turretMount.currentStack[0]==3?
-    ActorMapTurretStack(a)&&a->mapPath.goal==a->goal.assignment:ActorMapSelectedPath(a);
+    ActorMapTurretStack(a)&&a->mapPath.goal==a->goal.assignment:ActorMapSelectedPath(a)||ActorMapHeldTravelGoal(a);
 }
 /* 593BE keeps the selected gait while state 8 is on the physical
  * stack. Expiry of +770 changes the NEXT 53500 decision. It does not
@@ -158,7 +159,9 @@ static int ActorMapStopShape(const cod1ActorRecord_t*a){
 /* An animation transition may push state 8 while walking or running.
  * During the overlay 593BE keeps the selected source and the actual
  * route. Do not treat a moving actor as having reached its goal. */
+static int ActorMapChangedTravelGoal(const cod1ActorRecord_t*);
 static int ActorMapCriticalRoute(const cod1ActorRecord_t*a){
+ if(!a->pathGraphReceipt&&ActorMapChangedTravelGoal(a))return 1;
  if(ActorMapStopShape(a))return 1;
  /* The stop MAIN can push state 8 while yielding. The route and its
   * current wait still own the next frame, including EXIT from 8. */
@@ -241,6 +244,50 @@ static int ActorMapGoalReplaced(const cod1ActorRecord_t*a){
    a->goalGraphReceipt&&a->mapPath.frame&&a->mapPath.goal&&
    a->mapPath.goal<a->goal.assignment&&!a->pathGraphReceipt&&
    !C1PFWord((const unsigned char*)a->defaults.pathWords,0x380);
+}
+/* 739A0 has retired both path counts, while 593BE still owns the
+ * selected travel animation above state 4. Keep its outgoing assignment
+ * through the physical POP. This never grants a route to the new node. */
+static int ActorMapChangedTravelGoal(const cod1ActorRecord_t*a){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ if(!a->alive||a->combat.active||a->turretMount.currentStack[0]!=4||
+    a->critical.stack[0]!=4||a->turretMount.claimedNode40||a->turretMount.mounted||
+    !a->serial||m->actorSerial!=a->serial||!m->entered||m->invalid||m->force250||!m->selectionSerial||
+    !m->lastSelectionFrame||a->mapPath.frame<m->lastSelectionFrame||
+    a->mapPath.frame-m->lastSelectionFrame>1||m->currentSource!=a->mapPath.source||
+    (a->mapPath.source!=2&&a->mapPath.source!=3)||a->mapPath.kind||
+    m->nativeClass268||a->nativeMode264||
+    (a->defaults.allocation.cell0120!=2&&a->defaults.allocation.cell0120!=4)||
+    a->mapPath.contact.serial||a->mapPath.singleWait||a->mapPath.timeout||
+    a->goal.assigned!=1||a->goal.changed!=1||a->positionAssignment||!ActorMapGoalReplaced(a)||
+    a->goal.assignment-a->mapPath.goal!=1)return 0;
+ if(a->mapPath.category==1){
+  if(a->defaults.allocation.cell025c!=1||a->mapPath.frame!=m->lastSelectionFrame)return 0;
+ }else if(a->mapPath.category!=7||a->turretMount.currentTop!=1||
+    (a->defaults.allocation.cell025c!=7&&
+     (a->defaults.allocation.cell025c!=1||a->mapPath.frame==m->lastSelectionFrame)))return 0;
+ if(!a->turretMount.currentTop)
+  return a->critical.top==1&&a->critical.stack[1]==COD1_CRITICAL_STATE&&
+     a->critical.command_count==1&&a->critical.commands[0].operation==2&&
+     a->critical.commands[0].state==COD1_CRITICAL_STATE;
+ if(a->turretMount.currentTop!=1||a->turretMount.currentStack[1]!=COD1_CRITICAL_STATE)return 0;
+ if(a->critical.top==1)
+  return a->critical.stack[1]==COD1_CRITICAL_STATE&&!a->critical.command_count;
+ return !a->critical.top&&a->critical.command_count==1&&
+    a->critical.commands[0].operation==3&&!a->critical.commands[0].state;
+}
+/* The pending PUSH is a dispatch owner only. Motion requires the
+ * actual critical stack after 4DC40 has accepted the command. */
+static int ActorMapHeldTravelGoal(const cod1ActorRecord_t*a){
+ return a->mapPath.category==7&&a->turretMount.currentTop==1&&ActorMapChangedTravelGoal(a);
+}
+/* 593BE retains the existing animation MAIN. Before 570D0 it
+ * requests 7 for the cleared path, then 571FD publishes that choice.
+ * The ordinary goal decision still belongs to the resumed base. */
+static void ActorMapStageCritical(cod1ActorRecord_t*a,uint64_t frame){
+ if(ActorMapChangedTravelGoal(a))a->mapPath.category=7;
+ else a->mapPath.goal=a->goal.assignment;
+ a->mapPath.frame=frame;
 }
 static int ActorMapCombatStationary(const cod1ActorRecord_t*a){
  return a->combat.active&&a->mapPath.frame&&a->mapPath.goal&&a->mapPath.goal<=a->goal.assignment&&
@@ -600,7 +647,7 @@ static int ActorMapRouteDomain(const C1ControllerOperation*o,const cod1ActorReco
  return o->kind==C1CTRL_SELECT&&o->map.bank.program&&o->map.bank.epoch==l->entity.epoch&&
   !o->map.queued.selection&&!o->replacing9&&o->before&&a->serial==l->serial&&
   GscMapControllerSource(q->locomotion_source)&&q->locomotion_source==a->mapPath.source&&
-  q->frame_generation==a->mapPath.frame&&a->mapPath.goal==a->goal.assignment&&
+  q->frame_generation==a->mapPath.frame&&(a->mapPath.goal==a->goal.assignment||ActorMapHeldTravelGoal(a))&&
   (q->locomotion_source==GSC_MAP_DEATH?ActorMapDeathSource(a):
    q->locomotion_source==GSC_MAP_PAIN?ActorMapPainSource(a):
    GscMapTraverseSource(q->locomotion_source)?ActorMapTraverseSource(a):
@@ -714,7 +761,7 @@ static int ActorLocomotionAnimationScope(const cod1ActorRecord_t*a,const GscActo
    m->selectionSerial&&m->lastSelectionFrame==q->frame_generation&&!m->resumed4&&
    (G_Cod1ActorReserveSettled()?m->nativeClass268==a->mapPath.kind:ActorMapReservedMain(a,q))&&
    a->mapPath.frame==q->frame_generation&&
-   a->mapPath.source==m->currentSource&&a->mapPath.goal==a->goal.assignment;
+   a->mapPath.source==m->currentSource&&(a->mapPath.goal==a->goal.assignment||ActorMapHeldTravelGoal(a));
  return (q->locomotion_source==1||q->locomotion_source==2)&&
   ActorLocomotionControllerCurrent(a,q->actor_serial)&&m->currentSource==q->locomotion_source&&
   m->selectionSerial&&m->lastSelectionFrame==q->frame_generation&&m->nativeClass268==1;
@@ -734,6 +781,10 @@ static int ActorLocomotionState(void*ctx,int phase,int state,int related,int*out
   *out=0;return 1;
  }
  return 0;
+}
+static void ActorMapSelectCategory(cod1ActorRecord_t*a,int critical){
+ ActorSelectCategory(a,a->mapPath.category,(unsigned char)a->mapPath.kind,
+    critical&&!ActorMapHeldTravelGoal(a));
 }
 static int ActorLocomotionSelect(const GscActorControllerRequest*input,GscActorControllerSelection*out,
  char*error,size_t cap,int(*current)(void*),void*ctx,const GscMainReplacementService*service){
@@ -772,7 +823,7 @@ static int ActorLocomotionSelect(const GscActorControllerRequest*input,GscActorC
  if(source==-1){if(!critical||!m->currentSource)goto done;source=m->currentSource;}
  else if(critical&&m->currentSource&&source!=m->currentSource)goto done;
  category=critical?(int)a->defaults.allocation.cell025c:(source==1?7:1);if(!category)goto done;
- if(o->map.bank.program)ActorSelectCategory(a,a->mapPath.category,(unsigned char)a->mapPath.kind,critical);
+ if(o->map.bank.program)ActorMapSelectCategory(a,critical);
  else ActorSelectCategory(a,(uint32_t)category,1,critical);
  stage="previous MAIN";
  changed=m->force250||m->currentSource!=source;selection=m->selectionSerial;

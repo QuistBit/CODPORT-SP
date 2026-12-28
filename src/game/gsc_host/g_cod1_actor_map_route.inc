@@ -976,13 +976,13 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
   * observation, as on return from pain or traversal. */
  if((!run||c->returned)&&!ActorMapPathObserve(c,error,cap))goto done;
  if(!run&&a->turretMount.currentTop){
-  /* 593BE observes the world but keeps the active source and category.
+  /* 593BE observes the world and retains the active source.
    * Planning against the new goal resumes with the underlying state. */
   stage=18;
   if(!ActorMapOrdinaryStack(a)||m->currentSource!=a->mapPath.source||
      !(a->combat.active?ActorMapRetainedCombatShape(a):ActorMapCriticalRoute(a))||
      a->defaults.allocation.cell025c!=a->mapPath.category||m->nativeClass268!=a->mapPath.kind)goto done;
-  a->mapPath.goal=a->goal.assignment;a->mapPath.frame=q->generation;
+  ActorMapStageCritical(a,q->generation);
   goto selected;
  }
  /* 72F60 can clear an opponent between frames. Give ranking its

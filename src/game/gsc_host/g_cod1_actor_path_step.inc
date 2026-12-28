@@ -311,7 +311,7 @@ static int ActorMapMovementCheck(const C1MapMovement*c,uint64_t interestGraph){
     (interestGraph&&interestGraph!=c->graph)||
     (!a->goal.assigned&&(interestGraph?
       (cod1ActorGoalBusy||!ActorMapPositionOnGraph(l,a,interestGraph)):!ActorMapRouteGoal(l,a)))||
-    a->mapPath.goal!=c->goal||m->lastSelectionFrame!=a->mapPath.frame||
+    (a->mapPath.goal!=c->goal&&!ActorMapHeldTravelGoal(a))||m->lastSelectionFrame!=a->mapPath.frame||
     m->currentSource!=a->mapPath.source||a->pathGraphReceipt!=c->pathGraph||a->goalGraphReceipt!=c->graph||
     !ActorMapMovementState(a)||
     a->nativeData.entity.nativeEntityFlags!=c->flags||g_gravity.value!=c->gravity||
@@ -1000,7 +1000,8 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
  const int combat=!dying&&!pain&&!traversal&&a->combat.active;
  const int held=combat&&ActorMapRetainedStop(a);
  const int waiting=!dying&&!pain&&!traversal&&!combat&&ActorMapOrdinaryWait(a,q->now);
- const int stopped=!dying&&!traversal&&(ActorMapStopped(a)||held||waiting);
+ const int changedTravel=!dying&&!pain&&!traversal&&!combat&&ActorMapHeldTravelGoal(a);
+ const int stopped=!dying&&!traversal&&(ActorMapStopped(a)||held||waiting||changedTravel);
  const int orientation=a->defaults.allocation.cell0120;
  const int moving=combat&&ActorMapCombatMoving(a);
  const int searching=combat&&ActorMapCombatSearching(a);
@@ -1087,10 +1088,12 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
  }
  stage=2;
  /* A traversal requests the goal-weight root interval even on the
-  * first frame, while the old travel clip is still blending out. */
- if(!MotionCollectRoots(r->nodes,tree,ActorMapMotionRoot,0,-1,0,traversal,&active)||
-    !C1ARI14_Interval(active.roots,active.leaves,active.nodes,active.count,traversal,&t->root)||
-    !ActorMapMovementCurrent(&c))goto fail;
+  * first frame, while the old travel clip is still blending out.
+  * A retained 7 after a goal change has neither a separation peer
+  * nor a root request. It still turns and runs the normal solver. */
+ if(!changedTravel&&(!MotionCollectRoots(r->nodes,tree,ActorMapMotionRoot,0,-1,0,traversal,&active)||
+    !C1ARI14_Interval(active.roots,active.leaves,active.nodes,active.count,traversal,&t->root)))goto fail;
+ if(!ActorMapMovementCurrent(&c))goto fail;
  stage=3;
  if(rootMotion){
   const cod1ActorOrientationDefaults_t*o=&a->nativeData.orientation;
@@ -1320,7 +1323,7 @@ static int ActorMapGoalFrame(C1MapPoseCall*p){
  const uint64_t assignment=a->goal.assignment;
  int before=a->rawGoalCell078f,inRange,notify;
  if(!ActorMapPublishCurrent(p)||!ActorLeaseValid(l)||a->mapPath.frame!=q->generation||
-    !assignment||a->mapPath.goal!=assignment||
+    !assignment||(a->mapPath.goal!=assignment&&!ActorMapHeldTravelGoal(a))||
     /* The existing contact follows the selected root through the
      * post-move range check. It cannot grant a new goal or movement. */
     (a->mapPath.contact.serial&&

@@ -225,11 +225,12 @@ enum { GSC_ACTOR_ANIMATION_SET=2,GSC_ACTOR_ANIMATION_CLEAR=1,GSC_ACTOR_INTERRUPT
 typedef struct { unsigned method,scalar_bits[3];char notify[64]; } GscActorAnimationRequest;
 typedef struct {
  int criticalEnteredMs,painEnteredMs,force250,timer28,entered,invalid,currentSource,nativeClass268;
+ int requestedClass269,requestedCategory260,lastCategory258;
  uint16_t painHeldNode;
  uint64_t lastSelectionFrame,selectionSerial,actorSerial;
 } cod1ActorScriptedController_t;
 typedef struct {
- struct {struct {float origin[3];} entity;} nativeData;
+ struct {struct {float origin[3];unsigned nativeEntityFlags;} entity;struct {unsigned history[21];}orientation;} nativeData;
  uint64_t pathGraphReceipt,goalGraphReceipt,serial,positionAssignment;
  int pathPlanning,alive,positionPostinit,pair,rawGoalCell078f;
  struct {struct {unsigned slot;} owner;} avoidance77c;
@@ -239,7 +240,7 @@ typedef struct {
  struct {int active,coverRoot;uint64_t receipt;struct {uint64_t epoch;} enemy;} combat;
  struct {int currentTop,currentStack[6],claimedNode40,mounted;struct {uint64_t epoch;} occupiedGun,requestedGun;} turretMount;
  cod1ActorCriticalState_t critical;
- struct {unsigned char pathWords[C1PF_BYTES];int cell0774;struct {int cell0120,cell0134;} allocation;} defaults;
+ struct {unsigned char pathWords[C1PF_BYTES];int cell0774;struct {int cell0120,cell0134,cell025c;} allocation;} defaults;
  struct {struct {uint64_t serial;}contact;uint64_t frame,goal,deathSelection,deathGoal;int deathFrom,kind,category,source,timeout,singleWait;} mapPath;
  struct {int assigned;uint64_t assignment;int changed;} goal;
  struct {int active,busy;} motion;
@@ -762,6 +763,108 @@ static void validateStop(void){
   bad=moving;C1PFSetShort(bad.defaults.pathWords,0x380,0);assert(!ActorMapOrdinaryStack(&bad));
   level.time=600;assert(ActorMapConsumeState(&moving,level.time,0));
   assert(ActorMapOrdinaryStack(&moving)&&moving.turretMount.currentTop==1);
+  /* setgoalnode in a held transition changes the target between the
+   * preceding goal notification and the next ordinary Think. */
+  {
+   cod1ActorRecord_t q=moving;
+   C1PostinitPosition order={0};
+   const float target[3]={128,16,0};
+   C1MCRequest tick={q.mapPath.frame+1,650};
+   C1MapPoseCall publish={0};
+   cod1ActorRecord_t saved=cod1Actors[0];
+   cod1SentientRecord_t original=cod1Sentients[0];
+   const int before=notified;
+   q.scriptedController.actorSerial=q.serial=9;
+   q.scriptedController.entered=1;
+   q.scriptedController.currentSource=q.mapPath.source;
+   q.scriptedController.lastSelectionFrame=q.mapPath.frame;
+   q.scriptedController.selectionSerial=13;
+   q.scriptedController.timer28=500;
+   q.defaults.allocation.cell025c=1;
+   order.cell78f=1;order.radius=32;
+   order.path6f4=C1PFWord(q.defaults.pathWords,0x380);
+   order.cursor6fa=C1PFShort(q.defaults.pathWords,0x386);
+   assert(ActorMapCriticalRoute(&q)&&!ActorMapHeldTravelGoal(&q));
+   assert(C1RunningNodeTargetApply(&order,target)&&!order.path6f4&&!order.cell78f);
+   C1PFSetWord(q.defaults.pathWords,0x380,order.path6f4);
+   q.pathGraphReceipt=0;
+   assert(!ActorMapOrdinaryStack(&q));
+   q.goal.changed=1;++q.goal.assignment;
+   assert(ActorMapChangedTravelGoal(&q)&&!ActorMapHeldTravelGoal(&q)&&ActorMapOrdinaryStack(&q));
+   assert(!ActorMapSelectedPath(&q)&&!ActorMapStopped(&q));
+   {
+    cod1ActorRecord_t pending=q;
+    pending.turretMount.currentTop=0;pending.critical.top=0;
+    assert(Cod1ActorCriticalBegin(&pending.critical,0)==COD1_CRITICAL_READ_LABEL);
+    assert(ActorMapOrdinaryStack(&pending)&&ActorMapChangedTravelGoal(&pending));
+    assert(!ActorMapHeldTravelGoal(&pending)&&!ActorMapSelectedPath(&pending));
+    bad=pending;bad.critical.commands[0].operation=1;assert(!ActorMapChangedTravelGoal(&bad));
+    bad=pending;bad.critical.commands[0].state=7;assert(!ActorMapChangedTravelGoal(&bad));
+    bad=pending;bad.critical.command_count=0;assert(!ActorMapChangedTravelGoal(&bad));
+    level.time=650;
+    assert(ActorMapConsumeState(&pending,level.time,0)&&ActorMapChangedTravelGoal(&pending));
+    assert(pending.turretMount.currentTop==1&&pending.scriptedController.criticalEnteredMs==650);
+   }
+#define NO_HELD(change) do{bad=q;change;assert(!ActorMapChangedTravelGoal(&bad));}while(0)
+   NO_HELD(bad.alive=0);NO_HELD(++bad.scriptedController.actorSerial);
+   NO_HELD(bad.serial=bad.scriptedController.actorSerial=0);
+   NO_HELD(bad.scriptedController.entered=0);NO_HELD(bad.scriptedController.invalid=1);
+   NO_HELD(bad.scriptedController.force250=1);
+   NO_HELD(bad.scriptedController.selectionSerial=0);
+   NO_HELD(bad.scriptedController.currentSource=1);
+   NO_HELD(bad.scriptedController.nativeClass268=1);
+   NO_HELD(bad.mapPath.source=1);NO_HELD(bad.mapPath.kind=1);
+   NO_HELD(bad.mapPath.category=7);NO_HELD(bad.defaults.allocation.cell025c=7);
+   NO_HELD(bad.nativeMode264=1);NO_HELD(bad.defaults.allocation.cell0120=3);
+   NO_HELD(bad.goal.assigned=0);NO_HELD(bad.goal.changed=0);
+   NO_HELD(++bad.goal.assignment);NO_HELD(--bad.goal.assignment);
+   NO_HELD(bad.positionAssignment=bad.goal.assignment);
+   NO_HELD(bad.mapPath.goal=0);NO_HELD(bad.mapPath.frame--);
+   NO_HELD(bad.mapPath.frame+=2);NO_HELD(bad.scriptedController.lastSelectionFrame=0);
+   NO_HELD(bad.goalGraphReceipt=0);NO_HELD(bad.pathGraphReceipt=bad.goalGraphReceipt);
+   NO_HELD(bad.pathPlanning=1);
+   NO_HELD(C1PFSetShort(bad.defaults.pathWords,0x380,1));
+   NO_HELD(C1PFSetShort(bad.defaults.pathWords,0x382,1));
+   NO_HELD(bad.turretMount.claimedNode40=1);NO_HELD(bad.turretMount.mounted=1);
+   NO_HELD(bad.mapPath.contact.serial=1);NO_HELD(bad.mapPath.timeout=50);
+   NO_HELD(bad.mapPath.singleWait=1);NO_HELD(bad.combat.active=1);
+   NO_HELD(bad.turretMount.currentStack[0]=2);NO_HELD(bad.critical.stack[0]=2);
+   NO_HELD(bad.turretMount.currentStack[1]=7);NO_HELD(bad.critical.stack[1]=7);
+   NO_HELD(bad.turretMount.currentTop=0);NO_HELD(bad.critical.top=0);
+   NO_HELD(bad.critical.command_count=1);
+   ActorMapStageCritical(&q,tick.generation);
+   assert(ActorMapHeldTravelGoal(&q)&&ActorMapOrdinaryStack(&q));
+   assert(q.mapPath.goal+1==q.goal.assignment&&q.mapPath.category==7&&q.defaults.allocation.cell025c==1);
+   ActorMapSelectCategory(&q,1);
+   assert(q.defaults.allocation.cell025c==7&&q.scriptedController.requestedCategory260==7);
+   ActorFinishCategory(&q);
+   q.scriptedController.lastSelectionFrame=q.mapPath.frame;
+   assert(q.scriptedController.lastCategory258==7&&!q.scriptedController.requestedCategory260);
+   assert(ActorMapHeldTravelGoal(&q)&&!ActorMapSelectedPath(&q));
+   ActorMapStageCritical(&q,++tick.generation);ActorMapSelectCategory(&q,1);
+   ActorFinishCategory(&q);q.scriptedController.lastSelectionFrame=q.mapPath.frame;
+   assert(ActorMapHeldTravelGoal(&q)&&q.mapPath.goal+1==q.goal.assignment);
+   publish.clock.q=&tick;publish.borrowed=&publish.clock.owner;
+   cod1Actors[0]=q;
+   memset(cod1Sentients,0,sizeof(cod1Sentients));
+   cod1Sentients[0].defaults.goalradius=order.radius;
+   memcpy(cod1Sentients[0].rawGoal.position,target,12);
+   memcpy(g_entities[0].r.currentOrigin,q.nativeData.entity.origin,12);
+   assert(ActorMapGoalFrame(&publish)&&notified==before&&!cod1Actors[0].rawGoalCell078f);
+   ++cod1Actors[0].goal.assignment;
+   assert(!ActorMapGoalFrame(&publish)&&notified==before);
+   cod1Actors[0]=saved;cod1Sentients[0]=original;
+   assert(Cod1ActorCriticalEnd(&q.critical,0)==COD1_CRITICAL_LEFT);
+   assert(ActorMapOrdinaryStack(&q)&&ActorMapHeldTravelGoal(&q));
+   NO_HELD(bad.critical.commands[0].operation=2);
+   NO_HELD(bad.critical.commands[0].state=8);
+   NO_HELD(bad.critical.command_count=0);
+   NO_HELD(bad.critical.command_count=2);
+   assert(ActorMapConsumeState(&q,650,0)&&!q.turretMount.currentTop);
+   assert(!ActorMapHeldTravelGoal(&q)&&ActorMapOrdinaryStack(&q)&&ActorMapGoalReplaced(&q));
+   assert(!ActorMapSelectedPath(&q)&&!ActorMapStopped(&q));
+#undef NO_HELD
+  }
   assert(Cod1ActorCriticalEnd(&moving.critical,0)==COD1_CRITICAL_LEFT);
   assert(ActorMapOrdinaryStack(&moving));
   level.time=850;assert(ActorMapConsumeState(&moving,level.time,0));
@@ -769,7 +872,7 @@ static void validateStop(void){
   assert(ActorMapSelectedPath(&moving)&&moving.mapPath.source==source&&
          C1PFShort(moving.defaults.pathWords,0x380)==4);
  }
- puts("PASS state 8 across walking and running with a retained route");
+ puts("PASS state 8 across walking and running, retained and replaced routes, PUSH and POP");
  assert(ActorMapStopped(&src)&&ActorMapSelectedPath(&src));
  for(mask=0;mask<=7;mask++)for(bit=1;bit<=4;bit*=2){
   int path=StancePathMask(&f);
@@ -1425,7 +1528,9 @@ def stop_guard():
     start = step.index("static int ActorMapGoalFrame(")
     arrival += step[start:step.index("\n}", start) + 2]
     guards = guards.replace("/* completed movement */", arrival)
-    return STAGE + stop_owner + travel + select[a:b] + select[a0:b0] + pending + stance[c:d] + guards.replace("/* stop override */", override)
+    registry = (host / "g_cod1_actor_registry.inc").read_text(encoding="utf-8")
+    category = registry[registry.index("static void ActorSelectCategory("):registry.index("static cod1ActorCriticalState_t ActorStateQueueKernel(")]
+    return STAGE + stop_owner + travel + select[a:b] + category + select[a0:b0] + pending + stance[c:d] + guards.replace("/* stop override */", override)
 
 
 def main():

@@ -29,7 +29,8 @@ typedef struct {
  int timer28,timer2c,timer34,base_entered_ms,painEnteredMs,criticalEnteredMs;
  uint16_t painHeldNode;
  int requestedCategory260,requestedClass269,force250,currentSource,resumed4;
- uint64_t selectionSerial,revision,lastSelectionFrame;
+ uint64_t selectionSerial,revision,lastSelectionFrame,actorSerial;
+ int entered,invalid,nativeClass268;
 } cod1ActorScriptedController_t;
 typedef struct {
  struct {int currentTop,currentStack[COD1_CRITICAL_STACK_CAPACITY],claimedNode40,mounted;}turretMount;
@@ -38,7 +39,7 @@ typedef struct {
  struct {int active,coverRoot,attempt;uint64_t receipt;GscEntityRef enemy;}combat;
  struct {cod1ActorLease_t contact;uint64_t frame,goal;int kind,category,source,timeout,singleWait;}mapPath;
  struct {int assigned,changed;uint64_t assignment;}goal;
- int pathPlanning,alive,pair;unsigned sentientIndex;
+ int pathPlanning,alive,pair,nativeMode264;unsigned sentientIndex;
  uint64_t serial;
  struct {cod1NegotiationPair_t edge;uint64_t serial,goal,frame,ending;int replacedCritical;}mapTraverse;
  struct {struct {float origin[3];unsigned nativeEntityFlags;} entity;
