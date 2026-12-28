@@ -158,6 +158,7 @@ static Counts check(int mode,int native,int observe,int retire){
     if(mode==WAIT_ARGUMENT||mode==NUMBER_WAIT){
         int before=actors;
         assert(t->depth==2&&t->status==TASK_SLEEP&&t->wake_ms==1000);
+        assert(!continuation.completed_wait);
         if(map_continuation_storage(&runtime))assert(t->wait_without_arrays==((native&&!observe)?TASK_SLEEP:0));
         if(mode==NUMBER_WAIT){
             const ResultsNode *call=continuation.nodes;
@@ -319,6 +320,61 @@ static void recycled_slots(int method,int count){
     }
 }
 
+/* Let an actual interpreter finish both call directions before it waits.
+ * Compare the physically reclaimed image including padding, dead slots,
+ * the largest argument cursor and the tail of every popped node. */
+static void reset_after_wait(int mode,int argc,int resume) {
+    static ResultsTask zero,copy;
+    static char names[MAX_PARAMS][64];
+    Task*t=bind_task(1);
+    int budget=8000;
+    size_t head,tail;
+    assemble(mode);
+    if(mode==METHOD_FOUR||mode==FOUR_ARGUMENTS) {
+        for(int i=0;i<argc;i++)snprintf(names[i],sizeof(names[i]),"arg%d",i);
+        functions[1].params=names;functions[1].argc=argc;instructions[6].expr=0;
+        if(mode==METHOD_FOUR)expressions[6].argc=argc;
+        else for(int j=1;j<=4;j++)instructions[j].argc=argc;
+    }
+    instructions[5].kind=I_WAIT;instructions[5].expr=0;
+    assert(push_frame(&runtime,t,0,NULL,0,&t->initial_self,0));
+    assert(run_task_results(&runtime,t,&budget)&&t->status==TASK_SLEEP&&t->depth==1);
+    assert(t->results==&continuation&&continuation.completed_wait==1);
+    assert(continuation.suspended_frames>0&&continuation.suspended_nodes>0);
+    if(resume){
+        t->status=TASK_READY;
+        assert(run_task_results(&runtime,t,&budget)&&t->status==TASK_DEAD);
+        assert(!continuation.completed_wait&&!continuation.suspended_frames);
+        return;
+    }
+    entity_task_retire(t);
+    assert(results_reclaim_prefix(&runtime,t,&head,&tail)==continuation.pending);
+    memcpy(&copy,&continuation,sizeof(copy));
+    results_reset_suspension(&copy,head,tail);
+    assert(!memcmp(&copy,&zero,sizeof(zero)));
+    /* Poison a cursor or the receipt. Each failure must take the
+     * contiguous reset even when a pending slot is already inactive. */
+    for(int k=0;k<4;k++){
+        memcpy(&copy,&continuation,sizeof(copy));
+        if(k<2)copy.nodes[0].argument=k?MAX_PARAMS+1:-1;
+        else copy.completed_wait=k-2?2:0;
+        memset(copy.pending,0xba,tail);
+        results_reset_suspension(&copy,head,tail);
+        assert(!memcmp(&copy,&zero,sizeof(zero)));
+    }
+}
+static void reset_cases(void) {
+    for(int resume=0;resume<=1;resume++){
+        for(int n=1;n<=MAX_PARAMS;n++){
+            reset_after_wait(FOUR_ARGUMENTS,n,resume);
+            reset_after_wait(METHOD_FOUR,n,resume);
+        }
+        reset_after_wait(VECTOR,0,resume);
+        reset_after_wait(ADD_ASSIGN,0,resume);
+        reset_after_wait(FIELD_STORE,0,resume);
+    }
+    puts("PASS cleared statement and popped operand storage across wait, cancellation and resumption");
+}
 /* Only the ordered path is eligible for an entry read while recording
  * keys. Every assignment must validate its newly captured path. */
 static void ordered_store(int native,int observer,int n,int fromField,int lose){
@@ -1017,6 +1073,7 @@ int main(void){
     runtime.lifetime_enabled=runtime.expand_map_tasks=runtime.r243_thread_start_enabled=1;
     runtime.r237_frame_buckets_enabled=runtime.r238_array_value_cow_enabled=1;
     runtime.lifetime_tasks[0]=runtime.tasks;runtime.r237_next_insertion=1;
+    reset_cases();
     for(int k=0;k<8;k++){
         check(WAIT_ARGUMENT,k&1,(k>>1)&1,(k>>2)&1);
         check(NUMBER_WAIT,k&1,(k>>1)&1,(k>>2)&1);

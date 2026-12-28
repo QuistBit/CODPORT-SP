@@ -76,6 +76,7 @@ static int task_reserve_next(GscRuntime *r,int line){
     GSC_RUNTIME_FREE(r->extra_tasks);r->extra_tasks=directory;r->extra_capacity=count;
     return 1;
 }
+static void results_reset_suspension(ResultsTask *,size_t,size_t);
 static void *results_reclaim_prefix(const GscRuntime *,const Task *,size_t *,size_t *);
 /* A sleeping task may be cancelled before its turn. The queue visits
  * READY/SLEEP only. Its journal records a physical slot and birth key,
@@ -151,8 +152,7 @@ static Task *task_acquire(GscRuntime *r,int line) {
             if(!queued||pending){
                 task->results=NULL;
                 if(pending){
-                    memset(released,0,head);
-                    memset(pending,0,tail);
+                    results_reset_suspension(released,head,tail);
                 }else{
                     memset(released,0,results_task_bytes());
                 }

@@ -32,7 +32,7 @@
     "metrics": [
       {
         "anchor": "                task->results=NULL;",
-        "after": "C1PERF_WORK(\"results_reclaimed\",1);C1PERF_WORK(\"results_reclaim_bytes\",results_task_bytes());C1PERF_WORK(\"rs_prefix_claim\",pending!=NULL);C1PERF_WORK(\"rs_reset_bytes\",pending?head+tail:results_task_bytes());"
+        "after": "C1PERF_WORK(\"results_reclaimed\",1);C1PERF_WORK(\"results_reclaim_bytes\",results_task_bytes());C1PERF_WORK(\"rs_prefix_claim\",pending!=NULL);if(!pending){C1PERF_WORK(\"rs_reset_bytes\",results_task_bytes());}"
       },
       {
         "anchor": "        task_results_clear(task);",
@@ -52,6 +52,36 @@
         "hot": true,
         "anchor": "            if(!queued||pending){",
         "before": "            if(queued) {\n                C1PERF_WORK(\"rs_queue_detached\",detached);\n                if(detached) {\n                    C1PERF_WORK(\"rs_queue_stamp\",pending!=NULL);\n                }\n            }\n"
+      },
+      {
+        "hot": true,
+        "anchor": "                else r->results_spare=released;",
+        "after": "\n                /* Use the same outgoing serial as the pre-reset sample.\n                 * Verify the complete physical block, including padding. */\n                if(task->serial&&task->serial%37u==0){\n                    const unsigned char *rsData=(const unsigned char *)released;\n                    size_t rsSize=results_task_bytes(),rsAt;\n                    for(rsAt=0;rsAt<rsSize&&!rsData[rsAt];rsAt++){}\n                    C1PERF_WORK(\"rs_residual_sample\",rsAt!=rsSize);\n                }"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_reset_suspension",
+    "group": "VM",
+    "actor": "-1",
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "        if(i==state->written_nodes) {",
+        "after": "\n            size_t rsWritten=offsetof(ResultsTask,nodes);"
+      },
+      {
+        "anchor": "                memset(node,0,used);",
+        "after": "\n                rsWritten+=used;"
+      },
+      {
+        "anchor": "            memset(state,0,offsetof(ResultsTask,nodes));",
+        "after": "\n            C1PERF_WORK(\"rs_reset_bytes\",rsWritten);C1PERF_WORK(\"rs_wait_saved\",head+tail-rsWritten);"
+      },
+      {
+        "anchor": "    memset(state,0,head);",
+        "before": "    C1PERF_WORK(\"rs_reset_bytes\",head+tail);\n"
       }
     ]
   }

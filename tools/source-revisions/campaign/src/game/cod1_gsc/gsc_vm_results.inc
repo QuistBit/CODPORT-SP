@@ -36,8 +36,10 @@ typedef struct {
     ResultsAncestor ancestors[48];
     ArrayLvalue path;
 } ResultsPending;
+_Static_assert(RESULTS_EXPR_CAPACITY<=INT16_MAX,"expression depth must fit the continuation header");
 struct ResultsTask {
-    int node_count;
+    int16_t node_count;
+    uint16_t completed_wait;
     /* Sole active flags, kept together for root and COW scans. The full
      * expression, argument and ancestor slots remain in their owning frame. */
     unsigned char active[MAX_FRAMES];
@@ -280,6 +282,31 @@ static int results_guard(GscRuntime *r,Task *task,int line){
  * their slot. GC and COW continue to inspect all MAX_PARAMS values. */
 static size_t results_argument_bytes(int count) {
     return ((unsigned)count<=MAX_PARAMS?(size_t)count:MAX_PARAMS)*sizeof(Value);
+}
+/* Called only on detached storage after results_reclaim_prefix. A clean
+ * interpreter wait has no active slot. Every statement (including a
+ * returned frame) passed results_clear_statement, and indexed commits
+ * already cleared the path. Popped nodes can retain operands. Once a
+ * call completes, even right-to-left evaluation has populated exactly
+ * args[0..argument). Partial calls stay live and cannot take this path.
+ * GC only remaps active slots. A fresh entry revokes completed_wait. */
+static void results_reset_suspension(ResultsTask *state,size_t head,size_t tail) {
+    unsigned i;
+    if(state->completed_wait==1) {
+        for(i=0;i<state->written_nodes;i++)
+            if((unsigned)state->nodes[i].argument>MAX_PARAMS)break;
+        if(i==state->written_nodes) {
+            for(i=0;i<state->written_nodes;i++) {
+                ResultsNode *node=state->nodes+i;
+                size_t used=offsetof(ResultsNode,args)+results_argument_bytes(node->argument);
+                memset(node,0,used);
+            }
+            memset(state,0,offsetof(ResultsTask,nodes));
+            return;
+        }
+    }
+    memset(state,0,head);
+    memset(state->pending,0,tail);
 }
 /* A complete statement owns a contiguous argument prefix. Keep every
  * operand live through a yield. At completion reset the prefix, loop
@@ -1299,6 +1326,7 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
         controller_owners_extend(&r->task_owners,task->results,sizeof(*task->results));
     }
     state=task->results;
+    state->completed_wait=0;
     state->suspended_frames=state->suspended_nodes=0;
     while(task->status==TASK_READY&&task->depth) {
         int entryRead=nextRead,statementFrame;
@@ -1563,5 +1591,8 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
     if(!task->depth)task->status=TASK_DEAD;
     else array_task_suspend(r,task);
     results_mark_suspension(r,task);
+    /* Only the interpreter can attest that every statement reached its
+     * clearing epilogue. Never infer this solely from a zero active mask. */
+    if(state->suspended_frames)state->completed_wait=1;
     return 1;
 }
