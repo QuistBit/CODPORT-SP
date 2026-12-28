@@ -148,8 +148,13 @@ enum { COD1_ACTOR_CAPACITY=3,COD1_SENTIENT_CAPACITY=36,GSC_TURRET_RESULT_OWNER_R
 typedef struct {GscEntityRef receiver,other;int kind,now_ms;} GscSpatialNativeRequest;
 typedef struct {int kind;float vector[3];} GscSpatialNativeResult;
 static int ActorEyeInvoke(void*,const GscSpatialNativeRequest*,GscSpatialNativeResult*,char*,size_t,int(*)(void*),void*);
-static unsigned cod1ActorEngineSceneBusyEpoch;
-static int heads;
+static uint64_t cod1ActorEngineSceneBusyEpoch;
+static int heads,converted;
+static uint64_t bodyModel;
+static int BodyAllocationHeld(const GscEntityRef*e){return converted&&e->slot==1;}
+uint64_t G_Cod1MapBodyPhysical(const GscEntityRef*e){
+ return converted&&ActorRefEqual(e,&pointOwner)?bodyModel:0;
+}
 typedef struct {
  int ignoreMe30,enemyKnown,activation,actorIndex,serial;
  struct {unsigned team;}defaults;
@@ -300,6 +305,11 @@ static int trap_Cod1SpatialPointSight(cod1SpatialTraceQuery_t*q,int seed,int*out
  if(mode==38)++coverage;
  if(mode==39)*out=-2;
  if(mode==40)cod1SentientByEntity[slot]=0;
+ if(mode==101)++opponent.serial;
+ if(mode==102)++pointOwner.generation;
+ if(mode==103)cod1Actors[1].scriptedController.timer28=400;
+ if(mode==104)cod1Sentients[6].defaults.team=2;
+ if(mode==105)++bodyModel;
  return mode==41?0:COD1_SPATIAL_OK;
 }
 /* Shared by the unoccupied and placed turn test. The VFS and registry
@@ -418,7 +428,7 @@ static int ActorEyeInvoke(void*u,const GscSpatialNativeRequest*q,GscSpatialNativ
  return 1;
 }
 static void init(int stop,int test,float pitch,float yaw){
- heads=0;cod1ActorEngineSceneBusyEpoch=0;
+ heads=converted=0;bodyModel=0;cod1ActorEngineSceneBusyEpoch=0;
  for(unsigned i=0;i<COD1_ACTOR_CAPACITY;i++)cod1Actors[i].alive=1;
  mode=test;blocked=stop;draws=prepared=0;
  memset(cod1TurretMasks,0,sizeof(cod1TurretMasks));
@@ -821,6 +831,106 @@ static void attachedTurns(void){
  }
  puts("PASS 15 placed, held, manual and mounted attached target turns, 22 invalid target or provider states");
 }
+static void detachedTarget(int body){
+ cod1ActorRecord_t*a=falling(0);
+ a->scriptedController.timer28=401;
+ cod1Sentients[6].defaults.team=pool[6].team=4;
+ cod1Sentients[7].enemy=(GscEntityRef){0};
+ cod1Actors->observations.row[6].word[0]=0;
+ if(body){
+  pool[6].activation=-1;cod1SentientByEntity[1]=0;
+  converted=1;bodyModel=119;
+ }
+}
+static void lostFire(C1TRecord*r,int notesBefore){
+ assert(!r->tracking.hasTarget&&!r->tracking.targetIdentity&&!(r->tracking.flags&0x48)&&
+   !C1TT_IsFiring(&r->tracking)&&notes==notesBefore+1&&!stops&&!released);
+ assert(ActorRefEqual(&r->target,&pointOwner)&&!cod1TurretShots->serial);
+}
+static void detachedTurns(void){
+ C1TRecord*r=&TEST_GUN;
+ for(int body=0;body<=1;body++){
+  autoSetup(1,1);pool[35].activation=-1;r->target=pointOwner;
+  stops=released=0;
+  assert(G_Cod1TurretPlacedTurn(&ent)&&notes==1&&sightings==1);
+  level.time+=50;falling(0);
+  assert(G_Cod1TurretPlacedTurn(&ent)&&heads==1&&notes==1);
+  level.time+=700;
+  assert(G_Cod1TurretPlacedTurn(&ent)&&heads==2&&notes==1);
+  level.time+=50;detachedTarget(body);
+  assert(G_Cod1TurretPlacedTurn(&ent)&&heads==2&&sightings==1&&r->scan78==-1);
+  lostFire(r,1);
+  level.time+=50;
+  assert(G_Cod1TurretPlacedTurn(&ent)&&heads==2&&!C1TT_IsFiring(&r->tracking)&&notes==2);
+  level.time+=50;pool[35].activation=1;
+  assert(G_Cod1TurretPlacedTurn(&ent)&&heads==2&&sightings==2&&r->scan78==35);
+  assert((uint32_t)r->tracking.targetIdentity==4&&r->tracking.targetChangedMs==level.time&&notes==3);
+
+  /* A fresh target 39 degrees off-axis must not inherit firing. The
+   * original gate is tested before each 50 ms angular step. */
+  autoSetup(1,1);
+  assert(G_Cod1TurretPlacedTurn(&ent)&&notes==1&&C1TT_IsFiring(&r->tracking));
+  detachedTarget(body);g_entities[3].r.currentOrigin[1]+=260;
+  int acquired=level.time+50;
+  for(int j=0;j<=5;j++){
+   level.time+=50;
+   assert(G_Cod1TurretPlacedTurn(&ent)&&r->tracking.targetChangedMs==acquired);
+   assert((uint32_t)r->tracking.targetIdentity==4&&r->scan78==35);
+   assert(C1TT_IsFiring(&r->tracking)==(j==5)&&notes==2+(j==5)&&!cod1TurretShots->serial);
+  }
+  autoSetup(1,1);r->tracking.flags=4;r->target=pointOwner;
+  assert(G_Cod1TurretPlacedTurn(&ent)&&notes==1);
+  detachedTarget(body);level.time+=50;
+  assert(G_Cod1TurretPlacedTurn(&ent)&&!heads&&(r->tracking.flags&4u));
+  lostFire(r,1);
+
+  for(int flag=0;flag<=1;flag++){
+   c1per14Row_t*row=mount(35,1);
+   r->target=pointOwner;
+   assert(G_Cod1TurretPlacedTurn(&ent)&&notes==1&&C1TT_IsFiring(&r->tracking));
+   attacker(&opponent);if(flag)r->tracking.flags|=16;
+   detachedTarget(body);row->word[7]=level.time+2000;
+   c1per14Row_t before=*row;
+   level.time+=50;
+   assert(G_Cod1TurretPlacedTurn(&ent)&&!heads&&!sightings&&!r->attacker58.serial);
+   assert(!!(r->tracking.flags&16)==flag&&!memcmp(&before,row,sizeof(before)));
+   lostFire(r,1);
+   level.time+=50;cod1Sentients[7].enemy=otherOwner;
+   assert(G_Cod1TurretPlacedTurn(&ent)&&notes==3&&!r->attacker58.serial);
+   assert(!(r->tracking.flags&16)&&(uint32_t)r->tracking.targetIdentity==4);
+   assert(ActorRefEqual(&r->target,&pointOwner)&&!cod1TurretShots->serial);
+
+   mount(35,1);
+   assert(G_Cod1TurretPlacedTurn(&ent)&&notes==1&&C1TT_IsFiring(&r->tracking));
+   attacker(&opponent);if(flag)r->tracking.flags|=16;
+   detachedTarget(body);level.time+=50;cod1Sentients[7].enemy=otherOwner;
+   assert(G_Cod1TurretPlacedTurn(&ent)&&notes==1&&!r->attacker58.serial&&!stops);
+   assert((uint32_t)r->tracking.targetIdentity==4&&C1TT_IsFiring(&r->tracking)&&!cod1TurretShots->serial);
+  }
+ }
+ for(int k=0;k<11;k++){
+  autoSetup(1,1);r->target=pointOwner;
+  assert(G_Cod1TurretPlacedTurn(&ent)&&notes==1&&sightings==1);
+  c1ttState_t before=r->tracking;
+  level.time+=50;detachedTarget(k>=8);
+  switch(k){
+   case 0:cod1Actors[1].scriptedController.timer28=400;break;
+   case 1:cod1Actors[1].spatial.linked=0;break;
+   case 2:cod1Actors[1].death=0;break;
+   case 3:mode=80;break;
+   case 4:mode=101;break;
+   case 5:mode=102;break;
+   case 6:mode=103;break;
+   case 7:mode=104;break;
+   case 8:bodyModel=0;break;
+   case 9:cod1SentientByEntity[1]=7;break;
+   case 10:mode=105;break;
+  }
+  assert(!G_Cod1TurretPlacedTurn(&ent)&&notes==1&&!cod1TurretFrameBusyEpoch&&!cod1TurretShotBusyEpoch);
+  assert(!memcmp(&before,&r->tracking,sizeof(before))&&r->scan78==6&&!cod1TurretShots->serial);
+ }
+ puts("PASS action 401, converted body, 4000 ms hold, 5000 ms memory, +58, new target and 11 stale turns");
+}
 static void leaveTests(void){
  C1TRecord*r=&TEST_GUN;
  c1per14Row_t*v;
@@ -1087,7 +1197,7 @@ int main(void){
  int count=0;
  prePlayer();
  idleRejected();
- pointTests();sentientTests();automaticTests();driveTests();mountedTests();leaveTests();attachedTurns();
+ pointTests();sentientTests();automaticTests();driveTests();mountedTests();leaveTests();attachedTurns();detachedTurns();
  for(int k=-1;k<=30;k++)for(int t=0;t<3;t++)for(int late=0;late<=1;late++){
   init(k,0,t*12.f-20.f,t*123.f);
   ent.classname=t?"misc_mg42":"misc_turret";

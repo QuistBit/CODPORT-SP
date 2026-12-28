@@ -96,7 +96,7 @@ static int TurretTurnPick(C1TMapTurn*t,const c1ttState_t*s,GscEntityRef*out){
 }
 static int TurretTurnAutomatic(C1TMapTurn*t,c1ttState_t*s){
  const C1TRecord*r=&t->gun;
- const GscEntityRef*request=&r->target;
+ const GscEntityRef*request=&t->request;
  GscEntityRef pick={0};
  int ok;
  if(!TurretTurnPick(t,s,&pick))return 0;

@@ -10,9 +10,17 @@ static int TurretScriptedMapSelected(void){
 }
 typedef struct C1TGunTurn_s C1TGunTurn;
 static int TurretGunnerCurrent(const C1TGunTurn*);
+extern uint64_t G_Cod1MapBodyPhysical(const GscEntityRef*);
+typedef struct {
+ cod1ActorLease_t target;
+ uint64_t body;
+} C1TDetached;
 typedef struct {
  C1TGunTurn*gunner;
  C1TRecord *live,gun;
+ GscEntityRef request;
+ unsigned detached;
+ C1TDetached skipped[3];
  C1TARecord animation;
  gentity_t body;
  uint64_t program,bank,epoch;
@@ -37,9 +45,50 @@ static void TurretTurnRead(C1TMapTurn*t){
  t->body=g_entities[t->gun.owner.slot];
  if(!t->scriptCurrent)t->animation=cod1TurretAnimations[t->live-cod1Turrets];
 }
+/* 72F60 clears the relations and team, not the physical slot. After
+ * 4D66D the same allocation belongs to a body, not a point target.
+ * Neither an unconfirmed death nor a stale body index grants a skip. */
+static int TurretDetachedRead(const GscEntityRef*ref,C1TDetached*v){
+ unsigned k;
+ const cod1ActorRecord_t*a;
+ cod1ActorLease_t live;
+ if(!G_Cod1EntitySameAllocation(ref))return 0;
+ k=cod1SentientByEntity[ref->slot];
+ if(BodyAllocationHeld(ref)){
+  if(k||!(v->body=G_Cod1MapBodyPhysical(ref)))return -1;
+  v->target.entity=*ref;
+  return 1;
+ }
+ if(!k||k>COD1_SENTIENT_CAPACITY||cod1Sentients[k-1].defaults.team!=4)return 0;
+ if(!SentientLeaseForEntity(ref,&v->target))return -1;
+ if(v->target.kind!=COD1_ACTOR_LEASE_ACTOR)return 0;
+ a=cod1Actors+v->target.actorIndex;
+ if(a->alive)return 0;
+ return a->spatial.linked&&a->scriptedController.timer28==401&&
+   ActorClockLease(ref,&live)&&!memcmp(&live,&v->target,sizeof(live))&&ActorMapDeathSource(a)?1:-1;
+}
+static int TurretTurnDetached(C1TMapTurn*t,const GscEntityRef*ref){
+ C1TDetached v={0};
+ int result=TurretDetachedRead(ref,&v);
+ if(result!=1)return result;
+ /* At most the active target, the script request and the prior attacker. */
+ if(t->detached>=sizeof(t->skipped)/sizeof(*t->skipped))return -1;
+ t->skipped[t->detached++]=v;
+ return 1;
+}
+static int TurretDetachedCurrent(const C1TMapTurn*t){
+ for(unsigned i=0;i<t->detached;i++){
+  const C1TDetached*saved=t->skipped+i;
+  C1TDetached v={0};
+  if(TurretDetachedRead(&saved->target.entity,&v)!=1||saved->body!=v.body||
+     (!v.body&&memcmp(&saved->target,&v.target,sizeof(v.target))))return 0;
+ }
+ return 1;
+}
 static int TurretTurnCurrent(void*ctx){
  const C1TMapTurn*t=ctx;
- return TurretTurnScope(t)&&(!t->gunner||TurretGunnerCurrent(t->gunner))&&
+ return TurretTurnScope(t)&&(!t->detached||TurretDetachedCurrent(t))&&
+   (!t->gunner||TurretGunnerCurrent(t->gunner))&&
    !memcmp(t->live,&t->gun,sizeof(t->gun))&&
    !memcmp(g_entities+t->gun.owner.slot,&t->body,sizeof(t->body))&&
    (t->scriptCurrent||!memcmp(cod1TurretAnimations+(t->live-cod1Turrets),&t->animation,sizeof(t->animation)));
@@ -198,7 +247,7 @@ static int TurretTurnSentient(C1TMapTurn*t,c1ttState_t*s,const GscEntityRef*targ
 }
 static int TurretTurnManual(C1TMapTurn*t,c1ttState_t*s){
  const C1TRecord*r=&t->gun;
- const GscEntityRef*target=&r->target;
+ const GscEntityRef*target=&t->request;
  int inRange=0;
  if(target->epoch){
   if(target->epoch!=t->epoch||!target->generation||target->slot>=ENTITYNUM_WORLD)return 0;
@@ -227,6 +276,23 @@ static int TurretTurnDecide(C1TMapTurn*t,c1ttState_t*s,C1TGunTurn*g){
  if(!C1TT_State(s)||!C1TT_Config(&r->config)||s->lastTickMs>t->now-50||
     s->pitch!=r->controls[0]||s->yaw!=r->controls[1]||s->pitchCorrection!=r->controls[2])return 0;
  t->scan=r->scan78;
+ /* Filter only the current decision. Keep +10 in the gun, and let
+  * the regular commit deliver any transition after the decision. */
+ t->request=r->target;
+ if(t->request.epoch&&t->request.epoch==t->epoch&&t->request.generation&&
+    t->request.slot<ENTITYNUM_WORLD){
+  int lost=TurretTurnDetached(t,&t->request);
+  if(lost<0)return 0;
+  if(lost)t->request=(GscEntityRef){0};
+ }
+ if(s->hasTarget){
+  GscEntityRef active;
+  if(TurretTurnActive(t,s,&active,0)>0){
+   int lost=TurretTurnDetached(t,&active);
+   if(lost<0||(lost&&s->targetChangedMs>t->now))return 0;
+   if(lost)TurretTurnClear(s);
+  }
+ }
  if((s->flags&3u)==2u)return TurretTurnAutomatic(t,s);
  if(r->actor.epoch)return TurretGunnerDecide(t,s,g);
  if(s->flags&1u)return TurretTurnSteer(r,s,r->restPitch,0,0);

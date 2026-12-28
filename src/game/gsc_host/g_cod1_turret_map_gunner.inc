@@ -191,7 +191,7 @@ static int TurretGunnerRequest(C1TMapTurn*t,c1ttState_t*s,const GscEntityRef*e){
 static int TurretGunnerFallback(C1TMapTurn*t,c1ttState_t*s,C1TGunMemory*v,
                                 const GscEntityRef*attempt){
  GscEntityRef active;
- const GscEntityRef*request=&t->gun.target;
+ const GscEntityRef*request=&t->request;
  int found=TurretTurnActive(t,s,&active,0);
  if(found<0)return 0;
  if(found&&cod1SentientByEntity[active.slot]){
@@ -302,6 +302,11 @@ static int TurretGunnerDecide(C1TMapTurn*t,c1ttState_t*s,C1TGunTurn*g){
    prior=TurretGunnerMemory(g,ref);
    if(!prior)return 0;
    if(prior->target.serial!=g->attacker.serial)prior=NULL;
+   else{
+    int lost=TurretTurnDetached(t,ref);
+    if(lost<0)return 0;
+    if(lost)prior=NULL;
+   }
   }
   if(!prior)memset(&g->attacker,0,sizeof(g->attacker));
  }
