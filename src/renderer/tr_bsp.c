@@ -31,6 +31,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "tr_local.h"
 #include "../qcommon/cod1_bsp.h"
 #include <limits.h>
+#include <stdint.h>
 
 /* R12 research trace. The default build has no extra renderer path. */
 #ifndef COD1_LIGHTMAP_NUMERIC_DIAGNOSTICS
@@ -67,6 +68,36 @@ void RE_LoadWorldMap( const char *name );
 */
 
 static world_t s_worldData;
+/* R_LoadCod1StaticTrees appends surfaces after the BSP soup array.
+ * Their data pointers are not indices into the original material table. */
+static int s_cod1MaterialSoupCount;
+
+const cod1SurfaceMaterial_t *R_Cod1InlineMaterial( const msurface_t *surface, int *soup,
+                                                  const char **name ) {
+	const cod1SurfaceMaterial_t *source;
+	const dshader_t *record;
+	uintptr_t offset, index;
+	*soup = -1;
+	*name = "-";
+	if ( !surface || tr.world != &s_worldData || !s_worldData.isCod1 ||
+	     !s_worldData.surfaces || !s_worldData.cod1SurfaceMaterials ||
+	     !s_worldData.shaders || s_cod1MaterialSoupCount <= 0 ||
+	     s_cod1MaterialSoupCount > s_worldData.numsurfaces ||
+	     (uintptr_t)surface < (uintptr_t)s_worldData.surfaces ) return NULL;
+	offset = (uintptr_t)surface - (uintptr_t)s_worldData.surfaces;
+	index = offset / sizeof( *surface );
+	if ( offset % sizeof( *surface ) || index >= (uintptr_t)s_cod1MaterialSoupCount ) return NULL;
+	source = &s_worldData.cod1SurfaceMaterials[index];
+	if ( source->materialIndex < 0 || source->materialIndex >= s_worldData.numShaders ) return NULL;
+	record = &s_worldData.shaders[source->materialIndex];
+	if ( !record->shader[0] || !memchr( record->shader, 0, sizeof( record->shader ) ) ||
+	     (unsigned)record->surfaceFlags != source->surfaceFlags ||
+	     (unsigned)record->contentFlags != source->contentFlags ) return NULL;
+	*soup = (int)index;
+	*name = record->shader;
+	return source;
+}
+
 static byte        *fileBase;
 qboolean cod1Bsp59MapActive;
 
@@ -2360,6 +2391,7 @@ static void R_LoadCod1Surfaces( const cod1Bsp_t *bsp,
 
 	s_worldData.surfaces = out = ri.Hunk_Alloc( info->soupCount * sizeof( *out ), h_low );
 	s_worldData.numsurfaces = info->soupCount;
+	s_cod1MaterialSoupCount = info->soupCount;
     s_worldData.cod1FirstWorldSurface=info->worldFirstSoup;
     s_worldData.cod1WorldSurfaceCount=info->worldSoupCount;
     s_worldData.cod1MarkFlags=ri.Hunk_Alloc(info->soupCount*sizeof(unsigned),h_low);
@@ -3087,6 +3119,7 @@ void RE_LoadWorldMap( const char *name ) {
 #endif
 
 	memset( &s_worldData, 0, sizeof( s_worldData ) );
+	s_cod1MaterialSoupCount = 0;
 	Q_strncpyz( s_worldData.name, name, sizeof( s_worldData.name ) );
 
 	Q_strncpyz( s_worldData.baseName, COM_SkipPath( s_worldData.name ), sizeof( s_worldData.name ) );

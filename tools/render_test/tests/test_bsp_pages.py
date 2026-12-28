@@ -192,6 +192,103 @@ class BSPTests(unittest.TestCase):
             self.assertEqual(row["status"], "NOT_TESTED", change)
             self.assertNotIn("brush_surfaces", row)
 
+    def inline_capture(self, rows, route, client="maps/base.bsp#*3", serial="5"):
+        path = self.path
+        self.pages["A", 0] = [catalog.Entry("A", 0, 0, "inline", "inline", path+"#*3")]
+        shot = plans.Shot("test", "A", 0, 0, ms=0)
+        pose = " xyz=100,20,3 forward=1,0,0"
+        stages = [
+            "game zone=A page=0 slot=0 ent=80 type=4 model=3 source=15 class=script_brushmodel "
+            "pose=source time=0 angles=0,0,0 visible=1 linked=1 name=*3"+pose,
+            "bsp_plan zone=A page=0 slot=0 serial=5 source=15 class=script_brushmodel origin=100,20,3 "
+            "angles=0,0,0 clear=1 eye=32,54,30 name=maps/base.bsp#*3",
+            "snapshot ent=80 type=4 model=3 visible=1",
+            "bsp_draw serial=5 map=maps/base.bsp surfaces=62 eye=32,54,30",
+            "renderer ent=80 handle=8 lod=0 serial="+serial+" "+route+pose,
+            *rows,
+            "client zone=A page=0 slot=0 ent=80 route=brush handle=8 received=1 submitted=1 name="+client]
+        text = "\n".join("[render_test] stage="+s for s in stages)
+        return bsp.observation(shot, self.pages, dict(path=path), list(evidence.events(text)), "5", [],
+                               evidence.case_evidence)
+
+    prefix = " serial=5 map=maps/base.bsp ent=80 handle=8 model=*3 xyz=100,20,3 forward=1,0,0 "
+    clip = ("brush_skip"+prefix+"surface=0 material=-1 shader=- default=-1 reason=nodraw "
+            "surfaceCount=1 soup=31 bspMaterial=7 flags=000040a0 contents=20020000 bspName=textures/common/clipmonster")
+    empty = "route=brush-skip material=-1 shader=- default=-1"
+    wood = ("brush_draw"+prefix+"surface=1 material=17 shader=wood default=0 reason=queued "
+            "surfaceCount=2 soup=32 bspMaterial=9 flags=00000000 contents=00000001 bspName=textures/common/metal")
+    rendered = "route=brush material=17 shader=wood default=0"
+
+    def test_flag_skip_is_no_geometry_and_keeps_source_identity(self):
+        row = self.inline_capture([self.clip], self.empty)
+        self.assertEqual((row["status"], row["outcome"]), ("NOT_TESTED", "unavailable"))
+        self.assertEqual(row["bsp_materials"], [("7", "textures/common/clipmonster")])
+        self.assertEqual(row["materials"], [])
+        self.assertNotIn("brush_surfaces", row)
+        self.assertIn("renderer/brush-skip", row["flags"])
+        self.assertIn("brush-nodraw", row["flags"])
+        self.assertNotIn("renderer/default-shader", row["flags"])
+        self.assertNotIn("brush-submission-unobserved", row["flags"])
+        first = self.clip.replace("surfaceCount=1", "surfaceCount=2")
+        second = ("brush_skip"+self.prefix+"surface=1 material=-1 shader=- default=-1 reason=skip "
+                  "surfaceCount=2 soup=32 bspMaterial=8 flags=00000200 contents=00000000 bspName=textures/common/skip")
+        row = self.inline_capture([first, second], self.empty)
+        self.assertEqual([s["soup"] for s in row["brush_skips"]], ["31", "32"])
+        self.assertIn("brush-skip", row["flags"])
+        self.assertNotIn("brush-submission-unobserved", row["flags"])
+        self.assertEqual(row["status"], "NOT_TESTED")
+        for partial in ([first], [first, first], [first, second.replace("serial=5", "serial=4")]):
+            row = self.inline_capture(partial, self.empty)
+            self.assertIn("brush-submission-unobserved", row["flags"])
+
+    def test_mixed_brush_keeps_real_fallback(self):
+        first = self.clip.replace("surfaceCount=1", "surfaceCount=2")
+        row = self.inline_capture([first, self.wood], self.rendered)
+        self.assertEqual(row["status"], "PARTIAL")
+        self.assertEqual(row["materials"], [("17", "wood")])
+        self.assertNotIn("renderer/default-shader", row["flags"])
+        self.assertEqual([s["surface"] for s in row["brush_surfaces"]], ["1"])
+        self.assertEqual(len(row["brush_skips"]), 1)
+        fallback = self.wood.replace("material=17 shader=wood default=0", "material=0 shader=<default> default=1")
+        row = self.inline_capture([first, fallback], "route=brush material=0 shader=<default> default=1")
+        self.assertEqual(row["status"], "PARTIAL")
+        self.assertIn("renderer/default-shader", row["flags"])
+        self.assertEqual(row["materials"], [("0", "<default>")])
+        self.assertEqual(len(row["bsp_materials"]), 2)
+        row = self.inline_capture([first], "route=brush-culled material=-1 shader=- default=-1")
+        self.assertEqual(row["status"], "NOT_TESTED")
+        self.assertIn("renderer/brush-culled", row["flags"])
+        self.assertIn("brush-submission-unobserved", row["flags"])
+
+    def test_inline_rejects_bad_material_and_owner(self):
+        for old, new in (("material=-1", "material=0"), ("shader=-", "shader=<default>"),
+                         ("default=-1", "default=1"), ("reason=nodraw", "reason=skip"),
+                         ("bspMaterial=7", "bspMaterial=-1"), ("bspMaterial=7", "bspMaterial=65536"),
+                         ("bspName=textures/common/clipmonster", "bspName=-"),
+                         ("flags=000040a0", "flags=00004020"), ("contents=20020000", "contents=0"),
+                         ("surface=0", "surface=1"), ("soup=31", "soup=-1")):
+            row = self.inline_capture([self.clip.replace(old, new)], self.empty)
+            self.assertIn("brush-source-invalid", row["flags"], old)
+            self.assertNotIn("brush_skips", row)
+        for old, new in (("serial=5", "serial=4"), ("handle=8", "handle=9"), ("model=*3", "model=*4"),
+                         ("ent=80", "ent=81"), ("maps/base.", "maps/other."), ("100,20,3", "105,20,3")):
+            row = self.inline_capture([self.clip.replace(old, new)], self.empty)
+            self.assertIn("brush-submission-unobserved", row["flags"], old)
+            self.assertNotIn("brush_skips", row)
+        row = self.inline_capture([self.wood], self.rendered, serial="4")
+        self.assertIn("brush-material-mismatch", row["flags"])
+        row = self.inline_capture([self.clip], self.empty, "maps/base.bsp#*4")
+        self.assertIn("brush-binding", row["flags"])
+        self.assertNotIn("brush_skips", row)
+        first = self.clip.replace("surfaceCount=1", "surfaceCount=2")
+        for old, new in (("material=17", "material=-1"), ("material=17", "material=18"), ("shader=wood", "shader=-"),
+                         ("shader=wood", "shader=glass"), ("surface=1", "surface=0"), ("soup=32", "soup=33"),
+                         ("flags=00000000", "flags=00000080"), ("surfaceCount=2", "surfaceCount=3"),
+                         ("default=0", "default=1"), ("bspMaterial=9", "bspMaterial=7")):
+            row = self.inline_capture([first, self.wood.replace(old, new)], self.rendered)
+            self.assertEqual(row["status"], "NOT_TESTED", old)
+            self.assertNotIn("brush_surfaces", row)
+
     def test_source_and_eye(self):
         s = plans.Shot("test", "I", 1, 0)
         source, = bsp.sources(self.root, [[s]], self.pages)
