@@ -1601,6 +1601,11 @@ static void CG_RegisterGraphics( void ) {
 
 		modelName = CG_ConfigString( CS_MODELS + i );
 		if ( !modelName[0] ) {
+			/* Native SP item registration may reuse a slot beyond a gap. */
+			if ( cgs.cod1MapEntities && cgs.gametype == GT_SINGLE_PLAYER ) {
+				cgs.gameModels[i] = 0;
+				continue;
+			}
 			break;
 		}
 		cgs.gameModels[i] = trap_R_RegisterModel( modelName );

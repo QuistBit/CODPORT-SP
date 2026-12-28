@@ -1707,7 +1707,7 @@ void FinishSpawningItem( gentity_t *ent ) {
 	trace_t tr;
 	vec3_t dest;
 	vec3_t maxs;
-    int nativeMapItem=0;
+    int nativeMapItem=0, scriptKit=0;
 
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
     GscEntityRef healthRef;gentity_t healthBefore;
@@ -1715,6 +1715,8 @@ void FinishSpawningItem( gentity_t *ent ) {
     if(healthOwned<0)return;
     nativeMapItem=healthOwned;
     if(nativeMapItem){
+        scriptKit=g_gametype.integer==GT_SINGLE_PLAYER&&G_Cod1MapEntities()&&
+                  G_Cod1ScriptHealthOwner(&healthRef);
         Cod1HealthBounds(ent,ent->item);
     }else
 #endif
@@ -1740,7 +1742,10 @@ void FinishSpawningItem( gentity_t *ent ) {
 	ent->s.otherEntityNum2 = 0;     // DHM - Nerve :: takes modelindex2's place in signaling a dropped item
 //----(SA)	we don't use this (yet, anyway) so I'm taking it so you can specify a model for treasure items and clipboards
 //	ent->s.modelindex2 = 0; // zero indicates this isn't a dropped item
-	if ( ent->model ) {
+    /* Script kits already have an exact CS_MODELS slot, checked at
+     * FinishStart and checked again after linking. G_ModelIndex stops
+     * at the first gap and could publish a duplicate in a different slot. */
+	if ( ent->model && !scriptKit ) {
 		C1_HEALTH_BEFORE;
         {int model=G_ModelIndex(ent->model);C1_HEALTH_AFTER;ent->s.modelindex2=model;}
 	}

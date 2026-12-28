@@ -160,6 +160,7 @@ int G_Cod1PathHealthFinishStart(gentity_t*e,GscEntityRef*out){
   /* A live script invokes 1C080 in this dispatch. Never turn a refused
    * immediate body into either a delayed BSP item or a legacy item. */
   if(r->kind!=8||r->birth!=C1_HEALTH_SCRIPT_START||r->present||h->phase!=1||
+     e->s.modelindex2!=h->modelIndex||
      memcmp(e,&h->snapshot,sizeof(*e))||!Cod1HealthResource(&ref))return -1;
   h->phase=3;*out=ref;return 1;
  }

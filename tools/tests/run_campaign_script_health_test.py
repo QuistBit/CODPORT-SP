@@ -36,10 +36,22 @@ void RegisterItem(gitem_t *item){
  assert(item==bg_itemlist+1||item==bg_itemlist+2||item==bg_itemlist+3);
  ++items;
 }
-int G_ModelIndex(char *name){
- assert(name&&!strcmp(name,g_entities[SLOT].model));
- return expected+(fault==27);
+static int published;
+static char firstModel[MAX_QPATH];
+void trap_SetConfigstring(int index,const char *name){
+ assert(index==CS_MODELS+1&&name&&*name&&strlen(name)<sizeof(firstModel));
+ strcpy(firstModel,name);++published;
 }
+void trap_GetConfigstring(int id,char *out,int n){
+ if(id==CS_MODELS+1&&expected!=1){assert(n>MAX_QPATH);strcpy(out,firstModel);return;}
+ /* Invalidate the initially accepted slot during or after linking. */
+ if((fault==27&&queries==1)||(fault==37&&queries==2)){
+  assert(id==CS_MODELS+expected&&n>MAX_QPATH);
+  ++queries;strcpy(out,"xmodel/changed");return;
+ }
+ fixtureConfig(id,out,n);
+}
+#define G_Error(...) abort()
 int trap_Cod1SpatialCapsuleTrace(const cod1SpatialTraceQuery_t *q,trace_t *tr){
  assert(q->version==COD1_SPATIAL_VERSION&&q->bytes==sizeof(*q));
  assert(q->contentsMask==0x411u&&q->passEntity[0]==SLOT&&q->passEntity[1]==ENTITYNUM_NONE);
@@ -66,6 +78,7 @@ void trap_LinkEntity(gentity_t *e){
 }
 void G_FreeEntity(gentity_t *e){assert(fault==31&&traces==2);e->inuse=0;}
 void Touch_Item(gentity_t *e,gentity_t *o,trace_t *t){assert(0);}
+@RESOLVE@
 #define G_FindConfigstringIndex(...) (assert(0),0)
 #define trap_Trace(result,...) do{memset(result,0,sizeof(*(result)));abort();}while(0)
 #define G_Printf(...) ((void)0)
@@ -81,7 +94,7 @@ static gentity_t *fresh(int size){
  cod1ActorByEntity[SLOT]=cod1SentientByEntity[SLOT]=0;cod1EntityRetired[SLOT]=0;
  entityHost.validate=EntityValidate;
  cod1ActorPrefixHost.map_certificate=(GscMapExecutionCertificate){77,mapCurrent};
- fault=queries=checks=actors=traces=items=links=0;expected=67-size;
+ fault=queries=checks=actors=traces=items=links=published=0;firstModel[0]=0;expected=67-size;
  g_gametype.integer=GT_SINGLE_PLAYER;
  memset(e,0,sizeof(*e));e->s.number=SLOT;e->inuse=1;e->classname=names[size];
  e->scriptStatus.scriptEventIndex=-1;
@@ -102,6 +115,13 @@ int main(void){
  vec3_t angles={0,196,0},moved={130,240,41},bad={0,NAN,0};
  for(int s=0;s<3;s++){
   for(int flags=0;flags<=1;flags++){
+   /* Initial gap at 1, populated slots above it, including the last slot. */
+   for(int k=0;k<3;k++){
+    gentity_t *e=fresh(s);
+    expected=k==0?1:k==1?67-s:MAX_MODELS-1;
+    assert(install(flags)&&G_Cod1ScriptHealthBody(&ref));
+    assert(!published&&!firstModel[0]&&e->s.modelindex2==expected&&queries==3);
+   }
    for(int angle=0;angle<360;angle++){
     GscStringCastValue value;
     gentity_t *e=fresh(s);
@@ -129,12 +149,22 @@ int main(void){
     ++count;
    }
   }
-  for(int f=4;f<=36;f++){
+  /* A free-standing legacy entity with the same class and an existing
+   * modelindex2 is not a script kit. Keep its dense registration. */
+  for(int mode=0;mode<2;mode++){
+   gentity_t *plain=fresh(s);
+   g_gametype.integer=mode?GT_WOLF:GT_SINGLE_PLAYER;
+   plain->item=bg_itemlist+s+1;plain->model=paths[s];plain->s.modelindex2=expected;
+   plain->spawnflags=1;FinishSpawningItem(plain);
+   assert(plain->s.modelindex2==1&&links==1&&published==1&&!strcmp(firstModel,paths[s]));
+   assert(G_ModelIndex(paths[s])==1&&published==1);
+  }
+  for(int f=4;f<=37;f++){
    if(f!=4&&f!=5&&f!=6&&f!=9&&f!=11&&f!=12&&f!=13&&f!=14&&f!=17&&f!=20&&f<25)continue;
    fresh(s);fault=f;
    if(f==30){assert(install(0)&&traces==2);continue;}
    if(f==36){assert(install(0)&&G_Cod1ScriptHealthPose(&ref,angles,1));continue;}
-   assert(!install(0));++failures;
+   assert(!install(0)&&!published);++failures;
   }
   for(int f=32;f<=35;f++){
    fresh(s);assert(install(0));fault=f;
@@ -162,7 +192,10 @@ def build():
     health = source("g_cod1_health_mask.inc")
     utils = source("g_utils.c")
     return "\n".join([
-        text, CALLBACKS,
+        text.replace("void trap_GetConfigstring(int id,char *out,int n){",
+                     "static void fixtureConfig(int id,char *out,int n){"),
+        CALLBACKS.replace("@RESOLVE@", function(utils,"int G_FindConfigstringIndex( const char *name,")+
+                          "\n"+function(utils,"int G_ModelIndex( char *name )")),
         function(health, "static int Cod1HealthCurrentRun("),
         function(health, "static int Cod1HealthCurrent("),
         function(utils, "void G_SetOrigin( gentity_t *ent,"),

@@ -32,8 +32,13 @@ def source():
         snd[snd.index("typedef struct {"):],
         fragment(reg, "void CG_RegisterItemVisuals( int itemNum ) {"),
         fragment(ents, "static float CG_Cod1HealthFlashIntensity(", "\n//=========="),
+        "static void initialModels(void){int i;\n",
+        fragment(read("cgame/cg_main.c"), "// register all the server specified models",
+                 'Cod1LoadProfileMark( &loadProfile, "server_models"'),
+        "}\n",
         # Only the weapon-specific selection and drop tracing tails are excluded.
-        fragment(ev, "static void CG_ItemPickup( int itemNum, int event ) {",
+        fragment(ev, "static void CG_ItemPickup( int itemNum, int event ) {", "int itemid;"),
+        fragment(ev, "cg.itemPickup ",
                  "// see if it should be the grabbed weapon"), "\n}\n",
         "static void pickup(entityState_t *es,int event){switch(event){\n",
         fragment(ev, "case EV_ITEM_PICKUP:\n", "if(cg_actorDropTrace && item->giType==IT_WEAPON"),
@@ -126,7 +131,14 @@ static int trap_R_RegisterShader(const char *s){CHECK(s && *s);return icon;}
 static void trap_R_ModelBounds(int m,vec3_t a,vec3_t b){
     CHECK(m>0);++bounds;VectorClear(a);VectorClear(b);
 }
-static const char *CG_ConfigString(int slot){CHECK(slot==CS_MODELS+7);return slotPath;}
+static int sparseSlot,prefix,reads;
+static const char *CG_ConfigString(int slot){
+    if(!sparseSlot){CHECK(slot==CS_MODELS+7);return slotPath;}
+    CHECK(slot>CS_MODELS && slot<CS_MODELS+MAX_MODELS);
+    ++reads;
+    if(slot==CS_MODELS+sparseSlot)return slotPath;
+    return prefix && slot==CS_MODELS+1?slotPath:"";
+}
 static void CG_RenderTestObserved(const centity_t *c,const char *s,int model,int sent){
     CHECK(!observed && c->currentState.number==77 && sent==submitted);
     if(sent) CHECK(model>0 && model==(output.reType==RT_SPRITE?output.customShader:output.hModel));
@@ -209,6 +221,39 @@ static int scene(int i){
     e->density=512;CG_Item(&c);CHECK(submitted==1);
     return count;
 }
+static int sparse(int i){
+    int count=0,weapon=bg_itemlist[i].giType==IT_WEAPON;
+    for(int mode=0;mode<3;mode++)for(prefix=0;prefix<2;prefix++)
+    for(int limit=0;limit<2;limit++)for(int fail=0;fail<2;fail++){
+        centity_t cent={0};
+        sparseSlot=limit?MAX_MODELS-1:67;
+        slotPath=expectModel;mesh=fail?0:56;
+        cent.currentState.eType=ET_ITEM;cent.currentState.number=77;
+        cent.currentState.modelindex=i;cent.currentState.modelindex2=sparseSlot;
+        cent.currentState.otherEntityNum2=weapon;
+        cgs.cod1MapEntities=mode!=1;
+        cg_gameType.integer=cgs.gametype=mode==2?GT_WOLF:GT_SINGLE_PLAYER;
+        memset(cgs.gameModels,0,sizeof(cgs.gameModels));
+        cgs.gameModels[2]=87;
+        registered=legacy=reads=submitted=0;observed=NULL;
+        cg_renderTestActive=1;cg_simpleItems.integer=0;
+        initialModels();
+        CHECK(registered==prefix+(!mode)&&!legacy&&cgs.gameModels[2]==(mode?87:0));
+        CHECK(cgs.gameModels[1]==(prefix?mesh:0));
+        CHECK(reads==(mode?prefix+1:MAX_MODELS-1));
+        if(!mode){
+            CG_Item(&cent);
+            CHECK(submitted==!fail && registered==prefix+1 && !legacy);
+            if(weapon)CHECK(observed&&!strcmp(observed,fail?"weapon-slot-missing":"weapon-drop"));
+            else CHECK(observed&&!strcmp(observed,fail?"health-slot-missing":"health-kit"));
+            if(submitted)CHECK(output.hModel==mesh && output.entityNum==77);
+        }else CHECK(!cgs.gameModels[sparseSlot]);
+        ++count;
+    }
+    sparseSlot=cg_renderTestActive=0;
+    cgs.cod1MapEntities=1;cgs.gametype=cg_gameType.integer=GT_SINGLE_PLAYER;
+    return count;
+}
 static int events(int i,int slot){
     int quiet,remote,names,count=0;
     entityState_t e={0};
@@ -256,7 +301,7 @@ static void legacyCases(int i){
 int main(void){
     static const char *classes[]={"item_health_small","item_health","item_health_large"};
     static const char *models[]={"xmodel/health_small","xmodel/health_medium","xmodel/health_large"};
-    int k,scenes=0,notices=0;
+    int k,scenes=0,notices=0,registrations=0;
     cgs.cod1MapEntities=1;cgs.gametype=cg_gameType.integer=GT_SINGLE_PLAYER;
     strcpy(cgs.mapname,"maps/check.bsp");
     CHECK(!CG_Cod1HealthItemModel(-1) && !CG_Cod1HealthItemModel(0) && !CG_Cod1HealthItemModel(bg_numItems));
@@ -267,9 +312,12 @@ int main(void){
         it->world_model[0]="models/old.md3";it->icon="test/icon";it->pickup_name="item text";
         expectModel=models[k];
         CHECK(CG_Cod1HealthItemModel(i) && !strcmp(CG_Cod1HealthItemModel(i),expectModel));
-        scenes+=scene(i);notices+=events(i,k);
+        scenes+=scene(i);notices+=events(i,k);registrations+=sparse(i);
     }
+    bg_itemlist[10].giType=IT_WEAPON;bg_itemlist[10].giTag=WP_MP40;
+    expectModel="xmodel/weapon_mp40";registrations+=sparse(10);
     expectModel=models[1];legacyCases(6);
+    printf("PASS %d sparse and legacy model registration cases\n",registrations);
     printf("PASS %d health scenes, %d sound/HUD events, 4 non-native registrations\n",scenes,notices);
     return 0;
 }
