@@ -50,6 +50,14 @@ static int C1PSRegionOutside(const C1PSRegion*r,const float*point,unsigned plane
  if(!planes){x=(float)x;y=(float)y;z=(float)z;}
  return z*z>r->heightSquared||y*y+x*x>r->radiusSquared;
 }
+/* 0x49742400 is the inclusive binary32 bound 1000000. A sign-cleared
+ * word below it excludes every infinity and NaN. For distances retain
+ * the sign bit so even -0 and negative subnormals take the original
+ * floating-point path under the caller's current denormal mode. */
+static int C1PSOrdinary(const float*p,uint32_t mask){
+ uint32_t bits;memcpy(&bits,p,4);
+ return (bits&mask)<=0x49742400u;
+}
 static int C1PSRunQuery(const C1PSNode*nodes,unsigned count,const C1PSLink*links,
  unsigned linkCount,unsigned start,unsigned goal,unsigned team,const float target[3],
  const float (*normals)[2],const float*limits,unsigned planeCount,
@@ -84,9 +92,11 @@ static int C1PSRunQuery(const C1PSNode*nodes,unsigned count,const C1PSLink*links
  for(i=0;i<count;i++){
   if(interest&&interest->visible[i]>1)return 0;
   if(nodes[i].first>linkCount||nodes[i].active>32767||nodes[i].active>linkCount-nodes[i].first)return 0;
-  for(j=0;j<3;j++)if(!isfinite(nodes[i].origin[j])||fabsf(nodes[i].origin[j])>1000000)return 0;
+  for(j=0;j<3;j++)if(!C1PSOrdinary(nodes[i].origin+j,0x7fffffffu)&&
+      (!isfinite(nodes[i].origin[j])||fabsf(nodes[i].origin[j])>1000000))return 0;
   for(j=0;j<nodes[i].active;j++){const C1PSLink*l=links+nodes[i].first+j;
-   if(l->target>=count||!isfinite(l->distance)||l->distance<0||l->distance>1000000)return 0;
+   if(l->target>=count||(!C1PSOrdinary(&l->distance,0xffffffffu)&&
+      (!isfinite(l->distance)||l->distance<0||l->distance>1000000)))return 0;
   }
  }
  /* All failure paths precede this point; out is certified disjoint. */

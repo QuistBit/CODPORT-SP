@@ -51,7 +51,14 @@ static int C1NQQuery(const unsigned char*records,size_t bytes,const C1NTree*tree
  for(i=0;i<tree->count;i++){
   if(tree->order[i]>=tree->count||seen[tree->order[i]])return 0;seen[tree->order[i]]=1;
   if(C1NQU32(records+i*116+0x24)>31)return 0;
-  for(j=0;j<3;j++){float v=C1NQFloat(records+i*116+0x38+j*4);if(!isfinite(v)||fabsf(v)>1000000)return 0;}
+  /* Physical records store binary32. Check the magnitude in place, retaining
+   * the original fallback for values outside [-1000000,1000000]. */
+  for(j=0;j<3;j++){
+   const unsigned char*p=records+i*116+0x38+j*4;
+   if((C1NQU32(p)&0x7fffffffu)>0x49742400u){
+    float v=C1NQFloat(p);if(!isfinite(v)||fabsf(v)>1000000)return 0;
+   }
+  }
  }
  memset(seen,0,sizeof(seen));
  /* A tree has one incoming edge per non-root record and disjoint leaf ranges.
