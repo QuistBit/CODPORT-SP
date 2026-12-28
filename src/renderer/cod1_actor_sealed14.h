@@ -100,7 +100,7 @@ static c1aa14Frame_t *C1AA14_CaptureRegistered(const c1aa14Seal_t *seal,const c1
  * Unsealed callers retain their original contiguous capture. */
 static c1aa14Frame_t *C1AA14_CaptureSealedGeometry(const c1aa14Seal_t *seal,const c1aa14Resource_t *resource,
  const cv14Transform *pose,unsigned bones,cnsArena_t *scratch,cnsArena_t *geometry,int full,const signed char *levels){
- const cnsArena_t *areas[2];unsigned i;
+ const cnsArena_t *areas[2];unsigned i;c1aa14View_t view;
  if(!seal||!seal->storage||seal->storage!=seal->resource||seal->resource!=resource||
     seal->bytes<C1AA14_Align(sizeof(*resource))+C1AA14_Align(sizeof(c1aa14Proofs_t))||
     !scratch||!geometry||scratch==geometry)return NULL;
@@ -114,7 +114,8 @@ static c1aa14Frame_t *C1AA14_CaptureSealedGeometry(const c1aa14Seal_t *seal,cons
      C1AA14_Overlap(a->data,a->capacity,geometry,sizeof(*geometry)))return NULL;
  }
  if(C1AA14_Overlap(scratch->data,scratch->capacity,geometry->data,geometry->capacity))return NULL;
- return C1AA14_CaptureInto(resource,pose,bones,scratch,full,1,
+ if(!C1AA14_RawView(resource,&view))return NULL;
+ return C1AA14_CaptureInto(&view,pose,bones,scratch,full,1,
   (const c1aa14Proofs_t*)((const unsigned char*)seal->storage+C1AA14_Align(sizeof(*resource))),levels,geometry);
 }
 #endif

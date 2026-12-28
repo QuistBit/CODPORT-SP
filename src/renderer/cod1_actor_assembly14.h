@@ -198,10 +198,26 @@ static int C1AA14_LoadLod(c1aa14Resource_t *r,unsigned p,unsigned lod,const void
  mesh->count=decoded.numSurfaces;mesh->bytes=total-r->sourceBytes;r->sourceBytes=total;return 1;
 bad:CN_SourceFree(&decoded);return 0;
 }
-static int C1AA14_Bone(const c1aa14Resource_t *r,unsigned index,cv14Transform *world,unsigned char *state){
+/* Registration can own the parts separately. Both forms use the same
+ * topology, pose validation, skinning and detached geometry code below. */
+typedef struct {
+ const void *storage;size_t bytes;
+ const c1dtTopology_t *topology;
+ unsigned partCount;
+ const c1aa14Part_t *part[C1AA14_PARTS];
+} c1aa14View_t;
+static int C1AA14_RawView(const c1aa14Resource_t *r,c1aa14View_t *view){
+ unsigned i;
+ if(!r||!r->partCount||r->partCount>C1AA14_PARTS)return 0;
+ view->storage=r;view->bytes=sizeof(*r);
+ view->topology=&r->topology;view->partCount=r->partCount;
+ for(i=0;i<r->partCount;i++)view->part[i]=r->part+i;
+ return 1;
+}
+static int C1AA14_Bone(const c1aa14View_t *r,unsigned index,cv14Transform *world,unsigned char *state){
  const c1dtBone_t *b;const c1aa14Part_t *p;cv14Transform value;
- if(index>=r->topology.boneCount||state[index]==1)return 0;if(state[index]==2)return 1;state[index]=1;b=&r->topology.bones[index];
- if(b->modelIndex>=r->partCount)return 0;p=&r->part[b->modelIndex];if(b->localBone>=(unsigned)p->mesh.bind.n)return 0;
+ if(index>=r->topology->boneCount||state[index]==1)return 0;if(state[index]==2)return 1;state[index]=1;b=&r->topology->bones[index];
+ if(b->modelIndex>=r->partCount)return 0;p=r->part[b->modelIndex];if(b->localBone>=(unsigned)p->mesh.bind.n)return 0;
  if(b->duplicateBone>=0){if(!C1AA14_Bone(r,(unsigned)b->duplicateBone,world,state))return 0;value=world[b->duplicateBone];}
  else {if(b->parentBone<0||!C1AA14_Bone(r,(unsigned)b->parentBone,world,state))return 0;CV14_Compose(&world[b->parentBone],&p->mesh.bind.local[b->localBone],&value);}
  if(!C1AA14_TransformValid(&value))return 0;world[index]=value;state[index]=2;return 1;
@@ -228,7 +244,7 @@ static int C1AA14_SkinJob(void *context,unsigned first,unsigned end){
 /* Each part reads its own contiguous range of the private world array
  * built by CaptureInto. It stays immutable through the synchronous join.
  * No pointer to that array is stored in the queued geometry. */
-static int C1AA14_TrySkin(const c1aa14Resource_t *r,const c1dtTopology_t *topology,
+static int C1AA14_TrySkin(const c1aa14View_t *r,const c1dtTopology_t *topology,
                         const cv14Transform *world,c1aa14Frame_t *frame,
                         unsigned char *cursor,unsigned vertices,const c1aa14MeshView_t *mesh){
  cnSkinPose_t pose[C1AA14_PARTS];
@@ -236,7 +252,7 @@ static int C1AA14_TrySkin(const c1aa14Resource_t *r,const c1dtTopology_t *topolo
  C1J_FpGet(&before);
  if((before.control&63)!=63||(before.mxcsr&0x1f80)!=0x1f80)return 0;
  for(p=0;p<r->partCount;p++){
-  const c1aa14Part_t *part=&r->part[p];unsigned first=topology->models[p].firstBone;
+  const c1aa14Part_t *part=r->part[p];unsigned first=topology->models[p].firstBone;
   frame->firstBone[p]=first;frame->partBones[p]=topology->models[p].boneCount;
   strcpy(frame->modelName[p],part->source.modelName);
   for(i=0;i<(unsigned)part->mesh.bind.n;i++)strcpy(frame->boneName[first+i],part->mesh.bind.name[i]);
@@ -256,7 +272,7 @@ fallback:C1J_FpRestore(&before,0,0);return 0;
 }
 #endif
 
-static c1aa14Frame_t *C1AA14_CaptureInto(const c1aa14Resource_t *r,const cv14Transform *currentBodyWorld,unsigned bodyBones,cnsArena_t *arena,int full,int sealed,const c1aa14Proofs_t *weightProof,const signed char *levels,cnsArena_t *geometry){
+static c1aa14Frame_t *C1AA14_CaptureInto(const c1aa14View_t *r,const cv14Transform *currentBodyWorld,unsigned bodyBones,cnsArena_t *arena,int full,int sealed,const c1aa14Proofs_t *weightProof,const signed char *levels,cnsArena_t *geometry){
  c1dtModelInput_t inputs[C1AA14_PARTS];c1dtTopology_t topology;cv14Transform world[C1DT_MAX_BONES];unsigned char state[C1DT_MAX_BONES];
  c1aa14Frame_t *frame;unsigned char *cursor;size_t bytes,before;unsigned p,s,i,ns=0,at=0,totalVertices=0;int j,k,w,parallelDone=0;float norm;cnSkinPose_t skinPose;
  c1aa14MeshView_t mesh[C1AA14_PARTS];unsigned proofBit=0;size_t metadata,geometryBefore=0;
@@ -266,18 +282,18 @@ static c1aa14Frame_t *C1AA14_CaptureInto(const c1aa14Resource_t *r,const cv14Tra
  }
 #endif
  if(!r||!currentBodyWorld||!arena||!arena->data||!r->partCount||r->partCount>C1AA14_PARTS||arena->used>arena->capacity||
-    (uintptr_t)arena->data>UINTPTR_MAX-arena->capacity||C1AA14_Overlap(arena->data,arena->capacity,r,sizeof(*r))||C1AA14_Overlap(arena->data,arena->capacity,arena,sizeof(*arena))||
-    bodyBones!=(full?r->topology.boneCount:r->part[0].source.skeleton.boneCount)||!bodyBones||bodyBones>=C1DT_MAX_BONES)return NULL;
- if(sealed)topology=r->topology;else {
- for(p=0;p<r->partCount;p++){inputs[p].resource=&r->part[p].source;inputs[p].tagName=r->part[p].tag;}
- if(C1DT_Build(inputs,r->partCount,&topology)!=C1DT_OK||memcmp(&topology,&r->topology,sizeof(topology)))return NULL;
+    (uintptr_t)arena->data>UINTPTR_MAX-arena->capacity||C1AA14_Overlap(arena->data,arena->capacity,r->storage,r->bytes)||C1AA14_Overlap(arena->data,arena->capacity,arena,sizeof(*arena))||
+    bodyBones!=(full?r->topology->boneCount:r->part[0]->source.skeleton.boneCount)||!bodyBones||bodyBones>=C1DT_MAX_BONES)return NULL;
+ if(sealed)topology=*r->topology;else {
+ for(p=0;p<r->partCount;p++){inputs[p].resource=&r->part[p]->source;inputs[p].tagName=r->part[p]->tag;}
+ if(C1DT_Build(inputs,r->partCount,&topology)!=C1DT_OK||memcmp(&topology,r->topology,sizeof(topology)))return NULL;
  }
  memset(state,0,sizeof(state));memcpy(world,currentBodyWorld,bodyBones*sizeof(*world));for(i=0;i<bodyBones;i++){if(!C1AA14_TransformValid(&world[i]))return NULL;state[i]=2;}
  if(full)for(i=0;i<bodyBones;i++)if(topology.bones[i].duplicateBone>=0&&memcmp(world+i,world+topology.bones[i].duplicateBone,sizeof(*world)))return NULL;
  for(i=bodyBones;i<topology.boneCount;i++)if(!C1AA14_Bone(r,i,world,state))return NULL;
  bytes=C1AA14_Align(sizeof(*frame));
  for(p=0;p<r->partCount;p++){
-  const c1aa14Part_t *part=&r->part[p];int lod=levels?levels[p]:0;
+  const c1aa14Part_t *part=r->part[p];int lod=levels?levels[p]:0;
   if(!C1AA14_MeshView(part,lod,mesh+p)||part->mesh.bind.n!=(int)part->source.skeleton.boneCount)return NULL;
   if(!sealed){
    unsigned other;
@@ -326,7 +342,7 @@ static c1aa14Frame_t *C1AA14_CaptureInto(const c1aa14Resource_t *r,const cv14Tra
  if(totalVertices>512&&C1J_Enabled())parallelDone=C1AA14_TrySkin(r,&topology,world,frame,cursor,totalVertices,mesh);
 #endif
  for(p=0;p<r->partCount;p++){
-  const c1aa14Part_t *part=&r->part[p];unsigned first=topology.models[p].firstBone,firstSurface=at;
+  const c1aa14Part_t *part=r->part[p];unsigned first=topology.models[p].firstBone,firstSurface=at;
   if(!parallelDone){
   frame->firstBone[p]=first;frame->partBones[p]=topology.models[p].boneCount;strcpy(frame->modelName[p],part->source.modelName);
   for(i=0;i<(unsigned)part->mesh.bind.n;i++)strcpy(frame->boneName[first+i],part->mesh.bind.name[i]);
@@ -353,7 +369,9 @@ static c1aa14Frame_t *C1AA14_CaptureInto(const c1aa14Resource_t *r,const cv14Tra
 bad:arena->used=before;if(geometry)geometry->used=geometryBefore;return NULL;
 }
 static c1aa14Frame_t *C1AA14_CaptureCheckedMode(const c1aa14Resource_t *r,const cv14Transform *pose,unsigned bones,cnsArena_t *arena,int full,int sealed,const c1aa14Proofs_t *proofs,const signed char *levels){
- return C1AA14_CaptureInto(r,pose,bones,arena,full,sealed,proofs,levels,NULL);
+ c1aa14View_t view;
+ if(!C1AA14_RawView(r,&view))return NULL;
+ return C1AA14_CaptureInto(&view,pose,bones,arena,full,sealed,proofs,levels,NULL);
 }
 /* The raw API retains every topology/index check. The registered path is
  * reserved for separately owned OS-protected source allocations. All current

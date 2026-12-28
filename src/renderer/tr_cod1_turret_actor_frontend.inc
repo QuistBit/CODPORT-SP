@@ -49,8 +49,8 @@ static cod1TurretActorSubmission_t *R_ResolveActorLod(trRefEntity_t *ent,
 
     if (overrides[1] < 0) overrides[1] = 0;
     if (overrides[2] < 0) overrides[2] = 0;
-    for (part = 0; part < resource->resource->partCount; ++part) {
-        const xm14Model *model = &resource->resource->part[part].model;
+    for (part = 0; part < R_ActorCount(resource); ++part) {
+        const xm14Model *model = &R_ActorPart(resource,part)->model;
         unsigned count = model->lod[2][0] ? 3 : model->lod[1][0] ? 2 : 1;
         int level = C1LOD_Select(distance, model->distance, count, bands, C1LOD_ForcedDistance(r_actorViewDist->value));
         while (level > 0 && !R_Cod1ActorLodAvailable(resource, part, (unsigned)level)) --level;
@@ -70,7 +70,7 @@ static cod1TurretActorSubmission_t *R_ResolveActorLod(trRefEntity_t *ent,
 }
 
 /* Opt-in selection receipts, collected outside the quiet performance runs. */
-static void R_ReportActorLod(const cod1TurretActorSubmission_t *capture, const c1aa14Resource_t *resource) {
+static void R_ReportActorLod(const cod1TurretActorSubmission_t *capture, const cod1TurretActorModel_t *resource) {
     static struct {
         unsigned epochLo, epochHi, generation;
         qhandle_t model;
@@ -91,12 +91,12 @@ static void R_ReportActorLod(const cod1TurretActorSubmission_t *capture, const c
     previous[owner].generation = capture->state.generation;
     previous[owner].model = capture->state.hModel;
     memcpy(previous[owner].levels, capture->levels, sizeof(capture->levels));
-    for (part = 0; part < resource->partCount; ++part) {
+    for (part = 0; part < R_ActorCount(resource); ++part) {
         c1aa14MeshView_t mesh;
         int level = capture->levels[part];
         Com_sprintf(levels + length, sizeof(levels) - length, "%s%d", part ? "," : "", level);
         length += strlen(levels + length);
-        if (level < 0 || !C1AA14_MeshView(&resource->part[part], level, &mesh)) continue;
+        if (level < 0 || !C1AA14_MeshView(R_ActorPart(resource,part), level, &mesh)) continue;
         for (surface = 0; surface < mesh.count; ++surface) {
             const cnSourceSurface_t *source = &mesh.surfaces[surface];
             for (vertex = 0; vertex < source->numVerts; ++vertex) influences += source->verts[vertex].numWeights;
@@ -107,7 +107,7 @@ static void R_ReportActorLod(const cod1TurretActorSubmission_t *capture, const c
         indexes += capture->compact ? capture->compact[surface].numIndexes : capture->geometry[surface].numIndexes;
     }
     ri.Printf(PRINT_ALL, "[ACTOR_LOD] owner=%d generation=%u parts=%u levels=%s surfaces=%u verts=%u weights=%u indexes=%u\n",
-        owner, capture->state.generation, resource->partCount, levels, capture->surfaces, vertices, influences, indexes);
+        owner, capture->state.generation, R_ActorCount(resource), levels, capture->surfaces, vertices, influences, indexes);
 }
 
 void R_AddCod1TurretActorSurfaces(trRefEntity_t *ent) {
@@ -140,7 +140,7 @@ void R_AddCod1TurretActorSurfaces(trRefEntity_t *ent) {
 #endif
                 return;
             }
-            R_ReportActorLod(snapshot, resource->resource);
+            R_ReportActorLod(snapshot, resource);
         } else {
             trRefEntity_t captured;
             cod1TurretActorSubmission_t *next = snapshot->nextPending;
@@ -161,7 +161,7 @@ void R_AddCod1TurretActorSurfaces(trRefEntity_t *ent) {
     if (r_renderTestTrace && r_renderTestTrace->integer) {
         const cod1TurretActorModel_t *model=tr.currentModel->cod1TurretActor;
         char levels[4*C1AA14_PARTS+1]={0};
-        unsigned n=model && model->resource?model->resource->partCount:0;
+        unsigned n=model?R_ActorCount(model):0;
         for (i=0;i<n && i<C1AA14_PARTS;i++) {
             int length=(int)strlen(levels);
             Com_sprintf(levels+length,sizeof(levels)-length,"%s%d",i?",":"",snapshot->levels[i]);
