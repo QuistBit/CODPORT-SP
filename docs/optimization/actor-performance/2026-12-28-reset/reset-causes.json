@@ -1,0 +1,4542 @@
+{
+  "schema": "actor-wait-context-v1",
+  "metric": [
+    "calls",
+    "units"
+  ],
+  "matched": [
+    {
+      "case": "move-16-00",
+      "window": [
+        2100,
+        7900
+      ],
+      "series": {
+        "all": {
+          "n": 116,
+          "metrics": {
+            "gs_child_notes": [
+              451,
+              451
+            ],
+            "gs_q200_main": [
+              451,
+              451
+            ],
+            "gs_wake_main": [
+              434,
+              434
+            ],
+            "rs_full_active": [
+              425,
+              425
+            ],
+            "rs_full_bytes": [
+              425,
+              202650200
+            ],
+            "rs_full_notes": [
+              425,
+              22616032
+            ],
+            "rs_full_notes_simple": [
+              425,
+              22616032
+            ],
+            "rs_full_parent": [
+              425,
+              22616032
+            ],
+            "rs_full_stamp": [
+              425,
+              0
+            ],
+            "rs_miss_nodes": [
+              425,
+              425
+            ],
+            "rs_prefix_claim": [
+              1769,
+              1344
+            ],
+            "rs_reset_bytes": [
+              1769,
+              207560360
+            ],
+            "rs_residual_sample": [
+              49,
+              0
+            ],
+            "rs_wait_notes": [
+              876,
+              876
+            ],
+            "rs_wait_parent": [
+              876,
+              876
+            ],
+            "rs_wait_refused": [
+              876,
+              876
+            ],
+            "rs_wait_saved": [
+              1344,
+              67938400
+            ]
+          }
+        },
+        "peak": {
+          "n": 29,
+          "metrics": {
+            "gs_child_notes": [
+              451,
+              451
+            ],
+            "gs_q200_main": [
+              451,
+              451
+            ],
+            "gs_wake_main": [
+              434,
+              434
+            ],
+            "rs_full_active": [
+              425,
+              425
+            ],
+            "rs_full_bytes": [
+              425,
+              202650200
+            ],
+            "rs_full_notes": [
+              425,
+              22616032
+            ],
+            "rs_full_notes_simple": [
+              425,
+              22616032
+            ],
+            "rs_full_parent": [
+              425,
+              22616032
+            ],
+            "rs_full_stamp": [
+              425,
+              0
+            ],
+            "rs_miss_nodes": [
+              425,
+              425
+            ],
+            "rs_prefix_claim": [
+              1750,
+              1325
+            ],
+            "rs_reset_bytes": [
+              1750,
+              207442528
+            ],
+            "rs_residual_sample": [
+              48,
+              0
+            ],
+            "rs_wait_notes": [
+              562,
+              562
+            ],
+            "rs_wait_parent": [
+              562,
+              562
+            ],
+            "rs_wait_refused": [
+              562,
+              562
+            ],
+            "rs_wait_saved": [
+              1325,
+              66423112
+            ]
+          }
+        },
+        "rest": {
+          "n": 87,
+          "metrics": {
+            "rs_prefix_claim": [
+              19,
+              19
+            ],
+            "rs_reset_bytes": [
+              19,
+              117832
+            ],
+            "rs_residual_sample": [
+              1,
+              0
+            ],
+            "rs_wait_notes": [
+              314,
+              314
+            ],
+            "rs_wait_parent": [
+              314,
+              314
+            ],
+            "rs_wait_refused": [
+              314,
+              314
+            ],
+            "rs_wait_saved": [
+              19,
+              1515288
+            ]
+          }
+        }
+      },
+      "peaks": [
+        {
+          "tick": 2100,
+          "metrics": {
+            "gs_child_notes": [
+              16,
+              16
+            ],
+            "gs_q200_main": [
+              16,
+              16
+            ],
+            "rs_prefix_claim": [
+              16,
+              16
+            ],
+            "rs_reset_bytes": [
+              16,
+              70144
+            ],
+            "rs_residual_sample": [
+              1,
+              0
+            ],
+            "rs_wait_notes": [
+              23,
+              23
+            ],
+            "rs_wait_parent": [
+              23,
+              23
+            ],
+            "rs_wait_refused": [
+              23,
+              23
+            ],
+            "rs_wait_saved": [
+              16,
+              1018112
+            ]
+          }
+        },
+        {
+          "tick": 2300,
+          "metrics": {
+            "gs_child_notes": [
+              16,
+              16
+            ],
+            "gs_q200_main": [
+              16,
+              16
+            ],
+            "gs_wake_main": [
+              16,
+              16
+            ],
+            "rs_full_active": [
+              15,
+              15
+            ],
+            "rs_full_bytes": [
+              15,
+              7152360
+            ],
+            "rs_full_notes": [
+              15,
+              814080
+            ],
+            "rs_full_notes_simple": [
+              15,
+              814080
+            ],
+            "rs_full_parent": [
+              15,
+              814080
+            ],
+            "rs_full_stamp": [
+              15,
+              0
+            ],
+            "rs_miss_nodes": [
+              15,
+              15
+            ],
+            "rs_prefix_claim": [
+              63,
+              48
+            ],
+            "rs_reset_bytes": [
+              63,
+              7325416
+            ],
+            "rs_residual_sample": [
+              1,
+              0
+            ],
+            "rs_wait_notes": [
+              22,
+              22
+            ],
+            "rs_wait_parent": [
+              22,
+              22
+            ],
+            "rs_wait_refused": [
+              22,
+              22
+            ],
+            "rs_wait_saved": [
+              48,
+              2395008
+            ]
+          }
+        },
+        {
+          "tick": 2500,
+          "metrics": {
+            "gs_child_notes": [
+              15,
+              15
+            ],
+            "gs_q200_main": [
+              15,
+              15
+            ],
+            "gs_wake_main": [
+              15,
+              15
+            ],
+            "rs_full_active": [
+              14,
+              14
+            ],
+            "rs_full_bytes": [
+              14,
+              6675536
+            ],
+            "rs_full_notes": [
+              14,
+              749104
+            ],
+            "rs_full_notes_simple": [
+              14,
+              749104
+            ],
+            "rs_full_parent": [
+              14,
+              749104
+            ],
+            "rs_full_stamp": [
+              14,
+              0
+            ],
+            "rs_miss_nodes": [
+              14,
+              14
+            ],
+            "rs_prefix_claim": [
+              59,
+              45
+            ],
+            "rs_reset_bytes": [
+              59,
+              6837776
+            ],
+            "rs_residual_sample": [
+              2,
+              0
+            ],
+            "rs_wait_notes": [
+              16,
+              16
+            ],
+            "rs_wait_parent": [
+              16,
+              16
+            ],
+            "rs_wait_refused": [
+              16,
+              16
+            ],
+            "rs_wait_saved": [
+              45,
+              2245320
+            ]
+          }
+        },
+        {
+          "tick": 2700,
+          "metrics": {
+            "gs_child_notes": [
+              15,
+              15
+            ],
+            "gs_q200_main": [
+              15,
+              15
+            ],
+            "gs_wake_main": [
+              15,
+              15
+            ],
+            "rs_full_active": [
+              14,
+              14
+            ],
+            "rs_full_bytes": [
+              14,
+              6675536
+            ],
+            "rs_full_notes": [
+              14,
+              743752
+            ],
+            "rs_full_notes_simple": [
+              14,
+              743752
+            ],
+            "rs_full_parent": [
+              14,
+              743752
+            ],
+            "rs_full_stamp": [
+              14,
+              0
+            ],
+            "rs_miss_nodes": [
+              14,
+              14
+            ],
+            "rs_prefix_claim": [
+              59,
+              45
+            ],
+            "rs_reset_bytes": [
+              59,
+              6837776
+            ],
+            "rs_residual_sample": [
+              2,
+              0
+            ],
+            "rs_wait_notes": [
+              20,
+              20
+            ],
+            "rs_wait_parent": [
+              20,
+              20
+            ],
+            "rs_wait_refused": [
+              20,
+              20
+            ],
+            "rs_wait_saved": [
+              45,
+              2245320
+            ]
+          }
+        },
+        {
+          "tick": 2900,
+          "metrics": {
+            "gs_child_notes": [
+              15,
+              15
+            ],
+            "gs_q200_main": [
+              15,
+              15
+            ],
+            "gs_wake_main": [
+              15,
+              15
+            ],
+            "rs_full_active": [
+              15,
+              15
+            ],
+            "rs_full_bytes": [
+              15,
+              7152360
+            ],
+            "rs_full_notes": [
+              15,
+              803376
+            ],
+            "rs_full_notes_simple": [
+              15,
+              803376
+            ],
+            "rs_full_parent": [
+              15,
+              803376
+            ],
+            "rs_full_stamp": [
+              15,
+              0
+            ],
+            "rs_miss_nodes": [
+              15,
+              15
+            ],
+            "rs_prefix_claim": [
+              64,
+              49
+            ],
+            "rs_reset_bytes": [
+              64,
+              7330952
+            ],
+            "rs_residual_sample": [
+              1,
+              0
+            ],
+            "rs_wait_notes": [
+              19,
+              19
+            ],
+            "rs_wait_parent": [
+              19,
+              19
+            ],
+            "rs_wait_refused": [
+              19,
+              19
+            ],
+            "rs_wait_saved": [
+              49,
+              2504072
+            ]
+          }
+        },
+        {
+          "tick": 3100,
+          "metrics": {
+            "gs_child_notes": [
+              15,
+              15
+            ],
+            "gs_q200_main": [
+              15,
+              15
+            ],
+            "gs_wake_main": [
+              15,
+              15
+            ],
+            "rs_full_active": [
+              15,
+              15
+            ],
+            "rs_full_bytes": [
+              15,
+              7152360
+            ],
+            "rs_full_notes": [
+              15,
+              798024
+            ],
+            "rs_full_notes_simple": [
+              15,
+              798024
+            ],
+            "rs_full_parent": [
+              15,
+              798024
+            ],
+            "rs_full_stamp": [
+              15,
+              0
+            ],
+            "rs_miss_nodes": [
+              15,
+              15
+            ],
+            "rs_prefix_claim": [
+              60,
+              45
+            ],
+            "rs_reset_bytes": [
+              60,
+              7314600
+            ],
+            "rs_residual_sample": [
+              2,
+              0
+            ],
+            "rs_wait_notes": [
+              16,
+              16
+            ],
+            "rs_wait_parent": [
+              16,
+              16
+            ],
+            "rs_wait_refused": [
+              16,
+              16
+            ],
+            "rs_wait_saved": [
+              45,
+              2245320
+            ]
+          }
+        },
+        {
+          "tick": 3300,
+          "metrics": {
+            "gs_child_notes": [
+              15,
+              15
+            ],
+            "gs_q200_main": [
+              15,
+              15
+            ],
+            "gs_wake_main": [
+              15,
+              15
+            ],
+            "rs_full_active": [
+              15,
+              15
+            ],
+            "rs_full_bytes": [
+              15,
+              7152360
+            ],
+            "rs_full_notes": [
+              15,
+              792672
+            ],
+            "rs_full_notes_simple": [
+              15,
+              792672
+            ],
+            "rs_full_parent": [
+              15,
+              792672
+            ],
+            "rs_full_stamp": [
+              15,
+              0
+            ],
+            "rs_miss_nodes": [
+              15,
+              15
+            ],
+            "rs_prefix_claim": [
+              60,
+              45
+            ],
+            "rs_reset_bytes": [
+              60,
+              7314600
+            ],
+            "rs_residual_sample": [
+              2,
+              0
+            ],
+            "rs_wait_notes": [
+              19,
+              19
+            ],
+            "rs_wait_parent": [
+              19,
+              19
+            ],
+            "rs_wait_refused": [
+              19,
+              19
+            ],
+            "rs_wait_saved": [
+              45,
+              2245320
+            ]
+          }
+        },
+        {
+          "tick": 3500,
+          "metrics": {
+            "gs_child_notes": [
+              15,
+              15
+            ],
+            "gs_q200_main": [
+              15,
+              15
+            ],
+            "gs_wake_main": [
+              15,
+              15
+            ],
+            "rs_full_active": [
+              15,
+              15
+            ],
+            "rs_full_bytes": [
+              15,
+              7152360
+            ],
+            "rs_full_notes": [
+              15,
+              787320
+            ],
+            "rs_full_notes_simple": [
+              15,
+              787320
+            ],
+            "rs_full_parent": [
+              15,
+              787320
+            ],
+            "rs_full_stamp": [
+              15,
+              0
+            ],
+            "rs_miss_nodes": [
+              15,
+              15
+            ],
+            "rs_prefix_claim": [
+              60,
+              45
+            ],
+            "rs_reset_bytes": [
+              60,
+              7314600
+            ],
+            "rs_residual_sample": [
+              1,
+              0
+            ],
+            "rs_wait_notes": [
+              23,
+              23
+            ],
+            "rs_wait_parent": [
+              23,
+              23
+            ],
+            "rs_wait_refused": [
+              23,
+              23
+            ],
+            "rs_wait_saved": [
+              45,
+              2245320
+            ]
+          }
+        },
+        {
+          "tick": 3700,
+          "metrics": {
+            "gs_child_notes": [
+              15,
+              15
+            ],
+            "gs_q200_main": [
+              15,
+              15
+            ],
+            "gs_wake_main": [
+              15,
+              15
+            ],
+            "rs_full_active": [
+              15,
+              15
+            ],
+            "rs_full_bytes": [
+              15,
+              7152360
+            ],
+            "rs_full_notes": [
+              15,
+              808728
+            ],
+            "rs_full_notes_simple": [
+              15,
+              808728
+            ],
+            "rs_full_parent": [
+              15,
+              808728
+            ],
+            "rs_full_stamp": [
+              15,
+              0
+            ],
+            "rs_miss_nodes": [
+              15,
+              15
+            ],
+            "rs_prefix_claim": [
+              60,
+              45
+            ],
+            "rs_reset_bytes": [
+              60,
+              7314600
+            ],
+            "rs_residual_sample": [
+              2,
+              0
+            ],
+            "rs_wait_notes": [
+              17,
+              17
+            ],
+            "rs_wait_parent": [
+              17,
+              17
+            ],
+            "rs_wait_refused": [
+              17,
+              17
+            ],
+            "rs_wait_saved": [
+              45,
+              2245320
+            ]
+          }
+        },
+        {
+          "tick": 3900,
+          "metrics": {
+            "gs_child_notes": [
+              16,
+              16
+            ],
+            "gs_q200_main": [
+              16,
+              16
+            ],
+            "gs_wake_main": [
+              15,
+              15
+            ],
+            "rs_full_active": [
+              15,
+              15
+            ],
+            "rs_full_bytes": [
+              15,
+              7152360
+            ],
+            "rs_full_notes": [
+              15,
+              792672
+            ],
+            "rs_full_notes_simple": [
+              15,
+              792672
+            ],
+            "rs_full_parent": [
+              15,
+              792672
+            ],
+            "rs_full_stamp": [
+              15,
+              0
+            ],
+            "rs_miss_nodes": [
+              15,
+              15
+            ],
+            "rs_prefix_claim": [
+              61,
+              46
+            ],
+            "rs_reset_bytes": [
+              61,
+              7318984
+            ],
+            "rs_residual_sample": [
+              2,
+              0
+            ],
+            "rs_wait_notes": [
+              18,
+              18
+            ],
+            "rs_wait_parent": [
+              18,
+              18
+            ],
+            "rs_wait_refused": [
+              18,
+              18
+            ],
+            "rs_wait_saved": [
+              46,
+              2308952
+            ]
+          }
+        },
+        {
+          "tick": 4100,
+          "metrics": {
+            "gs_child_notes": [
+              16,
+              16
+            ],
+            "gs_q200_main": [
+              16,
+              16
+            ],
+            "gs_wake_main": [
+              16,
+              16
+            ],
+            "rs_full_active": [
+              16,
+              16
+            ],
+            "rs_full_bytes": [
+              16,
+              7629184
+            ],
+            "rs_full_notes": [
+              16,
+              846944
+            ],
+            "rs_full_notes_simple": [
+              16,
+              846944
+            ],
+            "rs_full_parent": [
+              16,
+              846944
+            ],
+            "rs_full_stamp": [
+              16,
+              0
+            ],
+            "rs_miss_nodes": [
+              16,
+              16
+            ],
+            "rs_prefix_claim": [
+              64,
+              48
+            ],
+            "rs_reset_bytes": [
+              64,
+              7802240
+            ],
+            "rs_residual_sample": [
+              1,
+              0
+            ],
+            "rs_wait_notes": [
+              19,
+              19
+            ],
+            "rs_wait_parent": [
+              19,
+              19
+            ],
+            "rs_wait_refused": [
+              19,
+              19
+            ],
+            "rs_wait_saved": [
+              48,
+              2395008
+            ]
+          }
+        },
+        {
+          "tick": 4300,
+          "metrics": {
+            "gs_child_notes": [
+              16,
+              16
+            ],
+            "gs_q200_main": [
+              16,
+              16
+            ],
+            "gs_wake_main": [
+              16,
+              16
+            ],
+            "rs_full_active": [
+              16,
+              16
+            ],
+            "rs_full_bytes": [
+              16,
+              7629184
+            ],
+            "rs_full_notes": [
+              16,
+              846944
+            ],
+            "rs_full_notes_simple": [
+              16,
+              846944
+            ],
+            "rs_full_parent": [
+              16,
+              846944
+            ],
+            "rs_full_stamp": [
+              16,
+              0
+            ],
+            "rs_miss_nodes": [
+              16,
+              16
+            ],
+            "rs_prefix_claim": [
+              64,
+              48
+            ],
+            "rs_reset_bytes": [
+              64,
+              7802240
+            ],
+            "rs_residual_sample": [
+              2,
+              0
+            ],
+            "rs_wait_notes": [
+              20,
+              20
+            ],
+            "rs_wait_parent": [
+              20,
+              20
+            ],
+            "rs_wait_refused": [
+              20,
+              20
+            ],
+            "rs_wait_saved": [
+              48,
+              2395008
+            ]
+          }
+        },
+        {
+          "tick": 4500,
+          "metrics": {
+            "gs_child_notes": [
+              16,
+              16
+            ],
+            "gs_q200_main": [
+              16,
+              16
+            ],
+            "gs_wake_main": [
+              16,
+              16
+            ],
+            "rs_full_active": [
+              16,
+              16
+            ],
+            "rs_full_bytes": [
+              16,
+              7629184
+            ],
+            "rs_full_notes": [
+              16,
+              846944
+            ],
+            "rs_full_notes_simple": [
+              16,
+              846944
+            ],
+            "rs_full_parent": [
+              16,
+              846944
+            ],
+            "rs_full_stamp": [
+              16,
+              0
+            ],
+            "rs_miss_nodes": [
+              16,
+              16
+            ],
+            "rs_prefix_claim": [
+              64,
+              48
+            ],
+            "rs_reset_bytes": [
+              64,
+              7802240
+            ],
+            "rs_residual_sample": [
+              2,
+              0
+            ],
+            "rs_wait_notes": [
+              21,
+              21
+            ],
+            "rs_wait_parent": [
+              21,
+              21
+            ],
+            "rs_wait_refused": [
+              21,
+              21
+            ],
+            "rs_wait_saved": [
+              48,
+              2395008
+            ]
+          }
+        },
+        {
+          "tick": 4700,
+          "metrics": {
+            "gs_child_notes": [
+              16,
+              16
+            ],
+            "gs_q200_main": [
+              16,
+              16
+            ],
+            "gs_wake_main": [
+              16,
+              16
+            ],
+            "rs_full_active": [
+              16,
+              16
+            ],
+            "rs_full_bytes": [
+              16,
+              7629184
+            ],
+            "rs_full_notes": [
+              16,
+              841592
+            ],
+            "rs_full_notes_simple": [
+              16,
+              841592
+            ],
+            "rs_full_parent": [
+              16,
+              841592
+            ],
+            "rs_full_stamp": [
+              16,
+              0
+            ],
+            "rs_miss_nodes": [
+              16,
+              16
+            ],
+            "rs_prefix_claim": [
+              64,
+              48
+            ],
+            "rs_reset_bytes": [
+              64,
+              7802240
+            ],
+            "rs_residual_sample": [
+              1,
+              0
+            ],
+            "rs_wait_notes": [
+              21,
+              21
+            ],
+            "rs_wait_parent": [
+              21,
+              21
+            ],
+            "rs_wait_refused": [
+              21,
+              21
+            ],
+            "rs_wait_saved": [
+              48,
+              2395008
+            ]
+          }
+        },
+        {
+          "tick": 4900,
+          "metrics": {
+            "gs_child_notes": [
+              16,
+              16
+            ],
+            "gs_q200_main": [
+              16,
+              16
+            ],
+            "gs_wake_main": [
+              16,
+              16
+            ],
+            "rs_full_active": [
+              16,
+              16
+            ],
+            "rs_full_bytes": [
+              16,
+              7629184
+            ],
+            "rs_full_notes": [
+              16,
+              857648
+            ],
+            "rs_full_notes_simple": [
+              16,
+              857648
+            ],
+            "rs_full_parent": [
+              16,
+              857648
+            ],
+            "rs_full_stamp": [
+              16,
+              0
+            ],
+            "rs_miss_nodes": [
+              16,
+              16
+            ],
+            "rs_prefix_claim": [
+              64,
+              48
+            ],
+            "rs_reset_bytes": [
+              64,
+              7802240
+            ],
+            "rs_residual_sample": [
+              2,
+              0
+            ],
+            "rs_wait_notes": [
+              18,
+              18
+            ],
+            "rs_wait_parent": [
+              18,
+              18
+            ],
+            "rs_wait_refused": [
+              18,
+              18
+            ],
+            "rs_wait_saved": [
+              48,
+              2395008
+            ]
+          }
+        },
+        {
+          "tick": 5100,
+          "metrics": {
+            "gs_child_notes": [
+              16,
+              16
+            ],
+            "gs_q200_main": [
+              16,
+              16
+            ],
+            "gs_wake_main": [
+              16,
+              16
+            ],
+            "rs_full_active": [
+              16,
+              16
+            ],
+            "rs_full_bytes": [
+              16,
+              7629184
+            ],
+            "rs_full_notes": [
+              16,
+              852296
+            ],
+            "rs_full_notes_simple": [
+              16,
+              852296
+            ],
+            "rs_full_parent": [
+              16,
+              852296
+            ],
+            "rs_full_stamp": [
+              16,
+              0
+            ],
+            "rs_miss_nodes": [
+              16,
+              16
+            ],
+            "rs_prefix_claim": [
+              64,
+              48
+            ],
+            "rs_reset_bytes": [
+              64,
+              7802240
+            ],
+            "rs_residual_sample": [
+              2,
+              0
+            ],
+            "rs_wait_notes": [
+              20,
+              20
+            ],
+            "rs_wait_parent": [
+              20,
+              20
+            ],
+            "rs_wait_refused": [
+              20,
+              20
+            ],
+            "rs_wait_saved": [
+              48,
+              2395008
+            ]
+          }
+        },
+        {
+          "tick": 5300,
+          "metrics": {
+            "gs_child_notes": [
+              16,
+              16
+            ],
+            "gs_q200_main": [
+              16,
+              16
+            ],
+            "gs_wake_main": [
+              16,
+              16
+            ],
+            "rs_full_active": [
+              16,
+              16
+            ],
+            "rs_full_bytes": [
+              16,
+              7629184
+            ],
+            "rs_full_notes": [
+              16,
+              852296
+            ],
+            "rs_full_notes_simple": [
+              16,
+              852296
+            ],
+            "rs_full_parent": [
+              16,
+              852296
+            ],
+            "rs_full_stamp": [
+              16,
+              0
+            ],
+            "rs_miss_nodes": [
+              16,
+              16
+            ],
+            "rs_prefix_claim": [
+              64,
+              48
+            ],
+            "rs_reset_bytes": [
+              64,
+              7802240
+            ],
+            "rs_residual_sample": [
+              2,
+              0
+            ],
+            "rs_wait_notes": [
+              19,
+              19
+            ],
+            "rs_wait_parent": [
+              19,
+              19
+            ],
+            "rs_wait_refused": [
+              19,
+              19
+            ],
+            "rs_wait_saved": [
+              48,
+              2395008
+            ]
+          }
+        },
+        {
+          "tick": 5500,
+          "metrics": {
+            "gs_child_notes": [
+              16,
+              16
+            ],
+            "gs_q200_main": [
+              16,
+              16
+            ],
+            "gs_wake_main": [
+              16,
+              16
+            ],
+            "rs_full_active": [
+              16,
+              16
+            ],
+            "rs_full_bytes": [
+              16,
+              7629184
+            ],
+            "rs_full_notes": [
+              16,
+              846944
+            ],
+            "rs_full_notes_simple": [
+              16,
+              846944
+            ],
+            "rs_full_parent": [
+              16,
+              846944
+            ],
+            "rs_full_stamp": [
+              16,
+              0
+            ],
+            "rs_miss_nodes": [
+              16,
+              16
+            ],
+            "rs_prefix_claim": [
+              64,
+              48
+            ],
+            "rs_reset_bytes": [
+              64,
+              7802240
+            ],
+            "rs_residual_sample": [
+              1,
+              0
+            ],
+            "rs_wait_notes": [
+              21,
+              21
+            ],
+            "rs_wait_parent": [
+              21,
+              21
+            ],
+            "rs_wait_refused": [
+              21,
+              21
+            ],
+            "rs_wait_saved": [
+              48,
+              2395008
+            ]
+          }
+        },
+        {
+          "tick": 5700,
+          "metrics": {
+            "gs_child_notes": [
+              16,
+              16
+            ],
+            "gs_q200_main": [
+              16,
+              16
+            ],
+            "gs_wake_main": [
+              16,
+              16
+            ],
+            "rs_full_active": [
+              16,
+              16
+            ],
+            "rs_full_bytes": [
+              16,
+              7629184
+            ],
+            "rs_full_notes": [
+              16,
+              846944
+            ],
+            "rs_full_notes_simple": [
+              16,
+              846944
+            ],
+            "rs_full_parent": [
+              16,
+              846944
+            ],
+            "rs_full_stamp": [
+              16,
+              0
+            ],
+            "rs_miss_nodes": [
+              16,
+              16
+            ],
+            "rs_prefix_claim": [
+              64,
+              48
+            ],
+            "rs_reset_bytes": [
+              64,
+              7802240
+            ],
+            "rs_residual_sample": [
+              2,
+              0
+            ],
+            "rs_wait_notes": [
+              19,
+              19
+            ],
+            "rs_wait_parent": [
+              19,
+              19
+            ],
+            "rs_wait_refused": [
+              19,
+              19
+            ],
+            "rs_wait_saved": [
+              48,
+              2395008
+            ]
+          }
+        },
+        {
+          "tick": 5900,
+          "metrics": {
+            "gs_child_notes": [
+              16,
+              16
+            ],
+            "gs_q200_main": [
+              16,
+              16
+            ],
+            "gs_wake_main": [
+              16,
+              16
+            ],
+            "rs_full_active": [
+              16,
+              16
+            ],
+            "rs_full_bytes": [
+              16,
+              7629184
+            ],
+            "rs_full_notes": [
+              16,
+              846944
+            ],
+            "rs_full_notes_simple": [
+              16,
+              846944
+            ],
+            "rs_full_parent": [
+              16,
+              846944
+            ],
+            "rs_full_stamp": [
+              16,
+              0
+            ],
+            "rs_miss_nodes": [
+              16,
+              16
+            ],
+            "rs_prefix_claim": [
+              64,
+              48
+            ],
+            "rs_reset_bytes": [
+              64,
+              7802240
+            ],
+            "rs_residual_sample": [
+              2,
+              0
+            ],
+            "rs_wait_notes": [
+              22,
+              22
+            ],
+            "rs_wait_parent": [
+              22,
+              22
+            ],
+            "rs_wait_refused": [
+              22,
+              22
+            ],
+            "rs_wait_saved": [
+              48,
+              2395008
+            ]
+          }
+        },
+        {
+          "tick": 6100,
+          "metrics": {
+            "gs_child_notes": [
+              16,
+              16
+            ],
+            "gs_q200_main": [
+              16,
+              16
+            ],
+            "gs_wake_main": [
+              16,
+              16
+            ],
+            "rs_full_active": [
+              16,
+              16
+            ],
+            "rs_full_bytes": [
+              16,
+              7629184
+            ],
+            "rs_full_notes": [
+              16,
+              852296
+            ],
+            "rs_full_notes_simple": [
+              16,
+              852296
+            ],
+            "rs_full_parent": [
+              16,
+              852296
+            ],
+            "rs_full_stamp": [
+              16,
+              0
+            ],
+            "rs_miss_nodes": [
+              16,
+              16
+            ],
+            "rs_prefix_claim": [
+              64,
+              48
+            ],
+            "rs_reset_bytes": [
+              64,
+              7802240
+            ],
+            "rs_residual_sample": [
+              2,
+              0
+            ],
+            "rs_wait_notes": [
+              16,
+              16
+            ],
+            "rs_wait_parent": [
+              16,
+              16
+            ],
+            "rs_wait_refused": [
+              16,
+              16
+            ],
+            "rs_wait_saved": [
+              48,
+              2395008
+            ]
+          }
+        },
+        {
+          "tick": 6300,
+          "metrics": {
+            "gs_child_notes": [
+              16,
+              16
+            ],
+            "gs_q200_main": [
+              16,
+              16
+            ],
+            "gs_wake_main": [
+              16,
+              16
+            ],
+            "rs_full_active": [
+              16,
+              16
+            ],
+            "rs_full_bytes": [
+              16,
+              7629184
+            ],
+            "rs_full_notes": [
+              16,
+              846944
+            ],
+            "rs_full_notes_simple": [
+              16,
+              846944
+            ],
+            "rs_full_parent": [
+              16,
+              846944
+            ],
+            "rs_full_stamp": [
+              16,
+              0
+            ],
+            "rs_miss_nodes": [
+              16,
+              16
+            ],
+            "rs_prefix_claim": [
+              64,
+              48
+            ],
+            "rs_reset_bytes": [
+              64,
+              7802240
+            ],
+            "rs_residual_sample": [
+              1,
+              0
+            ],
+            "rs_wait_notes": [
+              22,
+              22
+            ],
+            "rs_wait_parent": [
+              22,
+              22
+            ],
+            "rs_wait_refused": [
+              22,
+              22
+            ],
+            "rs_wait_saved": [
+              48,
+              2395008
+            ]
+          }
+        },
+        {
+          "tick": 6500,
+          "metrics": {
+            "gs_child_notes": [
+              16,
+              16
+            ],
+            "gs_q200_main": [
+              16,
+              16
+            ],
+            "gs_wake_main": [
+              16,
+              16
+            ],
+            "rs_full_active": [
+              16,
+              16
+            ],
+            "rs_full_bytes": [
+              16,
+              7629184
+            ],
+            "rs_full_notes": [
+              16,
+              852296
+            ],
+            "rs_full_notes_simple": [
+              16,
+              852296
+            ],
+            "rs_full_parent": [
+              16,
+              852296
+            ],
+            "rs_full_stamp": [
+              16,
+              0
+            ],
+            "rs_miss_nodes": [
+              16,
+              16
+            ],
+            "rs_prefix_claim": [
+              64,
+              48
+            ],
+            "rs_reset_bytes": [
+              64,
+              7802240
+            ],
+            "rs_residual_sample": [
+              2,
+              0
+            ],
+            "rs_wait_notes": [
+              19,
+              19
+            ],
+            "rs_wait_parent": [
+              19,
+              19
+            ],
+            "rs_wait_refused": [
+              19,
+              19
+            ],
+            "rs_wait_saved": [
+              48,
+              2395008
+            ]
+          }
+        },
+        {
+          "tick": 6700,
+          "metrics": {
+            "gs_child_notes": [
+              16,
+              16
+            ],
+            "gs_q200_main": [
+              16,
+              16
+            ],
+            "gs_wake_main": [
+              16,
+              16
+            ],
+            "rs_full_active": [
+              16,
+              16
+            ],
+            "rs_full_bytes": [
+              16,
+              7629184
+            ],
+            "rs_full_notes": [
+              16,
+              868352
+            ],
+            "rs_full_notes_simple": [
+              16,
+              868352
+            ],
+            "rs_full_parent": [
+              16,
+              868352
+            ],
+            "rs_full_stamp": [
+              16,
+              0
+            ],
+            "rs_miss_nodes": [
+              16,
+              16
+            ],
+            "rs_prefix_claim": [
+              64,
+              48
+            ],
+            "rs_reset_bytes": [
+              64,
+              7802240
+            ],
+            "rs_residual_sample": [
+              2,
+              0
+            ],
+            "rs_wait_notes": [
+              17,
+              17
+            ],
+            "rs_wait_parent": [
+              17,
+              17
+            ],
+            "rs_wait_refused": [
+              17,
+              17
+            ],
+            "rs_wait_saved": [
+              48,
+              2395008
+            ]
+          }
+        },
+        {
+          "tick": 6900,
+          "metrics": {
+            "gs_child_notes": [
+              16,
+              16
+            ],
+            "gs_q200_main": [
+              16,
+              16
+            ],
+            "gs_wake_main": [
+              16,
+              16
+            ],
+            "rs_full_active": [
+              16,
+              16
+            ],
+            "rs_full_bytes": [
+              16,
+              7629184
+            ],
+            "rs_full_notes": [
+              16,
+              846944
+            ],
+            "rs_full_notes_simple": [
+              16,
+              846944
+            ],
+            "rs_full_parent": [
+              16,
+              846944
+            ],
+            "rs_full_stamp": [
+              16,
+              0
+            ],
+            "rs_miss_nodes": [
+              16,
+              16
+            ],
+            "rs_prefix_claim": [
+              64,
+              48
+            ],
+            "rs_reset_bytes": [
+              64,
+              7802240
+            ],
+            "rs_residual_sample": [
+              1,
+              0
+            ],
+            "rs_wait_notes": [
+              21,
+              21
+            ],
+            "rs_wait_parent": [
+              21,
+              21
+            ],
+            "rs_wait_refused": [
+              21,
+              21
+            ],
+            "rs_wait_saved": [
+              48,
+              2395008
+            ]
+          }
+        },
+        {
+          "tick": 7100,
+          "metrics": {
+            "gs_child_notes": [
+              16,
+              16
+            ],
+            "gs_q200_main": [
+              16,
+              16
+            ],
+            "gs_wake_main": [
+              16,
+              16
+            ],
+            "rs_full_active": [
+              16,
+              16
+            ],
+            "rs_full_bytes": [
+              16,
+              7629184
+            ],
+            "rs_full_notes": [
+              16,
+              852296
+            ],
+            "rs_full_notes_simple": [
+              16,
+              852296
+            ],
+            "rs_full_parent": [
+              16,
+              852296
+            ],
+            "rs_full_stamp": [
+              16,
+              0
+            ],
+            "rs_miss_nodes": [
+              16,
+              16
+            ],
+            "rs_prefix_claim": [
+              64,
+              48
+            ],
+            "rs_reset_bytes": [
+              64,
+              7802240
+            ],
+            "rs_residual_sample": [
+              2,
+              0
+            ],
+            "rs_wait_notes": [
+              23,
+              23
+            ],
+            "rs_wait_parent": [
+              23,
+              23
+            ],
+            "rs_wait_refused": [
+              23,
+              23
+            ],
+            "rs_wait_saved": [
+              48,
+              2395008
+            ]
+          }
+        },
+        {
+          "tick": 7300,
+          "metrics": {
+            "gs_child_notes": [
+              15,
+              15
+            ],
+            "gs_q200_main": [
+              15,
+              15
+            ],
+            "gs_wake_main": [
+              15,
+              15
+            ],
+            "rs_full_active": [
+              14,
+              14
+            ],
+            "rs_full_bytes": [
+              14,
+              6675536
+            ],
+            "rs_full_notes": [
+              14,
+              749104
+            ],
+            "rs_full_notes_simple": [
+              14,
+              749104
+            ],
+            "rs_full_parent": [
+              14,
+              749104
+            ],
+            "rs_full_stamp": [
+              14,
+              0
+            ],
+            "rs_miss_nodes": [
+              14,
+              14
+            ],
+            "rs_prefix_claim": [
+              59,
+              45
+            ],
+            "rs_reset_bytes": [
+              59,
+              6837776
+            ],
+            "rs_residual_sample": [
+              2,
+              0
+            ],
+            "rs_wait_notes": [
+              20,
+              20
+            ],
+            "rs_wait_parent": [
+              20,
+              20
+            ],
+            "rs_wait_refused": [
+              20,
+              20
+            ],
+            "rs_wait_saved": [
+              45,
+              2245320
+            ]
+          }
+        },
+        {
+          "tick": 7500,
+          "metrics": {
+            "gs_child_notes": [
+              15,
+              15
+            ],
+            "gs_q200_main": [
+              15,
+              15
+            ],
+            "gs_wake_main": [
+              15,
+              15
+            ],
+            "rs_full_active": [
+              14,
+              14
+            ],
+            "rs_full_bytes": [
+              14,
+              6675536
+            ],
+            "rs_full_notes": [
+              14,
+              754456
+            ],
+            "rs_full_notes_simple": [
+              14,
+              754456
+            ],
+            "rs_full_parent": [
+              14,
+              754456
+            ],
+            "rs_full_stamp": [
+              14,
+              0
+            ],
+            "rs_miss_nodes": [
+              14,
+              14
+            ],
+            "rs_prefix_claim": [
+              58,
+              44
+            ],
+            "rs_reset_bytes": [
+              58,
+              6833392
+            ],
+            "rs_residual_sample": [
+              2,
+              0
+            ],
+            "rs_wait_notes": [
+              18,
+              18
+            ],
+            "rs_wait_parent": [
+              18,
+              18
+            ],
+            "rs_wait_refused": [
+              18,
+              18
+            ],
+            "rs_wait_saved": [
+              44,
+              2181688
+            ]
+          }
+        },
+        {
+          "tick": 7700,
+          "metrics": {
+            "gs_child_notes": [
+              12,
+              12
+            ],
+            "gs_q200_main": [
+              12,
+              12
+            ],
+            "gs_wake_main": [
+              12,
+              12
+            ],
+            "rs_full_active": [
+              8,
+              8
+            ],
+            "rs_full_bytes": [
+              8,
+              3814592
+            ],
+            "rs_full_notes": [
+              8,
+              418120
+            ],
+            "rs_full_notes_simple": [
+              8,
+              418120
+            ],
+            "rs_full_parent": [
+              8,
+              418120
+            ],
+            "rs_full_stamp": [
+              8,
+              0
+            ],
+            "rs_miss_nodes": [
+              8,
+              8
+            ],
+            "rs_prefix_claim": [
+              47,
+              39
+            ],
+            "rs_reset_bytes": [
+              47,
+              3956072
+            ],
+            "rs_residual_sample": [
+              1,
+              0
+            ],
+            "rs_wait_notes": [
+              13,
+              13
+            ],
+            "rs_wait_parent": [
+              13,
+              13
+            ],
+            "rs_wait_refused": [
+              13,
+              13
+            ],
+            "rs_wait_saved": [
+              39,
+              1977912
+            ]
+          }
+        }
+      ],
+      "traces": {
+        "90": {
+          "bytes": 7921116,
+          "sha256": "4526206c8b6db6c65aeef777968ec0a34e2dd1bcf3addd2cf236738c6e16dc77"
+        },
+        "100": {
+          "bytes": 7917528,
+          "sha256": "c0339ccdc87af7d12d75527e7b7efaac768d707a61768522e1017eeddefadcc3"
+        }
+      },
+      "source": {
+        "90": "e91939689b626fe4bec4737b5f326043954219cb",
+        "100": "d9af1d4f55257e4a245b448d43d7fdb5abf6e379"
+      }
+    },
+    {
+      "case": "move-32-00",
+      "window": [
+        2150,
+        7750
+      ],
+      "series": {
+        "all": {
+          "n": 112,
+          "metrics": {
+            "gs_child_notes": [
+              871,
+              871
+            ],
+            "gs_q200_main": [
+              871,
+              871
+            ],
+            "gs_wake_main": [
+              869,
+              869
+            ],
+            "rs_full_active": [
+              856,
+              856
+            ],
+            "rs_full_bytes": [
+              856,
+              408161344
+            ],
+            "rs_full_notes": [
+              856,
+              45595160
+            ],
+            "rs_full_notes_simple": [
+              856,
+              45595160
+            ],
+            "rs_full_parent": [
+              856,
+              45595160
+            ],
+            "rs_full_stamp": [
+              856,
+              0
+            ],
+            "rs_miss_nodes": [
+              856,
+              856
+            ],
+            "rs_prefix_claim": [
+              3507,
+              2651
+            ],
+            "rs_reset_bytes": [
+              3507,
+              417806656
+            ],
+            "rs_residual_sample": [
+              92,
+              0
+            ],
+            "rs_wait_notes": [
+              1684,
+              1684
+            ],
+            "rs_wait_parent": [
+              1684,
+              1684
+            ],
+            "rs_wait_refused": [
+              1684,
+              1684
+            ],
+            "rs_wait_saved": [
+              2651,
+              133386216
+            ]
+          }
+        },
+        "peak": {
+          "n": 28,
+          "metrics": {
+            "gs_child_notes": [
+              871,
+              871
+            ],
+            "gs_q200_main": [
+              871,
+              871
+            ],
+            "gs_wake_main": [
+              869,
+              869
+            ],
+            "rs_full_active": [
+              856,
+              856
+            ],
+            "rs_full_bytes": [
+              856,
+              408161344
+            ],
+            "rs_full_notes": [
+              856,
+              45595160
+            ],
+            "rs_full_notes_simple": [
+              856,
+              45595160
+            ],
+            "rs_full_parent": [
+              856,
+              45595160
+            ],
+            "rs_full_stamp": [
+              856,
+              0
+            ],
+            "rs_miss_nodes": [
+              856,
+              856
+            ],
+            "rs_prefix_claim": [
+              3478,
+              2622
+            ],
+            "rs_reset_bytes": [
+              3478,
+              417630504
+            ],
+            "rs_residual_sample": [
+              92,
+              0
+            ],
+            "rs_wait_notes": [
+              1078,
+              1078
+            ],
+            "rs_wait_parent": [
+              1078,
+              1078
+            ],
+            "rs_wait_refused": [
+              1078,
+              1078
+            ],
+            "rs_wait_saved": [
+              2622,
+              131113832
+            ]
+          }
+        },
+        "rest": {
+          "n": 84,
+          "metrics": {
+            "rs_prefix_claim": [
+              29,
+              29
+            ],
+            "rs_reset_bytes": [
+              29,
+              176152
+            ],
+            "rs_wait_notes": [
+              606,
+              606
+            ],
+            "rs_wait_parent": [
+              606,
+              606
+            ],
+            "rs_wait_refused": [
+              606,
+              606
+            ],
+            "rs_wait_saved": [
+              29,
+              2272384
+            ]
+          }
+        }
+      },
+      "peaks": [
+        {
+          "tick": 2300,
+          "metrics": {
+            "gs_child_notes": [
+              32,
+              32
+            ],
+            "gs_q200_main": [
+              32,
+              32
+            ],
+            "gs_wake_main": [
+              32,
+              32
+            ],
+            "rs_full_active": [
+              31,
+              31
+            ],
+            "rs_full_bytes": [
+              31,
+              14781544
+            ],
+            "rs_full_notes": [
+              31,
+              1682432
+            ],
+            "rs_full_notes_simple": [
+              31,
+              1682432
+            ],
+            "rs_full_parent": [
+              31,
+              1682432
+            ],
+            "rs_full_stamp": [
+              31,
+              0
+            ],
+            "rs_miss_nodes": [
+              31,
+              31
+            ],
+            "rs_prefix_claim": [
+              127,
+              96
+            ],
+            "rs_reset_bytes": [
+              127,
+              15127656
+            ],
+            "rs_residual_sample": [
+              4,
+              0
+            ],
+            "rs_wait_notes": [
+              44,
+              44
+            ],
+            "rs_wait_parent": [
+              44,
+              44
+            ],
+            "rs_wait_refused": [
+              44,
+              44
+            ],
+            "rs_wait_saved": [
+              96,
+              4790016
+            ]
+          }
+        },
+        {
+          "tick": 2500,
+          "metrics": {
+            "gs_child_notes": [
+              30,
+              30
+            ],
+            "gs_q200_main": [
+              30,
+              30
+            ],
+            "gs_wake_main": [
+              30,
+              30
+            ],
+            "rs_full_active": [
+              28,
+              28
+            ],
+            "rs_full_bytes": [
+              28,
+              13351072
+            ],
+            "rs_full_notes": [
+              28,
+              1508912
+            ],
+            "rs_full_notes_simple": [
+              28,
+              1508912
+            ],
+            "rs_full_parent": [
+              28,
+              1508912
+            ],
+            "rs_full_stamp": [
+              28,
+              0
+            ],
+            "rs_miss_nodes": [
+              28,
+              28
+            ],
+            "rs_prefix_claim": [
+              118,
+              90
+            ],
+            "rs_reset_bytes": [
+              118,
+              13675552
+            ],
+            "rs_residual_sample": [
+              3,
+              0
+            ],
+            "rs_wait_notes": [
+              33,
+              33
+            ],
+            "rs_wait_parent": [
+              33,
+              33
+            ],
+            "rs_wait_refused": [
+              33,
+              33
+            ],
+            "rs_wait_saved": [
+              90,
+              4490640
+            ]
+          }
+        },
+        {
+          "tick": 2700,
+          "metrics": {
+            "gs_child_notes": [
+              30,
+              30
+            ],
+            "gs_q200_main": [
+              30,
+              30
+            ],
+            "gs_wake_main": [
+              30,
+              30
+            ],
+            "rs_full_active": [
+              28,
+              28
+            ],
+            "rs_full_bytes": [
+              28,
+              13351072
+            ],
+            "rs_full_notes": [
+              28,
+              1471448
+            ],
+            "rs_full_notes_simple": [
+              28,
+              1471448
+            ],
+            "rs_full_parent": [
+              28,
+              1471448
+            ],
+            "rs_full_stamp": [
+              28,
+              0
+            ],
+            "rs_miss_nodes": [
+              28,
+              28
+            ],
+            "rs_prefix_claim": [
+              118,
+              90
+            ],
+            "rs_reset_bytes": [
+              118,
+              13675552
+            ],
+            "rs_residual_sample": [
+              3,
+              0
+            ],
+            "rs_wait_notes": [
+              42,
+              42
+            ],
+            "rs_wait_parent": [
+              42,
+              42
+            ],
+            "rs_wait_refused": [
+              42,
+              42
+            ],
+            "rs_wait_saved": [
+              90,
+              4490640
+            ]
+          }
+        },
+        {
+          "tick": 2900,
+          "metrics": {
+            "gs_child_notes": [
+              30,
+              30
+            ],
+            "gs_q200_main": [
+              30,
+              30
+            ],
+            "gs_wake_main": [
+              30,
+              30
+            ],
+            "rs_full_active": [
+              30,
+              30
+            ],
+            "rs_full_bytes": [
+              30,
+              14304720
+            ],
+            "rs_full_notes": [
+              30,
+              1612104
+            ],
+            "rs_full_notes_simple": [
+              30,
+              1612104
+            ],
+            "rs_full_parent": [
+              30,
+              1612104
+            ],
+            "rs_full_stamp": [
+              30,
+              0
+            ],
+            "rs_miss_nodes": [
+              30,
+              30
+            ],
+            "rs_prefix_claim": [
+              128,
+              98
+            ],
+            "rs_reset_bytes": [
+              128,
+              14661904
+            ],
+            "rs_residual_sample": [
+              4,
+              0
+            ],
+            "rs_wait_notes": [
+              38,
+              38
+            ],
+            "rs_wait_parent": [
+              38,
+              38
+            ],
+            "rs_wait_refused": [
+              38,
+              38
+            ],
+            "rs_wait_saved": [
+              98,
+              5008144
+            ]
+          }
+        },
+        {
+          "tick": 3100,
+          "metrics": {
+            "gs_child_notes": [
+              30,
+              30
+            ],
+            "gs_q200_main": [
+              30,
+              30
+            ],
+            "gs_wake_main": [
+              30,
+              30
+            ],
+            "rs_full_active": [
+              30,
+              30
+            ],
+            "rs_full_bytes": [
+              30,
+              14304720
+            ],
+            "rs_full_notes": [
+              30,
+              1596048
+            ],
+            "rs_full_notes_simple": [
+              30,
+              1596048
+            ],
+            "rs_full_parent": [
+              30,
+              1596048
+            ],
+            "rs_full_stamp": [
+              30,
+              0
+            ],
+            "rs_miss_nodes": [
+              30,
+              30
+            ],
+            "rs_prefix_claim": [
+              120,
+              90
+            ],
+            "rs_reset_bytes": [
+              120,
+              14629200
+            ],
+            "rs_residual_sample": [
+              3,
+              0
+            ],
+            "rs_wait_notes": [
+              36,
+              36
+            ],
+            "rs_wait_parent": [
+              36,
+              36
+            ],
+            "rs_wait_refused": [
+              36,
+              36
+            ],
+            "rs_wait_saved": [
+              90,
+              4490640
+            ]
+          }
+        },
+        {
+          "tick": 3300,
+          "metrics": {
+            "gs_child_notes": [
+              30,
+              30
+            ],
+            "gs_q200_main": [
+              30,
+              30
+            ],
+            "gs_wake_main": [
+              30,
+              30
+            ],
+            "rs_full_active": [
+              30,
+              30
+            ],
+            "rs_full_bytes": [
+              30,
+              14304720
+            ],
+            "rs_full_notes": [
+              30,
+              1596048
+            ],
+            "rs_full_notes_simple": [
+              30,
+              1596048
+            ],
+            "rs_full_parent": [
+              30,
+              1596048
+            ],
+            "rs_full_stamp": [
+              30,
+              0
+            ],
+            "rs_miss_nodes": [
+              30,
+              30
+            ],
+            "rs_prefix_claim": [
+              120,
+              90
+            ],
+            "rs_reset_bytes": [
+              120,
+              14629200
+            ],
+            "rs_residual_sample": [
+              3,
+              0
+            ],
+            "rs_wait_notes": [
+              38,
+              38
+            ],
+            "rs_wait_parent": [
+              38,
+              38
+            ],
+            "rs_wait_refused": [
+              38,
+              38
+            ],
+            "rs_wait_saved": [
+              90,
+              4490640
+            ]
+          }
+        },
+        {
+          "tick": 3500,
+          "metrics": {
+            "gs_child_notes": [
+              30,
+              30
+            ],
+            "gs_q200_main": [
+              30,
+              30
+            ],
+            "gs_wake_main": [
+              30,
+              30
+            ],
+            "rs_full_active": [
+              30,
+              30
+            ],
+            "rs_full_bytes": [
+              30,
+              14304720
+            ],
+            "rs_full_notes": [
+              30,
+              1569288
+            ],
+            "rs_full_notes_simple": [
+              30,
+              1569288
+            ],
+            "rs_full_parent": [
+              30,
+              1569288
+            ],
+            "rs_full_stamp": [
+              30,
+              0
+            ],
+            "rs_miss_nodes": [
+              30,
+              30
+            ],
+            "rs_prefix_claim": [
+              120,
+              90
+            ],
+            "rs_reset_bytes": [
+              120,
+              14629200
+            ],
+            "rs_residual_sample": [
+              3,
+              0
+            ],
+            "rs_wait_notes": [
+              45,
+              45
+            ],
+            "rs_wait_parent": [
+              45,
+              45
+            ],
+            "rs_wait_refused": [
+              45,
+              45
+            ],
+            "rs_wait_saved": [
+              90,
+              4490640
+            ]
+          }
+        },
+        {
+          "tick": 3700,
+          "metrics": {
+            "gs_child_notes": [
+              30,
+              30
+            ],
+            "gs_q200_main": [
+              30,
+              30
+            ],
+            "gs_wake_main": [
+              30,
+              30
+            ],
+            "rs_full_active": [
+              30,
+              30
+            ],
+            "rs_full_bytes": [
+              30,
+              14304720
+            ],
+            "rs_full_notes": [
+              30,
+              1622808
+            ],
+            "rs_full_notes_simple": [
+              30,
+              1622808
+            ],
+            "rs_full_parent": [
+              30,
+              1622808
+            ],
+            "rs_full_stamp": [
+              30,
+              0
+            ],
+            "rs_miss_nodes": [
+              30,
+              30
+            ],
+            "rs_prefix_claim": [
+              120,
+              90
+            ],
+            "rs_reset_bytes": [
+              120,
+              14629200
+            ],
+            "rs_residual_sample": [
+              3,
+              0
+            ],
+            "rs_wait_notes": [
+              33,
+              33
+            ],
+            "rs_wait_parent": [
+              33,
+              33
+            ],
+            "rs_wait_refused": [
+              33,
+              33
+            ],
+            "rs_wait_saved": [
+              90,
+              4490640
+            ]
+          }
+        },
+        {
+          "tick": 3900,
+          "metrics": {
+            "gs_child_notes": [
+              32,
+              32
+            ],
+            "gs_q200_main": [
+              32,
+              32
+            ],
+            "gs_wake_main": [
+              30,
+              30
+            ],
+            "rs_full_active": [
+              30,
+              30
+            ],
+            "rs_full_bytes": [
+              30,
+              14304720
+            ],
+            "rs_full_notes": [
+              30,
+              1569288
+            ],
+            "rs_full_notes_simple": [
+              30,
+              1569288
+            ],
+            "rs_full_parent": [
+              30,
+              1569288
+            ],
+            "rs_full_stamp": [
+              30,
+              0
+            ],
+            "rs_miss_nodes": [
+              30,
+              30
+            ],
+            "rs_prefix_claim": [
+              122,
+              92
+            ],
+            "rs_reset_bytes": [
+              122,
+              14637968
+            ],
+            "rs_residual_sample": [
+              4,
+              0
+            ],
+            "rs_wait_notes": [
+              40,
+              40
+            ],
+            "rs_wait_parent": [
+              40,
+              40
+            ],
+            "rs_wait_refused": [
+              40,
+              40
+            ],
+            "rs_wait_saved": [
+              92,
+              4617904
+            ]
+          }
+        },
+        {
+          "tick": 4100,
+          "metrics": {
+            "gs_child_notes": [
+              32,
+              32
+            ],
+            "gs_q200_main": [
+              32,
+              32
+            ],
+            "gs_wake_main": [
+              32,
+              32
+            ],
+            "rs_full_active": [
+              32,
+              32
+            ],
+            "rs_full_bytes": [
+              32,
+              15258368
+            ],
+            "rs_full_notes": [
+              32,
+              1704592
+            ],
+            "rs_full_notes_simple": [
+              32,
+              1704592
+            ],
+            "rs_full_parent": [
+              32,
+              1704592
+            ],
+            "rs_full_stamp": [
+              32,
+              0
+            ],
+            "rs_miss_nodes": [
+              32,
+              32
+            ],
+            "rs_prefix_claim": [
+              128,
+              96
+            ],
+            "rs_reset_bytes": [
+              128,
+              15604480
+            ],
+            "rs_residual_sample": [
+              3,
+              0
+            ],
+            "rs_wait_notes": [
+              41,
+              41
+            ],
+            "rs_wait_parent": [
+              41,
+              41
+            ],
+            "rs_wait_refused": [
+              41,
+              41
+            ],
+            "rs_wait_saved": [
+              96,
+              4790016
+            ]
+          }
+        },
+        {
+          "tick": 4300,
+          "metrics": {
+            "gs_child_notes": [
+              32,
+              32
+            ],
+            "gs_q200_main": [
+              32,
+              32
+            ],
+            "gs_wake_main": [
+              32,
+              32
+            ],
+            "rs_full_active": [
+              32,
+              32
+            ],
+            "rs_full_bytes": [
+              32,
+              15258368
+            ],
+            "rs_full_notes": [
+              32,
+              1709944
+            ],
+            "rs_full_notes_simple": [
+              32,
+              1709944
+            ],
+            "rs_full_parent": [
+              32,
+              1709944
+            ],
+            "rs_full_stamp": [
+              32,
+              0
+            ],
+            "rs_miss_nodes": [
+              32,
+              32
+            ],
+            "rs_prefix_claim": [
+              128,
+              96
+            ],
+            "rs_reset_bytes": [
+              128,
+              15604480
+            ],
+            "rs_residual_sample": [
+              3,
+              0
+            ],
+            "rs_wait_notes": [
+              37,
+              37
+            ],
+            "rs_wait_parent": [
+              37,
+              37
+            ],
+            "rs_wait_refused": [
+              37,
+              37
+            ],
+            "rs_wait_saved": [
+              96,
+              4790016
+            ]
+          }
+        },
+        {
+          "tick": 4500,
+          "metrics": {
+            "gs_child_notes": [
+              32,
+              32
+            ],
+            "gs_q200_main": [
+              32,
+              32
+            ],
+            "gs_wake_main": [
+              32,
+              32
+            ],
+            "rs_full_active": [
+              32,
+              32
+            ],
+            "rs_full_bytes": [
+              32,
+              15258368
+            ],
+            "rs_full_notes": [
+              32,
+              1699240
+            ],
+            "rs_full_notes_simple": [
+              32,
+              1699240
+            ],
+            "rs_full_parent": [
+              32,
+              1699240
+            ],
+            "rs_full_stamp": [
+              32,
+              0
+            ],
+            "rs_miss_nodes": [
+              32,
+              32
+            ],
+            "rs_prefix_claim": [
+              128,
+              96
+            ],
+            "rs_reset_bytes": [
+              128,
+              15604480
+            ],
+            "rs_residual_sample": [
+              4,
+              0
+            ],
+            "rs_wait_notes": [
+              41,
+              41
+            ],
+            "rs_wait_parent": [
+              41,
+              41
+            ],
+            "rs_wait_refused": [
+              41,
+              41
+            ],
+            "rs_wait_saved": [
+              96,
+              4790016
+            ]
+          }
+        },
+        {
+          "tick": 4700,
+          "metrics": {
+            "gs_child_notes": [
+              32,
+              32
+            ],
+            "gs_q200_main": [
+              32,
+              32
+            ],
+            "gs_wake_main": [
+              32,
+              32
+            ],
+            "rs_full_active": [
+              32,
+              32
+            ],
+            "rs_full_bytes": [
+              32,
+              15258368
+            ],
+            "rs_full_notes": [
+              32,
+              1699240
+            ],
+            "rs_full_notes_simple": [
+              32,
+              1699240
+            ],
+            "rs_full_parent": [
+              32,
+              1699240
+            ],
+            "rs_full_stamp": [
+              32,
+              0
+            ],
+            "rs_miss_nodes": [
+              32,
+              32
+            ],
+            "rs_prefix_claim": [
+              128,
+              96
+            ],
+            "rs_reset_bytes": [
+              128,
+              15604480
+            ],
+            "rs_residual_sample": [
+              3,
+              0
+            ],
+            "rs_wait_notes": [
+              38,
+              38
+            ],
+            "rs_wait_parent": [
+              38,
+              38
+            ],
+            "rs_wait_refused": [
+              38,
+              38
+            ],
+            "rs_wait_saved": [
+              96,
+              4790016
+            ]
+          }
+        },
+        {
+          "tick": 4900,
+          "metrics": {
+            "gs_child_notes": [
+              32,
+              32
+            ],
+            "gs_q200_main": [
+              32,
+              32
+            ],
+            "gs_wake_main": [
+              32,
+              32
+            ],
+            "rs_full_active": [
+              32,
+              32
+            ],
+            "rs_full_bytes": [
+              32,
+              15258368
+            ],
+            "rs_full_notes": [
+              32,
+              1715296
+            ],
+            "rs_full_notes_simple": [
+              32,
+              1715296
+            ],
+            "rs_full_parent": [
+              32,
+              1715296
+            ],
+            "rs_full_stamp": [
+              32,
+              0
+            ],
+            "rs_miss_nodes": [
+              32,
+              32
+            ],
+            "rs_prefix_claim": [
+              128,
+              96
+            ],
+            "rs_reset_bytes": [
+              128,
+              15604480
+            ],
+            "rs_residual_sample": [
+              4,
+              0
+            ],
+            "rs_wait_notes": [
+              34,
+              34
+            ],
+            "rs_wait_parent": [
+              34,
+              34
+            ],
+            "rs_wait_refused": [
+              34,
+              34
+            ],
+            "rs_wait_saved": [
+              96,
+              4790016
+            ]
+          }
+        },
+        {
+          "tick": 5100,
+          "metrics": {
+            "gs_child_notes": [
+              32,
+              32
+            ],
+            "gs_q200_main": [
+              32,
+              32
+            ],
+            "gs_wake_main": [
+              32,
+              32
+            ],
+            "rs_full_active": [
+              32,
+              32
+            ],
+            "rs_full_bytes": [
+              32,
+              15258368
+            ],
+            "rs_full_notes": [
+              32,
+              1709944
+            ],
+            "rs_full_notes_simple": [
+              32,
+              1709944
+            ],
+            "rs_full_parent": [
+              32,
+              1709944
+            ],
+            "rs_full_stamp": [
+              32,
+              0
+            ],
+            "rs_miss_nodes": [
+              32,
+              32
+            ],
+            "rs_prefix_claim": [
+              128,
+              96
+            ],
+            "rs_reset_bytes": [
+              128,
+              15604480
+            ],
+            "rs_residual_sample": [
+              3,
+              0
+            ],
+            "rs_wait_notes": [
+              39,
+              39
+            ],
+            "rs_wait_parent": [
+              39,
+              39
+            ],
+            "rs_wait_refused": [
+              39,
+              39
+            ],
+            "rs_wait_saved": [
+              96,
+              4790016
+            ]
+          }
+        },
+        {
+          "tick": 5300,
+          "metrics": {
+            "gs_child_notes": [
+              32,
+              32
+            ],
+            "gs_q200_main": [
+              32,
+              32
+            ],
+            "gs_wake_main": [
+              32,
+              32
+            ],
+            "rs_full_active": [
+              32,
+              32
+            ],
+            "rs_full_bytes": [
+              32,
+              15258368
+            ],
+            "rs_full_notes": [
+              32,
+              1704592
+            ],
+            "rs_full_notes_simple": [
+              32,
+              1704592
+            ],
+            "rs_full_parent": [
+              32,
+              1704592
+            ],
+            "rs_full_stamp": [
+              32,
+              0
+            ],
+            "rs_miss_nodes": [
+              32,
+              32
+            ],
+            "rs_prefix_claim": [
+              128,
+              96
+            ],
+            "rs_reset_bytes": [
+              128,
+              15604480
+            ],
+            "rs_residual_sample": [
+              4,
+              0
+            ],
+            "rs_wait_notes": [
+              38,
+              38
+            ],
+            "rs_wait_parent": [
+              38,
+              38
+            ],
+            "rs_wait_refused": [
+              38,
+              38
+            ],
+            "rs_wait_saved": [
+              96,
+              4790016
+            ]
+          }
+        },
+        {
+          "tick": 5500,
+          "metrics": {
+            "gs_child_notes": [
+              32,
+              32
+            ],
+            "gs_q200_main": [
+              32,
+              32
+            ],
+            "gs_wake_main": [
+              32,
+              32
+            ],
+            "rs_full_active": [
+              32,
+              32
+            ],
+            "rs_full_bytes": [
+              32,
+              15258368
+            ],
+            "rs_full_notes": [
+              32,
+              1693888
+            ],
+            "rs_full_notes_simple": [
+              32,
+              1693888
+            ],
+            "rs_full_parent": [
+              32,
+              1693888
+            ],
+            "rs_full_stamp": [
+              32,
+              0
+            ],
+            "rs_miss_nodes": [
+              32,
+              32
+            ],
+            "rs_prefix_claim": [
+              128,
+              96
+            ],
+            "rs_reset_bytes": [
+              128,
+              15604480
+            ],
+            "rs_residual_sample": [
+              3,
+              0
+            ],
+            "rs_wait_notes": [
+              41,
+              41
+            ],
+            "rs_wait_parent": [
+              41,
+              41
+            ],
+            "rs_wait_refused": [
+              41,
+              41
+            ],
+            "rs_wait_saved": [
+              96,
+              4790016
+            ]
+          }
+        },
+        {
+          "tick": 5700,
+          "metrics": {
+            "gs_child_notes": [
+              32,
+              32
+            ],
+            "gs_q200_main": [
+              32,
+              32
+            ],
+            "gs_wake_main": [
+              32,
+              32
+            ],
+            "rs_full_active": [
+              32,
+              32
+            ],
+            "rs_full_bytes": [
+              32,
+              15258368
+            ],
+            "rs_full_notes": [
+              32,
+              1693888
+            ],
+            "rs_full_notes_simple": [
+              32,
+              1693888
+            ],
+            "rs_full_parent": [
+              32,
+              1693888
+            ],
+            "rs_full_stamp": [
+              32,
+              0
+            ],
+            "rs_miss_nodes": [
+              32,
+              32
+            ],
+            "rs_prefix_claim": [
+              128,
+              96
+            ],
+            "rs_reset_bytes": [
+              128,
+              15604480
+            ],
+            "rs_residual_sample": [
+              4,
+              0
+            ],
+            "rs_wait_notes": [
+              41,
+              41
+            ],
+            "rs_wait_parent": [
+              41,
+              41
+            ],
+            "rs_wait_refused": [
+              41,
+              41
+            ],
+            "rs_wait_saved": [
+              96,
+              4790016
+            ]
+          }
+        },
+        {
+          "tick": 5900,
+          "metrics": {
+            "gs_child_notes": [
+              32,
+              32
+            ],
+            "gs_q200_main": [
+              32,
+              32
+            ],
+            "gs_wake_main": [
+              32,
+              32
+            ],
+            "rs_full_active": [
+              32,
+              32
+            ],
+            "rs_full_bytes": [
+              32,
+              15258368
+            ],
+            "rs_full_notes": [
+              32,
+              1709944
+            ],
+            "rs_full_notes_simple": [
+              32,
+              1709944
+            ],
+            "rs_full_parent": [
+              32,
+              1709944
+            ],
+            "rs_full_stamp": [
+              32,
+              0
+            ],
+            "rs_miss_nodes": [
+              32,
+              32
+            ],
+            "rs_prefix_claim": [
+              128,
+              96
+            ],
+            "rs_reset_bytes": [
+              128,
+              15604480
+            ],
+            "rs_residual_sample": [
+              3,
+              0
+            ],
+            "rs_wait_notes": [
+              39,
+              39
+            ],
+            "rs_wait_parent": [
+              39,
+              39
+            ],
+            "rs_wait_refused": [
+              39,
+              39
+            ],
+            "rs_wait_saved": [
+              96,
+              4790016
+            ]
+          }
+        },
+        {
+          "tick": 6100,
+          "metrics": {
+            "gs_child_notes": [
+              32,
+              32
+            ],
+            "gs_q200_main": [
+              32,
+              32
+            ],
+            "gs_wake_main": [
+              32,
+              32
+            ],
+            "rs_full_active": [
+              32,
+              32
+            ],
+            "rs_full_bytes": [
+              32,
+              15258368
+            ],
+            "rs_full_notes": [
+              32,
+              1699240
+            ],
+            "rs_full_notes_simple": [
+              32,
+              1699240
+            ],
+            "rs_full_parent": [
+              32,
+              1699240
+            ],
+            "rs_full_stamp": [
+              32,
+              0
+            ],
+            "rs_miss_nodes": [
+              32,
+              32
+            ],
+            "rs_prefix_claim": [
+              128,
+              96
+            ],
+            "rs_reset_bytes": [
+              128,
+              15604480
+            ],
+            "rs_residual_sample": [
+              4,
+              0
+            ],
+            "rs_wait_notes": [
+              38,
+              38
+            ],
+            "rs_wait_parent": [
+              38,
+              38
+            ],
+            "rs_wait_refused": [
+              38,
+              38
+            ],
+            "rs_wait_saved": [
+              96,
+              4790016
+            ]
+          }
+        },
+        {
+          "tick": 6300,
+          "metrics": {
+            "gs_child_notes": [
+              32,
+              32
+            ],
+            "gs_q200_main": [
+              32,
+              32
+            ],
+            "gs_wake_main": [
+              32,
+              32
+            ],
+            "rs_full_active": [
+              32,
+              32
+            ],
+            "rs_full_bytes": [
+              32,
+              15258368
+            ],
+            "rs_full_notes": [
+              32,
+              1683184
+            ],
+            "rs_full_notes_simple": [
+              32,
+              1683184
+            ],
+            "rs_full_parent": [
+              32,
+              1683184
+            ],
+            "rs_full_stamp": [
+              32,
+              0
+            ],
+            "rs_miss_nodes": [
+              32,
+              32
+            ],
+            "rs_prefix_claim": [
+              128,
+              96
+            ],
+            "rs_reset_bytes": [
+              128,
+              15604480
+            ],
+            "rs_residual_sample": [
+              3,
+              0
+            ],
+            "rs_wait_notes": [
+              41,
+              41
+            ],
+            "rs_wait_parent": [
+              41,
+              41
+            ],
+            "rs_wait_refused": [
+              41,
+              41
+            ],
+            "rs_wait_saved": [
+              96,
+              4790016
+            ]
+          }
+        },
+        {
+          "tick": 6500,
+          "metrics": {
+            "gs_child_notes": [
+              32,
+              32
+            ],
+            "gs_q200_main": [
+              32,
+              32
+            ],
+            "gs_wake_main": [
+              32,
+              32
+            ],
+            "rs_full_active": [
+              32,
+              32
+            ],
+            "rs_full_bytes": [
+              32,
+              15258368
+            ],
+            "rs_full_notes": [
+              32,
+              1704592
+            ],
+            "rs_full_notes_simple": [
+              32,
+              1704592
+            ],
+            "rs_full_parent": [
+              32,
+              1704592
+            ],
+            "rs_full_stamp": [
+              32,
+              0
+            ],
+            "rs_miss_nodes": [
+              32,
+              32
+            ],
+            "rs_prefix_claim": [
+              128,
+              96
+            ],
+            "rs_reset_bytes": [
+              128,
+              15604480
+            ],
+            "rs_residual_sample": [
+              4,
+              0
+            ],
+            "rs_wait_notes": [
+              40,
+              40
+            ],
+            "rs_wait_parent": [
+              40,
+              40
+            ],
+            "rs_wait_refused": [
+              40,
+              40
+            ],
+            "rs_wait_saved": [
+              96,
+              4790016
+            ]
+          }
+        },
+        {
+          "tick": 6700,
+          "metrics": {
+            "gs_child_notes": [
+              32,
+              32
+            ],
+            "gs_q200_main": [
+              32,
+              32
+            ],
+            "gs_wake_main": [
+              32,
+              32
+            ],
+            "rs_full_active": [
+              32,
+              32
+            ],
+            "rs_full_bytes": [
+              32,
+              15258368
+            ],
+            "rs_full_notes": [
+              32,
+              1736704
+            ],
+            "rs_full_notes_simple": [
+              32,
+              1736704
+            ],
+            "rs_full_parent": [
+              32,
+              1736704
+            ],
+            "rs_full_stamp": [
+              32,
+              0
+            ],
+            "rs_miss_nodes": [
+              32,
+              32
+            ],
+            "rs_prefix_claim": [
+              128,
+              96
+            ],
+            "rs_reset_bytes": [
+              128,
+              15604480
+            ],
+            "rs_residual_sample": [
+              3,
+              0
+            ],
+            "rs_wait_notes": [
+              35,
+              35
+            ],
+            "rs_wait_parent": [
+              35,
+              35
+            ],
+            "rs_wait_refused": [
+              35,
+              35
+            ],
+            "rs_wait_saved": [
+              96,
+              4790016
+            ]
+          }
+        },
+        {
+          "tick": 6900,
+          "metrics": {
+            "gs_child_notes": [
+              32,
+              32
+            ],
+            "gs_q200_main": [
+              32,
+              32
+            ],
+            "gs_wake_main": [
+              32,
+              32
+            ],
+            "rs_full_active": [
+              32,
+              32
+            ],
+            "rs_full_bytes": [
+              32,
+              15258368
+            ],
+            "rs_full_notes": [
+              32,
+              1704592
+            ],
+            "rs_full_notes_simple": [
+              32,
+              1704592
+            ],
+            "rs_full_parent": [
+              32,
+              1704592
+            ],
+            "rs_full_stamp": [
+              32,
+              0
+            ],
+            "rs_miss_nodes": [
+              32,
+              32
+            ],
+            "rs_prefix_claim": [
+              128,
+              96
+            ],
+            "rs_reset_bytes": [
+              128,
+              15604480
+            ],
+            "rs_residual_sample": [
+              3,
+              0
+            ],
+            "rs_wait_notes": [
+              38,
+              38
+            ],
+            "rs_wait_parent": [
+              38,
+              38
+            ],
+            "rs_wait_refused": [
+              38,
+              38
+            ],
+            "rs_wait_saved": [
+              96,
+              4790016
+            ]
+          }
+        },
+        {
+          "tick": 7100,
+          "metrics": {
+            "gs_child_notes": [
+              32,
+              32
+            ],
+            "gs_q200_main": [
+              32,
+              32
+            ],
+            "gs_wake_main": [
+              32,
+              32
+            ],
+            "rs_full_active": [
+              32,
+              32
+            ],
+            "rs_full_bytes": [
+              32,
+              15258368
+            ],
+            "rs_full_notes": [
+              32,
+              1688536
+            ],
+            "rs_full_notes_simple": [
+              32,
+              1688536
+            ],
+            "rs_full_parent": [
+              32,
+              1688536
+            ],
+            "rs_full_stamp": [
+              32,
+              0
+            ],
+            "rs_miss_nodes": [
+              32,
+              32
+            ],
+            "rs_prefix_claim": [
+              128,
+              96
+            ],
+            "rs_reset_bytes": [
+              128,
+              15604480
+            ],
+            "rs_residual_sample": [
+              4,
+              0
+            ],
+            "rs_wait_notes": [
+              43,
+              43
+            ],
+            "rs_wait_parent": [
+              43,
+              43
+            ],
+            "rs_wait_refused": [
+              43,
+              43
+            ],
+            "rs_wait_saved": [
+              96,
+              4790016
+            ]
+          }
+        },
+        {
+          "tick": 7300,
+          "metrics": {
+            "gs_child_notes": [
+              30,
+              30
+            ],
+            "gs_q200_main": [
+              30,
+              30
+            ],
+            "gs_wake_main": [
+              30,
+              30
+            ],
+            "rs_full_active": [
+              28,
+              28
+            ],
+            "rs_full_bytes": [
+              28,
+              13351072
+            ],
+            "rs_full_notes": [
+              28,
+              1492856
+            ],
+            "rs_full_notes_simple": [
+              28,
+              1492856
+            ],
+            "rs_full_parent": [
+              28,
+              1492856
+            ],
+            "rs_full_stamp": [
+              28,
+              0
+            ],
+            "rs_miss_nodes": [
+              28,
+              28
+            ],
+            "rs_prefix_claim": [
+              117,
+              89
+            ],
+            "rs_reset_bytes": [
+              117,
+              13672040
+            ],
+            "rs_residual_sample": [
+              2,
+              0
+            ],
+            "rs_wait_notes": [
+              40,
+              40
+            ],
+            "rs_wait_parent": [
+              40,
+              40
+            ],
+            "rs_wait_refused": [
+              40,
+              40
+            ],
+            "rs_wait_saved": [
+              89,
+              4445232
+            ]
+          }
+        },
+        {
+          "tick": 7500,
+          "metrics": {
+            "gs_child_notes": [
+              29,
+              29
+            ],
+            "gs_q200_main": [
+              29,
+              29
+            ],
+            "gs_wake_main": [
+              29,
+              29
+            ],
+            "rs_full_active": [
+              26,
+              26
+            ],
+            "rs_full_bytes": [
+              26,
+              12397424
+            ],
+            "rs_full_notes": [
+              26,
+              1395016
+            ],
+            "rs_full_notes_simple": [
+              26,
+              1395016
+            ],
+            "rs_full_parent": [
+              26,
+              1395016
+            ],
+            "rs_full_stamp": [
+              26,
+              0
+            ],
+            "rs_miss_nodes": [
+              26,
+              26
+            ],
+            "rs_prefix_claim": [
+              113,
+              87
+            ],
+            "rs_reset_bytes": [
+              113,
+              12711088
+            ],
+            "rs_residual_sample": [
+              2,
+              0
+            ],
+            "rs_wait_notes": [
+              37,
+              37
+            ],
+            "rs_wait_parent": [
+              37,
+              37
+            ],
+            "rs_wait_refused": [
+              37,
+              37
+            ],
+            "rs_wait_saved": [
+              87,
+              4340952
+            ]
+          }
+        },
+        {
+          "tick": 7700,
+          "metrics": {
+            "gs_child_notes": [
+              26,
+              26
+            ],
+            "gs_q200_main": [
+              26,
+              26
+            ],
+            "gs_wake_main": [
+              26,
+              26
+            ],
+            "rs_full_active": [
+              23,
+              23
+            ],
+            "rs_full_bytes": [
+              23,
+              10966952
+            ],
+            "rs_full_notes": [
+              23,
+              1221496
+            ],
+            "rs_full_notes_simple": [
+              23,
+              1221496
+            ],
+            "rs_full_parent": [
+              23,
+              1221496
+            ],
+            "rs_full_stamp": [
+              23,
+              0
+            ],
+            "rs_miss_nodes": [
+              23,
+              23
+            ],
+            "rs_prefix_claim": [
+              107,
+              84
+            ],
+            "rs_reset_bytes": [
+              107,
+              11280264
+            ],
+            "rs_residual_sample": [
+              3,
+              0
+            ],
+            "rs_wait_notes": [
+              28,
+              28
+            ],
+            "rs_wait_parent": [
+              28,
+              28
+            ],
+            "rs_wait_refused": [
+              28,
+              28
+            ],
+            "rs_wait_saved": [
+              84,
+              4327488
+            ]
+          }
+        }
+      ],
+      "traces": {
+        "90": {
+          "bytes": 7955672,
+          "sha256": "01f2053ab66789f78ba373d1fc64d8e2ad4602ed98772fc85ea8e4e47f02004d"
+        },
+        "100": {
+          "bytes": 8360040,
+          "sha256": "e7ffa4f50a887f1f5d61c4172a55ae3037d4a3876f47b9b45ebb4589bbc96c4b"
+        }
+      },
+      "source": {
+        "90": "e91939689b626fe4bec4737b5f326043954219cb",
+        "100": "d9af1d4f55257e4a245b448d43d7fdb5abf6e379"
+      }
+    }
+  ]
+}
