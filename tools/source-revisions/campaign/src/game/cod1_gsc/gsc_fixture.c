@@ -384,6 +384,16 @@ typedef struct StackWaitArchive StackWaitArchive;
 static int stack_wait_archive_private(const GscRuntime *,const void *,size_t);
 enum { NOTIFY_GROUPS=64, NOTIFY_SLOTS=1024 };
 enum { GSC_STATE_FIELD_BUCKET_COUNT=2048 };
+#include "gsc_r237_queue_dirty54.h"
+/* Runtime-owned storage. Neither the journal nor the heap retains a Task,
+ * callback or external allocation. Extra slots are checked by the old selector. */
+typedef struct {
+    R54Dirty changes;
+    R54QEntry heap[NOTIFY_SLOTS];
+    size_t positions[NOTIFY_SLOTS], dirty[NOTIFY_SLOTS];
+    unsigned char marked[NOTIFY_SLOTS];
+    uint64_t next;
+} R237LiveQueue;
 struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; StackWaitArchive *stack_wait_archives; int stack_wait_queue_enabled; uintptr_t stack_owners_lo, stack_owners_hi; GscDeveloperScriptSelection developer_admission;int developer_admitted; uint64_t node_script_cache;unsigned node_script_count;struct {char name[64];FunctionIdentity identity;} node_scripts[GSC_NODE_SCRIPT_CAPACITY]; R243AnimTimeHost animtime_host;int animtime_enabled,animtime_busy; R243StanceHost stance_host;int stance_enabled,stance_busy;R243MoveDeltaHost move_delta;int move_delta_enabled,move_delta_busy; R243ActorFloatHost actor_float_host;int actor_float_enabled,actor_float_busy;unsigned actor_float_mask; R243SProfile r243s_profile; const GscProgram *program; GscFogCallback fog; void *user;
                     int endon_enabled,waittillmatch_enabled,owned_wait_delivery_enabled;
                     int started, advancing, now_ms, task_count; uint64_t next_serial;
@@ -536,7 +546,8 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; Stac
                     /* Private candidates, never pointers into the movable arena. */
                     uint16_t field_heads[GSC_STATE_FIELD_BUCKET_COUNT],field_next[GSC_STATE_FIELD_OWNED_LIMIT];
                     uint32_t field_array_bits[(GSC_STATE_FIELD_OWNED_LIMIT+31)/32];
-                    int field_index_end_plus1; };
+                    int field_index_end_plus1;
+                    R237LiveQueue live_queue; };
 
 static int run_selected_task(GscRuntime *, Task *, int *);
 static void stack_task_free(Task *);
@@ -5102,7 +5113,9 @@ static int rfail(GscRuntime *r,int line,const char *fmt,...) {
     return 0;
 }
 static Task*task_at(const GscRuntime*,int);
-#include "gsc_vm_r237_dirty_scope54.inc"
+/* Keep the optional R54 diagnostic observer independent of live selections. */
+#include "gsc_vm_r237_dirty_observer54.inc"
+#include "gsc_vm_r237_live.inc"
 static int task_member(const GscRuntime*,const Task*);
 static int task_directory_limit(const GscRuntime *r){
     return r->lifetime_enabled?GSC_LIFETIME_TASK_CAPACITY+r->extra_capacity:MAX_THREADS;

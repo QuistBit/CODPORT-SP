@@ -85,8 +85,7 @@ static int r237_timed_wait(GscRuntime *r,Task *t,const Value *value,int line){
 static int r237_dispatch_task53(GscRuntime *r,Task *chosen,int *budget,uint64_t stamp,GscR237Profile53 *p){
  int ok;uint64_t t;
   if(!stack_wait_queue_resume(r,chosen,stamp))return 0;
-  r54_dirty_mark_task(r,chosen);
-  chosen->r237_enqueued=0;chosen->r237_insertion=0;chosen->r243_time_root_incarnation=0;
+  r237_queue_take(r,chosen);
   t=r237_profile_begin53(p);
   ok=refresh_state_context(r,chosen)&&refresh_wait_owner(r,chosen);
   if(ok&&!r237_owner_current(r,stamp))ok=rfail(r,0,"R237 time-root changed during queued certificate callbacks");
@@ -126,14 +125,19 @@ static int r237_dispatch_task(GscRuntime *r,Task *chosen,int *budget,uint64_t st
 #include "gsc_vm_r237_dirty_audit54.inc"
 #include "gsc_vm_r237_verified_choice54.inc"
 static int r237_drain_bucket_core54(GscRuntime *r,int *budget,int (*expired)(void),int *next_pending,GscR237Profile53 *p){
- Task *chosen;int n,bucket,next,ok,before;uint64_t stamp=r237_owner_stamp(r),timer53;R237QueueView39 view;
+ Task *chosen;int n,bucket,next,ok,before,indexed,visits,prefix;uint64_t stamp=r237_owner_stamp(r),timer53;R237QueueView39 view;
  while(!r->error[0]){
   if(!r237_queue_view39(r,&view)||view.stamp!=stamp)return rfail(r,0,"R237 drain time-root retired");
   /* No callbacks during this scan: cursor and task directory are stable. */
   bucket=view.bucket;next=INT32_MAX;chosen=NULL;
   timer53=r237_profile_begin53(p);
   if(p){++p->scans;if((unsigned)r->task_count>p->max_tasks)p->max_tasks=(unsigned)r->task_count;}
-  for(n=0;n<r->task_count;n++){
+  visits=0;
+  indexed=!p&&r237_live_choice(r,stamp,view.next,bucket,&chosen,&next,&visits);
+  /* The R53 diagnostic lane and every fallback retain the independent scan.
+   * For an immediate dispatch next is private and is discarded on reentry. */
+  prefix=indexed?(int)r->live_queue.changes.slots:0;
+  for(n=prefix;n<r->task_count;n++){
    Task *t=task_at(r,n);
    if(t->status!=TASK_READY&&t->status!=TASK_SLEEP)continue;
    if(t->r243_time_root_incarnation!=stamp||!t->r237_enqueued||!t->r237_insertion||t->wake_ms<bucket||t->wake_ms>INT32_C(0xffffff))

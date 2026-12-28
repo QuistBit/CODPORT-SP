@@ -278,7 +278,7 @@
     "metrics": [
       {
         "anchor": "  if(p)p->examined+=(uint64_t)n;",
-        "after": "C1PERF_WORK(\"queue_scans\",1); C1PERF_WORK(\"queue_task_visit\",n); { const uint64_t c1Key[] = { r->array_token, stamp, r->r237_frame_generation, bucket, n, next, chosen ? chosen->serial : 0, chosen ? chosen->r237_insertion : 0 }; C1PERF_QUERY(\"queue_choice\",(chosen && chosen->initial_self.kind == V_ENTITY ? (int)chosen->initial_self.entity.slot : -1),c1Key,sizeof(c1Key)); }"
+        "after": "C1PERF_WORK(\"queue_scans\",1); C1PERF_WORK(\"queue_task_visit\",n-prefix+visits); C1PERF_WORK(\"queue_indexed\",indexed); C1PERF_WORK(\"queue_index_visit\",visits); { const uint64_t c1Key[] = { r->array_token, stamp, r->r237_frame_generation, bucket, r->task_count, chosen ? INT32_MAX : next, chosen ? chosen->serial : 0, chosen ? chosen->r237_insertion : 0 }; C1PERF_QUERY(\"queue_choice\",(chosen && chosen->initial_self.kind == V_ENTITY ? (int)chosen->initial_self.entity.slot : -1),c1Key,sizeof(c1Key)); }"
       },
       {
         "anchor": "  if(!chosen){if(next_pending)*next_pending=next;return 1;}",
