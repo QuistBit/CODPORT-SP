@@ -223,31 +223,43 @@ static void array_collect_roots(GscRuntime *r,ArrayCollection *c) {
     c->record=NULL;
     if(!stack_wait_archive_handles(r,array_collect_handle,c))c->failed=1;
 }
-/* Build a temporary owner-to-entry index only at the existing safe point.
- * The original graph walk rescans all entries for every reachable container.
- * Reverse insertion preserves each owner's ascending source-entry order and
- * the same breadth-first discovery order. No callbacks or heap allocation.
- * All entry owners are still checked, including unreachable entries. With
- * no roots, leave that validation to the original commit gate below so its
- * distinct error result is retained. Keep scratch off the fast-return path. */
+/* Link every physical member once in source order. The collector needs
+ * the same per-owner chains as regular indexed lookup. Build a private
+ * candidate and publish it only if the graph is valid and ALL containers
+ * survive. This also repairs a missing or stale directory. Sparse remaps
+ * still rebuild from the compacted arena. No incoming cache is trusted.
+ * With no roots the commit gate retains the original owner diagnostic. */
 #if defined(_MSC_VER)
 __declspec(noinline)
 #elif defined(__GNUC__)
 __attribute__((noinline))
 #endif
 static void array_collect_mark_graph(GscRuntime *r,ArrayCollection *c){
-    int head[GSC_ARRAY_CONTAINER_STORAGE],next[GSC_ARRAY_ENTRY_CAPACITY];
+    uint16_t head[GSC_ARRAY_CONTAINER_STORAGE],tail[GSC_ARRAY_CONTAINER_STORAGE];
+    uint16_t next[GSC_ARRAY_ENTRY_CAPACITY],slot;
     int n,k,owner;
     if(c->failed||!c->count)return;
-    for(n=0;n<r->array_count;n++)head[n]=-1;
+    memset(head,0,sizeof(head));memset(tail,0,sizeof(tail));
     for(n=r->array_entry_count-1;n>=0;n--){
         owner=r->array_entries[n].owner;
         if(owner<1||owner>r->array_count){c->failed=1;return;}
-        next[n]=head[owner-1];head[owner-1]=n;
+        slot=(uint16_t)(n+1);
+        next[n]=head[owner-1];
+        if(!next[n])tail[owner-1]=slot;
+        head[owner-1]=slot;
     }
     for(k=0;k<c->count&&!c->failed;k++)
-        for(n=head[c->queue[k]-1];n>=0;n=next[n])
-            array_collect_value(r,c,&r->array_entries[n].value);
+        for(slot=head[c->queue[k]-1];slot;slot=next[slot-1])
+            array_collect_value(r,c,&r->array_entries[slot-1].value);
+    if(!c->failed&&c->count==r->array_count){
+        /* The mark queue holds each valid ID once. Every reachable
+         * token and every owner has been validated before this write.
+         * As in array_index_rebuild55, preserve the unused next suffix. */
+        memcpy(r->array_lookup_head,head,sizeof(head));
+        memcpy(r->array_lookup_tail,tail,sizeof(tail));
+        memcpy(r->array_lookup_next,next,(size_t)r->array_entry_count*sizeof(next[0]));
+        r->array_lookup_entries=r->array_entry_count;
+    }
 }
 static int array_collect_selected(GscRuntime *r,Task *root,const int *hook_budget) {
     ArrayCollection c;ArrayRootLog log;int n,live=0,entries=0,old_arrays,old_entries;
@@ -278,15 +290,15 @@ static int array_collect_selected(GscRuntime *r,Task *root,const int *hook_budge
     array_collect_roots(r,&c);c.record=NULL;
     array_collect_mark_graph(r,&c);
     if(c.failed)return rfail(r,0,"selected array collector root invalid");
+    /* A nonempty root walk checked every owner, including those of
+     * unreachable entries, without crossing a callback or allocation.
+     * With all IDs marked, the physical directory is already current. */
+    if(c.count==r->array_count&&c.count)return 1;
+    if(!c.count){
+        for(n=0;n<r->array_entry_count;n++)if(r->array_entries[n].owner<1||r->array_entries[n].owner>r->array_count)
+            return rfail(r,0,"selected array collector entry owner invalid");
+    }
     for(n=1;n<=r->array_count;n++)if(c.marked[n-1])c.map[n]=(uint32_t)++live;
-    /* Validate all owners before the first mutation, including unreachable
-     * entries. No callback, allocation or host effect occurs during commit. */
-    for(n=0;n<r->array_entry_count;n++)if(r->array_entries[n].owner<1||r->array_entries[n].owner>r->array_count)
-        return rfail(r,0,"selected array collector entry owner invalid");
-    /* The mark walk has checked every live handle and token. With no
-     * holes in the live prefix their sorted remap is the identity. No
-     * callback can change the graph between this check and commit. */
-    if(live==r->array_count){array_index_rebuild55(r);return 1;}
     old_arrays=r->array_count;old_entries=r->array_entry_count;c.remap=1;
     if(live&&c.map[live]!=(uint32_t)live){
         if(log.count<0)array_collect_roots(r,&c);

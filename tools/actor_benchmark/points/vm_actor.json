@@ -414,6 +414,10 @@
       {
         "anchor": "    r->array_count=live;r->array_entry_count=entries;array_index_rebuild55(r);",
         "before": "C1PERF_WORK(\"gc_removed\",old_arrays-live); C1PERF_WORK(\"gc_entries_removed\",old_entries-entries);"
+      },
+      {
+        "anchor": "    if(c.count==r->array_count&&c.count)return 1;",
+        "before": "if(c.count==r->array_count&&c.count){ C1PERF_WORK(\"gc_index_published\",1); C1PERF_WORK(\"gc_index_entry_writes\",r->array_entry_count); }"
       }
     ]
   },

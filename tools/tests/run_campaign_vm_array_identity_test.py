@@ -161,9 +161,58 @@ static void check_classic_roots(void){
     compare_classic_roots(t);frame_release(f);
     assert(!f->classic&&!f->local_count&&!f->classic_nonarrays);
 }
+/* Compare every public directory byte to an independent rebuild after
+ * all-live collections. Poisoned links must neither affect graph traversal
+ * nor leak through a successful commit. A failed walk publishes nothing. */
+static void check_collection_directory(void){
+    static uint16_t heads[GSC_ARRAY_CONTAINER_STORAGE],tails[GSC_ARRAY_CONTAINER_STORAGE];
+    static uint16_t links[GSC_ARRAY_ENTRY_CAPACITY];
+    unsigned state=2003;
+    int k,i;
+    for(k=0;k<32;k++){
+        reset();
+        for(i=0;i<N;i++){states[i].used=1;reference(&states[i].value,i+1);}
+        v.array_entry_count=k==0?0:k==1?1:k==2?GSC_ARRAY_ENTRY_CAPACITY:2*N;
+        for(i=0;i<v.array_entry_count;i++){
+            ArrayEntry*e=v.array_entries+i;
+            state=state*1664525u+1013904223u;
+            e->owner=k==2?1:(int)(state%N)+1;
+            if(state&2)reference(&e->value,1+(state>>8)%N);
+            else e->value.kind=V_UNDEFINED;
+        }
+        memset(v.array_lookup_next,0x93,sizeof(links));
+        array_index_rebuild55(&v);
+        memcpy(heads,v.array_lookup_head,sizeof(heads));
+        memcpy(tails,v.array_lookup_tail,sizeof(tails));
+        memcpy(links,v.array_lookup_next,sizeof(links));
+        memset(v.array_lookup_head,0x5d,sizeof(heads));
+        memset(v.array_lookup_tail,0xfa,sizeof(tails));
+        memset(v.array_lookup_next,0x93,sizeof(links));
+        v.array_lookup_entries=(k&1)?v.array_entry_count:-1;
+        if(v.array_entry_count){
+            Value *last=&v.array_entries[v.array_entry_count-1].value;
+            Value saved=*last;
+            int entries=v.array_lookup_entries;
+            reference(last,N);
+            last->object_token++;
+            assert(!array_collect_safe_point(&v)&&strstr(v.error,"root invalid"));
+            assert(v.array_lookup_entries==entries);
+            for(i=0;i<GSC_ARRAY_CONTAINER_STORAGE;i++){
+                assert(v.array_lookup_head[i]==0x5d5d&&v.array_lookup_tail[i]==0xfafa);
+            }
+            for(i=0;i<GSC_ARRAY_ENTRY_CAPACITY;i++)assert(v.array_lookup_next[i]==0x9393);
+            *last=saved;v.error[0]=0;
+        }
+        assert(array_collect_safe_point(&v)&&v.array_count==N);
+        assert(v.array_lookup_entries==v.array_entry_count);
+        assert(!memcmp(heads,v.array_lookup_head,sizeof(heads)));
+        assert(!memcmp(tails,v.array_lookup_tail,sizeof(tails)));
+        assert(!memcmp(links,v.array_lookup_next,sizeof(links)));
+    }
+}
 static void check_identity(void){
     int i;
-    check_single_store();check_classic_roots();
+    check_single_store();check_classic_roots();check_collection_directory();
     reset();
     reference(&v.game_array_root,1);
     for(i=0;i<N;i++)reference(&v.array_entries[i].value,1+(i+1)%N);
