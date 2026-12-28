@@ -1,0 +1,194 @@
+{
+  "schema": "static-ammo-navigation-v1",
+  "source": {
+    "experiment": "Burnville29",
+    "build": "rtpr35",
+    "commit": "104ddab6e37d641779ea1a995bc7ea2d3154577c",
+    "trace_sha256": "4cc7754965e62b8a13b56592cc83aaf4418202d616d891711ef29c58fd0b35c5",
+    "navigation_input_sha256": "65464e5cd7690ae6efdfbdd8b2ff87a0f65a557d5058227f6b70a2c922613fc6",
+    "mode": 1,
+    "hot": false,
+    "memory": true,
+    "qpc_hz": 10000000
+  },
+  "window_ms_half_open": [
+    5000,
+    66000
+  ],
+  "observed_ms_inclusive": [
+    5050,
+    65950
+  ],
+  "ticks_without_S": 302,
+  "classification": "S = Begin + Current. With S > 0, no_gap means ammo_full = 2*S, gap means ammo_full = 3*S.",
+  "verified_per_tick": [
+    "contacts = ammo_full + nav_ammo_reuse = 4*S",
+    "G_Cod1ContactItemRead = 0",
+    "each observed slot has S calls",
+    "sum of four slot self QPC = contact self QPC"
+  ],
+  "note": "The regimes are observed counts. Slot type, cause of the gap and possible speedup are unverified.",
+  "groups": {
+    "all": {
+      "ticks": 1219,
+      "S": 18238,
+      "Begin": 6354,
+      "Current": 11884,
+      "visits": 16095661,
+      "contacts": 72952,
+      "ammo_full": 42284,
+      "nav_ammo_reuse": 30668,
+      "timings": {
+        "G_Cod1NavigationWorldBegin": {
+          "sum_self_ms": 5863.5805,
+          "self_us_per_S": 321.503482,
+          "self_ms_per_tick": 4.810156
+        },
+        "G_Cod1NavigationWorldCurrent": {
+          "sum_self_ms": 8063.3063,
+          "self_us_per_S": 442.115709,
+          "self_ms_per_tick": 6.614689
+        },
+        "G_Cod1ContactItemValue": {
+          "sum_self_ms": 3107.5488,
+          "self_us_per_S": 170.388683,
+          "self_ms_per_tick": 2.549261
+        }
+      },
+      "slot_self_us_per_S": {
+        "513": 89.226061,
+        "518": 17.95806,
+        "519": 2.978243,
+        "829": 60.226319
+      }
+    },
+    "no_gap": {
+      "ticks": 619,
+      "S": 12430,
+      "Begin": 4478,
+      "Current": 7952,
+      "visits": 10936174,
+      "contacts": 49720,
+      "ammo_full": 24860,
+      "nav_ammo_reuse": 24860,
+      "timings": {
+        "G_Cod1NavigationWorldBegin": {
+          "sum_self_ms": 4130.9115,
+          "self_us_per_S": 332.33399,
+          "self_ms_per_tick": 6.673524
+        },
+        "G_Cod1NavigationWorldCurrent": {
+          "sum_self_ms": 5400.783,
+          "self_us_per_S": 434.495817,
+          "self_ms_per_tick": 8.725013
+        },
+        "G_Cod1ContactItemValue": {
+          "sum_self_ms": 2013.146,
+          "self_us_per_S": 161.958648,
+          "self_ms_per_tick": 3.252255
+        }
+      },
+      "slot_self_us_per_S": {
+        "513": 91.948126,
+        "518": 4.064023,
+        "519": 3.035471,
+        "829": 62.91103
+      }
+    },
+    "gap": {
+      "ticks": 298,
+      "S": 5808,
+      "Begin": 1876,
+      "Current": 3932,
+      "visits": 5159487,
+      "contacts": 23232,
+      "ammo_full": 17424,
+      "nav_ammo_reuse": 5808,
+      "timings": {
+        "G_Cod1NavigationWorldBegin": {
+          "sum_self_ms": 1732.669,
+          "self_us_per_S": 298.324552,
+          "self_ms_per_tick": 5.814326
+        },
+        "G_Cod1NavigationWorldCurrent": {
+          "sum_self_ms": 2662.5233,
+          "self_us_per_S": 458.423433,
+          "self_ms_per_tick": 8.934642
+        },
+        "G_Cod1ContactItemValue": {
+          "sum_self_ms": 1094.4028,
+          "self_us_per_S": 188.430234,
+          "self_ms_per_tick": 3.672493
+        }
+      },
+      "slot_self_us_per_S": {
+        "513": 83.40043,
+        "518": 47.693406,
+        "519": 2.855768,
+        "829": 54.48063
+      }
+    }
+  },
+  "gap_columns": [
+    "first_ms",
+    "last_ms_inclusive",
+    "ticks",
+    "S"
+  ],
+  "gap_intervals": [
+    [
+      43450,
+      44550,
+      23,
+      503
+    ],
+    [
+      49200,
+      50350,
+      24,
+      384
+    ],
+    [
+      51300,
+      53050,
+      36,
+      750
+    ],
+    [
+      53400,
+      55150,
+      36,
+      828
+    ],
+    [
+      55550,
+      57200,
+      34,
+      750
+    ],
+    [
+      57650,
+      59500,
+      38,
+      662
+    ],
+    [
+      59850,
+      61550,
+      35,
+      771
+    ],
+    [
+      61900,
+      63650,
+      36,
+      536
+    ],
+    [
+      64000,
+      65750,
+      36,
+      624
+    ]
+  ]
+}
