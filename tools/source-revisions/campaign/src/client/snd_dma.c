@@ -37,6 +37,7 @@ If you have questions concerning this license or the applicable additional terms
  *****************************************************************************/
 
 #include "snd_local.h"
+#include "snd_cod1_voice_pool.h"
 #include "client.h"
 #include "snd_cod1_mp3.h"
 #include "snd_cod1_alias.h"
@@ -56,6 +57,7 @@ static void S_Cod1AmbientClear(void);
 static void S_Cod1VoiceClear(void);
 static int SCV_Reserved(int index);
 static int SCV_Tick(int index);
+static void SCV_CutEntity(int entity,int channel);
 static int SCL_Reserved(int index);
 static void S_Cod1LoopClear(void);
 static int SCV_MasterActive(void);
@@ -332,6 +334,7 @@ void S_Shutdown( void ) {
 
 	Sys_EnterCriticalSection( crit );
 
+    S_Cod1VoiceClear();
     S_Cod1ReverbReset();
     S_AL_LabShutdown();
 	SNDDMA_Shutdown();
@@ -757,6 +760,7 @@ static int S_ThreadStartSoundExParams( vec3_t origin, int entityNum, int entchan
 	// check for a streaming sound that this entity is playing in this channel
 	// kill it if it exists
 	if ( entityNum >= 0 ) {
+        if(entchannel!=CHAN_AUTO)SCV_CutEntity(entityNum,entchannel);
 		for ( i = 1; i < MAX_STREAMING_SOUNDS; i++ ) {    // track 0 is music/cinematics
 			if ( !streamingSounds[i].file ) {
 				continue;
@@ -1250,7 +1254,7 @@ S_RawSamples
 Music streaming
 ============
 */
-void S_RawSamples( int samples, int rate, int width, int s_channels, const byte *data, float lvol, float rvol, int streamingIndex ) {
+static void S_WriteRawSamples( int samples, int rate, int width, int s_channels, const byte *data, float lvol, float rvol, portable_samplepair_t *raw,int *end,portable_samplepair_t *volume ) {
 	int i;
 	int src, dst;
 	float scale;
@@ -1260,17 +1264,16 @@ void S_RawSamples( int samples, int rate, int width, int s_channels, const byte 
 		return;
 	}
 
-    alLabRawChannels[streamingIndex]=s_channels;
 	// volume taken into account when mixed
-	s_rawVolume[streamingIndex].left = 256 * lvol;
-	s_rawVolume[streamingIndex].right = 256 * rvol;
+	volume->left = 256 * lvol;
+	volume->right = 256 * rvol;
 
 	intVolumeL = 256;
 	intVolumeR = 256;
 
-	if ( s_rawend[streamingIndex] < s_soundtime ) {
-		Com_DPrintf( "S_RawSamples: resetting minumum: %i\n",s_soundtime - s_rawend[streamingIndex] );
-		s_rawend[streamingIndex] = s_soundtime;
+	if ( (*end) < s_soundtime ) {
+		Com_DPrintf( "S_RawSamples: resetting minumum: %i\n",s_soundtime - (*end) );
+		(*end) = s_soundtime;
 	}
 
 	scale = (float)rate / dma.speed;
@@ -1279,10 +1282,10 @@ void S_RawSamples( int samples, int rate, int width, int s_channels, const byte 
 		if ( scale == 1.0 ) { // optimized case
 			for ( i = 0; i < samples; i++ )
 			{
-				dst = s_rawend[streamingIndex] & ( MAX_RAW_SAMPLES - 1 );
-				s_rawend[streamingIndex]++;
-				s_rawsamples[streamingIndex][dst].left = ( (short *)data )[i * 2] * intVolumeL;
-				s_rawsamples[streamingIndex][dst].right = ( (short *)data )[i * 2 + 1] * intVolumeR;
+				dst = (*end) & ( MAX_RAW_SAMPLES - 1 );
+				(*end)++;
+				raw[dst].left = ( (short *)data )[i * 2] * intVolumeL;
+				raw[dst].right = ( (short *)data )[i * 2 + 1] * intVolumeR;
 			}
 		} else
 		{
@@ -1292,10 +1295,10 @@ void S_RawSamples( int samples, int rate, int width, int s_channels, const byte 
 				if ( src >= samples ) {
 					break;
 				}
-				dst = s_rawend[streamingIndex] & ( MAX_RAW_SAMPLES - 1 );
-				s_rawend[streamingIndex]++;
-				s_rawsamples[streamingIndex][dst].left = ( (short *)data )[src * 2] * intVolumeL;
-				s_rawsamples[streamingIndex][dst].right = ( (short *)data )[src * 2 + 1] * intVolumeR;
+				dst = (*end) & ( MAX_RAW_SAMPLES - 1 );
+				(*end)++;
+				raw[dst].left = ( (short *)data )[src * 2] * intVolumeL;
+				raw[dst].right = ( (short *)data )[src * 2 + 1] * intVolumeR;
 			}
 		}
 	} else if ( s_channels == 1 && width == 2 )     {
@@ -1305,10 +1308,10 @@ void S_RawSamples( int samples, int rate, int width, int s_channels, const byte 
 			if ( src >= samples ) {
 				break;
 			}
-			dst = s_rawend[streamingIndex] & ( MAX_RAW_SAMPLES - 1 );
-			s_rawend[streamingIndex]++;
-			s_rawsamples[streamingIndex][dst].left = ( (short *)data )[src] * intVolumeL;
-			s_rawsamples[streamingIndex][dst].right = ( (short *)data )[src] * intVolumeR;
+			dst = (*end) & ( MAX_RAW_SAMPLES - 1 );
+			(*end)++;
+			raw[dst].left = ( (short *)data )[src] * intVolumeL;
+			raw[dst].right = ( (short *)data )[src] * intVolumeR;
 		}
 	} else if ( s_channels == 2 && width == 1 )     {
 		intVolumeL *= 256;
@@ -1320,10 +1323,10 @@ void S_RawSamples( int samples, int rate, int width, int s_channels, const byte 
 			if ( src >= samples ) {
 				break;
 			}
-			dst = s_rawend[streamingIndex] & ( MAX_RAW_SAMPLES - 1 );
-			s_rawend[streamingIndex]++;
-			s_rawsamples[streamingIndex][dst].left = ( (char *)data )[src * 2] * intVolumeL;
-			s_rawsamples[streamingIndex][dst].right = ( (char *)data )[src * 2 + 1] * intVolumeR;
+			dst = (*end) & ( MAX_RAW_SAMPLES - 1 );
+			(*end)++;
+			raw[dst].left = ( (char *)data )[src * 2] * intVolumeL;
+			raw[dst].right = ( (char *)data )[src * 2 + 1] * intVolumeR;
 		}
 	} else if ( s_channels == 1 && width == 1 )     {
 		intVolumeL *= 256;
@@ -1335,16 +1338,22 @@ void S_RawSamples( int samples, int rate, int width, int s_channels, const byte 
 			if ( src >= samples ) {
 				break;
 			}
-			dst = s_rawend[streamingIndex] & ( MAX_RAW_SAMPLES - 1 );
-			s_rawend[streamingIndex]++;
-			s_rawsamples[streamingIndex][dst].left = ( ( (byte *)data )[src] - 128 ) * intVolumeL;
-			s_rawsamples[streamingIndex][dst].right = ( ( (byte *)data )[src] - 128 ) * intVolumeR;
+			dst = (*end) & ( MAX_RAW_SAMPLES - 1 );
+			(*end)++;
+			raw[dst].left = ( ( (byte *)data )[src] - 128 ) * intVolumeL;
+			raw[dst].right = ( ( (byte *)data )[src] - 128 ) * intVolumeR;
 		}
 	}
 
-	if ( s_rawend[streamingIndex] > ( s_soundtime + MAX_RAW_SAMPLES ) ) {
-//		Com_DPrintf( "S_RawSamples: overflowed %i\n", s_rawend[streamingIndex]-(s_soundtime+ MAX_RAW_SAMPLES) );
+	if ( (*end) > ( s_soundtime + MAX_RAW_SAMPLES ) ) {
+//		Com_DPrintf( "S_RawSamples: overflowed %i\n", (*end)-(s_soundtime+ MAX_RAW_SAMPLES) );
 	}
+}
+void S_RawSamples( int samples, int rate, int width, int s_channels, const byte *data, float lvol, float rvol, int streamingIndex ) {
+    if(!snd.s_soundStarted||snd.s_soundMute==1)return;
+    alLabRawChannels[streamingIndex]=s_channels;
+    S_WriteRawSamples(samples,rate,width,s_channels,data,lvol,rvol,s_rawsamples[streamingIndex],
+                      &s_rawend[streamingIndex],&s_rawVolume[streamingIndex]);
 }
 
 //=============================================================================
@@ -1712,7 +1721,7 @@ void S_Update_Mix( void ) {
 
 	// Sample the playback cursor before filling owned speech for this mix.
 	if ( !S_GetSoundtime() ) return;
-	for ( int i = 1; i < MAX_STREAMING_SOUNDS; ++i ) {
+	for ( int i = 1; i <= S_Cod1VoiceMixerUpper(); ++i ) {
 		if ( SCV_Reserved(i) ) SCV_Tick(i);
 	}
 
@@ -2288,7 +2297,7 @@ void S_StartStreamingSound( const char *intro, const char *loop, int entnum, int
 	ss = NULL;
 	if ( entnum >= 0 ) {
 		for ( i = 1; i < MAX_STREAMING_SOUNDS; i++ ) {    // track 0 is music/cinematics
-			if ( SCV_Reserved(i) || SCL_Reserved(i) || !streamingSounds[i].file ) {
+			if ( SCL_Reserved(i) || !streamingSounds[i].file ) {
 				continue;
 			}
 			// check to see if this character currently has another sound streaming on the same channel
@@ -2303,7 +2312,7 @@ void S_StartStreamingSound( const char *intro, const char *loop, int entnum, int
 	if ( !ss ) {
 		// no need to override a current stream, so look for a free track
 		for ( i = 1; i < MAX_STREAMING_SOUNDS; i++ ) {    // track 0 is music/cinematics
-			if(SCA_Reserved(i)||SCV_Reserved(i)||SCL_Reserved(i))continue;
+			if(SCA_Reserved(i)||SCL_Reserved(i))continue;
 			if ( !streamingSounds[i].file ) {
 				ss = &streamingSounds[i];
 				break;
@@ -2437,6 +2446,7 @@ void S_StopEntStreamingSound( int entNum ) {
 	if ( entNum < 0 ) {
 		return;
 	}
+    if(crit){Sys_EnterCriticalSection(crit);SCV_CutEntity(entNum,-1);Sys_LeaveCriticalSection(crit);}
 
 	for ( i = 1; i < MAX_STREAMING_SOUNDS; i++ ) {    // track 0 is music/cinematics
 		if ( !streamingSounds[i].file ) {
@@ -2507,7 +2517,6 @@ void S_UpdateStreamingSounds( void ) {
 	for ( i = 0, ss = streamingSounds, re = s_rawend, rp = s_rawpainted; i < MAX_STREAMING_SOUNDS; i++, ss++, re++, rp++ ) {
         if(SCA_Reserved(i) && ambientPreviousBusy)continue;
         if(SCL_Tick(i))continue;
-        if(SCV_Reserved(i))continue; /* Filled against the current device cursor in S_Update_Mix. */
         if(SCA_Tick(i))continue;
         ambientOwned=SCA_Owns(i);ambientLease=SCA_Lease();
         if (i==0 && s_cod1Music.active && ss->file==s_cod1Music.file) {

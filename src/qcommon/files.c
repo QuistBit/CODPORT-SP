@@ -1450,6 +1450,19 @@ int FS_FOpenFileRead( const char *filename, fileHandle_t *file, qboolean uniqueF
 	return FS_FOpenFileReadInternal( filename, file, uniqueFILE, qfalse );
 }
 
+/* Command-thread finite voice opens can be refused without dropping the
+ * server. The ordinary open still owns VFS order, unique ZIP handles and
+ * the complete read path. No call or yield intervenes after this scan. */
+int FS_Cod1VoiceOpen(const char *filename,fileHandle_t *file,int *retain){
+    int i,freeCount=0;
+    *file=0;*retain=0;
+    for(i=1;i<MAX_FILE_HANDLES&&freeCount<2;i++)
+        if(fsh[i].handleFiles.file.o==NULL)++freeCount;
+    if(!freeCount)return -1;
+    *retain=freeCount>1;
+    return FS_FOpenFileRead(filename,file,qtrue);
+}
+
 
 /*
 ==============

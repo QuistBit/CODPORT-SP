@@ -216,15 +216,42 @@ static int SR_Aliases(int clock, int count, float volume) {
  * mono script voices and loop streams supply the unpanned sample here.
  * Music, loose streams, narration in the menu and stereo beds stay dry. */
 static int SR_Streams(int clock, int count, float volume) {
-    int i, sent = 0;
-    for (i = 1; i < MAX_STREAMING_SOUNDS; ++i) {
-        const streamingSound_t *ss = streamingSounds + i;
+    int slot, sent = 0, limit = MAX_STREAMING_SOUNDS;
+#ifdef SND_COD1_VOICE_POOL_H
+    static int64_t wet[PAINTBUFFER_SIZE];
+    if (count < 1 || count > PAINTBUFFER_SIZE) return 0;
+    for (slot = 0; slot < count; ++slot) wet[slot] = sReverb.mono[slot];
+    limit += S_Cod1VoiceMixerUpper();
+#endif
+    for (slot = 1; slot < limit; ++slot) {
+        int i = slot, voice, available;
+        const streamingSound_t *ss;
+        const portable_samplepair_t *samples;
+#ifdef SND_COD1_VOICE_POOL_H
+        voice = slot >= MAX_STREAMING_SOUNDS;
+        if (voice) {
+            const SCVOutput *out;
+            i = slot - MAX_STREAMING_SOUNDS + 1;
+            out = S_Cod1VoiceMixerAt(i);
+            if (!out || !SCV_SourceActive(scvTracks + i)) continue;
+            ss = &out->stream;
+            samples = out->raw;
+            available = out->end;
+        } else
+#else
+        voice = SCV_Reserved(i);
+#endif
+        {
+            ss = streamingSounds + i;
+            samples = s_rawsamples[i];
+            available = s_rawend[i];
+        }
         const Cod1SoundPacket *p;
         const float *origin;
         int n, j, send, master = 0;
         float raw, range, cap = -1.f;
-        if (s_rawend[i] <= clock || ss->kill || ss->info.channels != 1) continue;
-        if (SCV_Reserved(i)) {
+        if (available <= clock || ss->kill || ss->info.channels != 1) continue;
+        if (voice) {
             const SCVTrack *t = scvTracks + i;
             p = &t->request.packet.sound;
             if (scvBusy || scvModule != sReverb.server || t->request.incarnation != scvIncarnation ||
@@ -247,13 +274,22 @@ static int SR_Streams(int clock, int count, float volume) {
         range = S_Cod1AliasRtcwRange(p->dist_min, p->dist_max, SOUND_RANGE_DEFAULT);
         send = SR_Level(volume, SR_Gain(raw, origin, range, cap, master));
         if (!send) continue;
-        n = s_rawend[i] - clock;
+        n = available - clock;
         if (n > MAX_RAW_SAMPLES) continue;
         if (n > count) n = count;
-        for (j = 0; j < n; ++j)
-            SR_Add(j, s_rawsamples[i][(clock + j) & (MAX_RAW_SAMPLES - 1)].left >> 8, send);
+        for (j = 0; j < n; ++j) {
+            int sample = samples[(clock + j) & (MAX_RAW_SAMPLES - 1)].left >> 8;
+#ifdef SND_COD1_VOICE_POOL_H
+            wet[j] += (int64_t)sample * send;
+#else
+            SR_Add(j, sample, send);
+#endif
+        }
         sent = 1;
     }
+#ifdef SND_COD1_VOICE_POOL_H
+    if (sent) for (slot = 0; slot < count; ++slot) sReverb.mono[slot] = SCV_Narrow(wet[slot]);
+#endif
     return sent;
 }
 

@@ -18,7 +18,13 @@ def source():
     # Leave training presentation and subtitle rendering outside this test.
     game = (game[game.index("typedef struct"):game.index("/* The authored opening")] +
             game[game.index("static int CGV_Scope"):game.index("void CG_Cod1VoiceSubtitleDraw")])
-    return CHECK.replace("/* ENGINE */", mixer).replace("/* CGAME */", game)
+    dma=(GAME.parent/"client/snd_dma.c").read_text(encoding="utf-8")
+    begin=dma.index("static void S_WriteRawSamples(")
+    raw=dma[begin:dma.index("\n}",begin)+2]
+    files=(ROOT/"src/qcommon/files.c").read_text(encoding="utf-8")
+    start=files.index("int FS_Cod1VoiceOpen(")
+    gate=files[start:files.index("\n}",start)+2]
+    return CHECK.replace("/* OPEN */",gate).replace("/* RAW */",raw).replace("/* ENGINE */", mixer).replace("/* CGAME */", game)
 
 
 CHECK = r"""
@@ -32,6 +38,9 @@ enum {MAX_STREAMING_SOUNDS=12, MAX_RAW_SAMPLES=4096, CA_ACTIVE=1,
 typedef int fileHandle_t;
 typedef struct {int file,samples,entnum,channel,kill;
  struct {int format,channels,width,rate,samples;}info;char name[256];}streamingSound_t;
+typedef unsigned char byte;
+typedef struct {int left,right;} portable_samplepair_t;
+#define Com_DPrintf(...) ((void)0)
 static streamingSound_t streamingSounds[MAX_STREAMING_SOUNDS];
 static struct {int left,right;} s_rawVolume[MAX_STREAMING_SOUNDS];
 static int s_rawend[MAX_STREAMING_SOUNDS],s_rawpainted[MAX_STREAMING_SOUNDS];
@@ -48,7 +57,7 @@ static void Sys_EnterCriticalSection(void *p){assert(p==crit);lockDepth++;}
 static void Sys_LeaveCriticalSection(void *p){assert(p==crit&&lockDepth>0);lockDepth--;}
 static int SCA_Reserved(int i){return 0;}
 static int SCL_Reserved(int i){return 0;}
-static void ALab_ResetStream(int i){assert(i>0&&i<MAX_STREAMING_SOUNDS);}
+static void ALab_ResetStream(int i){assert(i>=MAX_STREAMING_SOUNDS&&i<MAX_STREAMING_SOUNDS+160);}
 static int SCL_DisplaceLoop(const cod1VoiceRequest *r){
  assert(r->packet.sound.channel==3);displacements++;return 1;
 }
@@ -66,6 +75,14 @@ static int FS_FOpenFileRead(const char*p,int*f,int unique){
  }
  assert(0);return -1;
 }
+enum {MAX_FILE_HANDLES=64};
+static struct {struct {struct {void *o;} file;} handleFiles;} fsh[MAX_FILE_HANDLES];
+/* OPEN */
+static void freeHandles(int count){
+ for(int i=1;i<MAX_FILE_HANDLES;i++)fsh[i].handleFiles.file.o=i>count?&fsh:NULL;
+}
+static void resetAfterIO(void);
+static int interruptIO;
 static int FS_Seek(int f,int n,int origin){
  assert(!n&&origin==FS_SEEK_SET&&file[f].open);file[f].position=0;return 0;
 }
@@ -85,15 +102,17 @@ static void Sys_EndStreamedFile(int f){
 static int shortRead;
 static int Sys_StreamedRead(void *p,int size,int n,int f){
  assert(file[f].begun&&size==1);
- return shortRead?0:FS_Read(p,n,f);
+ if(shortRead)return 0;
+ int got=FS_Read(p,n,f);
+ if(interruptIO){interruptIO=0;resetAfterIO();}
+ return got;
 }
 #define SCV_Gains(t,l,r) (*(l)=*(r)=1)
 #define Q_strncpyz(p,s,n) strcpy((p),(s))
 #define S_ByteSwapRawSamples(f,w,c,p) ((void)0)
-static void S_RawSamples(int frames,int rate,int width,int channels,unsigned char*p,float l,float r,int i){
- assert(width==2&&channels==1&&rate==8000&&frames==800);s_rawend[i]+=frames;
-}
+/* RAW */
 /* ENGINE */
+static void resetAfterIO(void){S_Cod1VoiceModuleReset();}
 static struct {int time;} cg={500};
 static struct {char mapname[64];} cgs;
 static int cgBriefing;
@@ -132,14 +151,14 @@ static C1VPacket packet(unsigned channel){
  return p;
 }
 static int slot(int sequence){
- for(int i=1;i<MAX_STREAMING_SOUNDS;i++)if(SCV_Reserved(i)&&
+ for(int i=1;i<=scvUpper;i++)if(SCV_Reserved(i)&&
     scvTracks[i].request.packet.sound.sequence==(unsigned)sequence)return i;
  return 0;
 }
-static void play(int seq,int voice,int ms){
+static void playAt(int seq,int voice,int ms,int owner){
  char b[C1V_CAPACITY];
  C1VPacket p=packet(voice?3:0);
- p.sound.sound.sequence=seq;
+ p.sound.sound.sequence=seq;p.sound.sound.entity=owner;
  p.sound.sound.epoch=cgCod1ScriptQuakeEpoch;
  if(voice){strcpy(p.subtitle,"SUBTITLE_TEST");p.mix_mode=1;}
  int prev=replies;
@@ -147,8 +166,9 @@ static void play(int seq,int voice,int ms){
  argc=split(b,argv);CG_Cod1VoiceCommand();
  assert(!lockDepth&&replies==prev+1&&code[prev]==(ms?'d':'f'));
  assert(sent[prev].identity.sequence==(unsigned)seq&&sent[prev].duration==ms);
- if(ms)assert(slot(seq)&&streamingSounds[slot(seq)].channel==(voice?CHAN_VOICE:CHAN_AUTO));
+ if(ms)assert(slot(seq)&&S_Cod1VoiceMixerAt(slot(seq))->stream.channel==(voice?CHAN_VOICE:CHAN_AUTO));
 }
+static void play(int seq,int voice,int ms){playAt(seq,voice,ms,80);}
 static void stop(int seq,int generation){
  C1DReport r={0};char b[C1D_CAPACITY];
  C1VPacket p=packet(0);
@@ -164,16 +184,28 @@ static void drain(int seq){
  assert(SCV_Tick(i)&&!SCV_Reserved(i));
 }
 static void empty(void){
- assert(!cgvAuto.used&&!scvAuto.used&&opens==closes&&!lockDepth&&!numStreamingSounds);
+ assert(!cgvAuto.used&&!scvAuto.used&&opens==closes&&!lockDepth&&!numStreamingSounds&&!scvCount&&!scvUpper&&!scvFiles&&!scvBytes);
  for(int i=0;i<CGV_Limit();i++)assert(!cgvTracks[i].active);
 }
 int main(void){
+ /* Under a full-scale Q8 sample * 2.0, the old 32-bit product wraps.
+  * Also exercise cancellation before a single final saturation. */
+ {
+  SCVSum sum={0};
+  portable_samplepair_t full={32767*256,-32768*256},vol={512,512};
+  for(int i=0;i<SCV_CAPACITY;i++)SCV_Mix(&sum,full,vol);
+  assert(sum.left==32767LL*512*SCV_CAPACITY&&sum.right==-32768LL*512*SCV_CAPACITY);
+  assert(SCV_Narrow(sum.left)==INT32_MAX&&SCV_Narrow(sum.right)==INT32_MIN);
+  full.left=-full.left;full.right=-full.right;
+  for(int i=0;i<SCV_CAPACITY;i++)SCV_Mix(&sum,full,vol);
+  assert(!sum.left&&!sum.right);
+ }
  wave();
  play(1,1,100);play(2,0,100);play(3,0,100);
- assert(numStreamingSounds==3&&SCV_MasterActive()&&displacements==1&&cgvCaption==80);
+ assert(scvCount==3&&SCV_MasterActive()&&displacements==1&&cgvCaption==80);
  int original=slot(1),retired=slot(2);
  play(4,1,100);
- assert(slot(4)==original&&!slot(1)&&slot(2)&&slot(3)&&numStreamingSounds==3&&displacements==2);
+ assert(slot(4)==original&&!slot(1)&&slot(2)&&slot(3)&&scvCount==3&&displacements==2);
  stop(2,2);stop(1,3);assert(slot(2)&&slot(4));
  cod1VoiceRequest wrong=scvTracks[retired].request;
  wrong.operation=C1V_STREAM_STOP;wrong.packet.session++;
@@ -182,7 +214,7 @@ int main(void){
  int prev=replies;
  CG_Cod1VoiceFrame();
  assert(replies==prev+1&&code[prev]=='f'&&sent[prev].identity.sequence==2&&sent[prev].duration==100);
- assert(slot(5)&&slot(4)&&slot(3)&&cgvCaption==80&&numStreamingSounds==3);
+ assert(slot(5)&&slot(4)&&slot(3)&&cgvCaption==80&&scvCount==3);
  stop(5,3);assert(!slot(5)&&slot(3)&&slot(4));
  shortRead=1;assert(SCV_Tick(slot(3))&&!slot(3));shortRead=0;
  CG_Cod1VoiceFrame();
@@ -191,20 +223,77 @@ int main(void){
  drain(4);CG_Cod1VoiceFrame();assert(cgvCaption==-1&&replies==prev+3);empty();
  puts("PASS independent auto streams, replacement, stale stops, drain after reuse and short reads");
  for(int i=10;i<21;i++)play(i,0,100);
- play(21,0,0);assert(numStreamingSounds==11&&slot(10)&&slot(20));
- stop(15,3);play(22,0,100);assert(numStreamingSounds==11&&!slot(15)&&slot(22));
+ assert(scvCount==11&&scvFiles==SCV_FILES&&scvBytes==1600);
+ shortRead=1;play(21,0,0);shortRead=0;
+ assert(scvCount==11&&slot(10)&&slot(20));
+ stop(15,3);play(22,0,100);assert(scvCount==11&&!slot(15)&&slot(22));
  ++cgCod1ScriptQuakeEpoch;++cgCod1ScriptQuakeIncarnation;CG_Cod1VoiceFrame();empty();
  play(1,0,100);play(2,0,100);play(3,1,100);
  prev=replies;--cg.time;CG_Cod1VoiceFrame();assert(replies==prev+3);empty();
  play(4,0,100);drain(4);stop(4,3);CG_Cod1VoiceFrame();empty();
- puts("PASS physical slot exhaustion, reset, time reversal and explicit stop after drain");
+ puts("PASS owned PCM short read, reset, time reversal and explicit stop after drain");
  for(int i=5;i<5+C1V_AUTO_TRACKS;i++){play(i,0,100);drain(i);}
  assert(cgvAuto.used==C1V_AUTO_TRACKS&&scvAuto.used==C1V_AUTO_TRACKS&&!numStreamingSounds);
  play(200,0,0);prev=replies;CG_Cod1VoiceFrame();
  assert(replies==prev+C1V_AUTO_TRACKS);
  for(int i=0;i<C1V_AUTO_TRACKS;i++)assert(code[prev+i]=='f'&&
    sent[prev+i].identity.sequence==5u+i&&sent[prev+i].duration==100);
- empty();play(201,0,100);stop(201,3);empty();S_Cod1VoiceModuleReset();empty();
+ empty();play(201,0,100);stop(201,3);empty();
+ freeHandles(0);prev=opens;play(202,1,0);assert(opens==prev);empty();
+ freeHandles(1);play(203,1,100);assert(!scvFiles&&scvBytes==1600);freeHandles(63);
+ drain(203);CG_Cod1VoiceFrame();empty();
+ freeHandles(2);play(204,1,100);assert(scvFiles==1&&!scvBytes);
+ /* Reentrant reset after the I/O callback retired the track. */
+ interruptIO=1;assert(SCV_Tick(slot(204)));assert(!interruptIO&&!scvCount);
+ ++cgCod1ScriptQuakeEpoch;++cgCod1ScriptQuakeIncarnation;CG_Cod1VoiceFrame();empty();
+ /* A private PCM read interrupted by a module reset must never publish. */
+ freeHandles(1);interruptIO=1;play(1,1,0);
+ assert(!interruptIO&&!scvCount);
+ ++cgCod1ScriptQuakeEpoch;++cgCod1ScriptQuakeIncarnation;CG_Cod1VoiceFrame();empty();
+ /* Failure to prepare replacement PCM preserves the old owner. */
+ play(1,1,100);shortRead=1;play(2,1,0);shortRead=0;
+ assert(slot(1)&&!slot(2)&&scvCount==1&&scvBytes==1600);
+ SCV_CutEntity(80,-1);assert(SCV_Tick(slot(1))&&!slot(1));
+ CG_Cod1VoiceFrame();empty();freeHandles(63);
+ puts("PASS VFS 0,1,2 free handles, reentrant reset on read, failed replacement, entity stop");
+ /* m469 has 16 distinct owners. The first, eighth and fifteenth
+  * packets share an automatic alias, each with its own waiter. */
+ wav[44]=100;
+ for(int n=4;n<=32;n*=2){
+  ++cgCod1ScriptQuakeEpoch;++cgCod1ScriptQuakeIncarnation;CG_Cod1VoiceFrame();
+  streamingSounds[0].file=42;streamingSounds[3].file=41;
+  for(int j=0;j<n;j++)playAt(5+j,j%7!=0,100,203+j);
+  assert(scvCount==n&&scvFiles<=SCV_FILES&&opens-closes==scvFiles);
+  prev=replies;
+  for(int i=1;i<=scvUpper;i++){
+   assert(SCV_Tick(i)&&scvTracks[i].draining);
+   assert(S_Cod1VoiceMixerAt(i)->raw[s_soundtime&(MAX_RAW_SAMPLES-1)].left==100*256);
+  }
+  CG_Cod1VoiceFrame();assert(replies==prev);
+  s_soundtime+=800;cg.time+=100;
+  for(int i=1;i<=scvUpper;i++)assert(SCV_Tick(i));
+  CG_Cod1VoiceFrame();assert(replies==prev+n);
+  for(int j=0;j<n;j++){
+   int found=0;
+   for(int i=prev;i<replies;i++)if(sent[i].identity.sequence==5u+j){
+    ++found;assert(code[i]=='f'&&sent[i].identity.entity==203u+j&&sent[i].duration==100);
+   }
+   assert(found==1);
+  }
+  assert(streamingSounds[0].file==42&&streamingSounds[3].file==41);
+  empty();
+ }
+ puts("PASS 4/8/16/32 mixed identity starts, PCM samples, real drains, independent legacy streams");
+ ++cgCod1ScriptQuakeEpoch;++cgCod1ScriptQuakeIncarnation;CG_Cod1VoiceFrame();
+ for(int j=0;j<32;j++)playAt(1+j,1,100,101+j);
+ for(int j=0;j<C1V_AUTO_TRACKS;j++)playAt(33+j,0,100,210);
+ assert(scvCount==SCV_CAPACITY&&scvFiles==SCV_FILES);
+ playAt(161,1,0,405);
+ assert(scvCount==SCV_CAPACITY&&scvFiles==SCV_FILES);
+ playAt(162,1,100,105);assert(!slot(5)&&slot(162));
+ ++cgCod1ScriptQuakeEpoch;++cgCod1ScriptQuakeIncarnation;CG_Cod1VoiceFrame();empty();
+ S_Cod1VoiceModuleReset();empty();
+ puts("PASS 32 voice + 128 auto, over-cap refusal, replacement and teardown");
  puts("PASS 128 pending drains on one entity, bounded capacity and slot reuse");
  return 0;
 }

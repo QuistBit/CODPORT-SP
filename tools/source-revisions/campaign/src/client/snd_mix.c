@@ -36,6 +36,7 @@ If you have questions concerning this license or the applicable additional terms
  *****************************************************************************/
 
 #include "snd_local.h"
+#include "snd_cod1_voice_pool.h"
 #include "snd_cod1_alias.h"
 #include "snd_cod1_loaded_owner.h"
 extern void S_Cod1ReverbMix(portable_samplepair_t *out, int clock, int count);
@@ -775,7 +776,7 @@ void S_PaintChannels( int endtime ) {
 	sfx_t   *sc;
 	int ltime, count;
 	int sampleOffset;
-	streamingSound_t *ss;
+	const streamingSound_t *ss;
 	qboolean firstPass = qtrue;
 
 	if ( s_mute->value ) {
@@ -800,28 +801,38 @@ void S_PaintChannels( int endtime ) {
 		// clear pain buffer for the current time
 		Com_Memset( paintbuffer, 0, ( end - s_paintedtime ) * sizeof( portable_samplepair_t ) );
 		// mix all streaming sounds into paint buffer
-		for ( si = 0, ss = streamingSounds; si < MAX_STREAMING_SOUNDS; si++, ss++ ) {
+        /* Sum Q8 samples at full width. Fold into the software output only
+         * after loaded voices and the wet return, before any OpenAL override. */
+        static SCVSum streamBus[PAINTBUFFER_SIZE];
+        Com_Memset(streamBus,0,(end-s_paintedtime)*sizeof(streamBus[0]));
+        const int streamLimit=MAX_STREAMING_SOUNDS+S_Cod1VoiceMixerUpper();
+        for(si=0;si<streamLimit;si++){
+            const portable_samplepair_t *raw;
+            portable_samplepair_t volume;
+            int available;
+            if(si<MAX_STREAMING_SOUNDS){
+                ss=streamingSounds+si;
+                raw=s_rawsamples[si];
+                volume=s_rawVolume[si];
+                available=s_rawend[si];
+            }else{
+                const SCVOutput *v=S_Cod1VoiceMixerAt(si-MAX_STREAMING_SOUNDS+1);
+                if(!v)continue;
+                ss=&v->stream;
+                raw=v->raw;
+                volume=v->volume;
+                available=v->end;
+            }
 			// if this streaming sound is still playing
-			if ( s_rawend[si] >= s_paintedtime ) {
+			if ( available >= s_paintedtime ) {
 				// copy from the streaming sound source
 				int s;
 				int stop;
-//				float	fsir, fsil; // TTimo: unused
-
-				stop = ( end < s_rawend[si] ) ? end : s_rawend[si];
-
-				// precalculating this saves zillions of cycles
-//DAJ				fsir = ((float)s_rawVolume[si].left/255.0f);
-//DAJ				fsil = ((float)s_rawVolume[si].right/255.0f);
-
-				for ( i = s_paintedtime ; i < stop ; i++ ) {
-					s = i & ( MAX_RAW_SAMPLES - 1 );
-//DAJ					paintbuffer[i-s_paintedtime].left += (int)((float)s_rawsamples[si][s].left * fsir);
-//DAJ					paintbuffer[i-s_paintedtime].right += (int)((float)s_rawsamples[si][s].right * fsil);
-					//DAJ even faster
-					paintbuffer[i - s_paintedtime].left += ( s_rawsamples[si][s].left * s_rawVolume[si].left ) >> 8;
-					paintbuffer[i - s_paintedtime].right += ( s_rawsamples[si][s].right * s_rawVolume[si].right ) >> 8;
-				}
+                stop = end < available ? end : available;
+                for(i=s_paintedtime;i<stop;i++){
+                    s=i&(MAX_RAW_SAMPLES-1);
+                    SCV_Mix(&streamBus[i-s_paintedtime],raw[s],volume);
+                }
 
 #ifdef TALKANIM
 				if ( firstPass && ss->channel == CHAN_VOICE && ss->entnum < MAX_CLIENTS ) {
@@ -832,13 +843,13 @@ void S_PaintChannels( int endtime ) {
 					// we need to go into the future, since the interpolated behaviour of the facial
 					// animation creates lag in the time it takes to display the current facial frame
 					talktime = s_paintedtime + (int)( TALK_FUTURE_SEC * (float)s_khz->integer * 1000 );
-					vstop = ( talktime + 100 < s_rawend[si] ) ? talktime + 100 : s_rawend[si];
+					vstop = ( talktime + 100 < available ) ? talktime + 100 : available;
 					talkcnt = 1;
 					sfx_count = 0;
 
 					for ( i = talktime ; i < vstop ; i++ ) {
 						s = i & ( MAX_RAW_SAMPLES - 1 );
-						data = abs( ( s_rawsamples[si][s].left ) / 8000 );
+						data = abs( ( raw[s].left ) / 8000 );
 						if ( data > sfx_count ) {
 							sfx_count = data;
 						}
@@ -991,7 +1002,11 @@ void S_PaintChannels( int endtime ) {
 
 		S_Cod1LoadedMix(s_paintedtime,end-s_paintedtime);
         S_Cod1ReverbMix(paintbuffer, s_paintedtime, end - s_paintedtime);
-		// transfer out according to DMA format
+        for(i=0;i<end-s_paintedtime;i++){
+            paintbuffer[i].left=SCV_Narrow(streamBus[i].left+paintbuffer[i].left);
+            paintbuffer[i].right=SCV_Narrow(streamBus[i].right+paintbuffer[i].right);
+        }
+        // transfer out according to DMA format
         if(ALab_Active())S_AL_RenderBlock(paintbuffer,end-s_paintedtime);
 		S_TransferPaintBuffer( end );
 		s_paintedtime = end;

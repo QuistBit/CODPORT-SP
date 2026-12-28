@@ -4,8 +4,25 @@
 #include "../game/bg_cod1_voice_stream.h"
 #include "snd_cod1_stream_wav.h"
 #include <limits.h>
-typedef struct {int active,draining,primed,effectiveRate,lastClock,outputRate,resultIndex;fileHandle_t file;cod1VoiceRequest request;} SCVTrack;
-static SCVTrack scvTracks[MAX_STREAMING_SOUNDS];
+#include <stdlib.h>
+#include "snd_cod1_voice_pool.h"
+_Static_assert((int)MAX_STREAMING_SOUNDS==SCV_LEGACY&&(int)C1V_AUTO_TRACKS==SCV_AUTO,"voice mixer bounds");
+/* Leave room for one transient WAV open within the old nonmusic reader
+ * count. Excess simultaneous voices own only their validated PCM span.
+ * No global PCM cache and no artificial end-of-voice notification. */
+enum { SCV_FILES=SCV_LEGACY-2, SCV_PCM_LIMIT=32*1024*1024 };
+typedef struct {
+ int active,draining,primed,effectiveRate,lastClock,outputRate,resultIndex;
+ fileHandle_t file;
+ cod1VoiceRequest request;
+ SCVOutput *mix;
+ unsigned char *source;
+ unsigned sourceBytes,position;
+} SCVTrack;
+static SCVTrack scvTracks[SCV_CAPACITY+1];
+static int scvUpper,scvFiles,scvCount;
+static unsigned scvBytes;
+extern int FS_Cod1VoiceOpen(const char *,fileHandle_t *,int *);
 typedef struct {C1NIdentity identity;int status;} SCVResult;
 static SCVResult scvResults[C1V_ENTITY_TRACKS+C1V_AUTO_TRACKS];
 static C1VAutoStreams scvAuto;
@@ -39,20 +56,56 @@ static uint64_t SCV_EffectsEpoch(void){uint64_t epoch=0;int at=cl.gameState.stri
 static int scvBusy;
 typedef struct {uint64_t revision,incarnation,epoch;uint32_t server;int clock,rate,mute,started;void *lock;fileHandle_t file;uint32_t position;} SCVLease;
 static void SCV_Advance(void){if(scvRevision!=UINT64_MAX)++scvRevision;}
-static int SCV_Reserved(int i){return i>0&&i<MAX_STREAMING_SOUNDS&&scvTracks[i].active;}
+static int SCV_Reserved(int i){return i>0&&i<=scvUpper&&scvTracks[i].active;}
+int S_Cod1VoiceMixerUpper(void){return scvUpper;}
+const SCVOutput *S_Cod1VoiceMixerAt(int i){
+ return SCV_Reserved(i)?scvTracks[i].mix:NULL;
+}
+static int SCV_SourceActive(const SCVTrack*t){
+ return t->active&&t->mix&&t->mix->stream.file==t->file&&
+   (t->file?!t->source:(t->source&&t->sourceBytes&&t->position<=t->sourceBytes));
+}
+static void SCV_CutEntity(int entity,int channel){
+ int i;
+ for(i=1;i<=scvUpper;i++)if(SCV_Reserved(i)){
+  SCVOutput *v=scvTracks[i].mix;
+  if(v->stream.entnum!=entity||(channel>=0&&v->stream.channel!=channel))continue;
+  v->stream.kill=1;
+  if(channel<0){v->end=0;ALab_ResetStream(SCV_LEGACY+i-1);}
+ }
+}
 static SCVLease SCV_Lease(void){SCVLease l;l.revision=scvRevision;l.incarnation=scvIncarnation;l.server=CL_Cod1AmbientServerId();l.epoch=SCV_EffectsEpoch();l.clock=s_soundtime;l.rate=dma.speed;l.mute=snd.s_soundMute;l.started=snd.s_soundStarted;l.lock=crit;l.file=0;l.position=0;return l;}
 static int SCV_Current(void *u){SCVLease *l=u;return l&&l->revision==scvRevision&&scvRevision!=UINT64_MAX&&l->incarnation==scvIncarnation&&l->server==CL_Cod1AmbientServerId()&&l->epoch&&l->epoch==SCV_EffectsEpoch()&&l->clock==s_soundtime&&l->rate==dma.speed&&l->mute==snd.s_soundMute&&l->started==snd.s_soundStarted&&l->lock==crit&&crit&&snd.s_soundStarted&&cls.state==CA_ACTIVE&&CL_Cod1AmbientAuthorityReady();}
 /* The inherited ZIP backend aborts on nonzero seeks >=65536. Traverse the
  * original RIFF chunks through bounded sequential reads; only rewind at zero. */
 static int SCV_Position(SCVLease *l,uint32_t at){unsigned char discard[8192];uint32_t n;if(!SCV_Current(l)||at>INT_MAX)return 0;if(at<l->position){if(FS_Seek(l->file,0,FS_SEEK_SET)<0||!SCV_Current(l))return 0;l->position=0;}while(l->position<at){n=at-l->position;if(n>sizeof(discard))n=sizeof(discard);if(FS_Read(discard,(int)n,l->file)!=(int)n||!SCV_Current(l))return 0;l->position+=n;}return 1;}
 static int SCV_ReadAt(void *u,uint32_t at,void *out,size_t n){SCVLease *l=u;if(n>INT_MAX||!SCV_Position(l,at))return 0;if(FS_Read(out,(int)n,l->file)!=(int)n||!SCV_Current(l))return 0;l->position+=(uint32_t)n;return 1;}
-static int SCV_Close(int i){fileHandle_t f;streamingSound_t *ss;uint64_t retired;if(!SCV_Reserved(i))return 1;ss=&streamingSounds[i];f=scvTracks[i].file;scvResults[scvTracks[i].resultIndex].status=-1;memset(&scvTracks[i],0,sizeof(scvTracks[i]));SCV_Advance();retired=scvRevision;if(ss->file==f){ALab_ResetStream(i);memset(ss,0,sizeof(*ss));s_rawend[i]=s_rawpainted[i]=0;memset(&s_rawVolume[i],0,sizeof(s_rawVolume[i]));if(f&&numStreamingSounds>0)--numStreamingSounds;}if(f){Sys_EndStreamedFile(f);FS_FCloseFile(f);}return retired==scvRevision&&retired!=UINT64_MAX;}
-static int SCV_ClearOwned(void){int i;SCV_Advance();for(i=1;i<MAX_STREAMING_SOUNDS;i++)if(!SCV_Close(i))return 0;return scvRevision!=UINT64_MAX;}
+static int SCV_Close(int i){
+ SCVTrack old;
+ uint64_t retired;
+ if(!SCV_Reserved(i))return 1;
+ old=scvTracks[i];
+ scvResults[old.resultIndex].status=-1;
+ memset(scvTracks+i,0,sizeof(*scvTracks));
+ --scvCount;
+ if(old.file)--scvFiles;
+ scvBytes-=old.sourceBytes;
+ while(scvUpper&&!scvTracks[scvUpper].active)--scvUpper;
+ SCV_Advance();retired=scvRevision;
+ free(old.source);free(old.mix);
+ ALab_ResetStream(SCV_LEGACY+i-1);
+ if(old.file){Sys_EndStreamedFile(old.file);FS_FCloseFile(old.file);}
+ return retired==scvRevision&&retired!=UINT64_MAX;
+}
+static int SCV_ClearOwned(void){int i;SCV_Advance();for(i=1;i<=scvUpper;i++)if(!SCV_Close(i))return 0;return scvRevision!=UINT64_MAX;}
 static void S_Cod1VoiceClear(void){int old=scvBusy;scvBusy=1;SCV_ClearOwned();scvBusy=old;}
 void S_Cod1VoiceModuleReset(void){void *lock=crit;int old=scvBusy;uint64_t operation;scvBusy=1;SCV_Advance();operation=scvRevision;if(lock)Sys_EnterCriticalSection(lock);if(operation==scvRevision&&SCV_ClearOwned()){scvIncarnation=scvEpoch=scvSequence=0;scvModule=0;SCV_ResetResults();}if(lock)Sys_LeaveCriticalSection(lock);scvBusy=old;}
 static int SCL_DisplaceLoop(const cod1VoiceRequest *r);
 int S_Cod1VoiceStream(const struct cod1VoiceRequest_s *input){
  cod1VoiceRequest r;SCVLease lease;C1VFile io;C1VPCM pcm;streamingSound_t pending;fileHandle_t file=0;int i,index=0,replace=0,length,duration=-1,rate,resultIndex;uint64_t after;void *lock;
+ SCVOutput *mix=NULL;
+ unsigned char *source=NULL;
+ int begun=0,retain=0;
  if(!input)return -1;r=*input;if(!C1V_RequestValid(&r)||!crit||!snd.s_soundStarted||cls.state!=CA_ACTIVE||!CL_Cod1AmbientAuthorityReady())return -1;
  if(r.operation!=C1V_STREAM_RESET&&(r.incarnation!=scvIncarnation||r.packet.sound.epoch!=scvEpoch||(r.packet.sound.epoch!=SCV_EffectsEpoch()||scvModule!=CL_Cod1AmbientServerId())))return -1;
  if(r.operation==C1V_STREAM_RESET){int previous=scvBusy;uint64_t operation;if(r.incarnation<=scvIncarnation||r.packet.sound.epoch!=SCV_EffectsEpoch())return -1;lock=crit;scvBusy=1;SCV_Advance();operation=scvRevision;Sys_EnterCriticalSection(lock);if(operation==scvRevision&&SCV_ClearOwned()){scvIncarnation=r.incarnation;scvEpoch=r.packet.sound.epoch;scvModule=CL_Cod1AmbientServerId();scvSequence=0;SCV_ResetResults();duration=0;}operation=scvRevision;Sys_LeaveCriticalSection(lock);if(operation!=scvRevision)duration=-1;scvBusy=previous;return duration;}
@@ -63,7 +116,7 @@ int S_Cod1VoiceStream(const struct cod1VoiceRequest_s *input){
   goto done;
  }
  if(r.operation==C1V_STREAM_STOP){
-  for(i=1;i<MAX_STREAMING_SOUNDS;i++)if(SCV_Reserved(i)&&
+  for(i=1;i<=scvUpper;i++)if(SCV_Reserved(i)&&
       !memcmp(&scvTracks[i].request.packet,&r.packet,sizeof(r.packet))){
    if(SCV_Close(i))duration=0;
    break;
@@ -73,32 +126,77 @@ int S_Cod1VoiceStream(const struct cod1VoiceRequest_s *input){
   goto done;
  }
  if(r.packet.sound.channel==3){
-  for(i=1;i<MAX_STREAMING_SOUNDS;i++)if(SCV_Reserved(i)&&
+  for(i=1;i<=scvUpper;i++)if(SCV_Reserved(i)&&
       scvTracks[i].request.packet.sound.channel==3&&
       scvTracks[i].request.packet.sound.entity==r.packet.sound.entity){replace=i;break;}
  }
  if(r.packet.sound.sequence<=scvSequence)goto done;
  if(r.packet.sound.channel==3&&(!SCL_DisplaceLoop(&r)||!SCV_Current(&lease)))goto done;
- index=replace;for(i=MAX_STREAMING_SOUNDS-1;!index&&i>0;i--)if(!SCA_Reserved(i)&&!SCV_Reserved(i)&&!SCL_Reserved(i)&&!streamingSounds[i].file)index=i;
- if(!index)goto done;
- length=FS_FOpenFileRead(r.packet.sound.path,&file,qtrue);lease.file=file;if(!file||length<44||!SCV_Current(&lease))goto done;
+ index=replace;
+ if(!index){
+  for(i=1;i<=SCV_CAPACITY&&SCV_Reserved(i);i++){}
+  if(i>SCV_CAPACITY)goto done;
+  index=i;
+ }
+ length=FS_Cod1VoiceOpen(r.packet.sound.path,&file,&retain);
+ lease.file=file;
+ if(!file||length<44||!SCV_Current(&lease))goto done;
  io.user=&lease;io.current=SCV_Current;io.read_at=SCV_ReadAt;if(!C1V_Inspect(&io,(uint32_t)length,&pcm)||!SCV_Current(&lease))goto done;
  rate=(int)((double)pcm.rate*r.packet.sound.pitch+0.5);duration=C1V_Duration(&pcm,rate);if(duration<=0||duration>C1N_MAX_DURATION_MS){duration=-1;goto done;}
  if(!SCV_Position(&lease,pcm.offset)||!SCV_Current(&lease)){duration=-1;goto done;}
  memset(&pending,0,sizeof(pending));pending.file=file;pending.info.format=1;pending.info.channels=pcm.channels;pending.info.width=pcm.width;pending.info.rate=pcm.rate;pending.info.samples=pcm.frames;pending.samples=pcm.frames;pending.entnum=r.packet.sound.entity;pending.channel=r.packet.sound.channel?CHAN_VOICE:CHAN_AUTO;Q_strncpyz(pending.name,r.packet.sound.path,sizeof(pending.name));
- Sys_BeginStreamedFile(file,0x10000);if(!SCV_Current(&lease)){Sys_EndStreamedFile(file);duration=-1;goto done;}
- if(replace){after=scvRevision;SCV_Close(replace);if(scvRevision!=after+1){Sys_EndStreamedFile(file);duration=-1;goto done;}lease.revision=scvRevision;}
- if(!SCV_Current(&lease)){Sys_EndStreamedFile(file);duration=-1;goto done;}
+ /* Build the next stream privately. No current channel is consumed
+  * for a failed read, a refused allocation or an unsupported WAV. */
+ mix=calloc(1,sizeof(*mix));
+ if(!mix)goto fail;
+ Sys_BeginStreamedFile(file,0x10000);begun=1;
+ if(!SCV_Current(&lease))goto fail;
+ if(!retain||scvFiles>=SCV_FILES){
+  if(pcm.bytes>SCV_PCM_LIMIT-scvBytes||!(source=malloc(pcm.bytes)))goto fail;
+  if(Sys_StreamedRead(source,1,(int)pcm.bytes,file)!=(int)pcm.bytes||!SCV_Current(&lease))goto fail;
+  Sys_EndStreamedFile(file);begun=0;
+  FS_FCloseFile(file);file=0;pending.file=0;
+  if(!SCV_Current(&lease))goto fail;
+ }
+ if(replace){
+  after=scvRevision;
+  if(!SCV_Close(replace)||scvRevision!=after+1)goto fail;
+  lease.revision=scvRevision;
+ }
+ if(!SCV_Current(&lease))goto fail;
  resultIndex=SCV_ResultIndex(&r.packet,1);
- if(resultIndex<0){Sys_EndStreamedFile(file);duration=-1;goto done;}
- scvTracks[index].resultIndex=resultIndex;
-  streamingSounds[index]=pending;s_rawend[index]=s_soundtime;s_rawpainted[index]=0;scvTracks[index].active=1;scvTracks[index].file=file;scvTracks[index].request=r;scvTracks[index].effectiveRate=rate;scvTracks[index].lastClock=s_soundtime;scvTracks[index].outputRate=dma.speed;scvSequence=r.packet.sound.sequence;file=0;++numStreamingSounds;scvResults[resultIndex].identity=C1N_PacketIdentity(&r.packet);scvResults[resultIndex].status=1;
- done:if(file)FS_FCloseFile(file);after=scvRevision;Sys_LeaveCriticalSection(lock);if(after!=scvRevision)duration=-1;scvBusy=0;return duration;
+ if(resultIndex<0)goto fail;
+ {
+  SCVTrack*t=scvTracks+index;
+  t->resultIndex=resultIndex;t->mix=mix;t->source=source;
+  t->sourceBytes=source?pcm.bytes:0;
+  t->active=1;t->file=file;t->request=r;t->effectiveRate=rate;
+  t->lastClock=s_soundtime;t->outputRate=dma.speed;
+  mix->stream=pending;mix->end=s_soundtime;
+  if(file)++scvFiles;
+  scvBytes+=t->sourceBytes;
+  ++scvCount;
+  if(index>scvUpper)scvUpper=index;
+  scvSequence=r.packet.sound.sequence;
+  scvResults[resultIndex].identity=C1N_PacketIdentity(&r.packet);
+  scvResults[resultIndex].status=1;
+  file=0;begun=0;mix=NULL;source=NULL;
+ }
+ goto done;
+ fail:
+ duration=-1;
+ done:
+ if(begun)Sys_EndStreamedFile(file);
+ if(file)FS_FCloseFile(file);
+ free(source);free(mix);
+ after=scvRevision;Sys_LeaveCriticalSection(lock);
+ if(after!=scvRevision)duration=-1;
+ scvBusy=0;return duration;
 }
 /* Native444B30 scans active/paused voices for alias master35; native444DCD
  * and444E6F cap only slave36 after distance gain, before channel/global gain.
  * Selected owned voices only; this does not admit loaded/ambient master rows. */
-static int SCV_MasterActive(void){int i;for(i=1;i<MAX_STREAMING_SOUNDS;i++){SCVTrack *t=&scvTracks[i];if(SCV_Reserved(i)&&t->request.mix_mode==1&&streamingSounds[i].file==t->file&&!streamingSounds[i].kill&&(!t->draining||s_rawend[i]>s_soundtime)&&t->request.incarnation==scvIncarnation&&t->request.packet.sound.epoch==scvEpoch&&scvEpoch==SCV_EffectsEpoch()&&scvModule==CL_Cod1AmbientServerId())return 1;}return 0;}
+static int SCV_MasterActive(void){int i;for(i=1;i<=scvUpper;i++){SCVTrack *t=&scvTracks[i];if(SCV_Reserved(i)&&t->request.mix_mode==1&&SCV_SourceActive(t)&&!t->mix->stream.kill&&(!t->draining||t->mix->end>s_soundtime)&&t->request.incarnation==scvIncarnation&&t->request.packet.sound.epoch==scvEpoch&&scvEpoch==SCV_EffectsEpoch()&&scvModule==CL_Cod1AmbientServerId())return 1;}return 0;}
 /* Unpublished GSC actors have no CG_SetEntitySoundPosition update.
  * A voice packet carries the GAME owner's origin from this exact utterance.
  * Only use the interpolated entity position for a current snapshot owner. */
@@ -138,30 +236,35 @@ static void SCV_Gains(const SCVTrack *t,float *left,float *right){const Cod1Soun
 }
 static int SCV_Tick(int i){
  SCVTrack *t;streamingSound_t *ss;SCVLease lease;unsigned char raw[8192];int frames,bytes,got;float lv,rv;const Cod1SoundPacket *p;
- if(!SCV_Reserved(i))return 0;if(scvBusy)return 1;t=&scvTracks[i];ss=&streamingSounds[i];
- if(ss->file!=t->file||ss->kill||snd.s_soundMute==1||s_soundtime<t->lastClock||dma.speed!=t->outputRate||!snd.s_soundStarted||cls.state!=CA_ACTIVE||(t->request.packet.sound.epoch!=SCV_EffectsEpoch()||scvModule!=CL_Cod1AmbientServerId())){SCV_Close(i);return 1;}
+ if(!SCV_Reserved(i))return 0;if(scvBusy)return 1;t=&scvTracks[i];ss=&t->mix->stream;
+ if(!SCV_SourceActive(t)||ss->kill||snd.s_soundMute==1||s_soundtime<t->lastClock||dma.speed!=t->outputRate||!snd.s_soundStarted||cls.state!=CA_ACTIVE||(t->request.packet.sound.epoch!=SCV_EffectsEpoch()||scvModule!=CL_Cod1AmbientServerId())){SCV_Close(i);return 1;}
  /* Already submitted device samples cannot contain a newly accepted voice. */
  if(!t->primed){
-  s_rawend[i]=s_paintedtime>s_soundtime?s_paintedtime:s_soundtime;
+  t->mix->end=s_paintedtime>s_soundtime?s_paintedtime:s_soundtime;
   t->primed=1;
  }
- t->lastClock=s_soundtime;SCV_Gains(t,&lv,&rv);s_rawVolume[i].left=(int)(256*lv);s_rawVolume[i].right=(int)(256*rv);
+ t->lastClock=s_soundtime;SCV_Gains(t,&lv,&rv);t->mix->volume.left=(int)(256*lv);t->mix->volume.right=(int)(256*rv);
  if(t->draining){
-  if(s_rawend[i]<=s_soundtime){
+  if(t->mix->end<=s_soundtime){
    int resultIndex=t->resultIndex;
    if(SCV_Close(i))scvResults[resultIndex].status=0;
   }
   return 1;
  }
- scvBusy=1;lease=SCV_Lease();p=&t->request.packet.sound;if(s_rawend[i]<s_soundtime)s_rawend[i]=s_soundtime;
- while(ss->samples>0&&s_rawend[i]<s_soundtime+MAX_RAW_SAMPLES){
-  frames=(int)(((int64_t)(MAX_RAW_SAMPLES-(s_rawend[i]-s_soundtime))*t->effectiveRate)/dma.speed);if(frames<=0)break;
+ scvBusy=1;lease=SCV_Lease();p=&t->request.packet.sound;if(t->mix->end<s_soundtime)t->mix->end=s_soundtime;
+ while(ss->samples>0&&t->mix->end<s_soundtime+MAX_RAW_SAMPLES){
+  frames=(int)(((int64_t)(MAX_RAW_SAMPLES-(t->mix->end-s_soundtime))*t->effectiveRate)/dma.speed);if(frames<=0)break;
   if(frames>ss->samples)frames=ss->samples;if(frames>(int)sizeof(raw)/(ss->info.width*ss->info.channels))frames=sizeof(raw)/(ss->info.width*ss->info.channels);bytes=frames*ss->info.width*ss->info.channels;
-  got=Sys_StreamedRead(raw,1,bytes,ss->file);if(!SCV_Current(&lease)){scvBusy=0;return 1;}if(got!=bytes){SCV_Close(i);break;}
+  if(t->source){
+   if((unsigned)bytes>t->sourceBytes-t->position){SCV_Close(i);break;}
+   memcpy(raw,t->source+t->position,bytes);t->position+=bytes;got=bytes;
+  }else got=Sys_StreamedRead(raw,1,bytes,ss->file);
+  if(!SCV_Current(&lease)){scvBusy=0;return 1;}if(got!=bytes){SCV_Close(i);break;}
   S_ByteSwapRawSamples(frames,ss->info.width,ss->info.channels,(short *)raw);
   SCV_Gains(t,&lv,&rv);
-  S_RawSamples(frames,t->effectiveRate,ss->info.width,ss->info.channels,raw,lv,rv,i);if(!SCV_Current(&lease)){scvBusy=0;return 1;}
-  s_rawpainted[i]=qtrue;ss->samples-=frames;if(!ss->samples)t->draining=1;
+  S_WriteRawSamples(frames,t->effectiveRate,ss->info.width,ss->info.channels,raw,lv,rv,
+                    t->mix->raw,&t->mix->end,&t->mix->volume);if(!SCV_Current(&lease)){scvBusy=0;return 1;}
+  ss->samples-=frames;if(!ss->samples)t->draining=1;
  }
  scvBusy=0;return 1;
 }

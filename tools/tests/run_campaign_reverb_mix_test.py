@@ -238,10 +238,44 @@ static void sources(void) {
     sclTracks[2].outputRate=dma.speed;sclTracks[2].gain=.8f;
     sclTracks[2].request.packet.sound.epoch=91;
     sclTracks[2].request.incarnation=sclIncarnation=4;sclServer=module;
+#ifdef SND_COD1_VOICE_POOL_H
+    static SCVOutput voice;
+    scvUpper = 1;
+    voice.stream = streamingSounds[1];voice.end = s_rawend[1];
+    memcpy(voice.raw,s_rawsamples[1],sizeof(voice.raw));
+    scvTracks[1].mix = &voice;
+#endif
     assert(SR_Streams(MAX_RAW_SAMPLES-15,32,1));
     for(i=0;i<20;i++)assert(sReverb.mono[i]==2*(i-10)*send);
     assert(!sReverb.mono[20]);
+#ifdef SND_COD1_VOICE_POOL_H
+    /* Both pools can carry the same numeric index. Use different signed
+     * samples to catch both omission and accidental double inclusion. */
+    sclTracks[1]=sclTracks[2];sclTracks[2].active=0;
+    for(i=0;i<20;i++)s_rawsamples[1][(MAX_RAW_SAMPLES-15+i)&(MAX_RAW_SAMPLES-1)].left=3*256;
+    memset(sReverb.mono,0,sizeof(sReverb.mono));
+    assert(SR_Streams(MAX_RAW_SAMPLES-15,32,1));
+    for(i=0;i<20;i++)assert(sReverb.mono[i]==(i-7)*send);
+    /* The private source can also be PCM with no open handle. */
+    scvTracks[1].file=voice.stream.file=0;
+    scvTracks[1].source=(unsigned char *)&voice;
+    scvTracks[1].sourceBytes=1;
     streamingSounds[1].file++;
+    memset(sReverb.mono,0,sizeof(sReverb.mono));
+    assert(SR_Streams(MAX_RAW_SAMPLES-15,32,1));
+    for(i=0;i<20;i++)assert(sReverb.mono[i]==(i-10)*send);
+    scvTracks[1].position=2;
+    assert(!SR_Streams(MAX_RAW_SAMPLES-15,32,1));
+    streamingSounds[1].file--;scvTracks[1].position=0;
+    voice.stream.kill=1;
+    memset(sReverb.mono,0,sizeof(sReverb.mono));
+    assert(SR_Streams(MAX_RAW_SAMPLES-15,32,1));
+    for(i=0;i<20;i++)assert(sReverb.mono[i]==3*send);
+    sclTracks[1].active=0;voice.stream.kill=0;voice.stream.file++;
+    puts("PASS independent wet sends with matching legacy and voice indices");
+#else
+    streamingSounds[1].file++;
+#endif
     sclTracks[2].request.incarnation++;
     assert(!SR_Streams(MAX_RAW_SAMPLES-15,32,1));
     scvTracks[1].active=sclTracks[2].active=0;

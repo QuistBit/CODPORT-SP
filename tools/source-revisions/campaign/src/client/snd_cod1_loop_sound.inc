@@ -40,14 +40,14 @@ static int SCL_SameOwner(const C1LPacket*a,const C1LPacket*b){return a->sound.ep
 static int SCL_DisplaceFinite(const C1LPacket *p){
  int i,ok;
  if(scvBusy)return 0;
- for(i=1;i<MAX_STREAMING_SOUNDS;i++){
+ for(i=1;i<=S_Cod1VoiceMixerUpper();i++){
   SCVLease before;
   const SCVTrack *track=&scvTracks[i];
   const C1NPacket *q=&track->request.packet;
   if(!SCV_Reserved(i)||q->sound.entity!=p->sound.entity||q->sound.channel!=3)continue;
   if(q->sound.epoch!=p->sound.epoch||q->generation!=p->generation||
      track->request.incarnation!=scvIncarnation||scvModule!=sclServer||scvEpoch!=p->sound.epoch||
-     !track->file||streamingSounds[i].file!=track->file)return 0;
+     !SCV_SourceActive(track))return 0;
   before=SCV_Lease();
   if(!SCV_Current(&before))return 0;
   scvBusy=1;
@@ -154,14 +154,14 @@ int S_Cod1LoopStream(const struct cod1LoopStreamRequest_s*input){
   }else if(!C1L_ResolveDraws(&r.packet.range,&r.packet.range,0,g,v,&p))goto done;
   gain=p.gain;pitch=p.pitch;
  }
- slot=replace;for(i=MAX_STREAMING_SOUNDS-1;!slot&&i>0;i--)if(!SCA_Reserved(i)&&!SCV_Reserved(i)&&!SCL_Reserved(i)&&!streamingSounds[i].file)slot=i;if(!slot)goto done;
+ slot=replace;for(i=MAX_STREAMING_SOUNDS-1;!slot&&i>0;i--)if(!SCA_Reserved(i)&&!SCL_Reserved(i)&&!streamingSounds[i].file)slot=i;if(!slot)goto done;
  length=FS_FOpenFileRead(r.packet.sound.path,&file,qtrue);l.file=file;if(!file||length<44||!SCL_Current(&l))goto done;
  io.user=&l;io.current=SCL_Current;io.read_at=SCL_ReadAt;if(!C1V_Inspect(&io,(uint32_t)length,&pcm)||!SCL_Current(&l))goto done;
  rate=(int)((double)pcm.rate*pitch+.5);if(rate<1000||rate>768000||!SCL_Position(&l,pcm.offset)||!SCL_Current(&l))goto done;
  memset(&pending,0,sizeof(pending));pending.file=file;pending.info.format=1;pending.info.channels=pcm.channels;pending.info.width=pcm.width;pending.info.rate=pcm.rate;pending.info.samples=pcm.frames;pending.samples=pcm.frames;pending.entnum=r.packet.sound.entity;pending.channel=r.packet.sound.channel==3?CHAN_VOICE:CHAN_AUTO;Q_strncpyz(pending.name,r.packet.sound.path,sizeof(pending.name));
  begun=1;Sys_BeginStreamedFile(file,0x10000);if(!SCL_Current(&l))goto done;
  if(replace){after=sclRevision;if(!SCL_Close(replace)||sclRevision!=after+1)goto done;l.revision=sclRevision;}
- if(!SCL_Current(&l)||SCA_Reserved(slot)||SCV_Reserved(slot)||SCL_Reserved(slot)||streamingSounds[slot].file)goto done;
+ if(!SCL_Current(&l)||SCA_Reserved(slot)||SCL_Reserved(slot)||streamingSounds[slot].file)goto done;
  streamingSounds[slot]=pending;s_rawend[slot]=s_soundtime;s_rawpainted[slot]=0;
  t=sclTracks+slot;memset(t,0,sizeof(*t));t->active=t->begun=1;t->file=file;t->pcm=pcm;t->request=r;t->gain=gain;t->effectiveRate=rate;t->outputRate=dma.speed;t->lastClock=s_soundtime;sclLastSequence[r.packet.sound.entity]=r.packet.sound.sequence;sclDeferredFrame[r.packet.sound.entity]=0;++numStreamingSounds;file=0;begun=0;ok=1;
  done:if(file){if(begun)Sys_EndStreamedFile(file);FS_FCloseFile(file);}after=sclRevision;Sys_LeaveCriticalSection(lock);if(after!=sclRevision||!SCL_Current(&l))ok=0;sclBusy=0;return ok;

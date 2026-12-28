@@ -16,10 +16,11 @@
 #include "AL/alext.h"
 #include "al_eal/EalMan.h"
 #include "snd_al_lab.h"
+#include "snd_cod1_voice_pool.h"
 static_assert(sizeof(EAXListenerProperties)==112,"EAX3 listener ABI required");
 static_assert(sizeof(EAXSourceProperties)==72,"EAX3 source ABI required");
 namespace {
-constexpr int NVOICE=224,NSTREAM=12;
+constexpr int NVOICE=224,NSTREAM=SCV_LEGACY+SCV_CAPACITY;
 HMODULE dll;ALCdevice *device;ALCcontext *context;int sampleRate;void(*logger)(const char*);
 bool active=false,faulted=false,effects=true,haveData=false,defaultOnly=false;int environment=-999,loopFrame=0;
 long long rendered=0;int started=0,streamed=0,errors=0;std::string description,mapName;

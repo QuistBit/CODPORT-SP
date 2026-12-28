@@ -80,6 +80,7 @@ static void S_Cod1ReverbFrame(unsigned now){(void)now;}
 static int ALab_MonotonicClock(void){return 0;}
 static int ALab_Active(void){return 0;}
 static void ALab_Skip(int n){(void)n;}
+static int S_Cod1VoiceMixerUpper(void){return 1;}
 static int SCV_Reserved(int i){return i==1;}
 static int SCV_Tick(int i){++ticks;return 1;}
 static void S_ScanChannelStarts(void){}

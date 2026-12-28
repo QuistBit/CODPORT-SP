@@ -32,12 +32,20 @@ void S_AL_RenderBlock(portable_samplepair_t *paint,int frames){
   if(ALab_NeedsVoice(slot,loop->sfx,0))pcm=S_AL_PCM(loop->sfx);
   ALab_Voice(slot,loop->sfx,0,pcm,loop->sfx->soundLength,dma.speed,1,loop->origin,0,1,gain,1,s_paintedtime%loop->sfx->soundLength);if(pcm)Hunk_FreeTempMemory(pcm);
  }ALab_EndLoops();
- for(i=0;i<MAX_STREAMING_SOUNDS;i++){streamingSound_t *ss=&streamingSounds[i];int spatial=(SCV_Reserved(i)||SCL_Reserved(i)||ss->attenuation)&&ss->entnum>=0&&ss->entnum<MAX_GENTITIES;int local=!spatial||ss->entnum==listener_number;int channels=alLabRawChannels[i]==2?2:1;float gain;const float *origin=spatial?snd.entityPositions[ss->entnum]:listener_origin;
-  if(SCV_Reserved(i))origin=SCV_Origin(&scvTracks[i]);
+ for(i=0;i<MAX_STREAMING_SOUNDS;i++){streamingSound_t *ss=&streamingSounds[i];int spatial=(SCL_Reserved(i)||ss->attenuation)&&ss->entnum>=0&&ss->entnum<MAX_GENTITIES;int local=!spatial||ss->entnum==listener_number;int channels=alLabRawChannels[i]==2?2:1;float gain;const float *origin=spatial?snd.entityPositions[ss->entnum]:listener_origin;
   /* Spatial stereo stays unsupported: let the adapter retain the base mix,
    * rather than silently dropping its right channel. */
   gain=local?(float)s_rawVolume[i].left/256*(channels==1?1.41421356f:1):(float)(s_rawVolume[i].left+s_rawVolume[i].right)/256*.70710678f;
   ALab_Stream(i,s_paintedtime,s_rawend[i],(int*)s_rawsamples[i],MAX_RAW_SAMPLES-1,channels,origin,local,spatial,gain);
+ }
+ for(i=1;i<=S_Cod1VoiceMixerUpper();i++){
+  const SCVOutput *v=S_Cod1VoiceMixerAt(i);
+  if(v){
+   int local=v->stream.entnum==listener_number,channels=v->stream.info.channels;
+   float gain=local?(float)v->volume.left/256*(channels==1?1.41421356f:1):(float)(v->volume.left+v->volume.right)/256*.70710678f;
+   ALab_Stream(SCV_LEGACY+i-1,s_paintedtime,v->end,(const int*)v->raw,MAX_RAW_SAMPLES-1,
+               channels,SCV_Origin(&scvTracks[i]),local,1,gain);
+  }
  }
  if(loadedOutput)ALab_Render((int*)paint,frames);
  else ALab_Skip(frames); /* keep base PCM this block, advance existing AL clock */
