@@ -1,0 +1,144 @@
+{
+  "branch": "optimization/native-game-runtime",
+  "source": "159ef9592a3fe45f1762d7d9cad50d8bfe5c3e0f",
+  "checkout_during_build": "159ef9592a3fe45f1762d7d9cad50d8bfe5c3e0f",
+  "staged_sources": {
+    "count": 137,
+    "differences": []
+  },
+  "profile_map": {
+    "bytes": 39129,
+    "sha256": "aa19e1e2445b71dac3770f2cb51c7998d12bb701573ced903c6c1a423233df9c"
+  },
+  "observer": {
+    "cg_draw.c": [
+      "368151be8c044024d8706e70c875aab5b793f0d233bfb4471c7c2397b9a9b295",
+      "0874512713716099e8861ad3601febc25c324c06f4946ccbffadbef40873afb6"
+    ],
+    "cg_view.c": [
+      "e89c0c057cfb75526c80220e5d79be6f7d3afa6d24d0309e26ac003a0e770262",
+      "9cf04baff53ebfcf19e5ac57d2a8c565f55c21918b39c6bb96fcc9e5d2fb7285"
+    ],
+    "route": {
+      "bytes": 7829,
+      "sha256": "096cbe8c1d78e8564945a8ea3224bd52ed3f917634afc264257b803e3b091667"
+    }
+  },
+  "modules": {
+    "cgamex86.dll": {
+      "bytes": 1372160,
+      "sha256": "3449d28fd317c4db7d99519c65fb56862715e20d0629bca7e80f0bcf8a90d0f3"
+    },
+    "libgallium_wgl.dll": {
+      "bytes": 52116480,
+      "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887"
+    },
+    "opengl32.dll": {
+      "bytes": 105472,
+      "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc"
+    },
+    "qagamex86.dll": {
+      "bytes": 5712896,
+      "sha256": "5dbae9279468bdd0a0bd836fed76d227e8112afffbba805b1172cfc200895d50"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+    },
+    "WolfSP.exe": {
+      "bytes": 2263552,
+      "sha256": "37a140fa121e1f72f7427b947ba42ebfd4eab372a016f10830cc8be1ff8640e1"
+    }
+  },
+  "console": {
+    "bytes": 743008,
+    "sha256": "9ed14afb9759bec82cbeb7d1a1d101594c7e84c01ae54070d2d485169e5df4a1"
+  },
+  "trace": {
+    "bytes": 28986343,
+    "sha256": "cd0be759bac75387780baeac0317b1d61b7abc6e5e667d0551ba84f502cdde71"
+  },
+  "settings": {
+    "r_cod1NativeXModel": "0",
+    "com_maxfps": "85",
+    "r_picmip": "2",
+    "r_mode": "3",
+    "r_fullscreen": "0",
+    "logfile": "1",
+    "com_introplayed": "1",
+    "com_recommendedSet": "1",
+    "r_allowSoftwareGL": "1",
+    "r_ignorehwgamma": "1",
+    "sv_fps": "20",
+    "g_skill": "1",
+    "g_debugMove": "1",
+    "ab_seed": "2003",
+    "ab_replay": "dawnville",
+    "ui_e0337ClickPregame": "1",
+    "sv_gscTickProfile": "1",
+    "com_speeds": "1",
+    "ab_profile": "1",
+    "ab_from": "2500",
+    "ab_until": "32500",
+    "ab_exit": "1"
+  },
+  "renderer": "llvmpipe (LLVM 23.1.6, 256 bits)",
+  "mode": "3, 640 x 480 windowed hz:60",
+  "audio": "Initialize=0x88780078",
+  "god": true,
+  "pregame": 1,
+  "observed": {
+    "observations": 1329,
+    "sha256": "8abf5169da194014f54ef157359988b451b1fbeb2b36f6de006b323c2d71498d",
+    "slots": {
+      "218": {
+        "observations": 175,
+        "first_ms": 1400,
+        "last_ms": 32500,
+        "first_moved_over_25_ms": 8000
+      },
+      "219": {
+        "observations": 108,
+        "first_ms": 1400,
+        "last_ms": 32500,
+        "first_moved_over_25_ms": 4500
+      },
+      "221": {
+        "observations": 63,
+        "first_ms": 1400,
+        "last_ms": 12000,
+        "first_moved_over_25_ms": 4500
+      },
+      "222": {
+        "observations": 623,
+        "first_ms": 1400,
+        "last_ms": 32500,
+        "first_moved_over_25_ms": null
+      },
+      "266": {
+        "observations": 175,
+        "first_ms": 1400,
+        "last_ms": 32500,
+        "first_moved_over_25_ms": 8500
+      },
+      "385": {
+        "observations": 185,
+        "first_ms": 1400,
+        "last_ms": 32500,
+        "first_moved_over_25_ms": 9000
+      }
+    }
+  },
+  "placed": 6,
+  "returned": 6,
+  "resources": 9,
+  "hooks": 113,
+  "natural_script_stop": false,
+  "oracle": "aggregate only, unreported motion cannot be inferred",
+  "map": "dawnville",
+  "replay_selector": "1ff5f4426887f6c3e0db559c0b7600f2566feecb",
+  "god_prior_tick_ms": 3050,
+  "god_next_tick_ms": 3100,
+  "controlled_clock": false,
+  "verdict": "BEHAVIOR_TRACE_ONLY"
+}

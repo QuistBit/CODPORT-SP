@@ -1,0 +1,121 @@
+{
+  "schema": "actor-loose-audio-probe-v1",
+  "base": "12569cc982fd6d8a551d2d31c6a4a2687d2aae20",
+  "observation": "SYNTHETIC_OVERLAP_LOAD",
+  "decision": "REJECT",
+  "input": {
+    "bytes": 48535,
+    "sha256": "6194a5b2c2b60af1ec33ae940f708e0995638873fe3fb269e5365da50fc23b08"
+  },
+  "source": "MSVC x86 /O2 /MT, synthetic CSV+WAV lengths, search_ms includes fclose and positive checks, list_ms includes three directory scans, no ZIP",
+  "settings": {
+    "action": "measure",
+    "samples": 131,
+    "rounds": 10,
+    "cases": [
+      0,
+      2,
+      3
+    ],
+    "tag": "b"
+  },
+  "sha256": "7f4bcdb45ec043ed94e032791206f426f9d3efab8fe6c5e598fcf7bd5179e341",
+  "median_ms_scaled_to_557_events": {
+    "base_hit": {
+      "fopen": {
+        "search_ms": 364.124,
+        "list_ms": 104.854,
+        "median_delta": 0.0,
+        "wins": 0
+      },
+      "attributes": {
+        "search_ms": 585.779,
+        "list_ms": 109.284,
+        "median_delta": -220.706,
+        "wins": 0
+      },
+      "access": {
+        "search_ms": 602.593,
+        "list_ms": 109.447,
+        "median_delta": -197.646,
+        "wins": 0
+      },
+      "descriptor": {
+        "search_ms": 367.76,
+        "list_ms": 109.674,
+        "median_delta": -8.988,
+        "wins": 3
+      },
+      "attributes_after_miss": {
+        "search_ms": 421.251,
+        "list_ms": 112.246,
+        "median_delta": -20.531,
+        "wins": 3
+      }
+    },
+    "home_hit": {
+      "fopen": {
+        "search_ms": 241.454,
+        "list_ms": 111.198,
+        "median_delta": 0.0,
+        "wins": 0
+      },
+      "attributes": {
+        "search_ms": 439.568,
+        "list_ms": 116.338,
+        "median_delta": -191.356,
+        "wins": 0
+      },
+      "access": {
+        "search_ms": 422.895,
+        "list_ms": 110.843,
+        "median_delta": -185.79,
+        "wins": 0
+      },
+      "descriptor": {
+        "search_ms": 229.603,
+        "list_ms": 105.786,
+        "median_delta": 6.793,
+        "wins": 6
+      },
+      "attributes_after_miss": {
+        "search_ms": 249.694,
+        "list_ms": 114.226,
+        "median_delta": -7.583,
+        "wins": 4
+      }
+    },
+    "no_parent": {
+      "fopen": {
+        "search_ms": 223.665,
+        "list_ms": 29.984,
+        "median_delta": 0.0,
+        "wins": 0
+      },
+      "attributes": {
+        "search_ms": 309.705,
+        "list_ms": 34.936,
+        "median_delta": -88.142,
+        "wins": 0
+      },
+      "access": {
+        "search_ms": 338.233,
+        "list_ms": 35.492,
+        "median_delta": -115.743,
+        "wins": 0
+      },
+      "descriptor": {
+        "search_ms": 246.445,
+        "list_ms": 32.443,
+        "median_delta": -29.33,
+        "wins": 2
+      },
+      "attributes_after_miss": {
+        "search_ms": 285.39,
+        "list_ms": 33.674,
+        "median_delta": -65.594,
+        "wins": 0
+      }
+    }
+  }
+}

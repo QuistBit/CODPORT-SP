@@ -1,0 +1,187 @@
+{
+  "schema": "actor-loose-audio-probe-v1",
+  "base": "12569cc982fd6d8a551d2d31c6a4a2687d2aae20",
+  "observation": "SYNTHETIC_ISOLATED",
+  "decision": "REJECT",
+  "input": {
+    "bytes": 42104,
+    "sha256": "460591eaf6fb87c82bd53d76241e5ac7e72822a1b901ce803d3018d7f8a63725"
+  },
+  "source": "MSVC x86 /O2 /MT, synthetic CSV+WAV lengths, search_ms includes fclose and positive checks, list_ms includes three directory scans, no ZIP",
+  "settings": {
+    "action": "measure",
+    "samples": 67,
+    "rounds": 5,
+    "cases": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "tag": "a"
+  },
+  "sha256": "7f4bcdb45ec043ed94e032791206f426f9d3efab8fe6c5e598fcf7bd5179e341",
+  "median_ms_scaled_to_557_events": {
+    "base_hit": {
+      "fopen": {
+        "search_ms": 369.289,
+        "list_ms": 106.463,
+        "median_delta": 0.0,
+        "wins": 0
+      },
+      "attributes": {
+        "search_ms": 636.658,
+        "list_ms": 111.807,
+        "median_delta": -267.37,
+        "wins": 0
+      },
+      "access": {
+        "search_ms": 666.291,
+        "list_ms": 115.486,
+        "median_delta": -321.68,
+        "wins": 0
+      },
+      "descriptor": {
+        "search_ms": 370.338,
+        "list_ms": 109.65,
+        "median_delta": -1.049,
+        "wins": 2
+      },
+      "attributes_after_miss": {
+        "search_ms": 452.767,
+        "list_ms": 120.049,
+        "median_delta": -108.156,
+        "wins": 1
+      }
+    },
+    "empty_directory": {
+      "fopen": {
+        "search_ms": 205.213,
+        "list_ms": 65.27,
+        "median_delta": 0.0,
+        "wins": 0
+      },
+      "attributes": {
+        "search_ms": 208.619,
+        "list_ms": 62.307,
+        "median_delta": -5.199,
+        "wins": 1
+      },
+      "access": {
+        "search_ms": 243.054,
+        "list_ms": 67.708,
+        "median_delta": -40.264,
+        "wins": 1
+      },
+      "descriptor": {
+        "search_ms": 200.017,
+        "list_ms": 64.404,
+        "median_delta": 3.228,
+        "wins": 3
+      },
+      "attributes_after_miss": {
+        "search_ms": 217.808,
+        "list_ms": 68.992,
+        "median_delta": -23.549,
+        "wins": 1
+      }
+    },
+    "home_hit": {
+      "fopen": {
+        "search_ms": 212.121,
+        "list_ms": 97.402,
+        "median_delta": 0.0,
+        "wins": 0
+      },
+      "attributes": {
+        "search_ms": 383.613,
+        "list_ms": 101.366,
+        "median_delta": -164.103,
+        "wins": 0
+      },
+      "access": {
+        "search_ms": 384.199,
+        "list_ms": 100.478,
+        "median_delta": -171.405,
+        "wins": 0
+      },
+      "descriptor": {
+        "search_ms": 206.709,
+        "list_ms": 100.578,
+        "median_delta": -6.142,
+        "wins": 2
+      },
+      "attributes_after_miss": {
+        "search_ms": 207.3,
+        "list_ms": 97.572,
+        "median_delta": -6.946,
+        "wins": 2
+      }
+    },
+    "mixed": {
+      "fopen": {
+        "search_ms": 295.616,
+        "list_ms": 109.266,
+        "median_delta": 0.0,
+        "wins": 0
+      },
+      "attributes": {
+        "search_ms": 399.874,
+        "list_ms": 109.798,
+        "median_delta": -97.02,
+        "wins": 0
+      },
+      "access": {
+        "search_ms": 420.976,
+        "list_ms": 107.462,
+        "median_delta": -115.085,
+        "wins": 0
+      },
+      "descriptor": {
+        "search_ms": 270.698,
+        "list_ms": 106.349,
+        "median_delta": 5.574,
+        "wins": 4
+      },
+      "attributes_after_miss": {
+        "search_ms": 358.979,
+        "list_ms": 104.727,
+        "median_delta": -53.016,
+        "wins": 0
+      }
+    },
+    "no_parent": {
+      "fopen": {
+        "search_ms": 205.354,
+        "list_ms": 32.575,
+        "median_delta": 0.0,
+        "wins": 0
+      },
+      "attributes": {
+        "search_ms": 295.815,
+        "list_ms": 33.526,
+        "median_delta": -48.232,
+        "wins": 0
+      },
+      "access": {
+        "search_ms": 263.515,
+        "list_ms": 28.014,
+        "median_delta": -49.625,
+        "wins": 1
+      },
+      "descriptor": {
+        "search_ms": 240.875,
+        "list_ms": 29.319,
+        "median_delta": -1.47,
+        "wins": 2
+      },
+      "attributes_after_miss": {
+        "search_ms": 254.532,
+        "list_ms": 30.594,
+        "median_delta": -50.275,
+        "wins": 1
+      }
+    }
+  }
+}
