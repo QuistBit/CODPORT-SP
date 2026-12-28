@@ -124,7 +124,7 @@
       },
       {
         "hot": true,
-        "anchor": "if(consumed&&returned.kind==V_LEVEL)return rfail(r,line,\"whole level result is unsupported\");",
+        "anchor": "if(!script_return_value_valid(r,&returned,consumed,line))return 0;",
         "after": " if(!local){C1PERF_WORK(\"guard_call_return_out\",1);}"
       },
       {

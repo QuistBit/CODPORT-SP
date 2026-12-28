@@ -171,6 +171,9 @@ static int stack_call(GscRuntime *r, Task *task, Frame *f, StackFrame *frame,
     if (method && !(binding == GSC_RECEIVER_TARGET_ENTITY_NATIVE && !script &&
         actor_spawn_native_descriptor(descriptor) && self.kind != V_ENTITY) &&
         !state_receiver(r, &self, line)) return 0;
+    /* Successful validation of the requested receiver can also retire
+     * an enclosing self. Never dispatch through a cancelled continuation. */
+    if (task->status == TASK_DEAD) return 1;
     if (script && !thread) {
         const StackValue *top_arg = actuals ? &s->values[first] : NULL;
         if (!push_frame_cells(r, task, target, top_arg, argc, &self, line)) return 0;
@@ -200,7 +203,11 @@ static int stack_call(GscRuntime *r, Task *task, Frame *f, StackFrame *frame,
     } else return rfail(r, line, "unknown linked method binding");
     if (task->status == TASK_DEAD) return 1;
     stack_truncate(s, first);
-    return !e || stack_push(r, s, &result, line);
+    if (e && !stack_push(r, s, &result, line)) return 0;
+    /* Publish the result into an owned operand before reentering a host
+     * validator. An import or inline child can retire an enclosing self
+     * distinct from both its receiver and the root certificate. */
+    return task->status != TASK_READY || refresh_state_context(r, task);
 }
 
 static int stack_deliver_event(GscRuntime *r, Task *task, Frame *frame,
@@ -584,14 +591,25 @@ static int run_task_stack(GscRuntime *r, Task *task, int *budget) {
         case SB_RETURN: {
             int base = frame->base, deliver = frame->wants_result;
             if (s->count != base + (arg != 0)) return rfail(r, line, "unbalanced return stack");
+            /* A pop erases the callee's self. Check its ownership while all
+             * callers and the returned operand are still present. */
+            if (!refresh_state_context(r, task)) return 0;
+            if (task->status == TASK_DEAD) break;
+            if (arg) {
+                int consumed = task->depth == 1 ? task->initial_thread_result != NULL : deliver;
+                if (!stack_value_read(s->strings, &s->values[base], &out))
+                    return rfail(r, line, "invalid returned operand");
+                if (!script_return_value_valid(r, &out, consumed, line)) return 0;
+            }
             /* The return value is already at the caller's next operand slot.
              * Keep it rooted there through the genuine postinit callback. */
             if (!r243_pop_normal_frame(r, task, line)) return 0;
             if (task->status == TASK_DEAD) break;
             if (!task->depth) {
                 if (task->initial_thread_result && !task->context_retired) {
-                    if (arg) stack_value_read(s->strings, &s->values[base], task->initial_thread_result);
-                    else memset(task->initial_thread_result, 0, sizeof(*task->initial_thread_result));
+                    if (!arg) memset(task->initial_thread_result, 0, sizeof(*task->initial_thread_result));
+                    else if (!stack_value_read(s->strings, &s->values[base], task->initial_thread_result))
+                        return rfail(r, line, "invalid inline thread result");
                 }
                 stack_truncate(s, base);
                 task->status = TASK_DEAD;

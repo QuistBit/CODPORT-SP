@@ -1172,6 +1172,23 @@ static int results_eval_data(GscRuntime *r,Task *task,Frame *f,int expression,Va
     *entryRead=0;
     return results_eval_continuation(r,task,f,expression,out,line,budget,checked,entryRead);
 }
+/* Script identity policy shared by the two interpreters. These are local
+ * checks, not a proof of live self or of a receiver's allocation. A value
+ * returned to a statement is discarded. Animation owners and metadata
+ * have additional restrictions even when the caller ignores the result. */
+static int script_return_value_valid(GscRuntime *r,const Value *value,int consumed,int line) {
+    if(animation_namespace_kind(value->kind)&&!animation_namespace_value_valid(r,value))return rfail(r,line,"invalid returned animation metadata");
+    if(value->kind==V_ANIMATION&&!animation_value_valid(r,value))return rfail(r,line,"invalid returned animation reference");
+    if(consumed&&value->kind==V_FUNCTION&&!function_value_valid(r,value))return rfail(r,line,"invalid returned function reference");
+    if(consumed&&value->kind==V_ARRAY&&!array_value_valid(r,value->array))return rfail(r,line,"invalid returned array");
+    if(consumed&&value->kind==V_STRUCT&&!struct_value_valid(r,value))return rfail(r,line,"invalid returned structure");
+    if(consumed&&value->kind==V_HUDELEM&&!hud_value_valid(r,value))return rfail(r,line,"invalid returned HUD element");
+    if(consumed&&value->kind==V_VEHICLE_NODE&&!vehicle_node_value_valid(r,value))return rfail(r,line,"invalid returned vehicle-node identity");
+    if(consumed&&value->kind==V_NODE&&!node_value_valid(r,value))return rfail(r,line,"invalid returned node identity");
+    if(value->kind==V_ANIM)return rfail(r,line,"whole anim owner return is unsupported");
+    if(consumed&&value->kind==V_LEVEL)return rfail(r,line,"whole level result is unsupported");
+    return 1;
+}
 static int results_return(GscRuntime *r,Task *task,const Value *value,int line,int entryRead,int *nextRead) {
     int ordinary;
     *nextRead=0;
@@ -1186,16 +1203,7 @@ static int results_return(GscRuntime *r,Task *task,const Value *value,int line,i
         (returned.kind==V_UNDEFINED||returned.kind==V_NUMBER||
          returned.kind==V_STRING||returned.kind==V_VECTOR);
     if(!local&&!results_guard(r,task,line))return 0;
-    if(animation_namespace_kind(returned.kind)&&!animation_namespace_value_valid(r,&returned))return rfail(r,line,"invalid returned animation metadata");
-    if(returned.kind==V_ANIMATION&&!animation_value_valid(r,&returned))return rfail(r,line,"invalid returned animation reference");
-    if(consumed&&returned.kind==V_FUNCTION&&!function_value_valid(r,&returned))return rfail(r,line,"invalid returned function reference");
-    if(consumed&&returned.kind==V_ARRAY&&!array_value_valid(r,returned.array))return rfail(r,line,"invalid returned array");
-    if(consumed&&returned.kind==V_STRUCT&&!struct_value_valid(r,&returned))return rfail(r,line,"invalid returned structure");
-    if(consumed&&returned.kind==V_HUDELEM&&!hud_value_valid(r,&returned))return rfail(r,line,"invalid returned HUD element");
-    if(consumed&&returned.kind==V_VEHICLE_NODE&&!vehicle_node_value_valid(r,&returned))return rfail(r,line,"invalid returned vehicle-node identity");
-    if(consumed&&returned.kind==V_NODE&&!node_value_valid(r,&returned))return rfail(r,line,"invalid returned node identity");
-    if(returned.kind==V_ANIM)return rfail(r,line,"whole anim owner return is unsupported");
-    if(consumed&&returned.kind==V_LEVEL)return rfail(r,line,"whole level result is unsupported");
+    if(!script_return_value_valid(r,&returned,consumed,line))return 0;
     if(!local&&!results_guard(r,task,line))return 0;
     /* A new pending slot starts zeroed by ResultsTask allocation. On
      * normal return clear it here before any pop callback. A later push
