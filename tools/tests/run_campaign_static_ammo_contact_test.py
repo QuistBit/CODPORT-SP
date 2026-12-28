@@ -52,6 +52,7 @@ def source():
         "BODY": routine(life, "static int LiveItemFinite(") +
                 part(life, "static int LiveItemRefEqual(", "static int LiveItemOriginalOwner(") +
                 part(life, "int G_Cod1ItemLifecycleOwns(", "static int LiveItemBodyWithCurrentRegistry(") +
+                routine(life, "static int LiveItemBodyWithCurrentRegistry(") +
                 routine(life, "static int ScriptItemBody(") +
                 routine(life, "static int LiveItemClass(") +
                 routine(life, "static void LiveItemPose(") +
@@ -59,6 +60,11 @@ def source():
                 routine(life, "int G_Cod1ItemLifecycleSpawn("),
         "READER": item[item.index('#include "../g_cod1_contact_world.h"'):].split("\n", 1)[1],
         "DELETE": part(delete, "typedef struct {", "static int DeleteItemBefore("),
+        "AMMO": (part(nav, "typedef struct {uint64_t selection,registry;GscEntityRef ref;unsigned nextSlot;}", "static struct {uint64_t serial,receipt,epoch;") +
+                 "static struct {int busy,cancelled,count,now;uint64_t epoch;C1NWAmmoRead ammo;} cod1NavigationWorld;\n" +
+                 routine(nav, "static uint64_t C1NW_AmmoNext(") +
+                 routine(nav, "static unsigned C1NW_AmmoTarget(") +
+                 routine(nav, "int G_Cod1NavigationAmmoClaim(")),
         "NAV": part(nav, " else if(e->s.eType==ET_ITEM && !e->cod1DroppedAmmo", " else if(G_Cod1ActorPathRead("),
         "CONTACT": part(area, "static int Cod1ContactRow(", " if(r->present&&r->birth==3"),
     }
@@ -89,7 +95,7 @@ typedef struct {int itemIndex,weaponIndex,clipOnly;} cod1AmmoRegistryBinding_t;
 typedef struct {
  int weaponCount;unsigned registryRevision;
  cod1AmmoRegistryBinding_t bindings[2];
- struct {int familyRoot;struct {int clipOnly;}pickup;}weapons[44];
+ struct {int familyRoot;struct {int clipOnly;}pickup;}weapons[49];
 }cod1AmmoRegistryReceipt_t;
 typedef struct {int dummy;}cod1ItemLifecycleServices_t;
 @RECORD@
@@ -142,6 +148,8 @@ const cwDef_t *CW_Get(int i){
  ++tableReads;assert(i>=0&&i<CW_MAX_DEFS);
  return i==missing?NULL:&defs[i];
 }
+static unsigned cwRevision=2;
+unsigned CW_RegistryRevision(void){return cwRevision;}
 static int carCurrentCache,cod1PreparedItems,cod1PreparedBegin,cod1PreparedItemSerial;
 static int cod1AmmoInventoryGuard,cod1AmmoInventorySerial,cod1PlayerFreezeOwners[1];
 static int cod1PlayerNativeBusy,cod1PlayerNativeCancelled,cod1EntityLinkCancelled;
@@ -225,12 +233,19 @@ enum {C1NW_SCRIPT_ITEM=21,C1CW_IMMEDIATE_ITEM=14};
 @CONTACT@
  return 0;
 }
-static int navigation(unsigned slot,unsigned mask,C1NWRow*out){
+@AMMO@
+static int navigationRun(unsigned slot,unsigned mask,C1NWRow*out,C1NWAmmoRead*walk){
+ C1NWAmmoRead ammo={0};
  C1PathEntityRecord*r=cod1PathEntities+slot;gentity_t*e=g_entities+slot;C1NWRow v={0};
+ if(walk)ammo=*walk;
  if(!G_Cod1EntityCapture(e,&v.ref))return 0;
+ if(!v.ref.generation)return 0;
 @NAV@
  else return 0;
- *out=v;return 1;
+ *out=v;if(walk)*walk=ammo;return 1;
+}
+static int navigation(unsigned slot,unsigned mask,C1NWRow*out){
+ return navigationRun(slot,mask,out,NULL);
 }
 static void deny(GscEntityRef ref){
  C1CWItem item,old;
@@ -252,6 +267,131 @@ static C1CWItem agree(GscEntityRef ref){
  assert(!memcmp(&item,&value,sizeof(item))&&registryReads==before+2);
  assert(tableReads==tableCount&&!rangeReads);
  return value;
+}
+/* Both slot owners still authorize every read. Only the complete CW
+ * registry walk can be shared inside one uninterrupted sweep. */
+static void staticRun(GscEntityRef ref){
+ C1NWRow row;C1NWAmmoRead run,valid;
+ enum { END=SLOT+3 };
+ const int oldCount=level.num_entities;
+ const uint64_t oldSerial=cod1LiveItemSerial;
+ unsigned m,i;
+ level.num_entities=END+1;
+ cod1NavigationWorld.epoch=ref.epoch;cod1NavigationWorld.busy=1;
+ cod1NavigationWorld.now=level.time;cod1NavigationWorld.count=level.num_entities;
+ for(i=SLOT+1;i<=END;i++){
+  Cod1LiveItem*r=cod1LiveItems.rows+i;
+  *r=cod1LiveItems.rows[SLOT];r->entity.slot=i;r->serial=++cod1LiveItemSerial;
+  cod1EntityGeneration[i]=ref.generation;
+  g_entities[i]=g_entities[SLOT];g_entities[i].s.number=i;
+ }
+ for(m=0;m<2;m++){
+  const unsigned mask=m?0x2820011:0x820011;
+  for(unsigned pass=0;pass<3;pass++){
+   int before=registryReads;
+   run=(C1NWAmmoRead){0};tableReads=0;
+   for(i=SLOT;i<=END;i++){
+    assert(navigationRun(i,mask,&row,&run)&&row.itemSerial==cod1LiveItems.rows[i].serial);
+    assert(registryReads==before+1&&tableReads==(int)(i-SLOT+1)*tableCount);
+    assert(!cod1NavigationWorld.ammo.selection);
+   }
+   assert(navigation(SLOT,mask,&row)&&registryReads==before+2);
+  }
+  run=(C1NWAmmoRead){0};
+  assert(navigationRun(SLOT,mask,&row,&run)&&run.selection);valid=run;
+  /* A fresh sweep revalidates the registry even with identical counters.
+   * A different owner or publication cannot redeem the preceding run. */
+  registryCurrent=0;
+  assert(!navigation(SLOT,mask,&row));
+  run.selection++;
+  assert(!navigationRun(SLOT+1,mask,&row,&run)&&!cod1NavigationWorld.ammo.selection);
+  run=valid;run.registry++;
+  assert(!navigationRun(SLOT+1,mask,&row,&run)&&!cod1NavigationWorld.ammo.selection);
+  run=valid;++cwRevision;
+  assert(!navigationRun(SLOT+1,mask,&row,&run)&&!cod1NavigationWorld.ammo.selection);
+  --cwRevision;--tableCount;
+  assert(!navigationRun(SLOT+1,mask,&row,&run)&&!cod1NavigationWorld.ammo.selection);
+  ++tableCount;
+  run=valid;cod1NavigationWorld.cancelled=1;
+  assert(!navigationRun(SLOT+1,mask,&row,&run));
+  cod1NavigationWorld.cancelled=0;cod1NavigationWorld.busy=0;
+  assert(!navigationRun(SLOT+1,mask,&row,&run));cod1NavigationWorld.busy=1;
+  ++cod1NavigationWorld.epoch;assert(!navigationRun(SLOT+1,mask,&row,&run));--cod1NavigationWorld.epoch;
+  ++cod1NavigationWorld.now;assert(!navigationRun(SLOT+1,mask,&row,&run));--cod1NavigationWorld.now;
+  ++cod1NavigationWorld.count;assert(!navigationRun(SLOT+1,mask,&row,&run));--cod1NavigationWorld.count;
+  run=valid;++run.ref.epoch;assert(!navigationRun(SLOT+1,mask,&row,&run));
+  run=valid;++run.ref.generation;assert(!navigationRun(SLOT+1,mask,&row,&run));
+  run=valid;assert(!navigationRun(SLOT,mask,&row,&run));
+  for(i=0;i<5;i++){
+   gentity_t e=g_entities[SLOT];
+   C1PathEntityRecord p={0};
+   run=valid;
+   if(!i)e.s.eType=ET_GENERAL;
+   if(i==1)e.neverFree=1;
+   if(i==2)e.cod1DroppedAmmo=1;
+   if(i==3)e.r.contents=0;
+   GscEntityRef next=ref;++next.slot;
+   if(i==4){p.present=1;p.entity=next;}
+   assert(!C1NW_AmmoNext(&run,&e,&p,&next)&&!run.selection);
+   assert(!navigationRun(SLOT+1,mask,&row,&run));
+  }
+  /* An alternative terminal handler consumes the preceding eligibility
+   * even when it never dispatches the contact reader. */
+  {
+   GscEntityRef next=ref;C1PathEntityRecord p={0};
+   ++next.slot;run=valid;
+   assert(C1NW_AmmoNext(&run,g_entities+next.slot,&p,&next)&&!run.selection);
+   assert(!navigationRun(SLOT+2,mask,&row,&run));
+  }
+  registryCurrent=1;
+  run=valid;missing=tableCount-1;assert(!navigationRun(SLOT+1,mask,&row,&run));
+  missing=-1;assert(!cod1NavigationWorld.ammo.selection);
+  ++g_entities[SLOT+1].count;
+  assert(!navigationRun(SLOT+1,mask,&row,&run));--g_entities[SLOT+1].count;
+  ++cod1EntityGeneration[SLOT+1];
+  assert(!navigationRun(SLOT+1,mask,&row,&run));--cod1EntityGeneration[SLOT+1];
+  ++cod1LiveItems.rows[SLOT+1].descriptor.index;
+  assert(!navigationRun(SLOT+1,mask,&row,&run));--cod1LiveItems.rows[SLOT+1].descriptor.index;
+  cod1EntityLinkHeads[SLOT+1]=1;
+  assert(!navigationRun(SLOT+1,mask,&row,&run));cod1EntityLinkHeads[SLOT+1]=0;
+  cod1LiveItemGuard.active=1;
+  assert(!navigationRun(SLOT+1,mask,&row,&run));cod1LiveItemGuard.active=0;
+  assert(!cod1NavigationWorld.ammo.selection);
+  /* An immediate weapon can never redeem a static ammunition proof. */
+  {
+   Cod1LiveItem*r=cod1LiveItems.rows+SLOT+1;
+   gentity_t*e=g_entities+SLOT+1;
+   const Cod1LiveItem saved=*r;
+   const int before=registryReads;
+   assert(CI_Descriptor(43,&r->descriptor));e->classname=r->descriptor.classname;
+   e->r.mins[2]=-1;e->r.maxs[2]=1;r->immediate=1;
+   cod1EntityLinks[SLOT+1].owner=r->entity;
+   run=valid;registryCurrent=0;
+   assert(!navigationRun(SLOT+1,mask,&row,&run)&&registryReads==before+1);
+   registryCurrent=1;
+   assert(navigationRun(SLOT+1,mask,&row,&run)&&registryReads==before+2&&!run.selection);
+   assert(navigationRun(SLOT+2,mask,&row,&run)&&registryReads==before+3&&run.selection);
+   *r=saved;*e=g_entities[SLOT];e->s.number=SLOT+1;
+   memset(cod1EntityLinks+SLOT+1,0,sizeof(C1EntityLink));
+  }
+  /* A proof belongs to exactly one addressable allocation. */
+  valid.ref=ref;
+  cod1NavigationWorld.ammo=valid;
+  ++ref.generation;
+  assert(!G_Cod1NavigationAmmoClaim(&ref,valid.selection,valid.registry));
+  --ref.generation;
+  assert(!G_Cod1NavigationAmmoClaim(&ref,valid.selection,valid.registry));
+  cod1NavigationWorld.ammo=valid;
+  assert(G_Cod1NavigationAmmoClaim(&ref,valid.selection,valid.registry));
+  assert(!G_Cod1NavigationAmmoClaim(&ref,valid.selection,valid.registry));
+ }
+ for(i=SLOT+1;i<=END;i++){
+  memset(cod1LiveItems.rows+i,0,sizeof(cod1LiveItems.rows[i]));
+  memset(g_entities+i,0,sizeof(g_entities[i]));cod1EntityGeneration[i]=0;
+ }
+ level.num_entities=oldCount;cod1LiveItemSerial=oldSerial;
+ cod1NavigationWorld.busy=0;
+ puts("PASS four static items, two masks, fresh registry per sweep, one-shot offer and stale owners");
 }
 static void named(GscEntityRef ref){
  enum { PARENT=SLOT-2, SIBLING=SLOT-1 };
@@ -337,7 +477,7 @@ int main(void){
  level.num_entities=SLOT+1;cod1EntityGeneration[SLOT]=1;
  cod1PathEntities[SLOT].entity=old;cod1PathEntities[SLOT].present=1;cod1PathEntities[SLOT].birth=3;
  cod1LiveItems.selected=1;cod1LiveItems.serial=1;cod1LiveItems.epoch=1;
- cod1LiveItems.registry.registryRevision=2;cod1LiveItems.registry.weaponCount=43;
+ cod1LiveItems.registry.registryRevision=2;cod1LiveItems.registry.weaponCount=48;
  cod1LiveItems.registry.bindings[0]=(cod1AmmoRegistryBinding_t){65,43,1};
  cod1LiveItems.registry.bindings[1]=(cod1AmmoRegistryBinding_t){66,43,1};
  cod1LiveItems.registry.weapons[43].familyRoot=42;cod1LiveItems.registry.weapons[43].pickup.clipOnly=1;
@@ -346,7 +486,7 @@ int main(void){
  assert(G_Cod1ItemLifecycleSpawn(open,pos,1,&now,NULL,0));
  assert(now.generation==2&&r->serial==3&&e->count==10&&e->s.groundEntityNum==0&&!r->immediate);
  deny(old);
- agree(now);
+ agree(now);staticRun(now);
  assert(G_Cod1ContactItemRead(&now,&snap)&&snap.index==65&&snap.weapon==WP_GRENADE_LAUNCHER);
  assert(navigation(SLOT,0x2820011u,&first)&&first.itemSerial==3&&first.nativeContents==0x407c0108u);
  assert(!navigation(SLOT,0x40000u,&row)&&!navigation(SLOT,CONTENTS_ITEM,&row));
@@ -370,7 +510,7 @@ int main(void){
  cod1PathEntities[SLOT].entity=old;
  G_FreeEntity(e);deny(now);
  assert(G_Cod1ItemLifecycleSpawn(closed,pos,0,&again,NULL,0)&&again.generation==3);
- agree(again);
+ agree(again);staticRun(again);
  deny(now);assert(e->s.groundEntityNum==ENTITYNUM_WORLD&&e->count==10);
  assert(navigation(SLOT,0x2820011u,&row)&&row.itemSerial!=first.itemSerial);
  assert(Cod1ContactRow(SLOT,0x840000u,&row,&read)&&read.index==66&&memcmp(&snap,&read,sizeof(read)));

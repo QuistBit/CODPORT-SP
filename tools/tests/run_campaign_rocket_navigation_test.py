@@ -20,7 +20,7 @@ void G_ExplodeMissile(gentity_t *ent);
 typedef struct {int linked;unsigned contents,flags;} cod1ActorPathView_t;
 typedef struct {int completion;} cod1PlayerLifetime_t;
 typedef struct {GscEntityRef entity;int present,kind,projected;unsigned nativeContents,flags;entityShared_t shape;} C1PathEntityRecord;
-typedef struct {uint64_t selection,serial;} C1CWItem;
+typedef struct {uint64_t selection,serial,registry;int index;} C1CWItem;
 static C1PathEntityRecord cod1PathEntities[MAX_GENTITIES];
 gclient_t g_clients[MAX_CLIENTS];
 #define Cod1PathVehicle(ref) 0

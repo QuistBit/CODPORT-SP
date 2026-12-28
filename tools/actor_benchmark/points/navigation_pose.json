@@ -153,7 +153,13 @@
     "path": "game/gsc_host/g_cod1_contact_item.inc",
     "name": "ContactItemBody",
     "group": "PathNodes",
-    "wrap": false
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "if(!row->immediate)return ContactStaticAmmo(&ref,row,out,checked);",
+        "before": "{if(!row->immediate){if(checked){C1PERF_WORK(\"nav_ammo_reuse\",1);}else{C1PERF_WORK(\"ammo_full\",1);}}}"
+      }
+    ]
   },
   {
     "path": "game/gsc_host/g_cod1_contact_item.inc",

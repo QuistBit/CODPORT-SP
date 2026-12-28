@@ -34,9 +34,51 @@ enum { C1NW_EMPTY_BYTES=offsetof(C1NWView,owner)+offsetof(C1NWRow,flags) };
  * the canonical C1NWRow padding before the live shape. */
 typedef char C1NWTight[(sizeof(C1NWView)==sizeof(unsigned)+offsetof(C1NWRow,shape)+
  C1NW_HEAD+sizeof(entityShared_t)-C1NW_TAIL)?1:-1];
+/* Only consecutive live static ammunition rows can share the
+ * definition comparison. The proof is local to one sweep. Only the next
+ * call by value can consume the offer, before dispatching its own row. */
+typedef struct {uint64_t selection,registry;GscEntityRef ref;unsigned nextSlot;} C1NWAmmoRead;
 static struct {uint64_t serial,receipt,epoch;int now,count,busy,cancelled;unsigned mask;
+ C1NWAmmoRead ammo;
  C1NWView rows[MAX_GENTITIES];unsigned char span[MAX_GENTITIES][C1NW_SPAN];
 } cod1NavigationWorld;
+/* A capture and its independent replay have separate local runs.
+ * Screen both at issue and at the exact next item. No marker load
+ * or branch is needed on unrelated live roles or ordinary empty rows. */
+static uint64_t C1NW_AmmoNext(C1NWAmmoRead*run,const gentity_t*e,const C1PathEntityRecord*r,const GscEntityRef*ref){
+ uint64_t prior=run->selection;
+ if(!prior)return 0;
+ run->selection=0;
+ /* No reserve, camera, teleport, weapon binding, missile, dropped
+  * weapon or event probe may run and fall through to the item call.
+  * Vehicle and FX roles are terminal and cannot publish a successor. */
+ return run->ref.epoch==ref->epoch&&run->ref.slot<ref->slot&&
+     e->s.eType==ET_ITEM&&!e->neverFree&&!e->cod1DroppedAmmo&&e->r.contents&&
+     !(r->present&&!memcmp(&r->entity,ref,sizeof(*ref)))&&G_Cod1EntitySameAllocation(&run->ref)?prior:0;
+}
+/* Prequalify the first in-use slot now. The ordinary sweep still
+ * validates every empty slot. Only the exact monotonically increasing
+ * target can later consume the proof. A terminal role bypassing contact
+ * cannot transfer it, even if a callback releases that intervening row. */
+static unsigned C1NW_AmmoTarget(C1NWAmmoRead run){
+ unsigned slot=run.ref.slot+1;
+ GscEntityRef ref;
+ while(slot<(unsigned)cod1NavigationWorld.count&&!g_entities[slot].inuse)++slot;
+ if(slot<(unsigned)cod1NavigationWorld.count&&G_Cod1EntityCapture(g_entities+slot,&ref)&&
+    C1NW_AmmoNext(&run,g_entities+slot,cod1PathEntities+slot,&ref))return slot;
+ return MAX_GENTITIES;
+}
+int G_Cod1NavigationAmmoClaim(const GscEntityRef*ref,uint64_t serial,uint64_t registry){
+ C1NWAmmoRead*r=&cod1NavigationWorld.ammo;
+ const uint64_t selection=r->selection;
+ if(!selection)return 0;
+ r->selection=0;
+ return ref&&selection==serial&&registry&&registry==r->registry&&
+    cod1NavigationWorld.busy&&!cod1NavigationWorld.cancelled&&
+    cod1NavigationWorld.count==level.num_entities&&cod1NavigationWorld.now==level.time&&
+    ref->epoch==cod1NavigationWorld.epoch&&ref->generation&&
+    ref->slot==r->ref.slot&&ref->generation==r->ref.generation&&ref->epoch==r->ref.epoch;
+}
 /* The three short spans have known lengths, including the owner's
  * internal padding. Combine exact deltas before reducing to a boolean.
  * A short last load may overlap preceding bytes, never cross the end. */
@@ -222,6 +264,7 @@ static int C1NW_WeaponCandidate(unsigned slot,const GscEntityRef*ref){
 static int Cod1NavigationObserveRun(unsigned slot,unsigned mask,C1NWRow*out,const C1NWRow*expected,C1NWAction action,uint64_t*cursor,int*walk){
  static const C1NWRow empty={0};
  C1NWRow v;
+ C1NWAmmoRead ammo={0};
  memset(&v,0,offsetof(C1NWRow,shape));
  /* A sweep owns one stack row. Single-slot contact reads share the same
   * classifier, without a cursor, cancellation state or traversal. */
@@ -294,8 +337,18 @@ static int Cod1NavigationObserveRun(unsigned slot,unsigned mask,C1NWRow*out,cons
   C1CWItem item;
   if(!e->r.linked || e->r.contents!=(CONTENTS_TRIGGER|CONTENTS_ITEM) ||
      ((0x407c0108u|(unsigned)e->r.contents)&mask))return 0;
+  uint64_t prior=ammo.nextSlot==slot?C1NW_AmmoNext(&ammo,e,r,&v.ref):0;
+  if(prior){
+   ammo.ref=v.ref;ammo.selection=prior;
+   cod1NavigationWorld.ammo=ammo;
+  }
   item=G_Cod1ContactItemValue(v.ref);
+  if(prior)cod1NavigationWorld.ammo=(C1NWAmmoRead){0};
   if(!item.selection||!item.serial)return 0;
+  /* 65/66 are the only static ammo definitions. The item owner rejects
+   * all links and verifies the entire body before publishing either. */
+  ammo.selection=walk&&(item.index==65||item.index==66)?item.selection:0;
+  if(ammo.selection){ammo.ref=v.ref;ammo.registry=item.registry;ammo.nextSlot=C1NW_AmmoTarget(ammo);}
   v.kind=C1NW_SCRIPT_ITEM;v.nativeContents=0x407c0108u;
   v.itemSelection=item.selection;v.itemSerial=item.serial;
  }

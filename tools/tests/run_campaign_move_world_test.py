@@ -65,7 +65,7 @@ static unsigned capturedGeneration=2;
 static unsigned navigationRole[2],spanVisit,spanFault;
 #define CONTENTS_ITEM 256
 #define CONTENTS_TRIGGER 0x40000000
-typedef struct {uint64_t selection,serial;} C1CWItem;
+typedef struct {uint64_t selection,serial,registry;int index;} C1CWItem;
 static C1CWItem G_Cod1ContactItemValue(GscEntityRef ref){
  C1CWItem item={0};
  if(itemLive&&ref.slot==1){item.selection=3;item.serial=itemLive;}

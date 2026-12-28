@@ -7,7 +7,7 @@
  * no structural link. Reuse the complete live body and current registry,
  * including its binding to the actual interaction item. No pickup, link
  * publication or resource query can run in a movement snapshot. */
-static int ContactStaticAmmo(const GscEntityRef*ref,const Cod1LiveItem*row,C1CWItem*out){
+static int ContactStaticAmmo(const GscEntityRef*ref,const Cod1LiveItem*row,C1CWItem*out,int checked){
  static const C1EntityLink noEdge={0};
  static const GscEntityRef noParent={0};
  static const C1LinkTag noTag={0};
@@ -22,7 +22,8 @@ static int ContactStaticAmmo(const GscEntityRef*ref,const Cod1LiveItem*row,C1CWI
  if(row->immediate||row->ordinary||row->descriptor.dynamic||row->descriptor.type!=2||
     (row->descriptor.index!=65&&row->descriptor.index!=66)||
     !cod1LiveItems.serial||row->serial<=cod1LiveItems.serial||row->serial>cod1LiveItemSerial||
-    !LiveItemBody(ref)||row->wp!=WP_GRENADE_LAUNCHER||row->count<1||
+    !(checked?LiveItemBodyWithCurrentRegistry(ref):LiveItemBody(ref))||
+    row->wp!=WP_GRENADE_LAUNCHER||row->count<1||
     (row->flags!=0&&row->flags!=1)||row->ground<0||row->ground>=MAX_GENTITIES||
     (row->flags&&row->ground)||e->cod1DroppedAmmo||e->tagParent||e->tagName||
     e->teamchain||e->teammaster||(e->flags&FL_TEAMSLAVE))return 0;
@@ -48,7 +49,7 @@ static int ContactStaticAmmo(const GscEntityRef*ref,const Cod1LiveItem*row,C1CWI
  *out=v;
  return 1;
 }
-static int ContactItemBody(GscEntityRef ref,C1CWItem*out){
+static int ContactItemBody(GscEntityRef ref,C1CWItem*out,int checked){
  C1CWItem v;
  const Cod1LiveItem*row;
  const C1EntityLink*link;
@@ -57,7 +58,7 @@ static int ContactItemBody(GscEntityRef ref,C1CWItem*out){
  unsigned cursor,depth,found;
  if(ref.slot<MAX_CLIENTS||ref.slot>=ENTITYNUM_MAX_NORMAL)return 0;
  row=cod1LiveItems.rows+ref.slot;
- if(!row->immediate)return ContactStaticAmmo(&ref,row,out);
+ if(!row->immediate)return ContactStaticAmmo(&ref,row,out,checked);
  if(!EntityLinkOwner(&ref)||!ScriptItemBody(&ref))return 0;
  if(!cod1LiveItems.serial||row->immediate!=1||row->descriptor.type!=1||!row->descriptor.dynamic||
     row->cap!=row->descriptor.index||row->cap!=row->descriptor.weapon_index+1||
@@ -104,15 +105,23 @@ int G_Cod1ContactItemRead(const GscEntityRef*input,C1CWItem*out){
  if(!input||!out||cod1EntityLinkBusy||cod1LiveItemGuard.active||
     !LiveItemBuffers(input,sizeof(*input),out,sizeof(*out),NULL,0)||
     EntityLinkPrivate(out,sizeof(*out)))return 0;
- return ContactItemBody(*input,out);
+ return ContactItemBody(*input,out,0);
 }
 /* Navigation owns both values. No caller buffer is borrowed. Keep the
  * active pool and every CW row check before the registry or model lookup,
  * even for a rejected reference. The pointer API retains all alias checks. */
+int G_Cod1NavigationAmmoClaim(const GscEntityRef*,uint64_t,uint64_t);
 C1CWItem G_Cod1ContactItemValue(GscEntityRef ref){
  C1CWItem item;
  if(!cod1EntityLinkBusy&&!cod1LiveItemGuard.active&&AmmoInventoryPoolSafe()&&
-    CAR_Output(&item,sizeof(item),CW_Count())&&ContactItemBody(ref,&item))return item;
+    CAR_Output(&item,sizeof(item),CW_Count())){
+  int checked=G_Cod1NavigationAmmoClaim(&ref,cod1LiveItems.serial,cod1LiveItems.registry.registryRevision);
+  /* A different installation cannot redeem a preceding row's check,
+   * even when the live item still has its original receipt. */
+  if(checked&&(cod1LiveItems.registry.registryRevision!=CW_RegistryRevision()||
+     cod1LiveItems.registry.weaponCount!=CW_Count()))checked=0;
+  if(ContactItemBody(ref,&item,checked))return item;
+ }
  memset(&item,0,sizeof(item));
  return item;
 }
