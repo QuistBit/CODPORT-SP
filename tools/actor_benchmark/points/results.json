@@ -233,6 +233,11 @@
         "hot": true,
         "anchor": "    state->active[frame]=0;",
         "before": "{\n static const unsigned char rsZero[sizeof(ResultsPending)]={0};\n if(!state->active[frame]){\n  C1PERF_WORK(\"rs_implicit_zero\",!(memcmp)(p,rsZero,sizeof(*p)));\n }else if(!p->boundary&&!p->argument&&!p->key_index){\n  size_t rsFrom=offsetof(ResultsPending,owner);\n  size_t rsTo=p->value.kind==V_UNDEFINED?offsetof(ResultsPending,args):offsetof(ResultsPending,value);\n  int rsClear=!(memcmp)((const unsigned char *)p+rsFrom,rsZero,rsTo-rsFrom)&&\n              !(memcmp)(&p->loop,rsZero,sizeof(p->loop));\n  if(p->value.kind==V_UNDEFINED){C1PERF_WORK(\"rs_args_none\",rsClear);}\n  else{C1PERF_WORK(\"rs_args_value\",rsClear);}\n }\n}\n"
+      },
+      {
+        "hot": true,
+        "anchor": "    state->active[frame]=0;",
+        "after": "\n    if(freshKind==I_SET||freshKind==I_JZ||freshKind==I_EMPTY||\n       freshKind==I_JUMP||freshKind==I_BREAK||freshKind==I_CONTINUE){\n        size_t rsWas=offsetof(ResultsPending,args)+offsetof(ResultsPending,ancestors)-offsetof(ResultsPending,loop);\n        int rsValue=freshKind==I_SET||freshKind==I_JZ;\n        C1PERF_WORK(\"rs_fresh_value\",rsValue);\n        C1PERF_WORK(\"rs_fresh_zero_saved\",rsWas-sizeof(p->instruction)-(rsValue?sizeof(p->value):0));\n    }"
       }
     ]
   },

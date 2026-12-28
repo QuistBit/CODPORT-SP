@@ -1505,7 +1505,65 @@ static void lexical_reads(void){
     puts("PASS 96 lexical results, exact payload, latest local, detached output and observer");
 }
 
+/* Stop on the next budget debit, before any subsequent statement can
+ * clear a stale byte. The full pending image must already be empty. */
+static void fresh_checks(void){
+    static const int kind[]={I_SET,I_JZ,I_EMPTY,I_JUMP,I_CONTINUE,I_BREAK};
+    int frame,n,mode;
+    for(frame=0;frame<MAX_FRAMES;frame++)for(n=0;n<7;n++){
+        ResultsPending *p=&continuation.pending[frame];
+        memset(p,0,sizeof(*p));continuation.active[frame]=1;
+        p->instruction=123;
+        if(n<2)memset(&p->value,0xa7,sizeof(p->value));
+        if(n==6){
+            memset(p,0x5c,offsetof(ResultsPending,args)+4*sizeof(Value));
+            memset(&p->loop,0x73,sizeof(p->loop));
+            memset(p->ancestors,0x94,3*sizeof(*p->ancestors));
+            p->argument=4;p->key_index=3;
+        }
+        results_clear_statement(&continuation,frame,n==6?-1:kind[n]);
+        assert(!continuation.active[frame]);expect_zero(p,sizeof(*p));
+    }
+    for(mode=0;mode<5;mode++)for(n=0;n<6;n++){
+        Task *t=setup_pair();
+        GscRuntime *r=&runtime;
+        GscBreakdown55 scope={0};
+        Frame *f=&t->frames[0];
+        ResultsPending *p=&continuation.pending[0];
+        Instr *op=instructions+1;
+        int budget=n<2?2:1;
+        assemble(EMPTY_RETURN);
+        op->kind=kind[n];op->dest=4;op->target=0;op->expr=0;
+        strcpy(op->name,"x");
+        if(mode!=4)r->readonly_context.developer_after_program=program_pair;
+        if(mode==1)r->native_readonly_scan=0;
+        if(mode==2){scope.clock=clock_read;r->r55_breakdown_scope=&scope;}
+        assert(push_frame(r,t,0,NULL,0,&t->initial_self,0));
+        f->pc=1;
+        if(n>=4){
+            f->loop_count=1;
+            f->classic->loops[0]=(FlowLoop){0,I_WHILE,0,1,4,0};
+        }
+        if(mode==3){
+            /* A resumed statement can hold state beyond its final value.
+             * The new dispatch must not infer freshness from the opcode. */
+            f->pc=2;continuation.active[0]=1;p->instruction=1;
+            p->current.kind=V_NUMBER;p->current.number=13.f;
+            p->owner=t->initial_self;
+        }
+        assert(!run_task_results(r,t,&budget)&&strstr(r->error,"instruction budget exceeded"));
+        assert(budget==-1&&t->depth==1&&!continuation.active[0]&&!continuation.node_count);
+        assert(f->pc==(n<3?2:4));
+        if(n>=4)assert(f->loop_count==(n==4));
+        expect_zero(p,sizeof(*p));
+        frame_release(f);t->depth=0;r->r55_breakdown_scope=NULL;
+    }
+    memset(&runtime,0,sizeof(runtime));memset(&program,0,sizeof(program));
+    puts("PASS 112 exact statement images and 30 budget stops including restored and observed frames");
+}
+
 int main(void){
+    fresh_checks();
     lexical_reads();
     int m,one=0;
     definition_cases();

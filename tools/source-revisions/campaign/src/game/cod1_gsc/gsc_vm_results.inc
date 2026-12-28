@@ -366,9 +366,22 @@ static void results_reset_suspension(ResultsTask *state,size_t head,size_t tail)
 /* A complete statement owns a contiguous argument prefix. Keep every
  * operand live through a yield. At completion reset the prefix, loop
  * and captured ancestors, leaving only bytes that are already zero. */
-static void results_clear_statement(ResultsTask *state,int frame) {
+static void results_clear_statement(ResultsTask *state,int frame,int freshKind) {
     ResultsPending *p=state->pending+frame;
     state->active[frame]=0;
+    /* A fresh statement starts with a zeroed slot. Only the instruction
+     * number is stored by a local control transfer. SET and JZ also write
+     * value, and delivery already cleared expression_active. Restore the
+     * complete zero image. A loop boundary, return, resumed expression or
+     * observer always uses the ordinary prefix reset below. */
+    switch(freshKind){
+      case I_SET:case I_JZ:
+        memset(&p->value,0,sizeof(p->value));
+        /* fall through */
+      case I_EMPTY:case I_JUMP:case I_BREAK:case I_CONTINUE:
+        p->instruction=0;
+        return;
+    }
     size_t end=offsetof(ResultsPending,ancestors)+(size_t)p->key_index*sizeof(p->ancestors[0]);
     memset(p,0,offsetof(ResultsPending,args)+results_argument_bytes(p->argument));
     memset((unsigned char*)p+offsetof(ResultsPending,loop),0,end-offsetof(ResultsPending,loop));
@@ -1104,7 +1117,7 @@ static int results_return(GscRuntime *r,Task *task,const Value *value,int line,i
      * normal return clear it here before any pop callback. A later push
      * at this depth can reuse it directly. Retirement discards the whole
      * continuation before a task slot is acquired again. */
-    results_clear_statement(state,frame);
+    results_clear_statement(state,frame,-1);
     if(!r243_pop_normal_frame(r,task,line))return 0;
     if(frame==0 && task->initial_thread_result && !task->context_retired)*task->initial_thread_result=returned;
     if(task->depth&&state->node_count) {
@@ -1410,7 +1423,7 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
     state->completed_wait=0;
     state->suspended_frames=state->suspended_nodes=0;
     while(task->status==TASK_READY&&task->depth) {
-        int entryRead=nextRead,statementFrame;
+        int entryRead=nextRead,statementFrame,freshKind=-1;
         nextRead=0;
         if(!flow_budget(r,budget,0)||
            (!entryRead&&!R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,0,&entryRead))))return 0;
@@ -1448,6 +1461,7 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
                     f->pc=next_pc;continue;
                 }
                 state->active[statementFrame]=1;p->instruction=f->pc++;
+                freshKind=g->code[p->instruction].kind;
             }
         }
         i=&g->code[p->instruction];status=1;
@@ -1667,7 +1681,7 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
            (i->kind==I_EMPTY||i->kind==I_JUMP||i->kind==I_BREAK||i->kind==I_CONTINUE||
             i->kind==I_JZ||(i->kind==I_SET&&results_plain_local(r,f,i,&p->value))))
             nextRead=results_actor_statement(r,task,state,entryRead);
-        results_clear_statement(state,statementFrame);
+        results_clear_statement(state,statementFrame,nextRead?freshKind:-1);
     }
     if(!task->depth)task->status=TASK_DEAD;
     else array_task_suspend(r,task);
