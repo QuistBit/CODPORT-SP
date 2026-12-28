@@ -23,7 +23,14 @@
     "name": "session_map_actor_animation_current",
     "group": "VM",
     "actor": "-1",
-    "hot": true
+    "hot": true,
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": " if(ok&&ordinary){",
+        "before": " if(ok&&ordinary){C1PERF_WORK(\"animation_vm_resources_held\",1);}\n"
+      }
+    ]
   },
   {
     "path": "game/cod1_gsc/gsc_session_actor_bootstrap.inc",

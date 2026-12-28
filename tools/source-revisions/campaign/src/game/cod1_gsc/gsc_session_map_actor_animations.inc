@@ -78,17 +78,33 @@ static int session_map_actor_animation_resources(const SessionMapActorAnimationL
  return ok&&(native||session_map_actor_animation_scope(l))&&
   session_r237_frame_resources_current(l->s)&&session_map_actor_animation_scope(l);
 }
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+static int session_map_ordinary_invoke(const SessionMapActorAnimationLease*);
+#endif
 static int session_map_actor_animation_current(void*u){
  SessionMapActorAnimationLease*l=u;int ok,entered;
  if(!session_map_actor_animation_scope(l))return 0;
  if(l->checking){l->cancelled=1;return 0;}l->checking=1;
  /* Only checking changed since entry. Repeat the check if that write
-  * can be observed through either borrowed span. Never carry the entry
-  * check across current() or a frame callback. */
+  * can be observed through either borrowed span. */
  entered=!session_animation_namespace_overlap(&l->checking,sizeof(l->checking),l->input,sizeof(*l->input))&&
          !session_animation_namespace_overlap(&l->checking,sizeof(l->checking),l->borrowed,sizeof(*l->borrowed));
- ok=session_map_actor_animation_resources(l,entered)&&l->current(l->context)==1&&
-    session_map_actor_animation_resources(l,0);
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+ /* Identify the entire live call before either reader runs. Only this
+  * exact spawner-only Session and its own VM can complete both reads
+  * without a provider, dispatch or mutation of the checked resources.
+  * There is no carry through host.invoke, even to another query inside
+  * the same command. Keep the final request and Session comparison. */
+ int ordinary=entered&&l->borrowed&&l->input==&l->borrowed->entity&&
+    session_map_ordinary_invoke(l);
+#endif
+ ok=session_map_actor_animation_resources(l,entered)&&l->current(l->context)==1;
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+ if(ok&&ordinary){
+  ok=session_map_actor_animation_scope(l);
+ }else
+#endif
+ if(ok)ok=session_map_actor_animation_resources(l,0);
  l->checking=0;return ok;
 }
 static int session_map_actor_animation_begin(GscSession*s,const GscEntityRef*input,uint64_t identity,int now,

@@ -37,6 +37,8 @@ SESSION = r"""
 READERS = r"""
 enum { MAX_FRAMES=3 };
 static int dispatches,action,foreignAction,externalCalls,resourceCalls,actorCalls;
+static int priorReader,savedResources;
+static int session_map_ordinary_invoke(const SessionMapActorAnimationLease*);
 static int sourceCalls,validationCalls,frameCalls,programRetired;
 static int external_frame(void){
     if(++frameCalls==2){
@@ -157,7 +159,7 @@ static Outcome run(int prior,int fault,int effect,int extra){
     Outcome answer={0};
     reset(0);
     mapModeLease=NULL;r243CommandActive=NULL;
-    action=effect;foreignAction=extra;
+    action=effect;foreignAction=extra;priorReader=prior;savedResources=0;
     dispatches=externalCalls=resourceCalls=actorCalls=sourceCalls=validationCalls=frameCalls=programRetired=0;
     sessionMapValidationSerial=42;sessionMapCommandNonce=16;
     sessionMapModeActive=sessionMapCommandActive=sessionMapValidation=NULL;
@@ -297,6 +299,21 @@ static void compare(int fault,int action,int extra,int saved){
         assert(before.result==(action==0||action==11||action==13||action==15));
         if(!action)assert(before.resources==(COD1_GSC_TEST_WIP?6:12)&&before.programReads==6&&before.mapReads==12&&before.taskReads==3);
     }
+    {
+        int held=0;
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+        /* The first query completes before the effect. Successful nested
+         * reads count separately. A foreign replacement at dispatch
+         * cannot use the receipt on return. */
+        static const int expected[16]={2,1,1,1,1,1,1,1,1,1,1,3,1,2,1,2};
+        held=!fault?expected[action]:(fault==60);
+#endif
+        if(held!=savedResources){
+            printf("case %d/%d/%d held %d/%d\n",fault,action,extra,held,savedResources);fflush(stdout);
+            assert(0);
+        }
+        before.resources-=held;before.programReads-=held;before.mapReads-=held*2;
+    }
     before.resources-=saved*2;before.programReads-=saved*2;
     before.mapReads-=saved*4;before.taskReads-=saved;
     if(memcmp(&before,&after,sizeof(before))){
@@ -353,7 +370,14 @@ def body(game):
     for name in ("session_map_actor_animation_scope","session_map_actor_animation_resources",
                  "session_map_actor_animation_current","session_map_actor_animation_begin",
                  "session_map_validation_current","session_map_ordinary_invoke"):
-        code+=function(session,"static int "+name+"(")
+        signature="static int "+name+"("
+        if name=="session_map_ordinary_invoke":
+            signature+="const SessionMapActorAnimationLease *l)"
+        block=function(session,signature)
+        if name=="session_map_actor_animation_current":
+            block=edit(block,"int ordinary=entered&&","int ordinary=!priorReader&&entered&&")
+            block=edit(block," if(ok&&ordinary){"," if(ok&&ordinary){++savedResources;")
+        code+=block
     invoke=function(session,"static int session_map_actor_animation_invoke(")
     previous=edit(invoke,"static int session_map_actor_animation_invoke(","static int previous_invoke(")
     previous=edit(previous," ordinary=session_map_ordinary_invoke(&l);"," ordinary=0;")

@@ -358,6 +358,9 @@ static int observe_reader(int (*reader)(void *,uint64_t,uint64_t),void *user){
     src += function(resources, "session_map_actor_animation_scope")
     pair = function(resources, "session_map_actor_animation_resources")
     current = function(resources, "session_map_actor_animation_current")
+    # This fixture passes a separate owner, never the VM request's entity.
+    # Fail the test if the selector is reached for such a request.
+    src += "static int session_map_ordinary_invoke(const SessionMapActorAnimationLease *l){(void)l;assert(0);return 0;}\n"
     src += pair + current
     src += "#undef COD1_GSC_TEST_WIP\n" + r"""
 static int prior_resources(const SessionMapActorAnimationLease*l){
