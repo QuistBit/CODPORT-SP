@@ -582,16 +582,21 @@ int main(void){
  g_gametype.integer=GT_SINGLE_PLAYER;
  rayOwner=72;
  level.num_entities=167;
- for(mode=41;mode<=45;mode++)for(rifle=0;rifle<=1;rifle++){
+ /* Real script movers use inline BSP handles even when the number
+  * exceeds the configstring table. Neither temporary CM hull is legal. */
+ static const int inlineId[]={1,14,255,256,378,509,0,-1,510,511};
+ for(unsigned id=0;id<sizeof(inlineId)/sizeof(*inlineId);id++)
+ for(mode=41;mode<=(id<6?45:41);mode++)for(rifle=0;rifle<=1;rifle++){
   C1ALCall c={0};C1ActorBulletContact v={0};
   cod1LocationTraceRequest_t q;trace_t trace={0};int stage=0;
   float start[3]={0},end[3]={100,0,0},dir[3]={1,0,0};
   entityState_t e={0};
-  gentity_t*b=solidBrush();
+  gentity_t*b=solidBrush();b->s.modelindex=inlineId[id];
   c.entity.slot=72;c.entity.epoch=5;c.mapEye=1;
   C1B14TraceRequest(&q,72,rifle,start,end);valid=fence=1;segments=calls=0;
   int ok=ActorBulletTrace(&c,&v,&q,&trace,dir,1,rifle,125,&stage,&pathSeed);
-  assert(ok==(mode==41)&&stage==(mode==44?2:10)&&calls==1);
+  assert(ok==(mode==41&&id<6)&&stage==(mode==44?2:10)&&calls==1);
+  assert(!!R200BrushShape(b)==(id<6));
   assert(!v.strikes&&!v.allies&&!v.damage&&!v.hull.serial);
   if(!ok){assert(!v.brush.owner.epoch&&!segments);continue;}
   assert(segments==1&&incident[0]==125);
@@ -602,7 +607,10 @@ int main(void){
   assert(rejected.brush.owner.slot==166&&BulletBrushCurrent(&rejected.brush));
   assert(!rejected.hull.serial&&!rejected.strikes&&!rejected.damage&&g_entities[0].health==600);
   rejectSegment=0;
-  assert(ActorBulletContactCurrent(&v)&&v.brush.owner.slot==166);
+  assert(ActorBulletContactCurrent(&v)&&v.brush.owner.slot==166&&v.brush.model==inlineId[id]);
+  b->s.modelindex=inlineId[id]&255;
+  if(inlineId[id]>255)assert(!ActorBulletContactCurrent(&v));
+  b->s.modelindex=inlineId[id];
   e.time2=0x100;e.otherEntityNum=72;BulletBrushEvent(&e,&v.brush);
   assert(e.time2==(0x100|CI_NOMARKS)&&e.otherEntityNum2==166&&e.otherEntityNum==72);
   for(int n=0;n<16;n++){
@@ -624,14 +632,14 @@ int main(void){
     case 14:barrier.generation++;break;
     case 15:level.time++;break;
    }
-   assert(!ActorBulletContactCurrent(&v));solidBrush();
+   assert(!ActorBulletContactCurrent(&v));solidBrush()->s.modelindex=inlineId[id];
    if(n==14)barrier.generation--;
    if(n==15)level.time--;
    assert(ActorBulletContactCurrent(&v));
   }
  }
  level.num_entities=73;
- puts("PASS brush termination for both bullet types, 8 invalid traces and 32 stale brush contacts");
+ puts("PASS 12 inline brush contacts, 8 invalid handles, 48 invalid traces and 192 stale contacts");
  puts("PASS hand and mounted ray origins, 12 overlapping starts with forward Actor contacts and 48 blocked, stale or invalid traces");
  for(mode=21;mode<=22;mode++)for(rifle=0;rifle<=1;rifle++)
  for(int immune=0;immune<3;immune++)for(int hp=-999;hp<=603;hp+=71){
@@ -809,7 +817,7 @@ static void mountedRay(int kind,int god,int lethal,int hull,int immune,int fault
  t.gun.placed.weapon.fireMs=100;t.state.damage=125;t.state.rifle=1;
  t.out=&reply;plan.forward[0]=1;plan.end[0]=100;plan.nativeFlags=99;plan.random.crt=100;
  cod1Turrets[0]=t.gun;cod1TurretShots[0]=t.state;cod1TurretShotRandom=t.random;
- if(kind==41||kind==46){solidBrush();level.num_entities=t.sceneCount=167;}
+ if(kind==41||kind==46){solidBrush()->s.modelindex=kind==41?378:509;level.num_entities=t.sceneCount=167;}
  int ok=TurretShotMapRay(&t,&plan,&next,&tr,&stage);
  if(fault){
   assert(!ok&&!next.serial&&!t.state.serial&&!taken&&!actions&&!died&&!hullDeaths);
