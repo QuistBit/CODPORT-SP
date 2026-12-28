@@ -143,20 +143,22 @@ static int copied_session_write(void*user,const GscEntityRef*e,const char*n,cons
  GscEntityRef copy=*e;
  return session_actor_write(user,&copy,n,v,err,cap);
 }
+static int poseSource=2;
+static uint64_t poseSelected=472;
 static int pose_callback(void*ctx,const GscEntityRef*e,const char*n,const GscStringCastValue*v,char*err,size_t cap){
  GscSession*s=ctx;
  GscRuntime*r=s->runtime;
  Task*t=r->executing_task;
  GscStringCastValue alias=*v;
  GscEntityRef copy=*e;
-#define STORE(a,b) MapSessionPoseWrite(s,27,23800,a,b,7,9,9,4,476,2,472)
+#define STORE(a,b) MapSessionPoseWrite(s,27,23800,a,b,7,9,9,4,476,poseSource,poseSelected)
  if(!STORE(e,v))return 0;
  assert(!STORE(&copy,v)&&!STORE(e,&alias));
 #define CHECK_SCOPE(x,y) do{unsigned char orig[sizeof(x)];memcpy(orig,&(x),sizeof(x)); \
   (x)=(y);assert(!STORE(e,v));memcpy(&(x),orig,sizeof(x));assert(STORE(e,v));}while(0)
- CHECK_SCOPE(t->serial,400);CHECK_SCOPE(t->depth,2);CHECK_SCOPE(t->frames[0].allocation,7);
- CHECK_SCOPE(t->frames[0].fn,7);CHECK_SCOPE(t->frames[0].pc,7);
- CHECK_SCOPE(r->executing_task,r->actors[0]);CHECK_SCOPE(r->entity_method_busy,1);
+ CHECK_SCOPE(t->serial,400);CHECK_SCOPE(t->depth,3);CHECK_SCOPE(t->frames[t->depth-1].allocation,7);
+ CHECK_SCOPE(t->frames[t->depth-1].fn,7);CHECK_SCOPE(t->frames[t->depth-1].pc,7);
+ CHECK_SCOPE(r->executing_task,r->actors[t==r->actors[0]?1:0]);CHECK_SCOPE(r->entity_method_busy,1);
  CHECK_SCOPE(s->view.session_id,34);CHECK_SCOPE(s->abort_requested,1);
  CHECK_SCOPE(s->view.logical_ms,23900);CHECK_SCOPE(s->actor_bootstrap.map_certificate.receipt,37);
 #undef CHECK_SCOPE
@@ -251,6 +253,28 @@ static void resumed(Task parent,Task child){
   NO_POSE(q.entity.generation,5);NO_POSE(o->selection,7);NO_POSE(o->last_frame,473);
   NO_POSE(r.r237_frame_generation,475);NO_POSE(r.r243_controller_busy,1);NO_POSE(r.r243_actor_script_scope,1);
   NO_POSE(r.advancing,0);NO_POSE(r.r237_frame_open,0);
+  {
+   Task saved=parent;
+   poseSource=o->ordinary_source=GSC_MAP_DEATH;
+   poseSelected=o->last_frame=475;
+   assert(!POSE("anim_pose"));
+   parent.status=TASK_READY;parent.depth=2;parent.frames[1]=child.frames[0];
+   assert(!POSE("anim_pose"));
+   r.executing_task=&parent;
+   assert(POSE("anim_pose")&&!POSE("anim_movement"));
+   NO_POSE(parent.retained_owner_refs,0);NO_POSE(parent.map_path_main,0);
+   NO_POSE(o->task,&child);NO_POSE(o->task_serial,child.serial);
+   NO_POSE(o->selection,7);NO_POSE(o->ordinary_source,2);
+   NO_POSE(parent.frames[1].self.entity.generation,77);NO_POSE(parent.certificate.serial,0);
+   NO_POSE(r.r237_frame_open,0);NO_POSE(r.r243_controller_busy,1);
+   NO_POSE(parent.status,TASK_EVENT);NO_POSE(parent.context_retired,1);
+   poseSelected=o->last_frame=474;assert(!POSE("anim_pose"));
+   poseSelected=o->last_frame=476;assert(!POSE("anim_pose"));
+   poseSource=o->ordinary_source=2;poseSelected=o->last_frame=472;
+   parent=saved;r.executing_task=&child;
+   assert(POSE("anim_pose")&&!r243PoseField&&!sessionActorFieldWrite);
+   puts("PASS retained death MAIN pose from the running root only");
+  }
   r.entity_field_busy=0;r.entity_method_busy=1;assert(CALL&&!POSE("anim_pose"));
   assert(!r243PoseField&&!sessionActorFieldWrite);r.entity_fields=(GscEntityFieldHost){0};
 #undef NO_POSE

@@ -20,7 +20,7 @@ typedef struct { GscEntityRef entity; unsigned actorIndex,sentientIndex,kind; ui
 typedef struct {
  int timer28,entered,invalid,currentSource,nativeClass268;
  uint64_t lastSelectionFrame,selectionSerial,actorSerial;
- int initialized,initTask;
+ int initialized,initTask,resumed4,force250;
  uint64_t runtime,catalog;
 } cod1ActorScriptedController_t;
 typedef struct {int posePresent;char pose[32];} cod1ActorScriptStrings_t;
@@ -45,7 +45,8 @@ typedef struct {
  struct { int frame,goal,source,category,kind,deathFrom;uint64_t deathSelection,deathGoal; } mapPath;
  cod1ActorScriptedController_t scriptedController;
  uint64_t goalGraphReceipt,pathGraphReceipt;
- int pathPlanning;
+ int pathPlanning,stationaryGoal;
+ struct {int link,record;} scriptedAux;
  uint32_t nativeMode264;
  cod1ActorScriptStrings_t scriptStrings;
 } cod1ActorRecord_t;
@@ -147,8 +148,17 @@ int G_Cod1GscMapPoseStore(const cod1ActorLease_t*l,uint64_t id,const GscEntityRe
  const GscStringCastValue*v,uint64_t runtime,uint64_t catalog,uint64_t selection,
  uint64_t frame,int source,uint64_t selected){
  return poseOwned&&ActorLeaseValid(l)&&id==92&&G_Cod1EntitySameAllocation(r)&&v&&runtime==11&&
-    catalog==23&&selection==93&&frame==10&&source==2&&selected==9;
+     catalog==23&&selection==93&&frame==10&&selected==9&&
+     ((poseOwned==1&&source==2)||(poseOwned==2&&source==GSC_MAP_DEATH));
 }
+enum{FRESH_AUX_EMPTY=0,FRESH_LINK_UNATTACHED=0};
+static int cod1NormalRecords[1];
+/* A retained death owner cannot enter the live controller branches. */
+#define ActorMapTurretStack(a) (assert(0),0)
+#define ActorMapTraverseOwned(a) (assert(0),0)
+#define ActorMapTraverseStack(a) (assert(0),0)
+#define ActorMapPainCurrent(a) (assert(0),0)
+#define ActorMapOrdinaryStack(a) (assert(0),0)
 @POSE@
 static void pose_writes(GscEntityRef ref,cod1ActorRecord_t*a){
  cod1ActorRecord_t saved=*a;
@@ -200,6 +210,30 @@ static void pose_writes(GscEntityRef ref,cod1ActorRecord_t*a){
  poseOwned=0;m->currentSource=a->mapPath.source=GSC_MAP_DEATH;
  m->nativeClass268=a->mapPath.kind=0;m->lastSelectionFrame=a->mapPath.frame=f->frame;
  assert(ActorMapDeathSource(a)&&WRITE_POSE);
+ /* A drain can wake the retained death MAIN exactly one frame later.
+  * The pending owner, detached bodies and all generic callers stay out. */
+ a->nativeData.actor.zeroCells[4]=0;strcpy(v.string,"crouch");
+ m->lastSelectionFrame=a->mapPath.frame=9;m->timer28=400;
+ assert(!WRITE_POSE);poseOwned=1;assert(!WRITE_POSE);poseOwned=2;
+ assert(WRITE_POSE&&!strcmp(a->scriptStrings.pose,"crouch"));
+ strcpy(v.string,"stand");
+ assert(!ActorPoseWrite(NULL,&ref,"anim_pose",&v,NULL,0));
+ assert(!ActorPoseWriteSelected(1,&ref,"anim_alertness",&v,NULL,0));
+ DENY_POSE(a->pathPlanning,1);DENY_POSE(a->stationaryGoal,1);DENY_POSE(m->force250,1);
+ DENY_POSE(a->scriptedAux.link,1);DENY_POSE(a->scriptedAux.record,1);DENY_POSE(cod1NormalRecords[0],1);
+ DENY_POSE(m->timer28,401);DENY_POSE(m->entered,0);DENY_POSE(m->resumed4,1);
+ DENY_POSE(m->invalid,1);DENY_POSE(m->currentSource,2);DENY_POSE(m->selectionSerial,94);
+ DENY_POSE(m->lastSelectionFrame,8);DENY_POSE(a->mapPath.frame,8);
+ DENY_POSE(a->mapPath.source,2);DENY_POSE(a->turretMount.currentStack[0],1);
+ DENY_POSE(ref.generation,20);DENY_POSE(m->actorSerial,124);DENY_POSE(m->runtime,12);
+ DENY_POSE(unbound,1);DENY_POSE(a->motion.active,1);DENY_POSE(a->dobj.busy,1);
+ DENY_POSE(a->spatial.linked,0);DENY_POSE(e->r.linked,0);DENY_POSE(e->r.contents,1);
+ DENY_POSE(f->done,0);DENY_POSE(f->open,1);DENY_POSE(f->suppressed,1);DENY_POSE(f->nextNote,1);
+ DENY_POSE(f->count,1);DENY_POSE(f->identity,91);DENY_POSE(f->tick,10850);DENY_POSE(f->frame,11);
+ DENY_POSE(v.type,2);DENY_POSE(a->nativeData.actor.zeroCells[4],1);
+ assert(!strcmp(a->scriptStrings.pose,"crouch"));
+ assert(WRITE_POSE&&!strcmp(a->scriptStrings.pose,"stand"));
+ puts("PASS completed death MAIN pose after note drain and stale selection refusals");
  *a=saved;*f=old;
 #undef DENY_POSE
 #undef WRITE_POSE
@@ -396,9 +430,11 @@ def main():
     pending = placed[placed.index("static int ActorMapPendingCommand(const cod1ActorRecord_t*a,"):]
     pending = pending[:pending.index("\n}") + 2]
     ready = (ROOT / "src/game/gsc_host/g_cod1_actor_map_ready.inc").read_text(encoding="utf-8")
-    p = ready.index("static int ActorMapPendingPoseWrite(")
+    p = ready.index("static int ActorMapResumedPoseWrite(")
     death = ready[ready.index("static int ActorMapDeathClockLease("):ready.index("extern int G_Cod1GscMapPoseStore(")]
-    code = code.replace("@POSE@", death + ready[p:ready.index("\n}", p)+2] + "\n" + setters)
+    controller = selection[selection.index("static int ActorLocomotionSourceCurrent("):
+                           selection.index("static int ActorOrdinarySourceCurrent(")]
+    code = code.replace("@POSE@", controller + death + ready[p:ready.index("\n}", p)+2] + "\n" + setters)
     tags = ready[ready.index("static int ActorMapPendingTagLease("):]
     tags = tags[:tags.index("\n}") + 2]
     sight = (ROOT / "src/game/gsc_host/g_cod1_actor_spawn_sight.inc").read_text(encoding="utf-8")

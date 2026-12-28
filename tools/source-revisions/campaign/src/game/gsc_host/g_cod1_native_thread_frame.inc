@@ -121,13 +121,14 @@ static int GscVehicleSessionAdvance(int now,int*advanced,int (*expired)(void),ch
 enum { NATIVE_BEGIN,NATIVE_TRIGGERS,NATIVE_GOALS,NATIVE_RIG,NATIVE_JUMPER_BEGIN,NATIVE_MOODY_BEGIN,
        NATIVE_COURSE,NATIVE_MOODY_END,NATIVE_JUMPER_END,NATIVE_CURRENT,NATIVE_EXCLUSIVE };
 #include "../g_cod1_actor_read_phase.h"
+#include "../cod1_gsc/gsc_map_ordinary_source.h"
 extern int G_Cod1ActorMapPredictionRead(const GscEntityRef*,const C1MCRequest*,
  C1MCPrepared*,uint64_t*,uint64_t*);
 extern int64_t MapSessionPrediction(GscSession*,uint64_t,uint64_t,GscEntityClock,
  const GscActorMethodRequest*,int(*)(void*),void*,uint64_t,uint64_t,uint64_t,uint64_t);
-/* During the current VM wave the prefix has stepped, and the cursor
- * still points at another owner's partial. Never admit the suffix as
- * a completed row, or use a suspended cursor after the callback. */
+/* Require a live partial for an interrupted selection. A retained
+ * death MAIN can instead be woken by the final drain, when all
+ * rows have stepped and no bucket is on the stack. */
 extern int MapSessionPoseWrite(const void*,uint64_t,int,const GscEntityRef*,
  const GscStringCastValue*,uint64_t,uint64_t,uint64_t,uint64_t,uint64_t,int,uint64_t);
 int G_Cod1GscMapPoseStore(const cod1ActorLease_t*l,uint64_t identity,const GscEntityRef*entity,
@@ -139,7 +140,7 @@ int G_Cod1GscMapPoseStore(const cod1ActorLease_t*l,uint64_t identity,const GscEn
     !gscVehicleFramesSelected||g_gametype.integer!=GT_SINGLE_PLAYER||
     gscTestMapEpoch!=b->bank.epoch||gscFrameCursor.nativeStage!=NATIVE_BEGIN||
     frame!=GscActorMethodFrame()||b->key.runtime!=runtime||b->key.catalog!=catalog||
-    !GscMapSteppedActor(l,identity,frame)||memcmp(entity,&l->entity,sizeof(*entity))||
+    !GscMapSteppedActor(l,identity,frame,source==GSC_MAP_DEATH)||memcmp(entity,&l->entity,sizeof(*entity))||
     !gsc_session_timing(gscTestSession,&t)||t.session_id!=gscTestId||!t.busy||t.has_error||
     t.state!=GSC_SESSION_RUNNING||t.last_host_ms!=level.time||t.origin_host_ms<0||
     level.time-t.origin_host_ms!=t.logical_ms)return 0;

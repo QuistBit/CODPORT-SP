@@ -68,35 +68,47 @@ static int GscMapClockRefuse(const C1MCRequest*q,const char*phase,char*error,siz
  * bucket every still prepared row belongs to this same map generation.
  * Command validation must finish before the loop resumes its partial. */
 static const C1MCCursor *gscMapClockBucket;
-static const C1MCCursor*GscMapStepBucket(const cod1ActorLease_t*l,uint64_t identity,uint64_t frame){
- const C1MCCursor*w=gscMapClockBucket;
+/* When the last STEP drained its notes without a partial, the
+ * native VM resumes with no live bucket. The final row and the
+ * complete prefix remain in the cursor until POST. */
+static const C1MCCursor*GscMapStepBucket(const cod1ActorLease_t*l,uint64_t identity,uint64_t frame,int complete){
+ const C1MCCursor*w=&gscFrameCursor.mapClock;
  const C1MCRequest*q;
  const C1MCBinding*b=&gscMapClockBinding;
  GscMapExecutionCertificate map={G_Cod1EntityMapEpoch(),GscCampaignProgramCurrent};
  C1MCResources resources=G_Cod1ActorMapClockResources();
- if(!l||!identity||!frame||w!=&gscFrameCursor.mapClock||gscMapClockCall||
-    w->next>=w->count||w->count>C1MC_CAPACITY||gscFrameCursor.stage!=GSC_FRAME_NATIVE||
+ if(!l||!identity||!frame||gscMapClockCall||!w->count||w->count>C1MC_CAPACITY||
+    (complete?(gscMapClockBucket||w->next!=w->count):(gscMapClockBucket!=w||w->next>=w->count))||
+    gscFrameCursor.stage!=GSC_FRAME_NATIVE||
     gscFrameCursor.sessionId!=gscTestId||gscTestCompleted||gscTestStopRequested||
     level.restarted||level.spawning)return 0;
  q=&w->q;
- if(q->stage!=C1MC_STEP||q->generation!=frame||q->now!=level.time||
+ if(q->stage!=(complete?0:C1MC_STEP)||q->generation!=frame||q->now!=level.time||
     q->gameFrame!=level.framenum||q->previous!=level.previousTime||
-    memcmp(&q->expected,w->owners+w->next,sizeof(q->expected))||
+    (complete&&q->slot!=(int)q->expected.lease.entity.slot)||
+    memcmp(&q->expected,w->owners+(complete?w->count-1:w->next),sizeof(q->expected))||
     memcmp(&resources,&b->resources,sizeof(resources))||memcmp(b,&q->binding,sizeof(*b))||
     b->bank.epoch!=gscVehicleBankEpoch||b->bank.program!=b->key.program||
     !GscMapReceiverScope(&b->bank,map))return 0;
  return w;
 }
-static int GscMapSteppedActor(const cod1ActorLease_t*l,uint64_t identity,uint64_t frame){
- const C1MCCursor*w=GscMapStepBucket(l,identity,frame);
- unsigned i;
+static int GscMapSteppedActor(const cod1ActorLease_t*l,uint64_t identity,uint64_t frame,int complete){
+ const C1MCCursor*w=GscMapStepBucket(l,identity,frame,complete);
+ unsigned i;int found=0;
  if(!w)return 0;
- for(i=0;i<w->next;i++)
-  if(!w->owners[i].body&&w->owners[i].identity==identity&&!memcmp(l,&w->owners[i].lease,sizeof(*l)))return 1;
- return 0;
+ for(i=0;i<w->next;i++){
+  const C1MCPrepared*row=w->owners+i;
+  if(row->lease.entity.slot!=l->entity.slot)continue;
+  if(!row->body&&row->identity==identity&&!memcmp(l,&row->lease,sizeof(*l))){
+   if(!complete)return 1;
+   if(found)return 0;
+   found=1;
+  }else if(complete)return 0;
+ }
+ return found;
 }
 int G_Cod1GscMapPathPartial(const cod1ActorLease_t*l,uint64_t identity,uint64_t frame){
- const C1MCCursor*w=GscMapStepBucket(l,identity,frame);
+ const C1MCCursor*w=GscMapStepBucket(l,identity,frame,0);
  unsigned i;
  if(!w)return 0;
  for(i=w->next;i<w->count;i++)

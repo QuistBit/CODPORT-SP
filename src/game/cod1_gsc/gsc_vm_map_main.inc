@@ -234,7 +234,11 @@ int R243MapPoseWrite(GscRuntime*r,const GscEntityRef*entity,const GscStringCastV
  /* Map item routing copies the receiver, preserving the original value pointer. */
  if(!r||!p||r!=p->r||!entity||!state_ref_equal(entity,p->entity)||value!=p->value||r->error[0]||
     !(t=r->executing_task)||t!=p->task||!task_member(r,t)||t->serial!=p->serial||
-    t->depth!=p->depth||!GscMapOrdinarySource(source)||source==GSC_MAP_DEATH)return 0;
+    t->depth!=p->depth||!GscMapOrdinarySource(source))return 0;
+ /* A dying actor's children may outlive their root. Only the retained
+  * MAIN itself can use the completed-frame pose write. */
+ if(source==GSC_MAP_DEATH&&(t->map_path_main!=t->serial||t->retained_owner_refs!=1||
+    frame<=selected||frame-selected!=1))return 0;
  f=t->frames+t->depth-1;
  return f->self.kind==V_ENTITY&&state_ref_equal(&f->self.entity,entity)&&
     f->allocation&&f->allocation==p->allocation&&f->fn==p->fn&&f->pc==p->pc&&

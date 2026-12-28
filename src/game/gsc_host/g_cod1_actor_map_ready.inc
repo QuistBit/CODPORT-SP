@@ -176,12 +176,13 @@ static int ActorMapDeathClockLease(const GscEntityRef*ref,cod1ActorLease_t*l,uin
 static int ActorMapDeathPoseLease(const GscEntityRef*ref,cod1ActorLease_t*l){
  return ActorMapDeathClockLease(ref,l,0);
 }
-/* A lethal hit clears the body before SET 6 replaces the previous
- * selection. Only its still-executing script may finish the pose store.
- * Do not change the tree, the queued state, or the actor clock. */
+/* Only a resumed, authenticated map script may borrow a completed
+ * pose one frame ahead of its selection. A queued SET 6 keeps the
+ * previous family until replacement. Once death has the selection,
+ * only that MAIN may consume a note after the whole map has stepped. */
 extern int G_Cod1GscMapPoseStore(const cod1ActorLease_t*,uint64_t,const GscEntityRef*,
  const GscStringCastValue*,uint64_t,uint64_t,uint64_t,uint64_t,int,uint64_t);
-static int ActorMapPendingPoseWrite(const GscEntityRef*ref,const GscStringCastValue*value,cod1ActorLease_t*l){
+static int ActorMapResumedPoseWrite(const GscEntityRef*ref,const GscStringCastValue*value,cod1ActorLease_t*l){
  const cod1ActorRecord_t*a;
  const cod1ActorScriptedController_t*m;
  const C1FaceFrame*f;
@@ -190,7 +191,13 @@ static int ActorMapPendingPoseWrite(const GscEntityRef*ref,const GscStringCastVa
     cod1ActorEngineSceneBusyEpoch==ref->epoch)return 0;
  a=cod1Actors+l->actorIndex;f=cod1FaceFrames+l->actorIndex;m=&a->scriptedController;
  e=g_entities+ref->slot;
- if(a->alive||!ActorMapPendingCommand(a,NULL)||!a->spatial.linked||!e->r.linked||
+ if(a->alive)return 0;
+ if(m->currentSource==GSC_MAP_DEATH){
+  if(a->turretMount.currentStack[0]!=6||!ActorLocomotionControllerCurrent(a,l->serial)||
+     a->pathPlanning||a->stationaryGoal||m->timer28!=400||m->force250||m->resumed4||
+     !m->selectionSerial||m->lastSelectionFrame!=a->mapPath.frame)return 0;
+ }else if(!ActorMapPendingCommand(a,NULL))return 0;
+ if(!a->spatial.linked||!e->r.linked||
     e->r.contents||e->clipmask||e->client||e->r.bmodel||e->physicsObject||e->neverFree||
     (e->r.svFlags&(SVF_CASTAI|SVF_BOT))||a->turretMount.mounted||
     a->motion.busy||a->motion.active||a->motion.model||

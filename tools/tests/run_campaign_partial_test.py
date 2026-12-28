@@ -40,6 +40,7 @@ static GscVehicleSessionFrame call={5,12,10};
 static int result;
 static C1MCPrepared owner={{{41,3,7},101},88};
 #define NATIVE_BEGIN 0
+#define GSC_MAP_DEATH 17
 #define GT_SINGLE_PLAYER 2
 #define GSC_SESSION_RUNNING 3
 typedef struct {int type;} GscStringCastValue;
@@ -58,12 +59,16 @@ static int MapSessionPoseWrite(const void*s,uint64_t id,int logical,const GscEnt
  const GscStringCastValue*v,uint64_t runtime,uint64_t catalog,uint64_t serial,
  uint64_t selection,uint64_t frame,int source,uint64_t selected){
  return s==&timing&&id==12&&logical==450&&e->slot==41&&v->type==1&&runtime==21&&catalog==31&&
-    serial==101&&selection==3&&frame==10&&source==2&&selected==9;
+    serial==101&&selection==3&&frame==10&&(source==2||source==GSC_MAP_DEATH)&&selected==9;
 }
 /* pose store */
 static int stepped(void){
  GscStringCastValue v={1};
  return G_Cod1GscMapPoseStore(&owner.lease,80,&owner.lease.entity,&v,21,31,3,10,2,9);
+}
+static int drained(void){
+ GscStringCastValue v={1};
+ return G_Cod1GscMapPoseStore(&owner.lease,80,&owner.lease.entity,&v,21,31,3,10,GSC_MAP_DEATH,9);
 }
 static int match(void){return G_Cod1GscMapPathPartial(&owner.lease,owner.identity,10);}
 #define REJECT(x,val) do { \
@@ -74,7 +79,7 @@ static int GscProfilePhase53(int s,int id,int gen,int exclusive,void*p,char*err,
  C1MCCursor*w=&gscFrameCursor.mapClock;C1MCRequest*q=&w->q;
  ++visits;
  assert(s==5&&id==12&&gen==10&&!exclusive&&!p&&!err&&!cap&&phase==GSC53_CURRENT);
- assert(stepped()&&!GscMapSteppedActor(&owner.lease,81,10)&&!GscMapSteppedActor(&owner.lease,88,10));
+ assert(!drained()&&stepped()&&!GscMapSteppedActor(&owner.lease,81,10,0)&&!GscMapSteppedActor(&owner.lease,88,10,0));
 #define CLOSED(x,y) do{unsigned char orig[sizeof(x)];memcpy(orig,&(x),sizeof(x)); \
  (x)=(y);assert(!stepped());memcpy(&(x),orig,sizeof(x));assert(stepped());}while(0)
  CLOSED(w->owners[0].body,1);CLOSED(w->owners[0].identity,99);CLOSED(w->owners[0].lease.serial,102);
@@ -119,6 +124,22 @@ int main(void){
   assert(!gscMapClockBucket&&visits==result+1&&!stepped());
  }
  puts("PASS pending pose on the completed prefix only during a live STEP callback");
+ assert(!drained());
+ w->owners[1].lease.entity.slot=42;w->owners[2].lease.entity.slot=43;
+ w->next=w->count;q->expected=w->owners[2];q->slot=(int)q->expected.lease.entity.slot;
+ assert(!drained());q->stage=0;
+ assert(drained()&&!stepped()&&!match());
+#define STALE(x,y) do{unsigned char orig[sizeof(x)];memcpy(orig,&(x),sizeof(x)); \
+ (x)=(y);assert(!drained());memcpy(&(x),orig,sizeof(x));assert(drained());}while(0)
+ STALE(gscMapClockBucket,w);STALE(gscMapClockCall,1);STALE(gscFrameCursor.stage,2);
+ STALE(w->next,2);STALE(w->count,2);STALE(w->count,0);STALE(q->slot,1);STALE(q->stage,C1MC_STEP);
+ STALE(w->owners[0].body,1);STALE(w->owners[0].identity,99);STALE(w->owners[0].lease.serial,102);
+ STALE(w->owners[1],w->owners[0]);STALE(w->owners[1].lease.entity.slot,41);
+ STALE(w->owners[0].lease.entity.generation,2);STALE(q->generation,11);STALE(q->expected.identity,1234);
+ STALE(entered,0);STALE(gscFrameCursor.nativeStage,1);STALE(timing.busy,0);STALE(timing.has_error,1);
+ STALE(live.loco,12);STALE(current,0);STALE(q->gameFrame,12);STALE(timing.session_id,13);
+#undef STALE
+ puts("PASS death pose only after all map rows have stepped, final drain verified");
  printf("PASS map partial mutations=%u, active, later, closed, nested and failed bucket\n",checks);
  return 0;
 }

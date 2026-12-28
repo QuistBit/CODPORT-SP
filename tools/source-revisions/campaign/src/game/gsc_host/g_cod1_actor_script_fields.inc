@@ -570,7 +570,7 @@ int G_Cod1ActorReadMapPoseField(const GscEntityRef *ref,GscStringCastValue *out,
     return ActorPoseReadSelected(1,ref,"anim_pose",out,error,size);
 }
 static int ActorMapDeathPoseLease(const GscEntityRef*,cod1ActorLease_t*);
-static int ActorMapPendingPoseWrite(const GscEntityRef*,const GscStringCastValue*,cod1ActorLease_t*);
+static int ActorMapResumedPoseWrite(const GscEntityRef*,const GscStringCastValue*,cod1ActorLease_t*);
 static int ActorPoseWriteSelected(int map,const GscEntityRef *input,const char *name,
     const GscStringCastValue *source,char *error,size_t size) {
     cod1ActorLease_t lease;GscStringCastValue value;cod1ActorScriptStrings_t *strings;
@@ -579,7 +579,7 @@ static int ActorPoseWriteSelected(int map,const GscEntityRef *input,const char *
        !ActorArguments(input,sizeof(*input),NULL,0,error,size)||
        !ActorArguments(source,sizeof(*source),NULL,0,error,size)||
        (!ActorPoseLease(input,&lease)&&!ActorMapDeathPoseLease(input,&lease)&&
-        (!map||!ActorMapPendingPoseWrite(input,source,&lease))))return 0;
+        (!map||!ActorMapResumedPoseWrite(input,source,&lease))))return 0;
     value=*source;
     if(value.type!=1||!memchr(value.string,0,sizeof(value.string))){EntityError(error,size,"native anim_pose requires an admitted plain string");return 0;}
     cells=cod1Actors[lease.actorIndex].nativeData.actor.zeroCells;
