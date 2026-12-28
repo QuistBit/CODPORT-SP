@@ -349,7 +349,19 @@ static void heldTravelMovement(void){
   EXPIRED(++a->mapPath.frame);EXPIRED(++a->scriptedController.actorSerial);
   EXPIRED(++a->scriptedController.currentSource);EXPIRED(a->turretMount.currentTop=0);
   EXPIRED(a->turretMount.currentStack[1]=7);EXPIRED(++a->goalGraphReceipt);
-  EXPIRED(++a->defaults.pathWords[0]);EXPIRED(++a->motion.route.turnCount);
+  /* A graph receipt and identical counts cannot certify the remaining
+   * route. Flip every byte in each copy independently, including cursor,
+   * obstacle/arrival fields and the unused tail. */
+  assert(sizeof(m.path)==C1PF_BYTES&&sizeof(a->defaults.pathWords)==sizeof(m.path));
+  for(size_t byte=0;byte<sizeof(m.path);++byte){
+   EXPIRED(a->defaults.pathWords[byte]^=0x40);
+   m.path[byte]^=0x40;
+   assert(!ActorMapMovementCurrent(&m));
+   m.path[byte]^=0x40;
+  }
+  EXPIRED(++a->pathGraphReceipt);EXPIRED(++a->motion.route.turnCount);
+  EXPIRED(++a->motion.route.turnNext);EXPIRED(a->motion.route.turnDirections[9][1]=42.f);
+  ++m.pathGraph;assert(!ActorMapMovementCurrent(&m));--m.pathGraph;
   EXPIRED(a->critical.command_count=2);EXPIRED(a->defaults.allocation.cell025c=1);
 #undef EXPIRED
   ++m.goal;assert(!ActorMapMovementCurrent(&m));--m.goal;
