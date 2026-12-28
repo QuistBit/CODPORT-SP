@@ -62,14 +62,21 @@ static size_t GscEarlyCapacity(unsigned i){
  return gscEarlyKeys[i]<C1CP47_K_ROOT&&!gscTestEarlyProgram.legacy?
     sizeof(gscTestEarlyProgram.features[0]):MAX_CVAR_VALUE_STRING;
 }
+/* A caller with a just-checked lane and the exact native Actor reader
+ * can reuse that lane across the synchronous owner read. Always call the
+ * owner itself. Every other provider keeps both live lane checks. */
+static int GscEarlyOwnerRead(int laneChecked){
+ return gscTestEarlyProgram.attempted&&gscTestEarlyProgram.epoch==G_Cod1EntityMapEpoch()&&
+  !gscTestEarlyProgram.cancelled&&gscTestEarlyProgram.current&&(laneChecked||GscCampaignLane47()!=0)&&
+  gscTestEarlyProgram.current(gscTestEarlyProgram.user,gscTestEarlyProgram.epoch,gscTestEarlyProgram.receipt)==1&&
+  (laneChecked||GscCampaignLane47()!=0);
+}
 static int GscTestEarlySelected(void){
  return G_Cod1GscFeature47(C1CP47_F_ENABLE)==1&&
   GscTestEntityModeValue()==43&&G_Cod1GscFeature47(C1CP47_F_ACTOR_PREFIX)==1;
 }
 static int GscTestEarlyOwner(void){
- return gscTestEarlyProgram.attempted&&gscTestEarlyProgram.epoch==G_Cod1EntityMapEpoch()&&
-  !gscTestEarlyProgram.cancelled&&gscTestEarlyProgram.current&&GscCampaignLane47()!=0&&
-  gscTestEarlyProgram.current(gscTestEarlyProgram.user,gscTestEarlyProgram.epoch,gscTestEarlyProgram.receipt)==1&&GscCampaignLane47()!=0;
+ return GscEarlyOwnerRead(0);
 }
 static int GscTestEarlyCurrent(void){
  char value[MAX_CVAR_VALUE_STRING],declarationTrees[C1DT45_READ_CAPACITY];unsigned i;int ok=1;
@@ -157,11 +164,14 @@ static int GscProgramImageEqual(const void*left,const void*right,size_t size){
  return R242ExactATRBytesEqual(left,right,size);
 }
 
-static int GscNativeProgramScope(uint64_t epoch){
+static int GscNativeProgramScopeRead(uint64_t epoch,int laneActive){
  return epoch==gscNativeProgram.epoch&&gscNativeProgram.profile==gscCampaignOwner47.profile&&
     gscTestSession==gscNativeProgram.session&&gscTestId==gscNativeProgram.id&&
     !gscTestPreparingEarly&&!level.spawning&&!level.restarted&&!gscTestStopRequested&&
-    GscCampaignLane47()==1&&GscVehicleMapCurrent(epoch);
+    (laneActive||GscCampaignLane47()==1)&&GscVehicleMapCurrent(epoch);
+}
+static int GscNativeProgramScope(uint64_t epoch){
+ return GscNativeProgramScopeRead(epoch,0);
 }
 static int GscNativeProgramSame(uint64_t epoch){
  return GscNativeProgramScope(epoch)&&
@@ -196,9 +206,9 @@ static int GscNativeProgramControlsSelected(void){
 static int GscNativeProgramCurrent(uint64_t epoch){
  char value[MAX_CVAR_VALUE_STRING],trees[C1DT45_READ_CAPACITY];
  unsigned n;
- int now=level.time,count=level.num_entities,ok=1;
+ int now=level.time,count=level.num_entities,ok=1,nativeOwner=0;
 #if defined(COD1_PROGRAM_CONTROLS_API)
- int nativeOwner,readOnly=0;
+ int readOnly=0,laneActive=0;
 #endif
  if(gscTestEarlyProgram.busy){gscTestEarlyProgram.cancelled=1;return 0;}
  if(!GscNativeProgramSame(epoch))return 0;
@@ -208,7 +218,8 @@ static int GscNativeProgramCurrent(uint64_t epoch){
  nativeOwner=G_Cod1ProgramControlsActive()==1&&
      G_Cod1NativeProgramReader(gscTestEarlyProgram.current,gscTestEarlyProgram.user);
 #endif
- if(!GscTestEarlyOwner())return 0;
+ /* GscNativeProgramSame has just checked the live campaign lane. */
+ if(!GscEarlyOwnerRead(nativeOwner))return 0;
  gscTestEarlyProgram.busy=1;
 #if defined(COD1_PROGRAM_CONTROLS_API)
  /* The bound native reader and the negotiated ENGINE comparison are
@@ -224,8 +235,19 @@ static int GscNativeProgramCurrent(uint64_t epoch){
                                    options[C1CP47_K_MAP-C1CP47_K_ROOT],
                                    randomFloat,gscTestEarlyProgram.declarationTrees);
   if(same!=-1){
-   ok=same==1&&C1CP47_Float32RandomFloatValue(randomFloat)>=0&&GscTestEarlyOwner();
-   readOnly=ok&&nativeOwner&&G_Cod1ProgramControlsActive()==1;
+   ok=same==1&&C1CP47_Float32RandomFloatValue(randomFloat)>=0;
+   if(ok&&nativeOwner&&G_Cod1ProgramControlsActive()==1&&
+      G_Cod1NativeProgramReader(gscTestEarlyProgram.current,gscTestEarlyProgram.user)){
+    /* Take a fresh lane after ENGINE. The exact Actor reader has no
+     * callbacks. A legacy lane admits an owner but not a native scope. */
+    const int lane=GscCampaignLane47();
+    ok=lane!=0&&GscEarlyOwnerRead(1);
+    laneActive=lane==1;
+    readOnly=ok;
+   }else{
+    ok=ok&&GscTestEarlyOwner();
+    readOnly=ok&&nativeOwner&&G_Cod1ProgramControlsActive()==1;
+   }
    goto checked;
   }
  }
@@ -251,7 +273,7 @@ checked:
  /* The bound Actor reader and the negotiated ENGINE comparison cannot
   * call back or write either image. Only busy changed, now restored to
   * its entry value. Still recheck the full dynamic scope on return. */
- if(readOnly)return GscNativeProgramScope(epoch);
+ if(readOnly)return GscNativeProgramScopeRead(epoch,laneActive);
 #endif
  return GscNativeProgramSame(epoch);
 }

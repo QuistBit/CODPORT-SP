@@ -30,7 +30,9 @@ static unsigned flipAt;
 static void mutate_seal(void);
 static c1cp47Owner gscCampaignOwner47;
 static uint64_t G_Cod1EntityMapEpoch(void){return epoch;}
+static unsigned laneReads;
 static int GscCampaignLane47(void){
+ ++laneReads;
  return C1CP47_Lane(&gscCampaignOwner47,epoch,g_gametype.integer==GT_SINGLE_PLAYER,bsp,level.restarted);
 }
 static int GscVehicleMapCurrent(uint64_t e){
@@ -229,6 +231,70 @@ static int QDECL revoke(int arg,...){
 static int QDECL unsupported(int arg,...){
  assert(arg==G_COD1_PROGRAM_CONTROLS);return -1;
 }
+/* Deliberately change scope while ENGINE is executing, and replace a
+ * reader with an ordinary provider. None of these calls may use a lane
+ * from the other side of the import or skip a callback's trailing gate. */
+static unsigned laneEdge,changedOwners;
+static int changed_owner(void*u,uint64_t e,uint64_t r){
+ int result=native(u,e,r);
+ ++changedOwners;
+ gscCampaignOwner47.phase=0;
+ return result;
+}
+static int QDECL edge_import(int arg,...){
+ assert(arg==G_COD1_PROGRAM_CONTROLS);
+ switch(laneEdge){
+ case 1:gscCampaignOwner47.phase=0;break;
+ case 2:gscCampaignOwner47.native=0;break;
+ case 3:gscTestStopRequested=1;break;
+ case 4:ready=0;break;
+ case 5:valid=0;break;
+ case 6:gscTestEarlyProgram.current=changed_owner;break;
+ case 7:dllEntry(dispatch);mutate_seal();break;
+ case 8:++epoch;break;
+ case 9:gscTestEarlyProgram.cancelled=1;break;
+ case 10:++level.time;break;
+ case 11:++level.num_entities;break;
+ case 12:gscTestSession=pool+1;break;
+ case 13:++gscTestId;break;
+ case 14:assert(!GscCampaignProgramCurrent(epoch));break;
+ case 15:gscTestPreparingEarly=1;break;
+ case 16:level.restarted=1;break;
+ case 17:bsp=0;break;
+ case 18:g_gametype.integer=0;break;
+ case 19:level.spawning=1;break;
+ case 20:gscCampaignOwner47.profile=(c1cp47Profile)0;break;
+ default:assert(0);return 0;
+ }
+ return 1;
+}
+static void check_lane_edges(void){
+ unsigned n;
+ controlsMode=0;badSlot=0;dllEntry(dispatch);G_Cod1AcceptProgramControls(1);
+ reset(0);engineCalls=0;imageChecks=ownerChecks=laneReads=0;
+ assert(GscCampaignProgramCurrent(epoch)&&lookups==5);
+ assert(laneReads==2&&engineCalls==1&&ownerChecks==2&&imageChecks==1);
+ for(n=1;n<=20;++n){
+  unsigned firstOnly=n==1||n==8||n==9||n==14||n==16||n==17||n==18||n==20;
+  unsigned cancelled=firstOnly||n==5||n==6;
+  laneEdge=n;flipAt=sizeof(gscNativeProgram.image)-1;
+  dllEntry(edge_import);G_Cod1AcceptProgramControls(1);reset(0);
+  changedOwners=imageChecks=ownerChecks=laneReads=0;
+  assert(!GscCampaignProgramCurrent(epoch)&&!gscTestEarlyProgram.busy);
+  assert(ownerChecks==(firstOnly?1:2)&&changedOwners==(n==6));
+  assert(gscTestEarlyProgram.cancelled==(int)cancelled);
+  assert(imageChecks==(n==7?2:1));
+ }
+ dllEntry(dispatch);G_Cod1AcceptProgramControls(1);
+ reset(0);gscTestEarlyProgram.current=changed_owner;
+ memcpy(gscNativeProgram.image,&gscTestEarlyProgram,sizeof(gscTestEarlyProgram));
+ changedOwners=ownerChecks=laneReads=0;engineCalls=0;
+ assert(!GscCampaignProgramCurrent(epoch)&&changedOwners==1&&ownerChecks==1);
+ assert(!engineCalls&&!gscTestEarlyProgram.busy&&!gscTestEarlyProgram.cancelled);
+ dllEntry(dispatch);reset(0);
+ printf("PASS program lane boundaries, successful lanes=%u, import changes=20\n",2);
+}
+
 static void check_pure(void){
  unsigned i,n=(unsigned)sizeof(gscNativeProgram.image);
  controlsMode=0;dllEntry(dispatch);G_Cod1AcceptProgramControls(1);
@@ -344,6 +410,7 @@ int main(void){
  int n,m,cases=0;
  check_map_owner();
  check_pure();
+ check_lane_edges();
  check_live_match();
  /* Exercise the actual GAME developer callback that vouches for the
   * animation program. Check order, cancellation and repeated reads. */
