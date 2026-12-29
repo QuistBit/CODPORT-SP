@@ -5864,6 +5864,16 @@ static int truth(Value v) {
     return v.kind==V_STRING ? v.str[0]!=0 : v.number!=0.0f;
 }
 static int eval(GscRuntime *,Frame *,int,int,Value *,int);
+/* The stock GSC tag-0 entries of both comparison tables produce
+ * exact integers. A different tag cannot be promoted from undefined.
+ * Only equality consumes a right operand after an undefined left. */
+static int undefined_left_result(GscRuntime *r,const Expr *e,const Value *right,int line,Value *out) {
+    if(e->kind==E_BINARY&&(e->op==T_EQ||e->op==T_NE)&&right->kind==V_UNDEFINED){
+        scalar_integer(out,e->op==T_EQ);
+        return 1;
+    }
+    return rfail(r,line,"undefined value in expression");
+}
 static int eval_nested(GscRuntime *r,Frame *f,const Expr *e,int index,int depth,Value *out,int line);
 /* Keep literals and variable reads off the recursive evaluator's argument
  * frame. Initialize the entire result once. Exact integer construction
@@ -6115,7 +6125,11 @@ static int eval_nested(GscRuntime *r,Frame *f,const Expr *e,int index,int depth,
         if(r->scalar_switch_enabled)return scalar_unary(r,&a,line,out);
         *out=a;out->number=-a.number;return 1;
     }
-    if(a.kind==V_UNDEFINED)return rfail(r,line,"undefined value in expression");
+    if(a.kind==V_UNDEFINED) {
+        if(e->op!=T_EQ&&e->op!=T_NE)return rfail(r,line,"undefined value in expression");
+        if(!eval(r,f,e->b,depth+1,&b,line))return 0;
+        return undefined_left_result(r,e,&b,line,out);
+    }
     if((e->op==T_AND||e->op==T_OR)&&a.kind>V_STRING)
         return rfail(r,line,"vector/entity boolean semantics are unsupported");
     if(e->float_arithmetic&&(e->op==T_AND||e->op==T_OR)&&a.kind==V_NUMBER&&!a.integer)return rfail(r,line,"selected module float boolean operation is unsupported");

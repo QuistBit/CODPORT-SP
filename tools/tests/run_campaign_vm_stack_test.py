@@ -38,6 +38,38 @@ static void decimal_literals(int stack){
     finish(&t);
 }
 
+static void undefined_comparisons(int stack){
+    Trial t;
+    static const char *bad[]={
+        "undefined==1","undefined!=0","1!=undefined","0==undefined",
+        "undefined==\"x\"","\"x\"!=undefined","undefined+undefined",
+        "undefined<undefined","!undefined","undefined&&1","undefined||1"
+    };
+    static const int expected[]={1,0,1,0,7,0,1,9};
+    prepare(&t,
+        "main(){level.count=0; a=undefined;"
+        "report(undefined==undefined);report(a!=undefined);"
+        "report(level.absent==level.other);report(level.absent!=a);"
+        "report(a!=delayed());report(level.count);report(9);}"
+        "delayed(){level.count++;report(7);wait .001;return undefined;}",stack);
+    require(&t,gsc_start(t.vm)&&t.count==5&&gsc_active_threads(t.vm)==1,
+            "undefined comparison suspended on the second operand");
+    frame(&t,2);
+    require(&t,t.count==sizeof(expected)/sizeof(*expected),"undefined comparison count");
+    for(int i=0;i<t.count;++i)expect(&t,i,expected[i]);
+    finish(&t);
+    for(unsigned i=0;i<sizeof(bad)/sizeof(*bad);++i){
+        char source[256];
+        snprintf(source,sizeof(source),"main(){report(3);a=%s;report(4);}",bad[i]);
+        prepare(&t,source,stack);
+        require(&t,!gsc_start(t.vm)&&t.count==1&&strstr(gsc_runtime_error(t.vm),"undefined"),
+                "undefined mixed tag or unsupported operator must stop execution");
+        expect(&t,0,3);
+        gsc_runtime_free(t.vm);
+        gsc_program_free(t.program);
+    }
+}
+
 static void suspended_order(int stack){
     Trial t;
     prepare(&t,
@@ -140,7 +172,7 @@ int main(void){
         events(stack);trigger_activations(stack);animation_events(stack);
         repeated_payload_slots(stack);event_evaluation(stack);live_self(stack);
         stopped_error(stack);path_case(stack);steps(stack);stack_operand_roots(stack);
-        roots(stack,0);roots(stack,1);only_formal(stack);decimal_literals(stack);
+        roots(stack,0);roots(stack,1);only_formal(stack);decimal_literals(stack);undefined_comparisons(stack);
         printf("%s campaign argument, continuation, ownership and cancellation checks passed\n",
             stack?"stack":"results");
     }

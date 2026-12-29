@@ -45,7 +45,7 @@ enum {
     PLAN_DEFAULT, PLAN_PLUS, PLAN_WRAP, PLAN_DIVZERO, PLAN_UNDEFINED,
     PLAN_NEG, PLAN_NOT, PLAN_FLOAT, PLAN_CAST, PLAN_COMPARE, PLAN_INDEX,
     PLAN_BAD_INDEX, PLAN_SIZE, PLAN_METHOD, PLAN_BARRIER, PLAN_NESTED,
-    PLAN_ALIAS, PLAN_STR_PLUS, PLAN_LAST
+    PLAN_ALIAS, PLAN_STR_PLUS, PLAN_UNDEF_EQ, PLAN_UNDEF_NE, PLAN_LAST
 };
 static int probe;
 /* Rightmost x is observed before the callback. Leftmost x must be read
@@ -67,6 +67,9 @@ static void program_ex(Task *t){
         case PLAN_PLUS:case PLAN_WRAP:source(23,E_BINARY,'+',17,18);break;
         case PLAN_DIVZERO:source(23,E_BINARY,'/',17,9);break;
         case PLAN_UNDEFINED:source(23,E_BINARY,'+',21,18);break;
+        case PLAN_UNDEF_EQ:case PLAN_UNDEF_NE:
+            var(21,"undefined");var(22,"undefined");
+            source(23,E_BINARY,probe==PLAN_UNDEF_EQ?T_EQ:T_NE,21,22);break;
         case PLAN_NEG:source(23,E_UNARY,'-',0,0);break;
         case PLAN_NOT:var(22,"false");source(23,E_UNARY,'!',22,0);break;
         case PLAN_FLOAT:source(23,E_BINARY,'+',0,17);break;
@@ -215,6 +218,8 @@ static void check_probe(const Observation *o){
     case PLAN_WRAP:assert(a->kind==V_NUMBER&&a->integer_exact&&a->integer_value==INT32_MIN);break;
     case PLAN_NEG:assert(a->kind==V_NUMBER&&a->number==-6.5f);break;
     case PLAN_COMPARE:case PLAN_NOT:assert(a->kind==V_NUMBER&&a->number==1);break;
+    case PLAN_UNDEF_EQ:case PLAN_UNDEF_NE:
+        assert(a->kind==V_NUMBER&&a->integer_exact&&a->integer_value==(probe==PLAN_UNDEF_EQ));break;
     case PLAN_FLOAT:case PLAN_ALIAS:assert(a->kind==V_NUMBER&&a->number==10.5f);break;
     case PLAN_CAST:assert(a->kind==V_NUMBER&&a->integer_exact&&a->integer_value==6);break;
     case PLAN_INDEX:assert(a->kind==V_STRING&&!strcmp(a->str,"h"));break;

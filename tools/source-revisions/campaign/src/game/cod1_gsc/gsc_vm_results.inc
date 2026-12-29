@@ -613,6 +613,7 @@ static int results_node_push(GscRuntime *r,Task *task,int frame,int expression,i
 }
 static int results_operator(GscRuntime *r,const Expr *e,Value a,Value b,int line,Value *out) {
     int k;memset(out,0,sizeof(*out));
+    if(a.kind==V_UNDEFINED)return undefined_left_result(r,e,&b,line,out);
     if(e->kind!=E_UNARY&&(a.kind==V_STRUCT||b.kind==V_STRUCT||
        ((e->op==T_EQ||e->op==T_NE)&&(a.kind==V_ARRAY||b.kind==V_ARRAY))))
         return object_reference_compare(r,e->op,&a,&b,line,out);
@@ -621,7 +622,6 @@ static int results_operator(GscRuntime *r,const Expr *e,Value a,Value b,int line
     if(a.kind==V_HUDELEM||b.kind==V_HUDELEM)return hud_compare(r,e->op,&a,&b,line,out);
     if(a.kind==V_VEHICLE_NODE||b.kind==V_VEHICLE_NODE)return vehicle_node_compare(r,e->op,&a,&b,line,out);
     if(a.kind==V_NODE||b.kind==V_NODE)return node_compare(r,e->op,&a,&b,line,out);
-    if(a.kind==V_UNDEFINED)return rfail(r,line,"undefined value in expression");
     if(e->kind==E_UNARY) {
         if(e->op=='~')return integer_bitwise_unary(r,&a,line,out);
         if(e->op=='!') {
@@ -886,8 +886,8 @@ static int results_plan_pair(GscRuntime *r,Task *task,Frame *f,int frame,int exp
         a=results_plan_source(f,table+e->a,&va);
     }else{
         a=results_plan_source(f,table+e->a,&va);
-        /* The first undefined binary operand fails before the second
-         * expression begins. Leave phase one to the ordinary evaluator. */
+        /* Leave an undefined left operand at phase one. Equality still
+         * needs the right expression, which can suspend or fail. */
         if(pair&&a&&(a->kind!=V_UNDEFINED||e->kind==E_INDEX))
             b=results_plan_source(f,table+e->b,&vb);
     }
@@ -1220,7 +1220,8 @@ static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expre
             }
             if(node->phase==1) {
                 if(e->kind==E_BINARY) {
-                    if(node->a.kind==V_UNDEFINED)return rfail(r,line,"undefined value in expression");
+                    if(node->a.kind==V_UNDEFINED&&e->op!=T_EQ&&e->op!=T_NE)
+                        return rfail(r,line,"undefined value in expression");
                     if((e->op==T_AND||e->op==T_OR)&&node->a.kind>V_STRING)
                         return rfail(r,line,"vector/entity boolean semantics are unsupported");
                     if(e->float_arithmetic&&(e->op==T_AND||e->op==T_OR)&&node->a.kind==V_NUMBER&&!node->a.integer)return rfail(r,line,"selected module float boolean operation is unsupported");
