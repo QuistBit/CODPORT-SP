@@ -11,6 +11,7 @@ import subprocess
 import tempfile
 import zipfile
 
+from gsc_unexpected_readers import NO_ANIMATION, NO_PLACED
 import run_render_actor_link_test as link
 from run_render_actor_link_test import ROOT, PROFILE, read, span
 from run_render_material_common import archive_paths
@@ -473,24 +474,7 @@ BRIDGES=r"""
 #include "cod1_program_controls.h"
 #include "stance-profile.h"
 #include "actor-float-profile.h"
-/* The range owns a private vehicle program and has no ordinary-map actor
- * session. Fail immediately if the VM requests one of its native readers. */
-int G_Cod1NativeActorReader(const GscEntityHost *e,const GscEntityRef *q,const GscReadOnlyContext *s){abort();}
-int G_Cod1NativeActorClassifier(const GscEntityFieldHost *f,const GscEntityHost *e,
-                               const GscEntityRef *q,const GscReadOnlyContext *s){abort();}
-int G_Cod1NativeAnimationFrame(const GscReadOnlyContext *s){abort();}
-int G_Cod1NativeAnimationCohort(GscMapExecutionCertificate m){abort();}
-int G_Cod1NativeAnimationPair(const GscSession *s,uint64_t id,GscMapExecutionCertificate a,
-                              GscMapExecutionCertificate b,GscDeveloperAfterProgram after){abort();}
-int G_Cod1NativeProgramReader(int (*current)(void *,uint64_t,uint64_t),void *user){abort();}
-int G_Cod1ProgramValuesActive(void){abort();}
-int G_Cod1NamespaceProgramValues(const GscSession *s,uint64_t id,GscMapExecutionCertificate a,
-                                 GscMapExecutionCertificate b,cod1ProgramValues_t *values){abort();}
-int G_Cod1NamespaceDeveloperValues(const GscSession *s,uint64_t id,GscMapExecutionCertificate a,
-                                   GscMapExecutionCertificate b,GscDeveloperAfterProgram after,
-                                   const cod1ProgramValues_t *values){abort();}
-const R243StanceHost *R243GameStanceHost(void){abort();}
-const R243ActorFloatHost *R243GameActorFloatHost(void){abort();}
+""" + NO_PLACED + NO_ANIMATION + r"""
 int G_Cod1ComposedOwnerStep(GscSession*s,uint64_t id,uint64_t receipt,const void*grant,
                             const GscSessionActorBootstrapHost*h,uint32_t count,int step,int keep){abort();}
 int G_Cod1PostCohortReaders(GscMapExecutionCertificate a,GscMapExecutionCertificate b,

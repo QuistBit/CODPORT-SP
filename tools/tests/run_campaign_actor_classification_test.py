@@ -281,6 +281,14 @@ int main(void){
 }
 """
 
+def actor_only_bsp_reader(state):
+    """Use the production provider check. An Actor fixture must never bind a BSP reader."""
+    reader = function(state, "static int readonly_bsp_thread(")
+    boundary = reader.index("    if(r->executing_task!=task")
+    # Scheduling and pinned main-entry tasks are exercised in vm_local_read.
+    return reader[:boundary] + '    assert(0 && "unexpected BSP provider in Actor fixture");\n    return 0;\n}\n'
+
+
 def body(game):
     cod = game / "cod1_gsc"
     def source(name):

@@ -4,6 +4,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
+from gsc_unexpected_readers import NO_ANIMATION, NO_PLACED_ACTOR
 from run_campaign_vehicle_event_test import CAMPAIGN, stage
 
 CHECK = r"""
@@ -12,6 +13,7 @@ CHECK = r"""
 #include <stdlib.h>
 #include <string.h>
 #include "gsc_session.c"
+""" + NO_PLACED_ACTOR + NO_ANIMATION + r"""
 
 void __cdecl G_Printf(const char*fmt,...){(void)fmt;}
 
@@ -20,6 +22,14 @@ static unsigned fault, spawners, seen, phase;
 static GscEntityRef ref={47,15,2};
 
 static int owns(uint64_t receipt){return receipt==113 && !(fault==STALE_MAP&&phase==3);}
+/* The spawner-only cohort has a real, foreign map reader. Require
+ * the ordinary VM callback and its full post-call checks for this map. */
+static unsigned map_queries;
+int G_Cod1PlacedMapRead(GscMapExecutionCertificate map){
+    assert(map.current==owns&&map.receipt==113);
+    ++map_queries;
+    return 0;
+}
 static int current(void*u,uint64_t epoch,uint64_t receipt){return epoch==47&&owns(receipt);}
 static int alive(void*u,const GscEntityRef*e){
     return e->epoch==ref.epoch&&e->generation==ref.generation&&e->slot>=15&&e->slot<15+spawners;
@@ -258,6 +268,7 @@ static void census(void){
 int main(void){
     census();trial(1,0);trial(13,0);trial(27,0);trial(69,0);trial(73,0);
     for(unsigned i=1;i<=ENTRY_MISMATCH;i++)trial(13,i);
+    assert(map_queries);
     puts("PASS transient hook arrays, surviving nested COW roots, entry failures and spawner hooks, shared precache, empty and named traversal caches, graph scopes and one-shot map main with 0 placed actors");
     return 0;
 }

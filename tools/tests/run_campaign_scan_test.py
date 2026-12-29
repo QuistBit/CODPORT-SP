@@ -24,6 +24,9 @@ typedef struct {
  int(*spawner_current)(const GscEntityRef*,uint64_t);
  GscMapExecutionCertificate developer_program;
  GscDeveloperAfterProgram developer_after_program;
+ int(*turret_current)(const GscEntityRef*,uint64_t);
+ int(*touch_current)(const GscEntityRef*,uint64_t);
+ int(*placed_model_current)(const GscEntityRef*,uint64_t);
 } GscReadOnlyContext;
 typedef struct {GscMapExecutionCertificate certificate;} Setting;
 typedef struct {int developer_selected,map_developer_selected,developer_value_only;Setting developer;} GscProgram;
@@ -36,10 +39,13 @@ typedef struct {
  int actor_program_enabled;
  struct {GscMapExecutionCertificate map_certificate;} actor_bootstrap;
 } GscSession;
-enum {TASK_DEAD=3,V_ENTITY=2};
+enum {TASK_READY=0,TASK_DEAD=3,V_ENTITY=2};
 typedef struct {int kind;GscEntityRef entity;} Value;
+typedef struct {uint64_t serial;int(*current)(const GscEntityRef*,uint64_t);GscEntityRef owner;} GscEntityExecutionCertificate;
 typedef struct {
- struct {uint64_t serial;int(*current)(const GscEntityRef*,uint64_t);} certificate;
+ GscEntityExecutionCertificate certificate;
+ uint64_t serial;
+ int host_entry_pins,context_retired;
  GscMapExecutionCertificate map_certificate;
  int depth,status;
  Value initial_self;
@@ -51,6 +57,9 @@ typedef struct {
  int native_readonly_scan,entities_enabled,anim_data_enabled,animation_namespace_enabled;
  int animation_refs_enabled,map_actor_animations_enabled,developer_admitted,state_enabled;
  int entity_certificate_busy,entity_prepare_busy,started;
+ int advancing,execution_budget,r237_frame_buckets_enabled,r243_thread_start_enabled;
+ int placed_cohort,r55_breakdown_scope,r237_start_draining,r237_frame_open,model_starting;
+ struct {int words;} stack_program;
  GscMapExecutionCertificate anim_data;
  Setting developer_admission;
  GscProgram*program;
@@ -61,6 +70,7 @@ typedef struct {
  char error[128];
 } GscRuntime;
 static int active=1,calls,missing,mutate,checks,retired;
+static int gsc_runtime_model_starting(const GscRuntime*r){return r->model_starting;}
 static int frame(void){return active;}
 static int valid(uint64_t a){return a>0;}
 static int other(uint64_t a){return a>1;}
@@ -168,6 +178,18 @@ int main(void){
  for(i=0;i<5;i++){t.frames[i].self=t.initial_self;t.frames[i].self.entity.slot=i+2;}
  r.executing_task=&t;
  assert(readonly_context_selected(&r,&t));
+ {
+  GscRuntime a=r;Task b=t;
+  a.executing_task=&b;a.readonly_context.turret_current=unrelated;
+  a.advancing=a.execution_budget=a.r237_frame_buckets_enabled=a.r243_thread_start_enabled=1;
+  b.serial=7;b.certificate.current=unrelated;b.certificate.owner=b.initial_self.entity;
+  assert(!readonly_context_selected(&a,&b));
+  a.r237_frame_open=1;assert(readonly_context_selected(&a,&b));
+  a.r237_start_draining=1;assert(!readonly_context_selected(&a,&b));
+  b.host_entry_pins=1;assert(!readonly_context_selected(&a,&b));
+  a.model_starting=1;assert(readonly_context_selected(&a,&b));
+  b.certificate.owner.generation++;assert(!readonly_context_selected(&a,&b));
+ }
  for(i=0;i<18;i++){
   GscProgram changed=g;GscRuntime a=r;Task b=t;
   a.program=&changed;a.executing_task=&b;

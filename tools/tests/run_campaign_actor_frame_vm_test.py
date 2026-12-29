@@ -11,6 +11,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
+from gsc_unexpected_readers import NO_PLACED
 from run_campaign_vehicle_event_test import ROOT, stage
 
 CHECK = r"""
@@ -19,6 +20,7 @@ CHECK = r"""
 #include <string.h>
 #define COD1_GSC_TEST_WIP 1
 #include "gsc_fixture.c"
+""" + NO_PLACED + r"""
 
 void __cdecl G_Printf(const char*fmt,...){(void)fmt;}
 static GscRuntime v;

@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 
 from run_actor_eye_query_test import function
+from gsc_unexpected_readers import NO_PLACED
 from run_campaign_vehicle_event_test import ROOT, stage
 
 
@@ -19,6 +20,7 @@ INTRO = r"""
 #include <string.h>
 #define COD1_GSC_TEST_WIP 1
 #include "gsc_fixture.c"
+""" + NO_PLACED + r"""
 #include "gsc_session.h"
 
 void __cdecl G_Printf(const char*fmt,...){(void)fmt;}

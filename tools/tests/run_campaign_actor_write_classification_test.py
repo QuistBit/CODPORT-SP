@@ -168,6 +168,7 @@ def body(game):
     code=code.replace("    int status,context_retired;",
         "    int status,context_retired,depth; uint64_t serial; Frame frames[3];")
     code="typedef struct {int fn,pc;unsigned long long allocation;} Frame;\n"+code+PREFIX
+    code+=fields.actor_only_bsp_reader(state)
     code+=function(state,"static int readonly_context_selected(const GscRuntime *r,")
     for name in ("state_receiver_after_entry","state_receiver","state_field_owner","state_field_receiver"):
         code+=function(state,"static int "+name+"(")

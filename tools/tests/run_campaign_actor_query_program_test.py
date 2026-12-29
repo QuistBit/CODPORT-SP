@@ -197,6 +197,7 @@ def body(game):
     anim = source("gsc_vm_r232_actor_animations.inc")
     code += function(source("gsc_vm_r232_developer.inc"), "static int developer_runtime_read(")
     code += function(source("gsc_vm_r232_developer.inc"), "static int developer_runtime_current(")
+    code += fields.actor_only_bsp_reader(state)
     code += function(state, "static int readonly_context_selected(const GscRuntime *r,")
     code += function(anim, "static int actor_same_native_reader(")
     for name in ("entity_owner_current", "entity_certificate_read", "entity_certificate_current", "entity_task_current", "entity_validate_read",

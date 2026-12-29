@@ -184,7 +184,7 @@ def body(game):
     implementation+=function(storage,"static void task_retire_frames(")
     implementation+=function(read("r232_developer"),"static int developer_runtime_read(")
     implementation+=function(read("r232_developer"),"static int developer_runtime_current(")
-    implementation+=state[state.index("static void task_retire_context("):state.index("static int readonly_context_selected(")]
+    implementation+=state[state.index("static void task_retire_context("):state.index("static int readonly_context_selected(const GscRuntime *,const Task *);")]
     start=code.index("static Outcome run(")
     return code[:start]+implementation+LIFETIME+code[start:]+PROBE
 
