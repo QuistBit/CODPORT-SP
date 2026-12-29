@@ -17,7 +17,12 @@ int G_Cod1ScriptHealthInstall(const GscEntityRef*,gitem_t*,int,const float[3],in
 int G_Cod1ScriptHealthOwner(const GscEntityRef*);
 int G_Cod1ScriptHealthBody(const GscEntityRef*);
 int G_Cod1ScriptHealthPose(const GscEntityRef*,const float[3],int);
-/* Actual static-health BSP constructor/finish phases, filter-only ownership. */
+/* Suspended, one-shot BSP kits retain their original constructor. Status
+ * 1 is current, 0 is unrelated, -1 is a stale or unpublished receipt. */
+int G_Cod1BspHealthStatus(const GscEntityRef*);
+int G_Cod1BspHealthPickup(const GscEntityRef*,int);
+int G_Cod1BspHealthPose(const GscEntityRef*,const float[3],const float[3],int);
+/* Actual static-health BSP constructor/finish phases. */
 int G_Cod1PathHealthStart(gentity_t*,gitem_t*,GscEntityRef*);
 void G_Cod1PathHealthPending(gentity_t*,const GscEntityRef*);
 int G_Cod1PathHealthDataCurrent(const GscEntityRef*);

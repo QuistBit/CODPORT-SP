@@ -86,3 +86,58 @@ int G_Cod1ScriptHealthPose(const GscEntityRef *input,const float value[3],int an
        memcmp(input,&ref,sizeof(ref))||memcmp(value,copy,sizeof(copy)))return 0;
     h->snapshot=*e;r->present=1;return 1;
 }
+
+/* .origin passes no angles. A linked visit publishes both trajectories
+ * and relinks exactly once. Detach keeps the current world bounds and
+ * retires interpolation without a second SV_LinkEntity. */
+int G_Cod1BspHealthPose(const GscEntityRef *input,const float origin[3],
+    const float angles[3],int interpolated) {
+    GscEntityRef ref;
+    C1PathEntityRecord *r;
+    C1HealthMask *h;
+    gentity_t *e,expected;
+    vec3_t point,rotation;
+    int i,now=level.time,relink=interpolated||!angles;
+    if(!input||!origin||level.spawning||level.restarted||
+       (interpolated!=0&&interpolated!=1)||(interpolated&&!angles))return 0;
+    ref=*input;
+    if(G_Cod1BspHealthStatus(&ref)!=1)return 0;
+    r=cod1PathEntities+ref.slot;h=cod1HealthMasks+ref.slot;e=g_entities+ref.slot;
+    if(h->pickup)return 0;
+    if(relink){
+        if(G_Cod1EntityStorageProtected(origin,sizeof(point))||
+           (angles&&G_Cod1EntityStorageProtected(angles,sizeof(rotation)))||
+           e->r.linkcount==INT_MAX)return 0;
+    }else if(origin!=e->r.currentOrigin||angles!=e->r.currentAngles)return 0;
+    for(i=0;i<3;i++){
+        point[i]=origin[i];rotation[i]=angles?angles[i]:e->r.currentAngles[i];
+        if(!isfinite(point[i])||!isfinite(rotation[i]))return 0;
+    }
+    if(relink&&(!Cod1HealthCurrent(&ref)||level.time!=now||level.restarted||
+       G_Cod1BspHealthStatus(&ref)!=1||h->pickup||memcmp(input,&ref,sizeof(ref))||
+       memcmp(origin,point,sizeof(point))||(angles&&memcmp(angles,rotation,sizeof(rotation)))))return 0;
+    /* Invalidate the constructor image before the server trap. Prove the
+     * only permitted changes, including the expanded non-solid item box. */
+    r->present=0;
+    G_SetOrigin(e,point);VectorCopy(point,e->s.origin);
+    if(angles){G_SetAngle(e,rotation);VectorCopy(rotation,e->s.angles);}
+    if(interpolated)e->s.pos.trType=e->s.apos.trType=TR_INTERPOLATE;
+    if(relink){
+        memcpy(&expected,e,sizeof(expected));
+        ++expected.r.linkcount;expected.s.solid=0;expected.r.linked=qtrue;
+        VectorAdd(point,expected.r.mins,expected.r.absmin);
+        VectorAdd(point,expected.r.maxs,expected.r.absmax);
+        for(i=0;i<3;i++){
+            expected.r.absmin[i]-=1.0f;expected.r.absmax[i]+=1.0f;
+        }
+        trap_LinkEntity(e);
+        if(!G_Cod1EntitySameAllocation(&ref)||level.time!=now||level.restarted||
+           r->present||h->phase!=4||h->script||h->pickup||memcmp(e,&expected,sizeof(expected))||
+           !Cod1HealthResource(&ref)||!G_Cod1EntitySameAllocation(&ref)||level.time!=now||
+           level.restarted||r->present||h->phase!=4||h->script||h->pickup||
+           memcmp(input,&ref,sizeof(ref))||memcmp(origin,point,sizeof(point))||
+           (angles&&memcmp(angles,rotation,sizeof(rotation)))||memcmp(e,&expected,sizeof(expected)))return 0;
+    }
+    memcpy(&h->snapshot,e,sizeof(h->snapshot));r->present=1;
+    return G_Cod1BspHealthStatus(&ref)==1;
+}

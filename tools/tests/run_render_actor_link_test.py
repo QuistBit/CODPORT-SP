@@ -154,6 +154,8 @@ static int ActorMapAvailable(void){return cod1EntityActive && level.num_entities
 #define G_Cod1TurretPlacedOwner(q) 0
 #define G_Cod1TurretFactoryOwns(...) 0
 #define G_Cod1TurretFactoryMovable(...) 0
+#define G_Cod1BspHealthStatus(...) (abort(),0)
+#define G_Cod1BspHealthPose(...) (abort(),0)
 #define G_Cod1TurretFactoryMove(...) (abort(),0)
 #define G_Cod1TurretFactorySetModel(...) (-1)
 #define EntityLinkActor(...) 0

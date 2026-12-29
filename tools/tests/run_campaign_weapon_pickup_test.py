@@ -61,6 +61,7 @@ def fixture(overrides=None):
     parts = [base, PREAMBLE,
              f(host, "int G_Cod1EntitySameAllocation( const"),
              f(host, "int G_Cod1EntityCapture( const"),
+             f(host, "int G_Cod1ScriptBlastNonActor("),
              path[path.index("typedef struct {"):path.index("static int Cod1PathProjectionActive(")],
              f(path, "static void Cod1PathEntityMapBirth("),
              f(path, "static void Cod1PathEntityDispatch("),

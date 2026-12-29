@@ -46,6 +46,8 @@ static int G_Cod1ItemLifecycleSetOrigin(const GscEntityRef*r,const float*o,char*
 static int EntityDeleteTriggerEligible(const GscEntityRef*r,const gentity_t*e){return 0;}
 static int EntityControlInlineModel(const gentity_t*e){return 0;}
 /* This fixture has no script-created health owner. */
+#define G_Cod1BspHealthStatus(...) (abort(),0)
+#define G_Cod1BspHealthPose(...) (abort(),0)
 #define G_Cod1ScriptHealthOwner(r) 0
 #define G_Cod1ScriptHealthBody(r) (assert(0),0)
 #define G_Cod1ScriptHealthPose(...) (assert(0),0)

@@ -1341,6 +1341,11 @@ void Touch_Item( gentity_t *ent, gentity_t *other, trace_t *trace ) {
 	int respawn;
 	int makenoise = EV_ITEM_PICKUP;
 	int healthBefore;
+#if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
+    GscEntityRef placedItem,kitPlayer;
+    gclient_t *kitClient=NULL;
+    int suspended=0;
+#endif
 
 	// only activated items can be picked up
 	if ( !ent->active ) {
@@ -1362,6 +1367,21 @@ void Touch_Item( gentity_t *ent, gentity_t *other, trace_t *trace ) {
 		return;
 	}
 	healthBefore = other->client->ps.stats[STAT_HEALTH];
+#if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
+    /* Capture before logging, sending a command or firing targets. A
+     * second touch from a callback cannot award this receipt twice. */
+    if(g_gametype.integer==GT_SINGLE_PLAYER&&ent->item->giType==IT_HEALTH&&
+       G_Cod1MapEntities()&&G_Cod1GscNativeCampaignActive()&&G_Cod1NativeHealthItem(ent->item)){
+        if(!G_Cod1EntityCapture(ent,&placedItem))return;
+        suspended=G_Cod1BspHealthStatus(&placedItem);
+        if(suspended<0)return;
+        if(suspended){
+            kitClient=other->client;
+            if(healthBefore!=other->health||healthBefore>=kitClient->ps.stats[STAT_MAX_HEALTH]||
+               !G_Cod1EntityCapture(other,&kitPlayer)||!G_Cod1BspHealthPickup(&placedItem,1))return;
+        }
+    }
+#endif
 
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
     /* The owned drop or swap carries WeaponDef.radiantName. Its transport
@@ -1375,6 +1395,14 @@ void Touch_Item( gentity_t *ent, gentity_t *other, trace_t *trace ) {
     if(cod1DropTouchOwned&&!G_Cod1DroppedItemPickupCurrent(&cod1DropTouchRef))return;
 #endif
 
+#if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
+    if(suspended&&(G_Cod1BspHealthStatus(&placedItem)!=1||
+       !G_Cod1EntitySameAllocation(&kitPlayer)||other->client!=kitClient||
+       other->health!=healthBefore||kitClient->ps.stats[STAT_HEALTH]!=healthBefore||
+       healthBefore>=kitClient->ps.stats[STAT_MAX_HEALTH])){
+        G_Cod1BspHealthPickup(&placedItem,0);return;
+    }
+#endif
 	// call the item-specific pickup function
 	switch ( ent->item->giType ) {
 	case IT_WEAPON:
@@ -1391,6 +1419,11 @@ void Touch_Item( gentity_t *ent, gentity_t *other, trace_t *trace ) {
 		break;
 	case IT_HEALTH:
 		respawn = Pickup_Health( ent, other );
+#if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
+        if(suspended&&(respawn!=RESPAWN_SP||kitClient->ps.stats[STAT_HEALTH]<=healthBefore)){
+            G_Cod1BspHealthPickup(&placedItem,0);return;
+        }
+#endif
 		break;
 	case IT_POWERUP:
 		respawn = Pickup_Powerup( ent, other );
@@ -1438,6 +1471,14 @@ void Touch_Item( gentity_t *ent, gentity_t *other, trace_t *trace ) {
 			va( "gm \"GAME_PICKUP_AMMO%c%s\"", 20, ent->item->pickup_name ) );
 	}
 
+#if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
+    if(suspended){
+        if(G_Cod1BspHealthStatus(&placedItem)!=1)return;
+        if(!G_Cod1EntitySameAllocation(&kitPlayer)||other->client!=kitClient){
+            G_FreeEntity(ent);return;
+        }
+    }
+#endif
 	// play sounds
 	if ( ent->noise_index ) {
 		/* Custom sound replaces only the default pickup sound. Preserve
@@ -1475,8 +1516,13 @@ void Touch_Item( gentity_t *ent, gentity_t *other, trace_t *trace ) {
      * weapon has a live path/contact record just like a health kit. A hidden,
      * relinked entity would leave that record stale. Keep script and drop
      * owners separate and never retire a replacement allocation. */
-    GscEntityRef placedItem;
-    int retirePlaced = respawn == RESPAWN_SP && ent->s.eType == ET_ITEM && ent->item &&
+    if(suspended){
+        if(G_Cod1BspHealthStatus(&placedItem)!=1)return;
+        if(!G_Cod1EntitySameAllocation(&kitPlayer)||other->client!=kitClient){
+            G_FreeEntity(ent);return;
+        }
+    }
+    int retirePlaced = suspended || (respawn == RESPAWN_SP && ent->s.eType == ET_ITEM && ent->item &&
         !(ent->flags & FL_DROPPED_ITEM) && !ent->wait && !ent->target &&
         G_Cod1MapEntities() &&
         ((!ent->targetname && ent->item->giType == IT_WEAPON && G_Cod1GscTestCarbineActive() &&
@@ -1494,7 +1540,7 @@ void Touch_Item( gentity_t *ent, gentity_t *other, trace_t *trace ) {
           !ent->random && other->client->ps.stats[STAT_HEALTH] > healthBefore &&
           G_Cod1EntityCapture(ent, &placedItem) &&
           (G_Cod1GscNativeCampaignActive() ? G_Cod1PathHealthDataCurrent(&placedItem)
-                                           : G_Cod1GscTestCarbineActive())));
+                                           : G_Cod1GscTestCarbineActive()))));
 #endif
 	// fire item targets
 	G_UseTargets( ent, other );
@@ -1507,7 +1553,8 @@ void Touch_Item( gentity_t *ent, gentity_t *other, trace_t *trace ) {
 #if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
     /* Targets can remove the allocation or reuse its slot. */
     if (retirePlaced) {
-        if (G_Cod1EntitySameAllocation(&placedItem)) G_FreeEntity(ent);
+        if (G_Cod1EntitySameAllocation(&placedItem)&&
+            (!suspended||G_Cod1BspHealthStatus(&placedItem)==1)) G_FreeEntity(ent);
         return;
     }
     if (G_Cod1GscTestCarbineActive() && ent->item && ent->item->giType==IT_WEAPON &&

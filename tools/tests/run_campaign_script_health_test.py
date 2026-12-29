@@ -198,6 +198,8 @@ def build():
                           "\n"+function(utils,"int G_ModelIndex( char *name )")),
         function(health, "static int Cod1HealthCurrentRun("),
         function(health, "static int Cod1HealthCurrent("),
+        function(health, "int G_Cod1BspHealthStatus("),
+        function(health, "int G_Cod1BspHealthPickup("),
         function(utils, "void G_SetOrigin( gentity_t *ent,"),
         function(utils, "void G_SetAngle( gentity_t *ent,"),
         function(source("g_items.c"), "void FinishSpawningItem( gentity_t *ent ) {"),

@@ -8,7 +8,7 @@
 #include "g_cod1_item_lifecycle.h"
 void Use_Item(gentity_t*,gentity_t*,gentity_t*);
 typedef struct {
- gentity_t snapshot;gitem_t item;int phase,modelIndex,itemIndex,due,script;
+ gentity_t snapshot;gitem_t item;int phase,modelIndex,itemIndex,due,script,pickup;
  const char*name;char nameText[128],modelText[MAX_QPATH],classText[MAX_QPATH];
 } C1HealthMask;
 enum { C1_HEALTH_SCRIPT_START = 5 };
@@ -253,6 +253,39 @@ int G_Cod1PathWeaponPickupCurrent(const GscEntityRef*ref){
  return r->kind==9&&r->birth==3&&r->present&&r->entity.slot==ref->slot&&
   r->nativeContents==0x407c0108u&&h->phase==4&&!G_Cod1ItemLifecycleOwns(ref)&&
   Cod1HealthSnapshotMatches(g_entities+ref->slot,h)&&Cod1WeaponMaskCurrent(ref->slot);
+}
+
+/* 1C5A0 -> 1C080. The BSP constructor keeps targetname on suspended
+ * aid kits. A name is not an entitlement to move a generic ET_ITEM.
+ * No traps here: Touch_Item also calls this after resetting active. */
+int G_Cod1BspHealthStatus(const GscEntityRef *ref){
+ const C1HealthMask *h;
+ const C1PathEntityRecord *r;
+ const gentity_t *e;
+ if(!ref||ref->slot<MAX_CLIENTS||ref->slot>=ENTITYNUM_MAX_NORMAL)return 0;
+ r=cod1PathEntities+ref->slot;h=cod1HealthMasks+ref->slot;
+ if(r->kind!=8||h->script||h->snapshot.spawnflags!=1||h->snapshot.target||
+    h->snapshot.wait||h->snapshot.random||(h->snapshot.flags&FL_DROPPED_ITEM))return 0;
+ if(cod1HealthReadBusy||r->birth!=3||!r->present||h->phase!=4||
+    r->nativeContents!=0x407c0108u||memcmp(&r->entity,ref,sizeof(*ref))||
+    !G_Cod1PathHealthDataCurrent(ref)||G_Cod1ItemLifecycleOwns(ref))return -1;
+ e=g_entities+ref->slot;
+ if(e->s.eType!=ET_ITEM||!e->r.linked||e->r.bmodel||!G_Cod1ScriptBlastNonActor(e)||e->physicsObject||
+    e->tagParent||e->tagName||e->teammaster||e->teamchain||e->neverFree||
+    e->r.contents!=(CONTENTS_TRIGGER|CONTENTS_ITEM)||e->think!=FinishSpawningItem||
+    e->nextthink||e->touch!=Touch_Item_Auto||e->use!=Use_Item||
+    e->s.modelindex!=h->itemIndex||e->s.modelindex2!=h->modelIndex||
+    !Cod1HealthSnapshotMatches(e,h))return -1;
+ return 1;
+}
+/* Reserve before the first callback. A positive award consumes the
+ * reservation through G_FreeEntity. Cancel only the same allocation. */
+int G_Cod1BspHealthPickup(const GscEntityRef *ref,int begin){
+ C1HealthMask *h;
+ if(G_Cod1BspHealthStatus(ref)!=1)return 0;
+ h=cod1HealthMasks+ref->slot;
+ if((begin!=0&&begin!=1)||begin==h->pickup)return 0;
+ h->pickup=begin;return 1;
 }
 
 /* Read existing exact initial ownership without consuming/refreshing it. */

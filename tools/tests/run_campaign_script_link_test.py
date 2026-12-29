@@ -54,6 +54,7 @@ static ScriptMotionAxis scriptMotion[MAX_GENTITIES][2];
 #define EntityLinkPlacedGun(...) (abort(),0)
 #define G_Cod1TurretFactoryOwns(q) 0
 #define G_Cod1TurretFactoryMovable(q) 0
+#define G_Cod1BspHealthPose(...) (assert(0),0)
 #define G_Cod1TurretFactoryMove(q,o,a,i) 0
 static int G_Cod1EntitySameAllocation(const GscEntityRef*r){
     return r&&(EntityLinkSame(r,&child)||EntityLinkSame(r,&parent));

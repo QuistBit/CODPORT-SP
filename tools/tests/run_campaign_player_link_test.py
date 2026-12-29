@@ -63,6 +63,8 @@ static struct {GscTreeModel tree;struct {int recordLive;} playback;} scriptModel
 #define G_Cod1TurretPlacedOwner(q) 0
 #define G_Cod1TurretFactoryOwns(q) 0
 #define G_Cod1TurretFactoryMovable(q) 0
+#define G_Cod1BspHealthStatus(...) (abort(),0)
+#define G_Cod1BspHealthPose(...) (abort(),0)
 #define G_Cod1TurretFactoryMove(q,o,a,i) 0
 #define ActorGoalBuffers(...) 1
 #define EntityLinkDynamicModel(q) 0

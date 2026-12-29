@@ -632,6 +632,10 @@ static int EntitySetOrigin( void *user, const GscEntityRef *ref,
         if ( G_Cod1ScriptHealthPose(ref,origin,0) ) return 1;
         EntityError(error,size,"script health position lost its live owner");return 0;
     }
+    if ( ent->s.eType==ET_ITEM && G_Cod1BspHealthStatus(ref)!=0 ) {
+        if ( G_Cod1BspHealthPose(ref,origin,NULL,0) ) return 1;
+        EntityError(error,size,"suspended BSP health position lost its live owner");return 0;
+    }
     blend=G_Cod1SoundBlendCurrent(ref);
     if ( !origin || !ent->classname || !C1SM_ScriptHull(ent) || ent->r.bmodel ||
          (ent->r.contents && strcmp(ent->classname,"script_model")) ||

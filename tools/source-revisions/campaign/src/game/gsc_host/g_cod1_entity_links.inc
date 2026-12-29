@@ -2,7 +2,7 @@
  * raw native pointer/flags or Actor bootstrap certificate is manufactured. */
 #include "../bg_cod1_scripted_link.h"
 #include "g_cod1_script_record_edge.h"
-typedef struct {GscEntityRef owner,parent;uint32_t next;float local[12],reference[12];int named,brushIndex,triggerKind,triggerDue,placed;uint64_t actorSerial;} C1EntityLink;
+typedef struct {GscEntityRef owner,parent;uint32_t next;float local[12],reference[12];int named,brushIndex,triggerKind,triggerDue,placed,suspendedHealth;uint64_t actorSerial;} C1EntityLink;
 /* Owned by the same edge as local[]. Keep the name out of the hot
  * entity snapshot. A reused model index cannot renew this binding. */
 typedef struct {
@@ -203,6 +203,10 @@ static int EntityLinkDynamicModel(const GscEntityRef *r){
 static int EntityLinkCapable(const GscEntityRef*r){const gentity_t*e;
  if(!EntityLinkMap()||!r||r->slot>=MAX_GENTITIES||!G_Cod1EntitySameAllocation(r))return 0;
  e=g_entities+r->slot;
+ if(cod1EntityLinks[r->slot].suspendedHealth)
+    return EntityLinkOwner(r)&&G_Cod1BspHealthStatus(r)==1;
+ if(e->s.eType==ET_ITEM&&!cod1EntityLinks[r->slot].owner.epoch)
+    return G_Cod1BspHealthStatus(r)==1;
  if(cod1EntityLinks[r->slot].placed || (e->s.cod1TurretVersion && G_Cod1TurretPlacedOwner(r)))
     return EntityLinkPlacedGun(r,NULL,NULL,0);
  if(cod1ActorByEntity[r->slot]){
@@ -267,6 +271,8 @@ static void EntityLinkPose(gentity_t*e,const float*o,const float*a,int interpola
 }
 static int EntityLinkPublishPose(const GscEntityRef*r,gentity_t*e,const float*o,const float*a,int interpolated){
  if(!r||r->slot>=MAX_GENTITIES||g_entities+r->slot!=e)return 0;
+ if(cod1EntityLinks[r->slot].suspendedHealth)
+    return EntityLinkOwner(r)&&G_Cod1BspHealthPose(r,o,a,interpolated);
  if(cod1EntityLinks[r->slot].placed)
     return EntityLinkPlacedGun(r,o,a,interpolated);
  if(G_Cod1TurretFactoryOwns(r))
@@ -383,7 +389,9 @@ static int EntityLinkDetach(const GscEntityRef*r,int preserve){
 static int EntityLinksRetire(const GscEntityRef*r,int born){
  uint32_t n;int limit=0;GscEntityRef child;
  if(!r||r->slot>=MAX_GENTITIES)return 0;
- if(EntityLinkOwner(r)&&!EntityLinkDetach(r,!born))return 0;
+ /* Freeing the kit drops its edge without republishing a departing
+  * body. Freeing the parent below must still preserve each live kit. */
+ if(EntityLinkOwner(r)&&!EntityLinkDetach(r,!born&&!cod1EntityLinks[r->slot].suspendedHealth))return 0;
  if(EntityLinkSame(r,cod1EntityLinkParents+r->slot)){
   while((n=cod1EntityLinkHeads[r->slot])!=0){if(n>MAX_GENTITIES||++limit>MAX_GENTITIES)return 0;child=cod1EntityLinks[n-1].owner;if(!child.epoch||!EntityLinkDetach(&child,1))return 0;}
   memset(cod1EntityLinkParents+r->slot,0,sizeof(*cod1EntityLinkParents));
@@ -682,7 +690,8 @@ static int EntityLinkInvoke(void*u,const GscEntityLinkRequest*input,char*error,s
     l->owner=q.child;l->actorSerial=actorSerial;
  }
  if(!l->owner.epoch){
-    l->owner=q.child; /* dynamic model or turret */
+    l->owner=q.child; /* dynamic model, turret or suspended BSP kit */
+    l->suspendedHealth=childBefore.s.eType==ET_ITEM;
     l->placed=G_Cod1TurretPlacedOwner(&q.child);
  }
  if(record)memcpy(l->reference,reference,sizeof(reference));
@@ -722,15 +731,16 @@ int G_Cod1EntityLinkRunEntity(gentity_t*e){
  if(before.triggerKind)previous=e->r;
  memcpy(parentOrigin,g_entities[parent.slot].r.currentOrigin,12);memcpy(parentAngles,g_entities[parent.slot].r.currentAngles,12);
  if(!EntityLinkPublishPose(&child,e,world+9,angles,1))goto done;
- pos=e->s.pos;apos=e->s.apos;trap_LinkEntity(e);
+ pos=e->s.pos;apos=e->s.apos;
+ if(!before.suspendedHealth)trap_LinkEntity(e); /* kits fence the trap in their pose owner */
  ok=(!before.named || (G_Cod1LinkReadStamp(&child)==turn && EntityLinkModelCurrent(&parent,cod1LinkTags+child.slot))) &&
     !cod1EntityLinkCancelled&&EntityLinkMap()&&level.time==now&&G_Cod1EntityMapEpoch()==epoch&&G_Cod1EntitySameAllocation(&child)&&G_Cod1EntitySameAllocation(&parent)&&!memcmp(&before,cod1EntityLinks+child.slot,sizeof(before))&&!memcmp(parentOrigin,g_entities[parent.slot].r.currentOrigin,12)&&!memcmp(parentAngles,g_entities[parent.slot].r.currentAngles,12)&&!memcmp(world+9,e->r.currentOrigin,12)&&!memcmp(angles,e->r.currentAngles,12)&&!memcmp(&pos,&e->s.pos,sizeof(pos))&&!memcmp(&apos,&e->s.apos,sizeof(apos))&&!memcmp(world+9,e->s.origin,12)&&!memcmp(angles,e->s.angles,12);
  if(ok&&before.triggerKind)ok=G_Cod1PathTriggerRelink(&child,before.triggerKind,&previous,world+9,angles);
  if(ok)ok=EntityLinkCapable(&child);
 done:cod1EntityLinkBusy=0;cod1EntityLinkCancelled=0;return ok;
 }
-/* Only a bound immediate item owns this transform. Its frame must not
- * enter item trajectory integration a second time after the parent visit. */
+/* Only a bound immediate item or suspended BSP kit owns this transform.
+ * Do not enter item trajectory integration again after the parent visit. */
 static int ScriptItemAttached(const GscEntityRef *r){
     return EntityLinkOwner(r)&&cod1EntityLinks[r->slot].parent.epoch!=0;
 }
@@ -747,9 +757,10 @@ int G_Cod1ScriptItemLinkFrame(gentity_t *e){
     GscEntityRef ref;
     if(!e||(slot=e->s.number)<MAX_CLIENTS||slot>=ENTITYNUM_MAX_NORMAL||
        !cod1EntityLinks[slot].parent.epoch)return 0;
-    if(e!=g_entities+slot||!G_Cod1EntityCapture(e,&ref)||
-       !ScriptItemAttached(&ref)||!ScriptItemBody(&ref)||
-       !G_Cod1EntityLinkRunEntity(e)||!ScriptItemBody(&ref))return -1;
+    if(e!=g_entities+slot||!G_Cod1EntityCapture(e,&ref)||!ScriptItemAttached(&ref))return -1;
+    /* The link pass verifies the placed receipt on both sides. */
+    if(cod1EntityLinks[slot].suspendedHealth)return G_Cod1EntityLinkRunEntity(e)?1:-1;
+    if(!ScriptItemBody(&ref)||!G_Cod1EntityLinkRunEntity(e)||!ScriptItemBody(&ref))return -1;
     return 1;
 }
 #include "g_cod1_contact_item.inc"
