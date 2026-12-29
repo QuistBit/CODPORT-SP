@@ -151,6 +151,9 @@ static struct {
 
 static void GscNativeProgramBind(void){
  unsigned i;
+#if defined(COD1_PROGRAM_INPUT_API)
+ G_Cod1ProgramInputFence();
+#endif
  memset(&gscNativeProgram,0,sizeof(gscNativeProgram));
  if(gscTestEarlyProgram.legacy||GscCampaignLane47()!=1||!gscTestSession||!gscTestId||gscTestEarlyProgram.id!=gscTestId||
     !G_Cod1NativeProgramReader(gscTestEarlyProgram.current,gscTestEarlyProgram.user))return;
@@ -243,6 +246,13 @@ static int GscNativeProgramCurrent(uint64_t epoch,cod1ProgramValues_t *values){
   const char *map=options[C1CP47_K_MAP-C1CP47_K_ROOT];
   int same;
 #if defined(COD1_PROGRAM_VALUES_API)
+#if defined(COD1_PROGRAM_INPUT_API)
+  /* Same complete image on every admission, same private native owner.
+   * Keep the original callback and busy/return fences even on a hit. */
+  same=nativeOwner&&G_Cod1ProgramValuesActive()?
+      G_Cod1ProgramInput(developer,save,map,randomFloat,gscTestEarlyProgram.declarationTrees,&live):-1;
+  if(same<0)
+#endif
   if(values&&nativeOwner&&G_Cod1ProgramValuesActive()){
    same=trap_Cod1ProgramValues(developer,save,map,randomFloat,gscTestEarlyProgram.declarationTrees,
                                &live,sizeof(live));
@@ -350,8 +360,18 @@ static int GscCampaignProgramRead(uint64_t epoch,cod1ProgramValues_t *values){
  GscCampaignProgramSeal seal;int ok=0;
  if(!epoch||epoch!=G_Cod1EntityMapEpoch()||g_gametype.integer!=GT_SINGLE_PLAYER||level.restarted||gscTestStopRequested)return 0;
 #if defined(COD1_CAMPAIGN_PROGRAM_READER)
- if(gscNativeProgram.epoch==epoch&&!level.spawning&&!gscTestPreparingEarly)
-  return GscNativeProgramCurrent(epoch,values);
+ if(gscNativeProgram.epoch==epoch&&!level.spawning&&!gscTestPreparingEarly){
+  ok=GscNativeProgramCurrent(epoch,values);
+#if defined(COD1_PROGRAM_INPUT_API)
+  /* Owner, time, entity count and campaign scope are checked before
+   * the reply can serve a second consumer. Never retain failed reads. */
+  if(ok)G_Cod1ProgramInputCommit();else G_Cod1ProgramInputFence();
+#endif
+  return ok;
+ }
+#if defined(COD1_PROGRAM_INPUT_API)
+ G_Cod1ProgramInputFence();
+#endif
 #endif
  GscEarlySealCapture(&seal.early);seal.session=gscTestSession;seal.id=gscTestId;seal.epoch=epoch;
  seal.preparing=gscTestPreparingEarly;seal.spawning=level.spawning;seal.now=level.time;seal.count=level.num_entities;

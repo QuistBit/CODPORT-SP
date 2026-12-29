@@ -332,6 +332,7 @@ static int GscSelectMapCollision(GscSession *session,char *error,size_t cap){
     return gsc_session_select_r200_entity_collision(session,&host,error,cap);
 }
 #include "../../qcommon/cod1_program_controls.h"
+#include "../../qcommon/cod1_program_input.h"
 static int GscCampaignProgramRead(uint64_t epoch,cod1ProgramValues_t *values);
 static int GscCampaignProgramCurrent(uint64_t epoch);
 #include "../g_cod1_actor_read_phase.h"

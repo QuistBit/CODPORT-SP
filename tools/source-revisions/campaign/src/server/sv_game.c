@@ -30,6 +30,7 @@ If you have questions concerning this license or the applicable additional terms
 
 #include "server.h"
 #include "../qcommon/cod1_program_controls.h"
+#include "../qcommon/cod1_program_input.h"
 #include "../qcommon/cod1_capsule_read.h"
 #include "../qcommon/cod1_registration_read.h"
 #include "../qcommon/cod1_sound_catalog.h"
@@ -502,7 +503,11 @@ int SV_GameSystemCalls( int *args ) {
 		return 0;
 	case G_CVAR_VARIABLE_INTEGER_VALUE:
 		return Cvar_VariableIntegerValue( (const char *)VMA( 1 ) );
-	case G_COD1_PROGRAM_VALUES:
+	case G_COD1_PROGRAM_INPUT:
+        return Cvar_Cod1ProgramInput(VMA(1),VMA(2),VMA(3),VMA(4),VMA(5),VMA(6),args[7]);
+    case G_COD1_PROGRAM_ACCOUNT:
+        return Cvar_Cod1ProgramAccount((unsigned)args[1],(unsigned)args[2]);
+    case G_COD1_PROGRAM_VALUES:
 		return Cvar_Cod1ProgramValues(VMA(1), VMA(2), VMA(3), VMA(4), VMA(5), VMA(6), args[7]);
 	case G_COD1_PROGRAM_CONTROLS:
 		return Cvar_Cod1ProgramControls(VMA(1), VMA(2), VMA(3), VMA(4), VMA(5));
@@ -1264,6 +1269,10 @@ static void SV_InitGameVM( qboolean restart ) {
 	/* The optional integer reply is private to one synchronous read. */
 	VM_Call(gvm, GAME_COD1_STATE_ABI, COD1_PROGRAM_VALUES_API,
 	        MAX_CVAR_VALUE_STRING, COD1_PROGRAM_CONTROLS_TREES, sizeof(cod1ProgramValues_t));
+    /* Optional stronger native contract. Old GAME ignores the offer,
+     * and a new GAME has no permission to issue either import on V1/V2. */
+    VM_Call(gvm, GAME_COD1_STATE_ABI, COD1_PROGRAM_INPUT_API,
+            MAX_CVAR_VALUE_STRING, COD1_PROGRAM_CONTROLS_TREES, sizeof(cod1ProgramInput_t));
 	/* SV_GetConfigstring for a valid model slot reads sv.configstrings
 	 * and writes only the supplied private buffer. Keep the two offers
 	 * independent. Old modules decline this offer without changing ABI. */

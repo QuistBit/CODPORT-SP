@@ -214,12 +214,14 @@ static cvarReadBucket_t cvarReadLookups[256];
 /* Kept separate so ordinary hits and whole-table invalidation keep their
  * previous working set. A key never depends on registration lifetime. */
 static cvarReadHash_t cvarReadHashes[16];
+static unsigned cvarOpenProgramOrder;
 
 static CVAR_READ_INLINE cvar_t *Cvar_QueryRecord( const char *var_name, int program ) {
  cvar_t *var;unsigned i;size_t address=(size_t)var_name;
  unsigned index=((address>>2)^(address>>10))&255;
  cvarReadBucket_t *bucket=&cvarReadLookups[index];
  cvarReadLookup_t *entry;
+ if(cvarOpenProgramOrder)cvarOpenProgramOrder=0;
  for(i=0;i<4;i++){
   entry=bucket->ways+i;
   if(entry->record && entry->queryAddress==address && (program ? Cvar_IdenticalName(var_name,entry->record->name) : !strcmp(var_name,entry->record->name)))
@@ -296,12 +298,13 @@ void Cvar_VariableStringBuffer( const char *var_name, char *buffer, int bufsize 
  * record and reads its current string. No setting value survives this call.
  * No update, callback, script or other GAME code can run inside this read. */
 #include "cod1_program_controls.h"
-static CVAR_READ_INLINE int Cvar_ProgramTextMatches(const char *name, const char *expected, int capacity, int *integer) {
+static CVAR_READ_INLINE int Cvar_ProgramTextMatches(const char *name, const char *expected, int capacity, int *integer, cvar_t **selected) {
     cvar_t *cv;
     const char *s;
     int i;
     if (!expected) return 0;
     cv = Cvar_QueryRecord(name, 1);
+    if (selected) *selected = cv;
     if (integer) *integer = cv ? cv->integer : 0;
     if (!cv) return !expected[0];
     s = cv->string;
@@ -314,28 +317,122 @@ static CVAR_READ_INLINE int Cvar_ProgramTextMatches(const char *name, const char
 }
 #undef CVAR_READ_INLINE
 static int Cvar_Cod1ProgramControlRead(const char *developer, const char *save, const char *map,
-                                       const char *randomFloat, const char *trees, cod1ProgramValues_t *out) {
+                                       const char *randomFloat, const char *trees, cod1ProgramValues_t *out,
+                                       const char *const **spelling, cvar_t **selected) {
+    static const char *const names[5] = {
+        "developer_script", "savegame_loading", "mapname",
+        "g_cod1GscFloat32RandomFloat", "g_cod1GscDeclarationTrees"
+    };
     cod1ProgramValues_t value={0};
-    if (!Cvar_ProgramTextMatches("developer_script", developer, MAX_CVAR_VALUE_STRING, out ? &value.developer : NULL) ||
-        !Cvar_ProgramTextMatches("savegame_loading", save, MAX_CVAR_VALUE_STRING, out ? &value.save : NULL) ||
-        !Cvar_ProgramTextMatches("mapname", map, MAX_CVAR_VALUE_STRING, NULL) ||
-        !Cvar_ProgramTextMatches("g_cod1GscFloat32RandomFloat", randomFloat, MAX_CVAR_VALUE_STRING, NULL) ||
-        !Cvar_ProgramTextMatches("g_cod1GscDeclarationTrees", trees, COD1_PROGRAM_CONTROLS_TREES, NULL)) return 0;
+    if (!Cvar_ProgramTextMatches(names[0], developer, MAX_CVAR_VALUE_STRING, out ? &value.developer : NULL, selected ? selected+0 : NULL) ||
+        !Cvar_ProgramTextMatches(names[1], save, MAX_CVAR_VALUE_STRING, out ? &value.save : NULL, selected ? selected+1 : NULL) ||
+        !Cvar_ProgramTextMatches(names[2], map, MAX_CVAR_VALUE_STRING, NULL, selected ? selected+2 : NULL) ||
+        !Cvar_ProgramTextMatches(names[3], randomFloat, MAX_CVAR_VALUE_STRING, NULL, selected ? selected+3 : NULL) ||
+        !Cvar_ProgramTextMatches(names[4], trees, COD1_PROGRAM_CONTROLS_TREES, NULL, selected ? selected+4 : NULL)) return 0;
     if (out) {
         value.bytes = sizeof(value);
         memcpy(out, &value, sizeof(value));
     }
+    if (spelling) *spelling = names;
     return 1;
 }
 int Cvar_Cod1ProgramValues(const char *developer, const char *save, const char *map,
                           const char *randomFloat, const char *trees, cod1ProgramValues_t *out, int bytes) {
     if (!out || bytes != sizeof(*out)) return -1;
-    return Cvar_Cod1ProgramControlRead(developer, save, map, randomFloat, trees, out);
+    return Cvar_Cod1ProgramControlRead(developer, save, map, randomFloat, trees, out, NULL, NULL);
 }
 int Cvar_Cod1ProgramControls(const char *developer, const char *save, const char *map,
                              const char *randomFloat, const char *trees) {
-    return Cvar_Cod1ProgramControlRead(developer, save, map, randomFloat, trees, NULL);
+    return Cvar_Cod1ProgramControlRead(developer, save, map, randomFloat, trees, NULL, NULL, NULL);
 }
+
+#include "cod1_program_input.h"
+
+/* A read normally changes the four-way replacement order on a miss.
+ * A synchronous group must leave exactly those same cache bytes at the
+ * next ENGINE boundary, even when the next caller reuses a spelling or
+ * an address. The only possible change we combine is repeated writes of
+ * one identical empty entry to its own bucket, with a warm spelling.
+ * Every other shape still reads the real engine once per consumer. */
+static struct {
+    unsigned serial, next, index;
+    size_t address;
+} cvarProgramOrder;
+
+static unsigned Cvar_ProgramBucket(const char *name) {
+    size_t address=(size_t)name;
+    return ((address>>2)^(address>>10))&255;
+}
+
+static int Cvar_ProgramInputOrder(const char *const *names,cvar_t *const *selected,unsigned *order) {
+    int empty = -1;
+    unsigned n, index = 0;
+    for(n=0;n<5;n++){
+        const unsigned k=Cvar_ProgramBucket(names[n]);
+        const cvarReadBucket_t *bucket=cvarReadLookups+k;
+        const cvarReadLookup_t *last;
+        unsigned i;
+        for(i=0;i<4;i++){
+            const cvarReadLookup_t *way=bucket->ways+i;
+            if(way->record && way->queryAddress==(size_t)names[n] &&
+               way->record->name && Cvar_IdenticalName(names[n],way->record->name))break;
+        }
+        /* A later miss in this batch can evict an earlier hit. A
+         * second record may now match the same name and address,
+         * including an old name restored through a retained cvar_t.
+         * Require the first hit in the final bucket to be the exact
+         * record consumed at its turn, including a real NULL miss. */
+        if(i<4){
+            if(bucket->ways[i].record!=selected[n])return C1PI_SINGLE;
+            continue;
+        }
+        if(selected[n])return C1PI_SINGLE;
+        last=bucket->ways+((bucket->next-1u)&3u);
+        if(empty>=0 || last->record || last->queryAddress!=(size_t)names[n] ||
+           strcmp(names[n],cvarReadHashes[k&15].name))return C1PI_SINGLE;
+        empty=(int)n;index=k;
+    }
+    if(empty<0)return C1PI_READ;
+    for(n=0;n<5;n++)if((int)n!=empty && Cvar_ProgramBucket(names[n])==index)
+        return C1PI_SINGLE;
+    if(cvarProgramOrder.serial==~0u)return C1PI_SINGLE;
+    cvarProgramOrder.index=index;
+    cvarProgramOrder.next=cvarReadLookups[index].next;
+    cvarProgramOrder.address=(size_t)names[empty];
+    *order=cvarOpenProgramOrder=++cvarProgramOrder.serial;
+    return C1PI_READ;
+}
+
+int Cvar_Cod1ProgramInput(const char *developer,const char *save,const char *map,
+                          const char *randomFloat,const char *trees,cod1ProgramInput_t *out,int bytes) {
+    const char *const *names;
+    cod1ProgramInput_t reply={0};
+    cvar_t *selected[5];
+    int result;
+    cvarOpenProgramOrder=0;
+    if(!out || bytes!=sizeof(*out))return -1;
+    if(!Cvar_Cod1ProgramControlRead(developer,save,map,randomFloat,trees,&reply.live,&names,selected))return 0;
+    result=Cvar_ProgramInputOrder(names,selected,&reply.order);
+    memcpy(out,&reply,sizeof(reply));
+    return result;
+}
+
+int Cvar_Cod1ProgramAccount(unsigned order,unsigned uses) {
+    cvarReadBucket_t *bucket;
+    unsigned i;
+    if(!order || order!=cvarOpenProgramOrder)return 0;
+    cvarOpenProgramOrder=0;
+    bucket=cvarReadLookups+cvarProgramOrder.index;
+    if(bucket->next!=cvarProgramOrder.next)return 0;
+    for(i=0;i<4 && i<uses;i++){
+        cvarReadLookup_t *way=bucket->ways+((bucket->next+i)&3u);
+        way->queryAddress=cvarProgramOrder.address;
+        way->record=NULL;
+    }
+    bucket->next+=uses;
+    return 1;
+}
+
 
 
 /*
@@ -361,6 +458,7 @@ The flags will be or'ed in if the variable exists.
 ============
 */
 cvar_t *Cvar_Get( const char *var_name, const char *var_value, int flags ) {
+	cvarOpenProgramOrder = 0;
 	cvar_t  *var;
 	long hash;
 
@@ -461,6 +559,7 @@ Cvar_Set2
 ============
 */
 cvar_t *Cvar_Set2( const char *var_name, const char *value, qboolean force ) {
+	cvarOpenProgramOrder = 0;
 	cvar_t  *var;
 
 	Com_DPrintf( "Cvar_Set2: %s %s\n", var_name, value );
@@ -909,6 +1008,7 @@ Resets all cvars to their hardcoded values
 ============
 */
 void Cvar_Restart_f( void ) {
+	cvarOpenProgramOrder = 0;
 	cvar_t  *var;
 	cvar_t  **prev;
 

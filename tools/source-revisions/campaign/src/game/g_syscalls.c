@@ -30,6 +30,7 @@ If you have questions concerning this license or the applicable additional terms
 //
 #include "g_local.h"
 #include "../qcommon/cod1_program_controls.h"
+#include "../qcommon/cod1_program_input.h"
 #include "../qcommon/cod1_capsule_read.h"
 #include "../qcommon/cod1_registration_read.h"
 #include "../qcommon/cod1_sound_catalog.h"
@@ -46,12 +47,129 @@ static int ( QDECL * syscall )( int arg, ... ) = ( int ( QDECL * )( int, ... ) )
 #endif
 static int cod1ProgramControls;
 static int cod1ProgramValues;
+#if defined(COD1_PROGRAM_INPUT_API)
+/* Only the sealed campaign declaration asks for this input. GAME has no
+ * ENGINE Cvar pointer. All other imports fence the input before handing
+ * control back to the engine, even if they can enter a nested VM. */
+static struct {
+    int accepted,open,ready;
+    unsigned uses,nested,version;
+    cod1ProgramInput_t packet;
+    char expected[5][COD1_PROGRAM_CONTROLS_TREES];
+} cod1ProgramInput;
+
+static void G_Cod1ResetProgramInput(void) {
+    cod1ProgramInput.accepted=cod1ProgramInput.open=cod1ProgramInput.ready=0;
+    cod1ProgramInput.uses=cod1ProgramInput.nested=0;
+    ++cod1ProgramInput.version;
+}
+
+void G_Cod1ProgramInputFence(void) {
+    unsigned order=cod1ProgramInput.packet.order, uses=cod1ProgramInput.uses;
+    if(!cod1ProgramInput.ready)return;
+    cod1ProgramInput.ready=0;
+    cod1ProgramInput.uses=0;
+    if(order && syscall(G_COD1_PROGRAM_ACCOUNT,order,uses)!=1)G_Cod1ResetProgramInput();
+}
+
+void G_Cod1ProgramInputEnd(void) {
+    cod1ProgramInput.open=0;
+    G_Cod1ProgramInputFence();
+    ++cod1ProgramInput.version;
+}
+void G_Cod1ProgramInputBegin(void) {
+    G_Cod1ProgramInputEnd();
+    cod1ProgramInput.open=cod1ProgramInput.accepted&&G_Cod1ProgramValuesActive()&&!cod1ProgramInput.nested;
+}
+int G_Cod1AcceptProgramInput(int width,int trees,int bytes) {
+    G_Cod1ResetProgramInput();
+    cod1ProgramInput.accepted=G_Cod1ProgramValuesActive() && width==MAX_CVAR_VALUE_STRING &&
+        trees==COD1_PROGRAM_CONTROLS_TREES && bytes==sizeof(cod1ProgramInput_t);
+    return cod1ProgramInput.accepted ? COD1_PROGRAM_INPUT_API : -1;
+}
+
+/* Neither pointer identity nor the presence of a prior owner proves
+ * that the public arguments still have the same spellings. Only copy
+ * the effective prefix including its terminator after a full match. */
+static int G_Cod1InputText(int capture,const char *a,const char *b,const char *c,
+                           const char *d,const char *e){
+    const char *args[5]={a,b,c,d,e};
+    unsigned i,j;
+    for(i=0;i<5;i++){
+        unsigned limit=i==4?COD1_PROGRAM_CONTROLS_TREES:MAX_CVAR_VALUE_STRING;
+        char *entry=cod1ProgramInput.expected[i];
+        if(!args[i])return 0;
+        for(j=0;j<limit;j++){
+            char byte=args[i][j];
+            if(capture)entry[j]=byte;
+            else if(entry[j]!=byte)return 0;
+            if(!byte)break;
+        }
+        if(j==limit)return 0;
+    }
+    return 1;
+}
+void G_Cod1ProgramInputCommit(void){
+    if(cod1ProgramInput.ready==1)cod1ProgramInput.ready=2;
+}
+int G_Cod1ProgramInput(const char *developer,const char *save,const char *map,
+                       const char *randomFloat,const char *trees,cod1ProgramValues_t *out) {
+    unsigned version;
+#if defined(COD1_VERIFY_PROGRAM_INPUT) && COD1_VERIFY_PROGRAM_INPUT
+    int verify=0;
+    cod1ProgramValues_t observed={0};
+#endif
+    cod1ProgramInput_t packet={0};
+    int result;
+    if(!cod1ProgramInput.open || cod1ProgramInput.nested || !out)return -1;
+    if(cod1ProgramInput.ready==2 && cod1ProgramInput.uses!=~0u &&
+       G_Cod1InputText(0,developer,save,map,randomFloat,trees)){
+#if defined(COD1_VERIFY_PROGRAM_INPUT) && COD1_VERIFY_PROGRAM_INPUT
+        /* Retire the last read and perform the full original comparison.
+         * The genuine resolver advances its own lookup state this time. */
+        observed=cod1ProgramInput.packet.live;
+        verify=1;
+#else
+        ++cod1ProgramInput.uses;
+        *out=cod1ProgramInput.packet.live;
+        return 1;
+#endif
+    }
+    G_Cod1ProgramInputFence();
+    if(!cod1ProgramInput.open)return -1;
+    version=cod1ProgramInput.version;
+    result=syscall(G_COD1_PROGRAM_INPUT,developer,save,map,randomFloat,trees,&packet,sizeof(packet));
+#if defined(COD1_VERIFY_PROGRAM_INPUT) && COD1_VERIFY_PROGRAM_INPUT
+    if(verify && (result!=C1PI_READ || observed.bytes!=packet.live.bytes ||
+       observed.save!=packet.live.save || observed.developer!=packet.live.developer)){
+        G_Cod1ResetProgramInput();
+        trap_Error("campaign program input disagrees with fresh ENGINE controls");
+        return 0;
+    }
+#endif
+    if(result<0){G_Cod1ResetProgramInput();return -1;}
+    if((result!=C1PI_SINGLE && result!=C1PI_READ) || packet.live.bytes!=sizeof(packet.live) ||
+       version!=cod1ProgramInput.version || !cod1ProgramInput.open)return 0;
+    if(result==C1PI_READ){
+        cod1ProgramInput.packet=packet;
+        cod1ProgramInput.ready=1;
+        if(!G_Cod1InputText(1,developer,save,map,randomFloat,trees)){
+            G_Cod1ProgramInputFence();return 0;
+        }
+    }
+    *out=packet.live;
+    return 1;
+}
+#endif
 static int cod1ModelReads,cod1CapsuleReads;
 static int cod1AliasCatalogActive;
 static int cod1RegistrationReads,cod1DropRegistrationReads;
 void dllEntry( int ( QDECL *syscallptr )( int arg,... ) ) {
 #if defined( __MACOS__ )
 #pragma export off
+#endif
+#if defined(COD1_PROGRAM_INPUT_API)
+    G_Cod1ResetProgramInput();
 #endif
 	cod1ProgramControls = 0;
 	cod1ProgramValues = 0;
@@ -63,6 +181,9 @@ void dllEntry( int ( QDECL *syscallptr )( int arg,... ) ) {
 
 /* A module loaded by an older engine never issues the new syscall. */
 void G_Cod1AcceptProgramControls(int enabled) {
+#if defined(COD1_PROGRAM_INPUT_API)
+    G_Cod1ResetProgramInput();
+#endif
     cod1ProgramControls = enabled == 1;
     cod1ProgramValues = 0;
 }
@@ -72,10 +193,16 @@ int G_Cod1ProgramControlsActive(void) {
 int trap_Cod1ProgramControls(const char *developer, const char *save, const char *map,
                              const char *randomFloat, const char *trees) {
     if (!cod1ProgramControls) return -1;
+#if defined(COD1_PROGRAM_INPUT_API)
+    G_Cod1ProgramInputFence();
+#endif
     return syscall(G_COD1_PROGRAM_CONTROLS, developer, save, map, randomFloat, trees);
 }
 
 int G_Cod1AcceptProgramValues(int valueBytes, int treeBytes, int resultBytes) {
+#if defined(COD1_PROGRAM_INPUT_API)
+    G_Cod1ResetProgramInput();
+#endif
     cod1ProgramValues = cod1ProgramControls && valueBytes == MAX_CVAR_VALUE_STRING &&
         treeBytes == COD1_PROGRAM_CONTROLS_TREES && resultBytes == sizeof(cod1ProgramValues_t);
     return cod1ProgramValues ? COD1_PROGRAM_VALUES_API : -1;
@@ -86,6 +213,9 @@ int G_Cod1ProgramValuesActive(void) {
 int trap_Cod1ProgramValues(const char *developer, const char *save, const char *map,
                           const char *randomFloat, const char *trees, cod1ProgramValues_t *out, int bytes) {
     if (!G_Cod1ProgramValuesActive() || !out || bytes != sizeof(*out)) return -1;
+#if defined(COD1_PROGRAM_INPUT_API)
+    G_Cod1ProgramInputFence();
+#endif
     return syscall(G_COD1_PROGRAM_VALUES, developer, save, map, randomFloat, trees, out, bytes);
 }
 
@@ -94,6 +224,26 @@ int PASSFLOAT( float x ) {
 	floatTemp = x;
 	return *(int *)&floatTemp;
 }
+
+#if defined(COD1_PROGRAM_INPUT_API)
+static ID_INLINE void G_Cod1ProgramImportBegin(void){
+    if(cod1ProgramInput.open || cod1ProgramInput.nested){
+        /* A direct nested trap also invalidates a read still in flight. */
+        ++cod1ProgramInput.version;
+        ++cod1ProgramInput.nested;
+        if(cod1ProgramInput.ready)G_Cod1ProgramInputFence();
+    }
+}
+static ID_INLINE int G_Cod1ProgramImportEnd(int result){
+    if(cod1ProgramInput.nested)--cod1ProgramInput.nested;
+    return result;
+}
+/* Do not keep an input across *any* other ENGINE service. Nested game
+ * entries disarm the outer read. Parenthesizing syscall keeps the actual
+ * QDECL varargs call, including its original argument layout. */
+#define syscall(...) (G_Cod1ProgramImportBegin(),G_Cod1ProgramImportEnd((syscall)(__VA_ARGS__)))
+#endif
+
 
 void    trap_Printf( const char *fmt ) {
 	syscall( G_PRINT, fmt );

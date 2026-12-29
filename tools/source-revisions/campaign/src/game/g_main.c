@@ -31,6 +31,7 @@ If you have questions concerning this license or the applicable additional terms
 
 #include "g_local.h"
 #include "../qcommon/cod1_program_controls.h"
+#include "../qcommon/cod1_program_input.h"
 #include "../qcommon/cod1_capsule_read.h"
 #include "../qcommon/cod1_registration_read.h"
 #include "../qcommon/cod1_sound_catalog.h"
@@ -466,6 +467,7 @@ int vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int a
 #if defined( __MACOS__ )
 #pragma export off
 #endif
+    G_Cod1ProgramInputEnd();
 	switch ( command ) {
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
     case GAME_COD1_CAMPAIGN_TRANSFER: {
@@ -487,6 +489,8 @@ int vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int a
             return G_Cod1AcceptRegistrationReads(arg1,arg2,arg3);
         if(arg0==COD1_MODEL_READ_API)
             return G_Cod1AcceptModelReads(arg1,arg2,arg3);
+    if(arg0==COD1_PROGRAM_INPUT_API)
+        return G_Cod1AcceptProgramInput(arg1,arg2,arg3);
         if(arg0==COD1_PROGRAM_VALUES_API)
             return G_Cod1AcceptProgramValues(arg1,arg2,arg3);
         if(arg0==COD1_PROGRAM_CONTROLS_API&&arg1==MAX_CVAR_VALUE_STRING&&
@@ -557,7 +561,13 @@ int vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int a
 		ClientCommand( arg0 );
 		return 0;
 	case GAME_RUN_FRAME:
-		return G_RunFrame( arg0 );
+		{
+			int result;
+			G_Cod1ProgramInputBegin();
+			result = G_RunFrame( arg0 );
+			G_Cod1ProgramInputEnd();
+			return result;
+		}
 	case GAME_COD1_XANIM_PUBLISH:
         if (arg1 == COD1_POSE_FIELDS_API) {
             if (!arg0) return COD1_POSE_FIELDS_API;
@@ -573,7 +583,13 @@ int vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int a
 	case GAME_FRAME_SLICE_API:
 		return COD1_FRAME_SLICE_API;
 	case GAME_RUN_FRAME_SLICE:
-		return G_RunFrameSlice(arg0,arg1);
+		{
+			int result;
+			G_Cod1ProgramInputBegin();
+			result = G_RunFrameSlice(arg0,arg1);
+			G_Cod1ProgramInputEnd();
+			return result;
+		}
 	case GAME_OPEN_FRAME:
 		return G_OpenFrame(arg0);
 	case GAME_CONSOLE_COMMAND:
