@@ -55,7 +55,15 @@ class PackageTests(unittest.TestCase):
                               "main/maps/actor_benchmark.gsc", "PathfinderProfile.cmd",
                               "main/actor_profile.cfg", "main/actor_follow16.cfg",
                               "main/actor_standing5.cfg", "main/actor_standing16.cfg",
-                              "main/actor_empty0.cfg", "main/actor_follow5.cfg"})
+                              "main/actor_empty0.cfg", "main/actor_follow5.cfg", "Actor-Frames.html"})
+            html = data["Actor-Frames.html"]
+            self.assertEqual(html, (HERE.parent/"actor_benchmark/Actor-Frames.html").read_bytes().replace(b"\r\n", b"\n"))
+            self.assertEqual(html.count(b"<script>"), 1)
+            self.assertIn(b"default-src 'none'", html)
+            self.assertIn(b"[ACTOR_FRAME]", html)
+            self.assertIn(b"Actor-Frames.html", data["README.txt"])
+            for fragment in (b"innerHTML", b"document.write", b"fetch(", b"http://", b"https://", b"eval("):
+                self.assertNotIn(fragment, html)
             self.assertIn(b"+spmap actor_benchmark", data["ActorBenchmark.cmd"])
             self.assertEqual(data["main/actor_profile.cfg"].splitlines(),
                              [b"set logfile 1", b"set sv_gscTickProfile 2", b"set com_speeds 4"])

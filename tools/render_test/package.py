@@ -103,6 +103,8 @@ def add_actor_benchmark(data, binary):
            .replace("+spmap pathfinder", "+exec actor_profile.cfg +spmap pathfinder")
            .replace("Loading Pathfinder.", "Timing Pathfinder. See main\\console.log in the profile.")
            .replace("before starting render_test.", "before timing Pathfinder.").encode("ascii"))
+    analyzer = (HERE.parent/"actor_benchmark/Actor-Frames.html").read_bytes()
+    data["Actor-Frames.html"] = analyzer.replace(b"\r\n", b"\n")
     guide = (HERE.parent/"actor_benchmark/LITE.md").read_text(encoding="utf-8").strip()
     data["README.txt"] = (guide+"\n\n"+data["README.txt"].decode("utf-8-sig")).encode("utf-8-sig")
 

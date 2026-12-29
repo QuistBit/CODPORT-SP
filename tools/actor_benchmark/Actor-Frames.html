@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>CODPORT-SP · Время кадра</title>
+<style>
+:root{color-scheme:dark;--bg:#101819;--card:#172324;--edge:#37504e;--ink:#f2f5ee;--muted:#a9bfbd;--ab:#9de8d7;--warn:#ffd183;--light:#223638}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.53 "Segoe UI",Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1180px;padding:26px 4vw;margin:auto}header,.row,.keys{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;color:var(--ab);font-size:12px;letter-spacing:.13em}header span{font-size:11px;color:var(--muted)}
+h1{font-size:clamp(29px,4.5vw,47px);line-height:1.13;letter-spacing:-.04em;margin:16px 0 7px}h2{font-size:20px;letter-spacing:-.018em;font-weight:600;line-height:1.25;margin:24px 0 7px}
+p,small,summary,label,.keys{color:var(--muted)}p{max-width:88ch;margin:5px 0 12px;font-size:14px}code{color:#d5eee9;overflow-wrap:anywhere}
+article{background:var(--card);border:1px solid var(--edge);border-radius:11px;padding:16px 18px;margin:17px 0}
+input,select,button,.file{display:inline-block;max-width:100%;border:1px solid #536e6e;border-radius:6px;padding:9px 12px;background:var(--light);color:var(--ink);font-size:14px;cursor:pointer}
+input:focus,select:focus,button:focus,canvas:focus,.file:focus-within{outline:2px solid var(--ab);outline-offset:3px}
+.file{font-weight:600;color:#102220;background:var(--ab);position:relative}input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+button:hover{background:#345050}.file:hover{background:#c9f9ee}input[type=number]{width:118px;cursor:text}label{display:flex;flex-direction:column;gap:3px;font-size:13px;min-width:0}label.grow{flex:1;min-width:min(100%,244px)}
+#message{font-size:14px;overflow-wrap:anywhere;flex:1;min-width:160px}.warn{color:var(--warn)}
+.toolbar{align-items:flex-end}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:15px 0}.cards div{min-width:0;border-radius:7px;background:#203335;padding:12px}
+.cards b{display:block;color:var(--ab);font-weight:600;font-size:clamp(20px,3vw,26px);line-height:1.45;overflow-wrap:anywhere}.cards small{display:block}
+canvas{display:block;width:100%;height:280px;cursor:crosshair;touch-action:pan-y}#cursor{display:block;min-height:40px;padding:8px 11px;background:#0e1819;border-radius:5px;margin:6px 0 12px;overflow-wrap:anywhere}
+.keys{font-size:13px;margin:9px 0}.keys i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px}
+.scroll{overflow-x:auto;margin:8px 0}table{width:100%;white-space:nowrap;border-collapse:collapse;font-size:14px}th,td{text-align:right;border-bottom:1px solid #304648;padding:7px 10px}th{font-size:12px;font-weight:500;color:var(--muted)}td:first-child,th:first-child{text-align:left;padding-left:4px}td:first-child{color:#e7f2ef}tr:last-child td{border-bottom:0}
+.bar{display:flex;overflow:hidden;height:15px;border-radius:4px;background:var(--light);margin:14px 0}
+details{margin-top:19px}summary{cursor:pointer}details p{margin:9px 0}footer{margin-top:24px;font-size:12px;color:#99b2b0}
+[hidden]{display:none!important}
+@media(max-width:730px){main{padding:17px 12px}article{padding:13px 10px}.cards{grid-template-columns:1fr 1fr;gap:7px}.cards div{padding:10px}.keys,.row{gap:8px}canvas{height:215px}input[type=number]{width:105px}h2{font-size:19px}.toolbar label:first-child{width:100%;flex:auto}#cursor{font-size:13px}header{gap:8px}}
+</style></head>
+<body><main>
+<header>CODPORT-SP / ACTOR<span>ACTOR_FRAME v1 · E0741+</span></header>
+<h1>Почему задерживается кадр</h1>
+<p>Откройте <code>main/console.log</code> после выхода из игры. Журнал обрабатывается на устройстве, без отправки данных. Страница работает без интернета.</p>
+<article>
+<div class="row"><label class="file">Выбрать console.log<input type="file" id="file"></label><output id="message" aria-live="polite">Ожидаю журнал с покадровыми записями</output></div>
+<details id="help"><summary>Как получить запись</summary>
+<p>Запустите E0741 Experimental или совместимую сборку обычным способом. Для стандартного профиля E0741 отдельные команды не нужны. Сыграйте до просадки, выйдите из игры штатно и скопируйте журнал до следующего запуска.</p>
+<p>Для записи требуется включённый журнал и <code>com_actorTelemetry 1</code>. При активном <code>com_speeds</code> для одновременного сбора укажите <code>+set com_actorTelemetry 2</code>. Дополнительное профилирование само занимает время. Сравнивайте прогоны с одинаковыми настройками.</p>
+</details></article>
+<section id="report" hidden>
+<div class="row toolbar">
+<label class="grow">Сеанс<select id="runs"></select></label>
+<label>От секунды<input type="number" step=".001" id="from" min="0"></label>
+<label>До секунды<input type="number" step=".001" id="to" min="0"></label>
+<button id="apply">Выбрать</button><button id="whole">Весь сеанс</button>
+</div>
+<p id="setup"></p><output id="quality" aria-live="polite"></output>
+<div id="details">
+<article>
+<div class="cards" id="cards"></div>
+<div class="keys" id="keys"></div>
+<canvas id="graph" tabindex="0" role="img" aria-label="Длительность кадра и серверной части. Стрелками можно выбрать соседний кадр"></canvas>
+<output id="cursor" aria-live="polite"></output>
+<div class="row"><button id="worst">Самый долгий кадр</button><button id="chain">Первый кадр с 4+ тиками</button><button id="zoom">±2 с от курсора</button></div>
+<div class="scroll"><table id="distribution"></table></div>
+<p>Ось X показывает номер кадра, ось Y — миллисекунды. Точки выбираются касанием или стрелками. Линия 16,67 мс соответствует бюджету всего кадра при 60 Гц.</p>
+</article>
+<h2>Куда ушло время основного потока</h2>
+<div class="bar" id="bar"></div><div class="scroll"><table id="parts"></table></div>
+<p id="overlap"></p>
+<h2>Когда сервер догоняет симуляцию</h2>
+<p>«До» показывает предыдущий кадр с нулём или одним тиком. «Начало» отмечает первый кадр с несколькими тиками. «Продолжение» показывает остальные такие кадры подряд. По соседству кадров нельзя установить причину задержки.</p>
+<div class="scroll"><table id="groups"></table></div>
+<h2>Самые долгие кадры</h2>
+<div class="scroll"><table id="peaks"></table></div>
+<p id="swap"></p>
+<details><summary>Как читать измерения</summary>
+<p>Серверный тик — фактическое время работы. Интервал симуляции 50 мс не определяет вычислительную стоимость. Клиент включает часть работы графической системы и ожидания. График не измеряет время исполнения на GPU. Частота возврата SwapBuffers не равна гарантированной частоте показанных кадров.</p>
+<p>Начальная граница включена, конечная исключена. Фильтр использует время сервера в конце кадра. Пропуски разрывают серии. Смена карты, режима или номера сеанса открывает новую выборку. P95 — граница, в которую уложились 95% наблюдений. Средние значения по группе взвешены числом кадров или тиков.</p>
+</details>
+</div></section><footer>CODPORT-SP · Локальный анализ ACTOR_FRAME v1 · Все длительности приведены в миллисекундах.</footer></main>
+<script>"use strict";
+const afLayout = {
+  epoch:"epoch", frame:"frame", t:"start end", delta:"raw effective",
+  residual:"carry_in carry_out", config:"cap smoothing smp log_mode offer",
+  us:"wall server client cap_poll steps publish slice barrier",
+  input:"events thinks think", log:"writes write flush poll recorder",
+  swap:"swaps swap swap_max intervals interval interval_max failed lost", bad:"bad"
+};
+const afMain = ["server","client","cap_poll","events","other"];
+const afFields = ["steps","publish","remaining_server",...afMain.slice(1)];
+const afTag = "[ACTOR_FRAME] ";
+function afCheck(value) {
+  if (!value) throw Error("invalid telemetry");
+}
+function afNumbers(text) {
+  return text.split(",").map(token => {
+    afCheck(/^-?\d{1,10}$/.test(token));
+    const x=Number(token);
+    afCheck(x>=-2147483648 && x<=4294967295);
+    return x;
+  });
+}
+function afUnsigned(n){ return n>=0 && n<4294967295; }
+function afDecode(line) {
+  afCheck(line.startsWith(afTag) && line.length<1024 && !/[^\x00-\x7f]/.test(line));
+  const fields=line.slice(afTag.length).trim().split(/\s+/), data=Object.create(null);
+  afCheck(fields.length===Object.keys(afLayout).length+3);
+  for (const pair of fields) {
+    const p=pair.indexOf("="), key=pair.slice(0,p);
+    afCheck(p>0 && !(key in data));
+    data[key]=pair.slice(p+1);
+  }
+  afCheck(data.v==="1" && "map" in data && /^[a-zA-Z0-9_./-]{1,63}$/.test(data.map));
+  const row={map:data.map};
+  for (const [k,names] of Object.entries(afLayout)) {
+    const v=afNumbers(data[k]), keys=names.split(" ");
+    afCheck(v.length===keys.length && (k==="config" || v.every(afUnsigned)));
+    keys.forEach((key,i) => {row[key]=v[i];});
+  }
+  [row.n,...row.due]=afNumbers(data.due);
+  afCheck(afUnsigned(row.n) && row.due.length===Math.min(row.n,8) && row.due.every(afUnsigned));
+  afCheck(row.epoch && !row.bad && row.start<=row.end && [0,1].includes(row.smp) && row.offer>=0);
+  row.other=row.wall-row.server-row.client-row.cap_poll-row.events;
+  row.remaining_server=row.server-row.steps-row.publish;
+  const delta=row.steps-row.due.reduce((a,b)=>a+b,0);
+  afCheck(row.other>=0 && row.remaining_server>=0 && delta>=0 && (row.n>8 || delta<Math.max(1,row.n)));
+  afCheck(row.swaps>=row.intervals && row.swap>=row.swap_max && row.interval>=row.interval_max);
+  afCheck((row.swaps || !row.swap) && (row.intervals || !row.interval));
+  return row;
+}
+function afAdjacent(a,b) { return b.frame===a.frame+1 && b.start===a.end; }
+function afParse(data) {
+  let records=0,invalid=0,build=null,driver=null,mode=null,previous=null;
+  const runs=[];
+  for(const raw of data.split("\n")){
+    if(raw.startsWith("[CODPORT] WolfSP engine ")){
+      previous=null;
+      build=(raw.match(/\bE\d{4}\b/)||[])[0]||null;
+      driver=mode=null;
+    }
+    if(raw.startsWith("GL_RENDERER:")){
+      driver=["llvmpipe","softpipe","gdi generic","zink","adreno","radeon","nvidia","intel"].find(s=>raw.toLowerCase().includes(s))||"other";
+    }
+    if(raw.startsWith("MODE:")){
+      const m=raw.match(/(\d{1,5}) x (\d{1,5})/);
+      mode=m?[Number(m[1]),Number(m[2])]:null;
+    }
+    if(!raw.startsWith(afTag))continue;
+    ++records;
+    let r;
+    try{r=afDecode(raw.replace(/\r+$/,""));}
+    catch(e){++invalid;previous=null;continue;}
+    const key=JSON.stringify([r.map,r.epoch,r.cap,r.smoothing,r.smp,r.log_mode,build,driver,mode]);
+    if(!previous || previous.key!==key || r.frame<=previous.rows[previous.rows.length-1].frame){
+      previous={key,build,driver,mode,rows:[]};runs.push(previous);
+    }
+    previous.rows.push(r);
+  }
+  return {runs,records,invalid};
+}
+function afStats(rows) {
+  const vals=rows.slice().sort((a,b)=>a-b), n=vals.length;
+  if(!n)return null;
+  const q=p=>vals[Math.floor((n*p-1)/1000)]/1000;
+  return {n,mean:vals.reduce((s,v)=>s+v,0)/n/1000,p50:q(500),p95:q(950),p99:q(990),p999:q(999),max:q(1000)};
+}
+function afSummary(rows) {
+  const sum=k=>rows.reduce((s,r)=>s+r[k],0);
+  const fields=Object.fromEntries(afFields.map(k=>[k,sum(k)]));
+  const wall=sum("wall"),steps=sum("n"),values=rows.flatMap(r=>r.due);
+  afCheck(Object.values(fields).reduce((a,b)=>a+b,0)===wall);
+  const series={before:[],entering:[],continuing:[],slow:[]};
+  let gaps=0,seq=0,longest=0,catchup=0;
+  const buckets=new Map();
+  for(let i=0;i<rows.length;i++){
+    const r=rows[i],a=rows[i-1],adj=a&&afAdjacent(a,r);
+    if(a&&!adj){++gaps;seq=0;}
+    seq=r.n>=4?seq+1:0;longest=Math.max(longest,seq);
+    if(r.wall>=200000)series.slow.push(r);
+    if(r.n>=2){
+      ++catchup;
+      if(adj){
+        if(a.n<2){series.before.push(a);series.entering.push(r);}
+        else series.continuing.push(r);
+      }
+    }
+    const idx=Math.min(9,r.n);
+    if(!buckets.has(idx))buckets.set(idx,[]);
+    buckets.get(idx).push(r);
+  }
+  const missed=sum("lost")+sum("failed"),interval=sum("interval");
+  return {gaps,catchup,longest,missed,steps,omitted:steps-values.length,wall,fields,series,buckets,
+    frames:afStats(rows.map(r=>r.wall)),perStep:steps?fields.steps/steps/1000:null,
+    stepStats:steps===values.length?afStats(values):null,swapHz:(!gaps&&!missed&&interval)?sum("intervals")*1000000/interval:null};
+}
+
+const get=id=>document.getElementById(id);
+const fmt=(x,n=2)=>Number.isFinite(x)?x.toFixed(n).replace(".",","):"—";
+const ms=x=>fmt(x/1000);
+const duration=us=>ms(us)+" мс";
+const names=["Серверные тики","Публикация","Остальное на сервере","Клиент","Лимит частоты","События","Остальное"];
+const colors=["#9ee3d5","#85bbde","#b1a2e8","#ffbe7b","#d8cb85","#d88896","#a8b8b8"];
+const graph=get("graph"),ctx=graph.getContext("2d");
+let loaded=null,selected=null,points=[],cursor=0,stamp=0;
+function text(id,s){get(id).textContent=s;}
+function el(type,s){const e=document.createElement(type);if(s!==undefined)e.textContent=s;return e;}
+function table(id,header,rows){
+ const t=get(id),head=el("thead"),body=el("tbody"),tr=el("tr");
+ for (const label of header)tr.append(el("th",label));
+ head.append(tr);
+ for(const row of rows){
+   const line=el("tr");
+   for(const v of row){
+     const td=el("td");
+     if(typeof v==="object"&&v!==null)td.append(v);else td.textContent=String(v);
+     line.append(td);
+   }
+   body.append(line);
+ }
+ t.replaceChildren(head,body);
+}
+function range(list){
+ get("from").value=String(list[0].end/1000);
+ get("to").value=String((list[list.length-1].end+1)/1000);
+}
+function choose(){
+ selected=loaded.runs[+get("runs").value];
+ const {build,driver,mode,rows}=selected,r=rows[0];
+ text("setup",[build,driver,mode&&mode.join("×"),"Сеанс "+r.epoch,"Лимит "+r.cap,"Сглаживание "+r.smoothing,"SMP "+r.smp,"Журнал "+r.log_mode].filter(Boolean).join(" · "));
+ range(rows);update();
+}
+function renderFile(data){
+ loaded=afParse(data);const {runs,records,invalid}=loaded;
+ const has=runs.length>0;
+ get("report").hidden=!has;get("details").hidden=true;
+ get("help").open=!has;
+ get("message").className=has&&!invalid?"":"warn";
+ text("message",!records?"Нет строк [ACTOR_FRAME]. В старых сборках эти данные не записывались.":
+  "Сеансов "+runs.length+" · записей "+records+" · отклонено "+invalid);
+ if(!has)return;
+ const list=get("runs");list.replaceChildren();
+ let best=0;
+ runs.forEach(({rows},i)=>{
+   const a=rows[0],b=rows[rows.length-1];
+   const option=el("option",(i+1)+" · "+a.map+" · "+rows.length+" кадров · "+fmt(a.end/1000,1)+"–"+fmt(b.end/1000,1)+" с");
+   option.value=String(i);list.append(option);
+   if(rows.length>runs[best].rows.length)best=i;
+ });
+ list.value=String(best);choose();
+}
+function update(){
+ const lo=Number(get("from").value),hi=Number(get("to").value);
+ points=selected.rows.filter(r=>r.end>=Math.round(lo*1000)&&r.end<Math.round(hi*1000));
+ get("details").hidden=points.length===0;
+ if(!points.length){text("quality","В этом интервале нет кадров. Выберите другой диапазон.");return;}
+ const s=afSummary(points),a=s.frames,b=s.stepStats;
+ const sum=k=>points.reduce((t,r)=>t+r[k],0);
+ const warnings=[];
+ if(s.gaps)warnings.push("разрывов "+s.gaps);
+ if(s.omitted)warnings.push("без подробного времени тика "+s.omitted);
+ if(s.missed)warnings.push("ошибки и потери SwapBuffers "+s.missed);
+ if(loaded.invalid)warnings.push("отклонено строк во всём файле "+loaded.invalid);
+ get("quality").className=warnings.length?"warn":"";
+ text("quality",points.length+" кадров · "+s.steps+" тиков · "+s.catchup+" кадров с несколькими тиками"+(warnings.length?" · Частичные данные, "+warnings.join(", "):""));
+ const card=(title,value,sub)=>{
+  const box=el("div");box.append(el("small",title),el("b",value),el("small",sub));return box;
+ };
+ get("cards").replaceChildren(
+   card("Кадр в среднем",fmt(a.mean)+" мс","Максимум "+fmt(a.max)+" мс"),
+   card("P95 кадра",fmt(a.p95)+" мс","P99 "+fmt(a.p99)+" мс"),
+   card("Серверный тик",s.perStep==null?"—":fmt(s.perStep)+" мс",b?"P95 "+fmt(b.p95)+" мс" :s.omitted?"Пропущены длительности":"Без тиков"),
+   card("Кадры от 200 мс",String(s.series.slow.length),"Подряд с 4+ тиками · до "+s.longest));
+ cursor=points.reduce((index,r,i)=>r.wall>points[index].wall?i:index,0);
+ get("chain").disabled=s.longest===0;
+ draw();
+ const cols=[["Кадр",a],["Тик",b],["Клиент",afStats(points.map(r=>r.client))]];
+ table("distribution",["Время, мс","N","Среднее","P50","P95","P99","P99,9","Макс."],
+  cols.filter(x=>x[1]).map(([label,v])=>[label,v.n,...[v.mean,v.p50,v.p95,v.p99,v.p999,v.max].map(z=>fmt(z))]));
+ const bars=[];
+ const rows=afFields.map((k,i)=>{
+  const v=s.fields[k],pct=s.wall?100*v/s.wall:0;
+  const seg=el("span");seg.style.background=colors[i];seg.style.width=pct+"%";bars.push(seg);
+  const title=el("span",names[i]);title.style.color=colors[i];
+  return [title,ms(v/points.length),ms(v),fmt(pct,1)+"%"];
+ });
+ get("bar").replaceChildren(...bars);
+ table("parts",["Этап","мс/кадр","Всего, мс","Доля"],rows);
+ text("overlap","Измерены также запись журнала "+duration(sum("write"))+", сброс буфера "+duration(sum("flush"))+
+  ", ожидание синхронизации "+duration(sum("barrier"))+". Эти интервалы могут входить в другие этапы. Затраты регистратора при предыдущих записях "+duration(sum("recorder"))+".");
+ const groups=[["До",s.series.before],["Начало",s.series.entering],["Продолжение",s.series.continuing],["Кадры ≥ 200 мс",s.series.slow],
+  ...[...s.buckets.entries()].sort((x,y)=>x[0]-y[0]).map(([n,rows])=>["Тиков · "+(n===9?"9+":n),rows])];
+ table("groups",["Группа","Кадры","Весь кадр","P95 кадра","Сервер","Клиент","На тик"],
+  groups.map(([label,rows])=>{
+   const n=rows.length;if(!n)return [label,0,"—","—","—","—","—"];
+   const sum=k=>rows.reduce((z,r)=>z+r[k],0);
+   return [label,n,ms(sum("wall")/n),fmt(afStats(rows.map(r=>r.wall)).p95),ms(sum("server")/n),ms(sum("client")/n),sum("n")?ms(sum("steps")/sum("n")):"—"];
+  }));
+ const worst=points.map((r,i)=>[r,i]).sort(([a],[b])=>b.wall-a.wall).slice(0,10);
+ table("peaks",["Кадр","Время игры, с","Кадр, мс","Сервер","Клиент","Тики","Каждый тик, мс"],
+  worst.map(([r,i])=>{
+   const go=el("button",r.frame);
+   go.onclick=()=>{cursor=i;draw();graph.focus();};
+   return [go,fmt(r.end/1000,3),ms(r.wall),ms(r.server),ms(r.client),r.n,r.due.map(ms).join(" · ")+(r.n>8?" …":"")];
+  }));
+ text("swap","Возвратов SwapBuffers "+sum("swaps")+" · "+(s.swapHz===null?"Частоту определить нельзя":fmt(s.swapHz)+" Гц на стороне драйвера")+
+  " · Максимальный интервал "+duration(points.reduce((m,r)=>Math.max(m,r.interval_max),0))+".");
+}
+
+const layers=[["wall","Весь кадр","#f1eee8"],["server","Сервер","#9de8d7"],["client","Клиент","#ffbe7b"]];
+for(const [field,label,color]of layers){
+ const item=el("span"),chip=el("i");chip.style.background=color;
+ item.append(chip,el("span",label));get("keys").append(item);
+}
+function draw(){
+ if(!points.length||get("report").hidden||get("details").hidden)return;
+ const W=graph.clientWidth,H=graph.clientHeight,scale=Math.min(3,window.devicePixelRatio||1);
+ if(!W||!H)return;
+ graph.width=Math.round(W*scale);graph.height=Math.round(H*scale);
+ ctx.scale(scale,scale);
+ const p=points[cursor];
+ const peak=points.reduce((best,r)=>Math.max(best,r.wall),16667)/1000;
+ const u=Math.pow(10,Math.floor(Math.log10(peak/5)));
+ const step=[1,2,2.5,5,10].find(v=>v*u*5>=peak)*u || u*10;
+ const max=5*step,start=points[0].frame,end=points[points.length-1].frame;
+ const left=49,right=W-12,top=13,bottom=H-29;
+ const x=a=>left+(a-start)/Math.max(1,end-start)*(right-left);
+ const y=v=>bottom-v/max*(bottom-top);
+ function segment(xa,ya,xb,yb,color){
+  ctx.strokeStyle=color;ctx.beginPath();ctx.moveTo(xa,ya);ctx.lineTo(xb,yb);ctx.stroke();
+ }
+ ctx.font='12px "Segoe UI",sans-serif';ctx.lineWidth=1;ctx.textAlign="right";
+ for(let i=0;i<=5;i++){
+  const h=y(i*step);segment(left,h,right,h,"#384b4d");ctx.fillStyle="#c1d0cc";
+  ctx.fillText(String(i*step).replace(".",","),left-6,h+4);
+ }
+ const n=Math.min(end-start,Math.max(1,Math.floor((right-left)/94)));
+ for(let i=0;i<=n;i++){
+  const a=start+Math.round(i/Math.max(1,n)*(end-start));
+  ctx.textAlign=i===0?"left":i===n?"right":"center";ctx.fillText(String(a),x(a),H-8);
+ }
+ ctx.setLineDash([5,4]);segment(left,y(1000/60),right,y(1000/60),"#a7b3b0");ctx.setLineDash([]);
+ for(const [key,label,color] of layers){
+  ctx.beginPath();ctx.lineWidth=points.length>W?1:1.55;ctx.strokeStyle=color;
+  let previous=null;
+  for(const r of points){
+   if(!previous||!afAdjacent(previous,r))ctx.moveTo(x(r.frame),y(r[key]/1000));
+   else ctx.lineTo(x(r.frame),y(r[key]/1000));
+   previous=r;
+  }
+  ctx.stroke();
+ }
+ ctx.lineWidth=1;segment(x(p.frame),top,x(p.frame),bottom,"#aebebe");
+ for(const [key,label,color]of layers){
+  ctx.fillStyle=color;ctx.beginPath();ctx.arc(x(p.frame),y(p[key]/1000),4,0,Math.PI*2);ctx.fill();
+ }
+ text("cursor","Кадр "+p.frame+" · "+fmt(p.end/1000,3)+" с · "+duration(p.wall)+" · Сервер "+duration(p.server)+
+   " · Клиент "+duration(p.client)+" · Тиков "+p.n+(p.due.length?" ("+p.due.map(ms).join(" + ")+(p.n>8?" …":"")+" мс)":""));
+}
+function pick(e){
+ if(!points.length)return;
+ const r=graph.getBoundingClientRect();
+ const position=(e.clientX-r.left-49)/Math.max(1,r.width-61);
+ const frame=points[0].frame+position*(points[points.length-1].frame-points[0].frame);
+ let lo=0,hi=points.length-1;
+ while(lo<hi){const j=Math.floor((lo+hi)/2);if(points[j].frame<frame)lo=j+1;else hi=j;}
+ if(lo&&Math.abs(points[lo-1].frame-frame)<Math.abs(points[lo].frame-frame))--lo;
+ if(lo!==cursor){cursor=lo;draw();}
+}
+graph.onpointerdown=graph.onpointermove=pick;
+graph.onkeydown=e=>{
+ const steps={ArrowLeft:-1,ArrowRight:1,Home:-points.length,End:points.length};
+ if(!Object.prototype.hasOwnProperty.call(steps,e.key))return;
+ cursor=Math.max(0,Math.min(points.length-1,cursor+steps[e.key]));e.preventDefault();draw();
+};
+window.onresize=draw;
+get("runs").onchange=choose;
+get("apply").onclick=update;
+get("whole").onclick=choose;
+get("worst").onclick=()=>{cursor=points.reduce((j,r,i)=>r.wall>points[j].wall?i:j,0);draw();};
+get("chain").onclick=()=>{const j=points.findIndex(r=>r.n>=4);if(j>=0){cursor=j;draw();}};
+get("zoom").onclick=()=>{
+ const where=points[cursor];
+ get("from").value=String(Math.max(0,where.end-2000)/1000);
+ get("to").value=String((where.end+2001)/1000);
+ update();cursor=points.indexOf(where);if(cursor<0)cursor=0;draw();
+};
+get("file").onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ const id=++stamp;
+ get("report").hidden=true;get("message").className="";
+ selected=loaded=null;points=[];get("runs").replaceChildren();
+ e.target.value="";
+ if(file.size>64*1024*1024){text("message","Журнал больше 64 МиБ. Выберите более короткую запись или используйте actor_frames.py на ПК.");return;}
+ text("message","Читаю записи…");
+ try{
+  const data=await file.arrayBuffer();if(stamp!==id)return;
+  renderFile(new TextDecoder("windows-1252").decode(data));
+ }catch(e){if(stamp===id){get("report").hidden=true;text("message","Не удалось прочитать файл. Выберите исходный текстовый console.log.");}}
+};
+</script>
+</body></html>
