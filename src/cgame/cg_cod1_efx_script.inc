@@ -106,6 +106,13 @@ static int ceScriptOwns(int id,const char *path,uint64_t generation,uint64_t tic
 }
 
 #include "cg_cod1_efx_sound.inc"
+/* Mode 6 accepts relative Particle sets only as complete world roots.
+ * ENGINE 489148 initializes the owner to null, 494517..494548 keeps
+ * the world coordinates and 482F13..482F4B updates without a transform.
+ * A sampled tag basis cannot represent the missing persistent owner. */
+static int ceRelativeRoot(const ceDefinition *def) {
+    return def && def->count>0 && (def->prim[0].flags&CE_RELATIVE);
+}
 static int ceScriptRegister(const char *name,int depth,const ceScriptLease *lease) {
     char path[CEFX_PATH],error[256],*text=NULL;
     ceCached *candidate=NULL;
@@ -119,7 +126,7 @@ static int ceScriptRegister(const char *name,int depth,const ceScriptLease *leas
     for(i=0;i<ceState.cacheCount;++i)
         if(ceState.cache[i].mode==6 && !strcmp(path,ceState.cache[i].path)) {
             if(ceState.cache[i].state==2) {
-                if(depth && ceState.cache[i].sound)return 0;
+                if(depth && (ceState.cache[i].sound || ceRelativeRoot(ceState.cache[i].def)))return 0;
                 return ceSoundReady(ceState.cache+i)?i+1:0;
             }
             if(ceState.cache[i].state==-1)return 0;
@@ -162,7 +169,8 @@ static int ceScriptRegister(const char *name,int depth,const ceScriptLease *leas
     free(text);text=NULL;
     /* A delayed child cannot use the root's command time or position.
      * Reject before dependency acquisition without poisoning direct use. */
-    if(depth && candidate->def->prim[candidate->def->count-1].type==CE_SOUND)goto finish;
+    if(depth && (candidate->def->prim[candidate->def->count-1].type==CE_SOUND ||
+                 ceRelativeRoot(candidate->def)))goto finish;
     for(i=0;i<candidate->def->count;++i) {
         const cePrimitive *p=&candidate->def->prim[i];
         if(p->type==CE_SOUND) {
@@ -295,7 +303,8 @@ static int ceSampleRange(int id,const vec3_t origin,const vec3_t basis[3],
             return ceRangeReplay(id,origin,basis,ms,lease);
         if(p->modelCount ||
            p->playCount || p->emitCount || p->impactCount || p->deathCount ||
-           ((p->flags&~(CE_ALPHA|CE_SHADER_TIME)) && !ceStandaloneImpactParticle(p)))return -1;
+           ((p->flags&~(CE_ALPHA|CE_SHADER_TIME)) && !ceStandaloneImpactParticle(p) &&
+             !(p->type==CE_PARTICLE && p->flags==CE_RELATIVE && ceRelativeRoot(def))))return -1;
         sample.capacity+=(int)floorf(fmaxf(p->count.a,p->count.b)+0.5f);
     }
     /* This is a read of a chosen age. In particular a reversed client
@@ -460,7 +469,8 @@ int CG_Cod1EfxScriptPlayBasis(int id,const float origin[3],
     lease.admission=admission;lease.user=user;
     lease.generation=ceScriptCacheGeneration;lease.time=cg.time;
     scene=ceScriptSceneGeneration;ticket=ceState.cache[id-1].scriptTicket;
-    if(!ceScriptBasisCurrent(&lease,id,scene,ticket))goto leave;
+    if(!ceScriptBasisCurrent(&lease,id,scene,ticket) ||
+       ceRelativeRoot(ceState.cache[id-1].def))goto leave;
     trap_Cvar_Update(&ceEnabled);
     if(!ceScriptBasisCurrent(&lease,id,scene,ticket))goto leave;
     if(!ceEnabled.integer) {result=1;goto leave;}

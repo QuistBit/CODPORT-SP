@@ -62,7 +62,7 @@ def inputs(paths):
         mixed.replace(b"linear nonlinear", b"linear nonlinear\nparm 75"),
         mixed.replace(b"linear nonlinear", b"linear wave"),
         mixed.replace(b"shaders [", b"wind 5\nshaders ["),
-        mixed.replace(b"length", b"flags relative\nlength"),
+        mixed.replace(b"length", b"flags relative depthHack\nlength"),
     )
     for i, raw in enumerate(negatives):
         rows[f"fx/test/reject{i}.efx"] = raw

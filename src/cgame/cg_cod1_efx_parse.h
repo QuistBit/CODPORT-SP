@@ -502,11 +502,16 @@ static int ceParsePrimitive(ceLexer *p,cePrimitive *e) {
     }
     if(p->muzzle==6) {
         /* Script world effects share only actually executed primitives.
-         * Relative/depth-hack and delayed sounds stay unsupported.
+         * A relative Particle set requires an unbound world command.
+         * Depth hacks and delayed sounds stay unsupported.
          * Particle.size keeps its existing port policy. A separate alpha
          * evaluator handles the unparameterized useAlpha particle only. */
         int allowed=CE_ALPHA|CE_PHYSICS|CE_IMPACT_KILLS|CE_EMIT|CE_MODEL|CE_SHADER_TIME|
                     CE_IMPACTFX|CE_DEATHFX;
+        /* ENGINE 48A54C..48A566 acquires a relative frame only when
+         * supplied with a valid owner. Retain the flag for admission
+         * so an unbound world burst cannot be used as a tag binding. */
+        if(e->type==CE_PARTICLE && e->flags==CE_RELATIVE)allowed|=CE_RELATIVE;
         /* Flags may occur after the curve. Do not silently use the other
          * retail branch that modulates RGB instead of writing opacity. */
         if(e->alpha.nonlinear && e->flags!=CE_ALPHA)
@@ -645,6 +650,10 @@ static int ceParseMode(const char *data,size_t size,ceDefinition *out,char error
         if(out->count>=CEFX_PRIMS) { ceError(&p,"too many primitives");break; }
         ceDefaults(&out->prim[out->count],type);
         if(!ceNext(&p)||!ceParsePrimitive(&p,&out->prim[out->count])) break;
+        if(muzzle==6 && out->count &&
+           ((out->prim[0].flags^out->prim[out->count].flags)&CE_RELATIVE)) {
+            ceError(&p,"mixed relative and ordinary world primitives");break;
+        }
         ++out->count;
     }
 finish:
