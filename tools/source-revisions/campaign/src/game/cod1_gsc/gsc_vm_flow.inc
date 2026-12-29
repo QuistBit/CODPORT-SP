@@ -5,13 +5,40 @@ static int flow_reserved(const char *name) {
 }
 /* Original opcode 3B checks elapsed ticks on a loop transfer. The port
  * cannot compare emulated cycles to host time. Bound loop transfers and
- * internal work separately during the initial composed invocation. Use
+ * internal work separately for each composed invocation. Use
  * the existing step count for the loop guard. The independent work guard
  * allows two transitions per slot of the instruction/expression tables.
  * These are deterministic port bounds, not original clock values. */
+_Static_assert(MAX_STEPS>0 && MAX_CODE>0 && MAX_EXPR>0 && MAX_CODE<=INT_MAX/2-MAX_EXPR,
+               "map work counters must fit the native signed budget");
 enum { MAP_START_WORK = 2 * (MAX_CODE + MAX_EXPR) };
+/* Both authenticated continuation paths set expand_map_tasks after
+ * bootstrap. Only Results and Stack emit the native backward edges.
+ * Direct, ordinary and unconsumed-cohort runtimes keep their old guard. */
+static int flow_frame_domain(const GscRuntime *r){
+    return r->bootstrap_started&&r->bootstrap_returned&&r->configured_main_attempted&&
+        !r->placed_cohort&&(r->results_enabled||r->stack_program.words)&&
+        map_continuation_storage(r);
+}
 static int flow_map_edge(GscRuntime *r,int *budget,int line) {
-    if(!r->map_start_loop_limit)return 1;
+    if(!r->map_start_loop_limit){
+        /* External entries with a private local budget remain independent.
+         * An inline child, a resumed slice and phase 6 all use the original
+         * frame address. Do not silently drop either half of that identity. */
+        if(!r->r237_frame_loop_limit||
+           (budget!=&r->r237_frame_budget&&r->execution_budget!=&r->r237_frame_budget))return 1;
+        if(budget!=&r->r237_frame_budget||r->execution_budget!=budget||
+           !r->advancing||!r->executing_task||r->r237_start_draining||
+           !r->r237_frame_generation||r->r237_frame_target_ms!=r->now_ms||
+           (!!r->r237_frame_open==!!r->r243_actor_script_scope)||
+           r->r237_frame_loop_limit!=MAX_STEPS||r->r237_frame_loop_count<0||
+           !flow_frame_domain(r))
+            return rfail(r,line,"map loop outside shared frame dispatch");
+        if(r->r237_frame_loop_count>=r->r237_frame_loop_limit)
+            return rfail(r,line,"map frame loop budget exceeded");
+        ++r->r237_frame_loop_count;
+        return 1;
+    }
     if(r->execution_budget!=budget||!r->advancing||!r->r237_start_draining||
        r->r237_frame_open||!r->map_model_start_root||!r->executing_task)
         return rfail(r,line,"map loop outside shared initial dispatch");

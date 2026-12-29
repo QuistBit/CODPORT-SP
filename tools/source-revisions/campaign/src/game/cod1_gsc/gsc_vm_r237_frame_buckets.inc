@@ -236,7 +236,15 @@ int gsc_r237_frame_begin(GscRuntime *r,int host_now,uint64_t *out_generation){
  stamp=r237_owner_stamp(r);if(!r237_owner_current(r,stamp))return 0;
  r->r243_previous_host_ms=r->now_ms;r->r237_frame_time_root=stamp;
  r->now_ms=host_now;r->r237_frame_target_ms=host_now;r->r237_frame_open=1;
- r->r237_frame_budget=MAX_STEPS;r->r237_frame_generation++;*out_generation=r->r237_frame_generation;return 1;
+ /* Exactly one pair of counters per accepted host generation. A work
+  * unit includes expression pushes, reductions and continuation phases.
+  * Those are not opcode 3B transfers. Keep the existing composed-map
+  * work bound as well as MAX_STEPS for actual loop edges. Neither
+  * counter restarts in a bucket, a split frame or closing Actor work. */
+ r->r237_frame_loop_limit=flow_frame_domain(r)?MAX_STEPS:0;
+ r->r237_frame_loop_count=0;
+ r->r237_frame_budget=r->r237_frame_loop_limit?MAP_START_WORK:MAX_STEPS;
+ r->r237_frame_generation++;*out_generation=r->r237_frame_generation;return 1;
 }
 static int r237_frame_valid(GscRuntime *r,uint64_t generation){
  R237QueueView39 view;

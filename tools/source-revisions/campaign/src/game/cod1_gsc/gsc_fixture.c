@@ -589,7 +589,10 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; Stac
                     uint16_t field_heads[GSC_STATE_FIELD_BUCKET_COUNT],field_next[GSC_STATE_FIELD_OWNED_LIMIT];
                     uint32_t field_array_bits[(GSC_STATE_FIELD_OWNED_LIMIT+31)/32];
                     int field_index_end_plus1;
-                    R237LiveQueue live_queue; };
+                    R237LiveQueue live_queue;
+                    /* Private, generation-scoped. The address of the existing
+                     * shared r237_frame_budget remains the work owner. */
+                    int r237_frame_loop_limit,r237_frame_loop_count; };
 
 static int run_selected_task(GscRuntime *, Task *, int *);
 static void stack_task_free(Task *);
