@@ -69,6 +69,8 @@ def main():
                         help="Include local campaign command capture and replay in --actor-profile.")
     parser.add_argument("--actor-fields", action="store_true",
                         help="Use the indexed Actor field classifier in the campaign GAME module.")
+    parser.add_argument("--actor-face-batch", action="store_true",
+                        help="Use owner-bound animation event batches in the campaign GAME module.")
     parser.add_argument("--actor-hot", action="store_true",
                         help="Include high frequency probes in --actor-profile.")
     parser.add_argument("--actor-no-memory", action="store_true",
@@ -82,6 +84,8 @@ def main():
         parser.error("--voice-trace requires --campaign")
     if args.actor_fields and not args.campaign:
         parser.error("--actor-fields requires --campaign")
+    if args.actor_face_batch and not args.campaign:
+        parser.error("--actor-face-batch requires --campaign")
     if args.actor_profile and not args.campaign:
         parser.error("--actor-profile requires --campaign")
     if args.campaign_route and not args.actor_profile:
@@ -176,6 +180,8 @@ def main():
                      for flag in group["flags"]]
             if args.actor_fields and name == "game":
                 flags.append("/DCOD1_GSC_ACTOR_FIELDS=1")
+            if args.actor_face_batch and name == "game":
+                flags.append("/DCOD1_ACTOR_FACE_BATCH=1")
             if args.voice_trace and name in ("wolf", "game", "cgame"):
                 flags.append("/DCOD1_VOICE_TRACE=1")
             flags.extend(["/MP2", "/sourceDependencies", str(dependencies)])

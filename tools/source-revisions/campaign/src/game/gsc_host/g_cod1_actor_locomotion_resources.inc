@@ -571,6 +571,9 @@ static int ActorLocomotionKernel46(const C1GARecord*r,float dt,c1agc14Step_t*ste
 static int ActorLocomotionDecodeFrame(const C1GARecord*r,C1FaceFrame*f,const c1agc14Step_t*step){
  unsigned i;
  if(step->count>C1ANC14_MAX_NOTES)return 0;
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+ if(step->count&&!f->notes)return 0;
+#endif
  for(i=0;i<step->count;i++){
   const c1agc14Event_t*e=step->event+i;cod1ActorFaceNote_t*q=f->notes+i;const c1anm14Metadata_t*m;
   if(e->node>=C1GA_COUNT||e->notify!=e->node+1||!r->notify->generation[e->node]||!ActorGenericName(r,e->node)[0])return 0;

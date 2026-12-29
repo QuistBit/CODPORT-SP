@@ -124,7 +124,7 @@ def main():
     parser.add_argument("--asan", action="store_true")
     args = parser.parse_args()
     source = (HOST / "g_cod1_actor_spawn_sight.inc").read_text(encoding="utf-8")
-    start = source.index("typedef struct {\n unsigned char head[offsetof(C1FaceFrame,notes)];")
+    start = source.index("typedef struct C1SightClock {")
     core = source[start:source.index("static int ActorSightPeerCurrent(")]
     core = core.replace('#include "g_cod1_actor_map_perception.inc"', '')
     sample = source[source.index("static int ActorSightSample("):source.index("static int ActorSpawnSight(")]

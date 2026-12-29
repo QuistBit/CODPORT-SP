@@ -42,7 +42,7 @@ static int ActorOverlap(const void*a,size_t n,const void*b,size_t m){
  return n&&m&&(uintptr_t)a<(uintptr_t)b+m&&(uintptr_t)b<(uintptr_t)a+n;
 }
 #include "g_cod1_face_frame_workspace45.h"
-static C1FaceFrameCall *cod1FaceFrameOperation;
+@OPERATION@
 static struct {int busy,cancelled;void*stage,*notifyStage,*nameStage;size_t bytes,notifyBytes,nameBytes;}cod1GenericOperation;
 static struct {int time,previousTime,framenum,spawning,restarted;}level;
 static struct {uint64_t revision;c1anm14Metadata_t metadata[2];}cod1FaceResources,cod1ScriptedResources;
@@ -132,7 +132,12 @@ static int current(void*ctx){
  case 5:stale=1;break;
  case 6:++cod1GenericActors[0].revision;break;
  case 7:cod1GenericOperation.cancelled=1;break;
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+ /* Corrupt the same owner stamp in both headers. The tail may be padding. */
+ case 8:++cod1FaceFrames[0].batch;++c->frame.batch;break;
+#else
  case 8:(++*tail());((unsigned char*)&c->frame)[sizeof(c->frame)-1]++;break;
+#endif
  case 9:ActorFaceFrameWorkspaceClear();break;
  case 10:++notice.ownerIdentity;break;
  }
@@ -235,12 +240,12 @@ def routine(text, name):
     return part(text, name, "\n}") + "\n}\n"
 
 
-def build():
+def build(driver=DRIVER):
     code = source("game/gsc_host/g_cod1_actor_face_frame.inc")
     notices = source("game/g_cod1_actor_face_frame.h")
     types = (part(notices, "typedef struct {", "const GscActorAnimationHost") +
              part(code, "typedef struct {\n int selected", "static int ActorLocomotionFrameAdvance") +
-             "static C1FaceFrame cod1FaceFrames[COD1_ACTOR_CAPACITY];\n" +
+             part(code, "static C1FaceFrame cod1FaceFrames[", "#if defined(_MSC_VER)") +
              part(code, "typedef struct {\n GscEntityRef owner;cod1ActorLease_t lease;C1GARecord",
                   '#include "g_cod1_face_frame_workspace45.h"'))
     decode = routine(source("game/gsc_host/g_cod1_actor_locomotion_resources.inc"),
@@ -260,12 +265,14 @@ static int ActorFaceClockCommit(C1FaceFrameCall*c,const C1FaceFrame*next,c1Clock
              routine(code, "int G_Cod1ActorFaceFrameStep(") +
              routine(code, "static void ActorFaceFramePoison(") +
              routine(code, "int G_Cod1ActorFaceFrameDrain("))
-    return HEAD.replace("@TYPES@", types).replace("@DECODE@", decode).replace("@CALLS@", calls) + DRIVER
+    operation = part(code, "static C1FaceFrameCall*cod1FaceFrameOperation;", "/* Only cod1GenericActors owns")
+    return (HEAD.replace("@TYPES@", types).replace("@DECODE@", decode).replace("@CALLS@", calls)
+            .replace("@OPERATION@", operation)) + driver
 
 
-def compile_case(folder, asan):
+def compile_case(folder, asan, program=None):
     flags = ["/Od", "/Zi", "/fsanitize=address"] if asan else ["/O2", "/Ob2", "/arch:SSE2"]
-    (folder / "test.c").write_text(build(), encoding="utf-8")
+    (folder / "test.c").write_text(program if program is not None else build(), encoding="utf-8")
     (folder / "g_cod1_face_frame_workspace45.h").write_text(
         source("game/gsc_host/g_cod1_face_frame_workspace45.h"), encoding="utf-8")
     includes = ["/I" + str(base / "qcommon") for base in (OVERLAY, ROOT / "src")]

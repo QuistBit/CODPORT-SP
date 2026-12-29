@@ -17,12 +17,64 @@ typedef struct {
  unsigned count,nextNote;
  unsigned pairNative[C1ASB14_COUNT],faceNative[5],standNative;
  unsigned scriptedCount,scriptedSource[32],scriptedNative[32];int scriptedParent[32];
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+ uint64_t batch;
+ cod1ActorFaceNote_t *notes;
+#else
  cod1ActorFaceNote_t notes[C1ANC14_MAX_NOTES];
+#endif
 } C1FaceFrame;
 static int ActorLocomotionFrameAdvance(const C1GARecord*,C1FaceFrame*,float,c1ClockChanges_t*);
 static int ActorXAnimFrameAdvance(const C1GARecord*,C1FaceFrame*,float,c1XAnimTxn_t*);
 static int ActorFaceFrameClosureNative(const C1GARecord*,const c1XAnimTxn_t*);
 static C1FaceFrame cod1FaceFrames[COD1_ACTOR_CAPACITY];
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+/* A face clock is long-lived. A delivery batch exists only from a
+ * successful Step to its Drain. Empty clocks own no packet storage.
+ * Synchronous readers retain a private image of every published packet
+ * across a callback, including those consumed earlier in this batch. */
+typedef struct {
+ cod1ActorFaceNote_t item[C1ANC14_MAX_NOTES];
+} C1FacePackets;
+typedef struct {
+ cod1ActorLease_t lease;
+ uint64_t revision,runtime,catalog,identity,frame;
+ unsigned count;
+ C1FacePackets packets;
+} C1FacePublication;
+static C1FacePublication cod1FaceQueues[COD1_ACTOR_CAPACITY];
+/* A header is a value. Its publication never follows an arbitrary pointer. */
+static int ActorFaceQueueBound(const C1FaceFrame *f){
+ const C1FacePublication *p;
+ if(!f->count)return !f->nextNote&&!f->notes&&!f->batch;
+ if(f->nextNote>f->count||f->count>C1ANC14_MAX_NOTES||
+    !f->selected||!f->batch||f->lease.actorIndex>=COD1_ACTOR_CAPACITY)return 0;
+ p=&cod1FaceQueues[f->lease.actorIndex];
+ return f->notes==p->packets.item&&f->batch==p->revision&&p->count==f->count&&
+     f->runtime==p->runtime&&f->catalog==p->catalog&&f->identity==p->identity&&f->frame==p->frame&&
+     !memcmp(&p->lease,&f->lease,sizeof(p->lease));
+}
+static size_t ActorFacePacketBytes(const C1FaceFrame *f){
+ return f->count*sizeof(cod1ActorFaceNote_t);
+}
+/* Orphaned capacity is never a publication. A decoder initializes the
+ * complete packet, including padding, before making its count visible. */
+static void ActorFaceQueueClear(unsigned slot){
+ C1FacePublication *p=cod1FaceQueues+slot;
+ memset(p,0,offsetof(C1FacePublication,packets));
+}
+static size_t ActorFacePacketStore(unsigned char *dst,const C1FaceFrame *f){
+ size_t n;
+ if(!ActorFaceQueueBound(f))return SIZE_MAX;
+ n=ActorFacePacketBytes(f);
+ if(n)memcpy(dst,f->notes,n);
+ return n;
+}
+static int ActorFacePacketSame(const C1FaceFrame *f,const unsigned char *src,size_t bytes){
+ if(!ActorFaceQueueBound(f)||bytes!=ActorFacePacketBytes(f))return 0;
+ return !bytes||R242ExactATRBytesEqual(f->notes,src,bytes);
+}
+#endif
 #if defined(_MSC_VER) && defined(_M_IX86) && _M_IX86_FP >= 2
 #include <emmintrin.h>
 static struct {
@@ -85,9 +137,17 @@ static void ActorFaceFrameReset(void){
 #if defined(_MSC_VER) && defined(_M_IX86) && _M_IX86_FP >= 2
  faceTopology.valid=0;
 #endif
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+ for(unsigned i=0;i<COD1_ACTOR_CAPACITY;i++)ActorFaceQueueClear(i);
+#endif
  memset(cod1FaceFrames,0,sizeof(cod1FaceFrames));ActorFaceFrameWorkspaceClear();}
 static void ActorFaceFrameRetire(uint32_t index,const GscEntityRef*owner){
- if(index<COD1_ACTOR_CAPACITY&&owner&&cod1FaceFrames[index].selected&&ActorRefEqual(&cod1FaceFrames[index].lease.entity,owner))memset(cod1FaceFrames+index,0,sizeof(C1FaceFrame));
+ if(index<COD1_ACTOR_CAPACITY&&owner&&cod1FaceFrames[index].selected&&ActorRefEqual(&cod1FaceFrames[index].lease.entity,owner)){
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+  ActorFaceQueueClear(index);
+#endif
+  memset(cod1FaceFrames+index,0,sizeof(C1FaceFrame));
+ }
 }
 static int ActorFaceClockSelected(unsigned index){return index<COD1_ACTOR_CAPACITY&&cod1FaceFrames[index].selected;}
 static int ActorScriptedClockSelected(unsigned index){return ActorFaceClockSelected(index)&&cod1FaceFrames[index].scripted;}
@@ -340,9 +400,30 @@ typedef struct {
  uint64_t epoch,faceRevision,scriptedRevision;int now;const GscEntityRef*borrowed;int(*current)(void*);void*ctx;
  /* Captured in full after admission, just like actor and entity. */
  C1FaceFrame frame;
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+ C1FacePackets packets;
+#endif
 } C1FaceFrameCall;
 #include "g_cod1_face_frame_workspace45.h"
 static C1FaceFrameCall*cod1FaceFrameOperation;
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+static int ActorFaceFrameReadPackets(C1FaceFrameCall *c){
+ if(c->frame.count&&c->frame.lease.actorIndex!=c->lease.actorIndex)return 0;
+ return ActorFacePacketStore((unsigned char*)c->packets.item,&c->frame)!=SIZE_MAX;
+}
+static int ActorFaceFrameSamePackets(const C1FaceFrameCall *c){
+ const C1FaceFrame *f=&c->frame;
+ return (!f->count||f->lease.actorIndex==c->lease.actorIndex)&&
+     ActorFacePacketSame(f,(const unsigned char*)c->packets.item,ActorFacePacketBytes(f));
+}
+static int ActorFaceFrameCanPublish(const C1FaceFrameCall *c,const C1FaceFrame *f){
+ if(f->count>C1ANC14_MAX_NOTES||f->nextNote>f->count)return 0;
+ if(!f->count)return !f->batch&&(!f->notes||f->notes==c->packets.item);
+ if(!f->selected||!f->open||f->poisoned||memcmp(&f->lease,&c->lease,sizeof(f->lease)))return 0;
+ if(f->notes==c->packets.item)return !c->frame.count&&!f->nextNote&&!f->batch;
+ return f->notes==c->frame.notes&&f->batch==c->frame.batch&&ActorFaceQueueBound(f);
+}
+#endif
 /* Only cod1GenericActors owns the published tree. A synchronous reader borrows
  * it until the next host callback. Storage is private to GAME. Retirement and
  * map reset cancel the operation before releasing storage; no borrowed pointer
@@ -364,6 +445,9 @@ static int ActorFaceFramePrivate(const void *p,size_t n){
  if(tx && (ActorOverlap(p,n,tx,sizeof(*tx)) ||
            ActorOverlap(p,n,tx->changes,tx->capacity*sizeof(*tx->changes)) ||
            ActorOverlap(p,n,tx->table,2*tx->capacity*sizeof(*tx->table))))return 1;
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+ if(ActorOverlap(p,n,cod1FaceQueues,sizeof(cod1FaceQueues)))return 1;
+#endif
  return ActorOverlap(p,n,cod1FaceFrames,sizeof(cod1FaceFrames)) ||
         ActorOverlap(p,n,&cod1FaceFrameOperation,sizeof(cod1FaceFrameOperation)) ||
         ActorFaceFrameWorkspacePrivate(p,n);
@@ -387,6 +471,9 @@ static int ActorFaceFrameFenceAfter(C1FaceFrameCall *c,const void*checked){
   * Only inspect the pointed-to identity after checking cancellation and header. */
  return !memcmp(r,&c->saved,sizeof(c->saved)) && r->notify->ownerIdentity==c->treeIdentity &&
         R242ExactATRBytesEqual(cod1FaceFrames+c->lease.actorIndex,&c->frame,sizeof(c->frame)) &&
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+        ActorFaceFrameSamePackets(c) &&
+#endif
         R242ExactATRBytesEqual(cod1Actors+c->lease.actorIndex,c->actor,sizeof(*c->actor)) &&
         R242ExactATRBytesEqual(g_entities+c->owner.slot,c->entity,sizeof(*c->entity));
 }
@@ -432,6 +519,9 @@ static C1FaceFrameCall *ActorFaceFrameRead(const GscEntityRef *input,int now,int
        !ActorMapClockRead(c,r):!ActorFaceFrameClosure(r)))goto refused;
  c->tree=r;c->saved=*r;c->treeIdentity=r->notify->ownerIdentity;
  c->frame=cod1FaceFrames[c->lease.actorIndex];
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+ if(!ActorFaceFrameReadPackets(c))goto refused;
+#endif
  if(c->frame.poisoned||(c->frame.selected&&(memcmp(&c->frame.lease,&c->lease,sizeof(c->lease))||
     c->frame.runtime!=r->runtime||c->frame.catalog!=r->catalog||c->frame.identity!=c->treeIdentity)))goto refused;
  memcpy(c->actor,cod1Actors+c->lease.actorIndex,sizeof(*c->actor));
@@ -462,8 +552,40 @@ static C1FaceFrameCall *ActorFaceFrameEnter(const GscEntityRef *input,int now,in
  * Publishing the frame and revision is one GAME-thread operation. */
 static void ActorFaceFramePublish(C1FaceFrameCall *c,const C1FaceFrame *next){
  cod1GenericActors[c->lease.actorIndex].revision++;
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+ /* Only clock Step introduces new packets. A metadata transition may
+  * retain an existing batch. A revision is issued by the normal graph
+  * publisher which has already checked the allocation and overflow. */
+ C1FacePublication *p=cod1FaceQueues+c->lease.actorIndex;
+ C1FaceFrame *f=cod1FaceFrames+c->lease.actorIndex;
+ *f=*next;
+ if(f->count){
+  if(next->notes!=p->packets.item)
+   memcpy(p->packets.item,next->notes,ActorFacePacketBytes(next));
+  p->lease=next->lease;p->runtime=next->runtime;p->catalog=next->catalog;
+  p->identity=next->identity;p->frame=next->frame;p->count=next->count;
+  p->revision=cod1GenericActors[c->lease.actorIndex].revision;
+  f->notes=p->packets.item;f->batch=p->revision;
+ }else{
+  if(p->count)ActorFaceQueueClear(c->lease.actorIndex);
+  f->notes=NULL;f->batch=0;
+ }
+#else
  cod1FaceFrames[c->lease.actorIndex]=*next;
+#endif
 }
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+/* c lives through the final validation. Proposal packets are still private.
+ * A Begin or Step is admitted only after draining the old publication. */
+static void ActorFaceFrameProposal(C1FaceFrame *to,C1FaceFrameCall *c){
+ *to=c->frame;
+ to->notes=c->packets.item;
+}
+static void ActorFaceFramePublishClock(C1FaceFrameCall *c,const C1FaceFrame *next,int zeroNotes){
+ (void)zeroNotes;
+ ActorFaceFramePublish(c,next);
+}
+#else
 /* A native Begin or Step starts with no queued events. Encode an exact
  * all-zero notes image separately. The independent live snapshot in
  * c->frame is always complete and every callback still checks all bytes.
@@ -504,10 +626,14 @@ static void ActorFaceFramePublishClock(C1FaceFrameCall*c,const C1FaceFrame*next,
  memcpy(target,next,used);
  if(!ActorFaceZeroBytes(tail,sizeof(*target)-used))memset(tail,0,sizeof(*target)-used);
 }
+#endif
 static int ActorFaceFrameCommitMetadata(C1FaceFrameCall *c,const C1FaceFrame *next){
  /* Profile eligibility can also change outside the tree during current(). */
  int map;
  if(!ActorFaceFrameReadCurrent(c))return 0;
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+ if(!ActorFaceFrameCanPublish(c,next))return 0;
+#endif
  map=ActorMapClockFrame(c);
  if(map){
   if(!ActorReserveFrameMetadata(c->tree,next->frame))return 0;
@@ -523,6 +649,9 @@ static void ActorFaceFramePublishStage(C1FaceFrameCall *c,const C1FaceFrame *nex
  ActorFaceFramePublish(c,next);
 }
 static int ActorFaceFrameCommit(C1FaceFrameCall *c,const C1FaceFrame *next){
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+ if(!ActorFaceFrameCanPublish(c,next))return 0;
+#endif
  if(!ActorFaceFrameReadCurrent(c)||!ActorFaceFrameClosure(&c->stage))return 0;
  ActorFaceFramePublishStage(c,next);return 1;
 }
@@ -596,7 +725,11 @@ static int ActorXAnimFrameCommit(C1FaceFrameCall *c,const C1FaceFrame *next,c1XA
   * rewrite the call, including its current function and context. */
  const void*checked=ActorMapClockInput(c);
  if(!ActorFaceFrameReadCurrent(c) || tx->failed || tx->revision!=tx->tree->revision||
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+    !ActorFaceFrameCanPublish(c,next))return 0;
+#else
     next->count>sizeof(next->notes)/sizeof(next->notes[0]))return 0;
+#endif
  checked=ActorMapClockCommitOwner(c,checked);
  map=ActorMapClockFrameAfter(c,checked);
  if(map&&!ActorMapClockChanges(c,tx,checked))return 0;
@@ -663,6 +796,9 @@ static int ActorFaceClockCommit(C1FaceFrameCall *c,const C1FaceFrame *next,c1Clo
  cod1GenericOperation.notifyStage=NULL;cod1GenericOperation.notifyBytes=0;
  if(!current)return 0;
  owner=cod1GenericActors+c->lease.actorIndex;
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+ if(!ActorFaceFrameCanPublish(c,next))return 0;
+#endif
  oldTick=owner->tick;owner->tick=tick;
  C1ClockExchange(changes,owner->nodes,owner->notify->flags);
  if(!ActorFaceFrameClosureInner(owner)){
@@ -675,12 +811,19 @@ static int ActorFaceClockCommit(C1FaceFrameCall *c,const C1FaceFrame *next,c1Clo
 int G_Cod1ActorFaceFrameBegin(const GscEntityRef*input,int now,uint64_t generation,int(*current)(void*),void*ctx){
  C1FaceFrameCall*c=ActorFaceFrameRead(input,now,current,ctx);C1FaceFrame next;c1ClockChanges_t changes;float dt;int ok=0;if(!c)return 0;
  if(!c->frame.selected||c->frame.open||c->frame.count||!generation||generation<=c->frame.frame||c->saved.tick!=c->frame.tick||!ActorFrameCadence(&c->frame,now,generation)||!ActorGenericDt(50,&dt))goto done;
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+ int zeroNotes=0;
+ ActorFaceFrameProposal(&next,c);
+#else
  int zeroNotes=ActorFaceFrameProposal(&next,&c->frame);
+#endif
  next.open=1;next.done=0;next.suppressed=0;next.tick=now;next.frame=generation;if(next.scripted)next.gameFrame=level.framenum;
  if(ActorMapClockCallBound(c)&&!ActorFaceFrameReadCurrent(c))goto done;
  if(cod1NativeAnimEnabled||ActorMapClockFrame(c))ok=ActorXAnimRunFrame(c,&next,dt,0,zeroNotes);
  else {
+#if !defined(COD1_ACTOR_FACE_BATCH) || !COD1_ACTOR_FACE_BATCH
   if(zeroNotes)memset(next.notes,0,sizeof(next.notes));
+#endif
   memset(&changes,0,sizeof(changes));
   ok=C1AFW601_Project(cod1GenericDefinitions,c->tree->nodes,C1GA_COUNT,dt,&changes) &&
      ActorFaceClockCommit(c,&next,&changes,now);
@@ -711,13 +854,20 @@ int G_Cod1ActorFaceFrameStep(const GscEntityRef*input,int now,uint64_t generatio
  if(!resume||!ActorGoalBuffers(input,input?sizeof(*input):0,resume,sizeof(*resume),NULL,0))return 0;
  c=ActorFaceFrameRead(input,now,current,ctx);if(!c)return 0;
  if(!c->frame.selected||!c->frame.open||c->frame.done||c->frame.count||!generation||generation!=c->frame.frame||c->saved.tick!=now||!ActorGenericDt(50,&dt))goto done;
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+ int zeroNotes=0;
+ ActorFaceFrameProposal(&next,c);
+#else
  int zeroNotes=ActorFaceFrameProposal(&next,&c->frame);
+#endif
  if(cod1NativeAnimEnabled||ActorMapClockFrame(c)){
   ok=ActorXAnimRunFrame(c,&next,dt,1,zeroNotes);
   if(ok)*resume=next.done?0:1;
   goto done;
  }
+#if !defined(COD1_ACTOR_FACE_BATCH) || !COD1_ACTOR_FACE_BATCH
  if(zeroNotes)memset(next.notes,0,sizeof(next.notes));
+#endif
  memset(&changes,0,sizeof(changes));memset(&step,0,sizeof(step));step.usedDt=dt;
  if(ActorGeneralClockActive(c->tree)){
   if(!ActorLocomotionFrameAdvance(c->tree,&next,dt,&changes))goto legacyDone;
@@ -742,7 +892,13 @@ int G_Cod1ActorFaceFrameStep(const GscEntityRef*input,int now,uint64_t generatio
 static void ActorFaceFramePoison(C1FaceFrameCall*c){C1FaceFrame*f=cod1FaceFrames+c->lease.actorIndex;
  /* An external recipient may already have accepted an effect. Never retry it
   * after an invalid callback, and never poison a newly allocated actor owner. */
- if(f->selected&&f->identity==c->frame.identity&&f->frame==c->frame.frame&&f->runtime==c->frame.runtime&&f->catalog==c->frame.catalog&&!memcmp(&f->lease,&c->lease,sizeof(c->lease))){f->poisoned=1;f->open=f->count=f->nextNote=0;memset(f->notes,0,sizeof(f->notes));}
+ if(f->selected&&f->identity==c->frame.identity&&f->frame==c->frame.frame&&f->runtime==c->frame.runtime&&f->catalog==c->frame.catalog&&!memcmp(&f->lease,&c->lease,sizeof(c->lease))){f->poisoned=1;f->open=f->count=f->nextNote=0;
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+  ActorFaceQueueClear(c->lease.actorIndex);f->batch=0;f->notes=NULL;
+#else
+  memset(f->notes,0,sizeof(f->notes));
+#endif
+ }
 }
 int G_Cod1ActorFaceFrameDrain(const GscEntityRef*input,int now,uint64_t generation,int(*current)(void*),cod1ActorFaceNoteCallback deliver,void*ctx){
  C1FaceFrameCall*c;C1FaceFrame next;cod1ActorFaceNote_t packet,copy;unsigned i;int accepted,ok=0;
@@ -756,9 +912,20 @@ int G_Cod1ActorFaceFrameDrain(const GscEntityRef*input,int now,uint64_t generati
   if(memcmp(&packet,&copy,sizeof(packet))||!ActorFaceFrameFence(c)){ActorFaceFramePoison(c);goto done;}
   /* Accepted receipts are consumed immediately. A later external refusal must
    * never cause this already delivered notification to be delivered twice. */
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+  memset(cod1FaceFrames[c->lease.actorIndex].notes+i,0,sizeof(packet));
+  memset(c->packets.item+i,0,sizeof(packet));
+  cod1FaceFrames[c->lease.actorIndex].nextNote=i+1;c->frame.nextNote=i+1;
+#else
   memset(cod1FaceFrames[c->lease.actorIndex].notes+i,0,sizeof(packet));c->frame.notes[i]=cod1FaceFrames[c->lease.actorIndex].notes[i];cod1FaceFrames[c->lease.actorIndex].nextNote=i+1;c->frame.nextNote=i+1;
+#endif
  }
- memset(next.notes,0,sizeof(next.notes));next.count=next.nextNote=0;if(next.done)next.open=0;
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+ next.notes=NULL;next.batch=0;
+#else
+ memset(next.notes,0,sizeof(next.notes));
+#endif
+ next.count=next.nextNote=0;if(next.done)next.open=0;
  ok=ActorFaceFrameCommitMetadata(c,&next);
  done:ActorFaceFrameLeave(c);return ok;
 }

@@ -16,19 +16,28 @@ typedef struct {
  uint64_t generation,peer,look,loco;c1XAnimTree_t tree;
  C1MapQueued queued;int exited9;
 } C1ControllerMap;
-/* The controller owns exactly one live operation. Its frame snapshot
- * includes the header, every note and trailing padding. A cleared tail
- * is represented by zero only after inspecting its complete byte range.
- * The singleton's nonzero tail remains private, even between callbacks.
- * No pointer to it is exposed or stored in a copied operation. */
-typedef struct {
+/* One live controller. Retain the header by value and keep an
+ * independent packet image across every reentrant host call. */
+typedef struct C1ControllerFrame {
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+ unsigned char head[sizeof(C1FaceFrame)];
+#else
  unsigned char head[offsetof(C1FaceFrame,notes)];
+#endif
  size_t nonzero;
 } C1ControllerFrame;
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+typedef struct {unsigned char bytes[sizeof(C1FacePackets)];} C1ControllerNotes;
+#else
 typedef struct {unsigned char bytes[sizeof(C1FaceFrame)-offsetof(C1FaceFrame,notes)];} C1ControllerNotes;
+#endif
 static C1ControllerNotes cod1ControllerNotes;
 static int ActorSightZeroBytes(const void*,size_t);
 static void ActorControllerFrameStore(C1ControllerFrame*out,const C1FaceFrame*f){
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+ memcpy(out->head,f,sizeof(out->head));
+ out->nonzero=ActorFacePacketStore(cod1ControllerNotes.bytes,f);
+#else
  const unsigned char*p=(const unsigned char*)f+sizeof(out->head);
  const size_t n=sizeof(cod1ControllerNotes.bytes);
  size_t i=0,end=n;
@@ -44,21 +53,34 @@ static void ActorControllerFrameStore(C1ControllerFrame*out,const C1FaceFrame*f)
  }
  while(i<end&&!p[i])++i;
  out->nonzero=i+1;
+#endif
 }
 static int ActorControllerFrameSame(const C1ControllerFrame*saved,const C1FaceFrame*f){
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+ const size_t n=saved->nonzero<=sizeof(cod1ControllerNotes.bytes)?saved->nonzero:0;
+#else
  const unsigned char*p=(const unsigned char*)f+sizeof(saved->head);
  const size_t n=sizeof(cod1ControllerNotes.bytes);
+#endif
  if(!R242ExactATRBytesEqual(f,saved->head,sizeof(saved->head)))return 0;
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+ return n==saved->nonzero&&ActorFacePacketSame(f,cod1ControllerNotes.bytes,n);
+#else
  if(!saved->nonzero)return ActorSightZeroBytes(p,n);
  return saved->nonzero<=n&&cod1ControllerNotes.bytes[saved->nonzero-1]&&
    R242ExactATRBytesEqual(p,cod1ControllerNotes.bytes,n);
+#endif
 }
 /* Called only after ActorControllerScope has validated the full frame. */
 static void ActorControllerFrameRestore(C1FaceFrame*out,const C1ControllerFrame*saved){
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+ memcpy(out,saved->head,sizeof(*out));
+#else
  unsigned char*p=(unsigned char*)out+sizeof(saved->head);
  memcpy(out,saved->head,sizeof(saved->head));
  if(saved->nonzero)memcpy(p,cod1ControllerNotes.bytes,sizeof(cod1ControllerNotes.bytes));
  else memset(p,0,sizeof(cod1ControllerNotes.bytes));
+#endif
 }
 static int ActorControllerFrameSelected(const C1ControllerFrame*saved){
  int selected;
@@ -81,11 +103,22 @@ static C1ControllerOperation cod1ControllerOperation;
  * that changes live and private bytes identically must still fail. */
 static void ActorControllerHold(const C1ControllerOperation*o,C1ControllerOperation*saved,C1ControllerNotes*notes){
  memcpy(saved,o,sizeof(*saved));
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+ const size_t n=saved->frameBefore.nonzero;
+ if(n&&n<=sizeof(*notes))memcpy(notes,&cod1ControllerNotes,n);
+#else
  if(saved->frameBefore.nonzero)memcpy(notes,&cod1ControllerNotes,sizeof(*notes));
+#endif
 }
 static int ActorControllerHoldSame(const C1ControllerOperation*o,const C1ControllerOperation*saved,const C1ControllerNotes*notes){
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+ const size_t n=saved->frameBefore.nonzero;
+ return R242ExactATRBytesEqual(o,saved,sizeof(*saved))&&n<=sizeof(*notes)&&
+   (!n||R242ExactATRBytesEqual(&cod1ControllerNotes,notes,n));
+#else
  return R242ExactATRBytesEqual(o,saved,sizeof(*saved))&&
    (!saved->frameBefore.nonzero||R242ExactATRBytesEqual(&cod1ControllerNotes,notes,sizeof(*notes)));
+#endif
 }
 /* Fully private expected output, computed before the real provider. No
  * actual output bytes are accepted by a whitelist after current callbacks. */
@@ -358,7 +391,12 @@ static int ActorControllerCurrent(void*context){
 }
 static void ActorControllerEnd(void){C1ControllerOperation*o=&cod1ControllerOperation;
  ActorControllerProviderReset();ActorControllerExpectedFree(o);
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+ size_t n=o->frameBefore.nonzero;
+ if(n&&n<=sizeof(cod1ControllerNotes))memset(&cod1ControllerNotes,0,n);
+#else
  memset(&cod1ControllerNotes,0,sizeof(cod1ControllerNotes));
+#endif
  free(o->before);free(o->stage);free(o->entity);memset(o,0,sizeof(*o));
 }
 static int C1ObserveInit(const char *predicate,int accepted){if(!accepted)G_Printf("[Foley private] init rejected %s\n",predicate);return accepted;}
@@ -886,6 +924,9 @@ static int ActorControllerExpectedMatches(C1ControllerOperation*o){
  s=NativeStaticFind(&o->lease.entity);
  return ActorControllerExpectedTree(o,e,g)&&
   R242ExactATRBytesEqual(cod1FaceFrames+o->lease.actorIndex,&e->frame,sizeof(e->frame))&&
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+  (!e->frame.count||ActorFacePacketSame(&e->frame,cod1ControllerNotes.bytes,o->frameBefore.nonzero))&&
+#endif
   r==e->recordPointer&&(!r||R242ExactATRBytesEqual(r,&e->record,sizeof(*r)))&&
   ((s!=NULL)==e->nativeStaticPresent)&&(!s||R242ExactATRBytesEqual(s,&e->nativeStatic,sizeof(*s)))&&
   R242ExactATRBytesEqual(cod1Actors+o->lease.actorIndex,&e->actor,sizeof(e->actor))&&

@@ -16,7 +16,13 @@ enum { C1MC_BEGIN_CALL=1,C1MC_STEP_CALL,C1MC_DRAIN_CALL };
 static C1MCOperation *cod1MapActorCall;
 /* Map clock calls never overlap. C1XAnimStep resets the output count
  * and DecodeFrame initializes every delivered note before use. */
-static struct { c1agc14Step_t packet; C1FaceFrame notes; } cod1MapBodyStep;
+static struct {
+ c1agc14Step_t packet;
+ C1FaceFrame notes;
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+ C1FacePackets packets;
+#endif
+} cod1MapBodyStep;
 static int ActorMapOutsideClock(void){return cod1MapActorCall==NULL;}
 static int ActorMapClockPrivate(const void*p,size_t n){
     C1MCOperation*o=cod1MapActorCall;

@@ -397,7 +397,7 @@ def main():
     tag = (LIVE / "g_cod1_actor_face_tags.inc").read_text(encoding="utf-8")
     pose = (HOST / "g_cod1_actor_map_sight_pose.inc").read_text(encoding="utf-8")
     start = sight.index("static int ActorTargetPoseCurrent(")
-    start_clock = sight.index("typedef struct {\n unsigned char head[offsetof(C1FaceFrame,notes)]")
+    start_clock = sight.index("typedef struct C1SightClock {")
     end_clock = sight.index("typedef struct {\n C1GARecord graph;", start_clock)
     code = FIXTURE.replace("@SIGHT_CLOCK@", sight[start_clock:end_clock])
     code = code.replace("@OWNER@", sight[start:sight.index("\n}", start) + 2])

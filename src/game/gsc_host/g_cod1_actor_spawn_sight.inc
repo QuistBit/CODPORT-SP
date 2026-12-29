@@ -86,15 +86,20 @@ static int ActorSightReciprocal(c1per14Row_t*row,const c1per14Observation_t*samp
 
 /* INIT and held normal UPDATE have separate, nontransferable owners.
  * Both require the current map bank, tree and the target allocation. */
-/* The note queue is normally cleared after delivery. A count of zero
- * alone says nothing about its bytes. Inspect the complete live frame on
- * every pass, including unused notes and any trailing padding. A nonzero
- * tail keeps a verbatim copy in private storage owned by this sample. */
-typedef struct {
+/* The observer and its peer retain independent packet images. */
+typedef struct C1SightClock {
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+ unsigned char head[sizeof(C1FaceFrame)];
+#else
  unsigned char head[offsetof(C1FaceFrame,notes)];
+#endif
  unsigned full;
 } C1SightClock;
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+typedef struct {unsigned char bytes[sizeof(C1FacePackets)];} C1SightNotes;
+#else
 typedef struct {unsigned char bytes[sizeof(C1FaceFrame)-offsetof(C1FaceFrame,notes)];} C1SightNotes;
+#endif
 
 /* A bitwise OR detects every nonzero byte, including negative zero.
  * Use the same CPU and OS state gate as the paired exact comparison.
@@ -143,19 +148,33 @@ static int ActorSightNotesEmpty(const unsigned char*tail){
  return ActorSightZeroBytes(tail,sizeof(((C1SightNotes*)0)->bytes));
 }
 static void ActorSightClockStore(C1SightClock*out,C1SightNotes*notes,const C1FaceFrame*f){
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+ memcpy(out->head,f,sizeof(out->head));
+ out->full=(unsigned)ActorFacePacketStore(notes->bytes,f);
+#else
  const unsigned char*tail=(const unsigned char*)f+sizeof(out->head);
  memcpy(out->head,f,sizeof(out->head));
  out->full=!ActorSightNotesEmpty(tail);
  if(out->full)memcpy(notes->bytes,tail,sizeof(notes->bytes));
+#endif
 }
 static int ActorSightClockSame(const C1FaceFrame*f,const C1SightClock*c,const C1SightNotes*notes){
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+ const size_t n=c->full<=sizeof(notes->bytes)?c->full:0;
+#else
  const unsigned char*tail=(const unsigned char*)f+sizeof(c->head);
+ const size_t n=sizeof(notes->bytes);
+#endif
  if(!R242ExactATRBytesEqual(f,c->head,sizeof(c->head)))return 0;
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+ return n==c->full&&ActorFacePacketSame(f,notes->bytes,n);
+#else
  if(!c->full)return ActorSightNotesEmpty(tail);
  /* Delivery fills the queue from the front. A populated first note
   * proves the tail is nonzero. Always compare the entire retained tail. */
  if(c->full!=1||(ActorSightZeroBytes(tail,sizeof(f->notes[0]))&&ActorSightNotesEmpty(tail)))return 0;
- return R242ExactATRBytesEqual(tail,notes->bytes,sizeof(notes->bytes));
+ return R242ExactATRBytesEqual(tail,notes->bytes,n);
+#endif
 }
 static int ActorSightClockTick(const C1SightClock*c){
  int tick;

@@ -411,7 +411,7 @@
     "metrics": [
       {
         "anchor": "return R242ExactATRBytesEqual(c,o->clock.head,sizeof(o->clock.head));",
-        "before": "C1PERF_WORK(\"sight_controller_tail_reused\",sizeof(o->notes.bytes));"
+        "before": "C1PERF_WORK(\"sight_controller_tail_reused\",sizeof(*c)-sizeof(o->clock.head));"
       }
     ]
   },
@@ -449,8 +449,8 @@
     "hot": true,
     "metrics": [
       {
-        "anchor": "if(!c->full)return ActorSightNotesEmpty(tail);",
-        "before": "C1PERF_WORK(\"sight_clock_tail_bytes\",sizeof(notes->bytes));if(c->full){C1PERF_WORK(\"sight_clock_retained\",1);}"
+        "anchor": "if(!R242ExactATRBytesEqual(f,c->head,sizeof(c->head)))return 0;",
+        "after": "C1PERF_WORK(\"sight_clock_tail_bytes\",n);if(c->full){C1PERF_WORK(\"sight_clock_retained\",1);}"
       }
     ]
   },

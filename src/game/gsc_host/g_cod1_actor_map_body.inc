@@ -110,6 +110,9 @@ static int BodyClockStep(C1MCOperation*o,C1MCReply*result){
     !C1XAnimStep(&tx,cod1LocoResources.metadata,cod1LocoResources.frequency,dt,1,1,packet))goto done;
  if(packet->count){
   notes->frame=q->generation;notes->tick=q->now;
+#if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
+  notes->notes=cod1MapBodyStep.packets.item;
+#endif
   if(!ActorLocomotionDecodeFrame(r,notes,packet))goto done;
  }
  if(!BodyClockApply(r,&tx))goto done;

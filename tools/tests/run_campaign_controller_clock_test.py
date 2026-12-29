@@ -237,13 +237,13 @@ def fixture():
     frame = "\n".join(definition(code, name) for code, name in (
         (ref, "GscEntityRef"), (lease, "cod1ActorLease_t"),
         (note, "cod1ActorFaceNote_t"), (face, "C1FaceFrame")))
-    zero = sight[sight.index("typedef struct {\n unsigned char head[offsetof(C1FaceFrame,notes)];"):sight.index("static int ActorSightClockTick(")]
+    zero = sight[sight.index("typedef struct C1SightClock {"):sight.index("static int ActorSightClockTick(")]
     probe = function(sight, "static int ActorSightObserverClock(")
     assert probe.count("return ActorSightClockSame(") == 1
     probe = probe.replace("return ActorSightClockSame(", "++rescans;return ActorSightClockSame(")
     assert "ActorControllerFrameSame(&o->frameBefore,cod1FaceFrames+o->lease.actorIndex)" in function(controller, "static int ActorControllerSnapshotStable(")
     assert "ActorControllerSnapshotStable(o)" in function(controller, "static int ActorControllerScopeGraph(")
-    storage = controller[controller.index("typedef struct {\n unsigned char head[offsetof(C1FaceFrame,notes)]"):
+    storage = controller[controller.index("typedef struct C1ControllerFrame {"):
                          controller.index("typedef struct {\n int busy,cancelled,checking,kind,now,replacing9;")]
     calls = [function(controller, "static void ActorControllerHold("),
              function(controller, "static int ActorControllerHoldSame("),

@@ -18,6 +18,7 @@ static C1FaceFrameCall *cod1FaceFrameOperation,call;
 static struct {int busy,cancelled;} cod1GenericOperation;
 static struct {uint64_t revision;} cod1FaceResources,cod1ScriptedResources;
 static uint64_t cod1GenericEpoch;
+static struct {const void *base;} cod1TurretWatches[2];
 static GscEntityRef input,other;
 static gentity_t image;
 static cod1ActorRecord_t snapshot;
@@ -134,6 +135,12 @@ static void check(int phase){
  for(unsigned k=0;k<sizeof(snapshot);k++)TEST(0,((unsigned char*)&snapshot)[k]^=1,1);
  for(unsigned k=0;k<sizeof(image);k++)TEST(0,((unsigned char*)&image)[k]^=1,1);
  init(phase);assert(ActorFaceFrameFence(&call)&&ownerReads==1);
+ assert(ActorMapClockCommitOwner(&call,&op)==&op);
+ for(unsigned w=0;w<2;w++){
+  cod1TurretWatches[w].base=&image;
+  assert(!ActorMapClockCommitOwner(&call,&op));cod1TurretWatches[w].base=NULL;
+ }
+ assert(!ActorMapClockCommitOwner(&call,&second));
  model=0;assert(!ActorFaceFrameFence(&call)&&ownerReads==2);
  assert(!ActorMapClockFrame(&call)&&ownerReads==3);
  #undef TEST
