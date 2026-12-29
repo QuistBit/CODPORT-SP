@@ -297,12 +297,14 @@ int R232MapSpawnLook(const GscRuntime*r,const GscEntityRef*input,
  * The two borrowed scopes share one model lease at this instruction. */
 int R232MapTagOwner(const GscRuntime*r,GscMapExecutionCertificate map,
  const GscEntityRef*input,int(*current)(void*),void*ctx,const GscActorLookRequest*q,
- uint64_t program,uint64_t lease,uint64_t topology,uint64_t revision){
+ uint64_t program,uint64_t lease,uint64_t topology,uint64_t revision,int initialVehicle){
  MapValidationInput*m=mapValidationInput;
  R232ActorLookLease*l=ctx;
  int method=R232MapLookMethod(r,input,current,ctx,q);
- if(!method||!actor_look_tag(method)||
-    !lease||!topology||!revision||!program||m->program!=program||
+ /* Zero is a sealed initial vehicle revision, never a wildcard.
+  * The nonzero allocation serial marks an initialized receipt. */
+ if(!method||!actor_look_tag(method)||initialVehicle!=(!revision)||
+    !lease||!topology||!program||m->program!=program||
     r->animation_namespace_busy||r->animation_namespace.map_certificate.receipt!=map.receipt||
     r->animation_namespace.map_certificate.current!=map.current||input->epoch!=map.receipt)return 0;
  if(!m->serial){
