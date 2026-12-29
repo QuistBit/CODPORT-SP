@@ -4,7 +4,7 @@
 /* Stable VM/GAME dispatch keys, independent of ATR indices and state IDs.
  * Source 4 belongs exclusively to the scripted record controller. */
 enum { GSC_MAP_COMBAT = 5, GSC_MAP_REACQUIRE = 6, GSC_MAP_COVER_FIRST = 7, GSC_MAP_COVER_LAST = 16,
-       GSC_MAP_DEATH = 17, GSC_MAP_PAIN = 18 };
+       GSC_MAP_DEATH = 17, GSC_MAP_PAIN = 18, GSC_MAP_CUSTOM = 19 };
 /* Positive results of a closed campaign MAIN visit. Only the death
  * source can hand its finished animation back to GAME for conversion. */
 enum { GSC_MAP_MAIN_RUNNING=1, GSC_MAP_MAIN_BODY=2, GSC_MAP_OVERLAY_ENDED=3, GSC_MAP_PAIN_ENDED=GSC_MAP_OVERLAY_ENDED };
@@ -36,7 +36,7 @@ static int GscMapTraverseKey(unsigned long long entry){
         GSC_MAP_TRAVERSE_FIRST+(int)entry-1:0;
 }
 static int GscMapLinkedSource(int source){
- return GscMapTurretSource(source)||GscMapTraverseSource(source);
+ return source==GSC_MAP_CUSTOM||GscMapTurretSource(source)||GscMapTraverseSource(source);
 }
 static int GscMapControllerSource(int source){
  return GscMapOrdinarySource(source)||GscMapLinkedSource(source);

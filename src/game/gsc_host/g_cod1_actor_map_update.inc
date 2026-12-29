@@ -147,6 +147,19 @@ static int ActorMapRecordRegistration(const C1ControllerOperation*o,const C1GARe
  if(o->map.queued.selection)return ActorMapQueuedSelection(o,r);
  if(freed){
   if(o->kind==C1CTRL_SELECT&&o->q.step.locomotion_source){
+   if(m->currentSource==GSC_MAP_CUSTOM&&m->resumed4){
+    /* EXIT9 was already consumed. Its leaf may have been disarmed by
+     * the custom animation. Check the same sparse tree and serial floor. */
+    return ActorMapRouteDomain(o,a)&&ActorCustomResumeSelection(o,a)&&
+      m->selectionSerial==o->before->scriptedController.selectionSerial&&
+      r->notify->ownerIdentity==o->treeOwnerIdentity&&r->notify->serial>=a->mapPath.releasedSerial;
+   }
+   if(o->q.step.locomotion_source==GSC_MAP_CUSTOM&&m->currentSource==4){
+    if(!o->map.exited9||!ActorMapRouteDomain(o,a)||!o->treeOwnerIdentity||
+       r->notify->ownerIdentity!=o->treeOwnerIdentity)return 0;
+    return ActorMapRegisteredLeaf(r,&cod1ActorXAnim[i].tree,a->mapPath.releasedLeaf,
+           a->mapPath.releasedSlot,a->mapPath.releasedSerial);
+   }
    /* SET 6 interrupts a weighted leaf. Its registration must still be
     * live on this tree before the old MAIN can be released. */
    if(!m->resumed4&&m->currentSource==4&&o->q.step.locomotion_source==GSC_MAP_DEATH){

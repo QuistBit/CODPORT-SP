@@ -1108,12 +1108,11 @@ static int ActorPredictionPhysics(const C1GARecord *r,uint64_t frame,unsigned co
  * non-route path is admitted here. Prepare the sparse edits privately,
  * make movement visible before notifying and commit the new clock base
  * only after the current DObj and Actor pair have been revalidated. */
-static void ActorMovementWrite(C1GARecord *r,const C1PredictionStep *s,int ground,unsigned char kind) {
+static void ActorMovementFacing(C1GARecord *r,const C1PredictionMotion *m,unsigned char kind) {
     cod1ActorRecord_t *a=cod1Actors+r->lease.actorIndex;
     cod1ActorOrientationDefaults_t *o=&a->nativeData.orientation;
     C1AIRecord *p=cod1ActorImmediate+r->lease.actorIndex;
     gentity_t *ent=g_entities+r->lease.entity.slot;
-    const C1PredictionMotion *m=&s->motion;
     a->defaults.allocation.cell025c=m->category;
     a->scriptedController.nativeClass268=kind;
     o->pitch=m->base[0];o->yaw=m->base[1];o->yawCopy=m->base[2];
@@ -1131,6 +1130,11 @@ static void ActorMovementWrite(C1GARecord *r,const C1PredictionStep *s,int groun
     memcpy(o->lookforward,m->look.forward,12);
     memcpy(o->lookright,m->look.right,12);
     memcpy(o->lookup,m->look.up,12);
+}
+static void ActorMovementWrite(C1GARecord *r,const C1PredictionStep *s,int ground,unsigned char kind) {
+    cod1ActorRecord_t *a=cod1Actors+r->lease.actorIndex;
+    gentity_t *ent=g_entities+r->lease.entity.slot;
+    ActorMovementFacing(r,&s->motion,kind);
     a->nativeData.entity.nativeEntityFlags=s->flags;
     a->contacts=s->contacts;
     memcpy(a->defaults.lifeWords,s->move.physics,C1AP_BYTES);

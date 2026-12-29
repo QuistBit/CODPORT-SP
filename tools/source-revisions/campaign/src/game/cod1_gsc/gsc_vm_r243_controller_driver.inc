@@ -239,6 +239,7 @@ static int r243_controller_entry_retained(void*context,Task*t,const GscEntityScr
     t->initial_self.kind!=V_ENTITY||!state_ref_equal(&t->initial_self.entity,&l->q.entity)||
     ((!c->selection.selection_serial)!=!!c->initial_stop)||r->r243_next_main_receipt==UINT64_MAX)return 0;
  o=c->owner;memset(o,0,sizeof(*o));o->used=1;o->initial_stop=c->initial_stop;o->ordinary_source=c->ordinary_source;o->entity=l->q.entity;o->actor_serial=l->q.actor_serial;
+ if(c->ordinary_source==GSC_MAP_CUSTOM)o->custom=l->q.custom;
  o->runtime=l->instance;o->selection=c->selection.selection_serial;o->receipt=r->r243_next_main_receipt++;
  o->task=t;o->task_serial=run->task_serial;o->certificate=c->selection.certificate;o->map=l->map;
  c->owner_seal=*o;c->claimed_task=t;c->claimed_serial=t->serial;c->claimed_receipt=o->receipt;
@@ -370,6 +371,10 @@ static int r243_replace_main(void *context,int phase,uint64_t selection,int (*fe
  /* Initial stop owns an endon, whereas scripted MAIN owns an ordinary
   * waiter. Both are real native57080 recipients; the runtime gate is not a
   * task-status test. Keep unsupported receiver domains closed. */
+ if(o->ordinary_source==GSC_MAP_CUSTOM&&o->resumed_generation&&
+    (o->resumed_generation!=l->q.frame_generation||o->last_frame!=l->q.frame_generation||
+     !GscMapOrdinarySource(l->q.locomotion_source)||l->q.locomotion_source==GSC_MAP_DEATH||
+     l->q.locomotion_source==GSC_MAP_PAIN||!r243_map_overlay_finished(r,t,GSC_MAP_CUSTOM)))goto done;
  if(o->ordinary_source&&!o->initial_stop&&t->status==TASK_DEAD){
   if(r243_map_overlay_finished(r,t,o->ordinary_source))finishedOverlay=1;
   else if(!r243_map_returned_main(r,t,o->ordinary_source)||

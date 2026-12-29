@@ -200,6 +200,13 @@ typedef struct {
     /* Stored on this allocation. Referencing a function does not start it. */
     GscActorCallable custom244;
     char customLabel248[9];
+    /* The completed custom selection proves which linked passenger
+     * continued through RESUME4. Detach or rebind changes aux.revision. */
+    struct {
+        uint64_t selection,frame,aux;
+        GscEntityRef parent;
+        GscActorCallable function;
+    } customReturn;
     cod1ActorQueuedState_t critical;
     cod1ActorTurretMount_t turretMount;
     int criticalBusy,criticalHasLabel,criticalHasScriptLabel;

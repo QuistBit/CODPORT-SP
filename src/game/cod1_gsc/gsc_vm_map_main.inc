@@ -155,7 +155,7 @@ static int r243_map_returned_main(const GscRuntime*r,const Task*root,int source)
  * Never confuse an invalid child with an independent one. */
 static int r243_map_overlay_finished(const GscRuntime*r,const Task*root,int source){
  int i;
- if(!r||!r->map_actor_animations_enabled||(source!=GSC_MAP_PAIN&&!GscMapTraverseSource(source))||
+ if(!r||!r->map_actor_animations_enabled||(source!=GSC_MAP_CUSTOM&&source!=GSC_MAP_PAIN&&!GscMapTraverseSource(source))||
     !root||!task_member(r,root)||!root->serial||root->map_path_main!=root->serial||
     root->status!=TASK_DEAD||root->depth||root->context_retired||
     root->host_entry_pins||root->retained_owner_refs!=1)return 0;

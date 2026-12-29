@@ -1,0 +1,117 @@
+extern GscLocomotionMainResult gsc_session_owned_custom_main(GscSession*,uint64_t,
+ GscEntityExecutionCertificate,GscActorCallable);
+/* 57878 queues POP. Only G_Cod1MapActorRoute consumes this internal
+ * result. The resumed base owns perception and movement in this visit. */
+enum { C1_CUSTOM_RESUME_BASE = 3 };
+static int ActorCustomPopState(void*ctx,int phase,int state,int related,int*out){
+ if(!out)return 0;
+ if(state==10&&related==4&&phase==COD1_ACTOR_STATE_EXIT){*out=0;return 1;}
+ return state==4&&related==10&&phase==COD1_ACTOR_STATE_RESUME&&
+   ActorLocomotionState(ctx,phase,state,related,out);
+}
+static int ActorCustomPop(cod1ActorRecord_t*a,int now){
+ cod1ActorActualState_t actual;
+ cod1ActorCriticalState_t queue=ActorStateQueueKernel(a);
+ cod1ActorStateCallbacks_t cb={a,ActorCustomPopState};
+ if(!ActorCustomCurrent(a)||queue.command_count||queue.top!=1||queue.stack[1]!=10||
+    a->scriptedController.revision>=UINT64_MAX-3||a->scriptedController.selectionSerial==UINT64_MAX||
+    !a->scriptedAux.revision||a->mapPath.releasedSelection>=a->scriptedController.selectionSerial||
+    !Cod1ActorCriticalAppend(&queue,3,0))return 0;
+ --queue.top;
+ ActorControllerActualRead(a,&actual);
+ if(!Cod1ActorStateConsume(&actual,&queue,now,&cb)||actual.top||actual.stack[0]!=4||
+    queue.top||queue.stack[0]!=4||queue.command_count)return 0;
+ ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
+ a->customReturn.selection=a->scriptedController.selectionSerial;
+ a->customReturn.frame=a->scriptedController.lastSelectionFrame;
+ a->customReturn.aux=a->scriptedAux.revision;
+ a->customReturn.parent=cod1EntityLinks[a->owner.slot].parent;
+ a->customReturn.function=a->custom244;
+ a->scriptedController.resumed4=1;
+ ++a->scriptedController.revision;
+ return ActorCustomReturned(a,a->customReturn.frame);
+}
+static int ActorCustomVisit(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCPrepared*row,
+                            char*error,size_t cap){
+ const cod1ActorLease_t*l=&row->lease;
+ const unsigned i=l->actorIndex;
+ cod1ActorRecord_t*a=cod1Actors+i;
+ const cod1SentientRecord_t*t=cod1Sentients+l->sentientIndex;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const GscActorCallable fn=a->custom244;
+ const uint64_t selection=m->selectionSerial;
+ const int replace=ActorCustomSet(a);
+ GscEntityExecutionCertificate cert={0};
+ GscLocomotionMainResult run;
+ C1MapPathOperation*c=NULL;
+ const char*gate="entry";
+ uint64_t graph;
+ int ok=0;
+ if(!ActorCustomBody(a)||!ActorMapFaceBound(i)||!m->entered||!selection||selection==UINT64_MAX||
+    !ActorCustomPreviousFrame(m,q->generation)||m->resumed4||m->force250||
+    fn.program!=q->binding.bank.program||fn.runtime!=q->binding.key.runtime||
+    t->claimGraph||t->rawGoal.node0040||t->rawGoal.entityGoal.epoch||
+    cod1MapTrees.projection[i].queued.selection)goto done;
+ if(a->turretMount.currentStack[1]==9){
+  const C1NormalRecord*n=cod1NormalRecords[i];
+  gate="scripted owner";
+  if(!replace||m->currentSource!=4||!n||!n->value.clip||!n->mapRegistration||
+     n->mapIdentity!=row->identity||n->updated!=level.previousTime||
+     n->mapSelection!=selection||memcmp(&n->lease,l,sizeof(*l))||
+     a->mapPath.frame||a->mapPath.source||a->mapPath.goal||
+     !ActorMapLiveRecord(cod1GenericActors+i,&cod1ActorXAnim[i].tree,n))goto done;
+  /* Same position proof as the first base-4 visit: the actual post-init
+   * position, untouched raw goal, no script claim or synthetic path. */
+  gate="position";
+  if(!a->goal.assignment){
+   if(!ActorMapDeathPosition(l,a,&graph)||!ActorLeaseValid(l)||!G_Cod1GscMapPoseCurrent(q,row))goto done;
+   memcpy(a->goal.position,t->rawGoal.position,12);
+   a->goal.assignment=1;a->goalGraphReceipt=graph;
+  }
+ }else if(!ActorCustomCurrent(a)||cod1NormalRecords[i])goto done;
+ gate="goal";
+ if(!ActorMapRouteGoal(l,a)||!G_Cod1GscMapPoseCurrent(q,row)||!ActorLeaseValid(l))goto done;
+ c=calloc(1,sizeof(*c));if(!c)goto done;
+ a->mapPath.frame=q->generation;a->mapPath.goal=a->goal.assignment;
+ a->mapPath.source=GSC_MAP_CUSTOM;a->mapPath.kind=1;
+ a->mapPath.category=a->nativeMode264?a->nativeMode264:4;
+ gate="MAIN";
+ cert.owner=l->entity;cert.serial=l->serial;cert.current=ActorInheritedCertificate;
+ run=gsc_session_owned_custom_main(s,id,cert,fn);
+ if(!run.ok){
+  if(error&&cap&&*run.error)Q_strncpyz(error,run.error,cap);
+  goto done;
+ }
+ gate="retained owner";
+ if(!G_Cod1GscMapPoseCurrent(q,row)||!ActorLeaseValid(l)||!ActorCustomCurrent(a)||
+    memcmp(&a->custom244,&fn,sizeof(fn))||m->selectionSerial!=selection+replace||
+    m->lastSelectionFrame!=q->generation||cod1NormalRecords[i]||!ActorMapRouteGoal(l,a))goto done;
+ if(run.ok==GSC_MAP_OVERLAY_ENDED){
+  gate="POP10";
+  if(ActorCustomPop(a,q->now))ok=C1_CUSTOM_RESUME_BASE;
+  goto done;
+ }
+ if(run.ok!=GSC_MAP_MAIN_RUNNING)goto done;
+ c->frame.clock.q=q;c->frame.clock.owner=*row;c->frame.borrowed=row;c->frame.request=*q;
+ c->frame.record=cod1GenericActors[i].revision;c->frame.tree=cod1ActorXAnim[i].tree.revision;
+ c->customSelection=m->selectionSerial;
+ gate="favorite";
+ if(!ActorMapPublishCurrent(&c->frame))goto done;
+ if(a->favoriteEnemy10f8.epoch){
+  cod1ActorLease_t target;
+  if(!SentientLeaseForEntity(&a->favoriteEnemy10f8,&target)||!ActorVisibilityBinding(a,&target)||
+     !ActorObservationWriteBody(l,cod1Sentients+target.sentientIndex,&target))goto done;
+ }else if(a->favoriteEnemy10f8.slot||a->favoriteEnemy10f8.generation)goto done;
+ gate="sight";
+ ok=ActorMapPathObserve(c,error,cap)&&ActorMapPathPlanning(c)&&ActorCustomCurrent(a)&&
+    m->selectionSerial==c->customSelection&&m->lastSelectionFrame==q->generation&&
+    !memcmp(&a->custom244,&fn,sizeof(fn));
+done:
+ if(!ok){
+  G_Printf("[custom Think] owner=%u/%u tick=%d gate=%s function=%d/%d selection=%llu\n",
+    l->entity.slot,l->entity.generation,q->now,gate,fn.module,fn.function,(unsigned long long)selection);
+  if(error&&cap&&!*error)snprintf(error,cap,"actor %u/%u custom Think: %s",l->entity.slot,l->entity.generation,gate);
+ }
+ free(c);
+ return ok;
+}

@@ -148,6 +148,8 @@ GscLocomotionMainResult gsc_session_owned_pain_status(GscSession*s,uint64_t id,G
 static int ActorMapYieldState(const cod1ActorRecord_t*a){return a->pair;}
 static int ActorMapTravelStop(const cod1ActorRecord_t*a,int now){(void)a;(void)now;return 0;}
 @OWNER@
+#define ActorCustomCurrent(a) (assert(0),0)
+#define ActorCustomLinked(a) 0
 static int ActorMapTurretStack(const cod1ActorRecord_t*a){assert(0);return 0;}
 @STACK@
 static int ActorMapRouteGoal(const cod1ActorLease_t*,const cod1ActorRecord_t*);
@@ -595,7 +597,7 @@ def main():
     visit = (HOST / "g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
     begin = visit.index("/* State 11. Selection and completion")
     start = selector.index("static int ActorMapTraverseOwned(")
-    code = code.replace("@OWNER@", selector[start:selector.index("static int ActorMapControllerStack(", start)])
+    code = code.replace("@OWNER@", selector[start:selector.index('#include "g_cod1_actor_custom_select.inc"', start)])
     code = code.replace("@STACK@", function(selector, "ActorMapControllerStack"))
     code = code.replace("@TRAVERSE@", visit[begin:visit.index("/* After the physical range", begin)])
     step = (HOST / "g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
@@ -607,6 +609,7 @@ def main():
                                               function(step, "ActorMapMovementState"),
                                               function(selector, "ActorMapCombatRoot"),
                                               function(step, "ActorMapReleasedFacing"),
+                                              function(step, "ActorMapReleasedGait"),
                                               function(step, "ActorMapMovementCheck"),
                                               function(step, "ActorMapMovementCurrent"))))
     with tempfile.TemporaryDirectory() as work:

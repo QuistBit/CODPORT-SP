@@ -482,12 +482,13 @@ def main():
         (path/"actor-entry.c").write_text(body(path/"src/game"), encoding="utf-8")
         flags=["/Od","/fsanitize=address","/Zi"] if args.asan else ["/O2"]
         for campaign,verify in ((0,0),(1,0),(1,1)):
-            subprocess.run(["cl","/nologo","/W3","/MT","/std:c11",*flags,
+            image=f"actor-entry-{campaign}-{verify}.exe"
+            subprocess.run(["cl","/nologo","/W3","/MT","/std:c11",*flags,f"/Fe{image}",
                             "/D_CRT_SECURE_NO_WARNINGS","/Isrc/game","/Isrc/game/cod1_gsc",
                             f"/DCOD1_VERIFY_ACTOR_FRAME={verify}",
                             f"/DCOD1_GSC_TEST_WIP={campaign}","actor-entry.c","/link","/incremental:no","/stack:8388608"],
                            check=True,cwd=path)
-            subprocess.run([path/"actor-entry.exe"],check=True,cwd=path)
+            subprocess.run([path/image],check=True,cwd=path)
         (path/"actor-shadow.c").write_text(shadow_body(path/"src/game"), encoding="utf-8")
         subprocess.run(["cl","/nologo","/W3","/MT","/std:c11",*flags,
                         "/D_CRT_SECURE_NO_WARNINGS","/Isrc/game","/Isrc/game/cod1_gsc",

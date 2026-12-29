@@ -192,6 +192,10 @@ static int ActorMapMountedPhysical(const cod1ActorLease_t*l){return physical&&l-
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){
  return a->epoch==b->epoch&&a->slot==b->slot&&a->generation==b->generation;
 }
+#define ActorCustomCurrent(a) (assert(0),0)
+#define ActorCustomLinked(a) 0
+#define ActorCustomResumeSelection(o,a) 0
+#define ActorCustomDomain(o,a) (assert(0),0)
 @FIRST@
 static int EntityLinkScripted(const cod1ActorRecord_t*a){return a->scriptedAux.link==FRESH_LINK_UNATTACHED;}
 static int TrainingJumperLanding(C1ControllerOperation*o,cod1ActorRecord_t*a){return 0;}

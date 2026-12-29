@@ -288,11 +288,23 @@ GscLocomotionRequest gsc_session_take_locomotion(const GscRuntime *runtime){
  return call->request;
 }
 
+/* 200577E0 takes the callable in Actor+244. Neither a script path nor a
+ * matching function index from another VM authorizes an entry. */
+static int session_custom_callable(GscSession*s,GscActorCallable fn){
+ GscLinkFunctionInfo info;
+ return s&&s->runtime&&s->program&&s->map_actor_animations_enabled&&
+  session_actor_program_current(s)&&fn.program&&fn.runtime&&fn.module>=0&&fn.function>=0&&
+  fn.program==gsc_program_identity(s->program)&&fn.program==gsc_runtime_program_identity(s->runtime)&&
+  fn.runtime==gsc_runtime_instance_identity(s->runtime)&&
+  gsc_program_link_function_get(s->program,fn.function,&info)&&info.index==fn.function&&
+  info.module_index==fn.module&&!info.argc;
+}
 int gsc_session_locomotion_map_matches(const GscRuntime *runtime,GscMapExecutionCertificate expected){
  SessionLocomotionCall *call=session_locomotion_active;
  const GscMapExecutionCertificate *live;
  /* Reentry is reported by session_after_vm at its existing boundary. */
  if(!session_locomotion_bound(call,runtime)||!call->claimed)return 0;
+ if(call->request.source==GSC_MAP_CUSTOM&&!session_custom_callable(call->session,call->request.custom))return 0;
  if(call->request.turretMain&&session_turret_main(call->session,call->request.source)!=call->request.turretMain)return 0;
  if(GscMapTraverseSource(call->request.source)&&
     (GscMapTraverseKey(call->request.traverse.entry)!=call->request.source||
@@ -302,7 +314,7 @@ int gsc_session_locomotion_map_matches(const GscRuntime *runtime,GscMapExecution
 }
 
 static int session_locomotion_execute(GscSession*s,uint64_t id,const GscEntityExecutionCertificate*input,
- int source,char*error,size_t cap,int owned,uint64_t retainedSelection,GscNodeScriptRef traverse){
+ int source,char*error,size_t cap,int owned,uint64_t retainedSelection,GscNodeScriptRef traverse,const GscActorCallable*custom){
  GscEntityExecutionCertificate cert;GscEntityScriptRun result={0};int ok;
  SessionMapControllerCall mapped={0};
  uint32_t turretMain=0;
@@ -314,6 +326,8 @@ static int session_locomotion_execute(GscSession*s,uint64_t id,const GscEntityEx
     !session_script_roots_cache_current(s)||!session_r237_frame_resources_current(s)||
     !cert.current||!cert.serial||!cert.current(&cert.owner,cert.serial)||memcmp(input,&cert,sizeof(cert)))
   return session_leave_rejected(s,"locomotion MAIN lacks live actor, map or animation root",error,cap);
+ if(source==GSC_MAP_CUSTOM?(!owned||retainedSelection||!custom||!session_custom_callable(s,*custom)):custom!=NULL)
+  return session_leave_rejected(s,"custom MAIN lost its program or runtime identity",error,cap);
  if(GscMapTraverseSource(source)?
     (!owned||!s->map_actor_animations_enabled||!session_actor_program_current(s)||
      GscMapTraverseKey(traverse.entry)!=source||!gsc_runtime_node_script_current(s->runtime,traverse)):
@@ -327,9 +341,10 @@ static int session_locomotion_execute(GscSession*s,uint64_t id,const GscEntityEx
     !session_map_controller_begin(s,&mapped,&cert.owner,cert.serial,v.frame_generation)))
   return session_leave_rejected(s,"map path MAIN requires current closed frame",error,cap);
  if(owned){
-  SessionLocomotionCall call={s,id,0,{cert,s->actor_bootstrap.map_certificate,source,retainedSelection,turretMain,traverse}};
+  SessionLocomotionCall call={s,id,0,{cert,s->actor_bootstrap.map_certificate,source,retainedSelection,turretMain,traverse,{0}}};
   SessionLocomotionCall *outer=session_locomotion_active;
   GscLocomotionRun vm;
+  if(custom)call.request.custom=*custom;
   session_locomotion_active=&call;
   vm=gsc_runtime_owned_locomotion_main(s->runtime);
   session_locomotion_active=outer;
@@ -340,6 +355,7 @@ static int session_locomotion_execute(GscSession*s,uint64_t id,const GscEntityEx
   sessionMapControllerCall=NULL;
  }
  if(ok&&(!session_r237_frame_resources_current(s)||memcmp(input,&cert,sizeof(cert))||
+    (custom&&!session_custom_callable(s,*custom))||
     (traverse.entry&&(!session_actor_program_current(s)||!gsc_runtime_node_script_current(s->runtime,traverse)))||
     (turretMain&&(!session_actor_program_current(s)||session_turret_main(s,source)!=turretMain))))
   return session_failed(s,"locomotion MAIN resources retired",error,cap);
@@ -350,6 +366,12 @@ static int session_locomotion_execute(GscSession*s,uint64_t id,const GscEntityEx
      !((ok==GSC_MAP_OVERLAY_ENDED&&result.status==GSC_ENTITY_ENTRY_RETURNED)||
        (ok==GSC_MAP_MAIN_RUNNING&&(result.status==GSC_ENTITY_ENTRY_WAITING||result.status==GSC_ENTITY_ENTRY_SLEEPING))))
     return session_failed(s,"retained MAIN liveness lost its actor",error,cap);
+  return ok;
+ }
+ if(ok==GSC_MAP_OVERLAY_ENDED){
+  if(!owned||!mapped.s||source!=GSC_MAP_CUSTOM||!result.task_serial||
+     result.status!=GSC_ENTITY_ENTRY_RETURNED||memcmp(&result.entity,&cert.owner,sizeof(result.entity)))
+   return session_failed(s,"completed custom MAIN lost its actor",error,cap);
   return ok;
  }
  if(ok==GSC_MAP_MAIN_BODY){
@@ -365,14 +387,14 @@ static int session_locomotion_execute(GscSession*s,uint64_t id,const GscEntityEx
 int gsc_session_locomotion_main(GscSession*s,uint64_t id,const GscEntityExecutionCertificate*input,int source,char*error,size_t cap){
  if(source<0||source>2||!session_controller_buffers(s,input,sizeof(*input),NULL,0,error,cap))return 0;
  GscNodeScriptRef empty={0};
- return session_locomotion_execute(s,id,input,source,error,cap,0,0,empty);
+ return session_locomotion_execute(s,id,input,source,error,cap,0,0,empty,NULL);
 }
 
 GscLocomotionMainResult gsc_session_owned_locomotion_main(GscSession*s,uint64_t id,GscEntityExecutionCertificate cert,int source){
  GscLocomotionMainResult result={0};
  GscNodeScriptRef empty={0};
- if(s&&source>=0&&!GscMapTraverseSource(source)&&(source<=2||(s->map_actor_animations_enabled&&GscMapControllerSource(source)))&&(!s->runtime||s->program))
-  result.ok=session_locomotion_execute(s,id,&cert,source,result.error,sizeof(result.error),1,0,empty);
+ if(s&&source>=0&&source!=GSC_MAP_CUSTOM&&!GscMapTraverseSource(source)&&(source<=2||(s->map_actor_animations_enabled&&GscMapControllerSource(source)))&&(!s->runtime||s->program))
+  result.ok=session_locomotion_execute(s,id,&cert,source,result.error,sizeof(result.error),1,0,empty,NULL);
  return result;
 }
 
@@ -380,7 +402,7 @@ GscLocomotionMainResult gsc_session_owned_pain_status(GscSession*s,uint64_t id,G
  GscLocomotionMainResult result={0};
  GscNodeScriptRef empty={0};
  if(s&&selection&&s->map_actor_animations_enabled&&s->runtime&&s->program)
-  result.ok=session_locomotion_execute(s,id,&cert,GSC_MAP_PAIN,result.error,sizeof(result.error),1,selection,empty);
+  result.ok=session_locomotion_execute(s,id,&cert,GSC_MAP_PAIN,result.error,sizeof(result.error),1,selection,empty,NULL);
  return result;
 }
 /* Zero selection enters the native selector. A positive selection only
@@ -390,6 +412,15 @@ GscLocomotionMainResult gsc_session_owned_traverse_main(GscSession*s,uint64_t id
  GscLocomotionMainResult result={0};
  int source=GscMapTraverseKey(ref.entry);
  if(s&&source&&ref.cache&&s->map_actor_animations_enabled&&s->runtime&&s->program)
-  result.ok=session_locomotion_execute(s,id,&cert,source,result.error,sizeof(result.error),1,selection,ref);
+  result.ok=session_locomotion_execute(s,id,&cert,source,result.error,sizeof(result.error),1,selection,ref,NULL);
+ return result;
+}
+
+GscLocomotionMainResult gsc_session_owned_custom_main(GscSession*s,uint64_t id,
+ GscEntityExecutionCertificate cert,GscActorCallable custom){
+ GscLocomotionMainResult result={0};
+ GscNodeScriptRef empty={0};
+ if(s&&s->map_actor_animations_enabled&&s->runtime&&s->program)
+  result.ok=session_locomotion_execute(s,id,&cert,GSC_MAP_CUSTOM,result.error,sizeof(result.error),1,0,empty,&custom);
  return result;
 }

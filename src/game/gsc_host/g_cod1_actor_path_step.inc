@@ -1042,7 +1042,10 @@ static void ActorMapCommitTraverse(cod1ActorRecord_t*a,const C1MapTraverseArriva
  a->mapTraverse.replacedCritical=v->after.commands[0].operation==1;
  a->defaults.allocation.cell0120=1;
 }
+#include "g_cod1_actor_custom_motion.inc"
 static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
+ if(cod1Actors[owner->clock.owner.lease.actorIndex].scriptedController.currentSource==GSC_MAP_CUSTOM)
+  return ActorCustomMotion(owner,error,cap);
  const C1MCRequest*q=owner->clock.q;
  const cod1ActorLease_t*l=&owner->clock.owner.lease;
  const unsigned i=l->actorIndex;
@@ -1052,6 +1055,8 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const c1XAnimTree_t*tree=ActorMapTreeForLease(l);
  C1MapMovement c={0};
+ const int linked=a->scriptedAux.link==FRESH_LINK_ATTACHED;
+ C1LinkedBasePose linkPose;
  C1MapReplan wall={0};
  C1MapWallHits planes={0};
  C1PathStep plan={0};
@@ -1136,6 +1141,10 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
     C1APU(life,0x48)!=50||!ActorPredictionMask(life)||memcmp(e->r.currentOrigin,position,12)||
     !ActorContactCurrent(C1APU(life,0xf0),&c.fields.contacts.hit)||
     !ActorMapSupportInput(&c.fields,e,q->now,category,&released)||!ActorMapMovementCurrent(&c))goto fail;
+ if(linked){
+  if(released||!ActorLinkedBaseRead(&c,&linkPose))goto fail;
+  position=linkPose.world+9;
+ }
  if(dying&&category==8){
   stage=9;
   if(!ActorMapManualPosition(a,e)||!ActorMapLinkAndContact(owner,position,&stage))goto fail;
@@ -1175,7 +1184,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
   memcpy(root,t->root.translation,12);
   f.base[0]=o->pitch;f.base[1]=o->yaw;f.base[2]=o->yawCopy;
   memcpy(f.alternate,a->orientAngles138,12);memcpy(f.look,c.look,8);
-  f.body=e->r.currentAngles[YAW];f.disabled=c.turn[0];f.start=c.turn[1];
+  f.body=linked?linkPose.yaw:e->r.currentAngles[YAW];f.disabled=c.turn[0];f.start=c.turn[1];
   f.duration=c.turn[2];f.now=q->now;f.from=position;f.enemy=c.enemy;
   f.useAlternate=c.overrideMode!=0;
   if(c.releasedFacing){
@@ -1261,12 +1270,16 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
   }
   /* Body and look use the selected facing independently of the stride. */
   if(!isfinite(t->root.q2[0])||!isfinite(t->root.q2[1])){headingRefused="root";goto fail;}
-  if(!C1ABT14_Apply(e->r.currentAngles[YAW],t->desired,c.turn[0],c.turn[1],c.turn[2],q->now,&t->body)){
+  if(!C1ABT14_Apply(linked?linkPose.yaw:e->r.currentAngles[YAW],t->desired,c.turn[0],c.turn[1],c.turn[2],q->now,&t->body)){
    headingRefused="body";goto fail;
   }
   if(!C1AO14_Apply(c.look,c.overrideMode?t->alternate:t->base,1,&t->look)){headingRefused="look";goto fail;}
  }
  stage=5;
+ if(linked){
+  if(!ActorLinkedBasePublish(&c,&linkPose,t,&plan,!rootMotion&&!stopped,&stage))goto fail;
+  return 1;
+ }
  if(rootMotion||stopped)ok=ActorPredictionSolve(&s,life,position,c.flags,c.gravity,0,ActorMapMovementTrace,&c,ActorMapRecoveryNodes,&c);
  else{
   ok=ActorMapTravelSolve(&c,&s,life);

@@ -40,6 +40,7 @@ enum { GSC_ACTOR_GRENADE_CHECK = 1, GSC_ACTOR_GRENADE_PICKUP, GSC_ACTOR_GRENADE_
 enum { GSC_CONTACT_NONE=1, GSC_CONTACT_WORLD, GSC_CONTACT_OBSTACLE };
 enum { GSC_ACTOR_METHOD_RESULT_UNDEFINED = 1, GSC_ACTOR_METHOD_RESULT_VECTOR,
        GSC_ACTOR_METHOD_RESULT_VOID, GSC_ACTOR_METHOD_RESULT_INTEGER, GSC_ACTOR_METHOD_RESULT_CONTACT, GSC_ACTOR_METHOD_RESULT_YAW };
+#define GSC_ACTOR_CUSTOM_CALLABLE 1
 /* Stable token pair and resolved VM indices, never a borrowed code address. */
 typedef struct { uint64_t program, runtime; int module, function; } GscActorCallable;
 typedef struct GscActorMethodRequest {
@@ -3031,6 +3032,7 @@ typedef struct {
  /* Explicit ordinary MAIN producer: zero retains the existing scripted API;
   * -1 retains the current ordinary source,1 stop,2 run. */
  int locomotion_source;
+ GscActorCallable custom; /* animcustom identity, never an ordinary source index */
 } GscActorControllerRequest;
 typedef struct {
  GscEntityExecutionCertificate certificate;

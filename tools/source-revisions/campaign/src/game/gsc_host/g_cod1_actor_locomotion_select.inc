@@ -118,12 +118,15 @@ static int ActorMapTraverseSource(const cod1ActorRecord_t*a){
   a->mapPath.frame>a->mapTraverse.frame&&a->mapPath.goal==a->goal.assignment&&
   a->mapPath.category>=4&&a->mapPath.category<=6&&a->mapPath.kind==1;
 }
+#include "g_cod1_actor_custom_select.inc"
 static int ActorMapControllerStack(const cod1ActorRecord_t*a){
+ if(a->scriptedController.currentSource==GSC_MAP_CUSTOM&&!ActorCustomLinked(a))return ActorCustomCurrent(a);
  if(ActorMapTraverseOwned(a))return ActorMapTraverseStack(a);
  return a->turretMount.currentStack[0]==3?ActorMapTurretStack(a):ActorMapOrdinaryStack(a);
 }
 static int ActorMapHeldTravelGoal(const cod1ActorRecord_t*);
 static int ActorMapControllerPath(const cod1ActorRecord_t*a){
+ if(a->scriptedController.currentSource==GSC_MAP_CUSTOM&&!ActorCustomLinked(a))return ActorCustomCurrent(a);
  if(ActorMapTraverseOwned(a))return ActorMapTraverseActive(a)?ActorMapTraverseSource(a):
   ActorMapTraverseStack(a)&&a->mapPath.goal==a->goal.assignment;
  return a->turretMount.currentStack[0]==3?
@@ -700,10 +703,13 @@ static int ActorMapSuppressedDeath(const cod1ActorRecord_t*a,const C1FaceFrame*f
     a->mapPath.frame<=f->frame&&ActorMapDeathSource(a);
 }
 static int ActorMapRouteDomain(const C1ControllerOperation*o,const cod1ActorRecord_t*a){
+ if(o->q.step.locomotion_source==GSC_MAP_CUSTOM)return ActorCustomDomain(o,a);
  const GscActorControllerRequest*q=&o->q.step;
  const cod1ActorLease_t*l=&o->lease;
  const cod1ActorScriptedController_t*m=&a->scriptedController;
- if(!m->selectionSerial){
+ if(m->currentSource==GSC_MAP_CUSTOM){
+  if(!ActorCustomResumeSelection(o,a))return 0;
+ }else if(!m->selectionSerial){
   if(!o->before||q->locomotion_source==GSC_MAP_DEATH||q->locomotion_source==GSC_MAP_PAIN||
      !ActorMapNewController(a,l,o->map.bank.program)||
      o->before->scriptedController.initTask!=m->initTask)return 0;
@@ -728,7 +734,8 @@ static int ActorMapRouteDomain(const C1ControllerOperation*o,const cod1ActorReco
   !a->motion.busy&&!a->motion.model&&!a->motion.active&&!a->stationaryGoal&&
   m->entered&&!m->invalid&&m->actorSerial==l->serial&&(!m->force250||q->locomotion_source==GSC_MAP_PAIN)&&
   (q->locomotion_source==GSC_MAP_DEATH||ActorMapControllerStack(a))&&!cod1NormalRecords[l->actorIndex]&&
-  a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED;
+  a->scriptedAux.record==FRESH_AUX_EMPTY&&
+  (a->scriptedAux.link==FRESH_LINK_UNATTACHED||ActorCustomLinked(a));
 }
 /* An ordinary MAIN can own the INIT tree without a preceding scripted
  * POP. A factory completion and a placed BSP entry are distinct proofs.
@@ -769,6 +776,8 @@ static int ActorMapNewController(const cod1ActorRecord_t*a,const cod1ActorLease_
 /* Shared canonical native MAIN source and actual state queue. The selected
  * ordinary domain admits a single critical section over base 4 or 2. */
 static int ActorLocomotionSourceCurrent(const cod1ActorRecord_t*a,uint64_t serial){
+ if(a->scriptedController.currentSource==GSC_MAP_CUSTOM)
+  return a->serial==serial&&(ActorCustomCurrent(a)||ActorCustomLinked(a));
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  return a->dataInitialized&&a->nativeDataInitialized&&m->entered&&!m->invalid&&
   m->actorSerial==serial&&!a->motion.busy&&
@@ -777,7 +786,7 @@ static int ActorLocomotionSourceCurrent(const cod1ActorRecord_t*a,uint64_t seria
    (a->combat.active||ActorMapPainCurrent(a))?ActorMapOrdinaryStack(a):
    (a->turretMount.currentStack[0]==4&&(a->turretMount.currentTop==0||
     (a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==8)))))&&
-  a->scriptedAux.link==FRESH_LINK_UNATTACHED;
+  (a->scriptedAux.link==FRESH_LINK_UNATTACHED||ActorCustomLinked(a));
 }
 static int ActorLocomotionControllerCurrent(const cod1ActorRecord_t*a,uint64_t serial){
  return ActorLocomotionSourceCurrent(a,serial)&&!cod1NormalRecords[a-cod1Actors]&&
@@ -865,7 +874,8 @@ static int ActorLocomotionSelect(const GscActorControllerRequest*input,GscActorC
  a=o->stage;m=&a->scriptedController;
  /* The staged copy cannot index allocation tables. Validate that part on the
   * captured canonical owner before consuming any queued command. */
- if(!ActorLocomotionControllerCurrent(cod1Actors+o->lease.actorIndex,input->actor_serial)||
+ if((input->locomotion_source==GSC_MAP_CUSTOM?!ActorCustomDomain(o,a):
+      !ActorLocomotionControllerCurrent(cod1Actors+o->lease.actorIndex,input->actor_serial))||
     input->actor_serial!=o->lease.serial||m->runtime!=input->runtime_identity||m->catalog!=input->catalog_identity||
     !ActorControllerClosedFrame(o)||a->scriptStateBusy||!C1AST14_State(&a->scriptState))goto done;
  stage="route and frame";
@@ -874,6 +884,12 @@ static int ActorLocomotionSelect(const GscActorControllerRequest*input,GscActorC
     (m->force250&&(!o->map.bank.program||input->locomotion_source!=GSC_MAP_PAIN))||m->selectionSerial==UINT64_MAX||
     (m->lastSelectionFrame>=input->frame_generation&&
       !(o->map.bank.program&&m->resumed4&&m->lastSelectionFrame==input->frame_generation))||m->revision>=UINT64_MAX-2)goto done;
+ if(input->locomotion_source==GSC_MAP_CUSTOM){
+  stage="custom state queue";
+  if(!service||!service->run||!ActorCustomConsume(o))goto done;
+  source=GSC_MAP_CUSTOM;
+  ActorSelectCategory(a,4,1,0);
+ }else{
  stage="state queue";
  ActorControllerActualRead(a,&actual);queue=ActorStateQueueKernel(a);
  cb.context=a;cb.invoke=ActorLocomotionState;
@@ -892,6 +908,7 @@ static int ActorLocomotionSelect(const GscActorControllerRequest*input,GscActorC
  category=critical?(int)a->defaults.allocation.cell025c:(source==1?7:1);if(!category)goto done;
  if(o->map.bank.program)ActorMapSelectCategory(a,critical);
  else ActorSelectCategory(a,(uint32_t)category,1,critical);
+ }
  stage="previous MAIN";
  changed=m->force250||m->currentSource!=source;selection=m->selectionSerial;
  if(changed){

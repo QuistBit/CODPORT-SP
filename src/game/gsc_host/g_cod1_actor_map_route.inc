@@ -7,7 +7,7 @@
 
 typedef struct {
  C1MapPoseCall frame;
- uint64_t firstInit,releasedTurret,traverseSelection;
+ uint64_t firstInit,releasedTurret,traverseSelection,customSelection;
  int traverseSource;
  struct {uint64_t selection;int key,previous;} mount;
  const GscActorControllerPrefixRun*returned;
@@ -853,7 +853,7 @@ static int ActorMapRouteFailure(const cod1ActorLease_t*l,int stage,char*error,si
   "animation MAIN","selection confirmation","first goal","bind position","running goal owner",
   "follow update","observation","combat","state queue","death entry","death completion",
   "pain","turret","contact dispatch","critical overlay","rest at goal","frame allocation","combat exit","traversal",
-  "scripted combat resume"
+  "scripted combat resume","custom resume"
  };
  if(error&&cap&&!error[0]){
   const char*phase=(unsigned)stage<sizeof(phases)/sizeof(phases[0])?phases[stage]:"unknown phase";
@@ -861,6 +861,7 @@ static int ActorMapRouteFailure(const cod1ActorLease_t*l,int stage,char*error,si
  }
  return 0;
 }
+#include "g_cod1_actor_custom_visit.inc"
 int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCPrepared*row,
  const GscActorControllerPrefixRun*run,char*error,size_t cap){
  C1MapPathOperation*c;
@@ -876,7 +877,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  GscLocomotionMainResult main;
  int ok=0,stage=0,oldSource,forced,leftCombat=0;
  const char*restGate=NULL,*pathGate=NULL;
- uint64_t selection,first=0;
+ uint64_t selection,first=0,fromCustom=0;
  if(!s||!q||!id||id!=q->binding.bank.id||!row||
     (run&&(run->record_present||run->frontier!=GSC_ACTOR_CONTROLLER_RESUMED4_THINK_HELD||
       !run->task_serial||!run->main_receipt))||
@@ -885,13 +886,20 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  if(!ActorLeaseValid(l)||i>=COD1_ACTOR_CAPACITY||l->kind!=COD1_ACTOR_LEASE_ACTOR||
     (run&&(!ActorRefEqual(&l->entity,&run->entity)||run->actor_serial!=l->serial)))return 0;
  a=cod1Actors+i;t=cod1Sentients+l->sentientIndex;m=&a->scriptedController;
+ if(!run&&ActorCustomRequested(a)){
+  const int visit=ActorCustomVisit(s,id,q,row,error,cap);
+  if(visit!=C1_CUSTOM_RESUME_BASE)return visit;
+  if(!G_Cod1GscMapPoseCurrent(q,row)||!ActorLeaseValid(l)||!ActorMapFaceBound(i)||
+     !ActorCustomReturned(a,q->generation)||!ActorMapRouteGoal(l,a))return ActorMapRouteFailure(l,24,error,cap);
+  fromCustom=m->selectionSerial;
+ }
  if(!run&&a->alive&&!m->selectionSerial){
   if(!ActorMapFirstGoal(l,a))return ActorMapRouteFailure(l,6,error,cap);
   first=m->initTask;
  }else if(a->alive&&!a->goal.assigned&&!a->goal.assignment&&
     !ActorMapBindPosition(l,a,run,q->generation))return ActorMapRouteFailure(l,7,error,cap);
  selection=m->selectionSerial;oldSource=m->currentSource;
- if(!run&&!first&&a->alive){
+ if(!run&&!first&&!fromCustom&&a->alive){
   C1MapGoalOwner owner={0};
   if(a->mapPath.goal>a->goal.assignment||m->lastSelectionFrame>=q->generation||
      ActorMapRunningGoalOwner(l,&owner,0)!=2)return ActorMapRouteFailure(l,8,error,cap);
@@ -902,7 +910,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
      error,cap,ActorMapFollowCurrent,&follow))return ActorMapRouteFailure(l,9,error,cap);
  }
  c=calloc(1,sizeof(*c));if(!c)return ActorMapRouteFailure(l,20,error,cap);
- c->firstInit=first;
+ c->firstInit=first;c->customSelection=fromCustom;
  c->frame.clock.q=q;c->frame.clock.owner=*row;c->frame.borrowed=row;c->frame.request=*q;
  c->frame.record=cod1GenericActors[i].revision;c->frame.tree=cod1ActorXAnim[i].tree.revision;
  if(!a->alive){
@@ -1056,6 +1064,10 @@ goalDecision:
    if(run||!(first?ActorMapFirstVisit(l,a):
       (ActorMapPreviousTurret(c,a)&&a->turretMount.currentStack[0]==4&&!a->combat.active))||
       !ActorMapRouteGoal(l,a))goto done;
+  }else if(fromCustom){
+   restGate="custom return";
+   if(run||fromCustom!=m->selectionSerial||!ActorCustomReturned(a,q->generation)||
+      !ActorMapPathPlanning(c)||!ActorMapRouteGoal(l,a))goto done;
   }else if(c->traverseSelection){
    if(run||!ActorMapTraversalSight(c,a)||a->combat.active||a->turretMount.currentStack[0]!=4||
       !ActorMapControllerStack(a)||!ActorMapRouteGoal(l,a))goto done;
@@ -1086,6 +1098,10 @@ goalDecision:
  }
 selected:
  stage=4;
+ if(fromCustom&&(fromCustom!=m->selectionSerial||oldSource!=GSC_MAP_CUSTOM||
+    !ActorCustomLinked(a)||!ActorMapPublishCurrent(&c->frame)||!ActorLeaseValid(l)||
+    !GscMapOrdinarySource(a->mapPath.source)||a->mapPath.source==GSC_MAP_DEATH||
+    a->mapPath.source==GSC_MAP_PAIN))goto done;
  forced=m->force250!=0;
  cert.owner=l->entity;cert.serial=l->serial;cert.current=ActorInheritedCertificate;
  if(GscMapTraverseSource(a->mapPath.source)){
@@ -1112,6 +1128,7 @@ selected:
  if(!G_Cod1GscMapPoseCurrent(q,row)||!ActorLeaseValid(l)||m->resumed4||
     m->currentSource!=a->mapPath.source||m->selectionSerial!=selection+(forced||oldSource!=m->currentSource)||m->force250||
     m->lastSelectionFrame!=q->generation||!ActorMapRouteGoal(l,a))goto done;
+ if(fromCustom&&(!ActorCustomLinked(a)||m->selectionSerial!=fromCustom+1))goto done;
  if(c->releasedTurret){
   if(GscMapTurretSource(m->currentSource)||!GscMapOrdinarySource(m->currentSource)||a->turretMount.mounted)goto done;
   memset(&a->mapTurret,0,sizeof(a->mapTurret));

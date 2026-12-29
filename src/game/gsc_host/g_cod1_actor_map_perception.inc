@@ -80,9 +80,16 @@ static int ActorMapPathSightCheck(const C1MapPathOperation*c,uint64_t graph){
     !ActorMapPathPlanning((void*)c))return 0;
  l=&c->frame.clock.owner.lease;
  a=cod1Actors+l->actorIndex;m=&a->scriptedController;
+ if(c->customSelection){
+  return !c->firstInit&&!c->returned&&!c->mount.key&&!c->traverseSelection&&!c->interrupt&&!c->cover&&
+   ActorLeaseValid(l)&&(ActorCustomCurrent(a)||(m->resumed4&&ActorCustomLinked(a)&&ActorMapControllerStack(a)))&&
+   ActorLocomotionControllerCurrent(a,l->serial)&&
+   m->selectionSerial==c->customSelection&&m->lastSelectionFrame==c->frame.request.generation&&
+   (!graph||graph==a->goalGraphReceipt)&&ActorMapSightGoal(l,a,graph);
+ }
  if(!ActorLeaseValid(l)||!a->alive||!ActorLocomotionControllerCurrent(a,l->serial)||
     !ActorMapControllerStack(a)||a->scriptedAux.record!=FRESH_AUX_EMPTY||
-    a->scriptedAux.link!=FRESH_LINK_UNATTACHED)return 0;
+    (a->scriptedAux.link!=FRESH_LINK_UNATTACHED&&!ActorCustomLinked(a)))return 0;
  if(graph&&graph!=a->goalGraphReceipt)return 0;
  if(c->mount.key)return ActorMapTurretSightSame(c,l,a,graph);
  if(a->turretMount.mounted)return 0;

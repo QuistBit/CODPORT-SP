@@ -85,6 +85,8 @@ typedef struct {
   struct {unsigned generation;struct {struct {unsigned program;}bank;}binding;}request;}frame;
  struct {int key;}mount;
  unsigned firstInit,returned;
+ uint64_t customSelection,traverseSelection;
+ void *interrupt,*cover;
 } Path;
 typedef Path C1MapPathOperation;
 enum {C1CTRL_SELECT=1,C1CTRL_UPDATE=2};
@@ -134,6 +136,8 @@ static int ActorMapRouteGoal(const cod1ActorLease_t*l,const Person*a){
  return !cod1ActorGoalBusy&&!retiredGoal&&!cod1GraphBusy&&ActorMapPositionOnGraph(l,a,cod1GraphReceipt);
 }
 #define ActorLocomotionControllerCurrent(a,s) ((s)==77)
+#define ActorCustomCurrent(a) (assert(0),0)
+#define ActorCustomLinked(a) 0
 #define ActorMapControllerStack(a) ((a)->turretMount.currentStack[0]==1)
 #define FRESH_AUX_EMPTY 0
 #define FRESH_LINK_UNATTACHED 0

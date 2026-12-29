@@ -288,8 +288,8 @@ def main():
         return text[i:text.index(end, i)]
     checks = [
         part("registry", "static int ActorQuantizeAngle(", "int G_Cod1ActorInitializeNativeData("),
-        part("locomotion_select", "static int ActorMapTraverseOwned(", "static int ActorMapControllerStack("),
-        part("path_step", "/* 52BE2, 61500.", "static int ActorMapMotionStep("),
+        part("locomotion_select", "static int ActorMapTraverseOwned(", '#include "g_cod1_actor_custom_select.inc"'),
+        part("path_step", "/* 52BE2, 61500.", '#include "g_cod1_actor_custom_motion.inc"'),
     ]
     code = code.replace("@ARRIVE@", "\n".join(checks))
     with tempfile.TemporaryDirectory() as work:

@@ -87,7 +87,7 @@ static int locomotion_end_death(R243ControllerLease*l,R243ControllerMainOwner*o)
 static int locomotion_first_source(int source,int mapped,int owned,uint64_t retainedSelection){
  if(!mapped)return source==1||source==2;
  return owned&&!retainedSelection&&GscMapControllerSource(source)&&
-        source!=GSC_MAP_DEATH&&source!=GSC_MAP_PAIN&&!GscMapTraverseSource(source);
+        source!=GSC_MAP_CUSTOM&&source!=GSC_MAP_DEATH&&source!=GSC_MAP_PAIN&&!GscMapTraverseSource(source);
 }
 /* Both adapters supply either checked borrowed ranges or their own C locals.
  * The final application still sees the current map and certificate. */
@@ -105,6 +105,33 @@ static int locomotion_retained_status(const GscRuntime*r,const R243ControllerMai
  if(t->status==TASK_SLEEP||t->status==TASK_EVENT)return t->depth?GSC_MAP_MAIN_RUNNING:0;
  if(r243_map_returned_main(r,t,source)||r243_map_overlay_finished(r,t,source))return GSC_MAP_OVERLAY_ENDED;
  return 0;
+}
+/* The phase-6 hook returns the entry status taken before the animation
+ * step. Draining the previous buckets can wake this very same MAIN. */
+static int locomotion_custom_status(const GscRuntime*r,const R243ControllerMainOwner*o,uint64_t serial){
+ const Task*t;
+ if(!r||!r->map_actor_animations_enabled||!o||!o->used||o->initial_stop||
+    o->ordinary_source!=GSC_MAP_CUSTOM||!o->selection||!o->receipt||!serial||o->task_serial!=serial||
+    !r243_main_task_owned(r,o->task,serial))return 0;
+ t=o->task;
+ if(t->context_retired||t->host_entry_pins||t->retained_owner_refs!=1||t->map_path_main!=serial||
+    t->initial_self.kind!=V_ENTITY||!state_ref_equal(&t->initial_self.entity,&o->entity)||
+    memcmp(&t->certificate,&o->certificate,sizeof(o->certificate))||
+    memcmp(&t->map_certificate,&o->map,sizeof(o->map)))return 0;
+ if(t->status==TASK_DEAD)
+  return r243_map_overlay_finished(r,t,GSC_MAP_CUSTOM)?GSC_ENTITY_ENTRY_RETURNED:0;
+ if(t->depth<=0)return 0;
+ return t->status==TASK_SLEEP?GSC_ENTITY_ENTRY_SLEEPING:
+        t->status==TASK_EVENT?GSC_ENTITY_ENTRY_WAITING:0;
+}
+/* A returned custom root grants one replacement in this same closed
+ * frame. The old retained reference stays live through both phases of
+ * r243_replace_main. An ordinary call cannot mint that grant. */
+static int locomotion_custom_resume(const GscRuntime*r,const R243ControllerMainOwner*o,
+ int source,uint64_t frame){
+ return o&&frame&&o->resumed_generation==frame&&o->last_frame==frame&&
+   GscMapOrdinarySource(source)&&source!=GSC_MAP_DEATH&&source!=GSC_MAP_PAIN&&
+   locomotion_custom_status(r,o,o->task_serial)==GSC_ENTITY_ENTRY_RETURNED;
 }
 /* Resolve the exact main behind a graph entry. A turret handle, text
  * label or other program's matching function number is insufficient. */
@@ -125,7 +152,7 @@ static uint32_t locomotion_traverse_main(const GscRuntime*r,int source,GscNodeSc
 }
 static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificate*input,
  const GscMapExecutionCertificate*map,int source,GscEntityScriptRun*out,int owned,uint64_t retainedSelection,
- uint32_t turretMain,GscNodeScriptRef traverse){
+ uint32_t turretMain,GscNodeScriptRef traverse,const GscActorCallable*custom){
  R243ControllerCall call;R243ControllerLease*l=&call.lease;R243MainCapture*c=&call.capture;
  R243ControllerMainOwner*owner=NULL;R243MainReplacement replacement={0};
  GscEntityExecutionCertificate cert;GscEntityScriptEntry entry={0};GscEntityScriptRun run={0};
@@ -140,6 +167,10 @@ static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificat
      !(linkedMain=locomotion_traverse_main(r,source,traverse)))return 0;
  }else if(traverse.entry||traverse.cache)return 0;
  if(GscMapTurretSource(source)!=!!turretMain)return 0;
+ if(source==GSC_MAP_CUSTOM){
+  if(!owned||retainedSelection||!r->map_actor_animations_enabled||!function_identity_valid(r,custom))return 0;
+  linkedMain=(uint32_t)custom->function+1;
+ }else if(custom)return 0;
  if(source&&!retainedSelection){
   entry.entity=cert.owner;strcpy(entry.function,"main");
   if(linkedMain){
@@ -147,8 +178,11 @@ static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificat
    if(!owned||!r->map_actor_animations_enabled||(turretMain&&(!r->turrets_enabled||!r->program->map_turret_commands))||
       linkedMain>(uint32_t)r->program->func_count||
       !gsc_program_link_function_get(r->program,(int)linkedMain-1,&info)||info.argc||
-      strcmp(info.name,"main")||strncmp(info.module,"animscripts/",12)||
+      (custom?(info.index!=custom->function||info.module_index!=custom->module||
+              !info.name[0]||strlen(info.name)>=sizeof(entry.function)):
+             (strcmp(info.name,"main")||strncmp(info.module,"animscripts/",12)))||
       strlen(info.module)>=sizeof(entry.module))return 0;
+   if(custom)strcpy(entry.function,info.name);
    strcpy(entry.module,info.module);
   }else{
    const char *name=GscMapOrdinaryModule(source);
@@ -156,12 +190,13 @@ static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificat
    strcpy(entry.module,name);
   }
   module=find_module(r->program,entry.module);
-  if(module<0||(fn=find_func(r->program,module,"main"))<0||(linkedMain&&(uint32_t)fn+1!=linkedMain)||
+  if(module<0||(fn=find_func(r->program,module,entry.function))<0||(linkedMain&&(uint32_t)fn+1!=linkedMain)||
      !locomotion_admission_current(r,fn,why,sizeof(why)))return 0;
  }
  memset(&call,0,sizeof(call));call.copied.entity=cert.owner;call.copied.actor_serial=cert.serial;
  call.copied.runtime_identity=r->array_token;call.copied.catalog_identity=r->animation_namespace.identity;
  call.copied.frame_generation=r->r237_frame_generation;call.copied.now_ms=r->now_ms;call.copied.locomotion_source=source?source:-1;
+ if(custom)call.copied.custom=*custom;
  l->r=r;l->host=r->r243_controller;l->select=r->r243_select_with_cleanup;l->q=call.copied;l->input=&call.copied;
  l->map=*map;l->animationMap=r->anim_data;l->instance=r->array_token;l->catalog=r->animation_namespace.identity;
  l->time_root=r->r237_frame_time_root;l->now=r->now_ms;l->bucket=r237_bucket(r);c->lease=l;c->linkedMain=linkedMain;
@@ -171,14 +206,28 @@ static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificat
   owner=r->r243_controller_main+i;break;
  }
  if(owner){
-  const int resumed=owned&&r->map_actor_animations_enabled&&source>0&&!owner->ordinary_source&&
-     owner->resumed_generation==l->q.frame_generation&&owner->last_frame==l->q.frame_generation;
+  const int fromCustom=owner->ordinary_source==GSC_MAP_CUSTOM&&owner->resumed_generation;
+  const int resumed=owned&&r->map_actor_animations_enabled&&source>0&&
+     ((!owner->ordinary_source&&owner->resumed_generation==l->q.frame_generation&&
+       owner->last_frame==l->q.frame_generation)||
+      (fromCustom&&!retainedSelection&&locomotion_custom_resume(r,owner,source,l->q.frame_generation)));
   const int interrupted=locomotion_scripted_death(owner,owned,r->map_actor_animations_enabled,
-     source,l->q.frame_generation);
+     source,l->q.frame_generation)||
+     (custom&&owned&&r->map_actor_animations_enabled&&l->q.frame_generation>1&&
+      owner->last_frame==l->q.frame_generation-1&&!owner->ordinary_source&&!owner->initial_stop&&
+      !owner->resumed_generation&&owner->selection&&owner->receipt);
+  if(fromCustom){
+   if(!resumed||!function_identity_valid(r,&owner->custom))goto done;
+   /* Carry the outgoing function only as a readback for GAME. Entry
+    * remains bound to the new ordinary module resolved above. */
+   l->q.custom=call.copied.custom=owner->custom;
+  }else if(owner->ordinary_source==GSC_MAP_CUSTOM&&!custom)goto done;
   if((!resumed&&!interrupted&&((owner->ordinary_source!=1&&owner->ordinary_source!=2&&
      !(r->map_actor_animations_enabled&&GscMapControllerSource(owner->ordinary_source)))||owner->last_frame>=l->q.frame_generation))||
      owner->initial_stop||owner->selection==UINT64_MAX||!r243_main_task_owned(r,owner->task,owner->task_serial)||
      !r243_main_owner_current(l,owner)||memcmp(&owner->certificate,&cert,sizeof(cert)))goto done;
+  if(fromCustom&&(!locomotion_custom_resume(r,owner,source,l->q.frame_generation)||
+     memcmp(&owner->custom,&l->q.custom,sizeof(owner->custom))))goto done;
   replacement.lease=l;replacement.owner=owner;replacement.seal=*owner;
   service.context=&replacement;service.run=r243_replace_main;
  }else{
@@ -208,11 +257,13 @@ static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificat
  if(!selected.source_changed){
   Task*t=owner->task;
   if(!owner->used||owner->selection!=selected.selection_serial||!r243_main_task_owned(r,t,owner->task_serial)||
-     (source&&owner->ordinary_source!=source)||t->context_retired)goto done;
+     (source&&owner->ordinary_source!=source)||t->context_retired||
+     (custom&&memcmp(&owner->custom,custom,sizeof(*custom))))goto done;
   if(t->status!=TASK_EVENT&&t->status!=TASK_SLEEP){
    if(!owned)goto done;
    if(locomotion_death_returned(r,owner,owned,source,l->q.frame_generation))ended=1;
-   else if(!r243_map_returned_main(r,t,owner->ordinary_source))goto done;
+   else if(!r243_map_returned_main(r,t,owner->ordinary_source)&&
+           !(custom&&r243_map_overlay_finished(r,t,source)))goto done;
   }
   run.entity=owner->entity;run.task_serial=t->serial;
   run.status=t->status==TASK_DEAD?GSC_ENTITY_ENTRY_RETURNED:
@@ -235,6 +286,18 @@ static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificat
  /* owner_current calls the actor and map services. The Session may have
   * replaced its map binding even when the old provider still answers true. */
  if(owned&&!gsc_session_locomotion_map_matches(r,l->map))goto done;
+ if(custom){
+  if(!function_identity_valid(r,custom)||owner->ordinary_source!=source||
+     memcmp(&owner->custom,custom,sizeof(*custom))||
+     memcmp(owner,selected.source_changed?&c->owner_seal:&replacement.seal,sizeof(*owner))||
+     owner->selection!=selected.selection_serial)goto done;
+  run.status=locomotion_custom_status(r,owner,run.task_serial);
+  if(!run.status)goto done;
+  if(run.status==GSC_ENTITY_ENTRY_RETURNED){
+   owner->resumed_generation=owner->last_frame=l->q.frame_generation;
+   *out=run;ok=GSC_MAP_OVERLAY_ENDED;goto done;
+  }
+ }
  if(ended){
   if(!locomotion_end_death(l,owner))goto done;
   *out=run;ok=GSC_MAP_MAIN_BODY;goto done;
@@ -260,13 +323,14 @@ int gsc_runtime_locomotion_main(GscRuntime*r,const GscEntityExecutionCertificate
     Cod1ModelStringOverlap(input,sizeof(*input),out,sizeof(*out))||
     Cod1ModelStringOverlap(map,sizeof(*map),out,sizeof(*out)))return 0;
  GscNodeScriptRef empty={0};
- return locomotion_vm_execute(r,input,map,source,out,0,0,0,empty);
+ return locomotion_vm_execute(r,input,map,source,out,0,0,0,empty,NULL);
 }
 
 GscLocomotionRun gsc_runtime_owned_locomotion_main(GscRuntime*r){
  GscLocomotionRun result={0};
  GscLocomotionRequest request=gsc_session_take_locomotion(r);
  if(request.actor.serial&&locomotion_vm_available(r,request.source))
-  result.ok=locomotion_vm_execute(r,&request.actor,&request.map,request.source,&result.run,1,request.retainedSelection,request.turretMain,request.traverse);
+  result.ok=locomotion_vm_execute(r,&request.actor,&request.map,request.source,&result.run,1,request.retainedSelection,request.turretMain,request.traverse,
+      request.source==GSC_MAP_CUSTOM?&request.custom:NULL);
  return result;
 }
