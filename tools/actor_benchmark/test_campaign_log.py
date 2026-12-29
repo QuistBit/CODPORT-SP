@@ -172,6 +172,37 @@ class ConsoleTimingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse(data.replace(b"SWAP PARACHUTES", b"no marker"), deployment=True)
 
+    def test_clock_outliers_preserve_alignment_and_signed_differences(self):
+        def sample(row, cpu, cycles):
+            return row.rstrip() + f" thread_100ns={cpu} thread_cycles={cycles}\n".encode()
+
+        data = (sample(tick(1000, 400000), 3900000, 99999) +
+                sample(frame(1000, 1), 0, 0) +
+                sample(frame(1000, 2), 312500, 101) +
+                sample(tick(1050, 250000), 0, -1) +
+                sample(tick(1100, 500000), -1, 9090) +
+                sample(tick(1150, 900000), 0, 11))
+        q = parse(data, stop=1150)["observed"]
+        t = q["clock_outliers"]["ticks"]
+        self.assertEqual((t["observed"], t["missing_cpu"]), (2, 1))
+        self.assertEqual([v["time_ms"] for v in t["longest"]], [1100, 1000, 1050])
+        self.assertIsNone(t["longest"][0]["wall_minus_cpu_ms"])
+        self.assertEqual(t["longest"][0]["thread_cycles"], 9090)
+        self.assertEqual(t["longest"][1]["thread_cpu_ms"], 390)
+        self.assertEqual(t["longest"][1]["wall_minus_cpu_ms"], 10)
+        self.assertEqual(t["largest_difference"][0]["time_ms"], 1050)
+        self.assertIsNone(t["largest_difference"][0]["thread_cycles"])
+        self.assertEqual(t["wall_minus_cpu_ms"]["sum"], 260)
+        f = q["clock_outliers"]["frames"]
+        self.assertEqual([v["frame"] for v in f["longest"]], [1, 2])
+        self.assertEqual(f["longest"][0]["thread_cycles"], 0)
+        self.assertAlmostEqual(f["longest"][1]["wall_minus_cpu_ms"], -13.749875)
+        self.assertEqual(f["wall_minus_cpu_ms"]["n"], 2)
+        q = parse(sample(tick(1000), -1, 4))["observed"]["clock_outliers"]["ticks"]
+        self.assertIsNone(q["wall_minus_cpu_ms"])
+        self.assertEqual(q["largest_difference"], [])
+        self.assertNotIn("clock_outliers", parse(tick(1000))["observed"])
+
     def test_load_selection(self):
         second = tick(1000, total=7000)
         data = tick(1000) + tick(1050) + tick(1100, name="training") + second

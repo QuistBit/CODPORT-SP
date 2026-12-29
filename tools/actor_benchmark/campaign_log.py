@@ -220,6 +220,36 @@ def thread_distribution(series):
     return out
 
 
+def clock_outliers(rows, series, server, limit=5):
+    """Keep elapsed time, CPU and cycles from the same observation.
+
+    A signed residual is not a measurement of a specific wait. CPU clocks
+    may advance in quanta larger than one tick, including after a zero.
+    Never combine the two clocks by subtracting unrelated percentiles.
+    """
+    require(len(rows) == len(series) and limit > 0, "counter alignment")
+    samples = []
+    paired = []
+    for row, counters in zip(rows, series):
+        cpu, cycles = counters
+        item = dict(time_ms=row[0], wall_ms=row[1] * .001,
+                    thread_cpu_ms=cpu * .0001 if cpu >= 0 else None,
+                    thread_cycles=cycles if cycles >= 0 else None,
+                    wall_minus_cpu_ms=None)
+        if server:
+            item.update(step_ms=row[2], split=bool(row[5]))
+        else:
+            item.update(frame=row[2])
+        if cpu >= 0:
+            item["wall_minus_cpu_ms"] = (row[1] * 10 - cpu) * .0001
+            paired.append(item)
+        samples.append(item)
+    return dict(observed=len(paired), missing_cpu=len(samples)-len(paired),
+                wall_minus_cpu_ms=stats([p["wall_minus_cpu_ms"] for p in paired]),
+                longest=sorted(samples, key=lambda p: -p["wall_ms"])[:limit],
+                largest_difference=sorted(paired, key=lambda p: -p["wall_minus_cpu_ms"])[:limit])
+
+
 def phase_counts(rows, clocks, step, period):
     """Match complete cycles from the left edge, using absolute map time."""
     require(isinstance(period, int) and not isinstance(period, bool) and
@@ -263,6 +293,8 @@ def interval(record, start, stop, period=None):
         counts = thread_distribution(series)
         if counts:
             result["thread_"+key] = counts
+            result.setdefault("clock_outliers", {})[key] = clock_outliers(
+                ticks if key == "ticks" else frames, series, key == "ticks")
         if key == "ticks" and period is not None:
             result["tick_phases"] = phase_counts(ticks, series, step, period)
     return result
