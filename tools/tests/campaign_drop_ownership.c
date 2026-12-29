@@ -172,7 +172,11 @@ int main(int argc,char **argv){
         snapshot_drop(1);
         CHECK(reads==original_reads&&probes==4);
         CHECK(before.entity_car==12&&before.calls==16);
-        CHECK(witness.entity_car==7&&witness.covered==7&&witness.calls==16);
+        CHECK(witness.entity_car==5&&witness.covered==5&&witness.calls==16);
+        /* Exact CAR at entry, before/after allocation, after linking and at
+         * release. Check both the logical requests and actual live scans. */
+        CHECK(witness.car_points==((1u<<4)|(1u<<8)|(1u<<9)|(1u<<11)|(1u<<15)));
+        CHECK(before.definitions==13u*CW_Count()&&witness.definitions==6u*CW_Count());
         CHECK(witness.spawns==1&&witness.links==1&&!witness.rollback);
         if(!selected||!strcmp(CW_Get(k-1)->name,"fg42")){
             selected=k;budget=reads-4;reads_before=reads;
@@ -210,6 +214,18 @@ int main(int argc,char **argv){
         CHECK(!sample(OLD,selected,NULL,0,0,0,0,i));before=witness;
         CHECK(!sample(PUBLISHED,selected,NULL,0,0,0,0,i));compare(&before);
     }
+    /* All four private model reads remain ordered. A provider violating
+     * the contract must not publish changed bytes to Spawn or to the caller. */
+    for(int i=1;i<=4;i++){
+        int after_link=i>2;
+        CHECK(!sample(PUBLISHED,selected,NULL,0,0,0,0,budget+i));
+        CHECK(witness.calls==(after_link?15:8));
+        CHECK(witness.spawns==after_link&&witness.links==after_link&&witness.rollback==after_link);
+    }
+    CHECK(!sample(PUBLISHED,selected,NULL,UNCOVERED_BEFORE_LINK,0,0,0,0));
+    CHECK(witness.calls==11&&witness.spawns==1&&!witness.links&&witness.rollback==1);
+    CHECK(!sample(PUBLISHED,selected,NULL,UNCOVERED_BEFORE_MODEL,0,0,0,0));
+    CHECK(witness.calls==13&&witness.spawns==1&&witness.links==1&&witness.rollback==1);
     for(int reason=SPAWN_BYTES;reason<=RAW_MODEL;++reason){
         if(reason==ALIAS_PRIVATE||reason==REENTER_READ)continue;
         int accept=reason==LINK_REPRIME||reason==SPAWN_REVOKE||reason==LINK_REVOKE;
@@ -218,6 +234,12 @@ int main(int argc,char **argv){
             CHECK(!sample(UNKNOWN,selected,NULL,reason,0,0,0,0));continue;
         }
         CHECK(sample(PUBLISHED,selected,NULL,reason,0,0,0,0)==accept);
+        if(reason==SPAWN_BYTES||reason==SPAWN_ROOT||reason==SPAWN_CACHE)
+            CHECK(witness.calls==9&&!witness.links&&witness.rollback==1);
+        if(reason==LINK_BYTES||reason==LINK_TOKEN||reason==LINK_TABLE)
+            CHECK(witness.calls==11&&witness.links==1&&witness.rollback==1);
+        if(reason==SPAWN_REVOKE)CHECK(witness.entity_car==9);
+        if(reason==LINK_REVOKE)CHECK(witness.entity_car==8);
         if(reason==LINK_REALLOCATED)CHECK(!witness.rollback);
         if(reason==LINK_TABLE)continue;
         before=witness;
@@ -234,7 +256,7 @@ int main(int argc,char **argv){
     CHECK(sample(UNKNOWN,selected,NULL,0,0,2,0,0) && !witness.allocations);compare(&before);
     printf("48 rows, %d linked, %d inventory spawns, %d checks (%d refusals), %d imports\n",
            linked,spawns,total_cases,rejected,reads_before);
-    printf("ordered callbacks 16, exact CAR scopes 6+12 -> 4+7, no temporary allocations\n");
+    printf("ordered callbacks 16, exact CAR scopes 6+12 -> 4+5, no temporary allocations\n");
     reset_trial(LEGACY,0,0);reset_trial(WORLD,1,0);
     for(int stage=2;stage<=3;stage++){
         reset_trial(PUBLISHED,stage,0);reset_trial(UNKNOWN,stage,0);reset_trial(WORLD,stage,0);

@@ -9,6 +9,17 @@
 #include <math.h>
 #include <setjmp.h>
 #include "g_local.h"
+/* Count the exact per-definition comparisons, including CAR_Build hits.
+ * The registration translation unit keeps its own independent image. */
+#include "bg_cod1_weapon_image.h"
+static unsigned definitionReads;
+static int countedDefinition(const c1CWImage_t *image,const cwDef_t *live){
+    ++definitionReads;
+    return C1CWI_Equal(image,live);
+}
+#define C1CWI_Equal countedDefinition
+#include "bg_cod1_ammo_registry.h"
+#undef C1CWI_Equal
 #include "g_cod1_dropped_item.h"
 #include "gsc_host/g_cod1_drop_registration.h"
 #include "bg_cod1_inventory.h"
@@ -37,7 +48,9 @@ static int DropActorStorage(const void *p,size_t n){
     return CAR_Overlap(p,n,cod1ActorByEntity,sizeof(cod1ActorByEntity));
 }
 static int DropActorScopeRead(int *covered){
-    if(covered)*covered=witness.mode!=ALIASED;
+    if(covered)*covered=witness.mode!=ALIASED &&
+        !(witness.fault==UNCOVERED_BEFORE_LINK && witness.calls==10) &&
+        !(witness.fault==UNCOVERED_BEFORE_MODEL && witness.calls==12);
     return 1;
 }
 static int current(void *unused){(void)unused;return 1;}
@@ -47,6 +60,13 @@ static int DropActorProfileCurrent(int *native,int covered){
     CHECK(cod1DropCall.busy && cod1DropCall.checking);
     *native=covered && witness.mode!=UNKNOWN && witness.mode!=WORLD;
     if(n==witness.fail_callback)return 0;
+    if((n==11 && witness.fault==UNCOVERED_BEFORE_LINK) ||
+       (n==13 && witness.fault==UNCOVERED_BEFORE_MODEL)){
+        /* The new queue read lost coverage. Require a fresh CAR before a
+         * callback that changes an unrelated byte without a revision bump. */
+        CHECK(!*native&&(witness.car_points&(1u<<(n-1))));
+        change_source(RAW_CHANGED);
+    }
     if(witness.fault==QUEUE_CHANGED && n==9){
         CHECK(!*native&&cod1DropCall.queuePinned);
         g_entities[0].r.currentOrigin[0]++;
@@ -61,6 +81,7 @@ static int DropActorProfileCurrent(int *native,int covered){
 }
 static int entity_car(const cod1AmmoRegistryReceipt_t *table){
     ++witness.entity_car;
+    if((unsigned)witness.calls<32)witness.car_points|=1u<<witness.calls;
     CHECK(cod1DropCall.publication&&cod1DropCall.publication->table==table);
     if(cod1DropCall.publication->typed)++witness.covered;
     return CAR_Current(table);
@@ -214,6 +235,7 @@ int run_drop(int selected,int only_row,cod1WeaponRegistrationRow_t *row){
     GscEntityRef ref,unchanged;
     int ok;
     CHECK(!cod1DropCall.busy && !cod1DropCall.publication);
+    definitionReads=0;
     begin_case(selected);
     if(only_row)ok=read_one(selected,row);
     else{
@@ -234,6 +256,7 @@ int run_drop(int selected,int only_row,cod1WeaponRegistrationRow_t *row){
             witness.clip=g_entities[1].cod1DropClip;witness.reserve=g_entities[1].cod1DropReserve;
         }else CHECK(!memcmp(&ref,&unchanged,sizeof(ref)));
     }
+    witness.definitions=definitionReads;
     CHECK(!cod1DropCall.busy&&!cod1DropCall.publication&&!G_Cod1PendingDropPublication());
     CHECK(witness.allocations==witness.frees+(witness.fail_allocation>0 &&
           witness.fail_allocation<=witness.allocations));

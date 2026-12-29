@@ -241,7 +241,29 @@ static int DropModelCurrent(const C1DroppedRow *r) {
     return DropReadModel(r,NULL);
 }
 static void DropApply(C1DroppedRow*r,const c1dfState*s){gentity_t*e=g_entities+r->ref.slot;r->state=*s;e->s.pos.trType=DropKind(s->kind);e->s.pos.trTime=s->time;e->s.pos.trDuration=0;memcpy(e->s.pos.trBase,s->base,12);memcpy(e->s.pos.trDelta,s->delta,12);memcpy(e->r.currentOrigin,s->origin,12);memcpy(e->s.origin,s->origin,12);e->s.apos.trType=DropKind(s->angularKind);e->s.apos.trTime=s->angularTime;e->s.apos.trDuration=0;memcpy(e->s.apos.trBase,s->angularBase,12);memcpy(e->s.apos.trDelta,s->angularDelta,12);memcpy(e->r.currentAngles,s->angles,12);memcpy(e->s.angles,s->angles,12);e->s.groundEntityNum=DropPortId(s->ground);cod1DropCall.before=*e;}
-static int DropLink(void*u,const c1dfState*s){C1DroppedRow*r=u;gentity_t after;if(!DropFence(NULL)||!DropBody(r))return 0;DropApply(r,s);trap_LinkEntity(g_entities+r->ref.slot);if(!G_Cod1EntitySameAllocation(&r->ref))return 0;after=g_entities[r->ref.slot];after.r.linked=cod1DropCall.before.r.linked;after.r.linkcount=cod1DropCall.before.r.linkcount;memcpy(after.r.absmin,cod1DropCall.before.r.absmin,12);memcpy(after.r.absmax,cod1DropCall.before.r.absmax,12);if(memcmp(&after,&cod1DropCall.before,sizeof(after)))return 0;cod1DropCall.before=g_entities[r->ref.slot];return DropFence(NULL)&&DropBody(r)&&g_entities[r->ref.slot].r.linked;}
+/* Only Spawn can supply an adjacent, typed CAR proof. Queue staging
+ * writes the new entity and GAME's own drop rows, never a weapon definition
+ * or the private table. Keep the full Actor, queue, body and owner checks.
+ * Physics calls DropLink without a proof. No proof crosses LinkEntity. */
+static int DropLinkRead(C1DroppedRow *r,const c1dfState *s,const cod1DropPublication_t **prior){
+    gentity_t after;
+    if(!DropFenceRead(prior,NULL)||!DropBody(r))return 0;
+    DropApply(r,s);
+    if(prior)*prior=NULL;
+    trap_LinkEntity(g_entities+r->ref.slot);
+    if(!G_Cod1EntitySameAllocation(&r->ref))return 0;
+    after=g_entities[r->ref.slot];
+    after.r.linked=cod1DropCall.before.r.linked;
+    after.r.linkcount=cod1DropCall.before.r.linkcount;
+    memcpy(after.r.absmin,cod1DropCall.before.r.absmin,12);
+    memcpy(after.r.absmax,cod1DropCall.before.r.absmax,12);
+    if(memcmp(&after,&cod1DropCall.before,sizeof(after)))return 0;
+    cod1DropCall.before=g_entities[r->ref.slot];
+    /* Revalidate all bytes after the import. Only a fresh native read
+     * may feed the immediately following private model validation. */
+    return DropFenceRead(prior,NULL)&&DropBody(r)&&g_entities[r->ref.slot].r.linked;
+}
+static int DropLink(void *u,const c1dfState *s){return DropLinkRead(u,s,NULL);}
 static int DropTrace(void*u,int capsule,const float start[3],const float mins[3],const float maxs[3],const float end[3],int pass,unsigned mask,c1dfTrace*out){cod1SpatialTraceQuery_t q;trace_t tr;int id=DropPortId(pass),status;(void)u;if(!capsule||id<0||!DropFence(NULL))return 0;memset(&q,0,sizeof(q));q.version=COD1_SPATIAL_VERSION;q.bytes=sizeof(q);memcpy(q.start,start,12);memcpy(q.end,end,12);memcpy(q.mins,mins,12);memcpy(q.maxs,maxs,12);q.passEntity[0]=id;q.passEntity[1]=ENTITYNUM_NONE;q.contentsMask=mask;status=trap_Cod1SpatialCapsuleTrace(&q,&tr);if(status!=COD1_SPATIAL_OK||!DropFence(NULL)||!isfinite(tr.fraction)||tr.fraction<0||tr.fraction>1||!LiveItemFinite(tr.endpos)||!LiveItemFinite(tr.plane.normal)||DropNativeId(tr.entityNum)<0)return 0;out->fraction=tr.fraction;memcpy(out->end,tr.endpos,12);memcpy(out->normal,tr.plane.normal,12);out->ground=DropNativeId(tr.entityNum);out->startsolid=tr.startsolid?1:0;return 1;}
 static int DropContents(void*u,const float p[3],int pass,unsigned mask,int*out){int result;(void)u;if(pass!=-1||mask!=0x80000000u||!DropFence(NULL))return 0;result=trap_PointContents(p,-1);if(!DropFence(NULL))return 0;*out=(uint32_t)result&mask;return 1;}
 static int DropRemove(void*u,c1dfState*s){C1DroppedRow*r=u;GscEntityRef ref=r->ref;if(!DropFence(NULL)||!DropBody(r))return 0;cod1DropCall.hasItem=0;G_FreeEntity(g_entities+ref.slot);if(G_Cod1EntitySameAllocation(&ref))return 0;memset(r,0,sizeof(*r));s->alive=0;return DropFence(NULL);}
@@ -364,15 +386,25 @@ int G_Cod1DroppedItemSpawn(const cod1DroppedItemRequest_t*input,GscEntityRef*out
  for(i=1;i<bg_numItems;i++)if(bg_itemlist[i].giType==IT_WEAPON&&bg_itemlist[i].giTag==wp){if(item!=-1)goto done;item=i;}if(item<1||item>=MAX_ITEMS)goto done;
  staged.itemIndex=item;staged.wp=wp;staged.cwIndex=q.cwIndex;staged.definitionHash=def->hash;staged.reserve=q.reserve;staged.clip=q.clip;if(!DropReadModel(&staged,&prior))goto done;
  if(!G_Cod1EntityCapture(g_entities,&cod1DropCall.player))goto done;memcpy(cod1DropCall.playerOrigin,g_entities[0].r.currentOrigin,12);memcpy(cod1DropCall.queueRefs,cod1Drops.queue,sizeof(cod1Drops.queue));memset(queue,0,sizeof(queue));for(i=0;i<32;i++){GscEntityRef old=cod1Drops.queue[i];if(!old.epoch)continue;queue[i].entity=old.slot;queue[i].inuse=G_Cod1EntitySameAllocation(&old)?1:0;cod1DropCall.queueAlive[i]=queue[i].inuse;if(queue[i].inuse){memcpy(queue[i].origin,g_entities[old.slot].r.currentOrigin,12);memcpy(cod1DropCall.queueOrigins[i],queue[i].origin,12);}}cod1DropCall.queuePinned=1;if(!g_entities[0].inuse||!C1DQ_Plan(queue,g_entities[0].r.currentOrigin,level.time,&plan)||!DropFence(NULL)||level.num_entities>ENTITYNUM_MAX_NORMAL||(level.num_entities==ENTITYNUM_MAX_NORMAL&&!G_EntitiesFree()))goto done;
- /* The pure weapon/queue reads end here. Never use an inherited read
-  * across allocation, a queue mutation, entity publication or linking. */
+ /* G_Spawn may reenter. Discard the model-read proof, then require a fresh
+  * full check before touching a queue slot. Only the CAR proof can be shared
+  * through the following private writes up to the initial link. */
  prior=NULL;
  DropActorReadEnd();
- e=G_Spawn();if(!G_Cod1EntityCapture(e,&ref))goto done;if(level.num_entities!=cod1DropCall.count&&(ref.slot!=(unsigned)cod1DropCall.count||level.num_entities!=cod1DropCall.count+1))goto done;cod1DropCall.count=level.num_entities;cod1DropCall.hasItem=1;cod1DropCall.ref=ref;cod1DropCall.before=*e;if(!DropFence(NULL)||e->client||e->r.bmodel||e->neverFree||cod1ActorByEntity[ref.slot])goto done;
+ e=G_Spawn();
+ if(!G_Cod1EntityCapture(e,&ref))goto done;
+ if(level.num_entities!=cod1DropCall.count&&
+    (ref.slot!=(unsigned)cod1DropCall.count||level.num_entities!=cod1DropCall.count+1))goto done;
+ cod1DropCall.count=level.num_entities;cod1DropCall.hasItem=1;
+ cod1DropCall.ref=ref;cod1DropCall.before=*e;
+ if(!DropFenceRead(&prior,NULL)||e->client||e->r.bmodel||e->neverFree||cod1ActorByEntity[ref.slot])goto done;
  if(plan.evictEntity){GscEntityRef old=cod1Drops.queue[plan.slot];if(!G_Cod1EntitySameAllocation(&old)||!DropBody(cod1Drops.rows+old.slot))goto done;g_entities[old.slot].think=G_FreeEntity;g_entities[old.slot].nextthink=plan.nextThink;}
  cod1DropCall.queuePinned=0;row=cod1Drops.rows+ref.slot;*row=staged;row->ref=ref;row->state.alive=1;row->state.kind=5;row->state.ground=0;row->state.time=level.time;row->state.angularKind=q.angular?2:0;row->state.angularTime=q.angular?level.time:0;row->state.number=ref.slot;row->state.owner=2047;row->state.flags=16;row->state.weapon=1;for(j=0;j<3;j++){row->state.base[j]=row->state.origin[j]=q.origin[j];row->state.delta[j]=q.velocity[j];row->state.angles[j]=row->state.angularBase[j]=q.angles[j];row->state.angularDelta[j]=q.angular?q.angularDelta[j]:0;row->state.mins[j]=-C1DM_RADIUS;row->state.maxs[j]=C1DM_RADIUS;}
  e->classname=row->classname;e->item=bg_itemlist+item;e->s.eType=ET_ITEM;e->s.modelindex=item;e->s.modelindex2=row->modelSlot;e->s.otherEntityNum2=1;e->s.eFlags&=~(EF_NODRAW|EF_SPINNING);e->flags=FL_DROPPED_ITEM;e->r.svFlags=SVF_USE_CURRENT_ORIGIN;e->r.contents=CONTENTS_TRIGGER|CONTENTS_ITEM;e->r.ownerNum=ENTITYNUM_NONE;memcpy(e->r.mins,row->state.mins,12);memcpy(e->r.maxs,row->state.maxs,12);e->touch=Touch_Item_Auto;e->use=NULL;e->think=NULL;e->nextthink=0;e->physicsObject=qfalse;e->physicsBounce=0;e->cod1DroppedAmmo=qtrue;e->count=q.reserve;e->cod1DropClip=q.clip<0?0:q.clip;e->cod1DropReserve=q.reserve<0?0:q.reserve;e->cod1DropOwner=ENTITYNUM_NONE;e->cod1DropOwnerUntil=0;e->active=qtrue;DropApply(row,&row->state);cod1Drops.queue[plan.slot]=ref;
- if(!DropBody(row)||!DropLink(row,&row->state)||!DropReadModel(row,&prior)||!DropFence(NULL)||!DropBuffers(input,sizeof(*input),out,sizeof(*out),error,cap))goto done;*out=ref;ok=1;
+ if(!DropBody(row)||!DropLinkRead(row,&row->state,&prior)||
+    !DropReadModel(row,&prior)||!DropFence(NULL)||
+    !DropBuffers(input,sizeof(*input),out,sizeof(*out),error,cap))goto done;
+ *out=ref;ok=1;
  done:if(!ok&&ref.epoch&&G_Cod1EntitySameAllocation(&ref)){cod1DropCall.hasItem=0;G_FreeEntity(g_entities+ref.slot);if(row&&LiveItemRefEqual(&row->ref,&ref))memset(row,0,sizeof(*row));}DropEnd();return ok;
 }
 

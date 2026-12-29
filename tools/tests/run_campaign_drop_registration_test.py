@@ -22,6 +22,7 @@ typedef struct {
     int mode, fail_callback, fault, fail_allocation;
     int calls, covered, allocations, frees, entity_car, spawns, links, rollback;
     int registered, material, effective_weapon, clip, reserve, ammo_draws;
+    unsigned car_points, definitions;
     size_t bytes;
     unsigned order[1024],events;
 } DropChecks;
@@ -33,7 +34,7 @@ enum {
     SPAWN_REVOKE, LINK_REVOKE, ALIAS_PRIVATE, REENTER_READ, STALE_READER,
     SESSION_CLOCK, RAW_CHANGED, REENTER_SPAWN, BAD_REQUEST, OWNER_CHANGED,
     QUEUE_CHANGED, LINK_REFUSED, LINK_REALLOCATED, RAW_REVISION, RAW_MODEL, WORLD_PRECACHE, WORLD_RESOLVE, WORLD_REFUSED,
-    RESET_REGISTER, RESET_WORLD, RESET_SPAWN, RESET_LINK
+    RESET_REGISTER, RESET_WORLD, RESET_SPAWN, RESET_LINK, UNCOVERED_BEFORE_LINK, UNCOVERED_BEFORE_MODEL
 };
 extern DropChecks witness;
 static void event(unsigned code) {
@@ -131,7 +132,8 @@ def emit(path):
     code += function(items, "void G_Cod1DroppedItemsReset(")
     code += items[items.index("static int DropNativeId("):items.index("static int ExchangeBody(")]
     for signature in ("static int DropReadModel(", "static void DropApply(",
-                      "static int DropLink(", "static void DropOwnRegistry(", "static int DropReadRegistration(",
+                      "static int DropLinkRead(", "static int DropLink(", "static void DropOwnRegistry(",
+                      "static int DropReadRegistration(",
                       "static int DropWorldModel(", "static int DropResolveModel(",
                       "int G_Cod1DroppedItemSpawn("):
         code += function(items, signature)
