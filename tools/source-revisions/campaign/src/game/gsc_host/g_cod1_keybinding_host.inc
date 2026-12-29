@@ -61,7 +61,7 @@ static int GscTestKeyBindingQuery(void *user,uint64_t id,int now,GscKeyBindingRe
         G_Cod1BindingPauseCompletion(epoch)!=pause)goto refuse;}
     *query=result;gscTestKeyBindingBusy=0;return 1;
 refuse:
-    G_Printf("[GSC binding] GAME refused %s time=%d logical=%d pause=%d GAME=E0740 abi=%u\n",
+    G_Printf("[GSC binding] GAME refused %s time=%d logical=%d pause=%d GAME=E0741 abi=%u\n",
              why,hostTime,now,pause!=0,pause?COD1_KEYBINDING_STARTUP_ABI:COD1_KEYBINDING_WIRE_ABI);
     gscTestKeyBindingBusy=0;GscTestError(error,capacity,why);return 0;
 }
