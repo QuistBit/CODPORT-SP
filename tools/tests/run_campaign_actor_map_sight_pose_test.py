@@ -245,7 +245,27 @@ def build(poison):
     host = source("game/gsc_host/g_cod1_actor_generic_host.inc")
     count = next(line for line in host.splitlines() if line.startswith("#define C1GA_COUNT "))
     pose = function(source("game/gsc_host/g_cod1_actor_map_sight_pose.inc"), "ActorMapSightPose")
+    assert "bank.count=0;" in pose and "memset(&bank,0,sizeof(bank))" not in pose
+    assert pose.index("bank.count>=C1AST14_LEAVES") < pose.index("memset(bank.map[bank.count]")
     if poison:
+        # Keep every unissued byte poisoned. On source 3 the tail of each
+        # issued map still matches a previously zeroed full bank.
+        boundary = " if(!bank.count){"
+        check = """
+ if(c->sourcePose==3){
+  for(unsigned k=0;k<bank.count;++k){
+   assert(bank.clip[k]);
+   for(unsigned j=bank.clip[k]->bones;j<128;++j)assert(!bank.map[k][j]);
+  }
+  for(unsigned k=bank.count;k<C1AST14_LEAVES;++k){
+   for(unsigned j=0;j<128;++j)assert(bank.map[k][j]==0xcd);
+   const unsigned char*p=(const unsigned char*)(bank.clip+k);
+   for(unsigned j=0;j<sizeof(*bank.clip);++j)assert(p[j]==0xcd);
+  }
+ }
+"""
+        assert pose.count(boundary) == 1
+        pose = pose.replace(boundary, check + boundary)
         declaration = " c1ast14Bank_t bank;"
         assert pose.count(declaration) == 1
         pose = pose.replace(declaration, declaration + "\n memset(&bank,0xcd,sizeof(bank));")

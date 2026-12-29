@@ -122,8 +122,10 @@ static int ActorMapSightPose(C1FActorTagCall*c,C1FActorTagResource*r,
   * A sight leaf uses only the local ActorSightClip and ActorMapClipRead
   * between bindings. No index may survive a call into an owner callback. */
  walk.owner=NULL;
- if(c->sourcePose==2)bank.count=0;
- else memset(&bank,0,sizeof(bank));
+ /* No bank escapes this call. Only leaves below count are published.
+  * A local projection still starts every issued mapping with zeroes,
+  * including channels beyond this clip's current bone count. */
+ bank.count=0;
  memset(active,0,sizeof(active));
  bank.bones=r->full->assembly->topology.boneCount;
  if(!bank.bones||bank.bones>=128||bank.bones!=c->actorBefore.dobj.summary.boneCount)return 0;
@@ -172,8 +174,9 @@ static int ActorMapSightPose(C1FActorTagCall*c,C1FActorTagResource*r,
     if(!ActorMapLocalPoseOwned(c)||!ActorMapClipRead(i,c->actor.epoch,&read))return 0;
     clip=(const c1ab14Clip_t*)read.body;
    }else clip=ActorSightClip(c,i);
-   if(bank.count>=C1AST14_LEAVES||!clip||
-      !(binding=(c->sourcePose==2?C1ASC14_MapVisit(r->full,clip,bank.map[bank.count],&walk):
+   if(bank.count>=C1AST14_LEAVES||!clip)return 0;
+   if(c->sourcePose!=2)memset(bank.map[bank.count],0,sizeof(bank.map[bank.count]));
+   if(!(binding=(c->sourcePose==2?C1ASC14_MapVisit(r->full,clip,bank.map[bank.count],&walk):
                      C1ASC14_Map(r->full,clip,bank.map[bank.count]))))return 0;
    partial|=binding==C1ASC14_PARTIAL;
    pose->leaf=(int)bank.count;bank.clip[bank.count++]=clip;
