@@ -1231,8 +1231,8 @@ int G_Cod1LateDisconnectInputsPrivate(const void*p,size_t n){
 static int PlayerStockPrivate(const void*,size_t);
 static int ActorSightPrivate(const void*,size_t);
 int G_Cod1EntityStorageProtected(const void *pointer,size_t size) {
-    if(ActorSightPrivate(pointer,size))return 1;
     if (!size) return 0;
+    if(ActorSightPrivate(pointer,size))return 1;
     if(PlayerStockPrivate(pointer,size)||PlacedFieldProofPrivate(pointer,size)||G_Cod1Bsp592SealPrivate(pointer,size))return 1;
     if(ActorOverlap(pointer,size,scriptModelThreads,sizeof(scriptModelThreads)))return 1;
     if(ActorOverlap(pointer,size,scriptPlaying,sizeof(scriptPlaying)))return 1;

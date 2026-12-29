@@ -246,7 +246,7 @@ static void observe(int local,int scenario,int mutation,int point,Observation *s
  ok=local?ActorRoutePublishValue(&session,11,request,current,&checks):
           G_Cod1ActorRoutePublish(&session,11,&request,current,&checks,&out);
  assert(ok==!edit&&!graphBusy&&started==1&&ended==1);
- assert(aliases==(local?1:3)&&emptyAliases==(local?0:1));
+ assert(aliases==(local?1:3)&&emptyAliases==0);
  if(local||!ok)assert(!memcmp(&before,&out,sizeof(out)));
  if(!edit){
   assert(!actor->pathPlanning);
@@ -281,6 +281,13 @@ int main(void){
  C1PNActorRouteResult output;
  Observation actual;
  unsigned n=0;
+ assert(!ActorGoalPrivate(NULL,0)&&!ActorGoalPrivate(protectedStorage,0));
+ assert(ActorGoalBuffers(protectedStorage,0,protectedStorage,0,protectedStorage,0));
+ assert(!aliases&&!emptyAliases);
+ assert(ActorGoalPrivate(NULL,1)&&ActorGoalPrivate((void *)(UINTPTR_MAX-1),2));
+ assert(!aliases&&!emptyAliases);
+ assert(ActorGoalPrivate(protectedStorage+sizeof(protectedStorage)-1,1));
+ assert(aliases==1&&!emptyAliases);
  for(int i=0;i<2;++i){
   nodes[i].active=1;nodes[i].origin[0]=400.f*i;
   records[116*i+0x20]=records[116*i+0x24]=1;

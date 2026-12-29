@@ -30,7 +30,13 @@ def source():
         if child not in "".join(body.split()):
             raise RuntimeError(entry + " no longer covers " + child)
     tags = read("actor_face_tags.inc")
+    clips = read("turret_animation_bank.inc")
+    if "ActorFaceTagPublish(slot);c->stageResource=NULL;" not in tags:
+        raise RuntimeError("tag publication no longer covered")
     segments = {
+        "@EXTENT@": block(clips, "typedef struct {uintptr_t lo,hi;} TurretClipExtent;",
+                           "static TurretClipExtent cod1TurretExtent;"),
+        "@BUILD@": block(clips, "static int TurretClipRange(", "static void TurretBankReset("),
         "@RANGE@": block(read("actor_registry.inc"), "static inline int ActorOverlap(",
                          '#include "g_cod1_actor_scripted_lifecycle.inc"'),
         "@STORAGE@": block(tags, "static C1FActorTagResource *cod1FaceTagResources;",
@@ -54,7 +60,12 @@ CHECKS = r"""
 
 /* Only the storage classes and the pose provider are represented by fixtures. */
 typedef struct { unsigned char *assembly,*raw[8]; } c1ad14Resource_t;
-typedef struct Row { struct Row *next; c1ad14Resource_t *full; } C1FActorTagResource;
+@EXTENT@
+typedef struct Row {
+    struct Row *next;
+    c1ad14Resource_t *full;
+    TurretClipExtent storage;
+} C1FActorTagResource;
 typedef struct {
     unsigned serial,sourcePose,jumper;
     char copiedName[128];
@@ -75,6 +86,7 @@ gclient_t g_clients[MAX_CLIENTS];
 level_locals_t level;
 vmCvar_t g_debugMove;
 @RANGE@
+@BUILD@
 @STORAGE@
 static const void *extra;
 static unsigned inspections,acquires,releases,checks;
@@ -129,6 +141,69 @@ static struct {
     float origin[16],angles[3];
 } data,expected;
 static unsigned when,mode,cases;
+static c1ad14Resource_t installed;
+static int exactList(const void *p,size_t n){
+    C1FActorTagResource *s;
+    for(s=cod1FaceTagResources;s;s=s->next){
+        unsigned j;
+        const c1ad14Resource_t *r=s->full;
+        if(ActorOverlap(p,n,s,sizeof(*s)))return 1;
+        if(!r)continue;
+        if(ActorOverlap(p,n,r,sizeof(*r))||ActorOverlap(p,n,r->assembly,sizeof(*r->assembly)))return 1;
+        for(j=0;j<8;j++)if(ActorOverlap(p,n,r->raw[j],sizeof(*r->raw[j])))return 1;
+    }
+    return 0;
+}
+static void publishedRanges(void){
+    struct {
+        unsigned char before[16];
+        C1FActorTagResource slots[11];
+        c1ad14Resource_t info[11];
+        unsigned char contents[11][17],after[19];
+        C1FActorTagResource stage;
+        c1ad14Resource_t pending;
+    } a;
+    unsigned i,k,n;
+    unsigned char *start=(unsigned char*)&a;
+    memset(&a,0,sizeof(a));
+    for(i=0;i<11;i++){
+        a.slots[i].full=a.info+i;
+        a.info[i].assembly=a.contents[i]+8;
+        a.info[i].raw[0]=a.contents[i];
+        a.info[i].raw[7]=a.contents[i]+16;
+        ActorFaceTagPublish(a.slots+i);
+        assert(cod1FaceTagResources==a.slots+i);
+        assert(!ActorFaceTagListMayOverlap(a.slots+i,a.before,sizeof(a.before)));
+        assert(!ActorFaceTagListMayOverlap(a.slots+i,a.after,1));
+        assert(ActorFaceTagListMayOverlap(a.slots+i,a.before,sizeof(a.before)+1));
+        assert(ActorFaceTagListMayOverlap(a.slots+i,(void*)(UINTPTR_MAX-3),8));
+        for(k=0;k<sizeof(a);k++)for(n=0;n<4;n++)
+            assert(ActorFaceTagPrivate(start+k,n)==exactList(start+k,n));
+        assert(!ActorFaceTagPrivate(a.contents[i]+10,4));
+        assert(ActorFaceTagPrivate(a.contents[i]+15,2));
+        assert(ActorFaceTagPrivate(a.contents[0]+16,1));
+    }
+    /* A newly borrowed span outside the committed list must still fail. */
+    memset(&call,0,sizeof(call));cod1FaceTagOperation=&call;
+    call.stageResource=&a.stage;call.stageFull=&a.pending;
+    a.pending.raw[7]=a.after+3;call.readBuffer=a.after+9;call.readBytes=4;
+    call.models[7]=a.after+1;call.modelBytes[7]=1;
+    call.parts[7]=a.after+16;call.partBytes[7]=2;
+    assert(ActorFaceTagPrivate(&a.stage,1)&&ActorFaceTagPrivate(&a.pending,1));
+    assert(ActorFaceTagPrivate(a.after+3,1)&&ActorFaceTagPrivate(a.after+1,1));
+    assert(ActorFaceTagPrivate(a.after+12,1)&&ActorFaceTagPrivate(a.after+17,1));
+    assert(!ActorFaceTagPrivate(a.after+13,3));
+    cod1FaceTagResources=NULL;
+    assert(!ActorFaceTagPrivate(a.contents[0],1)&&ActorFaceTagPrivate(a.after+3,1));
+    cod1FaceTagOperation=NULL;
+    assert(!ActorFaceTagPrivate(a.after+3,1));
+    /* A provider without a complete prefix forces exact inspection. */
+    a.slots[0].storage.lo=a.slots[0].storage.hi=0;
+    cod1FaceTagResources=a.slots;
+    ActorFaceTagPublish(a.slots+1);
+    assert(ActorFaceTagListMayOverlap(a.slots+1,a.before,1));
+    assert(ActorFaceTagPrivate(a.contents[0],1));cod1FaceTagResources=NULL;
+}
 static const char *target;
 
 static int provider(void *ctx){
@@ -140,6 +215,9 @@ static int provider(void *ctx){
         case 2:cod1FaceTagSerial++;break;
         case 3:extra=target;break;
         case 4:call.parts[7]=(void *)target;call.partBytes[7]=1;break;
+        case 6:
+            memset(&installed,0,sizeof(installed));installed.raw[7]=(unsigned char*)target;
+            row.full=&installed;ActorFaceTagPublish(&row);break;
         case 5:assert(!G_Cod1ActorFaceTagMatrix(&data.actor,data.name,level.time,out,provider,ctx));break;
         }
     }
@@ -155,6 +233,7 @@ static void test(int world,float *origin,float *angles,int valid,int started){
         if(world)for(i=0;i<3;i++)expected.angles[i]=(float)(1+i);
     }
     inspections=acquires=releases=checks=0;
+    cod1FaceTagResources=NULL;memset(&row,0,sizeof(row));
     extra=NULL;cod1FaceTagSerial=7;
     int ok=world?G_Cod1ActorFaceTagWorld(&data.actor,data.name,level.time,origin,angles,provider,&data)
                 :G_Cod1ActorFaceTagMatrix(&data.actor,data.name,level.time,origin,provider,&data);
@@ -168,6 +247,7 @@ int main(void){
     float *out=data.origin,*angles=data.angles;
     const char *ranges[]={(char *)&data.actor,data.name,(char *)out,(char *)angles};
     int world,i,j;
+    publishedRanges();
     for(cod1NativeDObjEnabled=0;cod1NativeDObjEnabled<2;cod1NativeDObjEnabled++){
         for(world=0;world<2;world++){
             int sizes[]={sizeof(data.actor),4,world?12:64,12};
@@ -184,7 +264,7 @@ int main(void){
                 test(world,out,(float *)&cod1FaceTagSerial,0,0);
             }
             for(when=1;when<=2;when++){
-                for(mode=1;mode<=5;mode++){
+                for(mode=1;mode<=6;mode++){
                     for(i=0;i<(world?4:3);i++)for(j=0;j<sizes[i];j++){
                         target=ranges[i]+j;
                         /* Temporary pose buffers retire before world publication. */

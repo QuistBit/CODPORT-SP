@@ -19,6 +19,8 @@ typedef struct C1FActorTagResource {
  uint64_t epoch;
  cod1ActorModelComposition_t composition;
  c1ad14Resource_t *full;
+ /* Covers only this published node and its immutable successor list. */
+ TurretClipExtent storage;
  C1FaceTagBinding binding[2];
  uint64_t sourceRevision;c1asc14Cache_t sourceCache;
 } C1FActorTagResource;
@@ -119,12 +121,35 @@ static uint64_t cod1FaceTagBusy,cod1FaceTagSerial;
 static int cod1FaceTagExhausted;
 static C1FActorTagCall *cod1FaceTagOperation;
 
-static int ActorFaceTagResourcePrivate(const void *p,size_t n,const c1ad14Resource_t *r){
+static int ActorFaceTagResourceRanges(const void *p,size_t n,const c1ad14Resource_t *r,TurretClipExtent *build){
  unsigned j;
  if(!r)return 0;
- if(ActorOverlap(p,n,r,sizeof(*r))||ActorOverlap(p,n,r->assembly,sizeof(*r->assembly)))return 1;
- for(j=0;j<8;j++)if(r->raw[j]&&ActorOverlap(p,n,r->raw[j],sizeof(*r->raw[j])))return 1;
+ if(TurretClipRange(p,n,r,sizeof(*r),build)||TurretClipRange(p,n,r->assembly,sizeof(*r->assembly),build))return 1;
+ for(j=0;j<8;j++)if(r->raw[j]&&TurretClipRange(p,n,r->raw[j],sizeof(*r->raw[j]),build))return 1;
  return 0;
+}
+static int ActorFaceTagResourcePrivate(const void *p,size_t n,const c1ad14Resource_t *r){
+ return ActorFaceTagResourceRanges(p,n,r,NULL);
+}
+/* Publish only after the final provider fence. Binding caches can change
+ * inside these objects. The allocation addresses, raw slots and successor
+ * links stay fixed until ActorFaceTagReset retires the entire list. */
+static void ActorFaceTagPublish(C1FActorTagResource *slot){
+ TurretClipExtent *all=&slot->storage;
+ slot->next=cod1FaceTagResources;
+ if(slot->next){
+  *all=slot->next->storage;
+  if(!all->lo||all->lo>all->hi){all->lo=0;all->hi=UINTPTR_MAX;}
+ }else{all->lo=UINTPTR_MAX;all->hi=0;}
+ TurretClipRange(NULL,0,slot,sizeof(*slot),all);
+ ActorFaceTagResourceRanges(NULL,0,slot->full,all);
+ cod1FaceTagResources=slot;
+}
+static int ActorFaceTagListMayOverlap(const C1FActorTagResource *head,const void *p,size_t n){
+ const uintptr_t a=(uintptr_t)p;
+ if(!head)return 0;
+ if(!p||!n||n>UINTPTR_MAX-a||!head->storage.lo||head->storage.lo>head->storage.hi)return 1;
+ return !(a>head->storage.hi||(a<head->storage.lo&&n<=head->storage.lo-a));
 }
 static int ActorFaceTagPrivate(const void *p,size_t n){
  C1FActorTagCall *c=cod1FaceTagOperation;C1FActorTagResource*r;unsigned i;
@@ -134,7 +159,11 @@ static int ActorFaceTagPrivate(const void *p,size_t n){
  ActorOverlap(p,n,&cod1FaceTagSerial,sizeof(cod1FaceTagSerial))||
  ActorOverlap(p,n,&cod1FaceTagExhausted,sizeof(cod1FaceTagExhausted))||
  ActorOverlap(p,n,&cod1FaceTagOperation,sizeof(cod1FaceTagOperation)))return 1;
- for(r=cod1FaceTagResources;r;r=r->next)if(ActorOverlap(p,n,r,sizeof(*r))||ActorFaceTagResourcePrivate(p,n,r->full))return 1;
+ /* Only the committed list can be excluded. Always revisit the active
+  * operation, its staging objects and all borrowed buffers below. */
+ if(ActorFaceTagListMayOverlap(cod1FaceTagResources,p,n))
+  for(r=cod1FaceTagResources;r;r=r->next)
+   if(ActorOverlap(p,n,r,sizeof(*r))||ActorFaceTagResourcePrivate(p,n,r->full))return 1;
  if(!c)return 0;
  if(ActorOverlap(p,n,c,sizeof(*c))||ActorOverlap(p,n,c->stageResource,sizeof(*c->stageResource))||
  ActorOverlap(p,n,c->readBuffer,c->readBytes)||ActorFaceTagResourcePrivate(p,n,c->stageFull))return 1;
@@ -275,7 +304,7 @@ static C1FActorTagResource *ActorFaceTagResource(C1FActorTagCall *c){
  }
  if(!ActorFaceTagAssemble(c,input)||!ActorFaceTagFence(c)||slot->full)return NULL;
  slot->epoch=c->actor.epoch;slot->composition=c->actorBefore.modelComposition;slot->full=c->stageFull;c->stageFull=NULL;
- slot->next=cod1FaceTagResources;cod1FaceTagResources=slot;c->stageResource=NULL;return slot;
+ ActorFaceTagPublish(slot);c->stageResource=NULL;return slot;
 }
 static const c1ast14Bank_t *ActorFaceTagBank(C1FActorTagResource *model,int scripted){
  C1FaceTagBinding *binding=&model->binding[scripted!=0];

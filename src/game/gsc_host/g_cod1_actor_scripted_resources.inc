@@ -7,13 +7,33 @@ typedef struct {
  size_t stageBytes;
  c1asb14Bank_t bank;
  TurretClipExtent clipExtent[C1ASB14_COUNT];
+ TurretClipExtent published;
 } C1ScriptedResources;
 static C1ScriptedResources cod1ScriptedResources;
 #include "g_cod1_actor_jumper_resources.inc"
+/* Only called after all clip reads and the final admission checks. No
+ * callback occurs between this build and publication of bank + epoch. */
+static void ActorScriptedBuildRanges(C1ScriptedResources *r,const c1asb14Bank_t *bank){
+ unsigned i;
+ r->published.lo=UINTPTR_MAX;r->published.hi=0;
+ for(i=0;i<C1ASB14_COUNT;i++){
+  TurretClipExtent *extent=&r->clipExtent[i];
+  extent->lo=UINTPTR_MAX;extent->hi=0;
+  TurretBodyRanges(NULL,0,bank->body[i],extent);
+  TurretClipRange(NULL,0,bank->root[i],sizeof(*bank->root[i]),extent);
+  if(extent->lo<r->published.lo)r->published.lo=extent->lo;
+  if(extent->hi>r->published.hi)r->published.hi=extent->hi;
+ }
+}
 static int ActorScriptedDataPrivate(const void *p,size_t n,const C1ScriptedResources *r){
  unsigned i;
  uintptr_t address=(uintptr_t)p;
  if(!p || !n)return 0;
+ /* Keep an unpublished or staged bank on its original path. A hole
+  * inside the enclosing span still requires the exact per-clip tests. */
+ if(r==&cod1ScriptedResources && r->epoch && r->published.lo &&
+    r->published.lo<=r->published.hi && n<=UINTPTR_MAX-address &&
+    (address>r->published.hi || (address<r->published.lo && n<=r->published.lo-address)))return 0;
  for(i=0;i<C1ASB14_COUNT;i++){
   /* Only the committed bank has immutable clip allocations. The staging
    * owner remains visible to callbacks while individual clips are loaded. */
@@ -53,12 +73,7 @@ int G_Cod1ActorScriptedResourcesLoad(void){C1ScriptedResources stage,*r=&cod1Scr
    !C1ASB14_Valid(i,stage.bank.root[i],stage.bank.body[i])||!C1ANM14_Build(stage.bank.root[i],stage.bank.metadata+i))goto done;
  }
  if(r->revision!=revision||cod1EntityEpoch!=epoch||!level.spawning||!cod1EntityActive||r->busy!=epoch||r->epoch||!ActorFaceReady(epoch)||!C1ASB14_Ready(&stage.bank))goto done;
- for(i=0;i<C1ASB14_COUNT;i++){
-  TurretClipExtent *extent=&r->clipExtent[i];
-  extent->lo=UINTPTR_MAX;extent->hi=0;
-  TurretBodyRanges(NULL,0,stage.bank.body[i],extent);
-  TurretClipRange(NULL,0,stage.bank.root[i],sizeof(*stage.bank.root[i]),extent);
- }
+ ActorScriptedBuildRanges(r,&stage.bank);
  r->bank=stage.bank;memset(&stage.bank,0,sizeof(stage.bank));r->epoch=epoch;ok=1;
  done:C1ASB14_Free(&stage.bank);r->stage=NULL;r->stageBytes=0;if(r->busy==epoch)r->busy=0;return ok;
 }

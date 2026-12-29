@@ -2,7 +2,10 @@ int TrainingJumperExitNode(const GscEntityRef *,uint64_t,const GscNodeRef *);
 #include "../g_cod1_node_host.h"
 static int cod1ActorGoalBusy,cod1ActorGoalCancelled;
 static int ActorGoalPrivate(const void *p,size_t n) {
-    return (n&&(!p||n>UINTPTR_MAX-(uintptr_t)p))||
+    /* Optional output and error spans have no bytes to own. No overlap
+     * predicate accepts an empty span, including the live sight readers. */
+    if(!n)return 0;
+    return !p||n>UINTPTR_MAX-(uintptr_t)p||
         ActorOverlap(p,n,cod1Actors,sizeof(cod1Actors))||ActorOverlap(p,n,cod1Sentients,sizeof(cod1Sentients))||
         ActorOverlap(p,n,g_entities,sizeof(g_entities))||ActorOverlap(p,n,g_clients,sizeof(g_clients))||
         ActorOverlap(p,n,&level,sizeof(level))||ActorOverlap(p,n,&cod1ActorGoalBusy,sizeof(cod1ActorGoalBusy))||

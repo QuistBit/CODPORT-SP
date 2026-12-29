@@ -45,6 +45,55 @@ static void Ends(const void *p,size_t n,int expected){
     Spans(p,0,0);
 }
 
+static void FixedOwners(void){
+    uint64_t saved=cod1GenericLookEpoch;
+    const void *low=(const void *)(uintptr_t)1;
+    unsigned char external[8]={0};
+    cod1GenericLookEpoch=0;
+    cod1GenericFixedExtent.lo=UINTPTR_MAX;cod1GenericFixedExtent.hi=0;
+    ActorGenericFixedRanges(NULL,0,&cod1GenericFixedExtent);
+    CHECK(cod1GenericFixedExtent.lo>1&&cod1GenericFixedExtent.hi>=cod1GenericFixedExtent.lo);
+    resourceCounts.clipRange=0;
+    CHECK(!ActorGenericFixedRanges(low,1,NULL)&&resourceCounts.clipRange==20);
+    cod1GenericLookEpoch=77;
+    resourceCounts.clipRange=0;
+    CHECK(!ActorGenericFixedRanges(low,1,NULL)&&!resourceCounts.clipRange);
+    CHECK(!ActorGenericFixedRanges((const void*)(UINTPTR_MAX-2),4,NULL)&&resourceCounts.clipRange==20);
+    CHECK(!ActorGenericFixedRanges(low,cod1GenericFixedExtent.lo-1,NULL));
+    CHECK(ActorGenericFixedRanges(low,cod1GenericFixedExtent.lo,NULL));
+    CHECK(ActorGenericFixedRanges((void*)cod1GenericFixedExtent.hi,1,NULL));
+    Ends(&cod1GenericMGMap,sizeof(cod1GenericMGMap),1);
+    Ends(&cod1GenericClipExtent,sizeof(cod1GenericClipExtent),1);
+    Ends(&cod1GenericActors,sizeof(cod1GenericActors),1);
+    Ends(&cod1ActorXAnim,sizeof(cod1ActorXAnim),1);
+    Ends(&cod1GenericUnmountedBank,sizeof(cod1GenericUnmountedBank),1);
+    Ends(&cod1GenericLookEpoch,sizeof(cod1GenericLookEpoch),1);
+    Ends(&cod1GenericLookBusy,sizeof(cod1GenericLookBusy),1);
+    Ends(&cod1GenericLookRevision,sizeof(cod1GenericLookRevision),1);
+    Ends(&cod1GenericSourceOrder,sizeof(cod1GenericSourceOrder),1);
+    Ends(&cod1GenericTopology,sizeof(cod1GenericTopology),1);
+    Ends(&cod1GenericDefinitions,sizeof(cod1GenericDefinitions),1);
+    Ends(&cod1GenericNames,sizeof(cod1GenericNames),1);
+    Ends(&cod1GenericEpoch,sizeof(cod1GenericEpoch),1);
+    Ends(&cod1GenericMapOwner,sizeof(cod1GenericMapOwner),1);
+    Ends(&cod1GenericMapPeer,sizeof(cod1GenericMapPeer),1);
+    Ends(&cod1PlacedBankBusy,sizeof(cod1PlacedBankBusy),1);
+    Ends(&cod1GenericReceipt,sizeof(cod1GenericReceipt),1);
+    Ends(&cod1GenericNotifyIdentity,sizeof(cod1GenericNotifyIdentity),1);
+    Ends(&cod1GenericOperation,sizeof(cod1GenericOperation),1);
+    Ends(&cod1GenericFixedExtent,sizeof(cod1GenericFixedExtent),1);
+    /* The operation structure has a fixed address. Its active span changes. */
+    CHECK(!cod1GenericOperation.stage&&!cod1GenericOperation.bytes);
+    Spans(external,1,0);
+    cod1GenericOperation.stage=external;cod1GenericOperation.bytes=2;
+    Spans(external,1,1);Spans(external+2,1,0);
+    cod1GenericOperation.stage=external+2;
+    Spans(external,1,0);Spans(external+2,1,1);
+    cod1GenericOperation.stage=NULL;cod1GenericOperation.bytes=0;
+    Spans(external+2,1,0);
+    cod1GenericLookEpoch=saved;
+}
+
 int main(void){
     static ActorCloneBlock45 retained,deferred;
     static uint16_t extraSlots[9];
@@ -55,6 +104,7 @@ int main(void){
     c1XAnimTree_t *other=cod1MapTrees.other+C1MAP_OTHER_COUNT-1;
     ResourceSetup(COD1_ACTOR_CAPACITY,0,0);
     resourceObserve=0;
+    FixedOwners();
     other->count=9;other->capacity=6;
     other->slots=extraSlots;other->rows=extraRows;
     cod1MapTrees.deferred[COD1_ACTOR_CAPACITY-1].nodes=deferred.nodes;
@@ -124,7 +174,11 @@ def build(directory, asan):
         "static cod1ActorBankOwner_t cod1GenericMapOwner;", "static uint64_t cod1GenericMapPeer;",
         "static int cod1PlacedBankBusy;"))]
     assert len(globals_) == 3
-    predicate = fixture.function(source, "static int ActorGenericPrivate(")
+    first = source.index("static TurretClipExtent cod1GenericFixedExtent;")
+    last = source.index("static int ActorMapReviewPrivate(", first)
+    bounds = source[first:last]
+    assert "ActorGenericFixedRanges(NULL,0,&cod1GenericFixedExtent);" in source
+    predicate = bounds + fixture.function(source, "static int ActorGenericPrivate(")
     (directory / "resource_storage_generic_private.inc").write_text(
         "\n".join([owner, *globals_, SOURCES, directory_text, predicate]), encoding="utf-8")
     test = fixture.ROOT / "tools/tests/actor_resource_storage_test.c"

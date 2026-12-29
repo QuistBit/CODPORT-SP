@@ -11,11 +11,18 @@ from run_render_material_efx_sampling import ROOT, stage
 
 def source():
     tags = read("actor_face_tags.inc")
+    clips = read("turret_animation_bank.inc")
+    extent = block(clips, "typedef struct {uintptr_t lo,hi;} TurretClipExtent;",
+                   "static TurretClipExtent cod1TurretExtent;")
+    index = (block(read("actor_registry.inc"), "static inline int ActorOverlap(", "static int ActorArguments(") +
+             block(clips, "static int TurretClipRange(", "static void TurretBankReset(") +
+             block(tags, "static int ActorFaceTagResourceRanges(", "static int ActorFaceTagPrivate("))
     query = (ROOT / "tools/tests/dobj_bone_query_test.c").read_text(encoding="utf-8")
     fields = block(tags, "typedef struct C1FActorTagResource", "static uint64_t ActorSourceTagRevision(")
     assert "int buildingComposition;" in fields
     return (TEST.replace("@WITNESS@", block(query, "typedef struct {\n    unsigned magic,tick,slot,generation,kind,models,bone,bones;",
                                             "static void controlled_eye("))
+                .replace("@EXTENT@", extent).replace("@INDEX@", index)
                 .replace("@RESET@", block(tags, "static void ActorFaceTagReset(", "static int ActorFaceTagUninterrupted("))
                 .replace("@READ@", block(tags, "static void *ActorFaceTagRead(", "static const c1ast14Bank_t *ActorFaceTagBank("))
                 .replace("@RELEASE@", block(tags, "static void ActorFaceTagRelease(", "/* A physical read")))
@@ -38,11 +45,13 @@ TEST = r"""
 typedef int fileHandle_t;
 typedef struct { char model[128],tag[128]; } Descriptor;
 typedef struct { unsigned descriptorCount; Descriptor descriptors[8]; } cod1ActorModelComposition_t;
+@EXTENT@
 typedef struct C1FActorTagResource {
  struct C1FActorTagResource *next;
  uint64_t epoch;
  cod1ActorModelComposition_t composition;
  c1ad14Resource_t *full;
+ TurretClipExtent storage;
 } C1FActorTagResource;
 typedef struct {
  struct { uint64_t epoch; } actor;
@@ -64,6 +73,7 @@ static int comparisons;
 static c1at14Input_t files[8];
 static char paths[16][256];
 static void ActorFaceBonesRetire(unsigned index){assert(!index);++retired;}
+@INDEX@
 @RESET@
 static int ActorFaceTagFence(C1FActorTagCall *c){
  if(++fences==interrupt)ActorFaceTagReset();
@@ -148,6 +158,16 @@ static C1FActorTagResource *query(uint64_t epoch,const char *order,const char *l
  assert(!!r==expected&&opens==reads&&closes==reads-!!refuseAt);
  assert(!!c->buildingComposition==!hit);
  if(hit)assert(!fences);
+ if(r){
+  const C1FActorTagResource *s;
+  for(s=cod1FaceTagResources;s;s=s->next){
+   assert(ActorFaceTagListMayOverlap(cod1FaceTagResources,s,sizeof(*s)));
+   assert(ActorFaceTagListMayOverlap(cod1FaceTagResources,s->full,sizeof(*s->full)));
+   assert(ActorFaceTagListMayOverlap(cod1FaceTagResources,s->full->assembly,sizeof(*s->full->assembly)));
+   for(i=0;i<8;i++)if(s->full->raw[i])
+    assert(ActorFaceTagListMayOverlap(cod1FaceTagResources,s->full->raw[i],sizeof(*s->full->raw[i])));
+  }
+ }
  if(resetAt)assert(fences>=resetAt&&!cod1FaceTagResources);
  ActorFaceTagRelease(c);
  assert(!cod1FaceTagOperation&&!cod1FaceTagBusy);

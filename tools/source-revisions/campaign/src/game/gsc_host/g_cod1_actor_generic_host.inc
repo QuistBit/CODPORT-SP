@@ -323,6 +323,36 @@ static int ActorGenericClipRanges(const void *p,size_t n,TurretClipExtent *exten
  }
  return 0;
 }
+/* Keep one list for building the enclosing span and for the exact
+ * fallback. Only static objects belong here, including the pointer
+ * fields themselves. None of their pointees may inherit this proof. */
+static TurretClipExtent cod1GenericFixedExtent;
+static int ActorGenericFixedRanges(const void *p,size_t n,TurretClipExtent *build){
+ const uintptr_t a=(uintptr_t)p;
+ const TurretClipExtent *e=&cod1GenericFixedExtent;
+ if(!build&&cod1GenericLookEpoch&&p&&n&&n<=UINTPTR_MAX-a&&e->lo&&e->lo<=e->hi&&
+    (a>e->hi||(a<e->lo&&n<=e->lo-a)))return 0;
+ return TurretClipRange(p,n,&cod1GenericMGMap,sizeof(cod1GenericMGMap),build)||
+    TurretClipRange(p,n,&cod1GenericClipExtent,sizeof(cod1GenericClipExtent),build)||
+    TurretClipRange(p,n,&cod1GenericActors,sizeof(cod1GenericActors),build)||
+    TurretClipRange(p,n,&cod1ActorXAnim,sizeof(cod1ActorXAnim),build)||
+    TurretClipRange(p,n,&cod1GenericUnmountedBank,sizeof(cod1GenericUnmountedBank),build)||
+    TurretClipRange(p,n,&cod1GenericLookEpoch,sizeof(cod1GenericLookEpoch),build)||
+    TurretClipRange(p,n,&cod1GenericLookBusy,sizeof(cod1GenericLookBusy),build)||
+    TurretClipRange(p,n,&cod1GenericLookRevision,sizeof(cod1GenericLookRevision),build)||
+    TurretClipRange(p,n,&cod1GenericSourceOrder,sizeof(cod1GenericSourceOrder),build)||
+    TurretClipRange(p,n,&cod1GenericTopology,sizeof(cod1GenericTopology),build)||
+    TurretClipRange(p,n,&cod1GenericDefinitions,sizeof(cod1GenericDefinitions),build)||
+    TurretClipRange(p,n,&cod1GenericNames,sizeof(cod1GenericNames),build)||
+    TurretClipRange(p,n,&cod1GenericEpoch,sizeof(cod1GenericEpoch),build)||
+    TurretClipRange(p,n,&cod1GenericMapOwner,sizeof(cod1GenericMapOwner),build)||
+    TurretClipRange(p,n,&cod1GenericMapPeer,sizeof(cod1GenericMapPeer),build)||
+    TurretClipRange(p,n,&cod1PlacedBankBusy,sizeof(cod1PlacedBankBusy),build)||
+    TurretClipRange(p,n,&cod1GenericReceipt,sizeof(cod1GenericReceipt),build)||
+    TurretClipRange(p,n,&cod1GenericNotifyIdentity,sizeof(cod1GenericNotifyIdentity),build)||
+    TurretClipRange(p,n,&cod1GenericOperation,sizeof(cod1GenericOperation),build)||
+    TurretClipRange(p,n,&cod1GenericFixedExtent,sizeof(cod1GenericFixedExtent),build);
+}
 static int ActorMapReviewPrivate(const void*,size_t);
 static int ActorGenericPrivate(const void *p,size_t n) {
  unsigned i;
@@ -336,20 +366,7 @@ static int ActorGenericPrivate(const void *p,size_t n) {
  if(scan)for(i=0;i<2;i++)if(actorClonePool[i].nodes &&
    (ActorOverlap(p,n,actorClonePool[i].nodes,C1GA_COUNT*sizeof(c1atl14Node_t))||
     ActorOverlap(p,n,actorClonePool[i].names,C1GA_COUNT*sizeof(C1GANameEntry))||ActorOverlap(p,n,actorClonePool[i].notify,sizeof(C1GANotifyState))))return 1;
- if(ActorMapTreeStorageRanges(p,n,scan)||ActorOverlap(p,n,&cod1GenericMGMap,sizeof(cod1GenericMGMap))||
-    ActorOverlap(p,n,&cod1GenericClipExtent,sizeof(cod1GenericClipExtent))||
-    ActorOverlap(p,n,cod1GenericActors,sizeof(cod1GenericActors))||ActorOverlap(p,n,cod1ActorXAnim,sizeof(cod1ActorXAnim))||
-    ActorOverlap(p,n,&cod1GenericUnmountedBank,sizeof(cod1GenericUnmountedBank))||
-    ActorOverlap(p,n,&cod1GenericLookEpoch,sizeof(cod1GenericLookEpoch))||ActorOverlap(p,n,&cod1GenericLookBusy,sizeof(cod1GenericLookBusy))||ActorOverlap(p,n,&cod1GenericLookRevision,sizeof(cod1GenericLookRevision))||
-    ActorOverlap(p,n,&cod1GenericSourceOrder,sizeof(cod1GenericSourceOrder))||ActorOverlap(p,n,&cod1GenericTopology,sizeof(cod1GenericTopology))||
-    ActorOverlap(p,n,cod1GenericDefinitions,sizeof(cod1GenericDefinitions))||
-    ActorOverlap(p,n,cod1GenericNames,sizeof(cod1GenericNames))||
-    ActorOverlap(p,n,&cod1GenericEpoch,sizeof(cod1GenericEpoch))||
-    ActorOverlap(p,n,&cod1GenericMapOwner,sizeof(cod1GenericMapOwner))||
-    ActorOverlap(p,n,&cod1GenericMapPeer,sizeof(cod1GenericMapPeer))||
-    ActorOverlap(p,n,&cod1PlacedBankBusy,sizeof(cod1PlacedBankBusy))||
-    ActorOverlap(p,n,&cod1GenericReceipt,sizeof(cod1GenericReceipt))||ActorOverlap(p,n,&cod1GenericNotifyIdentity,sizeof(cod1GenericNotifyIdentity))||
-    ActorOverlap(p,n,&cod1GenericOperation,sizeof(cod1GenericOperation))||
+ if(ActorMapTreeStorageRanges(p,n,scan)||ActorGenericFixedRanges(p,n,NULL)||
     ActorOverlap(p,n,cod1GenericOperation.stage,cod1GenericOperation.bytes)||ActorOverlap(p,n,cod1GenericOperation.nameStage,cod1GenericOperation.nameBytes)||ActorOverlap(p,n,cod1GenericOperation.notifyStage,cod1GenericOperation.notifyBytes))return 1;
  /* All stages, callbacks, static owners and clip banks stay independent.
   * For a nonempty span on a ready map, ActorMapTreeStorage has already
@@ -407,6 +424,8 @@ static int ActorGenericLookLoad(void) {
  cod1GenericUnmountedBank=stage;
  cod1GenericClipExtent.lo=UINTPTR_MAX;cod1GenericClipExtent.hi=0;
  ActorGenericClipRanges(NULL,0,&cod1GenericClipExtent);
+ cod1GenericFixedExtent.lo=UINTPTR_MAX;cod1GenericFixedExtent.hi=0;
+ ActorGenericFixedRanges(NULL,0,&cod1GenericFixedExtent);
  memset(&stage,0,sizeof(stage));cod1GenericLookEpoch=epoch;ok=1;
 done:C1AUT14_Free(&stage);if(cod1GenericLookBusy==epoch)cod1GenericLookBusy=0;return ok;
 }
