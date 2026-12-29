@@ -158,7 +158,11 @@ static gentity_t *G_Cod1AimedPickupItem( gentity_t *player, int itemType,
 			   !G_Cod1NativeHealthItem( item->item ) ) ||
 			 ( itemType && item->item->giType != itemType ) ||
 			 !( item->r.contents & CONTENTS_TRIGGER ) ||
-			 ( item->flags & FL_NODRAW ) ||
+			 ( ( item->flags & FL_NODRAW )
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+			   && !G_Cod1ScriptItemHiddenPickup( item )
+#endif
+			 ) ||
 			 item->s.modelindex <= 0 || item->s.modelindex >= bg_numItems ) {
 			continue;
 		}
@@ -309,7 +313,11 @@ qboolean G_Cod1ApplyAimedPickupCandidate( gentity_t *player, gentity_t *item,
 #endif
 	if ( !item || !item->inuse || item->s.eType != ET_ITEM || !item->item ||
 		 !item->touch || !( item->r.contents & CONTENTS_TRIGGER ) ||
-		 ( item->flags & FL_NODRAW ) || item->s.modelindex <= 0 ||
+		 ( ( item->flags & FL_NODRAW )
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+		   && !G_Cod1ScriptItemHiddenPickup( item )
+#endif
+		 ) || item->s.modelindex <= 0 ||
 		 item->s.modelindex >= bg_numItems ||
 		 ( item->item->giType != IT_WEAPON && !G_Cod1NativeHealthItem( item->item ) ) ||
 		 !BG_CanItemBeGrabbed( &item->s, &player->client->ps ) ) {

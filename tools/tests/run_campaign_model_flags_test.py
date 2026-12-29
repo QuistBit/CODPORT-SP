@@ -56,6 +56,7 @@ static void bspSpawn(int kind){
 }
 static int G_Cod1ScriptFrameEntered(void){return 1;}
 static int EntityVisibilityPlaced(const GscEntityRef*r){return 0;}
+static int ScriptItemSetVisible(const GscEntityRef*r,int visible){return 0;}
 static void ActorNativeStaticInvalidateSource(const GscEntityRef*r){assert(EntityValidate(NULL,r));calls++;}
 #define G_Cod1VehicleSetModel(...) (abort(),0)
 #define G_Cod1TurretFactoryOwns(q) 0

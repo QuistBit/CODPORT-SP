@@ -507,6 +507,10 @@ static void checkItem(const char *weaponName,int owned,int a,int b,int pose){
     geometry(51,70);CHECK(!candidate());
     geometry(73,0);CHECK(!candidate());
     geometry(51,0);CHECK(candidate()==dropped);
+    dropped->flags|=FL_NODRAW;
+    CHECK(!candidate()&&!G_Cod1ApplyAimedPickupCandidate(p0,dropped,qtrue));
+    CHECK(!G_Cod1ApplyAimedPickupCandidate(p0,dropped,qfalse)&&!events&&!freed);
+    dropped->flags&=~FL_NODRAW;
     if(pose && !owned && slot==CW_SLOT_PRIMARY){
         playerState_t before=*ps;
         int w1=wp==WP_MP40?WP_THOMPSON:WP_MP40;

@@ -78,6 +78,10 @@ int G_Cod1TurretPlacedTurn(gentity_t*);
 int G_Cod1EntityLinkRunEntity(gentity_t*);
 int G_Cod1TriggerLinkEnabled(const GscEntityRef*);
 int G_Cod1EntityFrameSlot(int,void (*)(int,gentity_t *));
+/* Only the non-client visit publishes a script weapon's server flag.
+ * Its physical interaction owner is separate from its rendered state. */
+void G_Cod1ScriptItemVisibilityVisit(const gentity_t *);
+int G_Cod1ScriptItemHiddenPickup(const gentity_t *);
 const GscEntityLinkHost*G_Cod1EntityLinkHost(void);
 struct GscHintHost_s;
 const struct GscHintHost_s *G_Cod1HintHost(void);

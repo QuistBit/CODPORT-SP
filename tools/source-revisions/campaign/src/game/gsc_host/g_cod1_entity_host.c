@@ -1483,6 +1483,7 @@ int G_Cod1EntityReadModelField(const GscEntityRef *input,GscStringCastValue *out
 #include "g_cod1_entity_hints.inc"
 #include "g_cod1_model_flags.inc"
 static int EntityVisibilityPlaced(const GscEntityRef *ref);
+static int ScriptItemSetVisible(const GscEntityRef *,int);
 static int EntitySetVisible( void *user, const GscEntityRef *ref,
                              int visible, char *error, size_t size ) {
     gentity_t *ent;
@@ -1493,6 +1494,11 @@ static int EntitySetVisible( void *user, const GscEntityRef *ref,
         return 0;
     }
     ent = &g_entities[ref->slot];
+    if ( ent->s.eType == ET_ITEM ) {
+        if ( ScriptItemSetVisible(ref,visible) ) return 1;
+        EntityError( error, size, "visibility requires a current script weapon" );
+        return 0;
+    }
     if ( !EntityVisibilityEligible( ent ) && !EntityVisibilityPlaced(ref) ) {
         EntityError( error, size, "visibility requires a supported CoD script entity" );
         return 0;
@@ -1910,6 +1916,32 @@ static void ScriptMotionRetireAllocation(const GscEntityRef*previous){
 #include "g_cod1_entity_delete.inc"
 static int EntityLinkPlacedGun(const GscEntityRef*,const float*,const float*,int);
 #include "g_cod1_entity_links.inc"
+
+/* Match DELETE's immediate weapon admission, including contact contents,
+ * item row, callbacks and a current edge (even before the first linkTo).
+ * A static ammo box, a BSP pickup or a dropped gun has no such owner. */
+static int ScriptItemVisibilityCurrent(const GscEntityRef *ref){
+    C1CWItem item;
+    return ref && ref->slot<ENTITYNUM_MAX_NORMAL && ItemPreparedMutation() &&
+        cod1LiveItems.rows[ref->slot].immediate==1 && G_Cod1ContactItemRead(ref,&item);
+}
+static int ScriptItemSetVisible(const GscEntityRef *ref,int visible){
+    gentity_t *e;
+    if(!ScriptItemVisibilityCurrent(ref))return 0;
+    e=g_entities+ref->slot;
+    cod1LiveItems.rows[ref->slot].scriptHidden=!visible;
+    if(visible)e->flags&=~FL_NODRAW;
+    else e->flags|=FL_NODRAW;
+    return 1;
+}
+/* GAME 1D3F4 and 1D568 select type 2 for the ordinary item predicate
+ * independently of 134h:400h. Keep all other selection and USE gates. */
+int G_Cod1ScriptItemHiddenPickup(const gentity_t *e){
+    GscEntityRef ref;
+    return e && (e->flags&FL_NODRAW) && G_Cod1EntityCapture(e,&ref) &&
+        ScriptItemVisibilityCurrent(&ref);
+}
+
 #include "g_cod1_script_record_visit.inc"
 #include "g_cod1_actor_route.inc"
 #include "g_cod1_weapon_classname.inc"

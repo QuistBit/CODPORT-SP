@@ -11,6 +11,7 @@ typedef struct {
     uint64_t serial;
     int cap,wp,itemIndex,modelSlot,flags,count,ground,consumed;
     int immediate,ordinary;
+    unsigned char scriptHidden,snapshotHidden;
 } Cod1LiveItem;
 static struct {
     uint64_t epoch,serial;
@@ -118,6 +119,25 @@ static int ScriptItemTrajectory(const GscEntityRef *ref,const Cod1LiveItem *r,co
     if(e->s.pos.trType==TR_STATIONARY)return 1;
     return r->immediate&&e->s.pos.trType==TR_INTERPOLATE&&ScriptItemAttached(ref);
 }
+/* 33070/330C0 and 1EF74 are separate writes. A script running after
+ * this item's turn can leave either bit ahead of the other. Neither bit
+ * permits touching a consumed, foreign or unlinked allocation. */
+static int LiveItemVisibility(const Cod1LiveItem *r,const gentity_t *e){
+    return r->scriptHidden==!!(e->flags&FL_NODRAW) &&
+        r->snapshotHidden==!!(e->s.eFlags&EF_NODRAW) &&
+        ((!r->scriptHidden&&!r->snapshotHidden) ||
+         (r->immediate==1 && r->descriptor.dynamic && r->descriptor.type==1));
+}
+/* Immediately before G_RunFrameEntity copies FL to EF, without a callback
+ * in between. Record only the expected change, never adopt foreign flags. */
+void G_Cod1ScriptItemVisibilityVisit(const gentity_t *e){
+    GscEntityRef ref;
+    Cod1LiveItem *r;
+    if(!G_Cod1EntityCapture(e,&ref)||!G_Cod1ItemLifecycleOwns(&ref))return;
+    r=cod1LiveItems.rows+ref.slot;
+    if(!r->consumed && r->immediate==1 && LiveItemVisibility(r,e))
+        r->snapshotHidden=r->scriptHidden;
+}
 static int LiveItemBodyFields(const GscEntityRef *ref) {
     Cod1LiveItem *r;gentity_t *e;cod1ItemDescriptor_t d;
     r=&cod1LiveItems.rows[ref->slot];e=&g_entities[ref->slot];
@@ -128,7 +148,7 @@ static int LiveItemBodyFields(const GscEntityRef *ref) {
         !AmmoCandidateOwned(ref) && !e->r.bmodel && !e->neverFree &&
         !(e->r.svFlags&(SVF_CASTAI|SVF_BOT|SVF_NOCLIENT)) &&
         e->r.linked && e->r.contents==(CONTENTS_TRIGGER|CONTENTS_ITEM) &&
-        !(e->flags&(FL_NODRAW|FL_DROPPED_ITEM)) && !(e->s.eFlags&EF_NODRAW) &&
+        !(e->flags&FL_DROPPED_ITEM) && LiveItemVisibility(r,e) &&
         e->s.eType==ET_ITEM && e->s.modelindex==r->itemIndex &&
         e->s.modelindex2==r->modelSlot && (uintptr_t)e->item==r->itemRow &&
         e->touch==G_Cod1ItemLifecycleTouch && e->use==G_Cod1ItemLifecycleUse && !e->think && !e->nextthink &&
@@ -730,8 +750,8 @@ void G_Cod1ItemLifecycleTouch(gentity_t *item,gentity_t *player,trace_t *trace) 
 }
 void G_Cod1ItemLifecycleUse(gentity_t *item,gentity_t *other,gentity_t *activator) {
     GscEntityRef ref;(void)other;(void)activator;
-    /* Native handler8 is reveal/respawn, not an inventory grant. A selected
-     * live item is already visible; use leaves it live without granting. */
+    /* Handler 8 is not an inventory grant. Aimed USE dispatches touch.
+     * The separate native respawn/reveal transition is not implemented here. */
     if(!item||!G_Cod1EntityCapture(item,&ref)||!LiveItemBody(&ref))return;
 }
 

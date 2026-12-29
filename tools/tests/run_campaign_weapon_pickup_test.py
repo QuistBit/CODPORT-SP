@@ -139,6 +139,8 @@ void trap_GetConfigstring(int id,char *out,int size) {
  strcpy(out,model);
 }
 #define G_Cod1ItemLifecycleOwns(r) ownedLifecycle
+/* This fixture supplies placed items and drops, never a script allocation. */
+#define G_Cod1ScriptItemHiddenPickup(e) 0
 #define G_Cod1ItemLifecycleMaskCurrent(...) 0
 #define G_Cod1ActorPresenceRead(r,a,err,n) (*(a)=0,1)
 #define G_Cod1ActorPathRead(...) 0

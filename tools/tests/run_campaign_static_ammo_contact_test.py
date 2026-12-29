@@ -22,6 +22,8 @@ def source():
         return part(text, start, "\n}") + "\n}\n"
 
     owner = read("gsc_host/g_cod1_entity_host.c")
+    frame = read("g_main.c")
+    pickup = read("g_items.c")
     life = read("gsc_host/g_cod1_item_lifecycle.inc")
     links = read("gsc_host/g_cod1_entity_links.inc")
     item = read("gsc_host/g_cod1_contact_item.inc")
@@ -61,6 +63,16 @@ def source():
                 routine(life, "int G_Cod1ItemLifecycleSpawn("),
         "READER": item[item.index('#include "../g_cod1_contact_world.h"'):].split("\n", 1)[1],
         "DELETE": part(delete, "typedef struct {", "static int DeleteItemBefore("),
+        "VISIBILITY": (routine(owner, "static int ScriptItemVisibilityCurrent(") +
+                       routine(owner, "static int ScriptItemSetVisible(const GscEntityRef *ref,") +
+                       routine(owner, "int G_Cod1ScriptItemHiddenPickup(") +
+                       routine(owner, "static int EntitySetVisible(") +
+                       routine(life, "static int LiveItemLinkUnchanged(") +
+                       routine(life, "static int LiveItemSetPose(") +
+                       part(frame, "static void G_RunFrameEntity(", "// RF, if this entity is attached") + "}\n"),
+        "AIM": (part(pickup, "static int G_Cod1PickupFiniteBounds(", "\n#endif") +
+                routine(pickup, "static gentity_t *G_Cod1AimedPickupItem(") +
+                routine(pickup, "qboolean G_Cod1ApplyAimedPickupCandidate(")),
         "AMMO": (part(nav, "typedef struct {uint64_t selection,registry;GscEntityRef ref;unsigned nextSlot;}", "static struct {uint64_t serial,receipt,epoch;") +
                  "static struct {int busy,cancelled,count,now;uint64_t epoch;C1NWAmmoRead ammo;} cod1NavigationWorld;\n" +
                  routine(nav, "static uint64_t C1NW_AmmoNext(") +
@@ -115,6 +127,7 @@ static struct {int selected;uint64_t epoch,serial;cod1AmmoRegistryReceipt_t regi
  cod1ItemLifecycleServices_t services;Cod1LiveItem rows[MAX_GENTITIES];} cod1LiveItems;
 static struct {int active,hasItem,count;const char *sourceClass;size_t sourceClassBytes;char sourceClassCopy[64];
  const float *sourceVector;vec3_t sourceVectorCopy;
+ const GscEntityRef *sourceItem;
  struct {void *user;int (*script_register)(void*,int,int,uintptr_t,int);
  int (*floor_trace)(void*,int,const float*,const float*,const float*,float*,int*);}services;}cod1LiveItemGuard;
 level_locals_t level;
@@ -202,7 +215,12 @@ static int G_Cod1VehicleScriptTree(const GscEntityRef *q,GscTreeModel *tree){
 #define ActorOwnerAllowed(...) 1
 @ATTACHED@
 static int ScriptItemLinkBorn(const GscEntityRef*r){abort();return 0;}
-void G_Cod1ItemLifecycleTouch(gentity_t*a,gentity_t*b,trace_t*c){abort();}
+static int touches;
+void G_Cod1ItemLifecycleTouch(gentity_t*a,gentity_t*b,trace_t*c){
+ assert(a==g_entities+SLOT&&b==g_entities&&c&&b->client==&client);
+ assert(client.pers.autoActivate==PICKUP_FORCE);
+ ++touches; /* Only observe which callback the real selector dispatched. */
+}
 void G_Cod1ItemLifecycleUse(gentity_t*a,gentity_t*b,gentity_t*c){abort();}
 qboolean G_EntitiesFree(void){return qtrue;}
 char *G_NewString(const char*s){static char name[64];strcpy(name,s);return name;}
@@ -232,6 +250,36 @@ static int floorTrace(void*p,int i,const float*o,const float*mins,const float*ma
 @BODY@
 @READER@
 @DELETE@
+#define COD1_GSC_TEST_WIP 1
+#define EntityValidate(u,r) G_Cod1EntitySameAllocation(r)
+#define EntityVisibilityEligible(e) (abort(),0)
+#define EntityVisibilityPlaced(r) (abort(),0)
+#define EntityError(...) ((void)0)
+@VISIBILITY@
+/* A single isolated, on-axis candidate. Leave geometry, capacity and trace
+ * as independent inputs to the actual selection and application routines. */
+vmCvar_t g_gametype;
+static int blocked,capacity=1;
+static void aimTrace(trace_t *t){
+ memset(t,0,sizeof(*t));t->fraction=blocked?0.f:1.f;
+ t->entityNum=blocked?ENTITYNUM_WORLD:ENTITYNUM_NONE;
+}
+#define G_Cod1UseSelectionReady(p) 1
+#define G_Cod1UseSelectionStable(p) 1
+#define G_Cod1GscTestUseSelectionActive() 1
+#define G_Cod1UseSelectionReject() abort()
+#define AngleVectors(v,f,r,u) VectorSet(f,1,0,0)
+#define CalcMuzzlePointForActivate(p,f,r,u,eye) VectorClear(eye)
+#define trap_EntitiesInBox(a,b,indices,n) ((indices)[0]=SLOT,1)
+#define trap_Trace(t,...) aimTrace(t)
+#define CW_WeaponDef(w) ((w)==WP_GRENADE_LAUNCHER)
+#define CW_PickupSlot(...) 1
+#define G_Cod1NativeHealthItem(...) (abort(),0)
+#define BG_CanItemBeGrabbed(...) capacity
+#define COM_BitCheck(...) 0
+#define VectorNormalize(d) ((d)[0]==32.f?((d)[0]=1.f,32.f):(abort(),0.f))
+@AIM@
+
 typedef struct {GscEntityRef entity;int present,birth;}C1PathEntityRecord;
 static C1PathEntityRecord cod1PathEntities[MAX_GENTITIES];
 typedef struct {GscEntityRef ref;int kind,active;unsigned nativeContents;uint64_t itemSelection,itemSerial;
@@ -474,6 +522,65 @@ static void named(GscEntityRef ref){
  assert(navigation(SLOT,0x2820011u,&row)&&vehicleReads==7);
 #undef REFUSE
 }
+static void rejectVisibility(GscEntityRef q){
+ gentity_t *e=g_entities+SLOT,before=*e;
+ Cod1LiveItem saved=cod1LiveItems.rows[SLOT];
+ assert(!EntitySetVisible(NULL,&q,1,NULL,0));
+ assert(!EntitySetVisible(NULL,&q,0,NULL,0));
+ assert(!memcmp(&before,e,sizeof(before))&&!memcmp(&saved,cod1LiveItems.rows+SLOT,sizeof(saved)));
+}
+static void scriptVisibility(GscEntityRef ref,GscEntityRef old){
+ gentity_t *e=g_entities+SLOT,*p=g_entities,expected=*e;
+ Cod1LiveItem *r=cod1LiveItems.rows+SLOT;
+ Cod1DeleteItem snap;
+ C1NWRow nav;
+ vec3_t point={32,0,0};
+ int previousLinks=links;
+ rejectVisibility(old);
+ assert(!EntitySetVisible(NULL,&ref,2,NULL,0));
+ e->flags|=FL_NODRAW;rejectVisibility(ref);deny(ref);e->flags&=~FL_NODRAW;
+ e->s.eFlags|=EF_NODRAW;rejectVisibility(ref);deny(ref);e->s.eFlags&=~EF_NODRAW;
+ assert(!memcmp(e,&expected,sizeof(expected)));
+ assert(EntitySetVisible(NULL,&ref,0,NULL,0)&&EntitySetVisible(NULL,&ref,0,NULL,0));
+ expected.flags|=FL_NODRAW;
+ assert(!memcmp(e,&expected,sizeof(expected))&&links==previousLinks&&!touches);
+ assert(r->scriptHidden&&!r->snapshotHidden&&G_Cod1ScriptItemHiddenPickup(e));
+ assert(LiveItemSetPose(&ref,point,0,NULL,0)&&links==previousLinks+1);
+ assert(!memcmp(e->r.currentOrigin,point,sizeof(point))&&ScriptItemBody(&ref));
+ named(ref); /* Current script parent, then vehicle model and named tag. */
+ assert(DeleteItemCapture(&ref,&snap)&&snap.link.named);
+ G_RunFrameEntity(SLOT,e);
+ assert((e->s.eFlags&EF_NODRAW)&&r->snapshotHidden&&ScriptItemBody(&ref));
+ assert(DeleteItemCapture(&ref,&snap)&&navigation(SLOT,0x2820011u,&nav));
+ p->s.number=0;p->inuse=qtrue;p->client=&client;p->health=100;cod1EntityGeneration[0]=1;
+ g_gametype.integer=GT_SINGLE_PLAYER;client.pers.autoActivate=PICKUP_ACTIVATE;
+ VectorCopy(point,e->r.absmin);VectorCopy(point,e->r.absmax);
+ assert(G_Cod1AimedPickupItem(p,0,NULL)==e&&G_Cod1ApplyAimedPickupCandidate(p,e,qtrue));
+ assert(client.ps.serverCursorHint==HINT_WEAPON&&!touches);
+ blocked=1;assert(!G_Cod1AimedPickupItem(p,0,NULL));blocked=0;
+ capacity=0;assert(!G_Cod1AimedPickupItem(p,0,NULL)&&!G_Cod1ApplyAimedPickupCandidate(p,e,qfalse));capacity=1;
+#define REJECT_USE(cell,value) do {int save=(cell);(cell)=(value);rejectVisibility(ref); \
+ assert(!G_Cod1ScriptItemHiddenPickup(e)&&!G_Cod1AimedPickupItem(p,0,NULL)); \
+ assert(!G_Cod1ApplyAimedPickupCandidate(p,e,qfalse)&&!touches);(cell)=save;}while(0)
+ REJECT_USE(cod1LiveItemGuard.active,1);REJECT_USE(cod1EntityLinkBusy,1);
+ REJECT_USE(cod1EntityGeneration[SLOT],ref.generation+1);REJECT_USE(registryCurrent,0);
+ REJECT_USE(e->r.contents,0);REJECT_USE(e->r.linked,0);REJECT_USE(e->r.svFlags,e->r.svFlags|SVF_NOCLIENT);
+ REJECT_USE(e->cod1DroppedAmmo,1);REJECT_USE(e->flags,e->flags|FL_DROPPED_ITEM);
+ REJECT_USE(e->s.eFlags,e->s.eFlags&~EF_NODRAW);REJECT_USE(e->s.modelindex2,0);
+ REJECT_USE(r->consumed,1);REJECT_USE(r->immediate,0);REJECT_USE(r->descriptor.dynamic,0);
+ REJECT_USE(r->scriptHidden,0);REJECT_USE(r->snapshotHidden,0);REJECT_USE(vehicleOk,0);
+ REJECT_USE(cod1EntityGeneration[snap.link.parent.slot],snap.link.parent.generation+1);
+#undef REJECT_USE
+ assert(G_Cod1ApplyAimedPickupCandidate(p,e,qfalse)&&touches==1);
+ assert(client.pers.autoActivate==PICKUP_ACTIVATE);
+ assert(EntitySetVisible(NULL,&ref,1,NULL,0)&&EntitySetVisible(NULL,&ref,1,NULL,0));
+ assert(!(e->flags&FL_NODRAW)&&(e->s.eFlags&EF_NODRAW)&&ScriptItemBody(&ref));
+ assert(!G_Cod1ScriptItemHiddenPickup(e)&&DeleteItemCapture(&ref,&snap));
+ assert(EntitySetVisible(NULL,&ref,0,NULL,0)&&EntitySetVisible(NULL,&ref,1,NULL,0));
+ G_RunFrameEntity(SLOT,e);
+ assert(!r->snapshotHidden&&!(e->s.eFlags&EF_NODRAW)&&ScriptItemBody(&ref));
+ assert(links==previousLinks+1&&touches==1&&e->r.contents==(CONTENTS_TRIGGER|CONTENTS_ITEM));
+}
 int main(void){
  GscEntityRef old={1,SLOT,1},now,again;
  gentity_t*e=g_entities+SLOT;
@@ -500,6 +607,7 @@ int main(void){
  assert(!navigation(SLOT,0x40000u,&row)&&!navigation(SLOT,CONTENTS_ITEM,&row));
  assert(Cod1ContactRow(SLOT,0x840000u,&row,&read)&&!memcmp(&read,&snap,sizeof(read)));
  assert(!DeleteItemCapture(&now,&deletion)&&e->count==10&&!r->consumed);
+ rejectVisibility(now);assert(!G_Cod1ScriptItemHiddenPickup(e));
 #define BAD(cell,value) do {int save=(cell);(cell)=(value);deny(now);(cell)=save;}while(0)
  BAD(registryCurrent,0);BAD(cod1LiveItems.registry.bindings[0].weaponIndex,42);BAD(r->descriptor.type,1);
  BAD(r->descriptor.index,66);BAD(r->descriptor.dynamic,1);BAD(r->consumed,1);BAD(r->cap,42);
@@ -563,9 +671,9 @@ int main(void){
  cod1EntityLinks[SLOT].owner=again;
  assert(G_Cod1ContactItemRead(&again,&read)&&read.index==43&&DeleteItemCapture(&again,&deletion));
  assert(navigation(SLOT,0x2820011u,&row)&&Cod1ContactRow(SLOT,0x840000u,&row,&read));
- agree(again);named(again);
+ agree(again);scriptVisibility(again,now);
  cod1EntityLinks[SLOT].owner=old;deny(again);assert(!DeleteItemCapture(&again,&deletion));
- printf("PASS static 65/66, named script and vehicle parents, value/reader, navigation, contact, DELETE and %d refusals\n",checks);
+ printf("PASS static 65/66, script hide/visit/show, named script and vehicle parents, native USE, value/reader, navigation, contact, DELETE and %d refusals\n",checks);
  return 0;
 }
 """

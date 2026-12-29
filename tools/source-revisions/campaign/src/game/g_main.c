@@ -2994,6 +2994,11 @@ static void G_RunMissileInEntityFrame(gentity_t *entity) {
 static void G_RunFrameEntity(int i, gentity_t *ent) {
 	// check EF_NODRAW status for non-clients
 	if ( i > level.maxclients ) {
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+		if ( ent->s.eType == ET_ITEM &&
+		     !!( ent->flags & FL_NODRAW ) != !!( ent->s.eFlags & EF_NODRAW ) )
+			G_Cod1ScriptItemVisibilityVisit( ent );
+#endif
 		if ( ent->flags & FL_NODRAW ) {
 			ent->s.eFlags |= EF_NODRAW;
 		} else {
