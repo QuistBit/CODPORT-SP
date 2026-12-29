@@ -1,4 +1,4 @@
-/* Damage handlers accept WORLD, a live player or an opposing Actor.
+/* Damage handlers accept WORLD, a live player or a physical Actor hit.
  * No scheduler entry, notification, resource acquisition or clock advance. */
 static int ActorDamageExitNineReady(const cod1ActorLease_t *lease,uint64_t runtime){
     unsigned i=lease->actorIndex;
@@ -29,7 +29,9 @@ static int ActorDamageFoe(const cod1ActorLease_t*source,const cod1ActorRecord_t*
        !cod1Actors[source->actorIndex].nativeDataInitialized)return 0;
     from=cod1Sentients[source->sentientIndex].defaults.team;
     to=cod1Sentients[victim->sentientIndex].defaults.team;
-    return (from==1&&to==2)||(from==2&&to==1);
+    /* 4913F..49145 retraces on equality. A different live team, including
+     * neutral, reaches 492B2. This is not the enemy table used by 6D21C. */
+    return from>=1u&&from<=3u&&to>=1u&&to<=3u&&from!=to;
 }
 /* 591F0 treats WORLD as an outside hit too. E0469 measured the same
  * five-second deadline for a held Axis node without a source Sentient.

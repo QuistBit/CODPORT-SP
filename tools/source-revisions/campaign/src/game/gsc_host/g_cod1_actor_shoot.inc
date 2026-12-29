@@ -245,7 +245,7 @@ typedef struct {
  cod1LocationPart_t part;
  int now,incident,health,afterPlayer;
  uint64_t runtime;
- unsigned location;
+ unsigned location,sourceTeam,victimTeam;
  float point[3],direction[3];
  C1ScriptDamage plan;
  C1GunPain gunPain;

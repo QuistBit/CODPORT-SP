@@ -204,9 +204,11 @@ static void eye_query(void){
 }
 static void physical(void){
  int n=0;
- for(unsigned side=1;side<=2;++side)for(int amount=1;amount<=201;amount+=4)
+ static const unsigned pair[][2]={{1,2},{2,1},{1,3},{2,3},{3,1},{3,2}};
+ for(unsigned i=0;i<sizeof(pair)/sizeof(pair[0]);i++)for(int amount=1;amount<=201;amount+=4)
  for(int group=0;group<=2;group++)for(int helmet=0;helmet<=1;helmet++){
   C1ActorBulletStrike h={0},bad;
+  const unsigned from=pair[i][0],side=pair[i][1],other=6u-side-from;
   cod1ActorRecord_t*a=cod1Actors;
   int location=helmet&&group==1?2:group;
   int take=(int)((double)amount*cod1DamageTable.values[location]);if(!take)take=1;
@@ -215,7 +217,7 @@ static void physical(void){
   a->nativeData.entity.cell0010=helmet?0x2000:0;
   cod1Actors[1].alive=cod1Actors[1].nativeDataInitialized=1;
   cod1Sentients[1].defaults.team=side;
-  cod1Sentients[2].defaults.team=3-side;
+  cod1Sentients[2].defaults.team=from;
   h.source=(cod1ActorLease_t){{9,5,3},1,2,2,11};h.victim=victim;
   h.part=(cod1LocationPart_t){1,2,0,37,group};h.part.actor=ActorSpatialKey(&victim);
   h.direction[0]=3;h.direction[1]=4;h.incident=amount;
@@ -232,7 +234,15 @@ static void physical(void){
   bad=h;bad.runtime++;assert(!ActorBulletStrikeCurrent(&bad));
   ++level.time;assert(!ActorBulletStrikeCurrent(&h));--level.time;
   cod1Sentients[2].defaults.team=side;assert(!ActorBulletStrikeCurrent(&h));
-  cod1Sentients[2].defaults.team=3-side;
+  assert(h.sourceTeam==from&&h.victimTeam==side);
+  /* The third team would permit a fresh strike, but cannot take ownership
+   * of the original request between event reservation and commit. */
+  cod1Sentients[2].defaults.team=other;
+  assert(!ActorBulletStrikeCurrent(&h)&&!ActorBulletStrikeCommit(&h));
+  cod1Sentients[2].defaults.team=from;
+  cod1Sentients[1].defaults.team=other;
+  assert(!ActorBulletStrikeCurrent(&h)&&!ActorBulletStrikeCommit(&h));
+  cod1Sentients[1].defaults.team=side;
   cod1Actors[1].alive=0;assert(!ActorBulletStrikeCurrent(&h));cod1Actors[1].alive=1;
   a->nativeData.entity.health=90;assert(!ActorBulletStrikeCommit(&h));a->nativeData.entity.health=100;
   assert(!events&&!finishes&&g_entities[4].health==100);
@@ -242,7 +252,28 @@ static void physical(void){
   assert(!ActorBulletStrikeCommit(&h)&&finishes==1);
   n++;
  }
- printf("PASS %d physical strikes, both teams, armor, stale state and no player tickets\n",n);
+ {
+  /* A captured MG contact sent 100 incident damage to hit group 4.
+   * Use a controlled multiplier and verify the original team change. */
+  C1ActorBulletStrike h={0};
+  reset();cod1Actors->sentientIndex=1;
+  cod1Actors->nativeData.entity.health=g_entities[4].health=5;
+  cod1Actors[1].alive=cod1Actors[1].nativeDataInitialized=1;
+  cod1Sentients[1].defaults.team=cod1Sentients[2].defaults.team=2;
+  h.source=(cod1ActorLease_t){{9,5,3},1,2,2,11};h.victim=victim;
+  cod1DamageTable.values[4]=1.0f;
+  h.part=(cod1LocationPart_t){1,2,0,37,4};h.part.actor=ActorSpatialKey(&victim);
+  h.direction[0]=1;h.incident=100;
+  assert(!ActorBulletStrikePlan(&h)&&!finishes&&!events&&g_entities[4].health==5);
+  cod1Sentients[1].defaults.team=3;
+  assert(ActorBulletStrikePlan(&h)&&h.location==4&&h.plan.take==100&&h.plan.after==-95);
+  assert(ActorBulletStrikeCommit(&h)&&!cod1Actors->alive&&g_entities[4].health==-95);
+  assert(cod1Actors->damageAttacker.serial==11&&cod1Actors->damageAttacker.owner.slot==5);
+  assert(!ActorBulletStrikeCommit(&h)&&finishes==1&&!events);
+  cod1DamageTable.values[4]=0;
+ }
+ assert(n==1836);
+ printf("PASS %d physical strikes, neutral target, armor, stale teams and no player tickets\n",n);
 }
 static int worldDamage,worldDeath,worldAmount;
 static int worldActive(void*ctx){return ctx==&worldDamage&&fault!=6;}

@@ -65,6 +65,10 @@ static int ActorBulletStrikePlan(C1ActorBulletStrike*h){
     a=ActorShotOwner(&h->source,v,&h->part,h->runtime,h->now,NULL,NULL);
     if(!a||!a->nativeDataInitialized||a->nativeData.entity.health!=g_entities[v->entity.slot].health)return 0;
     h->health=a->nativeData.entity.health;
+    /* Team assignment does not replace a Sentient. A different pair could
+     * still admit damage after the VM has reserved this particular hit. */
+    h->sourceTeam=cod1Sentients[h->source.sentientIndex].defaults.team;
+    h->victimTeam=cod1Sentients[a->sentientIndex].defaults.team;
     h->location=0;
     memset(&h->plan,0,sizeof(h->plan));
     memset(&h->gunPain,0,sizeof(h->gunPain));
@@ -80,6 +84,7 @@ static int ActorBulletStrikeCurrent(const C1ActorBulletStrike*h){
     C1ActorBulletStrike current=*h;
     return ActorBulletStrikePlan(&current)&&current.now==h->now&&current.runtime==h->runtime&&
         current.health==h->health&&current.location==h->location&&
+        current.sourceTeam==h->sourceTeam&&current.victimTeam==h->victimTeam&&
         current.plan.take==h->plan.take&&current.plan.after==h->plan.after&&
         current.plan.prevented==h->plan.prevented&&current.gunPain.stop==h->gunPain.stop&&
         ActorRefEqual(&current.gunPain.gun,&h->gunPain.gun);

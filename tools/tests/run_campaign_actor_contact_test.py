@@ -146,9 +146,14 @@ int main(void){
  a->owner=actor.entity;shooter=actor;shooter.entity.slot=82;shooter.serial++;
  shooter.actorIndex=1;shooter.sentientIndex=35;
  cod1Actors[1].alive=cod1Actors[1].nativeDataInitialized=1;
+ /* Physical Actor contacts, rows = shooter and columns = victim.
+  * A detached Sentient has no active team. Teammates go to retrace. */
+ static const int allowed[5][5]={
+  {0,0,0,0,0},{0,0,1,1,0},{0,1,0,1,0},{0,1,1,0,0},{0,0,0,0,0}
+ };
  for(unsigned from=0;from<=4;from++)for(unsigned to=0;to<=4;to++){
   cod1Sentients[0].defaults.team=to;cod1Sentients[35].defaults.team=from;
-  assert(!!ActorShotOwner(&shooter,&actor,&hit,4,600,NULL,NULL)==((from==1&&to==2)||(from==2&&to==1)));
+  assert(!!ActorShotOwner(&shooter,&actor,&hit,4,600,NULL,NULL)==allowed[from][to]);
   assert(!ActorShotOwner(&shooter,&actor,NULL,4,600,NULL,NULL));
  }
  cod1Sentients[0].defaults.team=1;cod1Sentients[35].defaults.team=2;
