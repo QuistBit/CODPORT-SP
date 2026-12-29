@@ -183,7 +183,7 @@ static int ActorCoverRoute(C1MapEngagement*c,const cod1ActorRouteRequest_t*reque
  return ok;
 }
 static int ActorCoverReplacement(const C1MapPathOperation*operation,const cod1ActorRecord_t*a){
- return operation&&((operation->interrupt&&ActorMapCoverQueued(a))||
+ return operation&&((operation->interrupt&&ActorMapCoverClaimQueued(a))||
    ((operation->cover||operation->coverRefresh)&&a->turretMount.currentStack[0]==1&&a->critical.stack[0]==1&&ActorCoverBinding(a)));
 }
 /* +40 can also be the temporary observation point chosen by 5A520.
@@ -391,7 +391,7 @@ static int ActorMapTakeCover(C1MapEngagement*c,int queueChange){
     (!ActorMapAtCover(origin,n)&&!ActorMapCoverPath(a,origin,n)))return 0;
  if(queueChange){
   if(!a->combat.active||a->turretMount.currentTop||a->turretMount.currentStack[0]!=2||
-     queue.top||(queue.command_count?!ActorMapCoverQueued(a):queue.stack[0]!=2)||
+     queue.top||(queue.command_count?!ActorMapCoverClaimQueued(a):queue.stack[0]!=2)||
      !Cod1ActorCriticalAppend(&queue,1,1)||queue.command_count!=1||
      queue.commands[0].operation!=1||queue.commands[0].state!=1)return 0;
   queue.stack[0]=1;
@@ -481,16 +481,39 @@ static int ActorMapCoverEnter(void*ctx,int phase,int state,int related,int*out){
  ActorMapCombatTimer(&a->scriptedController,c->now,100);
  return 1;
 }
+/* One real state-consumer visit: EXIT 2, ENTER 1, SUSPEND 1, ENTER 8.
+ * The previous contents of the unused actual stack slot are not a state
+ * owner. ENTER 8 receives that old value as related. */
+static int ActorMapCoverCriticalEnter(void*ctx,int phase,int state,int related,int*out){
+ C1MapEngagement*c=ctx;
+ if((phase==COD1_ACTOR_STATE_EXIT&&state==2)||(phase==COD1_ACTOR_STATE_ENTER&&state==1))
+  return ActorMapCoverEnter(ctx,phase,state,related,out);
+ return ((phase==COD1_ACTOR_STATE_SUSPEND&&state==1&&related==COD1_CRITICAL_STATE)||
+         (phase==COD1_ACTOR_STATE_ENTER&&state==COD1_CRITICAL_STATE))&&
+        c->actor->scriptedController.timer28==100&&
+        ActorLocomotionState(c->actor,phase,state,related,out);
+}
 static int ActorMapConsumeCover(const cod1ActorLease_t*l,int now){
  cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
  C1MapEngagement c={l,a,cod1Sentients+l->sentientIndex,now};
  cod1ActorActualState_t actual;
  cod1ActorCriticalState_t queue=ActorStateQueueKernel(a);
  cod1ActorStateCallbacks_t callbacks={&c,ActorMapCoverEnter};
+ const int push=queue.top==1;
  if(!ActorMapCoverQueued(a)||a->scriptedController.revision==UINT64_MAX)return 0;
+ if(push){
+  C1AC14Node n;
+  const float*origin=g_entities[l->entity.slot].r.currentOrigin;
+  /* Only travel keeps orientation 3. Arrival installs a different
+   * heading and cannot be inferred from this pending combat root. */
+  if(now!=level.time||!ActorClaimRead(l,now,&n)||!C1AC14Valid(&n)||
+     ActorMapAtCover(origin,&n)||!ActorMapCoverPath(a,origin,&n))return 0;
+  callbacks.invoke=ActorMapCoverCriticalEnter;
+ }
  ActorControllerActualRead(a,&actual);
- if(!Cod1ActorStateConsume(&actual,&queue,now,&callbacks)||actual.top||actual.stack[0]!=1||
-    queue.top||queue.command_count||queue.stack[0]!=1)return 0;
+ if(!Cod1ActorStateConsume(&actual,&queue,now,&callbacks)||actual.top!=push||actual.stack[0]!=1||
+    queue.top!=push||queue.command_count||queue.stack[0]!=1||
+    (push&&(actual.stack[1]!=COD1_CRITICAL_STATE||queue.stack[1]!=COD1_CRITICAL_STATE)))return 0;
  ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
  ++a->scriptedController.revision;
  return 1;

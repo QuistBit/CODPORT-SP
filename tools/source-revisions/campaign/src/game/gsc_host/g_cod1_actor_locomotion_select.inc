@@ -184,11 +184,47 @@ static int ActorMapStopped(const cod1ActorRecord_t*a){
 }
 /* A successful interrupt can publish a path during MAIN. The current
  * animation remains in state 2 until the queued replacement is consumed. */
-static int ActorMapCoverQueued(const cod1ActorRecord_t*a){
+static int ActorMapCoverClaimQueued(const cod1ActorRecord_t*a){
  return a->combat.active&&a->combat.receipt==a->goalGraphReceipt&&ActorCoverBinding(a)&&
     !a->turretMount.currentTop&&a->turretMount.currentStack[0]==2&&
     !a->critical.top&&a->critical.stack[0]==1&&a->critical.command_count==1&&
     a->critical.commands[0].operation==1&&a->critical.commands[0].state==1;
+}
+/* An interrupt can claim cover and queue SET 1 before the outgoing
+ * combat MAIN enters a critical animation. Until POP the route belongs
+ * to cover, but the selected root, category and heading still belong
+ * to that same combat MAIN. Never treat this as another claim request. */
+static int ActorMapCoverCritical(const cod1ActorRecord_t*a){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
+ int count,total;
+ if(a->critical.stack[0]!=1||a->mapPath.source!=GSC_MAP_COMBAT)return 0;
+ count=C1PFShort(p,0x380);total=C1PFShort(p,0x382);
+ if(!a->alive||!a->combat.active||a->turretMount.mounted||a->motion.active||
+    !a->serial||m->actorSerial!=a->serial||
+    !m->entered||m->invalid||m->force250||m->painHeldNode||!m->selectionSerial||
+    !m->lastSelectionFrame||m->currentSource!=GSC_MAP_COMBAT||m->nativeClass268||
+    a->mapPath.category!=4||a->mapPath.kind||
+    a->defaults.allocation.cell025c!=4||a->defaults.allocation.cell0120!=3||
+    !a->mapPath.goal||a->mapPath.goal!=a->goal.assignment||a->pathPlanning||
+    !a->goalGraphReceipt||a->combat.receipt!=a->goalGraphReceipt||
+    a->pathGraphReceipt!=a->goalGraphReceipt||count<=0||count>total||total>32||
+    !GscMapCoverSource(a->combat.coverRoot)||!ActorCoverBinding(a))return 0;
+ if(!a->turretMount.currentTop)
+  return a->turretMount.currentStack[0]==2&&m->timer28==200&&
+    m->lastSelectionFrame==a->mapPath.frame&&
+    a->critical.top==1&&a->critical.stack[1]==COD1_CRITICAL_STATE&&
+    a->critical.command_count==2&&a->critical.commands[0].operation==1&&
+    a->critical.commands[0].state==1&&a->critical.commands[1].operation==2&&
+    a->critical.commands[1].state==COD1_CRITICAL_STATE;
+ /* The regular stack validator still checks pending POP or REPLACE 8.
+  * Between the critical visit and SELECT, the path is one frame ahead. */
+ return a->turretMount.currentTop==1&&a->turretMount.currentStack[0]==1&&
+    a->turretMount.currentStack[1]==COD1_CRITICAL_STATE&&m->timer28==100&&
+    a->mapPath.frame>=m->lastSelectionFrame&&a->mapPath.frame-m->lastSelectionFrame<=1;
+}
+static int ActorMapCoverQueued(const cod1ActorRecord_t*a){
+ return ActorMapCoverClaimQueued(a)||(!a->turretMount.currentTop&&ActorMapCoverCritical(a));
 }
 static int ActorMapCoverExitQueued(const cod1ActorRecord_t*a){
  return a->combat.active&&a->combat.receipt==a->goalGraphReceipt&&ActorCoverBinding(a)&&
@@ -402,7 +438,7 @@ static int ActorMapCoverFiring(const cod1ActorRecord_t*a){
 }
 static int ActorMapCombatShape(const cod1ActorRecord_t*a){
  return ActorMapCombatStationary(a)||ActorMapCombatMoving(a)||ActorMapCombatStopped(a)||
-   ActorMapCombatSearching(a)||ActorMapCoverFiring(a);
+   ActorMapCombatSearching(a)||ActorMapCoverFiring(a)||ActorMapCoverCritical(a);
 }
 /* 593BE retains the active source while state 8 owns the clock. A
  * changed setgoalpos has already retired the route. Keep the existing
@@ -545,7 +581,8 @@ static int ActorMapSelectedPath(const cod1ActorRecord_t*a){
  * This only permits carrying an existing link, never scanning for one. */
 static int ActorMapCombatRoot(const cod1ActorRecord_t*a){
  return a->alive&&a->combat.active&&a->goalGraphReceipt&&a->combat.receipt==a->goalGraphReceipt&&
-  ActorMapSelectedPath(a)&&(ActorMapCombatSearching(a)||ActorMapCombatStationary(a)||ActorMapCoverFiring(a));
+  ActorMapSelectedPath(a)&&(ActorMapCombatSearching(a)||ActorMapCombatStationary(a)||
+    ActorMapCoverFiring(a)||ActorMapCoverCritical(a));
 }
 /* Enemy proximity at 53F4A starts the half-second +770 delay.
  * 52A30 retires +6F4 and +774 but leaves +770 on the Actor. On

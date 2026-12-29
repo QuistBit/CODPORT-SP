@@ -38,7 +38,11 @@ typedef struct {
  int blocker1164Known,blocker1164;
  GscEntityRef requestedGun,occupiedGun;
 } cod1ActorTurretMount_t;
-typedef struct {int timer28,timer2c,timer34,base_entered_ms;uint64_t revision;} cod1ActorScriptedController_t;
+typedef struct {
+ int timer28,timer2c,timer34,base_entered_ms,criticalEnteredMs;
+ int currentSource,nativeClass268,entered,invalid,force250,painHeldNode;
+ uint64_t revision,actorSerial,selectionSerial,lastSelectionFrame;
+} cod1ActorScriptedController_t;
 typedef struct {
  GscEntityRef owner,enemy;
  uint64_t serial,claimGraph;
@@ -52,7 +56,7 @@ typedef struct {
  cod1ActorScriptedController_t scriptedController;
  struct {int active,coverRoot,attempt;uint64_t receipt;GscEntityRef enemy;} combat;
  struct {uint64_t frame,goal;int kind,category,source,timeout;} mapPath;
- int pathPlanning;
+ int pathPlanning,alive;
  struct {int hit;} contacts;
  struct {uint64_t assignment;} goal;
  struct {struct {float pitch,yaw,yawCopy;} orientation;} nativeData;
@@ -61,7 +65,7 @@ typedef struct {
  struct {int active;} motion;
  cod1ActorCriticalState_t critical;
  struct {struct {uint32_t word[16];}row[2];} observations;
- struct {unsigned lifeWords[64],cell0774;unsigned char pathWords[C1PF_BYTES];struct {int cell0120,defaultsightlatency;} allocation;} defaults;
+ struct {unsigned lifeWords[64],cell0774;unsigned char pathWords[C1PF_BYTES];struct {int cell0120,cell025c,defaultsightlatency;} allocation;} defaults;
 } cod1ActorRecord_t;
 typedef struct {GscEntityRef entity;uint64_t serial;unsigned actorIndex,sentientIndex,kind;} cod1ActorLease_t;
 typedef struct {int now_ms;} GscActorMethodRequest;
@@ -95,11 +99,13 @@ static int ActorLeaseValid(const cod1ActorLease_t*l){
 static cod1ActorCriticalState_t ActorStateQueueKernel(cod1ActorRecord_t*a){return a->critical;}
 static void ActorControllerActualRead(cod1ActorRecord_t*a,cod1ActorActualState_t*dst){
  memset(dst,0,sizeof(*dst));
- dst->top=a->turretMount.currentTop;dst->stack[0]=a->turretMount.currentStack[0];
+ dst->top=a->turretMount.currentTop;
+ memcpy(dst->stack,a->turretMount.currentStack,sizeof(dst->stack));
  dst->base_entered_ms=a->scriptedController.base_entered_ms;
 }
 static void ActorControllerActualCommit(cod1ActorRecord_t*a,const cod1ActorActualState_t*src){
- a->turretMount.currentTop=src->top;a->turretMount.currentStack[0]=src->stack[0];
+ a->turretMount.currentTop=src->top;
+ memcpy(a->turretMount.currentStack,src->stack,sizeof(src->stack));
  a->scriptedController.base_entered_ms=src->base_entered_ms;
 }
 static void ActorStateQueueCommit(cod1ActorRecord_t*a,const cod1ActorCriticalState_t*q){a->critical=*q;}
@@ -273,6 +279,49 @@ int main(int argc,char**argv){
  l.serial++;assert(!ActorClaimRead(&l,500,&read)&&!ActorMapTakeCover(&c,1));l.serial--;
  s->claimGraph++;assert(!ActorMapTakeCover(&c,1));s->claimGraph--;
  assert(ActorMapCoverQueued(a));
+ /* Existing SET 1 followed by GSC entering a critical animation.
+  * The physical cover graph and the actual consumer are both live. */
+ {
+  cod1ActorRecord_t saved=*a,queued;
+  cod1ActorScriptedController_t*m=&a->scriptedController;
+  a->alive=m->entered=1;m->actorSerial=l.serial;m->selectionSerial=16;
+  a->mapPath.frame=m->lastSelectionFrame=3181;
+  a->mapPath.source=m->currentSource=GSC_MAP_COMBAT;
+  a->mapPath.goal=a->goal.assignment=1;
+  a->mapPath.category=a->defaults.allocation.cell025c=4;
+  a->defaults.allocation.cell0120=3;m->timer28=200;
+  a->turretMount.currentStack[1]=COD1_CRITICAL_STATE;
+  a->critical.native_cell02a4=1;
+  assert(Cod1ActorCriticalBegin(&a->critical,0)==COD1_CRITICAL_READ_LABEL);
+  assert(a->critical.command_count==2&&a->critical.commands[1].operation==2&&
+         a->critical.commands[1].state==8&&a->critical.stack[0]==1);
+  assert(ActorMapCoverQueued(a)&&!ActorMapCoverClaimQueued(a));
+  queued=*a;
+  assert(!ActorMapTakeCover(&c,1)&&!memcmp(a,&queued,sizeof(*a)));
+  assert(!ActorMapConsumeCover(&l,c.now+1)&&!memcmp(a,&queued,sizeof(*a)));
+  s->claimGraph++;assert(!ActorMapConsumeCover(&l,c.now));s->claimGraph--;
+  s->enemy.slot=2;assert(!ActorMapConsumeCover(&l,c.now));s->enemy.slot=1;
+  l.serial++;assert(!ActorMapConsumeCover(&l,c.now));l.serial--;
+  assert(!memcmp(a,&queued,sizeof(*a)));
+  C1PFSetFloat(p,0x38c,target[0]+1);
+  assert(!ActorMapConsumeCover(&l,c.now)&&a->critical.command_count==2);
+  *a=queued;
+  memcpy(g_entities[0].r.currentOrigin,target,12);
+  assert(!ActorMapConsumeCover(&l,c.now)&&!memcmp(a,&queued,sizeof(*a)));
+  memset(g_entities[0].r.currentOrigin,0,12);
+  assert(ActorMapConsumeCover(&l,c.now)&&ActorMapCoverCritical(a));
+  assert(a->turretMount.currentTop==1&&a->turretMount.currentStack[0]==1&&
+         a->turretMount.currentStack[1]==8&&a->critical.top==1&&a->critical.stack[0]==1&&
+         a->critical.stack[1]==8&&!a->critical.command_count);
+  assert(m->timer28==100&&m->timer2c==550&&m->timer34==1050&&m->base_entered_ms==500&&
+         m->criticalEnteredMs==500&&m->revision==queued.scriptedController.revision+1);
+  assert(m->currentSource==GSC_MAP_COMBAT&&m->selectionSerial==16&&m->lastSelectionFrame==3181);
+  assert(ActorClaimRead(&l,c.now,&read)&&read.index==1);
+  assert(!memcmp(a->defaults.pathWords,queued.defaults.pathWords,sizeof(a->defaults.pathWords)));
+  assert(!ActorMapConsumeCover(&l,c.now));
+  *a=saved;
+  puts("PASS cover SET then critical PUSH, real claim, callbacks, timers and stale owners");
+ }
  s->enemy.slot=2;assert(!ActorMapConsumeCover(&l,500)&&ActorMapCoverQueued(a));s->enemy.slot=1;
  assert(ActorMapConsumeCover(&l,500)&&!ActorMapCoverQueued(a));
  assert(a->turretMount.currentStack[0]==1&&a->critical.stack[0]==1&&!a->critical.command_count);
@@ -580,7 +629,9 @@ def main():
     resume = resume[:resume.index("\n}") + 2]
     returned = sight[sight.index("static int ActorMapHeldCover("):sight.index("static int ActorMapCombatReturnSame(")]
     timer = combat[combat.index("static void ActorMapCombatTimer(cod1ActorScriptedController_t*m,"):]
-    queued = select[select.index("static int ActorMapCoverQueued("):]
+    queued = select[select.index("static int ActorMapCoverClaimQueued("):]
+    locomotion = select[select.index("static int ActorLocomotionState("):]
+    locomotion = locomotion[:locomotion.index("\n}")+2]
     search_point = combat[combat.index("static int ActorMapSearchClaim("):combat.index("static int ActorMapNodeRoute(")]
     def extract(name):
         start = registry.index(name)
@@ -588,7 +639,7 @@ def main():
     code = CHECK.replace("/* transition */", "\n".join((
         extract("static float ActorFloatFromBits( uint32_t bits ) {"),
         extract("static int ActorQuantizeAngle( float input, float *out ) {"),
-        check, binding, search_point, queued[:queued.index("static int ActorMapCoverTravel(")], timer[:timer.index("\n}") + 2], retire, resume, transition, returned
+        check, binding, search_point, queued[:queued.index("static int ActorMapCoverTravel(")], timer[:timer.index("\n}") + 2], retire, resume, locomotion, transition, returned
     )))
     code = code.replace("/* same or new cover */", combat[combat.index("/* GAME 58E10 is shared"):])
     with tempfile.TemporaryDirectory() as work:

@@ -1235,13 +1235,15 @@ static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){
  /* Keep failed animation and aim receipts attributable without repeating
   * a goal lookup, session borrow or other host callback. */
  G_Printf("[map dispatch] actor=%u time=%d reason=%s take=%d frame=%llu source=%d/%d selected=%llu "
-          "live=%d stack=%d/%d/%d next=%d/%d/%d commands=%d first=%d/%d "
+          "live=%d stack=%d/%d/%d next=%d/%d/%d commands=%d first=%d/%d second=%d/%d "
           "combat=%d action=%d orient=%d category=%d path=%d goal=%llu/%llu\n",
     m->lease.entity.slot,m->now,reason,take,(unsigned long long)dispatch,
     c->currentSource,a->mapPath.source,(unsigned long long)c->selectionSerial,
     a->alive,a->turretMount.currentTop,a->turretMount.currentStack[0],a->turretMount.currentStack[1],
     a->critical.top,a->critical.stack[0],a->critical.stack[1],a->critical.command_count,
     a->critical.commands[0].operation,a->critical.commands[0].state,
+    a->critical.command_count>=2?a->critical.commands[1].operation:0,
+    a->critical.command_count>=2?a->critical.commands[1].state:0,
     a->combat.active,c->timer28,a->defaults.allocation.cell0120,a->mapPath.category,
     C1PFShort((const unsigned char*)a->defaults.pathWords,0x380),
     (unsigned long long)a->mapPath.goal,(unsigned long long)a->goal.assignment);

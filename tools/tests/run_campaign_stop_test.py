@@ -1519,6 +1519,56 @@ static void validateStop(void){
    assert(!ActorMapOrdinaryStack(&cover));
    cod1Sentients[0].rawGoal.node0040=12;cover.turretMount.claimedNode40=1;
    assert(ActorMapCoverQueued(&cover)&&ActorMapSelectedPath(&cover));
+   {
+    cod1ActorRecord_t q=cover,bad,prior;
+    q.serial=q.scriptedController.actorSerial=9;
+    q.alive=q.scriptedController.entered=1;
+    q.scriptedController.selectionSerial=16;q.combat.coverRoot=6;
+    q.mapPath.frame=q.scriptedController.lastSelectionFrame=3181;
+    q.scriptedController.currentSource=GSC_MAP_COMBAT;
+    q.defaults.allocation.cell025c=4;
+    q.critical.native_cell02a4=1;
+    q.turretMount.currentStack[1]=COD1_CRITICAL_STATE;
+    C1PFSetShort(q.defaults.pathWords,0x380,1);
+    C1PFSetShort(q.defaults.pathWords,0x382,1);
+    assert(Cod1ActorCriticalBegin(&q.critical,0)==COD1_CRITICAL_READ_LABEL);
+    prior=q;
+    assert(ActorMapCoverQueued(&q)&&!ActorMapCoverClaimQueued(&q)&&ActorMapOrdinaryStack(&q));
+    assert(ActorMapSelectedPath(&q)&&ActorMapCombatRoot(&q)&&ActorMapInterruptRow(&q)==2);
+    assert(!ActorMapCombatMoving(&q)&&!ActorMapCoverFiring(&q)&&!memcmp(&q,&prior,sizeof(q)));
+#define BAD_COVER_PUSH(op) do{bad=q;op;assert(!ActorMapCoverQueued(&bad));}while(0)
+    BAD_COVER_PUSH(bad.alive=0);BAD_COVER_PUSH(bad.critical.command_count=1);
+    BAD_COVER_PUSH(bad.critical.command_count=3);BAD_COVER_PUSH(bad.critical.top=0);
+    BAD_COVER_PUSH(bad.critical.commands[0].state=2);BAD_COVER_PUSH(bad.critical.commands[0].operation=2);
+    BAD_COVER_PUSH(bad.critical.commands[1].state=9);BAD_COVER_PUSH(bad.critical.commands[1].operation=1);
+    BAD_COVER_PUSH(bad.critical.stack[1]=7);BAD_COVER_PUSH(bad.critical.stack[0]=2);
+    BAD_COVER_PUSH(bad.turretMount.currentTop=1);BAD_COVER_PUSH(bad.turretMount.claimedNode40=0);
+    BAD_COVER_PUSH(bad.combat.receipt++);BAD_COVER_PUSH(bad.pathGraphReceipt++);
+    BAD_COVER_PUSH(bad.mapPath.goal++);BAD_COVER_PUSH(bad.scriptedController.actorSerial++);
+    BAD_COVER_PUSH(bad.scriptedController.selectionSerial=0);BAD_COVER_PUSH(bad.scriptedController.force250=1);
+    BAD_COVER_PUSH(bad.scriptedController.currentSource=2);BAD_COVER_PUSH(bad.scriptedController.timer28=100);
+    BAD_COVER_PUSH(bad.scriptedController.lastSelectionFrame--);BAD_COVER_PUSH(bad.mapPath.source=2);
+    BAD_COVER_PUSH(bad.defaults.allocation.cell0120=4);BAD_COVER_PUSH(bad.mapPath.kind=1);
+    BAD_COVER_PUSH(C1PFSetShort(bad.defaults.pathWords,0x380,0));
+#undef BAD_COVER_PUSH
+    /* Follow the actual post-consumer state through SELECT and POP. */
+    q.critical.command_count=0;q.turretMount.currentStack[0]=1;
+    q.turretMount.currentTop=1;q.scriptedController.timer28=100;
+    assert(!ActorMapCoverQueued(&q)&&ActorMapSelectedPath(&q)&&ActorMapInterruptRow(&q)==8);
+    ActorMapStageCritical(&q,3182);
+    assert(ActorMapCombatRoot(&q)&&!ActorMapCombatMoving(&q));
+    bad=q;++bad.mapPath.frame;assert(!ActorMapSelectedPath(&bad));
+    bad=q;bad.scriptedController.timer28=101;assert(!ActorMapSelectedPath(&bad));
+    bad=q;bad.critical.commands[0].state=7;bad.critical.command_count=1;
+    assert(!ActorMapOrdinaryStack(&bad));
+    q.scriptedController.lastSelectionFrame=3182;
+    assert(Cod1ActorCriticalEnd(&q.critical,0)==COD1_CRITICAL_LEFT);
+    assert(ActorMapOrdinaryStack(&q)&&ActorMapSelectedPath(&q));
+    assert(ActorMapConsumeState(&q,level.time,0)&&!q.turretMount.currentTop);
+    assert(ActorMapOrdinaryStack(&q)&&!ActorMapCoverCritical(&q)&&!ActorMapSelectedPath(&q));
+    assert(ActorMapInterruptRow(&q)==1&&q.scriptedController.selectionSerial==16);
+    puts("PASS SET 1 + PUSH 8, 25 bad queues or owners, held root and POP");
+   }
    assert(ActorMapInterruptRow(&cover)==2);
    mutated=cover;mutated.alive=0;assert(!ActorMapInterruptRow(&mutated));
    mutated.critical.stack[0]=6;mutated.critical.commands[0].state=6;
