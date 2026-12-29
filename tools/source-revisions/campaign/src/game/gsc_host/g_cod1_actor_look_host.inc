@@ -37,8 +37,27 @@ static void ActorLookReset(void){ActorSightCancel();memset(&scriptTagCache,0,siz
 typedef struct {
  uint64_t frame,tree,record,identity,bank,initTask,initRevision;
  int gameFrame,tick,partial;
+ const void *initInstance;
+ uint64_t initGeneration,initSession;
 } C1MapEyeRead;
-static int ActorMapEyeRead(const cod1ActorLease_t*l,int now,C1MapEyeRead*out,int verify){
+/* The first trigger wave of the next frame can address INIT before the
+ * Actor clock runs. Preserve both times and the actual owner across calls.
+ * Pose queries still acquire their own physical read before sampling. */
+static int ActorMapInitLookPrevious(const cod1ActorLease_t*l,const C1FaceFrame*f,int now,
+ int allowed,C1MapEyeRead*out){
+ cod1ActorReadPhase_t p={0};
+ const C1ActorLookClock*clock=cod1ActorLookClocks+l->actorIndex;
+ if(!allowed||clock->lease!=l->serial||clock->epoch!=l->entity.epoch||
+    clock->tick!=f->tick||f->tick!=level.previousTime||f->tick<0||(int64_t)now-f->tick!=50||
+    level.framenum<=0||f->gameFrame!=level.framenum-1||
+    !G_Cod1GscActorReadPhase(&p)||!G_Cod1GscMapTriggerPhase(&p)||!p.instance||!p.generation||
+    p.epoch!=l->entity.epoch||p.session!=cod1GenericMapOwner.id||
+    p.now!=now||p.previousTime!=f->tick||p.gameFrame!=level.framenum)return 0;
+ out->initInstance=p.instance;out->initGeneration=p.generation;out->initSession=p.session;
+ return 1;
+}
+static int ActorMapEyeReadScoped(const cod1ActorLease_t*l,int now,C1MapEyeRead*out,int verify,
+ int allowed){
  unsigned i;
  C1MapEyeRead p={0};
  const C1FaceFrame*f;
@@ -56,10 +75,11 @@ static int ActorMapEyeRead(const cod1ActorLease_t*l,int now,C1MapEyeRead*out,int
    * read here must keep the actual INIT owner and its committed revision. */
   const cod1ActorRecord_t*a=cod1Actors+i;
   const cod1ActorScriptedController_t*m=&a->scriptedController;
-  if(f->open||f->done||f->suppressed||f->tick!=now||f->gameFrame!=level.framenum||
+  if(f->open||f->done||f->suppressed||
+     (f->tick==now?f->gameFrame!=level.framenum:!ActorMapInitLookPrevious(l,f,now,allowed,&p))||
      !a->alive||a->initialized||!a->nativeDataInitialized||!a->dataInitialized||
      !m->initialized||!m->entered||m->invalid||m->actorSerial!=l->serial||
-     !m->initTask||!m->revision||m->currentSource||m->selectionSerial||m->entered_ms!=now||
+     !m->initTask||!m->revision||m->currentSource||m->selectionSerial||m->entered_ms!=f->tick||
      m->runtime!=f->runtime||m->catalog!=f->catalog)return 0;
   p.initTask=m->initTask;p.initRevision=m->revision;
  }else if((p.partial?(f->tick!=now||!G_Cod1GscMapPathPartial(l,f->identity,f->frame)):(!f->done||f->open))||
@@ -69,6 +89,7 @@ static int ActorMapEyeRead(const cod1ActorLease_t*l,int now,C1MapEyeRead*out,int
  p.record=cod1GenericActors[i].revision;p.bank=cod1LocoResources.revision;
  p.tick=f->tick;p.gameFrame=f->gameFrame;
  if(verify)return p.initTask==out->initTask&&p.initRevision==out->initRevision&&
+  p.initInstance==out->initInstance&&p.initGeneration==out->initGeneration&&p.initSession==out->initSession&&
   p.partial==out->partial&&p.frame==out->frame&&p.tree==out->tree&&p.identity==out->identity&&
    p.record==out->record&&p.bank==out->bank&&p.tick==out->tick&&p.gameFrame==out->gameFrame;
  *out=p;return 1;
@@ -76,6 +97,10 @@ static int ActorMapEyeRead(const cod1ActorLease_t*l,int now,C1MapEyeRead*out,int
 typedef struct {GscEntityRef entity;cod1ActorLease_t lease;uint64_t epoch,serial;int now,sourceOwned,mapEye;C1MapEyeRead eye;const void*source;size_t bytes;const void*copy;int(*current)(void*);void*ctx;const C1ActorPoseRead*poseRead;C1ActorMapCommand*mapCommand,*aimCommand;
  cod1ActorBankOwner_t lookBank;uint64_t lookPeer;
 } C1ALCall;
+static int ActorMapEyeRead(const cod1ActorLease_t*l,int now,C1MapEyeRead*out,int verify){
+ return ActorMapEyeReadScoped(l,now,out,verify,0);
+}
+static int ActorLookCommandRead(C1ALCall*c,int verify);
 static int ActorMapLookFrameCurrent(void*);
 extern int MapSessionLookCaller(int(*)(void*));
 static int ActorDeathTagRead(const C1ALCall*c){
@@ -207,7 +232,7 @@ static int ActorLookScope(C1ALCall*c){cod1ActorLease_t lease;
  return c&&cod1ActorLookOperation.busy&&!cod1ActorLookOperation.cancelled&&c->serial==cod1ActorLookOperation.serial&&c->epoch==cod1EntityEpoch&&cod1EntityReady&&!level.spawning&&!level.restarted&&level.time==c->now&&ActorMapAvailable()&&
   (c->mapCommand?(!c->poseRead&&c->bytes==sizeof(GscActorAnimationRequest)&&
    ActorMapCommandCurrent(c->mapCommand,c->source,&c->lease,c->current,c->ctx)):
-   c->mapEye?ActorMapEyeRead(&c->lease,c->now,&c->eye,1):
+   c->mapEye?ActorLookCommandRead(c,1):
    c->lookBank.program?(c->lookBank.id&&c->lookBank.epoch==c->entity.epoch&&
      c->lookPeer==cod1GenericMapPeer&&G_Cod1ActorPlacedMapDataCurrent(&c->lookBank,C1GA_COUNT-1)):
    !cod1GenericMapOwner.program&&TurretAnimationMapCurrent(cod1TurretAnimationReceipt))&&
@@ -323,7 +348,7 @@ static int ActorLookBeginScope(C1ALCall*c,const GscEntityRef*entity,int now,cons
  if(cod1ActorLookOperation.busy){cod1ActorLookOperation.cancelled=1;return 0;}
  if(!entity||!source||!bytes||!copy||!current||now!=level.time||cod1ActorLookOperation.serial==UINT64_MAX||!ActorGoalBuffers(source,bytes,NULL,0,NULL,0)||ActorLookPrivate(source,bytes))return 0;
  memset(c,0,sizeof(*c));c->mapCommand=mapCommand;c->entity=*entity;c->source=source;c->bytes=bytes;c->copy=copy;c->now=now;c->epoch=cod1EntityEpoch;c->current=current;c->ctx=ctx;
- if((eye==1||eye==2||eye==5)&&cod1GenericMapOwner.program)c->mapEye=eye;
+ if((eye==1||eye==2||eye==3||eye==5)&&cod1GenericMapOwner.program)c->mapEye=eye;
  /* The ordinary receiver validation and non-pose queries borrow the
   * placed map bank. Pin its owner across callbacks, including the optional
   * turret peer. A map with no turret has a valid zero peer. */
@@ -332,7 +357,7 @@ static int ActorLookBeginScope(C1ALCall*c,const GscEntityRef*entity,int now,cons
  if(eye&&cod1GenericMapOwner.program){
   if(mapCommand||eye<1||eye>5||bytes!=(eye==1?sizeof(GscSpatialNativeRequest):
        eye==2?sizeof(GscActorLookRequest):sizeof(GscEntityRef))||
-     !ActorMapEyeRead(&c->lease,now,&c->eye,0))return 0;
+     !ActorLookCommandRead(c,0))return 0;
   c->mapEye=eye;
  }
  cod1ActorLookOperation.busy=1;cod1ActorLookOperation.cancelled=0;c->serial=++cod1ActorLookOperation.serial;if(!ActorLookFence(c)){cod1ActorLookOperation.busy=0;return 0;}return 1;
@@ -344,6 +369,46 @@ static int ActorLookBegin(C1ALCall*c,const GscEntityRef*entity,int now,const voi
  return ActorLookBeginSelected(c,entity,now,source,bytes,copy,current,ctx,NULL);
 }
 extern int MapSessionLookReceiverMethod(const GscEntityRef*,uint64_t,int,int(*)(void*),void*);
+extern int MapSessionTagReader(const GscEntityRef*,const GscActorLookRequest*,uint64_t,int,int(*)(void*),void*);
+/* The raw eye reader remains unavailable on a preceding INIT. Only the
+ * original Session can request an eye or the two halves of a tag read.
+ * ActorMapTagRead checks the VM and DObj owner before exposing a matrix. */
+static int ActorInitialLookRequest(const C1ALCall*c,const C1FaceFrame*f){
+ const GscActorLookRequest*q;
+ if(c->mapCommand||c->aimCommand||!c->copy||!c->source||!c->current)return 0;
+ if(c->mapEye==1){
+  const GscSpatialNativeRequest*eye=c->source;
+  return c->bytes==sizeof(*eye)&&!memcmp(eye,c->copy,sizeof(*eye))&&
+     eye->kind==GSC_SPATIAL_GET_EYE&&eye->now_ms==c->now&&
+     !eye->other.epoch&&!eye->other.slot&&!eye->other.generation&&
+     ActorRefEqual(&eye->receiver,&c->lease.entity)&&
+     MapSessionEyeReceiver(eye,c->now,c->current,c->ctx);
+ }
+ if(c->mapEye==3){
+  if(c->poseRead||c->bytes!=sizeof(GscEntityRef)||!MapSessionLookCaller(c->current)||
+     !ActorRefEqual(c->source,&c->lease.entity))return 0;
+  return MapSessionTagReader(c->source,NULL,f->runtime,c->now,c->current,c->ctx);
+ }
+ if(c->mapEye!=2||c->bytes!=sizeof(*q))return 0;
+ q=c->copy;
+ if(!ActorRefEqual(&q->entity,&c->lease.entity)||q->now_ms!=c->now||
+    q->runtime_identity!=f->runtime||q->catalog_identity!=f->catalog||
+    q->precision_bits!=53||q->rounding)return 0;
+ if(q->method==GSC_ACTOR_LOOK_TAG_ORIGIN||q->method==GSC_ACTOR_LOOK_TAG_ANGLES)
+  return MapSessionLookCaller(c->current)&&q->tag[0]&&memchr(q->tag,0,sizeof(q->tag))&&
+     MapSessionTagReader(&((const GscActorLookRequest*)c->source)->entity,c->source,
+        f->runtime,c->now,c->current,c->ctx);
+ return !c->poseRead&&(q->method==GSC_ACTOR_LOOK_TARGET||
+    q->method==GSC_ACTOR_LOOK_YAW_LIMITS||q->method==GSC_ACTOR_LOOK_STOP);
+}
+static int ActorLookCommandRead(C1ALCall*c,int verify){
+ unsigned i=c->lease.actorIndex;
+ int allowed=0;
+ if(i<COD1_ACTOR_CAPACITY&&!cod1FaceFrames[i].frame&&cod1FaceFrames[i].tick<c->now)
+  allowed=ActorInitialLookRequest(c,cod1FaceFrames+i);
+ return ActorMapEyeReadScoped(&c->lease,c->now,&c->eye,verify,allowed);
+}
+
 extern int MapSessionBeginLook(const GscActorLookRequest*,int(*)(void*),void*);
 #include "g_cod1_script_model_tags.inc"
 static int ActorMapTagRead(const GscEntityRef*input,uint64_t runtime,int now,

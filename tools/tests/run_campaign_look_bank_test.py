@@ -31,7 +31,7 @@ def fixture():
         + section(look, "static int ActorLookBeginScope(", "extern int MapSessionLookReceiverMethod(")
         + section(look, "static int ActorLookValidate(", "static int ActorLookBinding(")
     )
-    layout = section(look, "typedef struct {GscEntityRef entity;cod1ActorLease_t lease;", "static int ActorMapLookFrameCurrent(void*);")
+    layout = section(look, "typedef struct {GscEntityRef entity;cod1ActorLease_t lease;", "static int ActorMapEyeRead(")
     return (CONTROL.replace("/* layout */", layout).replace("/* owners */", real)
             .replace("/* movement */", section(move, "static double ActorMoveSide(", "static int ActorMayMoveLine(")
                     + section(move, "typedef struct {\n C1ALCall*call;", "static int ActorMayMoveQuery("))
@@ -70,7 +70,7 @@ static int ActorLookAllocation(C1ALCall*c,cod1ActorLease_t*l){
 #define ActorLookPrivate(...) 0
 #define ActorGenericPrivate(...) 0
 #define ActorMapCommandCurrent(...) 0
-#define ActorMapEyeRead(...) 0
+#define ActorLookCommandRead(...) (assert(!"movement must not acquire an eye pose"),0)
 #define ActorPoseReadAllowed(...) 0
 #define MapSessionLookCaller(...) 0
 #define MapSessionLookReceiverMethod(...) 0

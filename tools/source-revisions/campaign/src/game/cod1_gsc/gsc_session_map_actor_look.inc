@@ -99,6 +99,22 @@ int MapSessionLookReceiverMethod(const GscEntityRef*input,uint64_t instance,int 
     !session_map_actor_look_scope(l))return 0;
  return R232MapLookMethod(l->r,l->input,l->current,l->context,NULL);
 }
+/* This read may span both calls to MapSessionTagView. The initial method
+ * discriminator remains single-use. Keep the same borrowed addresses and
+ * the VM's original task and instruction through each accepted stage. */
+int MapSessionTagReader(const GscEntityRef*input,const GscActorLookRequest*q,
+ uint64_t instance,int now,int(*current)(void*),void*ctx){
+ const SessionMapActorLookLease*l=sessionMapLookValidation;
+ int method;
+ if(!l||l->checking||!ctx||current!=session_map_look_nodes_current||l->nonce!=(uintptr_t)ctx||
+    instance!=l->instance||now!=l->hostNow||
+    input!=(l->borrowed?&l->q.entity:&l->forwardedOwner)||q!=(l->borrowed?&l->q:NULL)||
+    (l->taken!=(q?-1:0)&&l->taken!=1&&l->taken!=2)||
+    l->committed!=(q&&l->taken==2)||!session_map_actor_look_scope(l))return 0;
+ method=R232MapLookMethod(l->r,l->input,l->current,l->context,l->borrowed);
+ return (method==GSC_ACTOR_LOOK_TAG_ORIGIN||method==GSC_ACTOR_LOOK_TAG_ANGLES)&&
+    (!q||q->method==method);
+}
 static int session_map_look_offer(SessionMapActorLookLease*l){
  if(sessionMapValidation||sessionMapLookValidation||sessionMapValidationSerial==UINTPTR_MAX||
     !R232MapLookCaller(l->current)||!session_map_actor_look_scope(l))return 0;

@@ -193,9 +193,29 @@ static GscActorLookRequest expected,request;
 static GscActorLookReply result,prior;
 static int permit(int validate,const GscEntityRef*ref,uint64_t runtime,int now,
  const GscActorLookRequest *q,GscActorLookReply*out,char*e,size_t cap,int(*current)(void*),void*ctx){
+ GscEntityRef copy=*ref;
+ int ok,stage;
+ SessionMapActorLookLease*l=sessionMapLookValidation;
  if(!MapSessionLookCaller(current))return 0;
  if(validate&&MapSessionLookReceiverMethod(ref,runtime,now,current,ctx)!=expected.method)return 0;
- return ScriptTagReadMap(ref,runtime,now,q,out,e,cap,current,ctx);
+ if(!MapSessionTagReader(ref,q,runtime,now,current,ctx))return 0;
+ stage=l->taken;
+ assert(!MapSessionTagReader(&copy,q,runtime,now,current,ctx));
+ assert(!MapSessionTagReader(ref,q,runtime+1,now,current,ctx));
+ assert(!MapSessionTagReader(ref,q,runtime,now+1,current,ctx));
+ assert(!MapSessionTagReader(ref,q,runtime,now,current,NULL));
+ l->taken=1;assert(MapSessionTagReader(ref,q,runtime,now,current,ctx));
+ l->taken=3;assert(!MapSessionTagReader(ref,q,runtime,now,current,ctx));
+ l->taken=stage;l->committed=1;
+ assert(!MapSessionTagReader(ref,q,runtime,now,current,ctx));l->committed=0;
+ ok=ScriptTagReadMap(ref,runtime,now,q,out,e,cap,current,ctx);
+ if(ok){
+  assert(l->taken==2&&l->committed==!!q);
+  assert(!MapSessionLookReceiverMethod(ref,runtime,now,current,ctx));
+  assert(MapSessionTagReader(ref,q,runtime,now,current,ctx));
+  ++task.frames[0].pc;assert(!MapSessionTagReader(ref,q,runtime,now,current,ctx));--task.frames[0].pc;
+ }
+ return ok;
 }
 static int validate(void*u,const GscEntityRef*ref,uint64_t runtime,int32_t now,
  char*e,size_t cap,int(*current)(void*),void*ctx){

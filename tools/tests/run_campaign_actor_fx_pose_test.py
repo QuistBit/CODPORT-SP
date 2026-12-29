@@ -176,6 +176,10 @@ static int ActorGenericReadOwnerCurrent(const C1GARecord*r,const C1GARecord*s,ui
     return !memcmp(r,s,sizeof(*s))&&r->notify->ownerIdentity==id;
 }
 #include "src/game/gsc_host/g_cod1_actor_pose_read.inc"
+typedef struct {uint64_t epoch,lease;int tick;} C1ActorLookClock;
+static C1ActorLookClock cod1ActorLookClocks[COD1_ACTOR_CAPACITY];
+static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
+static int G_Cod1GscMapTriggerPhase(const cod1ActorReadPhase_t*p){assert(0);return 0;}
 @EYE@
 typedef struct {
     const GscEntityRef *borrowed;
@@ -360,14 +364,18 @@ def source(read):
     actor = actor.replace('@READ@', phase[phase.index("typedef struct"):phase.index("int G_Cod1ScriptFrameEntered(")]
                           + prior[prior.index("typedef struct"):prior.index("static int ActorGenericReadOwnerCurrent(")])
     eye = read(G + 'actor_look_host.inc')
-    actor = actor.replace('@EYE@', eye[eye.index("/* The map owns a separate sparse graph."):
-                                       eye.index("typedef struct {GscEntityRef entity;cod1ActorLease_t lease;")])
+    # The unscoped reader remains read-only. FX never supplies a Look command.
+    reader = eye[eye.index("/* The map owns a separate sparse graph."):
+                 eye.index("typedef struct {GscEntityRef entity;cod1ActorLease_t lease;")]
+    reader += eye[eye.index("static int ActorMapEyeRead("):eye.index("static int ActorLookCommandRead(")]
+    actor = actor.replace('@EYE@', reader)
     face = read(FACE)
     actor = actor.replace('@OWNER@', face[face.index(" if(current==ActorTagFxReadCurrent){"):
                                           face.index(" if(current==ActorMapDropCurrent){")].split("#endif")[0])
     actor = actor.replace('@MATRIX@', face[face.index("static int ActorFaceTagMatrixRead("):
                                            face.index("int G_Cod1ActorFaceTagMatrix(")])
     s = vehicle.FIXTURE.split("int main(void)")[0]
+    s = s.replace("int time,framenum;", "int time,framenum,previousTime;")
     s = s.replace("typedef struct {uint64_t topologySerial;} cod1ActorDObjLease_t;", "")
     s = s.replace("typedef struct {unsigned runtime;} cod1PlaySpace_t;", '#include "src/game/cod1_dobj.h"')
     s = s.replace("typedef struct {uint64_t frame;int index,hasMatrix;float matrix[4][3];} cod1ScriptTagResult_t;", "")

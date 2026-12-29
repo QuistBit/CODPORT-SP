@@ -16,9 +16,6 @@ typedef struct {int(*current)(void*);void*context;int scripted,jumper;
  int sourcePose;uint64_t sourceRevision,faceRevision,scriptedRevision,serial;
  GscEntityRef actor;int entityBefore;cod1ActorRecord_t actorBefore;const char*name;
 } C1FActorTagCall;
-enum { GSC_ACTOR_LOOK_TAG_ORIGIN=1,GSC_ACTOR_LOOK_TAG_ANGLES,GSC_ACTOR_LOOK_CAN_SHOOT,
- GSC_ACTOR_LOOK_SHOOT,GSC_ACTOR_LOOK_AIM_AT_POS,GSC_ACTOR_LOOK_MELEE };
-typedef struct {int method;char tag[24];GscEntityRef entity;int now_ms;} GscActorLookRequest;
 static C1FActorTagCall tag,*cod1FaceTagOperation;
 static C1ALCall call;
 static GscSpatialNativeRequest source,copy;
@@ -28,7 +25,6 @@ static struct {int base;} cod1TurretWatches[2];
 static struct {int busy,cancelled;uint64_t serial;} cod1ActorLookOperation;
 static int cod1FaceTagExhausted,cod1NativeDObjEnabled,cod1EntityReady;static uint64_t cod1FaceTagSerial,cod1EntityEpoch;
 static int cod1GenericMapPeer,cod1TurretAnimationReceipt,g_entities[2];
-static cod1ActorBankOwner_t cod1GenericMapOwner;
 static int providerCalls,scopes,full,action,live,pendingChecks,localCount,partialCount;
 static int ActorGoalLease(const GscEntityRef*ref,cod1ActorLease_t*out){
  if(!live||memcmp(ref,&cod1GenericActors[1].lease.entity,sizeof(*ref)))return 0;
@@ -202,6 +198,13 @@ def fixture(read):
     types = types.replace("static struct { cod1ActorLease_t lease; uint64_t revision; } cod1GenericActors[2];",
                           "typedef struct {cod1ActorLease_t lease;uint64_t revision;int used;} C1GARecord;static C1GARecord cod1GenericActors[2];")
     parts = [types, look[look.index("/* The map owns a separate sparse graph."):look.index("static int ActorMapLookFrameCurrent(void*);")], SETUP]
+    parts.append("""
+enum {GSC_SPATIAL_GET_EYE=2};
+#define MapSessionEyeReceiver(...) (assert(0),0)
+#define MapSessionLookCaller(...) (assert(0),0)
+#define MapSessionTagReader(...) (assert(0),0)
+""")
+    parts.append(runpy.run_path(str(ROOT / "tools/tests/run_campaign_eye_test.py"))["initial_request"](look))
     a = look.index("static int ActorLookScope(C1ALCall*c){")
     b = look.index("static int ActorLookFence(void*context){", a)
     parts.extend((look[a:look.index("\n", b)], look[look.index("static int ActorMapTagName("):look.index("static int ActorLookBeginScope(")]))
