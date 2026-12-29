@@ -2978,6 +2978,9 @@ qboolean FS_ComparePaks( char *neededpaks, int len, qboolean dlstring ) {
 }
 
 #include "fs_cod1_sound_catalog.inc"
+#ifdef C1_AMBIENT_WARM
+#include "fs_cod1_ambient_warm.inc"
+#endif
 
 /*
 ================

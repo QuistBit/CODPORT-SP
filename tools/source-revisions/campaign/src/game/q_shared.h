@@ -805,6 +805,9 @@ SAVE
 #define SAVE_VERSION    25 /* R243: view-hands field changes raw saved client layout. */
 #define COD1_STATE_ABI 87 /* Campaign GAME/ENGINE share one entityState_t per entity. */
 #define COD1_STATE_PROTOCOL 61 /* Typed player view model slot on the snapshot wire. */
+#if defined(_WIN32) && defined(_MSC_VER)
+#define C1_AMBIENT_WARM 1
+#endif
 #define SAVE_INFOSTRING_LENGTH  256
 
 

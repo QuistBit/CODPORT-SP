@@ -1123,6 +1123,10 @@ void CL_InitCGame( void ) {
 	VM_Call( cgvm, CG_INIT, clc.serverMessageSequence, clc.lastExecutedServerCommand, clc.clientNum );
     CL_Cod1KeyBindingStart();
 	Cod1LoadProfileMark( &loadProfile, "cg_init_keybindings" );
+#ifdef C1_AMBIENT_WARM
+    S_Cod1WarmAmbient(loadProfile.enabled);
+    Cod1LoadProfileMark( &loadProfile, "ambient_pcm" );
+#endif
 //	VM_Call( cgvm, CG_INIT, clc.serverMessageSequence, clc.serverCommandSequence );
 
 	// we will send a usercmd this frame, which

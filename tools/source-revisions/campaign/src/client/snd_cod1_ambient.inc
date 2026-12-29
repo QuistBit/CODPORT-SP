@@ -133,6 +133,9 @@ void S_Cod1AmbientModuleReset(void) {
      * a freshly loaded game/cgame pair to reuse a low scene/incarnation. */
     void *lock=crit;int previous_busy=s_cod1AmbientBusy;
     s_cod1AmbientBusy=1;SCA_Advance(&s_cod1Ambient.revision);
+#ifdef C1_AMBIENT_WARM
+    SCA_WarmCancel();
+#endif
     s_cod1Ambient.epoch=s_cod1Ambient.floor=s_cod1Ambient.operation_id=s_cod1Ambient.incarnation=0;
     s_cod1Ambient.server_id=CL_Cod1AmbientServerId();
     if(lock)Sys_EnterCriticalSection(lock);
@@ -159,6 +162,9 @@ static int SCA_PCM(const unsigned char header[44],int length,wavinfo_t *info) {
     memset(info,0,sizeof(*info));info->format=WAV_FORMAT_PCM;info->channels=channels;
     info->rate=(int)rate;info->width=width;info->samples=(int)bytes/(channels*width);return 1;
 }
+#ifdef C1_AMBIENT_WARM
+#include "snd_cod1_ambient_warm.inc"
+#endif
 static int SCA_Path(const char *source,char result[MAX_QPATH],const cod1AmbientSoundLease_t *lease) {
     void *input=NULL;unsigned char *wav,header[44];fileHandle_t file=0;
     int length,size,existing,got;unsigned int checksum;wavinfo_t info;
@@ -175,6 +181,14 @@ static int SCA_Path(const char *source,char result[MAX_QPATH],const cod1AmbientS
     if(file && SCA_Current(lease))got=FS_Read(header,44,file);
     if(file)FS_FCloseFile(file);
     if(!SCA_Current(lease)) {FS_FreeFile(input);return 0;}
+#ifdef C1_AMBIENT_WARM
+    /* Keep the normal probe, including its loose-file RNG effect. */
+    if(file&&scaWarm.file.stream&&!strcmp(source,scaWarm.source))SCA_WarmCancel();
+    if(!file&&SCA_WarmTake(source,result,input,length,lease)){
+        FS_FreeFile(input);return SCA_Current(lease);
+    }
+    if(!SCA_Current(lease)){FS_FreeFile(input);return 0;}
+#endif
     if(got==44 && SCA_PCM(header,existing,&info)) {FS_FreeFile(input);return SCA_Current(lease);}
     wav=CodMP3_Decode((const unsigned char *)input,length,&size);FS_FreeFile(input);
     if(!SCA_Current(lease) || !wav) {free(wav);return 0;}

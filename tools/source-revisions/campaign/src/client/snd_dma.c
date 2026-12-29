@@ -327,7 +327,13 @@ void S_ChannelSetup() {
 S_Shutdown
 ================
 */
+#ifdef C1_AMBIENT_WARM
+static void SCA_WarmCancel(void);
+#endif
 void S_Shutdown( void ) {
+#ifdef C1_AMBIENT_WARM
+    SCA_WarmCancel();
+#endif
 	if ( !snd.s_soundStarted ) {
 		return;
 	}

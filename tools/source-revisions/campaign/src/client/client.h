@@ -497,6 +497,9 @@ extern int cl_connectedToPureServer;
 void CL_SystemInfoChanged( void );
 void CL_Cod1AmbientGamestateCheckpoint(int sequence);
 unsigned int CL_Cod1AmbientServerId(void);
+#ifdef C1_AMBIENT_WARM
+void S_Cod1WarmAmbient(int profile);
+#endif
 qboolean CL_Cod1KeyBindingQuery(cod1KeyBindingQuery_t *);
 qboolean CL_Cod1KeyBindingStartupQuery(cod1KeyBindingQuery_t *,int);
 qboolean CL_Cod1KeyBindingContext(cod1KeyBindingQuery_t *);
