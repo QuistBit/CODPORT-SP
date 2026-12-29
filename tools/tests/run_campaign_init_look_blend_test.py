@@ -200,6 +200,10 @@ static int current(void*ctx){
  case 54:++c->resumed4;break;
  case 55:++body.lease.serial;break;
  case 56:++c->force250;break;
+ case 57:++cod1ActorXAnim->identity;break;
+ case 58:++c->actorSerial;break;
+ case 59:++cod1FaceFrames->lease.entity.generation;break;
+ case 60:++issued.notify[0];break;
  default:abort();
  }
  return 1;
@@ -346,6 +350,79 @@ static void check(int facial,int success,int reached){
  }
  assert(C1XAnimGet(t,n)&&!memcmp(&C1XAnimGet(t,n)->server,nodes+n,sizeof(nodes[n])));
 }
+static void initial_face_request(void){
+ setup();
+ clips[FACE]=(C1MapClipRead){92,1,0x3f800000u,0,81};
+ request(FACE,0,1);
+ issued.method=GSC_ACTOR_ANIMATION_FLAGGED_RESTART;
+ strcpy(issued.notify,"animscript faceanim");
+ assert(ActorMapInitFaceRestart(&command)&&!ActorMapUnroutedLook(&command));
+}
+static void initial_face_cases(void){
+ const c1XAnimRow_t*row;
+ initial_face_request();
+ check(1,1,1);
+ row=C1XAnimGet(&cod1ActorXAnim->tree,FACE);
+ assert(row&&row->flag.token==FACE+1&&row->registrationGeneration==notes.generation[FACE]);
+ assert(notes.nameCount==1&&notes.serial==1&&notes.generation[FACE]==1);
+ assert(!notes.pending[FACE]&&!notes.pendingTick[FACE]);
+ assert(!strcmp(ActorGenericName(cod1GenericActors,FACE),"animscript faceanim"));
+ assert(!cod1FaceFrames->frame&&!cod1FaceFrames->done&&cod1GenericActors->tick==700);
+ /* A second request in the same wave cannot steal another registration.
+  * The same registered notification can restart with a fresh generation. */
+ {
+  C1MapLookBlend retry={0};
+  uint64_t revision=cod1ActorXAnim->tree.revision;
+  int calls=callCount;
+  issued.notify[0]='X';expected=issued;
+  assert(!ActorMapBlendCommand(&command,1,&retry));
+  assert(callCount==calls&&cod1ActorXAnim->tree.revision==revision&&notes.serial==1);
+  assert(!strcmp(ActorGenericName(cod1GenericActors,FACE),"animscript faceanim"));
+  issued.notify[0]='a';check(1,1,1);
+  row=C1XAnimGet(&cod1ActorXAnim->tree,FACE);
+  assert(row&&row->registrationGeneration==2&&notes.nameCount==1&&notes.serial==2);
+ }
+ /* Reject an unowned/changed command on either side of current().
+  * No artificial STEP, registration or weight edit can escape. */
+ for(unsigned i=1;i<=31;i++){initial_face_request();fault=i;check(1,0,1);}
+ for(unsigned i=57;i<=60;i++){initial_face_request();fault=i;check(1,0,1);}
+ initial_face_request();fault=36;check(1,0,1);
+#define DENY_INIT_FACE(expr) do{initial_face_request();expr;check(1,0,0);}while(0)
+ DENY_INIT_FACE(issued.notify[0]=0);
+ DENY_INIT_FACE(memset(issued.notify,'x',sizeof(issued.notify)));
+ DENY_INIT_FACE(issued.animation[1].ordinal=3);
+ DENY_INIT_FACE(issued.method=GSC_ACTOR_ANIMATION_FLAGGED_KNOB);
+ DENY_INIT_FACE(issued.scalar_bits[0]=0);
+ DENY_INIT_FACE(notes.pending[FACE]=1);
+ DENY_INIT_FACE(notes.pendingTick[FACE]=700);
+ DENY_INIT_FACE(clips[FACE].frequencyBits=0);
+ DENY_INIT_FACE(cod1ActorXAnim->identity++);
+ DENY_INIT_FACE(cod1GenericActors->lease.entity.generation++);
+ DENY_INIT_FACE(cod1FaceFrames->identity++);
+ DENY_INIT_FACE(cod1Actors->scriptedController.actorSerial++);
+ DENY_INIT_FACE(cod1Actors->scriptedController.initTask=0);
+ DENY_INIT_FACE(cod1Actors->scriptedController.selectionSerial++);
+ DENY_INIT_FACE(cod1Actors->scriptedController.lastSelectionFrame++);
+ DENY_INIT_FACE(cod1Actors->scriptedController.entered_ms=750);
+ DENY_INIT_FACE(cod1Actors->mapPath.frame++);
+ DENY_INIT_FACE(cod1FaceFrames->frame++);
+ DENY_INIT_FACE(cod1FaceFrames->done++);
+ DENY_INIT_FACE(cod1FaceFrames->open++);
+ DENY_INIT_FACE(cod1ActorLookClocks->lease++);
+ DENY_INIT_FACE(gscMapTriggerBucket=NULL);
+ DENY_INIT_FACE(phase.nativeStage=0);
+ DENY_INIT_FACE(settled=0);
+#undef DENY_INIT_FACE
+ initial_face_request();cod1GenericActors->tick=level.time;
+ assert(!ActorMapInitFaceRestart(&command));
+ initial_face_request();issued.animation[0].ordinal=BODY;
+ assert(!ActorMapInitFaceRestart(&command));
+ initial_face_request();cod1FaceFrames->frame=1;
+ assert(!ActorMapInitFaceRestart(&command));
+ initial_face_request();cod1Actors->mapPath.frame=1;
+ assert(!ActorMapInitFaceRestart(&command));
+ puts("INIT named facial restart, 36 callback faults and 24 preflight refusals verified");
+}
 int main(void){
  unsigned i,order[C1GA_COUNT];
  for(i=0;i<C1GA_COUNT;i++){
@@ -356,6 +433,7 @@ int main(void){
  metadata.magic=C1ANM14_MAGIC;metadata.count=1;metadata.notes[0].token=1;
  metadata.notes[0].phase=1;strcpy(metadata.payload[0],"end");
  assert(C1AGM14_Valid(&metadata)&&C1AGF14_Build(cod1GenericDefinitions,C1GA_COUNT,order,&topology));
+ initial_face_cases();
  setup();request(5,2,1);check(0,1,1);
  assert(nodes[5].goalWeight==1&&!nodes[6].goalWeight&&!nodes[2].goalWeight);
  request(7,3,1);check(0,1,1);assert(nodes[7].goalWeight==1&&nodes[5].goalWeight==1);

@@ -237,6 +237,17 @@ static int ActorMapUnroutedLook(const C1ActorMapCommand*m){
  return q->method==GSC_ACTOR_ANIMATION_KNOB_ALL||
     (q->method==GSC_ACTOR_ANIMATION_SET&&ActorMapFacialPose(q));
 }
+/* A named facial restart may reach a freshly entered Actor in the
+ * trigger wave before its first STEP. This predicate only routes the
+ * request. The complete INIT lease, clock and resource checks run on
+ * both sides of current() in ActorMapLookBlendReview. */
+static int ActorMapInitFaceRestart(const C1ActorMapCommand*m){
+ const unsigned i=m->lease.actorIndex;
+ const GscActorAnimationRequest*q=m->q;
+ return q&&q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART&&
+    !cod1Actors[i].mapPath.frame&&!cod1FaceFrames[i].frame&&
+    cod1GenericActors[i].tick<m->now&&ActorMapFacialPose(q);
+}
 typedef struct C1MapLookBlend {
  C1MapEyeRead eye;
  const C1NormalRecord*source;
@@ -324,11 +335,12 @@ static int ActorMapLookBlendReview(C1ActorMapCommand*m,C1MapSetReview*a,C1MapLoo
  static const GscActorAnimationRequest empty={0};
  c1al14State_t look;
  unsigned n,root,used=facial?1:2;
+ const int restart=facial&&q&&q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART;
  if(!q||m->lookNodes||q->now_ms!=m->now||!p||!p->scripted||p->pendingMuzzle||
     cod1Actors[i].mapPath.frame||(p->frame?facial:!!cod1Actors[i].scriptedController.lastSelectionFrame)||
     cod1Actors[i].turretMount.mounted||cod1ActorLookOperation.busy||
     memcmp(&p->header.lease,&m->lease,sizeof(m->lease))||
-    memcmp(q->notify,empty.notify,sizeof(q->notify))||
+    (restart?!ActorMapInitFaceRestart(m):memcmp(q->notify,empty.notify,sizeof(q->notify)))||
     memcmp(q->animation+used,empty.animation+used,sizeof(q->animation)-used*sizeof(q->animation[0]))||
     !G_Cod1ActorReserveSettled()||!ActorMapCommandCurrent(m,q,&m->lease,m->current,m->ctx)||
     !ActorMapReviewRecord(m,a,finish)||!r->used||!ActorPoseReadAllowed(r,m->now,p)||
@@ -337,7 +349,10 @@ static int ActorMapLookBlendReview(C1ActorMapCommand*m,C1MapSetReview*a,C1MapLoo
     eye->initGeneration!=p->phase.generation||eye->initSession!=p->phase.session))return 0;
  memcpy(&look,r->lookCells,sizeof(look));
  if(!look.ready||!C1AL14_StateValid(&look))return 0;
- if(facial)return q->method==GSC_ACTOR_ANIMATION_SET&&ActorMapFacialResources(m,clip,finish);
+ /* Speech is owned by the map facial bank. The ordinary facial
+  * resource guard validates the token, cursor, generation, pending
+  * delivery, binding and the complete clip before and after the edit. */
+ if(facial)return (restart||q->method==GSC_ACTOR_ANIMATION_SET)&&ActorMapFacialResources(m,clip,finish);
  n=q->animation[0].ordinal;root=q->animation[1].ordinal;
  return q->method==GSC_ACTOR_ANIMATION_KNOB_ALL&&n&&n<C1GA_COUNT&&root&&root<C1GA_COUNT&&
     (root==look.nodes[1]||root==look.nodes[2])&&cod1GenericDefinitions[root].children&&
@@ -395,6 +410,10 @@ static int ActorImmediateInvoke(void*unused,const GscActorAnimationRequest*input
    return ok;
   }
   if(ActorFaceCommandCanStage(cod1GenericActors+scope.lease.actorIndex,input))return ActorMapFaceCommand(mapCommand);
+  if(ActorMapInitFaceRestart(mapCommand)){
+   C1MapLookBlend init={0};
+   return ActorMapBlendCommand(mapCommand,1,&init);
+  }
   if(ActorMapUnroutedLook(mapCommand)){
    C1MapLookBlend look={0};
    return ActorMapBlendCommand(mapCommand,input->method==GSC_ACTOR_ANIMATION_SET,&look);
