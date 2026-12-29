@@ -1,7 +1,7 @@
 static int TrainingRigReceiverCurrent(const GscEntityRef *,uint64_t);
 extern int G_Cod1SignThreadCurrent(const GscEntityRef *,uint64_t);
 extern int G_Cod1TouchThreadCurrent(const GscEntityRef *,uint64_t);
-extern int G_Cod1BombWallThreadCurrent(const GscEntityRef *, uint64_t);
+extern int G_Cod1UseThreadCurrent(const GscEntityRef *, uint64_t);
 extern int G_Cod1DamageTriggerThreadCurrent(const GscEntityRef *, uint64_t);
 static int ScriptThreadTurretCurrent(const GscEntityRef *, uint64_t);
 #include "../g_cod1_player_lifetime.h"
@@ -72,11 +72,11 @@ static int ScriptThreadResolve(void *user,const GscEntityRef *input,
         *out=certificate;
         return 1;
     }
-    if (G_Cod1BombWallThreadCurrent(&ref, ref.generation)) {
+    if (G_Cod1UseThreadCurrent(&ref, ref.generation)) {
         memset(&certificate, 0, sizeof(certificate));
         certificate.owner = ref;
         certificate.serial = ref.generation;
-        certificate.current = G_Cod1BombWallThreadCurrent;
+        certificate.current = G_Cod1UseThreadCurrent;
         *out = certificate;
         return 1;
     }

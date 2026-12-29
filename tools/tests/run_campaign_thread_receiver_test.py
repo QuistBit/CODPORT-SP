@@ -58,7 +58,7 @@ static int TurretBodyClass(const C1TRecord*t,const char*s){return t==&turret&&!s
 static int other(const GscEntityRef*r,uint64_t serial){return 0;}
 #define ScriptThreadPlayerCurrent other
 #define TrainingRigReceiverCurrent other
-#define G_Cod1BombWallThreadCurrent other
+#define G_Cod1UseThreadCurrent other
 #define G_Cod1DamageTriggerThreadCurrent other
 #define ScriptModelThreadCurrent other
 #define G_Cod1PlacedModelThreadCurrent other

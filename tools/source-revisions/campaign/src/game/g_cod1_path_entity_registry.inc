@@ -107,22 +107,6 @@ void G_Cod1PathTriggerProjectedBorn(gentity_t*ent,const GscEntityRef*ref,int kin
  r->takedamage=ent->takedamage;r->touch=ent->touch;r->use=ent->use;
  r->projected=1;r->present=1;r->birth=3;
 }
-/* The wall's original bomb_think moves its USE trigger while the timer runs.
- * Only the completed BSP constructor and its current allocation own the thread. */
-int G_Cod1BombWallThreadCurrent(const GscEntityRef *ref, uint64_t serial) {
-    const C1PathEntityRecord *record;
-    const gentity_t *trigger;
-    if (!ref || !serial || serial != ref->generation || !g_cod1MapEntities ||
-        level.spawning || level.restarted || !G_Cod1EntitySameAllocation(ref)) return 0;
-    record = &cod1PathEntities[ref->slot];
-    trigger = &g_entities[ref->slot];
-    return record->birth == 3 && record->present && record->kind == 3 &&
-        record->projected && record->entity.epoch == ref->epoch &&
-        record->entity.slot == ref->slot && record->entity.generation == ref->generation &&
-        record->model == trigger->s.modelindex && record->use == trigger->use &&
-        !trigger->client && G_Cod1TriggerUseEligible(trigger) &&
-        trigger->targetname && !strcmp(trigger->targetname, "bomb_wall_trigger");
-}
 static C1PathEntityRecord*Cod1PathProjectionRecord(const GscEntityRef*ref){
  C1PathEntityRecord*r;gentity_t*e;
  const size_t after=offsetof(entityShared_t,contents)+sizeof(e->r.contents);
@@ -246,6 +230,15 @@ static int Cod1TriggerRole(const GscEntityRef *q,const entityShared_t *before){
  return 0;
 }
 int G_Cod1PathTriggerRole(const GscEntityRef *q){return Cod1TriggerRole(q,NULL);}
+/* A completed BSP trigger_use owns its own script threads. Targetname is
+ * a lookup key, not ownership. The same role check sees the newly published
+ * shape after a checked origin change. Activation still requires the USE ray. */
+int G_Cod1UseThreadCurrent(const GscEntityRef *ref, uint64_t serial) {
+    if (!ref || !serial || serial != ref->generation || !g_cod1MapEntities ||
+        level.spawning || level.restarted || ref->slot >= ENTITYNUM_MAX_NORMAL ||
+        cod1PathEntities[ref->slot].kind != 3) return 0;
+    return G_Cod1PathTriggerRole(ref) == 3;
+}
 int G_Cod1PathTriggerRelink(const GscEntityRef*q,int kind,const entityShared_t*before,
  const float *origin,const float *angles){
  entityShared_t next;

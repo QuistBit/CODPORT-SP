@@ -8,7 +8,52 @@ import run_campaign_player_link_test as player
 import run_campaign_trigger_motion_test as motion
 from run_campaign_player_link_test import ROOT, GAME, span, stage
 
+# The USE role, its constructor and the R243 dispatcher are the production
+# implementations. No unrelated receiver can lend a certificate to this test.
+UNUSED_RECEIVERS = r"""
+typedef struct {uint64_t completion;} cod1PlayerLifetime_t;
+static int unavailable(const GscEntityRef*r,uint64_t serial){return 0;}
+#define ScriptThreadPlayerRead(...) 0
+#define ScriptThreadPlayerCurrent unavailable
+#define PlayerNativePlayer(...) 0
+#define TrainingRigReceiverCurrent unavailable
+#define ScriptThreadTurretCurrent unavailable
+#define G_Cod1SignThreadCurrent unavailable
+#define G_Cod1TouchThreadCurrent unavailable
+#define G_Cod1VehicleThreadRead(...) 0
+#define G_Cod1TurretFactoryThreadRead(...) 0
+#define ScriptModelThreadCurrent unavailable
+#define G_Cod1PlacedModelThreadCurrent unavailable
+#define ScriptBrushThreadCurrent unavailable
+#define ActorThreadResolve(...) 0
+"""
+
 CHECK = r"""
+static void useOwner(void){
+ GscEntityExecutionCertificate proof={0},out;
+ gentity_t*e=g_entities+BRUSH;
+ C1PathEntityRecord*r=cod1PathEntities+BRUSH;
+ prepare(3,0);
+ assert(!e->targetname&&ScriptThreadResolve(NULL,&brush,&proof,NULL,0));
+ assert(!memcmp(&proof.owner,&brush,sizeof(brush))&&proof.serial==brush.generation&&
+        proof.current==G_Cod1UseThreadCurrent&&proof.current(&brush,proof.serial));
+ e->targetname="bomb_wall_trigger";assert(proof.current(&brush,proof.serial));
+ e->targetname="other";assert(proof.current(&brush,proof.serial));
+ assert(!proof.current(&brush,0)&&!proof.current(&brush,proof.serial+1));
+ #define REJECT(change) do{prepare(3,0);change;assert(!proof.current(&brush,proof.serial)); \
+  assert(!ScriptThreadResolve(NULL,&brush,&out,NULL,0));}while(0)
+ REJECT(r->entity.generation++);REJECT(r->entity.epoch++);REJECT(r->entity.slot++);
+ REJECT(r->birth=2);REJECT(r->projected=0);REJECT(r->kind=4);REJECT(r->nativeContents=0);
+ REJECT(e->r.linked=0);REJECT(e->r.absmin[0]++);REJECT(e->s.modelindex++);
+ REJECT(e->classname="trigger_damage");REJECT(e->use=r->use=NULL);
+ REJECT(level.restarted=1);level.restarted=0;
+ REJECT(level.spawning=1);level.spawning=0;
+ REJECT(g_cod1MapEntities=0);g_cod1MapEntities=1;
+ #undef REJECT
+ brush.generation++;prepare(3,0);
+ assert(!proof.current(&proof.owner,proof.serial)&&!proof.current(&brush,proof.serial));
+ assert(ScriptThreadResolve(NULL,&brush,&out,NULL,0)&&out.current(&brush,out.serial));
+}
 static int lookup(void*u,const char*a,const char*b,GscEntityRef*e,int*f,char*m,size_t n){
  assert(!strcmp(b,"targetname"));*f=1;
  if(!strcmp(a,"b"))*e=brush;
@@ -34,7 +79,12 @@ static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n)
   "bind(b,m){b enablelinkto();}"};
  if(!strcmp(path,"maps/trip.gsc"))
   text="main(){b=getent(\"b\",\"targetname\");m=getent(\"m\",\"targetname\");maps\\joint::bind(b,m);}";
- if(!strcmp(path,"maps/joint.gsc"))text=entry[scenario];
+ if(scenario==12||scenario==13){
+  if(!strcmp(path,"maps/trip.gsc"))
+   text="main(){b=getent(\"b\",\"targetname\");b thread maps\\joint::moveBrush();}";
+  if(!strcmp(path,"maps/joint.gsc"))
+   text="moveBrush(){p=self.origin;self.origin=p+(0,0,-10000);wait 0.05;self.origin=p;}";
+ }else if(!strcmp(path,"maps/joint.gsc"))text=entry[scenario];
  if(!text)return 0;
  src->data=text;src->size=strlen(text);src->token=NULL;return 1;
 }
@@ -55,7 +105,8 @@ static void trial(int stack,int kind,int bad){
  access.getorigin=EntityGetOrigin;controls.setorigin=EntityControlSetOrigin;scenario=bad;level.time=700;level.framenum=20;
  memset(parent,0,sizeof(*parent));parent->s.density=COD1_VEHICLE_NET_MARKER;
  parent->r.currentOrigin[0]=10;parent->r.currentOrigin[2]=12;
- if(bad==5)cod1PathEntities[BRUSH].entity.generation++;
+ if(bad==12||bad==13)e->targetname="b";
+ if(bad==5||bad==13)cod1PathEntities[BRUSH].entity.generation++;
  if(bad==6){e->think=G_FreeEntity;e->nextthink=800;}
  if(bad==4&&kind==2){e->think=multi_wait;e->nextthink=800;}
  s=gsc_session_create_with_dynamic_randomfloat(&source,&entities,&access,&controls,
@@ -65,6 +116,11 @@ static void trial(int stack,int kind,int bad){
  MUST(s&&gsc_session_select_r198_execution(s,&p,error,sizeof(error)));
  MUST(gsc_session_select_root_map(s,&map,error,sizeof(error)));
  MUST(gsc_session_select_r237_frame_buckets(s,error,sizeof(error)));
+ GscThreadEntityAuthorityHost authority={NULL,ScriptThreadResolve};
+ if(bad==12||bad==13){
+  MUST(gsc_session_select_r243_thread_start(s,error,sizeof(error)));
+  MUST(gsc_session_select_r243_thread_entities(s,&authority,error,sizeof(error)));
+ }
  MUST(gsc_session_select_entity_links(s,G_Cod1EntityLinkHost(),error,sizeof(error)));
  MUST(gsc_session_load(s,"maps/trip.gsc",1,&id,error,sizeof(error)));
  if(stack)MUST(gsc_session_select_stack_vm(s,id,error,sizeof(error)));
@@ -97,19 +153,23 @@ static void trial(int stack,int kind,int bad){
   MUST(ok&&!e->nextthink&&!e->think&&G_Cod1TriggerLinkEnabled(&brush));
   parent->r.currentOrigin[1]=5;
   MUST(G_Cod1EntityLinkRunEntity(e)&&e->r.currentOrigin[1]==5);
- }else if(bad==10){
-  MUST(ok&&e->r.currentOrigin[2]==-5000&&e->r.absmin[2]==-5004&&e->r.linkcount==2);
-  MUST(G_Cod1PathTriggerMultipleCurrent(&brush)&&!G_Cod1TriggerLinkEnabled(&brush));
+ }else if(bad==13){
+  MUST(!ok&&strstr(error,"R243 thread target authority refused")&&e->r.linkcount==1);
+ }else if(bad==10||bad==12){
+  const int z=bad==10?-5000:-10000;
+  MUST(ok&&e->r.currentOrigin[2]==z&&e->r.absmin[2]==z-4&&e->r.linkcount==2);
+  MUST(G_Cod1PathTriggerRole(&brush)==kind&&!G_Cod1TriggerLinkEnabled(&brush));
+  if(bad==10)MUST(G_Cod1PathTriggerMultipleCurrent(&brush));
   /* The first exclusive advance stops at the 750ms wake bucket. */
   for(int i=1;i<=2;i++){
    level.time+=50;level.framenum++;
    MUST(gsc_session_r237_frame_begin(s,id,level.time,&generation,error,sizeof(error)));
    MUST(gsc_session_r237_run_current_bucket(s,id,generation,error,sizeof(error)));
    MUST(gsc_session_r237_advance_exclusive(s,id,generation,error,sizeof(error)));
-   if(i==1)MUST(e->r.currentOrigin[2]==-5000&&e->r.linkcount==2);
+   if(i==1)MUST(e->r.currentOrigin[2]==z&&e->r.linkcount==2);
   }
   MUST(e->r.currentOrigin[2]==0&&e->r.absmin[2]==-4&&e->r.linkcount==3);
-  MUST(G_Cod1PathTriggerRole(&brush)==14&&!G_Cod1TriggerLinkEnabled(&brush));
+  MUST(G_Cod1PathTriggerRole(&brush)==kind&&!G_Cod1TriggerLinkEnabled(&brush));
  }else if(bad==11){
   MUST(!ok&&strstr(error,"requires a current supported trigger brush")&&!G_Cod1TriggerLinkEnabled(&brush));
  }else if(bad>=8){
@@ -127,10 +187,11 @@ static void trial(int stack,int kind,int bad){
  MUST(gsc_session_destroy(s,error,sizeof(error)));
 }
 int main(void){
+ useOwner();
  for(int s=0;s<2;s++){
   for(int k=2;k<=5;k++)if(k!=4)for(int i=0;i<10;i++)trial(s,k,i);
-  trial(s,14,10);trial(s,14,11);
-  printf("PASS mode=%d friendly chain origin roundtrip, guarded links, three BSP trigger classes, 50ms cadence, detach, rebind, contact shape and retirement\n",s);
+  trial(s,14,10);trial(s,14,11);trial(s,3,12);trial(s,3,13);
+  printf("PASS mode=%d USE thread and friendly chain origin roundtrips, guarded links, three BSP trigger classes, 50ms cadence, detach, rebind, contact shape and retirement\n",s);
  }
  return 0;
 }
@@ -169,6 +230,8 @@ def source():
         span(links, "static int EntityLinkDetachChecked(", "/* GAME 450C0"),
         span(links, "int G_Cod1TriggerLinkEnabled(", "/* Only a bound immediate item"),
         span(common, "static int entity_write(", "static int script("),
+        UNUSED_RECEIVERS,
+        motion.routine(GAME / "gsc_host/g_cod1_script_thread_authority.inc", "static int ScriptThreadResolve("),
         CHECK,
     ])
 
