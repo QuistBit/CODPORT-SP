@@ -431,13 +431,21 @@ def main():
     parser.add_argument("--no-memory", action="store_true", help="omit explicit memory probes")
     parser.add_argument("--campaign-route", action="store_true",
                         help="include fixed-step local command capture and comparison hooks")
+    parser.add_argument("--campaign-live", action="store_true",
+                        help="sample live actor ownership, pose and player state on closed campaign GAME ticks")
     args = parser.parse_args()
+    if args.campaign_live and not args.campaign_route:
+        parser.error("--campaign-live requires --campaign-route")
     points = load(args.points)
     changes, sites, original = staging(args.root, points, hot=args.hot, trace_memory=not args.no_memory)
     route = None
     if args.campaign_route:
         import campaign_input
         route = campaign_input.stage(args.root, changes, original, active, once)
+    live = None
+    if args.campaign_live:
+        import route_population
+        live = route_population.stage(changes, sites, once, definition)
     print(f"{len(points)} definitions, {len(sites.rows)} counters, {len(changes)} sources")
     if args.out:
         args.out.mkdir(parents=True, exist_ok=False)
@@ -454,6 +462,8 @@ def main():
                         inputs=original)
         if route:
             metadata["campaign_input"] = route
+        if live:
+            metadata["campaign_live"] = live
         blob = json.dumps(metadata, separators=(",", ":"), sort_keys=True)
         (args.out / "profile.json").write_text(blob + "\n", encoding="ascii")
         parts = [f"#define C1_SITE_COUNT {len(sites.rows)}",
