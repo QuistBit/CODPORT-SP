@@ -333,7 +333,7 @@ int G_Cod1VehicleScriptTag(const GscEntityRef*,const GscTreeModel*,const char*,i
                        + span(vehicle, "static int GscVehiclePreparedHull(", "/* GAME 3EEB0.")
                        + span(vehicle, "static void GscVehicleForgetDriver(", "static int GscVehicleDestroy(")
                        + span(vehicle, "static GscVehicleRow *GscVehicleRetireReferences(", "int G_Cod1VehicleBeforeFree(")),
-        "TAGS": span(vehicle, "static const char *const gscVehicleTagName", "/* Bind roles once"),
+        "TAGS": span(vehicle, "static const char *const gscVehicleTagName", "static int GscVehicleBindTags("),
         "LEASE": span(methods, "typedef struct {", '#include "../bg_cod1_vehicle_ground14.h"'),
         "SNAPSHOT": span(methods, "int G_Cod1VehicleScriptSnapshot(", "static int GscVehicleWheelOffset("),
         "OBSERVE": span(methods, "/* An observation is not", "static const GscVehicleMethodHost gscVehicleMethods="),

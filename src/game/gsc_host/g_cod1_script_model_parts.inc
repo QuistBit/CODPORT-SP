@@ -1,15 +1,25 @@
-/* Script model attachments. Keep the packed GAME rows on the spawn
- * receipt, including while no base is selected. They are separate from
- * the subset admitted to the current DObj after tag resolution. */
-static int ScriptPartsApply(const GscEntityRef *ref,ScriptModelThreadOwner *r,
-        uint32_t method,const GscStringCastValue *args,int argc,
-        char *error,size_t size,int (*current)(void *),void *map) {
-    cod1ScriptParts_t next=r->parts;
+/* GAME 31210/312C0/313E0. The ordered GAME list retains even rows
+ * omitted by the DObj for a missing tag. Only the transaction owner
+ * publishes this copied list, together with the corresponding topology. */
+typedef struct {
+    uint32_t method;
+    const GscStringCastValue *args;
+    int argc;
+    char *error;
+    size_t size;
+    char duplicate[384];
+} ScriptPartsArgs;
+static int ScriptPartsPlan(void *context,cod1ScriptParts_t *list,int (*guard)(void *),void *owner) {
+    ScriptPartsArgs *op=context;
+    uint32_t method=op->method;
+    const GscStringCastValue *args=op->args;
+    char *error=op->error;
+    int argc=op->argc;
+    size_t size=op->size;
+    cod1ScriptParts_t next=*list;
     cod1ActorModelString_t name,tag;
     unsigned i;
     int duplicate=0;
-    int now=level.time,frame=level.framenum;
-    uint64_t lease=r->tree.key.lease,revision=r->tree.revision;
     char model[128]={0},lower[COD1_DOBJ_NAME_MAX]={0},message[384];
     if (next.count>=COD1_DOBJ_MODELS_MAX) return 0;
     if (method==GSC_ENTITY_METHOD_DETACH_ALL) {
@@ -33,19 +43,14 @@ static int ScriptPartsApply(const GscEntityRef *ref,ScriptModelThreadOwner *r,
         /* Original 44A90 compares the registered spelling, ignoring case,
          * only for the same lower-case tag. Do not register on a miss
          * in detach, or when all seven slots are occupied. */
-        r->loading=1;
         for (i=0;i<next.count;++i) {
             const cod1ScriptPart_t *p=next.part+i;
             char registered[MAX_STRING_CHARS]={0};
             if (strcmp(p->tag,lower)) continue;
             if (!p->index || p->index>=MAX_MODELS) { valid=0;break; }
             trap_GetConfigstring(CS_MODELS+p->index,registered,sizeof(registered));
-            if (!r->loading || !r->editing || memcmp(&r->owner,ref,sizeof(*ref)) ||
-                r->tree.key.lease!=lease) return 0;
-            if (!memchr(registered,0,sizeof(registered)) || strcmp(registered,p->path) ||
-                level.time!=now || level.framenum!=frame || r->tree.revision!=revision ||
-                !G_Cod1ScriptFrameEntered() || !ScriptModelThreadCurrent(ref,ref->generation) ||
-                !current(map)) { valid=0;break; }
+            if (!guard(owner)) return 0;
+            if (!memchr(registered,0,sizeof(registered)) || strcmp(registered,p->path)) return 0;
             if (!Q_stricmp(registered,model)) { found=i;break; }
         }
         if (valid && found<next.count) {
@@ -61,8 +66,7 @@ static int ScriptPartsApply(const GscEntityRef *ref,ScriptModelThreadOwner *r,
             cod1ScriptPart_t *p=next.part+next.count;
             const char *path=NULL;
             int index=G_Cod1ScriptModelResolve(model,&path);
-            if (!r->loading || !r->editing || memcmp(&r->owner,ref,sizeof(*ref)) ||
-                r->tree.key.lease!=lease) return 0;
+            if (!guard(owner)) return 0;
             if (index<=0 || index>=MAX_MODELS || !path ||
                 strlen(path)>=sizeof(p->path) || strcmp(path,model)) valid=0;
             else {
@@ -70,9 +74,43 @@ static int ScriptPartsApply(const GscEntityRef *ref,ScriptModelThreadOwner *r,
                 strcpy(p->path,path);strcpy(p->tag,lower);++next.count;
             }
         }
-        r->loading=0;
         if (!valid) return 0;
+        if (duplicate) snprintf(op->duplicate,sizeof(op->duplicate),
+            "model '%s' already attached to tag '%s'",model,tag.string);
     }
+    *list=next;
+    return 1;
+}
+
+typedef struct {
+    const GscEntityRef *ref;
+    ScriptModelThreadOwner *r;
+    uint64_t lease,revision;
+    int now,frame;
+    int (*current)(void *);
+    void *map;
+} ScriptPartsRead;
+static int ScriptPartsGuard(void *context) {
+    ScriptPartsRead *l=context;
+    ScriptModelThreadOwner *r=l->r;
+    return r->loading && r->editing && !memcmp(&r->owner,l->ref,sizeof(*l->ref)) &&
+        r->tree.key.lease==l->lease && r->tree.revision==l->revision &&
+        level.time==l->now && level.framenum==l->frame && G_Cod1ScriptFrameEntered() &&
+        ScriptModelThreadCurrent(l->ref,l->ref->generation) && l->current(l->map);
+}
+static int ScriptPartsApply(const GscEntityRef *ref,ScriptModelThreadOwner *r,
+        ScriptPartsArgs *op,int (*current)(void *),void *map) {
+    cod1ScriptParts_t next=r->parts;
+    int now=level.time,frame=level.framenum;
+    uint64_t lease=r->tree.key.lease,revision=r->tree.revision;
+    ScriptPartsRead l={ref,r,lease,revision,now,frame,current,map};
+    int planned;
+    r->loading=1;
+    planned=ScriptPartsPlan(op,&next,ScriptPartsGuard,&l);
+    if (!r->loading || !r->editing || memcmp(&r->owner,ref,sizeof(*ref)) ||
+        r->tree.key.lease!=lease) return 0;
+    r->loading=0;
+    if (!planned) return 0;
     if (!r->editing || r->tree.key.lease!=lease || r->tree.revision!=revision ||
         level.time!=now || level.framenum!=frame || level.restarted ||
         !ScriptSetModelReady(ref,r) || !current(map)) return 0;
@@ -82,10 +120,6 @@ static int ScriptPartsApply(const GscEntityRef *ref,ScriptModelThreadOwner *r,
     ActorNativeStaticInvalidateSource(ref);
     r->parts=next;
     if (!ScriptTreeRefresh(ref,r) || !current(map)) return 0;
-    if (duplicate) {
-        snprintf(message,sizeof(message),"model '%s' already attached to tag '%s'",model,tag.string);
-        EntityError(error,size,message);return 0;
-    }
     return 1;
 }
 
@@ -94,20 +128,29 @@ int G_Cod1CampaignEntityMethod(const GscEntityRef *input,uint32_t method,
         int (*current)(void *),void *map) {
     GscEntityRef ref;
     ScriptModelThreadOwner *r;
+    ScriptPartsArgs op={method,args,argc,error,size,{0}};
     int ok;
     if (!input || argc<0 || argc>GSC_NATIVE_MAX_ARGS || (argc && !args) ||
         !ActorArguments(input,sizeof(*input),NULL,0,error,size) ||
         !ActorArguments(args,(size_t)argc*sizeof(*args),NULL,0,error,size) ||
         input->slot>=MAX_GENTITIES) return 0;
     ref=*input;r=scriptModelThreads+ref.slot;
+    if (G_Cod1EntitySameAllocation(&ref) && g_entities[ref.slot].classname &&
+        !strcmp(g_entities[ref.slot].classname,"script_vehicle")) {
+        if (!G_Cod1VehicleChangeParts(&ref,ScriptPartsPlan,&op,current,map,error,size)) return 0;
+        ActorNativeStaticInvalidateSource(&ref);
+        if (op.duplicate[0]) { EntityError(error,size,op.duplicate);return 0; }
+        return 1;
+    }
     /* A former script object in a reused slot is not the receiver. */
     if (!r->born || memcmp(&ref,&r->owner,sizeof(ref)))
         return ActorScriptMethod(NULL,input,method,args,argc,error,size);
     if (!current || !current(map) || level.restarted || r->editing || r->kind!=1 ||
         !ScriptSetModelReady(&ref,r)) return 0;
     r->editing=1;
-    ok=ScriptPartsApply(&ref,r,method,args,argc,error,size,current,map);
+    ok=ScriptPartsApply(&ref,r,&op,current,map);
     if (memcmp(&ref,&r->owner,sizeof(ref)) || !r->editing) return 0;
     r->editing=0;
+    if (ok && op.duplicate[0]) { EntityError(error,size,op.duplicate);return 0; }
     return ok;
 }

@@ -419,15 +419,22 @@ int G_Cod1EntityLinksBeforeFree(const GscEntityRef*r){
  * becomes stale, but the immutable skeleton and the child's local frame
  * survive the selection. Check every linked sibling before publishing any
  * revision. The index-only SERVER query does not load or sample a pose. */
-static int EntityLinkVehicleTree(const GscEntityRef *parent,const GscTreeModel *previous){
+static int EntityLinkVehicleTree(const GscEntityRef *parent,const GscTreeModel *previous,
+                                 const GscTreeModel *issued){
     GscTreeModel current={0},after={0};
     uint32_t first=cod1EntityLinkHeads[parent->slot],next;
     unsigned count=0;
     if(!G_Cod1ScriptFrameEntered() || !EntityLinkSame(parent,cod1EntityLinkParents+parent->slot) ||
        !G_Cod1VehicleScriptTree(parent,&current) || current.script || !current.key.lease ||
        memcmp(&current.key,&previous->key,sizeof(current.key)) ||
-       !current.topology || current.topology!=previous->topology ||
-       current.revision<=previous->revision)return 0;
+       !current.topology || !previous->topology || previous->script)return 0;
+    /* Only the composition committer may replace a topology, and only
+     * with the exact receipt issued for this physical key. Tree selection
+     * still requires the same topology and a strictly newer revision. */
+    if(issued){
+        if(memcmp(&current,issued,sizeof(current)) ||
+           current.topology<=previous->topology || current.revision<previous->revision)return 0;
+    }else if(current.topology!=previous->topology || current.revision<=previous->revision)return 0;
     next=first;
     while(next){
         const C1EntityLink *edge;
@@ -451,8 +458,19 @@ static int EntityLinkVehicleTree(const GscEntityRef *parent,const GscTreeModel *
        first!=cod1EntityLinkHeads[parent->slot])return 0;
     /* The link guard is held. No callback or allocation in this pass. */
     for(next=first;next;next=cod1EntityLinks[next-1].next)
-        if(cod1EntityLinks[next-1].named)cod1LinkTags[next-1].model.revision=current.revision;
+        if(cod1EntityLinks[next-1].named)cod1LinkTags[next-1].model=current;
     return 1;
+}
+int G_Cod1VehiclePartsRelink(const GscEntityRef *parent,const GscTreeModel *previous,
+                              const GscTreeModel *issued){
+    int ok;
+    if(!parent || !previous || !issued || parent->slot>=MAX_GENTITIES)return 0;
+    if(cod1EntityLinkBusy){cod1EntityLinkCancelled=1;return 0;}
+    if(!cod1EntityLinkHeads[parent->slot])return 1;
+    cod1EntityLinkBusy=1;cod1EntityLinkCancelled=0;
+    ok=EntityLinkVehicleTree(parent,previous,issued);
+    cod1EntityLinkBusy=0;cod1EntityLinkCancelled=0;
+    return ok;
 }
 int G_Cod1ScriptRelink(const GscEntityRef *parent,const GscTreeModel *previous) {
     ScriptModelThreadOwner *r;
@@ -466,7 +484,7 @@ int G_Cod1ScriptRelink(const GscEntityRef *parent,const GscTreeModel *previous) 
     if(cod1EntityLinkBusy){cod1EntityLinkCancelled=1;return 0;}
     if(!previous->script){
         cod1EntityLinkBusy=1;cod1EntityLinkCancelled=0;
-        ok=EntityLinkVehicleTree(parent,previous);
+        ok=EntityLinkVehicleTree(parent,previous,NULL);
         cod1EntityLinkBusy=0;cod1EntityLinkCancelled=0;
         return ok;
     }

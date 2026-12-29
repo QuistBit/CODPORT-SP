@@ -6,6 +6,12 @@ int G_Cod1VehicleScriptHealth(const GscEntityRef *,int,GscStringCastValue *,
     const GscStringCastValue *,int (*)(void *),void *);
 int G_Cod1VehicleScriptTree(const GscEntityRef *,GscTreeModel *);
 int G_Cod1VehicleScriptTag(const GscEntityRef *,const GscTreeModel *,const char *,int,cod1ScriptTagResult_t *);
+/* Synchronous private edit of a copied list. The edit revalidates the
+ * physical owner after every registration call. */
+typedef int (*cod1VehiclePartEdit_t)(void *,cod1ScriptParts_t *,int (*)(void *),void *);
+int G_Cod1VehicleChangeParts(const GscEntityRef *,cod1VehiclePartEdit_t,void *,
+                             int (*)(void *),void *,char *,size_t);
+int G_Cod1VehiclePartsRelink(const GscEntityRef *,const GscTreeModel *,const GscTreeModel *);
 int G_Cod1VehicleMapCleanup(void);
 int G_Cod1VehicleBeforeFree(const GscEntityRef*);
 /* Ordinary G_FreeEntity phases: entry, unlinked, resources retired, memset. */

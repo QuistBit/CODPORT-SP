@@ -570,8 +570,8 @@ static int CDS_ActiveNodes(cdScriptPose_t *pose,const cdTree_t *tree,
 /* A vehicle owns an ordinary GAME DObj. Read its tags without granting
  * script_model mutation rights. The same pose evaluation runs before and
  * after tree selection. A selection or rebuild invalidates the old view. */
-static const cod1DObjInstance_t *CDS_VehicleInstance(const cod1SpatialActorKey_t *key,
-        uint64_t topology,uint64_t revision,int time) {
+static const cod1DObjInstance_t *CDS_VehiclePlacement(const cod1SpatialActorKey_t *key,
+        uint64_t topology,uint64_t revision) {
     unsigned slot=key->slot;
     sharedEntity_t *e;
     const cod1DObjInstance_t *obj;
@@ -579,14 +579,18 @@ static const cod1DObjInstance_t *CDS_VehicleInstance(const cod1SpatialActorKey_t
     const char *path;
     if (!CS_TableReady() || !CS_KeyValid(key) || slot<MAX_CLIENTS ||
         slot>=ENTITYNUM_WORLD || slot>=(unsigned)sv.num_entities ||
-        time!=SV_Cod1DObjFrameWorkCurrent().gameTime ||
         key->epoch!=cod1DObjEpoch || cod1SpatialActors[slot].active) return NULL;
     s=cdTrees+slot;
     obj=cod1DObjInstances[slot];
     if (s->script || s->revision!=revision || s->owner!=s->server.tree ||
         s->server.model!=(s->owner ? obj : NULL) ||
         !obj || !CD_Associated(obj) || obj->serial!=topology ||
-        !CS_KeyEqual(&obj->key,key) || obj->topology.modelCount!=1 ||
+        !CS_KeyEqual(&obj->key,key) ||
+#ifdef COD1_VEHICLE_COMPOSITION_API
+        (obj->topology.modelCount!=1 && !obj->vehicleComposition) ||
+#else
+        obj->topology.modelCount!=1 ||
+#endif
         !CD_QueryResourcesValid(obj)) return NULL;
     e=obj->entity;
     if (e->s.eType!=ET_GENERAL || e->s.density!=COD1_VEHICLE_NET_MARKER ||
@@ -598,6 +602,11 @@ static const cod1DObjInstance_t *CDS_VehicleInstance(const cod1SpatialActorKey_t
     path=sv.configstrings[CS_MODELS+e->s.modelindex];
     if (!path || Q_stricmp(cod1DObjResources[obj->resources[0].slot].path,path)) return NULL;
     return obj;
+}
+static const cod1DObjInstance_t *CDS_VehicleInstance(const cod1SpatialActorKey_t *key,
+        uint64_t topology,uint64_t revision,int time) {
+    return time==SV_Cod1DObjFrameWorkCurrent().gameTime ?
+        CDS_VehiclePlacement(key,topology,revision) : NULL;
 }
 
 static const cod1DObjInstance_t *CDS_VehiclePose(const cod1ScriptModelRequest_t *m) {

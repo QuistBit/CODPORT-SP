@@ -1,6 +1,7 @@
 /* Keep only resource bindings across snapshots. The node selection, time,
  * phase, weight and allocation are obtained from the current state each time. */
 #include "../game/bg_cod1_script_pose.h"
+#include "cg_cod1_vehicle_angles.h"
 
 typedef struct cgspx14Clip_s {
     struct cgspx14Clip_s *next;
@@ -156,8 +157,24 @@ static int CGSPX14_Sample(const cgspx14Read_t *r, cgspx14Model_t *m, c1aw14Pose_
             nodes[i].leaf = (int)bank.count++;
         }
     }
-    return bank.count && C1ASC14_Sample(&bank, nodes, r->packet.count, local, 128, partial) &&
-           C1AD14_Build(m->dobj, local, bank.bones, pose);
+    if (r->packet.count>1 && (!bank.count ||
+        !C1ASC14_Sample(&bank,nodes,r->packet.count,local,128,partial))) return 0;
+    if (r->state.density==COD1_VEHICLE_NET_MARKER) {
+        const c1dtTopology_t *top=&m->dobj->assembly->topology;
+        float angles[3],gun[3];
+        int body,turret,barrel;
+        if (!bank.bones || bank.bones>=128 || top->modelCount!=r->packet.parts ||
+            !CG_VehicleAngles(r->cent,angles,gun)) return 0;
+        /* Match CDS_BodyControl after XAnim and before building the full
+         * skeleton. Descendants inherit each local rotation exactly once. */
+        body=C1DT_FindBone(top,"tag_body");
+        turret=C1DT_FindBone(top,"tag_turret");
+        barrel=C1DT_FindBone(top,"tag_barrel");
+        if ((body>=0 && !C1VB14_Body(angles,local+body)) ||
+            (turret>=0 && !C1VB14_Turret(gun,local+turret)) ||
+            (barrel>=0 && !C1VB14_Barrel(gun,local+barrel))) return 0;
+    } else if (!bank.count) return 0;
+    return C1AD14_Build(m->dobj,local,bank.bones,pose);
 }
 
 static int CGSPX14_Submit(const centity_t *cent) {

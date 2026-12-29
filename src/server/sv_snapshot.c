@@ -701,7 +701,8 @@ static void SV_BuildClientSnapshot( client_t *client ) {
 		state = &svs.snapshotEntities[svs.nextSnapshotEntities % svs.numSnapshotEntities];
 		*state = ent->s;
         if (client->netchan.remoteAddress.type == NA_LOOPBACK &&
-            state->eType == ET_GENERAL && state->density == COD1_SCRIPT_MODEL_NET_MARKER &&
+            state->eType == ET_GENERAL && (state->density == COD1_SCRIPT_MODEL_NET_MARKER ||
+                                           state->density == COD1_VEHICLE_NET_MARKER) &&
             SV_Cod1CopyScriptPose(ent, state, svs.time) < 0) {
             static int lastWarning;
             if (!lastWarning || svs.time < lastWarning || svs.time - lastWarning >= 1000) {

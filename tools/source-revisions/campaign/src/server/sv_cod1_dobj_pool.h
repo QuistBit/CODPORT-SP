@@ -29,6 +29,7 @@ typedef struct {
     unsigned references; /* Published server slot and retained snapshot associations. */
     c1dtTopology_t topology;
     cod1DObjResourceRef_t resources[COD1_DOBJ_MODELS_MAX];
+    unsigned vehicleComposition; /* Assigned only by a validated physical refresh. */
     uint32_t authoredCount;
     cod1DObjModel_t authored[COD1_DOBJ_MODELS_MAX];
 } cod1DObjInstance_t;

@@ -335,10 +335,11 @@ static int GscSelectMapCollision(GscSession *session,char *error,size_t cap){
 static int GscCampaignProgramRead(uint64_t epoch,cod1ProgramValues_t *values);
 static int GscCampaignProgramCurrent(uint64_t epoch);
 #include "../g_cod1_actor_read_phase.h"
+#include "g_cod1_vehicle_parts.inc"
 /* The sealed request carries the compiled node count. A script lease can exist
  * without topology. Other owners still require the resident model. */
-/* Borrow the committed row. Keys and topology are owned by the constructor.
- * Keep just the acknowledged revision on the row, including after detach. */
+/* A vehicle can replace its composition, but a tree edit only changes
+ * the revision. The sealed request still names the current topology. */
 static int GscVehicleTreeCurrent(GscVehicleRow *row,const GscTreeModel *model,
     const GscEntityTreeRequest *q){
     return row && !model->script && !gscVehicleBusy && !GscVehicleDeleteInProgress() &&

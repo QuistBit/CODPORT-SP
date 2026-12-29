@@ -269,7 +269,8 @@ static int CD_OwnedHull(int slot,const sharedEntity_t*ent){
 }
 static uint64_t cdScriptFrame;
 
-/* Rechecked after resource callbacks. A v2 header here always belongs
+static const cod1DObjInstance_t *CDS_VehiclePose(const cod1ScriptModelRequest_t *);
+/* Rechecked after resource callbacks. A v2/v3 header here always belongs
  * to the private full snapshot made by SV_Cod1DObjScriptModel. */
 static int CD_ScriptParts(const cod1ScriptParts_t *list) {
     unsigned i,j;
@@ -302,6 +303,17 @@ static int CD_ScriptEligible(const cod1ScriptModelRequest_t *q, sharedEntity_t *
     if (!CS_KeyValid(key) || slot<MAX_CLIENTS || slot>=(unsigned)sv.num_entities ||
         q->modelIndex>=MAX_MODELS) return COD1_DOBJ_INVALID;
     s=&cdTrees[slot];m=cod1DObjInstances[slot];ent=SV_GentityNum(slot);
+    if (q->version==COD1_VEHICLE_COMPOSITION_API) {
+        const cod1ScriptComposition_t *request=(const cod1ScriptComposition_t *)q;
+        if (!m || !q->modelIndex || !q->topology ||
+            (cdChangedEpoch && key->epoch!=cdChangedEpoch) ||
+            (cdScriptEpoch && key->epoch!=cdScriptEpoch) ||
+            (cod1SpatialEpoch && key->epoch!=cod1SpatialEpoch) ||
+            (s->owner && !CS_KeyEqual(&s->owner->key,key)) ||
+            CDS_VehiclePose(q)!=m) return COD1_DOBJ_STALE;
+        *out=ent;
+        return request->parts.count ? CD_ScriptParts(&request->parts) : COD1_DOBJ_OK;
+    }
     if ((cdChangedEpoch && key->epoch!=cdChangedEpoch) ||
         (cdScriptEpoch && key->epoch!=cdScriptEpoch) ||
         (cod1DObjEpoch && key->epoch!=cod1DObjEpoch) ||
@@ -562,6 +574,18 @@ static int CD_BuildModel(const cod1DObjBuild_t *request, cod1DObjSummary_t *summ
     if (!CD_TransactionValid(&input.key, entity, mutation)) {
         status = COD1_DOBJ_STALE; goto finished;
     }
+    if (script && script->version==COD1_VEHICLE_COMPOSITION_API) {
+        /* Same resident hull. No callback after the last owner check.
+         * Additional models cannot redefine the primary vehicle bones. */
+        const cod1DObjInstance_t *before=cod1DObjInstances[input.key.slot];
+        if (!before || !result.modelCount || candidate->topology.unmeldedRootInputMask ||
+            candidate->topology.models[0].inputIndex ||
+            before->resources[0].identity!=acquired[0].identity ||
+            before->resources[0].slot!=acquired[0].slot) {
+            status=COD1_DOBJ_STALE;goto finished;
+        }
+        candidate->vehicleComposition=1;
+    }
     for (i = 0; i < candidate->topology.modelCount; ++i) {
         accepted = candidate->topology.models[i].inputIndex;
         candidate->resources[i] = acquired[accepted];
@@ -574,7 +598,13 @@ static int CD_BuildModel(const cod1DObjBuild_t *request, cod1DObjSummary_t *summ
     cod1DObjEpoch = input.key.epoch;
     candidate = NULL;
     CD_Mutated();
-    if (script && !cdTrees[input.key.slot].owner)
+    if (script && script->version==COD1_VEHICLE_COMPOSITION_API) {
+        cdTreeSlot_t *slot=cdTrees+input.key.slot;
+        /* No tree still has a physical topology. Preserve the revision
+         * after an explicit tree clear and invalidate only the pose. */
+        if (slot->owner) CDT_ReplaceModel(input.key.slot,cod1DObjInstances[input.key.slot]);
+        else if (slot->pose) { Z_Free(slot->pose);slot->pose=NULL; }
+    } else if (script && !cdTrees[input.key.slot].owner)
         CDT_Set(input.key.slot, NULL, cod1DObjInstances[input.key.slot]);
     else CDT_ReplaceModel(input.key.slot, cod1DObjInstances[input.key.slot]);
     CD_DisposeInstance(old);
@@ -604,7 +634,13 @@ int SV_Cod1DObjScriptModel(const cod1ScriptModelRequest_t *request,cod1ScriptMod
     int status;
     if (!request || !out || CD_ExportOverlap(request,sizeof(*q),out,sizeof(result))) return COD1_DOBJ_INVALID;
     *q=*request;
-    if (q->version==COD1_SCRIPT_COMPOSITION_API) {
+    if (q->version==COD1_VEHICLE_COMPOSITION_API) {
+        const cod1VehicleComposition_t *v=(const cod1VehicleComposition_t *)request;
+        if (q->bytes!=sizeof(*v) || v->resultBytes!=sizeof(cod1VehicleCompositionResult_t) ||
+            CD_ExportOverlap(request,sizeof(*v),out,sizeof(cod1VehicleCompositionResult_t)))
+            return COD1_DOBJ_INVALID;
+        snapshot.parts=v->models.parts;
+    } else if (q->version==COD1_SCRIPT_COMPOSITION_API) {
         if (q->bytes!=sizeof(snapshot) ||
             CD_ExportOverlap(request,sizeof(snapshot),out,sizeof(result))) return COD1_DOBJ_INVALID;
         snapshot.parts=((const cod1ScriptComposition_t *)request)->parts;
@@ -618,7 +654,7 @@ int SV_Cod1DObjScriptModel(const cod1ScriptModelRequest_t *request,cod1ScriptMod
         build.version=COD1_DOBJ_VERSION;build.bytes=sizeof(build);
         build.key=q->key;build.modelCount=1;
         strcpy(build.models[0].model,q->path);
-        if (q->version==COD1_SCRIPT_COMPOSITION_API) {
+        if (q->version==COD1_SCRIPT_COMPOSITION_API || q->version==COD1_VEHICLE_COMPOSITION_API) {
             unsigned i;
             for (i=0;i<snapshot.parts.count;++i) {
                 const cod1ScriptPart_t *p=snapshot.parts.part+i;
@@ -641,6 +677,16 @@ int SV_Cod1DObjScriptModel(const cod1ScriptModelRequest_t *request,cod1ScriptMod
             for (i=0;i<MAX_GENTITIES && !cod1DObjInstances[i];++i) {}
             if (i==MAX_GENTITIES) cod1DObjEpoch=0;
         }
+    }
+    if (q->version==COD1_VEHICLE_COMPOSITION_API) {
+        cod1VehicleCompositionResult_t complete={0};
+        complete.base.version=q->version;complete.base.bytes=sizeof(complete);
+        complete.base.topology=summary.topologySerial;
+        complete.base.revision=s->revision;
+        complete.base.frame=SV_Cod1DObjFrameWorkCurrent().generation;
+        complete.summary=summary;
+        *(cod1VehicleCompositionResult_t *)out=complete;
+        return COD1_DOBJ_OK;
     }
     if (!s->script) {
         s->script=entity;s->scriptKey=q->key;

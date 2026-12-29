@@ -38,6 +38,9 @@ typedef struct {
 static GscPlacedVehicle gscPlacedVehicles[C1V14_CAPACITY];
 static unsigned gscPlacedVehicleCount;
 static GscVehicleRow gscVehicles[32];
+/* Kept outside the hot physics/weapon row. A new serial always starts
+ * with an empty list, including a pooled row reused in the same frame. */
+static cod1ScriptParts_t gscVehicleParts[32];
 static C1V14PathNode gscVehicleGraph[GSC_VEHICLE_NODE_CAPACITY];
 static C1VR14Bank gscVehicleBank,gscVehicleScratch;
 static uint64_t gscVehicleBankEpoch,gscVehicleSerial;
@@ -96,7 +99,7 @@ static int GscVehicleReleaseMapBodies(void){
 static int GscVehicleDeleteStoragePrivate(const void*,size_t);
 static int GscVehicleDeleteInProgress(void);
 static int GscVehicleDeleteBeforeFree(const GscEntityRef*);
-static int GscVehiclePrivate(const void*p,size_t n){return C1V14_Overlap(p,n,gscVehicleBodies,sizeof(gscVehicleBodies))||GscVehicleDeleteStoragePrivate(p,n)|| C1V14_Overlap(p,n,gscVehicleGraph,sizeof(gscVehicleGraph))||C1V14_Overlap(p,n,gscVehicles,sizeof(gscVehicles))||C1V14_Overlap(p,n,&gscVehicleBank,sizeof(gscVehicleBank))||C1V14_Overlap(p,n,&gscVehicleScratch,sizeof(gscVehicleScratch))||C1V14_Overlap(p,n,gscSoundIndices,sizeof(gscSoundIndices))||C1V14_Overlap(p,n,g_entities,sizeof(g_entities))||C1V14_Overlap(p,n,&level,sizeof(level));}
+static int GscVehiclePrivate(const void*p,size_t n){return C1V14_Overlap(p,n,gscVehicleParts,sizeof(gscVehicleParts))||C1V14_Overlap(p,n,gscVehicleBodies,sizeof(gscVehicleBodies))||GscVehicleDeleteStoragePrivate(p,n)|| C1V14_Overlap(p,n,gscVehicleGraph,sizeof(gscVehicleGraph))||C1V14_Overlap(p,n,gscVehicles,sizeof(gscVehicles))||C1V14_Overlap(p,n,&gscVehicleBank,sizeof(gscVehicleBank))||C1V14_Overlap(p,n,&gscVehicleScratch,sizeof(gscVehicleScratch))||C1V14_Overlap(p,n,gscSoundIndices,sizeof(gscSoundIndices))||C1V14_Overlap(p,n,g_entities,sizeof(g_entities))||C1V14_Overlap(p,n,&level,sizeof(level));}
 typedef struct {uint64_t epoch,soundEpoch;int time;char registry[256][128];} GscVehicleResourceLease;
 static int GscVehicleResourceCurrent(void*u){GscVehicleResourceLease*l=u;
  return !gscVehicleCancelled&&G_Cod1EntityMapEpoch()==l->epoch&&l->epoch&&level.time==l->time&&!level.spawning&&!level.restarted&&
@@ -387,8 +390,8 @@ static const char *const gscVehicleTagName[C1VT14_COUNT]={
  "tag_wheel_front_left","tag_wheel_front_right","tag_wheel_back_left",
  "tag_wheel_back_right","tag_wheel_middle_left","tag_wheel_middle_right"
 };
-/* Bind roles once to the just-built DObj. The topology and allocation are
- * immutable for this vehicle. A missing optional role is -1, not bone 0. */
+/* Bind vehicle roles once to the primary XModel. A part edit pins the
+ * same primary resource and C1DT_FindBone resolves it before all parts. */
 static int GscVehicleBindTags(GscVehicleLease*l){
  GscVehicleRow*r=l->row,before=*r;
  int32_t tags[C1VT14_COUNT];
@@ -445,6 +448,7 @@ static int GscVehicleConstruct(const GscEntityRef*placed,const GscVehicleSpawnRe
   * receipt is for the captured allocation only, never a new map's slot. */
  if(mainRef.epoch!=lease.epoch||!G_Cod1EntitySameAllocation(&mainRef))goto done;
  memset(r,0,sizeof(*r));r->present=1;r->owner=mainRef;r->serial=++gscVehicleSerial;r->program=lease.request.program;lease.row=r;lease.serial=r->serial;lease.owner=mainRef;
+ memset(gscVehicleParts+(r-gscVehicles),0,sizeof(gscVehicleParts[0]));
  memset(out,0,sizeof(*out));out->operation=r->serial;out->program=r->program;out->entity=mainRef;
  if(!GscVehicleCurrent(&lease))goto done;e=g_entities+mainRef.slot;
  strcpy(r->model,lease.request.model);strcpy(r->targetname,lease.request.targetname);

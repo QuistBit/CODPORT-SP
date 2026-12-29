@@ -1,6 +1,6 @@
-/* Ordinary script_model snapshots. The bank used by source poses is
- * available only on an otherwise empty, non-actor script_model. No actor
- * control fields, trajectory, visibility, time, or events are repurposed. */
+/* Snapshot-only DObj poses. The finite-float bank is available on an
+ * otherwise quiet script_model or a stamped native vehicle. The original
+ * vehicle pose controls, hull, trajectory, allocation and events stay intact. */
 #ifndef BG_COD1_SCRIPT_POSE_H
 #define BG_COD1_SCRIPT_POSE_H
 #include <stdint.h>
@@ -11,6 +11,7 @@
 #define C1SPX14_NODES 32u
 #define C1SPX14_PARTS 8u
 #define C1SPX14_MARKER 0x535032u
+#define C1SPX14_VEHICLE_MARKER 0x535033u
 typedef struct {
     unsigned ordinal, parent;
     float currentWeight, phase;
@@ -37,10 +38,27 @@ static int C1SPX14_Shape(const entityState_t *s) {
            s->angles2[0] == 1 && s->angles2[1] == 1 && s->angles2[2] == 1;
 }
 
+static int C1SPX14_Vehicle(const entityState_t *s) {
+    return s && s->number >= MAX_CLIENTS && s->number < ENTITYNUM_WORLD &&
+           s->eType == ET_GENERAL && s->density == COD1_VEHICLE_NET_MARKER &&
+           s->modelindex > 0 && s->modelindex < MAX_MODELS && !s->frame &&
+           !(s->eFlags & EF_NODRAW) && s->effect2Time && (s->effect1Time | s->effect3Time) &&
+           !s->cod1TurretVersion && !s->cod1TurretActorVersion &&
+           s->angles2[0] == 1 && s->angles2[1] == 1 && s->angles2[2] == 1;
+}
+static int C1SPX14_Owner(const entityState_t *s,const c1spx14Pose_t *p) {
+    if (s->density == COD1_SCRIPT_MODEL_NET_MARKER) return p->count >= 2;
+    return p->parts >= 2 && p->count >= 1 &&
+           (uint32_t)s->effect1Time == (uint32_t)(p->epoch >> 32) &&
+           (uint32_t)s->effect2Time == p->generation &&
+           (uint32_t)s->effect3Time == (uint32_t)p->epoch;
+}
 static int C1SPX14_Marked(const entityState_t *s) {
-    return s && s->eType == ET_GENERAL && s->density == COD1_SCRIPT_MODEL_NET_MARKER &&
-           !s->cod1TurretActorVersion && !s->cod1TurretVersion &&
-           s->cod1TurretActorGenericCurrent[0] == (float)C1SPX14_MARKER;
+    return s && s->eType == ET_GENERAL && !s->cod1TurretActorVersion && !s->cod1TurretVersion &&
+           ((s->density == COD1_SCRIPT_MODEL_NET_MARKER &&
+             s->cod1TurretActorGenericCurrent[0] == (float)C1SPX14_MARKER) ||
+            (s->density == COD1_VEHICLE_NET_MARKER &&
+             s->cod1TurretActorGenericCurrent[0] == (float)C1SPX14_VEHICLE_MARKER));
 }
 
 static void C1SPX14_Bank(const entityState_t *s, float *words) {
@@ -139,12 +157,13 @@ static int C1SPX14_Write(entityState_t *s, const c1spx14Pose_t *p) {
     float words[C1SPX14_WORDS];
     c1spx14Text_t text = {0};
     unsigned i, at = 11, leaves = 0;
-    if (!C1SPX14_Shape(s) || !p || !p->epoch || !p->generation || !p->lease || p->tick < 0 ||
-        !p->parts || p->parts > C1SPX14_PARTS || p->count < 2 || p->count > C1SPX14_NODES ||
+    if ((!C1SPX14_Shape(s) && !C1SPX14_Vehicle(s)) || !p || !p->epoch ||
+        !p->generation || !p->lease || p->tick < 0 || !C1SPX14_Owner(s,p) ||
+        !p->parts || p->parts > C1SPX14_PARTS || p->count > C1SPX14_NODES ||
         p->tag[0][0] || p->node[0].ordinal || p->node[0].clip[0]) return 0;
     C1SPX14_Bank(s, words);
     if (memcmp(zero, words, sizeof(words))) return 0;
-    words[0] = (float)C1SPX14_MARKER;
+    words[0] = (float)(s->density == COD1_VEHICLE_NET_MARKER ? C1SPX14_VEHICLE_MARKER : C1SPX14_MARKER);
     words[1] = (float)((p->parts - 1) * 32 + p->count - 1);
     C1SPX14_Put64(words + 2, p->epoch);
     C1SPX14_Put64(words + 5, p->lease);
@@ -174,7 +193,7 @@ static int C1SPX14_Write(entityState_t *s, const c1spx14Pose_t *p) {
         if (!C1SPX14_Name(&text, p->node[i].clip, NULL, 0)) return 0;
         ++leaves;
     }
-    if (!leaves) return 0;
+    if (!leaves && p->count != 1) return 0;
     memcpy(s->cod1TurretActorGenericCurrent, words, 98 * sizeof(float));
     memcpy(s->cod1TurretActorPhases, words + 98, 42 * sizeof(float));
     memcpy(s->cod1TurretActorCurrent, words + 140, 50 * sizeof(float));
@@ -187,7 +206,8 @@ static int C1SPX14_Read(const entityState_t *s, int now, c1spx14Pose_t *out) {
     c1spx14Text_t text = {0};
     unsigned i, u, at = 11, leaves = 0;
     uint64_t stamps;
-    if (!out || now < 0 || !C1SPX14_Shape(s) || !C1SPX14_Marked(s)) return 0;
+    if (!out || now < 0 || (!C1SPX14_Shape(s) && !C1SPX14_Vehicle(s)) ||
+        !C1SPX14_Marked(s)) return 0;
     C1SPX14_Bank(s, words);
     if (!C1SPX14_Unsigned(words[1], 255, &u) ||
         !C1SPX14_Get64(words + 2, &p.epoch) || !C1SPX14_Get64(words + 5, &p.lease) ||
@@ -197,6 +217,7 @@ static int C1SPX14_Read(const entityState_t *s, int now, c1spx14Pose_t *out) {
     p.tick = now;
     p.parts = (u >> 5) + 1;
     p.count = (u & 31) + 1;
+    if (!C1SPX14_Owner(s,&p)) return 0;
     p.node[0].currentWeight = 1;
     text.reading = 1;
     text.words = words;
@@ -228,7 +249,7 @@ static int C1SPX14_Read(const entityState_t *s, int now, c1spx14Pose_t *out) {
         if (!C1SPX14_Name(&text, NULL, p.node[i].clip, 0)) return 0;
         ++leaves;
     }
-    if (!leaves || text.word) return 0;
+    if ((!leaves && p.count != 1) || text.word) return 0;
     for (i = text.at + !!text.digits; i < C1SPX14_WORDS; ++i)
         if (words[i] != 0) return 0;
     *out = p;

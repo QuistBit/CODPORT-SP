@@ -5,21 +5,8 @@
 
 int SV_Cod1CommittedScriptTick(void);
 
-static int CDS_SnapshotPacket(const cod1DObjInstance_t *model, const cdTree_t *tree,
-                              int now, c1spx14Pose_t *packet) {
-    const cdAssets_t *a = tree->assets;
-    const cdPlayback_t *play = tree->playback;
-    c1ast14Node_t active[C1SPX14_NODES];
-    unsigned count, i, leaves = 0;
-    if (!a || !play || !play->cursor || play->pending || !tree->definition ||
-        tree->nodes < 2 || tree->nodes > C1SPX14_NODES ||
-        a->epoch != model->key.epoch || a->space.definition != tree->definition ||
-        a->space.nodes != tree->nodes || a->space.index != play->space.index ||
-        a->space.runtime != play->space.runtime || a->space.program != play->space.program ||
-        a->space.catalog != play->space.catalog ||
-        ((!play->stepped || play->time != now) &&
-         (play->startTime != now || (play->prepared && play->prepareTime == now)))) return 0;
-    if (!CDS_ActiveNodes(NULL, tree, active, &count) || count < 2) return 0;
+static int CDS_PacketParts(const cod1DObjInstance_t *model,int now,c1spx14Pose_t *packet) {
+    unsigned i;
     packet->epoch = model->key.epoch;
     packet->lease = model->key.lease;
     packet->generation = model->key.generation;
@@ -47,6 +34,25 @@ static int CDS_SnapshotPacket(const cod1DObjInstance_t *model, const cdTree_t *t
         }
         strcpy(packet->tag[i], part->tagName);
     }
+    return 1;
+}
+
+static int CDS_SnapshotPacket(const cod1DObjInstance_t *model, const cdTree_t *tree,
+                              int now, c1spx14Pose_t *packet) {
+    const cdAssets_t *a = tree->assets;
+    const cdPlayback_t *play = tree->playback;
+    c1ast14Node_t active[C1SPX14_NODES];
+    unsigned count, i, leaves = 0;
+    if (!a || !play || !play->cursor || play->pending || !tree->definition ||
+        tree->nodes < 2 || tree->nodes > C1SPX14_NODES ||
+        a->epoch != model->key.epoch || a->space.definition != tree->definition ||
+        a->space.nodes != tree->nodes || a->space.index != play->space.index ||
+        a->space.runtime != play->space.runtime || a->space.program != play->space.program ||
+        a->space.catalog != play->space.catalog ||
+        ((!play->stepped || play->time != now) &&
+         (play->startTime != now || (play->prepared && play->prepareTime == now)))) return 0;
+    if (!CDS_ActiveNodes(NULL, tree, active, &count) || !CDS_PacketParts(model,now,packet)) return 0;
+    if (count < 2 && (count != 1 || !model->vehicleComposition)) return 0;
     packet->count = count;
     packet->node[0].currentWeight = 1;
     for (i = 1; i < count; ++i) {
@@ -66,7 +72,7 @@ static int CDS_SnapshotPacket(const cod1DObjInstance_t *model, const cdTree_t *t
             ++leaves;
         }
     }
-    return leaves != 0;
+    return leaves != 0 || count == 1;
 }
 
 int SV_Cod1CopyScriptPose(const sharedEntity_t *ent, entityState_t *copy, int now) {
@@ -75,12 +81,35 @@ int SV_Cod1CopyScriptPose(const sharedEntity_t *ent, entityState_t *copy, int no
     const cdTree_t *tree;
     const char *path;
     c1spx14Pose_t packet = {0};
-    if (!ent || !copy || &ent->s == copy || now < 0 || !C1SPX14_Shape(copy) ||
-        !ent->r.linked || ent->r.bmodel || !C1SM_ScriptHull(ent) ||
+    if (!ent || !copy || &ent->s == copy || now < 0 ||
+        (!C1SPX14_Shape(copy) && !C1SPX14_Vehicle(copy)) ||
+        !ent->r.linked || ent->r.bmodel ||
         (ent->r.svFlags & (SVF_NOCLIENT|SVF_BOT|SVF_CASTAI)) ||
         memcmp(copy, &ent->s, sizeof(*copy)) || copy->number >= sv.num_entities ||
         SV_Cod1CommittedScriptTick() != now || cod1DObjBuildBusy || cdPlayBusy) return 0;
     slot = cdTrees + copy->number;
+    if (copy->density == COD1_VEHICLE_NET_MARKER) {
+        model=cod1DObjInstances[copy->number];
+        if (!model || !model->vehicleComposition || model->topology.modelCount<2) return 0;
+        /* The frame has closed. Use the committed tick above, never the
+         * script-only work token or a client view queued for transfer. */
+        if (slot->queued || !model->serial || model->entity!=ent ||
+            model->key.slot!=(unsigned)copy->number ||
+            CDS_VehiclePlacement(&model->key,model->serial,slot->revision)!=model ||
+            slot->client.tree!=slot->owner || slot->client.model!=slot->server.model ||
+            slot->client.bank!=slot->server.bank) return -1;
+        tree=slot->owner;
+        if (tree && (!slot->revision || !CS_KeyEqual(&tree->key,&model->key))) return -1;
+        if (tree && tree->playback) {
+            if (!CDS_SnapshotPacket(model,tree,now,&packet)) return -1;
+        } else {
+            if (!CDS_PacketParts(model,now,&packet)) return -1;
+            packet.count=1;
+            packet.node[0].currentWeight=1;
+        }
+        return C1SPX14_Write(copy,&packet) ? 1 : -1;
+    }
+    if (!C1SM_ScriptHull(ent)) return 0;
     model = slot->client.model;
     tree = slot->client.tree;
     if (slot->queued || slot->script != ent || !slot->revision ||

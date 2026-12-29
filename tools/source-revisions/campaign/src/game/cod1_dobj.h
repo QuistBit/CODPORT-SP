@@ -154,6 +154,18 @@ typedef struct {
     uint32_t classificationModelsMask;
     c1mBounds_t firstModelBounds; /* original first XModel; not posed/union bounds */
 } cod1DObjSummary_t;
+/* A physical vehicle retains its GAME and SERVER owners, collision hull
+ * and primary model. This paired form on syscall 1033 has an explicit
+ * result capacity. v1/v2 never read or write the extended fields. */
+#define COD1_VEHICLE_COMPOSITION_API 3u
+typedef struct {
+    cod1ScriptComposition_t models;
+    uint32_t resultBytes;
+} cod1VehicleComposition_t;
+typedef struct {
+    cod1ScriptModelResult_t base;
+    cod1DObjSummary_t summary;
+} cod1VehicleCompositionResult_t;
 
 typedef struct {
     uint32_t version, bytes;
