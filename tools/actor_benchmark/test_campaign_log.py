@@ -20,6 +20,32 @@ def parse(data, **options):
 
 
 class ConsoleTimingTests(unittest.TestCase):
+    def test_coarse_counters_join_only_their_own_frame(self):
+        def speeds(n, bk):
+            return f"frame:{n} all: 17 sv: -1 ev:  1 cl: -2 gm:  4 rf:  2 bk:{bk:3}\r\n".encode()
+
+        data = (tick(1000) + frame(1000, 2) + tick(1050) + speeds(3, 2) + frame(1050, 3) +
+                speeds(4, 12) + frame(1050, 4) + tick(1100) + speeds(5, 0) + frame(1100, 5))
+        ordinary = parse(data, start=1050)["observed"]
+        self.assertNotIn("com_speeds_ms", ordinary)
+        out = parse(data, start=1050, speeds=True)["observed"]
+        z = out["com_speeds_ms"]
+        self.assertEqual(z["frames"], 3)
+        self.assertEqual(z["counters"]["bk"]["p50"], 2)
+        self.assertEqual(z["counters"]["cl"]["negative"], 3)
+        self.assertEqual(z["largest_backend"][0]["frame"], 4)
+        self.assertEqual([x["com_speeds_ms"]["bk"] for x in out["frame_work"]["worst"]], [2, 12, 0])
+        self.assertEqual(out["frame_ms"], ordinary["frame_ms"])
+        self.assertEqual(out["engine_tick_ms"], ordinary["engine_tick_ms"])
+        with self.assertRaises(ValueError):
+            parse(data, speeds=True)  # Frame 2 has no counters.
+        for bad in (b"", speeds(5, 12), speeds(4, -1), speeds(4, 1 << 31),
+                    speeds(4, 1) + speeds(4, 2), speeds(4, 12) + b"unrelated\n", b"frame:4 all: 17\n"):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                parse(data.replace(speeds(4, 12), bad), start=1050, speeds=True)
+        with self.assertRaises(ValueError):
+            parse(tick(1000), speeds=True)
+
     def test_thread_counters_are_independent_and_optional(self):
         def sample(row, cpu, cycles):
             return row.rstrip() + f" thread_100ns={cpu} thread_cycles={cycles}\n".encode()

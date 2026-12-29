@@ -28,7 +28,44 @@ DEPLOY = re.compile(r"^(?:\^[0-9])?\s*SWAP PARACHUTES\s*$")
 PLATFORMS = ("windows-x86", "steam-deck", "droiddeck-fex", "other")
 
 
-def read_log(data, wanted):
+def speed_row(lines, index, number):
+    # Com_Frame prints coarse counters immediately before the completed
+    # frame in ordinary profiles. Refuse gaps rather than carrying a clock
+    # across another load, a console message or a dropped receipt.
+    from outer_frames import CANDIDATE, FORMAT, LABELS
+
+    if index < 1:
+        return None
+    raw = lines[index-1].rstrip(b"\r")
+    m = FORMAT.fullmatch(raw) if len(raw) <= 256 else None
+    if not m or (index > 1 and CANDIDATE.match(lines[index-2])):
+        return None
+    values = tuple(map(int, m.groups()))
+    if (values[0] != number or any(not -(1 << 31) <= x < (1 << 31) for x in values) or
+            any(values[k] < 0 for k in (0, 1, 3, 5, 6, 7))):
+        return None
+    return dict(zip(LABELS[1:], values[1:]))
+
+
+def speed_interval(record, start, stop, result):
+    from outer_frames import LABELS, summary
+
+    pairs = [(frame, entry) for frame, entry in zip(record["frames"], record["speeds"])
+             if start <= frame[0] < stop]
+    require(pairs and all(row is not None for _, row in pairs),
+            "missing or ambiguous adjacent com_speeds row, omit --speeds for wall times only")
+    by_number = {f[2]: row for f, row in pairs}
+    for worst in result["frame_work"]["worst"]:
+        worst["com_speeds_ms"] = by_number[worst["frame"]]
+    result["com_speeds_ms"] = {
+        "frames": len(pairs),
+        "counters": {k: summary([row[k] for _, row in pairs]) for k in LABELS[1:]},
+        "largest_backend": [
+            dict(frame=f[2], time_ms=f[0], wall_ms=f[1]*.001, counters=row)
+            for f, row in sorted(pairs, key=lambda pair: -pair[1]["bk"])[:5]]}
+
+
+def read_log(data, wanted, speeds=False):
     # No command, launch option, path, username or script text from the log
     # is included in the exported evidence.
     records = []
@@ -37,7 +74,9 @@ def read_log(data, wanted):
     markers = 0
     meta = {}
     last_map = None
-    for ix, raw in enumerate(data.split(b"\n")[:-1], 1):
+    lines = data.split(b"\n")
+    lines.pop()  # A non-terminated last line may still be in flight.
+    for ix, raw in enumerate(lines, 1):
         line = raw.rstrip(b"\r").decode("latin1")
         if line.startswith("[CODPORT] WolfSP engine "):
             found = re.search(r"\bE\d{4}\b", line)
@@ -93,6 +132,8 @@ def read_log(data, wanted):
             if window is None or (window["ticks"] and stamp <= window["ticks"][-1][0]):
                 window = {"ticks": [], "frames": [], "tick_ends": [], "slices": [], "deploy": [],
                           "thread_ticks": [], "thread_frames": [], "meta": meta.copy()}
+                if speeds:
+                    window["speeds"] = []
                 records.append(window)
             dt, n, due, split = map(int, m.group(4, 5, 6, 7))
             total, publish, idle = map(float, m.group(8, 9, 10))
@@ -129,6 +170,8 @@ def read_log(data, wanted):
                 errors.append(ix)
             window["slices"].append(part)
             window["thread_frames"].append(thread)
+            if speeds:
+                window["speeds"].append(speed_row(lines, ix-1, int(m[3])))
             window["frames"].append((stamp, wall, int(m[3])))
             window["tick_ends"].append(len(window["ticks"]))
     return records, errors
@@ -287,6 +330,8 @@ def interval(record, start, stop, period=None):
             "frame sequence interrupted")
     result = dict(window_ms=[start, stop], step_ms=step, engine_tick_ms=distribution(ticks, True),
                   frame_ms=distribution(frames, False), frame_work=completed_steps(record, start, stop))
+    if "speeds" in record:
+        speed_interval(record, start, stop, result)
     for key in ("ticks", "frames"):
         series = [sample for row, sample in zip(record[key], record.get("thread_"+key, ()))
                   if start <= row[0] < stop]
@@ -300,10 +345,11 @@ def interval(record, start, stop, period=None):
     return result
 
 
-def extract(data, name, platform, run=None, start=None, stop=None, deployment=False, period=None):
+def extract(data, name, platform, run=None, start=None, stop=None, deployment=False, period=None,
+            speeds=False):
     require(platform in PLATFORMS and re.fullmatch(MAP, name), "invalid platform or map")
     name = name.lower()
-    records, bad_lines = read_log(data, name)
+    records, bad_lines = read_log(data, name, speeds=speeds)
     require(not bad_lines, f"invalid timing row(s) {bad_lines[:5]}")
     require(records, "no active ticks for this map, enable logfile 1 and sv_gscTickProfile 1")
     require(run is not None or len(records) == 1, "multiple loads or a clock reset, specify --run N")
@@ -339,12 +385,14 @@ def main():
     parser.add_argument("--start", type=int)
     parser.add_argument("--stop", type=int, help="first tick excluded, in simulation milliseconds")
     parser.add_argument("--deployment", action="store_true")
+    parser.add_argument("--speeds", action="store_true",
+                        help="join adjacent com_speeds counters by frame number in each requested window")
     parser.add_argument("--period", type=int, help="group ticks by absolute map time modulo this period in ms")
     parser.add_argument("--run", type=int, help="one-based map load / active segment")
     args = parser.parse_args()
     try:
         summary = extract(args.log.read_bytes(), args.map, args.platform,
-                          args.run, args.start, args.stop, args.deployment, args.period)
+                          args.run, args.start, args.stop, args.deployment, args.period, args.speeds)
         output = json.dumps(summary, indent=2, allow_nan=False) + "\n"
         with args.out.open("x", encoding="utf-8", newline="\n") as f:
             f.write(output)
