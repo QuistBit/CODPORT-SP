@@ -850,6 +850,7 @@ Also called by SV_FinalMessage
 =======================
 */
 #include "sv_cod1_render_snapshot.inc"
+#include "sv_cod1_script_trace.inc"
 
 /* Match the logical state accepted by netchan, including an unchanged
  * resting item. The renderer range has a different one-second throttle. */
@@ -914,7 +915,10 @@ static qboolean SV_TrySendClientSnapshot( client_t *client ) {
 	rangeSequence=client->netchan.outgoingSequence;
 	if ( SV_SendMessageToClient( &msg, client ) ) {
 		if (rangeTrace && rangeTrace->integer && sv_mapname) {
-            if (!Q_stricmp(sv_mapname->string,"render_test") ||
+            if (rangeTrace->integer==3 && sv_gametype->integer==GT_SINGLE_PLAYER &&
+                client->netchan.remoteAddress.type==NA_LOOPBACK && CM_HasV59()) {
+                SV_ScriptSnapshotTrace(&client->frames[rangeSequence&PACKET_MASK],rangeSequence,msg.cursize);
+            } else if (!Q_stricmp(sv_mapname->string,"render_test") ||
                 !Q_stricmp(sv_mapname->string,Cvar_VariableString("sv_rtMap"))) {
                 SV_RenderTestSnapshot(&client->frames[rangeSequence&PACKET_MASK],rangeSequence);
             } else if (!Q_stricmp(sv_mapname->string,"actor_benchmark")) {

@@ -41,6 +41,7 @@ qboolean CG_RenderTestClock(int *time,int *shot) {
     return qtrue;
 }
 void CG_RenderTestStop(void) {
+    CG_ScriptTraceReset(0);
     cg_actorDropTrace=cg_actorDropView=0;
     cg.cod1ActorDropPlayback=qfalse;
     if (!cg_renderTestActive) return;
@@ -54,6 +55,9 @@ void CG_RenderTestStart(void) {
     trap_Cvar_VariableStringBuffer("sv_rtMap",owner,sizeof(owner));
     Com_sprintf(path,sizeof(path),"maps/%s.bsp",owner);
     rtc.installedBsp=*owner && !strcmp(path,cgs.mapname);
+    if(cgs.cod1MapEntities && cgs.gametype==GT_SINGLE_PLAYER && cgs.localServer &&
+       RTC_Read("rt_trace",0,3,0)==3)
+        CG_ScriptTraceReset(RTC_Read("rt_serial",1,999999,0));
     if(cgs.cod1MapEntities && cgs.gametype==GT_SINGLE_PLAYER && cgs.localServer &&
        !Q_stricmp(cgs.mapname,"maps/actor_benchmark.bsp")){
         cg_actorDropTrace=RTC_Read("ab_dropTrace",0,2,0);

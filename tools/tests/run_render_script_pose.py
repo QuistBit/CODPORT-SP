@@ -149,6 +149,7 @@ static entityState_t base(void){
 }
 
 static cvar_t cg_debugAnim;
+#include "cg_cod1_script_trace.inc"
 #include "cg_cod1_script_pose.inc"
 #include "cg_cod1_entity_visibility.h"
 static int ordinaryDraws;

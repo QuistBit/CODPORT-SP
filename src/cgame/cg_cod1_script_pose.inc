@@ -187,10 +187,19 @@ static int CGSPX14_Submit(const centity_t *cent) {
     r.revision = cgspx14Revision;
     r.state = cent->currentState;
     if (!r.snap || !cgs.cod1MapEntities || !cgs.localServer || cgs.gametype != GT_SINGLE_PLAYER ||
-        !C1SPX14_Read(&r.state, r.snap->serverTime, &r.packet) ||
-        !CGSPX14_Parts(&r) || !CGSPX14_Current(&r)) return 0;
+        !C1SPX14_Read(&r.state, r.snap->serverTime, &r.packet)) {
+        if (cgScriptTraceSerial) CG_ScriptTrace(cent,"pose-read",0,0,NULL);
+        return 0;
+    }
+    if (!CGSPX14_Parts(&r) || !CGSPX14_Current(&r)) {
+        if (cgScriptTraceSerial) CG_ScriptTrace(cent,"pose-parts",0,0,&r.packet);
+        return 0;
+    }
     model = CGSPX14_Resource(&r);
-    if (!model || !CGSPX14_Sample(&r, model, &pose) || !CGSPX14_Current(&r)) return 0;
+    if (!model || !CGSPX14_Sample(&r, model, &pose) || !CGSPX14_Current(&r)) {
+        if (cgScriptTraceSerial) CG_ScriptTrace(cent,model?"pose-sample":"pose-registration",0,0,&r.packet);
+        return 0;
+    }
     state.hModel = model->handle;
     state.version = COD1_TURRET_ACTOR_RENDER_GENERIC_VERSION;
     state.size = sizeof(state);
@@ -199,8 +208,16 @@ static int CGSPX14_Submit(const centity_t *cent) {
     state.epochHi = (unsigned)(r.packet.epoch >> 32);
     state.epochLo = (unsigned)r.packet.epoch;
     state.sampleTick = r.packet.tick;
-    if (!CGR_Matrices(cent, &pose, &state)) return 0;
-    return trap_R_AddCod1TurretActorToScene(&state) == 1;
+    if (!CGR_Matrices(cent, &pose, &state)) {
+        if (cgScriptTraceSerial) CG_ScriptTrace(cent,"pose-matrices",0,0,&r.packet);
+        return 0;
+    }
+    if (trap_R_AddCod1TurretActorToScene(&state) != 1) {
+        if (cgScriptTraceSerial) CG_ScriptTrace(cent,"pose-submit",0,state.hModel,&r.packet);
+        return 0;
+    }
+    if (cgScriptTraceSerial) CG_ScriptTrace(cent,"pose",1,state.hModel,&r.packet);
+    return 1;
 }
 
 /* Return zero only for an unmarked entity. A failed marked sample must

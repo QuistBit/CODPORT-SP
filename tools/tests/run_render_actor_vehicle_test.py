@@ -85,6 +85,7 @@ static int trap_R_AddCod1TurretActorToScene(const cod1TurretActorRenderState_t *
     if(!frame||frame->surfaceCount!=meta.ns[0])return 0;
     submits++;return 1;
 }
+#include "cg_cod1_script_trace.inc"
 #include "cg_cod1_vehicle_body.inc"
 @GENERAL@
 static int dispatch(centity_t *c){

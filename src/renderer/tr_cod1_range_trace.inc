@@ -31,7 +31,7 @@ void R_RenderTestSurface(const trRefEntity_t *ent,int owner,int lod,const char *
         strcmp(last->reason,reason) || strcmp(last->levels,levels) ||
         /* After GAME publishes a new placement, the first interpolated
          * view can still be in flight. Record the settled pose as well. */
-        (((tr.refdef.rdflags & RDF_COD1_RANGE_CLOCK) || r_renderTestTrace->integer>1) &&
+        (((tr.refdef.rdflags & RDF_COD1_RANGE_CLOCK) || r_renderTestTrace->integer==2) &&
          (!VectorCompare(last->origin,ent->e.origin) ||
           !VectorCompare(last->forward,ent->e.axis[0]) || !VectorCompare(last->up,ent->e.axis[2]))) ||
         (unsigned)tr.refdef.time-last->stamp>=1000u) {

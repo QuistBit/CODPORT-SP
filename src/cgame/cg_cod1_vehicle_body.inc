@@ -97,7 +97,10 @@ static int CG_VehicleBody(const centity_t *cent){
         v->handle=trap_R_RegisterCod1TurretActor(&def);
         if(!v->handle)goto missing;
     }
-    if(CG_VehicleBodySubmit(cent,v,angles,gun))return 1;
+    if(CG_VehicleBodySubmit(cent,v,angles,gun)){
+        if(cgScriptTraceSerial)CG_ScriptTrace(cent,"vehicle-body",1,v->handle,NULL);
+        return 1;
+    }
 missing:
     if(!v->reported){
         CG_Printf("[vehicle] body pose unavailable model=%s owner=%d\n",path,s->number);

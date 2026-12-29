@@ -572,6 +572,7 @@ CG_General
 */
 #include "cg_cod1_actor_scene_entity.inc"
 
+#include "cg_cod1_script_trace.inc"
 #include "cg_cod1_turret.inc"
 #include "cg_cod1_turret_actor.inc"
 #include "cg_cod1_render_rig.inc"
@@ -592,14 +593,13 @@ static void CG_General( centity_t *cent ) {
 	}
 
 	if ( CG_Cod1EntityHidden( s1 ) ) {
+        if (cgScriptTraceSerial) CG_ScriptTrace(cent,"hidden",0,0,NULL);
 		return;
 	}
 
 	// if set to invisible, skip
-	if ( !s1->modelindex ) {
-		return;
-	}
 	if ( s1->modelindex < 1 || s1->modelindex >= MAX_MODELS ) {
+        if (cgScriptTraceSerial) CG_ScriptTrace(cent,"model-index",0,0,NULL);
 		return;
 	}
 
@@ -639,6 +639,7 @@ static void CG_General( centity_t *cent ) {
         return;
     }
 	if ( cod1WorldModel && !ent.hModel ) {
+        if (cgScriptTraceSerial) CG_ScriptTrace(cent,"no-handle",0,0,NULL);
 		if (cg_renderTestActive) CG_RenderTestObserved(cent,"no-handle",0,0);
 		return;
 	}
@@ -692,9 +693,12 @@ static void CG_General( centity_t *cent ) {
 	}
 
 	// add to refresh list
-	if (cg_renderTestActive) ent.entityNum=s1->number;
+	if (cg_renderTestActive || (cgScriptTraceSerial && cod1WorldModel)) ent.entityNum=s1->number;
 	trap_R_AddRefEntityToScene( &ent );
 	if (cg_renderTestActive) CG_RenderTestObserved(cent,"model",ent.hModel,1);
+    /* AddRefEntity has no acceptance result. The renderer independently
+     * reports the material or cull against entityNum. */
+    if (cgScriptTraceSerial && cod1WorldModel) CG_ScriptTrace(cent,"model",1,ent.hModel,NULL);
 
 	memcpy( &cent->refEnt, &ent, sizeof( refEntity_t ) );
 }
