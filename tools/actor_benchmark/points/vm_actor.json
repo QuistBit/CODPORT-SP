@@ -1078,6 +1078,11 @@
         "anchor": "GSC_RUNTIME_FREE(task->results);",
         "before": "{C1PERF_BEGIN(\"VM\",\"result_free_actual\",-1);",
         "after": "C1PERF_END();}"
+      },
+      {
+        "hot": true,
+        "anchor": "    if(task->waiting_call.serial)memset(&task->waiting_call,0,sizeof(task->waiting_call));",
+        "before": "    if(task->waiting_call.serial)C1PERF_WORK(\"rs_call_drop\",sizeof(task->waiting_call));\n"
       }
     ]
   },

@@ -333,6 +333,20 @@ typedef struct {
     union {GscEntityRef owner;GscVehicleNodeRef vehicle;};
     char event[128];
 } EndonSubscription;
+/* A direct call blocked in its callee retains the caller's control
+ * position. The argument values have already been bound in the callee.
+ * No pointers into the interpreter workspace or activation read survive. */
+#if !defined(COD1_GSC_RESULTS_WAIT_CALL) || COD1_GSC_RESULTS_WAIT_CALL
+#define RESULTS_WAIT_CALL 1
+typedef struct {
+    uint64_t serial, sequence, caller, callee;
+    int frame, instruction, expression, target, pc, count;
+    unsigned char written_nodes, written_frames;
+} ResultsWaitingCall;
+_Static_assert(sizeof(ResultsWaitingCall)<=64,"event call control record");
+#else
+#define RESULTS_WAIT_CALL 0
+#endif
 typedef struct GscEventTask { int status, depth, retired_depth, wake_ms,cadence_event_resume; struct GscEventTask *delivery_next; uint64_t serial,frame_sequence; int r237_enqueued; uint8_t wait_without_arrays,wait_result_arrays; uint16_t notify_slot; uint64_t r237_insertion,r243_time_root_incarnation; char event[128];
                  int event_scope; uint32_t event_struct_id;
                  union {GscEntityRef event_owner;GscVehicleNodeRef event_vehicle;};
@@ -347,7 +361,11 @@ typedef struct GscEventTask { int status, depth, retired_depth, wake_ms,cadence_
                  int event_match_active,event_filter_count;
                  Value event_filters[GSC_EVENT_PAYLOAD_CAPACITY];
                  uint64_t blast_wait_serial;
-                 Frame frames[MAX_FRAMES]; ResultsTask *results; StackTask *stack; struct StackWaitArchive *wait_archive; Value *initial_thread_result; } Task;
+                 Frame frames[MAX_FRAMES]; ResultsTask *results; StackTask *stack; struct StackWaitArchive *wait_archive; Value *initial_thread_result;
+#if RESULTS_WAIT_CALL
+                 ResultsWaitingCall waiting_call;
+#endif
+               } Task;
 typedef struct {Task *task;uint64_t serial;GscMapExecutionCertificate map;GscEntityExecutionCertificate entity;} ConfiguredPrecacheNode;
 #include "gsc_placed_cohort_private.h"
 typedef struct PlacedCohortWitness PlacedCohortWitness;

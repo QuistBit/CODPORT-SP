@@ -431,12 +431,120 @@ static void results_reset_suspension(ResultsTask *state,size_t head,size_t tail)
     memset(state,0,head);
     memset(state->pending,0,tail);
 }
+#if RESULTS_WAIT_CALL
+/* This entry is a root of a direct script expression assigned to a
+ * local. The callee already owns its parameters. A return writes a,
+ * then the regular dispatcher delivers it to the waiting assignment. */
+static int results_waiting_site(const GscProgram *g,const Task *t,int frame,
+                               int instruction,int expression,int count){
+    const Frame *caller,*callee;
+    const Expr *e;
+    if(!g||frame<0||frame>MAX_FRAMES-2||frame+2!=t->depth||
+       instruction<0||instruction>=g->code_count||
+       expression<0||expression>=g->expr_count||(unsigned)count>MAX_PARAMS)return 0;
+    caller=t->frames+frame;callee=caller+1;
+    e=g->expr+expression;
+    return caller->classic&&callee->classic&&!caller->compact&&!callee->compact&&
+        caller->allocation&&caller->allocation<callee->allocation&&
+        callee->allocation<=t->frame_sequence&&caller->pc==instruction+1&&
+        g->code[instruction].kind==I_SET&&g->code[instruction].expr==expression&&
+        (e->kind==E_SCOPED_CALL||
+         (e->kind==E_NATIVE_CALL&&e->call_binding==GSC_EXPR_TARGET_LOCAL_SCRIPT))&&
+        e->target>=0&&e->target<g->func_count&&e->target==callee->fn&&e->argc==count;
+}
+static int results_pause_event_call(const GscRuntime *r,Task *t,const ResultsTask *s){
+    static const ResultsPending empty;
+    static const ResultsNode zero;
+    const ResultsPending *p;
+    const ResultsNode *node;
+    ResultsWaitingCall *w=&t->waiting_call;
+    int k,frame;
+    size_t bytes;
+    /* task_results_suspend checked pins, retention, serial, pool room and
+     * dispatcher roots. This second form of transfer is EVENT only, after
+     * a completed interpreter entry, outside INIT and sealed cohorts. */
+    if(t->status!=TASK_EVENT||t->r237_enqueued||!t->event[0]||
+       t->depth<2||t->depth>MAX_FRAMES||t->event_frame!=t->depth-1||
+       t->stack||t->wait_archive||w->serial||r->placed_cohort||
+       !map_continuation_storage(r)||r->native_readonly_scan!=1||
+       !r->map_actor_animations_enabled||r->r55_breakdown_scope||
+       r->stack_program.words||r->error[0]||
+       (t->wait_without_arrays!=TASK_EVENT&&t->wait_result_arrays!=TASK_EVENT)||
+       s->node_count!=1||s->completed_wait||s->suspended_nodes||s->suspended_frames||
+       !s->written_nodes||s->written_nodes>RESULTS_EXPR_CAPACITY||
+       s->written_frames<t->depth||s->written_frames>MAX_FRAMES||
+       s->written_frames>t->frame_sequence)return 0;
+    frame=t->depth-2;p=s->pending+frame;node=s->nodes;
+    for(k=0;k<MAX_FRAMES;k++)if(s->active[k]!=(k==frame))return 0;
+    if(node->frame!=frame||node->destination||node->phase!=RESULTS_CALL_WAIT||
+       node->function_guard||node->receiver_guard||
+       p->stage||p->argument||p->expression_active!=1||
+       !results_waiting_site(r->program,t,frame,p->instruction,node->expression,node->argument))
+        return 0;
+    /* Require the exact untouched suffix, including paths, captures,
+     * arguments beyond arity and slot padding. The wait mask is never
+     * authority to omit even one live GC/COW root. Frame locals and
+     * event filters remain in their normal storage and root walks. */
+    bytes=(size_t)node->argument*sizeof(Value);
+    if(memcmp((const unsigned char*)p+offsetof(ResultsPending,assignment_active),
+              (const unsigned char*)&empty+offsetof(ResultsPending,assignment_active),
+              sizeof(empty)-offsetof(ResultsPending,assignment_active))||
+       memcmp((const unsigned char*)node+offsetof(ResultsNode,a),
+              (const unsigned char*)&zero+offsetof(ResultsNode,a),
+              offsetof(ResultsNode,args)-offsetof(ResultsNode,a))||
+       memcmp((const unsigned char*)node->args+bytes,
+              (const unsigned char*)zero.args+bytes,sizeof(zero.args)-bytes))return 0;
+    for(k=0;k<node->argument;k++)if(node->args[k].kind==V_ARRAY)return 0;
+    /* Non-array operands in this spent list have no GC or COW edges.
+     * The callee may already have overwritten a parameter. Do not copy
+     * the original actuals into the callee again on resumption. */
+    /* There is no fallible operation between publishing this frame
+     * record and resetting both written prefixes in the pool handoff. */
+    w->sequence=t->frame_sequence;w->frame=frame;
+    w->caller=t->frames[frame].allocation;w->callee=t->frames[frame+1].allocation;
+    w->target=t->frames[frame+1].fn;w->pc=t->frames[frame+1].pc;
+    w->instruction=p->instruction;w->expression=node->expression;
+    w->count=node->argument;w->written_nodes=s->written_nodes;w->written_frames=s->written_frames;
+    w->serial=t->serial;
+    return 1;
+}
+static int results_resume_event_call(GscRuntime *r,Task *t,ResultsTask *s){
+    ResultsWaitingCall *w=&t->waiting_call;
+    const int frame=w->frame;
+    ResultsNode *node=s->nodes;
+    /* The scheduler has rechecked the wait owner. Restore into an empty
+     * workspace before the first instruction guard. No source expression
+     * is replayed, and no permission is restored. */
+    if(!w->serial||w->serial!=t->serial||w->sequence!=t->frame_sequence||
+       r->executing_task!=t||t->status!=TASK_READY||t->context_retired||
+       t->stack||t->wait_archive||s->node_count||s->written_nodes||s->written_frames||
+       !w->written_nodes||w->written_nodes>RESULTS_EXPR_CAPACITY||
+       w->written_frames<t->depth||w->written_frames>MAX_FRAMES||
+       w->written_frames>w->sequence||
+       !results_waiting_site(r->program,t,frame,w->instruction,w->expression,w->count)||
+       t->frames[frame].allocation!=w->caller||t->frames[frame+1].allocation!=w->callee||
+       t->frames[frame+1].fn!=w->target||t->frames[frame+1].pc!=w->pc)
+        return rfail(r,0,"event continuation changed its call frame");
+    s->written_frames=w->written_frames;s->written_nodes=w->written_nodes;
+    s->active[frame]=1;s->pending[frame].instruction=w->instruction;
+    s->pending[frame].expression_active=1;
+    s->node_count=1;node->frame=frame;node->phase=RESULTS_CALL_WAIT;
+    node->argument=w->count;node->expression=w->expression;
+    /* push_frame_core already consumed these operands. The only exit
+     * from CALL_WAIT writes a and switches to CALL_READY. That branch
+     * delivers a without consulting args. Retain the cursor for the
+     * normal prefix reset. No original array root is elided here. */
+    memset(w,0,sizeof(*w));
+    return 1;
+}
+#endif
 /* Frames, locals, wait payloads, notification subscriptions and the queue
  * key belong to Task. An expression-free wait needs none of the much larger
  * Results workspace. Only the scheduler can hand it back, after the source
  * stack and all child borrows have unwound. A wake enters run_task_results
- * through its normal zeroed workspace acquisition. Never detach a partially
- * evaluated expression or an active statement in an older frame. */
+ * through its normal zeroed workspace acquisition. A suspended parent
+ * retains its original workspace unless its entire live assignment
+ * and closed call have been transferred into the owning Task. */
 static void task_results_suspend(GscRuntime *r,Task *task,uint64_t serial) {
     ResultsTask *s;
     size_t head,tail;
@@ -450,9 +558,15 @@ static void task_results_suspend(GscRuntime *r,Task *task,uint64_t serial) {
     s=task->results;
     if(s->completed_wait!=1||s->suspended_frames!=s->written_frames||
        s->suspended_nodes!=s->written_nodes||
-       !results_inactive_prefix(r,task,task->depth))return;
-    /* The interpreter cleared every statement before setting completed_wait.
-     * Reuse the same prefix reset as a detached, cancelled suspension.
+       !results_inactive_prefix(r,task,task->depth)){
+#if RESULTS_WAIT_CALL
+        if(!results_pause_event_call(r,task,s))return;
+#else
+        return;
+#endif
+    }
+    /* A transferred parent keeps completed_wait zero. Its workspace uses
+     * the full written-prefix reset, never the clean-wait shortcut.
      * No callback, allocation or collector runs during this transfer. */
     head=offsetof(ResultsTask,nodes)+(size_t)s->written_nodes*sizeof(*s->nodes);
     tail=(size_t)s->written_frames*sizeof(*s->pending);
@@ -1829,6 +1943,9 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
         controller_owners_extend(&r->task_owners,task->results,sizeof(*task->results));
     }
     state=task->results;
+#if RESULTS_WAIT_CALL
+    if(task->waiting_call.serial&&!results_resume_event_call(r,task,state))return 0;
+#endif
     state->completed_wait=0;
     state->suspended_frames=state->suspended_nodes=0;
     while(task->status==TASK_READY&&task->depth) {

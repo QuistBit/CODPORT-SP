@@ -59,6 +59,11 @@ static void task_results_clear(Task *task) {
     task_frames_clear(task);
     if(task->results)GSC_RUNTIME_FREE(task->results);
     task->results=NULL;
+#if RESULTS_WAIT_CALL
+    /* Cancellation can retire the event while the execution workspace
+     * is already in use by another task. Only the Task owns this data. */
+    if(task->waiting_call.serial)memset(&task->waiting_call,0,sizeof(task->waiting_call));
+#endif
     if (task->stack) stack_task_free(task);
 }
 /* Grow only the directory. Tasks, frames and controller ownership stay
