@@ -247,6 +247,31 @@ int R232MapPathMode(const GscRuntime*r,const GscActorAnimationRequest*q,
   m->context==ctx&&m->lease&&m->lease==ctx&&m->lease->runtime==r&&
   !m->lease->checking&&actor_animation_scope(m->lease);
 }
+/* A Look thread can update its two named side groups alongside a
+ * running movement MAIN. The Session still validates the original
+ * receiver, request and catalog before and after the edit. The private
+ * lease distinguishes this task from a locomotion invocation without
+ * consuming or fabricating a MAIN receipt. */
+uint64_t R232MapSideTask(const GscRuntime*r,const GscActorAnimationRequest*q,
+ int(*current)(void*),void*ctx,uint64_t serial){
+ const MapValidationInput*m=mapValidationInput;
+ const R232ActorAnimationLease*l;
+ const Task*t;
+ if(!q||q->method!=GSC_ACTOR_ANIMATION_KNOB_ALL||!m||m->request!=q||
+    m->borrowed!=&q->entity||!m->expected||memcmp(q,m->expected,sizeof(*q))||
+    !serial||m->serial!=serial||m->look||m->lookExpected||!(l=m->lease)||m->context!=l||
+    m->current!=current||ctx!=l||r!=l->runtime||current!=actor_animation_current||l->checking||mapModeLease||r243CommandActive||
+    !actor_animation_scope(l))return 0;
+ t=l->task;
+ return r->map_actor_animations_enabled&&r->r237_frame_open&&r->advancing&&
+    !r->r243_source_step_active&&!r->r243_controller_capture&&!r->r243_controller_busy&&
+    !t->map_path_main&&t->status==TASK_READY&&!t->context_retired&&
+    t->depth==m->depth&&m->depth>0&&m->depth<=MAX_FRAMES&&
+    t->frames[m->depth-1].fn==m->fn&&t->frames[m->depth-1].pc==m->pc&&
+    l->instance==q->runtime_identity&&
+    q->catalog_identity==l->catalog&&q->now_ms==l->now&&
+    !memcmp(&q->entity,&l->entity,sizeof(l->entity))?l->serial:0;
+}
 /* Method 12 keeps its own sealed VM call even when the map controller
  * also needs to verify the borrowed ordinals and executing movement task. */
 int R243MapPathFlagged(const GscActorAnimationRequest*q,int(*current)(void*),void*ctx){

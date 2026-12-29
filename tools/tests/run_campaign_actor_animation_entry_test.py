@@ -23,6 +23,7 @@ RUNTIME = r"""
     uint64_t array_token;
     int now_ms,actor_animations_enabled,flagged_all_enabled,flagged_all_restart_enabled;
     int r243_source_step_active,r243_controller_capture,r243_controller_busy;
+    int r237_frame_open,advancing;
     void *r243_source_dispatch,*r402_source_dispatch;
     GscActorAnimationHost actor_animations;
     struct {uint64_t identity;} animation_namespace;
@@ -125,12 +126,44 @@ static int R232MapPathMode(const GscRuntime *v,const GscActorAnimationRequest *q
 static uint64_t R232MapModeFrame(const GscRuntime *v,const GscActorAnimationRequest *q,int(*f)(void*),void *u){
     return R232MapPathMode(v,q,f,u);
 }
+uint64_t MapSessionSideTask(const GscActorAnimationRequest*,int(*)(void*),void*,uint64_t,int);
 static int dispatch(void *user,const GscActorAnimationRequest *q,char *e,size_t cap,
                     int(*current)(void*),void *ctx){
     SessionMapActorAnimationLease *l=sessionMapValidation;
     (void)user;(void)e;(void)cap;
     assert(l&&l->taken==-1&&q==&l->q&&l->nonce==(uintptr_t)ctx);
     ++dispatches;l->taken=2;
+    if(action==161){
+        GscActorAnimationRequest copy=*q;
+        /* Supply the GAME copy and host clock. Only the exact Session can
+         * rebind them to this independent script task at logical time. */
+        assert(q!=l->borrowed&&q->now_ms==1250&&l->borrowed->now_ms==1200);
+        assert(MapSessionSideTask(q,current,ctx,4,0)==15);
+        assert(!MapSessionSideTask(l->borrowed,current,ctx,4,0));
+        assert(!MapSessionSideTask(&copy,current,ctx,4,0));
+        assert(!MapSessionSideTask(q,current,ctx,5,0));
+        assert(!MapSessionSideTask(q,current,(void*)(l->nonce+1),4,0));
+        assert(!MapSessionSideTask(q,foreignCurrent,ctx,4,0));
+#define DENY_SIDE(expr,undo) do{expr;assert(!MapSessionSideTask(q,current,ctx,4,0));undo;}while(0)
+        DENY_SIDE(task.map_path_main=8,task.map_path_main=0);
+        DENY_SIDE(task.serial++,task.serial--);
+        DENY_SIDE(task.frames[0].pc++,task.frames[0].pc--);
+        DENY_SIDE(task.context_retired=1,task.context_retired=0);
+        DENY_SIDE(task.depth++,task.depth--);
+        DENY_SIDE(r.r243_controller_busy=1,r.r243_controller_busy=0);
+        DENY_SIDE(r.r243_controller_capture=1,r.r243_controller_capture=0);
+        DENY_SIDE(r.r237_frame_open=0,r.r237_frame_open=1);
+        DENY_SIDE(r.advancing=0,r.advancing=1);
+        DENY_SIDE(l->q.notify[3]++,l->q.notify[3]--);
+        DENY_SIDE(l->taken=1,l->taken=2);
+        DENY_SIDE(l->initialSetTaken=1,l->initialSetTaken=0);
+        DENY_SIDE(l->checking=1,l->checking=0);
+#undef DENY_SIDE
+        assert(current(ctx)&&MapSessionSideTask(q,current,ctx,4,0)==15);
+        assert(!l->initialSetTaken&&!MapSessionSideTask(q,current,ctx,4,2));
+        assert(MapSessionSideTask(q,current,ctx,4,1)==15);
+        assert(l->initialSetTaken&&!MapSessionSideTask(q,current,ctx,4,1));
+    }
     switch(action){
     case 1:return 0;
     case 2:s.view.logical_ms++;break;
@@ -183,6 +216,7 @@ static Outcome run(int prior,int fault,int effect,int extra){
     vm.instance=r.array_token;vm.catalog=r.animation_namespace.identity;vm.now=r.now_ms;
     q.entity=vm.entity;q.method=GSC_ACTOR_ANIMATION_SET;
     q.runtime_identity=vm.instance;q.catalog_identity=vm.catalog;q.now_ms=vm.now;
+    if(effect==161){q.method=GSC_ACTOR_ANIMATION_KNOB_ALL;r.r237_frame_open=r.advancing=1;}
     expected=q;
     input.lease=&vm;input.current=current;input.context=&vm;
     input.borrowed=&q.entity;input.request=&q;input.expected=&expected;
@@ -338,6 +372,7 @@ static void compare(int fault,int action,int extra,int saved){
 }
 int main(void){
     int i;
+    {Outcome gaze=run(0,0,161,0);assert(gaze.result&&gaze.dispatched==1);}
     for(i=0;i<16;++i)compare(0,i,0,1);
     for(i=1;i<=90;++i)compare(i,0,0,i==60);
     for(i=1;i<=3;++i){compare(37,0,i,0);compare(45,0,i,0);compare(56,0,i,0);compare(72,0,i,0);}
@@ -358,7 +393,7 @@ def body(game):
     base=fields.body(game)
     code=base[:base.index("static void run(const char *name,int entry,")]
     code=edit(code,"    int status,context_retired;",
-              "    int status,context_retired,depth; uint64_t serial; struct {int pc,fn;} frames[3];")
+              "    int status,context_retired,depth; uint64_t serial,map_path_main; struct {int pc,fn;} frames[3];")
     code=edit(code,"static int entity_task_current(GscRuntime *rt){",
               "static int check_foreign_owner(void);\nstatic int entity_task_current(GscRuntime *rt){")
     code=edit(code,"    if(removeRef)rt->entity_fields.read_reference=NULL;",
@@ -394,6 +429,8 @@ def body(game):
             block=edit(block,"int ordinary=entered&&","int ordinary=!priorReader&&entered&&")
             block=edit(block," if(ok&&ordinary){"," if(ok&&ordinary){++savedResources;")
         code+=block
+    code+=function(vm,"uint64_t R232MapSideTask(")
+    code+=function(session,"uint64_t MapSessionSideTask(")
     invoke=function(session,"static int session_map_actor_animation_invoke(")
     previous=edit(invoke,"static int session_map_actor_animation_invoke(","static int previous_invoke(")
     previous=edit(previous," ordinary=session_map_ordinary_invoke(&l,NULL);"," ordinary=0;")

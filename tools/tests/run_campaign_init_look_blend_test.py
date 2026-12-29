@@ -53,7 +53,7 @@ typedef struct {
  struct{int active;uint64_t receipt;GscEntityRef enemy;}combat;
  struct{int assigned;uint64_t assignment;}goal;
  uint64_t goalGraphReceipt,positionAssignment;
- struct{uint64_t frame;int source;struct{uint64_t selection,frame,tree,registration;}push;}mapPath;
+ struct{uint64_t frame,goal;int source;struct{uint64_t selection,frame,tree,registration;}push;}mapPath;
  cod1ActorScriptedController_t scriptedController;
  cod1ActorScriptedAux_t scriptedAux;
 } cod1ActorRecord_t;
@@ -114,6 +114,19 @@ static int ActorMapCommandCurrent(C1ActorMapCommand*m,const GscActorAnimationReq
  const cod1ActorLease_t*l,int(*cb)(void*),void*ctx){
  return !invalid&&m==&command&&q==&issued&&!memcmp(q,&expected,sizeof(*q))&&
         cb==current&&ctx==&command&&ActorLeaseValid(l)&&m->now==level.time;
+}
+static uint64_t sideSerial;
+uint64_t MapSessionSideTask(const GscActorAnimationRequest*q,int(*cb)(void*),void*ctx,uint64_t serial,int take){
+ assert(take==0||take==1);
+ return q==&issued&&cb==current&&ctx==&command&&serial==lease.serial?sideSerial:0;
+}
+static int ActorLocomotionControllerCurrent(const cod1ActorRecord_t*a,uint64_t serial){
+ return a->scriptedController.actorSerial==serial&&!cod1NormalRecords[0]&&
+  a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
+  !a->turretMount.currentTop&&a->turretMount.currentStack[0]==4;
+}
+static int ActorMapRouteGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ return ActorLeaseValid(l)&&a->goal.assignment&&a->goalGraphReceipt;
 }
 #define ActorDeathLifetime(a) 0
 #define ActorMapMountedPhysical(l) 0
@@ -204,6 +217,11 @@ static int current(void*ctx){
  case 58:++c->actorSerial;break;
  case 59:++cod1FaceFrames->lease.entity.generation;break;
  case 60:++issued.notify[0];break;
+ case 61:++sideSerial;break;
+ case 62:++cod1Actors->goalGraphReceipt;break;
+ case 63:++cod1Actors->goal.assignment;break;
+ case 64:--cod1Actors->mapPath.goal;break;
+ case 65:++cod1Actors->mapPath.source;break;
  default:abort();
  }
  return 1;
@@ -222,7 +240,7 @@ static void setup(void){
  C1XAnimDestroy(t);
  memset(r,0,sizeof(*r));memset(f,0,sizeof(*f));memset(a,0,sizeof(*a));
  memset(&notes,0,sizeof(notes));memset(nodes,0,sizeof(nodes));
- invalid=callCount=fault=inside=cod1ActorLookOperation.busy=0;settled=1;
+ sideSerial=0;invalid=callCount=fault=inside=cod1ActorLookOperation.busy=0;settled=1;
  cod1LocoResources.revision=11;level.previousTime=700;level.time=750;
  memset(names,0,sizeof(names));memset(&body,0,sizeof(body));cod1NormalRecords[0]=NULL;
  cod1ControllerOperation.busy=cod1NormalOperation.busy=cod1NormalUpdate.busy=actorStop.busy=0;
@@ -317,6 +335,19 @@ static void scripted(unsigned main,int speech){
  assert(ActorMapFaceBound(0)&&ActorMapLiveRecord(cod1GenericActors,t,&body));
  request(5,2,1);assert(ActorMapUnroutedLook(&command));
 }
+/* Same committed body and speech slots with a movement owner. */
+static void moving(unsigned leaf,int speech,int source){
+ cod1ActorRecord_t*a=cod1Actors;
+ scripted(leaf,speech);
+ cod1NormalRecords[0]=NULL;
+ a->scriptedAux.record=FRESH_AUX_EMPTY;
+ a->turretMount.currentTop=a->critical.top=0;
+ a->mapPath.source=a->scriptedController.currentSource=source;
+ a->mapPath.frame=a->scriptedController.lastSelectionFrame=10;
+ a->goalGraphReceipt=55;a->mapPath.goal=a->goal.assignment=8;
+ sideSerial=131;
+ assert(!ActorMapUnroutedLook(&command)&&ActorMapPathSideTask(&command)==sideSerial);
+}
 static void check(int facial,int success,int reached){
  C1MapLookBlend eye={0};
  c1XAnimTree_t*t=&cod1ActorXAnim->tree;
@@ -325,6 +356,7 @@ static void check(int facial,int success,int reached){
  int calls=callCount;
  c1atl14Node_t before[C1GA_COUNT];
  memcpy(before,nodes,sizeof(nodes));expected=issued;
+ eye.sideTask=ActorMapPathSideTask(&command);
  assert(ActorMapBlendCommand(&command,facial,&eye)==success);
  assert(callCount==calls+reached&&!command.triggerPose&&!cod1MapReview&&!cod1GenericOperation.busy&&!cod1GenericOperation.commandGuard);
  assert(t->revision==tree+(success||fault==15));
@@ -334,14 +366,21 @@ static void check(int facial,int success,int reached){
   return;
  }
  if(eye.eye.frame){
-  assert(eye.eye.frame==10&&eye.eye.tick==1200&&!eye.eye.initTask&&eye.source==&body);
-  assert(!memcmp(&eye.record,&body,sizeof(body))&&ActorMapLiveRecord(cod1GenericActors,t,&body));
-  assert(cod1Actors->scriptedController.lastSelectionFrame==1&&cod1Actors->scriptedController.revision==22);
+  assert(eye.eye.frame==10&&eye.eye.tick==1200&&!eye.eye.initTask);
+  if(eye.sideTask){
+   assert(!eye.source&&!cod1NormalRecords[0]&&eye.sideTask==sideSerial&&
+     cod1Actors->scriptedController.lastSelectionFrame==10&&cod1Actors->mapPath.frame==10);
+  }else{
+   assert(eye.source==&body&&!cod1Actors->mapPath.frame);
+   assert(!memcmp(&eye.record,&body,sizeof(body))&&ActorMapLiveRecord(cod1GenericActors,t,&body));
+   assert(cod1Actors->scriptedController.lastSelectionFrame==1);
+  }
+  assert(cod1Actors->scriptedController.revision==22);
   assert(cod1FaceFrames->frame==10&&cod1FaceFrames->done&&!cod1FaceFrames->open&&
          cod1FaceFrames->tick==1200&&cod1GenericActors->tick==1200&&cod1ActorLookClocks->tick==1200);
   assert(!memcmp(nodes+BODY,before+BODY,sizeof(nodes[BODY]))&&
          !memcmp(nodes+FACE,before+FACE,sizeof(nodes[FACE]))&&
-         !memcmp(nodes,before,sizeof(nodes[0]))&&!cod1Actors->mapPath.frame&&ActorMapFaceBound(0));
+         !memcmp(nodes,before,sizeof(nodes[0]))&&ActorMapFaceBound(0));
  }else{
   assert(eye.eye.initTask==18&&eye.eye.initRevision==22&&eye.eye.initGeneration==1);
   assert(ActorMapFaceBound(0)&&cod1GenericActors->tick==700&&cod1FaceFrames->tick==700&&
@@ -497,6 +536,38 @@ int main(void){
  REJECT(notes.pending[BODY]=7);REJECT(notes.pending[FACE]=3);
  REJECT(cod1Actors->turretMount.mounted=1);REJECT(settled=0);
 #undef REJECT
+ for(i=1;i<=3;i++){
+  moving(BODY,i!=1,i);
+  uint64_t serial=notes.serial;
+  check(0,1,1);
+  request(7,3,1);check(0,1,1);
+  assert(nodes[5].goalWeight==1&&nodes[7].goalWeight==1&&notes.serial==serial);
+  assert(!strcmp(ActorGenericName(cod1GenericActors,BODY),"body"));
+  if(i!=1)assert(!strcmp(ActorGenericName(cod1GenericActors,FACE),"animscript faceanim"));
+ }
+ moving(6,1,1);check(0,0,0);
+ for(i=1;i<=65;++i){
+  if(i==31||i==32||i==37||i==38||i==39||i==40||i==47||i==50||i==55)continue;
+  moving(BODY,1,2);fault=i;check(0,0,1);
+ }
+#define REJECT_PATH(expr) do{moving(BODY,1,1);expr;check(0,0,0);}while(0)
+ REJECT_PATH(sideSerial=0);REJECT_PATH(cod1Actors->mapPath.frame--);
+ REJECT_PATH(cod1Actors->scriptedController.lastSelectionFrame--);
+ REJECT_PATH(cod1Actors->mapPath.source=2);REJECT_PATH(cod1Actors->mapPath.goal++);
+ REJECT_PATH(cod1Actors->goalGraphReceipt=0);REJECT_PATH(cod1Actors->alive=0);
+ REJECT_PATH(cod1Actors->scriptedAux.record=FRESH_AUX_OWNED);
+ REJECT_PATH(cod1Actors->scriptedAux.link=FRESH_LINK_UNKNOWN);
+ REJECT_PATH(cod1NormalRecords[0]=&body);REJECT_PATH(issued.animation[1].ordinal=3);
+ REJECT_PATH(issued.notify[0]='x');REJECT_PATH(notes.pendingTick[2]=1200);
+ REJECT_PATH(command.clips[0].frequencyBits=1);REJECT_PATH(phase.nativeStage=0);
+ REJECT_PATH(cod1FaceFrames->done=0);REJECT_PATH(cod1FaceFrames->open=1);
+ REJECT_PATH(cod1Actors->turretMount.mounted=1);REJECT_PATH(settled=0);
+#undef REJECT_PATH
+ moving(BODY,1,1);issued.method=GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART;
+ assert(!ActorMapPathSideTask(&command));
+ moving(BODY,1,1);issued.animation[1].ordinal=9;assert(!ActorMapPathSideTask(&command));
+ moving(BODY,1,1);cod1GenericActors->tick=1250;assert(!ActorMapPathSideTask(&command));
+ puts("PASS independent Look tasks on stop/walk/run with rollback");
  C1XAnimDestroy(&cod1ActorXAnim->tree);
  puts("PASS INIT and scripted gaze, independent body and face, clock, selection and rollback");
  return 0;

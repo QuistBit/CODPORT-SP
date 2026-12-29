@@ -283,6 +283,22 @@ static int session_map_ordinary_invoke(const SessionMapActorAnimationLease *l,in
     session_actor_native_pair(s);
 }
 #endif
+/* GAME has the Session copy. Only a command which has entered through
+ * MapSessionBeginCommand can name the original on-stack VM invocation. */
+uint64_t MapSessionSideTask(const GscActorAnimationRequest*q,int(*current)(void*),
+ void*ctx,uint64_t serial,int take){
+ extern uint64_t R232MapSideTask(const GscRuntime*,const GscActorAnimationRequest*,
+  int(*)(void*),void*,uint64_t);
+ SessionMapActorAnimationLease*l=sessionMapValidation;
+ uint64_t task;
+ if(!l||(take!=0&&take!=1)||q!=&l->q||q->method!=GSC_ACTOR_ANIMATION_KNOB_ALL||
+    current!=session_map_validation_current||!ctx||l->nonce!=(uintptr_t)ctx||
+    l->taken!=2||l->checking||l->initialSetTaken||!l->borrowed||
+    q->now_ms!=l->hostNow||!session_map_actor_animation_scope(l))return 0;
+ task=R232MapSideTask(l->r,l->borrowed,l->current,l->context,serial);
+ if(task&&take)l->initialSetTaken=1;
+ return task;
+}
 static int session_map_actor_animation_invoke(void*u,const GscActorAnimationRequest*input,char*error,size_t cap,int(*current)(void*),void*ctx){
  SessionMapActorAnimationLease l;int ok,command,pathFlag=0,pathMode=0,ordinary=0;int(*fence)(void*)=session_map_actor_animation_current;void*fenceContext=&l;GscSession*s=u;
  if(!s||!input||(cap&&!error)||session_animation_namespace_private(s,input,sizeof(*input))||

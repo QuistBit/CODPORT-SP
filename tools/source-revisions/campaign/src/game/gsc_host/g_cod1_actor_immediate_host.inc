@@ -248,7 +248,24 @@ static int ActorMapInitFaceRestart(const C1ActorMapCommand*m){
     !cod1Actors[i].mapPath.frame&&!cod1FaceFrames[i].frame&&
     cod1GenericActors[i].tick<m->now&&ActorMapFacialPose(q);
 }
+/* Use the declared Look groups and the VM's current task, never an
+ * animation name, mission or entity number. MAIN commands retain the
+ * movement gate even if they happen to edit one of these groups. */
+extern uint64_t MapSessionSideTask(const GscActorAnimationRequest*,int(*)(void*),void*,uint64_t,int);
+static uint64_t ActorMapPathSideTask(const C1ActorMapCommand*m){
+ const unsigned i=m->lease.actorIndex;
+ const GscActorAnimationRequest*q=m->q;
+ const C1GARecord*r=cod1GenericActors+i;
+ c1al14State_t look;
+ if(!q||q->method!=GSC_ACTOR_ANIMATION_KNOB_ALL||!cod1Actors[i].mapPath.frame||
+    !r->used||r->tick>=m->now||!q->animation[1].ordinal)return 0;
+ memcpy(&look,r->lookCells,sizeof(look));
+ return look.ready&&C1AL14_StateValid(&look)&&
+   (q->animation[1].ordinal==look.nodes[1]||q->animation[1].ordinal==look.nodes[2])?
+    MapSessionSideTask(q,m->current,m->ctx,m->lease.serial,0):0;
+}
 typedef struct C1MapLookBlend {
+ uint64_t sideTask,pathGoal,assignment,graph;
  C1MapEyeRead eye;
  const C1NormalRecord*source;
  C1NormalRecord record;
@@ -321,7 +338,46 @@ static int ActorMapScriptedLookOwner(const C1ActorMapCommand*m,C1MapLookBlend*sa
  memcpy(&saved->aux,aux,sizeof(*aux));memcpy(&saved->body,row,sizeof(*row));
  return 1;
 }
-/* Both owners use the same validated request and the same sparse journal.
+/* A side knob edits the live sparse tree in the pre-Actor wave.
+ * Movement owns the base selection. Bind that selection and its goal
+ * without borrowing an instruction from its suspended thread. */
+static int ActorMapPathLookOwner(const C1ActorMapCommand*m,C1MapLookBlend*saved,
+ unsigned root,const C1ActorXAnimCommand*edit){
+ const cod1ActorLease_t*l=&m->lease;
+ const unsigned i=l->actorIndex;
+ const cod1ActorRecord_t*a=cod1Actors+i;
+ const cod1ActorScriptedController_t*c=&a->scriptedController;
+ const C1GARecord*r=cod1GenericActors+i;
+ const C1FaceFrame*f=cod1FaceFrames+i;
+ const C1ActorPoseRead*p=m->triggerPose;
+ const c1XAnimTree_t*tree=&cod1ActorXAnim[i].tree;
+ C1MapEyeRead trigger={0};
+ if(!saved->sideTask||ActorMapPathSideTask(m)!=saved->sideTask||
+    !p||!p->frame||p->frame!=f->frame||p->frame!=a->mapPath.frame||
+    !f->done||f->open||f->suppressed||!ActorMapInitLookPrevious(l,f,m->now,1,&trigger)||
+    trigger.initInstance!=p->phase.instance||trigger.initGeneration!=p->phase.generation||
+    trigger.initSession!=p->phase.session||cod1MapTrees.projection[i].queued.selection||
+    cod1ControllerOperation.busy||cod1NormalOperation.busy||cod1NormalUpdate.busy||actorStop.busy||
+    !a->alive||!a->dobj.present||a->scriptStateBusy||a->critical.command_count||
+    !c->initialized||!c->entered||!c->initTask||!c->revision||c->invalid||c->force250||c->resumed4||
+    c->actorSerial!=l->serial||c->runtime!=f->runtime||c->catalog!=f->catalog||
+    c->currentSource<1||c->currentSource>3||c->currentSource!=a->mapPath.source||
+    !c->selectionSerial||c->lastSelectionFrame!=a->mapPath.frame||
+    !ActorLocomotionControllerCurrent(a,l->serial)||!a->mapPath.goal||
+    a->goal.assignment<a->mapPath.goal||!ActorMapRouteGoal(l,a)||
+    (edit&&(edit->tx.tree!=tree||edit->tx.revision!=tree->revision||edit->tx.failed))||
+    !ActorMapLookTracks(r,root,edit))return 0;
+ if(edit)return !memcmp(c,&saved->controller,sizeof(*c))&&
+    !memcmp(&a->scriptedAux,&saved->aux,sizeof(saved->aux))&&
+    saved->pathGoal==a->mapPath.goal&&saved->assignment==a->goal.assignment&&
+    saved->graph==a->goalGraphReceipt&&
+    MapSessionSideTask(m->q,m->current,m->ctx,l->serial,1)==saved->sideTask;
+ memcpy(&saved->controller,c,sizeof(*c));memcpy(&saved->aux,&a->scriptedAux,sizeof(saved->aux));
+ saved->pathGoal=a->mapPath.goal;saved->assignment=a->goal.assignment;
+ saved->graph=a->goalGraphReceipt;
+ return 1;
+}
+/* All owners use the same validated request and the same sparse journal.
  * Recheck the phase, pose, resources and registrations across current(). */
 static int ActorMapLookBlendReview(C1ActorMapCommand*m,C1MapSetReview*a,C1MapLookBlend*saved,
  C1MapClipRead*clip,int facial,const C1ActorXAnimCommand*edit){
@@ -337,7 +393,8 @@ static int ActorMapLookBlendReview(C1ActorMapCommand*m,C1MapSetReview*a,C1MapLoo
  unsigned n,root,used=facial?1:2;
  const int restart=facial&&q&&q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART;
  if(!q||m->lookNodes||q->now_ms!=m->now||!p||!p->scripted||p->pendingMuzzle||
-    cod1Actors[i].mapPath.frame||(p->frame?facial:!!cod1Actors[i].scriptedController.lastSelectionFrame)||
+    (!!cod1Actors[i].mapPath.frame!=!!saved->sideTask)||(saved->sideTask&&!p->frame)||
+    (p->frame?facial:!!cod1Actors[i].scriptedController.lastSelectionFrame)||
     cod1Actors[i].turretMount.mounted||cod1ActorLookOperation.busy||
     memcmp(&p->header.lease,&m->lease,sizeof(m->lease))||
     (restart?!ActorMapInitFaceRestart(m):memcmp(q->notify,empty.notify,sizeof(q->notify)))||
@@ -360,7 +417,8 @@ static int ActorMapLookBlendReview(C1ActorMapCommand*m,C1MapSetReview*a,C1MapLoo
     m->clips[0].frames==1&&!m->clips[0].notes&&!m->clips[0].frequencyBits&&
     !r->notify->pending[n]&&!r->notify->pendingTick[n]&&
     !r->notify->pending[root]&&!r->notify->pendingTick[root]&&
-    (!p->frame||ActorMapScriptedLookOwner(m,saved,root,edit));
+    (!p->frame||(saved->sideTask?ActorMapPathLookOwner(m,saved,root,edit):
+        ActorMapScriptedLookOwner(m,saved,root,edit)));
 }
 /* Pin the previous pose only for the lifetime of this command. Both
  * ActorMapPathReview calls validate it, including after current(). */
@@ -414,8 +472,10 @@ static int ActorImmediateInvoke(void*unused,const GscActorAnimationRequest*input
    C1MapLookBlend init={0};
    return ActorMapBlendCommand(mapCommand,1,&init);
   }
-  if(ActorMapUnroutedLook(mapCommand)){
+  const uint64_t sideTask=ActorMapPathSideTask(mapCommand);
+  if(sideTask||ActorMapUnroutedLook(mapCommand)){
    C1MapLookBlend look={0};
+   look.sideTask=sideTask;
    return ActorMapBlendCommand(mapCommand,input->method==GSC_ACTOR_ANIMATION_SET,&look);
   }
   if(ActorMapFacialPose(input))return ActorMapBlendCommand(mapCommand,1,NULL);

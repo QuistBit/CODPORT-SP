@@ -439,7 +439,7 @@ def source():
         BANK,
         actor("placed_init", "typedef struct {\n C1MapClipRead clip;", "static C1MapSetReview *cod1MapReview"),
         actor("placed_init", "static int ActorMapReviewRow(", "/* Map startup only."),
-        actor("placed_init", "static int ActorMapFaceBound(", "static int ActorMapFaceCommand("),
+        actor("placed_init", "static int ActorMapFaceBound(", "static int ActorMapFacePrior("),
         actor("map_clock", "static int ActorMapReserveBound(", "static int ActorMapClockRead("),
         EDIT,
         actor("xanim", "typedef struct C1ActorXAnimCommand {", "/* The command object owns"),
