@@ -28,6 +28,105 @@ static int unavailable(const GscEntityRef*r,uint64_t serial){return 0;}
 #define ActorThreadResolve(...) 0
 """
 
+# Resolve the actual R204 trigger predicates and both component guards.
+# Actor and spawner deletion are not reachable from this fixture.
+DELETE_PRE = r"""
+void G_Cod1NativeDamageTriggerThink(gentity_t *e){abort();}
+#define EntityDeleteOwnerAllowed(q) G_Cod1EntitySameAllocation(q)
+#define DeleteSpawnerCurrent(...) (abort(),0)
+#define EntityDeleteEligible(...) (abort(),0)
+"""
+DELETE_FENCE = r"""
+static struct {
+ int trigger,stage;
+ uint64_t spawnerIntake;
+ Cod1DeleteTriggerLink triggerLink;
+ gentity_t runtimeBody;
+} cod1DeleteFreeFence;
+"""
+DELETE_TEST = r"""
+static void deleteBrush(int attached,int named,int middle){
+ gentity_t *e=g_entities+BRUSH,before=*e,old;
+ C1EntityLink *edge=cod1EntityLinks+BRUSH,*left=cod1EntityLinks+PEER_A,*right=cod1EntityLinks+PEER_B;
+ Cod1DeleteTriggerLink receipt;
+ const GscEntityRef ref=brush;
+ assert(EntityDeleteTriggerEligible(&ref,e));
+ assert(!!edge->parent.epoch==attached&&!!edge->named==named);
+ if(middle){
+  assert(attached&&cod1EntityLinkHeads[CAR]==BRUSH+1&&!edge->next);
+  left->owner=neighborA;left->parent=car;left->next=BRUSH+1;
+  right->owner=neighborB;right->parent=car;
+  edge->next=PEER_B+1;cod1EntityLinkHeads[CAR]=PEER_A+1;
+ }
+ memset(&cod1DeleteFreeFence,0,sizeof(cod1DeleteFreeFence));
+ assert(DeleteTriggerCapture(&ref,&receipt)&&DeleteTriggerBefore(&ref,&receipt));
+ #define PIN(change,revert) do{change;assert(!DeleteTriggerBefore(&ref,&receipt));revert;}while(0)
+ PIN(brush.generation++,brush.generation--);
+ PIN(cod1EntityLinkBusy=1,cod1EntityLinkBusy=0);
+ PIN(edge->triggerDue++,edge->triggerDue--);
+ if(attached){
+  PIN(car.generation++,car.generation--);
+  PIN(edge->parent.generation++,edge->parent.generation--);
+  PIN(edge->owner.generation++,edge->owner.generation--);
+  PIN(edge->actorSerial=1,edge->actorSerial=0);
+  PIN(edge->triggerKind++,edge->triggerKind--);
+  PIN(cod1PathEntities[BRUSH].entity.generation++,cod1PathEntities[BRUSH].entity.generation--);
+  {float saved=edge->local[9];PIN(edge->local[9]=NAN,edge->local[9]=saved);}
+  if(named){
+   PIN(cod1LinkTags[BRUSH].index++,cod1LinkTags[BRUSH].index--);
+   PIN(cod1LinkTags[BRUSH].model.revision++,cod1LinkTags[BRUSH].model.revision--);
+  }
+  if(middle){
+   PIN(right->next=BRUSH+1,right->next=0);
+   PIN(left->next=PEER_B+1,left->next=BRUSH+1);
+   PIN(neighborB.generation++,neighborB.generation--);
+  }
+ }
+ #undef PIN
+ assert(DeleteTriggerBefore(&ref,&receipt)&&!memcmp(&before,e,sizeof(before)));
+ DeleteTriggerFence(&before,&receipt);
+ assert(!DeleteTransactionOrdinaryGuard(&ref,0));
+ assert(G_Cod1EntityLinksBeforeFree(&ref));
+ assert(e->r.linked&&DeleteTriggerDetached(&ref,&receipt));
+ e->r.linked=qfalse;old=before;old.r.linked=qfalse;
+ assert(!!memcmp(e,&old,sizeof(old))==attached);
+ if(attached){
+  assert(old.s.pos.trType==TR_INTERPOLATE&&old.s.apos.trType==TR_INTERPOLATE);
+  assert(e->s.pos.trType==TR_STATIONARY&&e->s.apos.trType==TR_STATIONARY);
+  assert(!memcmp(e->r.currentOrigin,before.r.currentOrigin,sizeof(vec3_t)));
+  assert(!memcmp(e->r.currentAngles,before.r.currentAngles,sizeof(vec3_t)));
+  assert(!memcmp(e->s.pos.trBase,e->r.currentOrigin,sizeof(vec3_t)));
+  assert(!memcmp(e->s.apos.trBase,e->r.currentAngles,sizeof(vec3_t)));
+ }
+ assert(DeleteTransactionOrdinaryGuard(&ref,0));
+ #define REFUSE(change,revert) do{change;assert(!DeleteTransactionOrdinaryGuard(&ref,1));revert;}while(0)
+ REFUSE(brush.generation++,brush.generation--);
+ REFUSE(edge->owner=ref,memset(edge,0,sizeof(*edge)));
+ if(attached){
+  REFUSE(car.generation++,car.generation--);
+  REFUSE(cod1EntityLinkParents[CAR].generation++,cod1EntityLinkParents[CAR].generation--);
+  if(named)REFUSE(cod1LinkTags[BRUSH].name[0]='x',cod1LinkTags[BRUSH].name[0]=0);
+  if(middle){
+   assert(cod1EntityLinkHeads[CAR]==PEER_A+1&&left->next==PEER_B+1&&!right->next);
+   REFUSE(left->next=0,left->next=PEER_B+1);
+   REFUSE(right->next=BRUSH+1,right->next=0);
+   REFUSE(neighborA.generation++,neighborA.generation--);
+   REFUSE(neighborB.generation++,neighborB.generation--);
+  }else assert(!cod1EntityLinkHeads[CAR]);
+ }
+ for(size_t i=0;i<sizeof(*e);++i){
+  unsigned char *p=(unsigned char*)e+i;
+  REFUSE(*p^=1,*p^=1);
+ }
+ #undef REFUSE
+ assert(!cod1DeleteFreeFence.stage&&DeleteTransactionOrdinaryGuard(&ref,1));
+ assert(G_Cod1EntityLinksBeforeFree(&ref));
+ assert(DeleteTransactionOrdinaryGuard(&ref,0)&&DeleteTransactionOrdinaryGuard(&ref,1));
+ assert(cod1DeleteFreeFence.stage==2&&!DeleteTransactionOrdinaryGuard(&ref,0));
+ assert(DeleteTriggerDetached(&ref,&receipt));
+}
+"""
+
 CHECK = r"""
 static void useOwner(void){
  GscEntityExecutionCertificate proof={0},out;
@@ -89,7 +188,7 @@ static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n)
  src->data=text;src->size=strlen(text);src->token=NULL;return 1;
 }
 static void release(void*u,const GscSessionSource*s){}
-static void trial(int stack,int kind,int bad){
+static void trial(int stack,int kind,int bad,int retire){
  char error[1024]={0};uint64_t id,generation;int ok;
  GscSessionHost source={1,NULL,script,release,fog};
  GscEntityHost entities={NULL,lookup,entity_write,valid};
@@ -130,6 +229,7 @@ static void trial(int stack,int kind,int bad){
   MUST(G_Cod1EntityLinkRunEntity(e)&&edge->triggerDue==750&&e->r.linkcount==2);
   MUST(e->r.currentOrigin[0]==16&&e->r.currentOrigin[2]==13&&fabs(e->r.currentAngles[1]-90)<.001);
   MUST(G_Cod1PathTriggerRole(&brush)==kind&&reads==2);
+  if(retire==1||retire==2){deleteBrush(1,1,retire==2);goto cleanup;}
   tagX=7;level.time=749;MUST(G_Cod1EntityLinkRunEntity(e)&&e->r.linkcount==2&&reads==2);
   for(int i=1;i<=3;i++){
    level.time=700+i*50;level.framenum++;
@@ -142,6 +242,8 @@ static void trial(int stack,int kind,int bad){
    MUST(e->r.linkcount==(i==3?4:3)&&reads==3);
    MUST(!!edge->parent.epoch==(i!=2)&&G_Cod1TriggerLinkEnabled(&brush));
    if(kind!=2)MUST(Cod1PathProjectionRecord(&brush));
+   if(retire==3&&i==2){deleteBrush(0,0,0);goto cleanup;}
+   if(retire==4&&i==3){deleteBrush(1,0,0);goto cleanup;}
   }
   level.time+=171;level.framenum++;
   MUST(G_Cod1EntityLinkRunEntity(e)&&edge->triggerDue==level.time+50&&e->r.linkcount==5);
@@ -184,14 +286,19 @@ static void trial(int stack,int kind,int bad){
   if(bad==2)MUST(strstr(error,"already enabled"));
   if(bad==6)MUST(e->think==G_FreeEntity&&e->nextthink==800);
  }
+cleanup:
  MUST(gsc_session_destroy(s,error,sizeof(error)));
 }
 int main(void){
  useOwner();
  for(int s=0;s<2;s++){
-  for(int k=2;k<=5;k++)if(k!=4)for(int i=0;i<10;i++)trial(s,k,i);
-  trial(s,14,10);trial(s,14,11);trial(s,3,12);trial(s,3,13);
-  printf("PASS mode=%d USE thread and friendly chain origin roundtrips, guarded links, three BSP trigger classes, 50ms cadence, detach, rebind, contact shape and retirement\n",s);
+  for(int k=2;k<=5;k++)if(k!=4){
+   EntityLinksReset();prepare(k,k==5?56:0);deleteBrush(0,0,0);
+   for(int i=0;i<10;i++)trial(s,k,i,0);
+   for(int i=1;i<=4;i++)trial(s,k,0,i);
+  }
+  trial(s,14,10,0);trial(s,14,11,0);trial(s,3,12,0);trial(s,3,13,0);
+  printf("PASS mode=%d USE thread and friendly chain origin roundtrips, guarded links, three BSP trigger classes, 50ms cadence, detach, rebind, contact shape and linked R204 retirement\n",s);
  }
  return 0;
 }
@@ -201,9 +308,18 @@ int main(void){
 def source():
     game = motion.source().split("int main(void){")[0]
     game = game.replace("static int G_Cod1EntitySameAllocation(const GscEntityRef*q){return !memcmp(q,&brush,sizeof(brush));}",
-                        "enum {CAR=MAX_CLIENTS+1};static GscEntityRef car={51,CAR,12};\n"
+                        "enum {CAR=MAX_CLIENTS+1,PEER_A=BRUSH-2,PEER_B=BRUSH-1};\n"
+                        "static GscEntityRef car={51,CAR,12},neighborA={51,PEER_A,6},neighborB={51,PEER_B,7};\n"
                         "static int G_Cod1EntitySameAllocation(const GscEntityRef*q){return "
-                        "!memcmp(q,&car,sizeof(car))||!memcmp(q,&brush,sizeof(brush));}")
+                        "!memcmp(q,&car,sizeof(car))||!memcmp(q,&brush,sizeof(brush))||"
+                        "!memcmp(q,&neighborA,sizeof(neighborA))||!memcmp(q,&neighborB,sizeof(neighborB));}")
+    game = game.replace("void G_SetOrigin(gentity_t*e,vec3_t x){memcpy(e->r.currentOrigin,x,12);}",
+                        motion.routine(GAME / "g_utils.c", "void G_SetOrigin( gentity_t *ent,"))
+    tx = GAME / "gsc_host/g_cod1_entity_delete_transaction.inc"
+    source_tx = tx.read_text(encoding="utf-8")
+    delete = GAME / "gsc_host/g_cod1_entity_delete.inc"
+    if not delete.is_file():
+        delete = ROOT / "src/game/gsc_host/g_cod1_entity_delete.inc"
     common = player.source()
     links = (GAME / "gsc_host/g_cod1_entity_links.inc").read_text(encoding="utf-8")
     return "\n".join([
@@ -219,7 +335,7 @@ def source():
         "static uint64_t G_Cod1EntityMapEpoch(void){return 51;}",
         span(common, "static uint64_t G_Cod1LinkReadStamp(", "#define EntityControlInlineModel"),
         span(common, "void multi_wait(gentity_t *e)", "static void EntityError("),
-        span(common, "void G_SetAngle(", "void trap_LinkEntity("),
+        motion.routine(GAME / "g_utils.c", "void G_SetAngle( gentity_t *ent,"),
         "#define G_Cod1PlayerLinkReady(q) 0",
         "#define G_Cod1PlayerLinkScale(q,s) 0",
         "#define ActorTeleportPublish(q) 1",
@@ -232,6 +348,16 @@ def source():
         span(common, "static int entity_write(", "static int script("),
         UNUSED_RECEIVERS,
         motion.routine(GAME / "gsc_host/g_cod1_script_thread_authority.inc", "static int ScriptThreadResolve("),
+        DELETE_PRE,
+        motion.routine(GAME / "g_cod1_trigger_damage.inc", "int G_Cod1DamageTriggerDeleteBody("),
+        motion.routine(GAME / "g_cod1_path_entity_registry.inc", "int G_Cod1MultipleTriggerDeleteBody("),
+        motion.routine(delete, "static int EntityDeleteTriggerEligible("),
+        span(source_tx, "/* A bound brush is a structural child.", "static struct {"),
+        DELETE_FENCE,
+        motion.routine(tx, "static void DeleteTriggerFence("),
+        motion.routine(tx, "static int DeleteTransactionOrdinaryCurrent("),
+        motion.routine(tx, "static int DeleteTransactionOrdinaryGuard("),
+        DELETE_TEST,
         CHECK,
     ])
 

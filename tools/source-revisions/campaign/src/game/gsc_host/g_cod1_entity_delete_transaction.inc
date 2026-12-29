@@ -22,9 +22,81 @@ static int DeleteTransactionOwnerCurrent(uint64_t epoch,const cod1ActorDeleteOwn
         !memcmp(owner,&cod1DeleteOwnerHooks,sizeof(*owner));
 }
 #include "g_cod1_entity_delete_item.inc"
+/* A bound brush is a structural child. GAME 46200 detaches it before
+ * spatial unlink. Pin its owner, tag and the two sides of the splice
+ * before notifying death, while trigger admission still has a linked body. */
+typedef struct {
+    GscEntityRef first,prior,following;
+    unsigned count;
+} Cod1TriggerSiblings;
+typedef struct {
+    C1EntityLink edge;
+    C1LinkTag tag;
+    Cod1TriggerSiblings siblings;
+} Cod1DeleteTriggerLink;
+/* Report the surviving list, omitting only this child. The predecessor
+ * of edge->next (or the tail) is identical before and after the splice. */
+static int DeleteTriggerSiblings(const GscEntityRef *ref,const C1EntityLink *edge,
+                                 int attached,Cod1TriggerSiblings *out){
+    const GscEntityRef *parent=&edge->parent;
+    GscEntityRef previous={0};
+    unsigned key,n=0,found=0;
+    memset(out,0,sizeof(*out));
+    if(parent->slot>=MAX_GENTITIES||parent->slot==ref->slot||parent->epoch!=ref->epoch||
+       !G_Cod1EntitySameAllocation(parent)||!EntityLinkSame(parent,cod1EntityLinkParents+parent->slot))return 0;
+    for(key=cod1EntityLinkHeads[parent->slot];key;key=cod1EntityLinks[key-1].next){
+        const C1EntityLink *child;
+        if(key>MAX_GENTITIES||++n>MAX_GENTITIES)return 0;
+        child=cod1EntityLinks+key-1;
+        if(child->owner.slot!=key-1||!EntityLinkSame(parent,&child->parent)||
+           !G_Cod1EntitySameAllocation(&child->owner))return 0;
+        if(key==ref->slot+1){if(!attached||found)return 0;found=1;continue;}
+        if(!out->count)out->first=child->owner;
+        ++out->count;
+        if(key==edge->next){out->prior=previous;out->following=child->owner;}
+        previous=child->owner;
+    }
+    if(!edge->next)out->prior=previous;
+    return found==(unsigned)attached&&(!edge->next||out->following.epoch);
+}
+static int DeleteTriggerCapture(const GscEntityRef *ref,Cod1DeleteTriggerLink *out){
+    C1EntityLink *edge=&out->edge;
+    memset(out,0,sizeof(*out));
+    if(!ref||ref->slot>=MAX_GENTITIES||cod1EntityLinkBusy||!G_Cod1EntitySameAllocation(ref))return 0;
+    memcpy(edge,cod1EntityLinks+ref->slot,sizeof(*edge));
+    if(!edge->owner.epoch)return !edge->parent.epoch&&!edge->triggerKind&&!edge->named&&!edge->next;
+    if(!G_Cod1TriggerLinkEnabled(ref)||edge->actorSerial||edge->brushIndex||
+       edge->placed||edge->suspendedHealth)return 0;
+    if(!edge->parent.epoch)return !edge->named&&!edge->next;
+    if(!EntityLinkCapable(ref)||!C1EL_Finite(edge->local,12)||
+       !DeleteTriggerSiblings(ref,edge,1,&out->siblings))return 0;
+    if(edge->named){
+        memcpy(&out->tag,cod1LinkTags+ref->slot,sizeof(out->tag));
+        if(edge->named!=1||out->tag.index<0||!memchr(out->tag.name,0,sizeof(out->tag.name))||
+           !EntityLinkModelCurrent(&edge->parent,&out->tag))return 0;
+    }
+    return 1;
+}
+static int DeleteTriggerBefore(const GscEntityRef *ref,const Cod1DeleteTriggerLink *snap){
+    Cod1DeleteTriggerLink now;
+    return DeleteTriggerCapture(ref,&now)&&!memcmp(&now,snap,sizeof(now));
+}
+static int DeleteTriggerDetached(const GscEntityRef *ref,const Cod1DeleteTriggerLink *snap){
+    static const C1EntityLink emptyEdge={0};
+    static const C1LinkTag emptyTag={0};
+    Cod1TriggerSiblings now;
+    if(!ref||ref->slot>=MAX_GENTITIES||cod1EntityLinkBusy||
+       memcmp(cod1EntityLinks+ref->slot,&emptyEdge,sizeof(emptyEdge))||
+       cod1EntityLinkParents[ref->slot].epoch||cod1EntityLinkHeads[ref->slot])return 0;
+    if(!snap->edge.parent.epoch)return 1;
+    return DeleteTriggerSiblings(ref,&snap->edge,0,&now)&&!memcmp(&now,&snap->siblings,sizeof(now))&&
+        (!snap->edge.named||(!memcmp(cod1LinkTags+ref->slot,&emptyTag,sizeof(emptyTag))&&
+          EntityLinkModelCurrent(&snap->edge.parent,&snap->tag)));
+}
 static struct {
     int active,checking,isActor,hostTime,runtimeActor,stage;
     int scriptItem,trigger;
+    Cod1DeleteTriggerLink triggerLink;
     uint64_t spawnerIntake;
     Cod1DeleteItem item;GscEntityRef entity;cod1ActorLease_t lease;
     gentity_t runtimeBody;cod1ActorRecord_t runtimeOwner;
@@ -32,6 +104,17 @@ static struct {
     GscDeleteTransactionRequest request;GscDeleteTransactionServices api;
     cod1ActorDeleteOwnerHooks_t owner;
 } cod1DeleteFreeFence;
+/* Predict the same stationary publication as EntityLinkDetachChecked.
+ * Keep r.linked for the original trigger predicate. The ordinary guard
+ * subtracts spatial unlink only when comparing with the live body. */
+static void DeleteTriggerFence(const gentity_t *before,const Cod1DeleteTriggerLink *snap){
+    gentity_t *expected=&cod1DeleteFreeFence.runtimeBody;
+    cod1DeleteFreeFence.trigger=1;
+    cod1DeleteFreeFence.triggerLink=*snap;
+    memcpy(expected,before,sizeof(*expected));
+    if(snap->edge.parent.epoch)
+        EntityLinkPose(expected,before->r.currentOrigin,before->r.currentAngles,0);
+}
 /* A hidden BSP spawner is a class-0 script owner. Its registry intake
  * belongs to this allocation only. Completed factory Actors have their own
  * leases, and deleting the source must neither visit nor free them. */
@@ -44,10 +127,8 @@ static int DeleteSpawnerCurrent(const GscEntityRef *ref,uint64_t intake){
     e=g_entities+ref->slot;
     return !e->item&&!e->takedamage&&!e->think&&!e->nextthink&&!e->touch&&!e->use;
 }
-/* Admission and the death callback require a linked trigger. The server
- * unlinks it before both component release guards. Only that one field may
- * change. Recheck the live allocation, actor ownership and incoming tags,
- * and the original trigger contract including its model and callbacks. */
+/* Compare with the exact predicted body and recheck the original trigger
+ * contract, including its model, actor ownership and callbacks. */
 static int DeleteTransactionOrdinaryCurrent(const GscEntityRef *entity) {
     gentity_t expected;
     if(cod1DeleteFreeFence.spawnerIntake)
@@ -60,6 +141,13 @@ static int DeleteTransactionOrdinaryCurrent(const GscEntityRef *entity) {
     expected.r.linked=qfalse;
     return !memcmp(&expected,&g_entities[entity->slot],sizeof(expected))&&
         EntityDeleteTriggerEligible(entity,&cod1DeleteFreeFence.runtimeBody);
+}
+static int DeleteTransactionOrdinaryGuard(const GscEntityRef *entity,int commit){
+    if(!DeleteTransactionOrdinaryCurrent(entity))return 0;
+    if(cod1DeleteFreeFence.trigger&&(cod1DeleteFreeFence.stage<0||cod1DeleteFreeFence.stage>=2||
+       !DeleteTriggerDetached(entity,&cod1DeleteFreeFence.triggerLink)))return 0;
+    if(commit&&(cod1DeleteFreeFence.spawnerIntake||cod1DeleteFreeFence.trigger))++cod1DeleteFreeFence.stage;
+    return 1;
 }
 static int DeleteTransactionTopology(const GscEntityRef *,const cod1ActorLease_t *);
 static int DeleteTransactionFreeGuard(const GscEntityRef *entity) {
@@ -85,7 +173,7 @@ static int DeleteTransactionFreeGuard(const GscEntityRef *entity) {
     } else if(cod1DeleteFreeFence.scriptItem) {
         if(cod1DeleteFreeFence.stage<0||cod1DeleteFreeFence.stage>1||
            !DeleteItemAfter(entity,&cod1DeleteFreeFence.item,&cod1DeleteFreeFence.runtimeBody))return 0;
-    } else if(!DeleteTransactionOrdinaryCurrent(entity))return 0;
+    } else if(!DeleteTransactionOrdinaryGuard(entity,0))return 0;
     before=g_entities[entity->slot];cod1DeleteFreeFence.checking=1;
     /* Recheck the Session/map transaction after each engine callback, while
      * the original component still exists. Expected death-canceled tasks do
@@ -109,9 +197,7 @@ static int DeleteTransactionFreeGuard(const GscEntityRef *entity) {
         ++cod1DeleteFreeFence.stage;
         return 1;
     }
-    if(!DeleteTransactionOrdinaryCurrent(entity))return 0;
-    if(cod1DeleteFreeFence.spawnerIntake)++cod1DeleteFreeFence.stage;
-    return 1;
+    return DeleteTransactionOrdinaryGuard(entity,1);
 }
 /* Pure range check shared by all host storage fences; no host callbacks or
  * global storage recursion. These transaction witnesses must remain immutable. */
@@ -221,6 +307,7 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
     cod1ActorLease_t actor;cod1ActorDeleteReceipt_t receipt;
     cod1ActorRecord_t beforeActor;gentity_t before;Cod1DeleteAttempt *attempt;
     Cod1DeleteItem item;int scriptItem=0;
+    Cod1DeleteTriggerLink triggerLink;int trigger=0;
     uint64_t spawnerIntake;
     const char *failure=NULL;
     cod1ActorDeleteOwnerHooks_t owner;
@@ -255,6 +342,10 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
         scriptItem=1;
     }
     before=g_entities[request.entity.slot];hostTime=level.time;
+    if(!isActor&&!scriptItem&&!spawnerIntake&&EntityDeleteTriggerEligible(&request.entity,&before)){
+        if(!DeleteTriggerCapture(&request.entity,&triggerLink)){failure="trigger link owner";goto refuse;}
+        trigger=1;
+    }
     cod1EntityDeleteBusy=1;cod1EntityDeleteCancelled=0;
     if(!EntityDeleteLease(request.entity.epoch,hostTime,api.current,api.context)||
        memcmp(input,&request,sizeof(request))||memcmp(services,&api,sizeof(api))||
@@ -268,6 +359,7 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
         if(!DeleteSpawnerCurrent(&request.entity,spawnerIntake)){failure="spawner before death";goto done;}
     }else if(!EntityDeleteEligible(&request.entity))goto done;
     if(scriptItem&&!DeleteItemBefore(&request.entity,&item))goto done;
+    if(trigger&&!DeleteTriggerBefore(&request.entity,&triggerLink)){failure="trigger link changed";goto done;}
     memset(attempt,0,sizeof(*attempt));attempt->entity=request.entity;attempt->attempted=1;
     if(isActor&&!owner.notified(&receipt))goto done;
     attempt->notified=1;
@@ -282,6 +374,7 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
         if(!DeleteSpawnerCurrent(&request.entity,spawnerIntake)){failure="spawner after death";goto done;}
     }else if(!EntityDeleteEligible(&request.entity))goto done;
     if(scriptItem&&!DeleteItemBefore(&request.entity,&item))goto done;
+    if(trigger&&!DeleteTriggerBefore(&request.entity,&triggerLink)){failure="trigger link changed";goto done;}
     if(runtimeActor){
         memset(&runtimeCall,0,sizeof(runtimeCall));runtimeCall.input=input;runtimeCall.services=services;
         runtimeCall.request=request;runtimeCall.api=api;runtimeCall.owner=owner;runtimeCall.receipt=receipt;runtimeCall.time=hostTime;
@@ -299,10 +392,7 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
     if(spawnerIntake){
         cod1DeleteFreeFence.spawnerIntake=spawnerIntake;
         memcpy(&cod1DeleteFreeFence.runtimeBody,&before,sizeof(before));
-    }else if(!isActor&&!scriptItem&&EntityDeleteTriggerEligible(&request.entity,&before)){
-        cod1DeleteFreeFence.trigger=1;
-        memcpy(&cod1DeleteFreeFence.runtimeBody,&before,sizeof(before));
-    }
+    }else if(trigger)DeleteTriggerFence(&before,&triggerLink);
     if(runtimeActor){
         cod1DeleteFreeFence.runtimeActor=1;cod1DeleteFreeFence.stage=0;
         cod1DeleteFreeFence.runtimeBody=g_entities[request.entity.slot];cod1DeleteFreeFence.runtimeBody.r.linked=qfalse;
@@ -319,6 +409,9 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
     G_FreeEntity(&g_entities[request.entity.slot]);
     if(spawnerIntake&&!G_Cod1AiDomainCommitSpawnerDelete(&request.entity,spawnerIntake)){
         failure="spawner free";goto done;
+    }
+    if(trigger&&(cod1DeleteFreeFence.stage!=2||!DeleteTriggerDetached(&request.entity,&triggerLink))){
+        failure="trigger free";goto done;
     }
     if((scriptItem||runtimeActor==DELETE_FACTORY_ACTOR)&&cod1DeleteFreeFence.stage!=2)goto done;
     memset(&cod1DeleteFreeFence,0,sizeof(cod1DeleteFreeFence));
