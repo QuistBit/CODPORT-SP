@@ -18,10 +18,14 @@ from run_render_material_efx_sampling import stage
 ROOTS = (
     "atmosphere/cloudflash1", "atmosphere/longrangeflash_altocloud",
     "atmosphere/lowlevelburst", "atmosphere/overhill_flash",
-    "explosions/pathfinder_explosion",
+    "explosions/pathfinder_explosion", "impacts/glass_shatter2",
 )
 PARTICLE = b"Particle\n{\nlife 500\nshaders [ gfx/test/glow ]\n}\n"
 CUE = b"Sound\n{\nsounds [ fxprobe ]\n}\n"
+MODEL = (b"Emitter\n{\nflags useModel usePhysics\ncount 2\nlife 330\n"
+         b"velocity 12 0 20\nbounce 0.6\nmodels [ xmodel/fixture_a xmodel/fixture_b ]\n}\n")
+FREE = (b"Emitter\n{\nflags useModel impactKills\nlife 440\n"
+        b"angleDelta 4 9 2\nvelocity 0 0 21\nmodels [ xmodel/fixture_b ]\n}\n")
 HEADER = (b"name,sequence,file,vol_min,vol_max,pitch_min,pitch_max,dist_min,dist_max,"
           b"channel,type,probability,loop,masterslave,loadspec,subtitle\n")
 ROW = b"fxprobe,1,fx/fixture.wav,1,1,1,1,100,900,auto,loaded,1,nonlooping,,,\n"
@@ -46,6 +50,16 @@ def inputs(paths):
         PARTICLE + CUE.replace(b"sounds", b"life 1000\nsounds"),
         PARTICLE + CUE.replace(b"sounds", b"sounds [ fxprobe ]\nsounds"),
         rows["fx/test/wrap.efx"] + CUE,
+        MODEL + PARTICLE + CUE, PARTICLE + MODEL + CUE,
+        FREE + CUE + MODEL, MODEL + CUE + CUE,
+        MODEL + CUE.replace(b"sounds", b"delay 1\nsounds"),
+        MODEL.replace(b"life", b"delay 80\nlife") + CUE,
+        FREE.replace(b"life", b"wind 25\nlife") + CUE,
+        MODEL.replace(b"usePhysics", b"expensivePhysics usePhysics") + CUE,
+        MODEL.replace(b"useModel", b"useModel impactFx").replace(
+            b"models [", b"impactFx [ test/world ]\nmodels [") + CUE,
+        MODEL.replace(b"models [", b"spawnflags orgOnSphere\nmodels [") + CUE,
+        rows["fx/test/wrap.efx"].replace(b"test/world", b"test/burst"),
     )
     for i, data in enumerate(negative):
         rows[f"fx/test/reject{i}.efx"] = data
@@ -62,6 +76,7 @@ def inputs(paths):
         rows["soundaliases/fixture.csv"] += ROW.replace(b"fxprobe", name).replace(old, new)
         rows[f"fx/test/rejectrow{i}.efx"] = PARTICLE + CUE.replace(b"fxprobe", name)
     limits = len(rows)
+    rows["fx/test/burst.efx"] = MODEL + FREE + CUE
     if paths:
         wanted = {"fx/" + stem + ".efx" for stem in ROOTS}
         for path in paths:
@@ -70,7 +85,7 @@ def inputs(paths):
                     key = member.filename.replace("\\", "/").lower()
                     if key in wanted or key in ("soundaliases/iw_sound.csv", "soundaliases/iw_sound2.csv"):
                         rows[key] = pak.read(member)
-                    elif key.startswith("sound/explosions/") and key.endswith(".wav") and member.file_size:
+                    elif key.startswith(("sound/explosions/", "sound/glass/")) and key.endswith(".wav") and member.file_size:
                         # Presence only, never read audio or pass it to the executable.
                         rows[key] = b"x"
         if wanted - rows.keys():
@@ -85,6 +100,19 @@ def inputs(paths):
 MAIN = r"""
 static vec3_t origin={30,50,100},dir={0,0,1};
 static int listed,registered,sounded,negative,roots,legacy,frames,mode;
+static int modelCalls,failModel,clearModel,solidCount=-1,burstSamples;
+int CG_Cod1RenderTestSolidCount(void){return solidCount;}
+qhandle_t trap_R_RegisterModel(const char *s){
+    static const char *names[]={"xmodel/fixture_a","xmodel/fixture_b","xmodel/gib_glass1","xmodel/gib_glass2"};
+    for(int i=0;i<4;i++)if(!Q_stricmp(s,names[i])){
+        if(mode!=(i<2?4:3))abort();
+        ++modelCalls;
+        if(failModel && !--failModel)return 0;
+        if(clearModel && !--clearModel)CG_Cod1EfxScriptClear();
+        return 101+i;
+    }
+    abort();return 0;
+}
 static int regAction,mixAction,mixId,mixCheck,listedAction,heard[512];
 static int deviceState,checkedDevice,forceSecond,mutedFrames;
 void trap_Cvar_VariableStringBuffer(const char *name,char *b,int n){
@@ -128,7 +156,8 @@ int trap_Cod1FS_GetFileList(const char*p,const char*e,char*b,int n) {
 sfxHandle_t trap_S_RegisterSound(const char*s){
     int id=lookup(s);
     if(!id||files[id-1].n!=1||strncmp(s,"sound/",6))abort();
-    if(mode==0 && Q_stricmp(s,"sound/fx/fixture.wav"))abort();
+    if((mode==0 || mode==4) && Q_stricmp(s,"sound/fx/fixture.wav"))abort();
+    if(mode==3 && Q_stricmpn(s,"sound/glass/",12))abort();
     if(mode==1 && Q_stricmpn(s,"sound/explosions/explo_distant",30))abort();
     if(mode==2 && Q_stricmpn(s,"sound/explosions/explo_rock",27))abort();
     ++registered;
@@ -144,7 +173,8 @@ sfxHandle_t trap_S_RegisterSound(const char*s){
 void trap_Cod1StartAliasSound(vec3_t o,int n,int c,sfxHandle_t s,float g,float p,float a,float b){
     int f=mixAction,i;const unsigned char*bytes;
     if(!VectorCompare(o,origin)||n!=ENTITYNUM_WORLD||s<=0||s>(int)count)abort();
-    if(!mode && (c!=CHAN_AUTO||g!=.8f||p!=1||a!=100||b!=900))abort();
+    if((!mode || mode==4) && (c!=CHAN_AUTO||g!=.8f||p!=1||a!=100||b!=900))abort();
+    if(mode==3 && (c!=CHAN_AUTO||g<.79999f||g>.96001f||p<.9f||p>1.05f||a!=120||b!=600))abort();
     if(mode==1 && (c!=CHAN_AUTO||g<.63999f||g>.85601f||p<.9f||p>1.1f||a!=500000||b!=500000))abort();
     if(mode==2 && (c!=CHAN_VOICE||g!=1.2f||p<.8f||p>1.1f||a!=750||b!=6000))abort();
     ++sounded;heard[s-1]=1;
@@ -167,7 +197,7 @@ static void reset(const char *map){
     memset(heard,0,sizeof(heard));
 }
 static int framesFor(int id,int kind,unsigned seed){
-    int before=sounded,i,commands=0;
+    int before=sounded,i,commands=0,firstTrace=traces;
     vec3_t axis[3];
     cg.time=0;CG_Cod1EfxClear();ceState.random=seed;
     ceCheckClock();AxisClear(axis);
@@ -178,6 +208,8 @@ static int framesFor(int id,int kind,unsigned seed){
         polygons=marks=refs=lights=0;sampleHash=2166136261u;
         step=i;stageMode=kind?6:2;offset=0;
         cg.time=i*50;CG_Cod1EfxAdd();
+        if(mode>=3 && !i)CHECK(refs==(mode==3?18:3));
+        if(mode>=3 && i==1)CHECK(traces==firstTrace+(mode==3?6:2));
         if(!kind){sizes[i]=offset;savedRandom[i]=ceState.random;}
         if(kind){CHECK(sizes[i]==offset&&ceState.random==savedRandom[i]);++frames;}
         stageMode=0;
@@ -187,31 +219,73 @@ static int framesFor(int id,int kind,unsigned seed){
     if(kind && deviceState)mutedFrames+=STEPS;
     return 0;
 }
+/* Compare an actual silent range replay with the prior live model pass
+ * at the same seed. Reject an unpinned scene and a nested cue. */
+static int burstSample(int id){
+    static snapshot_t snap;
+    unsigned char height[CE_CACHE]={0};
+    unsigned sounds=ceScriptSoundRandom,rng=ceState.random;
+    int physical=0,before=sounded,firstTrace=traces;
+    ceCached *c=ceState.cache+id-1;
+    qhandle_t saved=c->models[0][0];
+    CHECK(!ceRangeGraph(id,1,height,&physical));
+    CHECK(!cg.snap && CG_Cod1EfxRangeSample(id,origin,0,dir,allow,NULL,50)==-1);
+    cg.snap=&snap;solidCount=1;
+    CHECK(CG_Cod1EfxRangeSample(id,origin,0,dir,allow,NULL,50)==-1);
+    solidCount=0;c->models[0][0]=0;
+    CHECK(saved && CG_Cod1EfxRangeSample(id,origin,0,dir,allow,NULL,50)==-1);
+    c->models[0][0]=saved;
+    for(int i=0;i<2;++i){
+        cg.time=i*50;stageMode=6;step=i;offset=refs=0;
+        CHECK(CG_Cod1EfxRangeSample(id,origin,0,dir,allow,NULL,cg.time)==(mode==3?18:3));
+        CHECK(offset==sizes[i] && refs==(mode==3?18:3));
+        CHECK(before==sounded && rng==ceState.random && sounds==ceScriptSoundRandom);
+        stageMode=0;++burstSamples;
+    }
+    CHECK(traces==firstTrace+(mode==3?6:2));
+    cg.snap=NULL;solidCount=-1;negative+=4;
+    return 0;
+}
 static int root(int index){
     int id,i,n,loops,r,before=sounded,variants;
     const char *path=files[index].path;
-    mode=index==0?0:strstr(path,"explosions/")?2:1;
-    variants=mode==0?1:mode==1?5:2;
+    mode=index==0?0:strstr(path,"explosions/")?2:
+         strstr(path,"impacts/")?3:strstr(path,"test/burst")?4:1;
+    variants=mode==1?5:mode==2?2:mode==3?6:1;
+    unsigned lastSeed=mode>=3?0xa61579b3U:372u;
+    if(mode>=3){
+        reset("maps/redsquare.bsp");failModel=2;r=registered;
+        CHECK(!CG_Cod1EfxScriptRegister(path,allow,NULL) && !failModel && registered==r && sounded==before);
+        int failed=modelCalls;
+        CHECK(!CG_Cod1EfxScriptRegister(path,allow,NULL) && modelCalls==failed);
+        reset("maps/redsquare.bsp");clearModel=2;
+        CHECK(!CG_Cod1EfxScriptRegister(path,allow,NULL) && !clearModel && registered==r && sounded==before);
+        CHECK(CG_Cod1EfxScriptRegister(path,allow,NULL) && registered==r+variants && sounded==before);
+        negative+=3;
+    }
     ++roots;
     for(loops=0;loops<2;loops++){
         ceCached *ref,*src;
-        reset("maps/pathfinder.bsp");r=registered;
+        reset(mode>=3?"maps/redsquare.bsp":"maps/pathfinder.bsp");r=registered;
+        int previousModels=modelCalls;
         id=CG_Cod1EfxScriptRegister(path,allow,NULL);
         if(!id){printf("refused %s %s\n",path,lastLog);++legacy;return 0;}
         CHECK(CG_Cod1EfxScriptRegister(path,allow,NULL)==id&&registered==r+variants);
         CHECK(ceState.cacheCount<CE_CACHE);
+        if(mode>=3)CHECK(modelCalls-previousModels==(mode==3?12:3));
         /* Independent control: feed only the parsed visual nodes through
-         * mode 4, using its ordinary live particle and light evaluator. */
+         * mode 4, using its live particle, light and model evaluator. */
         src=ceState.cache+id-1;
         ref=ceState.cache+ceState.cacheCount++;
         memset(ref,0,sizeof(*ref));ref->mode=4;ref->state=2;
         ref->def=malloc(sizeof(*ref->def));CHECK(ref->def);
         *ref->def=*src->def;memcpy(ref->shaders,src->shaders,sizeof(ref->shaders));
+        memcpy(ref->models,src->models,sizeof(ref->models));
         CHECK(ref->def->count>=2&&ref->def->prim[ref->def->count-1].type==CE_SOUND);
         --ref->def->count;
-        CHECK(!framesFor(ceState.cacheCount,0,371+loops));
-        CHECK(!framesFor(id,1,371+loops));
-        CHECK(!framesFor(id,2,371+loops));
+        CHECK(!framesFor(ceState.cacheCount,0,loops?lastSeed:371u));
+        CHECK(!framesFor(id,1,loops?lastSeed:371u));
+        CHECK(!framesFor(id,2,loops?lastSeed:371u));
         for(i=0;i<64;i++){
             CG_Cod1EfxClear();
             CHECK(CG_Cod1EfxScriptPlay(id,origin,1,dir,allow,NULL));
@@ -229,7 +303,9 @@ static int root(int index){
     if(mode==1){CHECK(!id);}
     else {
         unsigned rng=ceState.random;
-        CHECK(id&&CG_Cod1EfxRangeSample(id,origin,0,dir,allow,NULL,0)>=0);
+        CHECK(id);
+        if(mode>=3){CHECK(!burstSample(id));}
+        else {CHECK(CG_Cod1EfxRangeSample(id,origin,0,dir,allow,NULL,0)>=0);}
         CHECK(ceState.random==rng);
     }
     reset("maps/burnville.bsp");
@@ -237,22 +313,24 @@ static int root(int index){
     CHECK(!!id==(mode!=2));
     CHECK(sounded==before+132);
     /* Replay both play paths with a valid alias and no mixer. The last
-     * independent control above recorded the visual stream for seed 372. */
+     * independent control above recorded the visual stream at lastSeed. */
     reset("maps/pathfinder.bsp");deviceState=1;regAction=4;
     r=registered;n=checkedDevice;
     id=CG_Cod1EfxScriptRegister(path,allow,NULL);
     CHECK(id && registered==r+1 && checkedDevice==n+1 && !regAction);
     CHECK(CG_Cod1EfxScriptRegister(path,allow,NULL)==id && registered==r+1);
-    CHECK(!framesFor(id,1,372) && !framesFor(id,2,372));
+    CHECK(!framesFor(id,1,lastSeed) && !framesFor(id,2,lastSeed));
     CHECK(sounded==before+132);
     if(variants>1){
         reset("maps/pathfinder.bsp");forceSecond=2;r=registered;
         CHECK(!CG_Cod1EfxScriptRegister(path,allow,NULL) && !forceSecond && registered==r+2);
         ++negative;
-        reset(mode==1?"maps/render_test.bsp":"maps/burnville.bsp");
-        r=registered;
-        CHECK(!CG_Cod1EfxScriptRegister(path,allow,NULL) && registered==r);
-        ++negative;
+        if(mode!=3){ /* The glass alias has no map restriction. */
+            reset(mode==1?"maps/render_test.bsp":"maps/burnville.bsp");
+            r=registered;
+            CHECK(!CG_Cod1EfxScriptRegister(path,allow,NULL) && registered==r);
+            ++negative;
+        }
     }
     deviceState=0;
     return 0;
@@ -330,6 +408,7 @@ int main(void){
     CG_Cod1EfxShutdown();
     CHECK(!opened&&closes>=reads);
     for(i=0;i<count;i++)free(files[i].raw);
+    printf("burstSamples=%d modelCalls=%d ",burstSamples,modelCalls);
     printf("mutedFrames=%d deviceChecks=%d ",mutedFrames,checkedDevice);
     printf("roots=%d rejected=%d negatives=%d files=%u frames=%d bytes=%d lists=%d registrations=%d sounds=%d\n",
            roots,legacy,negative,count,frames,compared,listed,registered,sounded);
@@ -341,6 +420,7 @@ int main(void){
 def source():
     head = impact.source().split(impact.MAIN)[0]
     head = "\n".join(line for line in head.splitlines() if not line.startswith((
+        "qhandle_t trap_R_RegisterModel(", "int CG_Cod1RenderTestSolidCount(",
         "int trap_Cod1FS_GetFileList(", "sfxHandle_t trap_S_RegisterSound(",
         "void trap_Cod1StartAliasSound(", "void trap_Cvar_VariableStringBuffer("))) + "\n"
     head = head.replace("static File files[16];", "static File files[512];")
@@ -348,6 +428,8 @@ def source():
     head = head.replace("lights++;capture(", "lights++;capture(&r,4);capture(&g,4);capture(&b,4);capture(")
     head = head.replace("if(!opened || file!=opened || files[file-1].n",
                         "if(!opened || file!=opened || files[file-1].n==1 || files[file-1].n")
+    head = head.replace("refs++;capture(", "refs++;capture(&re->hModel,sizeof(re->hModel));capture(")
+    head = head.replace("t->fraction=0.25f;", "t->entityNum=ENTITYNUM_WORLD;t->fraction=0.25f;")
     return head + MAIN
 
 

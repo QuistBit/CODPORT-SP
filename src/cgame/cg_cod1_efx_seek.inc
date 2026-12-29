@@ -2,13 +2,22 @@
  * the just-freed slot. Only rows visited by the true final pass are drawn. */
 static int ceRangeGraph(int id,int depth,unsigned char height[CE_CACHE],int *physical) {
     const ceCached *c;
-    int i,j,h=1;
+    int i,j,h=1,visual;
     if(id<=0 || id>ceState.cacheCount || depth>CE_DEPTH)return 0;
     c=ceState.cache+id-1;
-    if(c->mode!=6 || c->state!=2 || !c->scriptTicket || c->sound || !c->def ||
+    if(c->mode!=6 || c->state!=2 || !c->scriptTicket || !c->def ||
        c->def->count<=0 || c->def->count>CEFX_PRIMS)return 0;
+    visual=c->def->count;
+    /* ceSpawnAttached skips the admitted terminal cue. Match the simple
+     * visual sampler here, without allowing sounds in a replayed child. */
+    if(c->sound) {
+        const cePrimitive *cue=c->def->prim+visual-1;
+        if(depth || cue->type!=CE_SOUND || cue->soundCount!=1 ||
+           !ceScriptModelBurst(c->def,visual-1))return 0;
+        --visual;
+    }
     if(height[id-1])return depth+height[id-1]<=CE_DEPTH+1;
-    for(i=0;i<c->def->count;i++) {
+    for(i=0;i<visual;i++) {
         const cePrimitive *p=c->def->prim+i;
         const int *children;
         int n;

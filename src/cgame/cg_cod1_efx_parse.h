@@ -278,6 +278,24 @@ static int ceFreeScriptModel(const cePrimitive *e) {
            !e->shaderCount && !e->playCount && !e->emitCount && !e->deathCount &&
            !e->impactCount && !e->soundCount && !e->nonUniform && !e->bounce.a && !e->bounce.b;
 }
+/* A single world cue can also end a burst of independent model
+ * emitters. No child graph or delayed work owns the sound. Preserve
+ * every model, its physics and all of the visual RNG draws. */
+static int ceScriptModelBurst(const ceDefinition *def,int count) {
+    int i;
+    if(count<=0 || count>=CEFX_PRIMS)return 0;
+    for(i=0;i<count;++i) {
+        const cePrimitive *v=def->prim+i;
+        if(v->type!=CE_EMITTER || !(v->flags&CE_MODEL) ||
+           (v->flags&~(CE_MODEL|CE_PHYSICS|CE_IMPACT_KILLS)) ||
+           (!(v->flags&CE_PHYSICS) && !ceFreeScriptModel(v)) ||
+           v->modelCount<=0 || v->modelCount>CEFX_MEDIA || v->nonUniform ||
+           v->shaderCount || v->playCount || v->emitCount || v->soundCount ||
+           v->impactCount || v->deathCount || v->delay.a || v->delay.b ||
+           v->cull.a || v->cull.b || v->spawn)return 0;
+    }
+    return 1;
+}
 /* ceMakeInto can change its basis only after generating a shape. With
  * neither shape and a zero first offset, axisFromSphere and cheapOrgCalc
  * leave both endpoints and the number of random draws unchanged. */
@@ -567,7 +585,9 @@ static int ceParseMode(const char *data,size_t size,ceDefinition *out,char error
                 if((v->type!=CE_PARTICLE && v->type!=CE_ORIENTED && v->type!=CE_LIGHT) ||
                    (v->flags&~(CE_ALPHA|CE_SHADER_TIME)))break;
             }
-            if(!j || j!=out->count) { ceError(&p,"unsupported script Sound composition");break; }
+            if((!j || j!=out->count) && !ceScriptModelBurst(out,out->count)) {
+                ceError(&p,"unsupported script Sound composition");break;
+            }
         }
         if(out->count>=CEFX_PRIMS) { ceError(&p,"too many primitives");break; }
         ceDefaults(&out->prim[out->count],type);
