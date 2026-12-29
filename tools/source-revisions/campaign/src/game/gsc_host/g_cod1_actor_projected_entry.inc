@@ -81,6 +81,8 @@ static int ActorProjectedFloor(ActorProjectedEntryContext *c,const GscEntityFiel
 changed:
     EntityError(error,size,"dynamic Actor requires current constructor, projection, map and caller");return 0;
 }
+static int ActorProjectedRoom(ActorProjectedEntryContext *,const GscEntityFieldInheritance *,
+                              char *,size_t);
 static int ActorProjectedPrepare(void *user,const GscEntityFieldInheritance *request,
     GscEntityExecutionCertificate *certificate,char *error,size_t size) {
     ActorProjectedEntryContext *context=user;cod1EntityNativeStaticRecord_t *record;
@@ -98,6 +100,8 @@ static int ActorProjectedPrepare(void *user,const GscEntityFieldInheritance *req
      * projected into the port model string/resource/configstring namespace. */
     record->stored.modelByte=0;
     if(context->session&&!ActorProjectedFloor(context,request,&floor,error,size))return 0;
+    if(context->session&&(flags&2u)&&ActorPickActor()<0&&
+       !ActorProjectedRoom(context,request,error,size))return 0;
     return ActorInheritedPrepareCommon(&context->base,request,certificate,error,size,
         ActorProjectedAfterNative,context,
         context->seedInitial?ActorProjectedAfterLink:NULL,context,

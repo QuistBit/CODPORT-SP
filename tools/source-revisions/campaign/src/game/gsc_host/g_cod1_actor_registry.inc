@@ -651,11 +651,11 @@ static int ActorReserveSelected( const GscEntityRef *entity, cod1ActorLease_t *o
     if ( !player ) {
         ai = ActorPickActor();
         if ( ai < 0 ) {
-            /* 4C226 calls eviction and retries only for flag 2. That branch
-             * still requires the genuine selector and cannot publish NULL. */
+            /* Only the projected factory can retire a victim before this
+             * reservation. A failed forced request cannot publish NULL. */
             if ( refusal && !(g_entities[ref.slot].spawnflags & 2) )
                 *refusal = COD1_ACTOR_BIRTH_NO_ACTOR;
-            EntityError( error, size, "actor pool exhausted; native forced eviction is unsupported" ); return 0;
+            EntityError( error, size, "actor pool exhausted before reservation" ); return 0;
         }
         memset( &cod1Actors[ai], 0, sizeof( cod1Actors[ai] ) );
         cod1Actors[ai].activation = level.time;
