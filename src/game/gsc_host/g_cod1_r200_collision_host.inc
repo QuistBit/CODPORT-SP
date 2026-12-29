@@ -3,12 +3,20 @@
 static int R200CollisionNotSolid(void *user,const GscEntityRef *owner,int now,
     char *error,size_t cap,int (*current)(void *),void *lease) {
     (void)user;
+#ifdef GSC_MODEL_FLAGS_METHOD
+    return G_Cod1ScriptSolidity(0,owner,now,error,cap,current,lease);
+#else
     return G_Cod1ScriptBrushNotSolid(owner,now,error,cap,current,lease);
+#endif
 }
 static int R200CollisionSolid(void *user,const GscEntityRef *owner,int now,
     char *error,size_t cap,int (*current)(void *),void *lease) {
     (void)user;
+#ifdef GSC_MODEL_FLAGS_METHOD
+    return G_Cod1ScriptSolidity(1,owner,now,error,cap,current,lease);
+#else
     return G_Cod1ScriptBrushSolid(owner,now,error,cap,current,lease);
+#endif
 }
 static int EnableGrenadeTouch(void *user,const GscEntityRef *input,int now,
     char *error,size_t cap,int (*current)(void *),void *lease){

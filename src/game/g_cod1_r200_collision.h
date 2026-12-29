@@ -4,6 +4,7 @@
 #include <math.h>
 #ifdef GSC_MODEL_FLAGS_METHOD
 int G_Cod1ModelWorldAction(int,const GscEntityRef *,int,char *,size_t,int (*)(void *),void *);
+int G_Cod1ScriptSolidity(int,const GscEntityRef *,int,char *,size_t,int (*)(void *),void *);
 #endif
 int G_Cod1DisableGrenadeBounce(const GscEntityRef *);
 int G_Cod1EnableGrenadeTouchDamage(const GscEntityRef *);
