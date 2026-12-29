@@ -78,6 +78,12 @@ static int trap_R_AddCod1TurretActorToScene(const cod1TurretActorRenderState_t*s
 }
 #define Q_stricmp _stricmp
 #define VectorCopy(a,b) memcpy(b,a,12)
+static int cgScriptTraceSerial,observed;
+static void CG_ScriptTrace(const centity_t*c,const char*route,int sent,int handle,const void*pose){
+ assert(cgScriptTraceSerial==7&&c->currentState.number==76);
+ assert(!strcmp(route,"vehicle-body")&&sent==1&&handle==13&&!pose&&!refuse);
+ assert(submitted==observed+1);observed++;
+}
 #include "cgame/cg_cod1_vehicle_body.inc"
 static centity_t car(void){
  centity_t c={0};
@@ -92,6 +98,7 @@ static void synthetic(void){
  centity_t c=car(),copy;
  float angles[3],gun[3];int count;
  assert(!CG_VehicleBody(&c)&&!registered&&!submitted&&loads==2);
+ cgScriptTraceSerial=7;
  c.nextState.origin2[0]=20;
  assert(CG_VehicleBody(&c)&&registered==1&&submitted==1&&loads==2);
  assert(latest.ownerNum==76&&latest.boneCount==8&&latest.baseAngles[1]==23&&latest.origin[2]==-91);
@@ -132,7 +139,7 @@ static void synthetic(void){
   assert(fabs(latest.p[7][1]-h*sin(yaw))<.00001);
   assert(fabs(latest.p[7][2]-(2-15*sin(pitch)))<.00001);
  }
- assert(loads==2&&registered==1&&submitted==102);
+ assert(loads==2&&registered==1&&submitted==102&&observed==102);
  cg.frameInterpolation=.5f;count=submitted;
  c=copy;c.currentState.cod1TurretAngles[2]=1;assert(!CG_VehicleBody(&c));
  c=copy;c.nextState.cod1TurretAngles[1]=NAN;assert(!CG_VehicleBody(&c));
@@ -142,7 +149,9 @@ static void synthetic(void){
  c=copy;c.currentState.origin2[1]=3;assert(!CG_VehicleBody(&c));
  assert(count==submitted);
  c=copy;refuse=1;assert(!CG_VehicleBody(&c)&&warnings==1);refuse=0;
- assert(CG_VehicleBody(&c)&&registered==1);
+ assert(observed==102);
+ cgScriptTraceSerial=0;
+ assert(CG_VehicleBody(&c)&&registered==1&&observed==102);
  strcpy(cfg,"xmodel/absent");assert(!CG_VehicleBody(&c)&&warnings==2);
  assert(!CG_VehicleBody(&c)&&loads==3&&!cgVehicleBodies[4].skeleton);
  strcpy(cfg,"xmodel/test");assert(CG_VehicleBody(&c)&&loads==5&&registered==2);
