@@ -83,11 +83,11 @@ def add_actor_benchmark(data, binary):
     # Keep diagnostics opt-in. The same file works with +exec on an EXE-only
     # launcher. These settings are transient and change no renderer or AI cvar.
     data["main/actor_profile.cfg"] = (b"set logfile 1\r\n"
-                                      b"set sv_gscTickProfile 1\r\n"
+                                      b"set sv_gscTickProfile 2\r\n"
                                       b"set com_speeds 4\r\n")
     # EXE-only launchers can load either diagnostic with a single +exec.
     # These are interactive sessions. Never close the game at sample end.
-    for case, count in (("standing", 5), ("follow", 16)):
+    for case, count in (("empty", 0), ("standing", 5), ("standing", 16), ("follow", 5), ("follow", 16)):
         controls = ("set ab_batch 0\r\nset ab_exit 0\r\nset ab_seed 2003\r\n"
                     f"set ab_case {case}\r\nset ab_count {count}\r\n"
                     "set ab_duration 60000\r\nspmap actor_benchmark\r\n")
@@ -107,10 +107,10 @@ def add_actor_benchmark(data, binary):
     data["README.txt"] = (guide+"\n\n"+data["README.txt"].decode("utf-8-sig")).encode("utf-8-sig")
 
 
-def package(binary, catalog, out, release, revision, ui=None, actors=False):
+def package(binary, catalog, out, release, revision, ui=None, actors=False, experimental=False):
     if not re.fullmatch(r"E[0-9]{4}[a-z]?", release) or not re.fullmatch("[0-9a-f]{40}", revision):
         raise ValueError("specify an E number and full source commit")
-    target = "ActorBenchmark" if actors else "RenderTest"
+    target = "Experimental" if experimental else ("ActorBenchmark" if actors else "RenderTest")
     name = f"CODPORT-SP-{release}-{target}-x86-Lite"
     cases = read_catalog(catalog)
     data = {n: x86(ui if ui and n == "uix86.dll" else binary/n) for n in MODULES}
@@ -131,6 +131,7 @@ def package(binary, catalog, out, release, revision, ui=None, actors=False):
         add_actor_benchmark(data, binary)
     data["manifest.json"] = (json.dumps({
         "schema": "codport_render_test_package_v1", "release": release, "source": revision,
+        **({"channel": "experimental"} if experimental else {}),
         "cases": len(cases), "pages": len({(r.zone, r.page) for r in cases.values()}),
         "files": {k: {"bytes": len(v), "sha256": sha(v)} for k, v in data.items()}
     }, sort_keys=True, indent=2)+"\n").encode()
@@ -154,10 +155,11 @@ if __name__ == "__main__":
     p.add_argument("--bin", type=Path, required=True)
     p.add_argument("--ui", type=Path, help="override uix86.dll from an existing CODPORT-SP build")
     p.add_argument("--catalog", type=Path, required=True)
+    p.add_argument("--experimental", action="store_true", help="mark an experimental package and archive")
     p.add_argument("--actor-benchmark", action="store_true", help="also ship the authored NPC arena")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--release", required=True)
     p.add_argument("--revision", required=True)
     a = p.parse_args()
-    result = package(a.bin, a.catalog, a.out, a.release, a.revision, a.ui, a.actor_benchmark)
+    result = package(a.bin, a.catalog, a.out, a.release, a.revision, a.ui, a.actor_benchmark, a.experimental)
     print(result, result.stat().st_size, sha(result.read_bytes()))

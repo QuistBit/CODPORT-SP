@@ -2493,7 +2493,7 @@ CL_Init
 void CL_Init( void ) {
     CL_R241TraceInit();
 	Com_Printf( "----- Client Initialization -----\n" );
-	Com_Printf( "[CODPORT] WolfSP engine E0739 (actor_benchmark, render_test, campaign)\n" );
+	Com_Printf( "[CODPORT] WolfSP engine E0740 Experimental (actor_benchmark, render_test, campaign)\n" );
 
 	Con_Init();
 
