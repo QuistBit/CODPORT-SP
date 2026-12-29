@@ -8,6 +8,12 @@
 #ifndef COD1_GSC_EVAL_SCOPE
 #define COD1_GSC_EVAL_SCOPE 1
 #endif
+#ifndef COD1_GSC_EXEC_VALUES
+#define COD1_GSC_EXEC_VALUES 1
+#endif
+#ifndef COD1_GSC_EXEC_ARRAYS
+#define COD1_GSC_EXEC_ARRAYS 1
+#endif
 #endif
 
 #include <stddef.h>

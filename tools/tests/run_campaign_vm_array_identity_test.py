@@ -755,7 +755,7 @@ static void check_pair_store(void){
             }
             if(serial>=192){path.count=3;path.keys[2].kind=V_NUMBER;}
             array_index_rebuild55(&v);
-            ok=(mode?r238_array_cow_commit:r238_eager_commit)(&v,t,t->frames,&path,&value,-1,-1,1,1);
+            ok=(mode?r238_array_cow_commit:r238_eager_commit)(&v,t,t->frames,&path,&value,-1,-1,1,1,0);
             assert(!v.state_scratch&&!v.state_scratch_bytes);
             if(!mode){
                 prior_ok=ok;count=v.array_count;rows=v.array_entry_count;before=v.game_array_root;

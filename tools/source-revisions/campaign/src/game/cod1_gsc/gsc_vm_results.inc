@@ -617,6 +617,23 @@ static int results_capture_receiver(GscRuntime *r,Task *task,const Value *receiv
         state_receiver_after_entry(r,receiver,line,NULL):state_receiver(r,receiver,line);
 }
 static int results_actor_statement(GscRuntime *,Task *,const ResultsTask *,int);
+#if GSC_EVAL_RUN_ENABLED && defined(COD1_GSC_EXEC_VALUES) && COD1_GSC_EXEC_VALUES
+#define RESULTS_VM_VALUES 1
+#else
+#define RESULTS_VM_VALUES 0
+#endif
+/* Earlier VM-local steps cannot manufacture EVAL_RUN. This observation
+ * starts at an actual paired native certificate, not a pointer match.
+ * Require the original lexical run and recheck all live namespace and
+ * time identities. An inactive namespace, observer, new Task or any
+ * callback forces the ordinary entry and exit paths. */
+static int results_vm_namespace(GscRuntime *r,Task *task,const ResultsTask *state,int entry){
+    if(!RESULTS_VM_VALUES||!eval_run(entry)||!results_actor_statement(r,task,state,entry)||
+       r->placed_cohort||r->animation_namespace_busy||r->entity_field_busy||
+       r->entity_method_busy||task->context_retired||!task->serial||
+       !animation_namespace_scope(r))return 0;
+    return r237_owner_current(r,r237_owner_stamp(r));
+}
 /* A receiver is a new guard. Validate it in full. Only a fresh allocation
  * read of this task's own Actor adds a guard covered by the same native
  * scan. No provider, argument, mutation or suspension intervenes here.
@@ -732,6 +749,13 @@ static int results_local_binding(const GscRuntime *r,const char *name,const Valu
         v->kind==V_LOCALIZED_STRING||v->kind==V_VECTOR||
         v->kind==V_ENTITY||v->kind==V_LEVEL)&&!game_array_selected(r,name);
 }
+/* A local COW array is a VM handle. Passing it to an ordinary local,
+ * or returning its value to a waiting expression, cannot dispatch identity
+ * providers. Keep script_return_value_valid and all assignment checks. */
+static int results_vm_array(const GscRuntime *r,const Value *v){
+    return RESULTS_VM_VALUES&&v->kind==V_ARRAY&&r->r238_array_value_cow_enabled&&
+        r238_array_value_valid(r,v);
+}
 static int results_push_frame(GscRuntime *r,Task *task,int fn,const Value *args,
     int argc,const Value *self,int line,int read,int *next){
     int i,transfer=0;
@@ -741,7 +765,8 @@ static int results_push_frame(GscRuntime *r,Task *task,int fn,const Value *args,
         const Func *function=&r->program->funcs[fn];
         if(argc<=function->argc&&function->argc<=MAX_PARAMS){
             for(i=0;i<argc;i++)
-                if(!results_local_binding(r,function->params[i],&args[i]))break;
+                if(!results_local_binding(r,function->params[i],&args[i])&&
+                   !(results_vm_array(r,&args[i])&&!game_array_selected(r,function->params[i])))break;
             if(i==argc){
                 if(!push_frame_core(r,task,fn,args,NULL,argc,self,line,&transfer))return 0;
                 if(transfer)*next=EVAL_RESUME;
@@ -784,6 +809,7 @@ static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expre
         const Expr *e=&r->program->expr[node->expression];Value value;
         const Value *delivery=&value;
         int done=0,nativeRead=0,localOnly=0,fieldRead=0,sourceRefresh=0;
+        int scriptRead=0;
         if(node->frame!=frame)return rfail(r,line,"invalid expression continuation frame");
         if(!flow_budget(r,budget,line))return 0;
         if(continuationChecked==EVAL_RESUME){
@@ -796,6 +822,19 @@ static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expre
          * can produce a value; child pushes do not use or publish it. */
         switch(e->kind) {
           case E_NUMBER:case E_STRING:case E_LOCALIZED_STRING:case E_VAR:case E_EMPTY_ARRAY:case E_FUNC_REF:case E_ANIM_REF:case E_ANIMTREE_VALUE:
+            /* Neither an anim owner nor an ordinal copied from this VM
+             * calls a live provider after the namespace guard. The original
+             * task budget, node, operand order and lookup stay in place. */
+            if(RESULTS_VM_VALUES&&(e->kind==E_ANIM_REF||e->kind==E_ANIMTREE_VALUE||
+               (e->kind==E_VAR&&e->name[0]=='a'&&!strcmp(e->name,"anim")))&&
+               results_vm_namespace(r,task,state,nativeRead)){
+#if GSC_EVAL_VERIFY
+                if(!anim_data_current(r,task))return 0;
+#endif
+                if(e->kind==E_VAR)anim_data_owner_copy(r,&value);
+                else if(!animation_namespace_copy_atom(r,node->expression,line,&value))return 0;
+                done=localOnly=1;break;
+            }
             /* A reference can come only from self or a classic local under
              * the carried native read. Both imply localOnly, so before the
              * store below there is no callback, suspension, frame pop or GC. */
@@ -829,6 +868,18 @@ static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expre
                 localOnly=node->a.kind==V_ARRAY || string_size_field(&node->a,e->name);
                 if(localOnly) {
                     if(!array_field_read(r,&node->a,e->name,line,&value))return 0;
+                } else if(RESULTS_VM_VALUES&&node->a.kind==V_ANIM&&
+                          results_vm_namespace(r,task,state,nativeRead)&&
+                          anim_data_value_valid(r,&node->a)){
+                    /* V_ANIM is never an entity field. Its value belongs
+                     * to the private VM table. Never retain the value or
+                     * a pointer to a field across the next operation. */
+#if GSC_EVAL_VERIFY
+                    if(!state_field_receiver(r,&node->a,e->name,line))return 0;
+#endif
+                    int property=control_property_descriptor(r->program,e->name);
+                    if(!state_field_value(r,&node->a,e->name,line,&value,property,NULL))return 0;
+                    localOnly=1;
                 } else if(results_receiver_entry(r,task,&node->a,nativeRead)) {
                     int property=control_property_descriptor(r->program,e->name);
                     /* The native classifier can retain the run only for
@@ -961,7 +1012,14 @@ script_call:
                 }
                 if(!node->receiver_guard) {
                     if(script) {
-                        if(!results_capture_receiver(r,task,&node->receiver,line,nativeRead))return 0;
+                        /* A script method evaluates its receiver last. Only
+                         * a new allocation read of this same Actor can cover
+                         * the transfer. Never reuse a suspended capture. */
+                        if(RESULTS_VM_VALUES&&eval_run(nativeRead)&&node->receiver.kind==V_ENTITY&&
+                           actor_same_native_reader(r,task,&node->receiver.entity)){
+                            scriptRead=nativeRead;
+                            if(!results_actor_capture(r,task,&node->receiver,line,&scriptRead))return 0;
+                        }else if(!results_capture_receiver(r,task,&node->receiver,line,nativeRead))return 0;
                         node->receiver_guard=1;
                     } else if(r->actor_spawners_enabled&&
                               e->receiver_binding_kind==GSC_RECEIVER_TARGET_ENTITY_NATIVE&&
@@ -1044,10 +1102,10 @@ script_call:
                 if(target<0||target>=r->program->func_count)return rfail(r,line,"invalid script result target");
                 int next=0;
                 node->phase=RESULTS_CALL_WAIT;
-                /* Script methods have captured a new receiver since the last
-                 * guard. Only an inherited self can carry this entry. */
+                /* This iteration's own same-Actor capture or inherited
+                 * self. push_frame_core alone permits a transfer. */
                 if(!results_push_frame(r,task,target,node->args,argc,&self,line,
-                    e->kind==E_METHOD_CALL?0:nativeRead,&next))return 0;
+                    e->kind==E_METHOD_CALL?scriptRead:nativeRead,&next))return 0;
                 return next==EVAL_RESUME?RESULTS_CALL_TRANSFER:2;
             } else if(e->call_binding==GSC_EXPR_TARGET_BULLET_TRACE_NATIVE){if(!r->bullet_trace_enabled||e->module[0]||e->kind!=E_NATIVE_CALL||e->target!=1||find_func(r->program,e->owner_module,e->name)>=0||!bullet_trace_descriptor(r->program,e->name)||bullet_trace_issues(r->program,e->args,e->argc))return rfail(r,line,"invalid bulletTrace binding");
  if(!bullet_trace_call(r,node->args,e->argc,line,&value))return 0;
@@ -1247,6 +1305,13 @@ script_call:
                e->kind==E_ISDEFINED||e->kind==E_EMPTY_ARRAY))
                 parentChecked=EVAL_LOCAL;
             state->node_count--;
+#if RESULTS_VM_VALUES && GSC_EVAL_VERIFY
+            if(localOnly&&eval_run(parentChecked)&&
+               (e->kind==E_ANIM_REF||e->kind==E_ANIMTREE_VALUE||
+                (e->kind==E_VAR&&!strcmp(e->name,"anim"))||
+                (e->kind==E_FIELD&&node->a.kind==V_ANIM))&&
+               !results_guard_read(r,task,line,NULL))return 0;
+#endif
             /* A field has already checked the task and self chain after
              * its last callback. A source number refreshes the task before
              * publishing the scalar. Reconfirm the binding and all frame
@@ -1344,9 +1409,12 @@ static int results_return(GscRuntime *r,Task *task,const Value *value,int line,i
     int local=results_local_read(r,entryRead) &&
         (returned.kind==V_UNDEFINED||returned.kind==V_NUMBER||
          returned.kind==V_STRING||returned.kind==V_VECTOR);
-    if(!local&&!results_guard(r,task,line))return 0;
+    int array=eval_run(entryRead)&&results_vm_array(r,&returned);
+    int fence=!local&&(!array||GSC_EVAL_VERIFY);
+    if(fence&&!results_guard(r,task,line))return 0;
     if(!script_return_value_valid(r,&returned,consumed,line))return 0;
-    if(!local&&!results_guard(r,task,line))return 0;
+    if(fence&&!results_guard(r,task,line))return 0;
+    if(array)local=1;
     /* A new pending slot starts zeroed by ResultsTask allocation. On
      * normal return clear it here before any pop callback. A later push
      * at this depth can reuse it directly. Retirement discards the whole
@@ -1369,6 +1437,9 @@ static int results_return(GscRuntime *r,Task *task,const Value *value,int line,i
     if(eval_run(entryRead)&&(!recycle||!r->classic_spare))entryRead=EVAL_LOCAL;
     if(frame>0&&ordinary&&local)
         *nextRead=results_actor_statement(r,task,state,entryRead);
+    /* A returned handle becomes a caller root. Reconcile all captures
+     * only after a fully internal pop. A release must reacquire. */
+    if(array)*nextRead=eval_run(*nextRead)?EVAL_RESUME:0;
     return 1;
 }
 static int results_mutation(GscRuntime *r,int lhs,int op,const Value *current,const Value *arg,int line,Value *out) {
@@ -1496,10 +1567,8 @@ static int results_assign(GscRuntime *r,Task *task,Frame *f,int lhs,int rhs,int 
                     if(p->current.kind==V_ARRAY&&!array_read_key(r,p->current.array,&p->path.keys[n],line,&next))return 0;
                     p->ancestors[n]=results_capture_ancestor(&next);p->current=next;
                 }
-                /* A classic local has not called a provider since the
-                 * last operand. Re-read the new path and all the captured
-                 * ancestors before committing. Never carry the read over
-                 * the COW commit or a field write. */
+                /* Re-read every captured ancestor of a plain local.
+                 * The subsequent commit requires its own separate proof. */
                 if(eval_run(entryRead)&&root->kind==E_VAR&&results_local_atom(r,f,root))
                     entryChecked=EVAL_RESUME;
                 p->path_ready=1;p->assign_phase=4;continue;
@@ -1549,7 +1618,32 @@ static int results_assign(GscRuntime *r,Task *task,Frame *f,int lhs,int rhs,int 
             if((!local||!results_local_read(r,entryRead))&&!results_guard(r,task,line))return 0;
             if(local&&eval_run(entryRead)&&e->kind==E_VAR&&f->classic&&!f->compact&&
                results_local_binding(r,e->name,&result))*nextRead=EVAL_RESUME;
-            if(!(e->kind==E_INDEX?array_lvalue_commit(r,task,f,&p->path,&result,array_assignment_clear(r->program,p->rhs,p->op),line):
+            /* Reuse the checked entry for the two refreshes *inside* the
+             * existing COW transaction. Restrict it to a direct statement
+             * writing a classic local, fresh path, VM data and a preowned
+             * stage. No entity validation, dynamic fields, game arrays,
+             * CLEAR, allocations, loop continuation or compact storage. */
+            int cow=0;
+#if GSC_EVAL_RUN_ENABLED && defined(COD1_GSC_EXEC_ARRAYS) && COD1_GSC_EXEC_ARRAYS
+            if(ordered&&eval_run(entryRead)&&root->kind==E_VAR&&results_local_atom(r,f,root)&&
+               p->lhs==lhs&&p->rhs==rhs&&!p->op&&p->path_ready&&
+               p->key_index==p->path.count&&p->key_index>0&&p->key_index<=48&&
+               !p->owner_guard&&!p->receiver_guard&&!p->function_guard&&!p->boundary&&
+               p->instruction>=0&&p->instruction<r->program->code_count&&
+               r->program->code[p->instruction].kind==I_GAME_SET&&
+               !array_assignment_clear(r->program,p->rhs,p->op)&&
+               (result.kind==V_NUMBER||result.kind==V_VECTOR||result.kind==V_STRING||
+                result.kind==V_LOCALIZED_STRING||result.kind==V_UNDEFINED||
+                (result.kind==V_ARRAY&&r238_array_value_valid(r,&result)))&&
+               r->r329_cow_scratch&&!r->state_scratch&&!r->placed_cohort&&
+               !task->context_retired&&results_actor_statement(r,task,task->results,entryRead)){
+                cow=entryRead;
+                /* Successful COW can change paths in suspended callers.
+                 * Recheck their current roots and all captures on entry. */
+                *nextRead=EVAL_RESUME;
+            }
+#endif
+            if(!(e->kind==E_INDEX?array_lvalue_commit_read(r,task,f,&p->path,&result,array_assignment_clear(r->program,p->rhs,p->op),line,cow):
                 e->kind==E_VAR?assignment(r,f,e->name,result,line):
                 state_field_commit(r,&p->owner,e->name,&result,line,
                 !op&&p->owner_guard&&eval_run(entryRead)&&results_local_binding(r,e->name,&result)&&
@@ -1733,6 +1827,12 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
           case I_EMPTY:break;
           case I_SET:
             status=results_eval_data(r,task,f,i->expr,&p->value,i->line,budget,&entryRead);
+            /* Classify the actual RHS before assignment. An identity
+             * validator of a different type may call back into the host. */
+            if(RESULTS_VM_VALUES&&status==1&&eval_run(entryRead)&&!p->boundary&&
+               f->classic&&!f->compact&&results_vm_array(r,&p->value)&&
+               !game_array_selected(r,i->name)&&results_actor_statement(r,task,state,entryRead))
+                nextRead=EVAL_RESUME;
             if(status==1&&!assignment(r,f,i->name,p->value,i->line))return 0;
             break;
           case I_GAME_SET:case I_MUTATE:

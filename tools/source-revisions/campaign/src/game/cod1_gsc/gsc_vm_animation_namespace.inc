@@ -573,10 +573,10 @@ static int animation_namespace_atom_find56(const AnimationNamespace *space,int e
     for(n=0;n<space->atom_count;++n)if(space->atoms[n].expr==expression)return n;
     return -1;
 }
-static int animation_namespace_reference_value(GscRuntime *r,const Expr *e,int expression,int line,Value *out){
+/* Look up the copied declaration on every read, including the Results
+ * path. Never retain the address of a namespace slot. */
+static int animation_namespace_copy_atom(GscRuntime *r,int expression,int line,Value *out){
     int n;Value value;
-    if(!e||!out||!animation_namespace_scope(r)||(e->kind!=E_ANIM_REF&&e->kind!=E_ANIMTREE_VALUE))return rfail(r,line,"animation namespace metadata authority unavailable");
-    if(!anim_data_current(r,r->executing_task))return 0;
     n=animation_namespace_atom_find56(&r->animation_namespace,expression,
         !(r->program->function_admission_selected&&r->program->turret_animations_selected));
     if(n>=0){
@@ -584,6 +584,11 @@ static int animation_namespace_reference_value(GscRuntime *r,const Expr *e,int e
         value.object=r->animation_namespace.atoms[n].object;value.object_token=r->animation_namespace.identity;*out=value;return 1;
     }
     return rfail(r,line,"animation namespace atom has no copied declaration");
+}
+static int animation_namespace_reference_value(GscRuntime *r,const Expr *e,int expression,int line,Value *out){
+    if(!e||!out||!animation_namespace_scope(r)||(e->kind!=E_ANIM_REF&&e->kind!=E_ANIMTREE_VALUE))return rfail(r,line,"animation namespace metadata authority unavailable");
+    if(!anim_data_current(r,r->executing_task))return 0;
+    return animation_namespace_copy_atom(r,expression,line,out);
 }
 static int animation_namespace_compare(GscRuntime *r,int op,const Value *a,const Value *b,int line,Value *out){
     uint32_t left,right;

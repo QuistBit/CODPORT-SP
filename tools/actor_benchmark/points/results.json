@@ -20,6 +20,21 @@
     "metrics": [
       {
         "hot": true,
+        "anchor": "                if(e->kind==E_VAR)anim_data_owner_copy(r,&value);",
+        "before": "                if(e->kind==E_VAR){C1PERF_WORK(\"exec_anim_owner\",1);}else{C1PERF_WORK(\"exec_anim_atom\",1);}\n"
+      },
+      {
+        "hot": true,
+        "anchor": "                    if(!state_field_value(r,&node->a,e->name,line,&value,property,NULL))return 0;",
+        "after": "\n                    C1PERF_WORK(\"exec_anim_field\",1);"
+      },
+      {
+        "hot": true,
+        "anchor": "                    e->kind==E_METHOD_CALL?scriptRead:nativeRead,&next))return 0;",
+        "after": "\n                if(scriptRead){C1PERF_WORK(\"exec_method_same\",1);if(next==EVAL_RESUME){C1PERF_WORK(\"exec_method_child\",1);}}"
+      },
+      {
+        "hot": true,
         "anchor": "                    if(!r232_source_float_cast_read(r,e->op,&node->a,line,&value,nativeRead))return 0;",
         "after": "\n        C1PERF_WORK(\"eval_cast\",1);\n"
       },
@@ -94,6 +109,11 @@
     "metrics": [
       {
         "hot": true,
+        "anchor": "                cow=entryRead;",
+        "after": "\n                C1PERF_WORK(\"exec_cow_local\",1);"
+      },
+      {
+        "hot": true,
         "anchor": "                    entryChecked=EVAL_RESUME;",
         "after": "\n        if(entryChecked==EVAL_RESUME)C1PERF_WORK(\"eval_index\",1);\n"
       },
@@ -144,13 +164,13 @@
     "metrics": [
       {
         "hot": true,
-        "anchor": "returned.kind==V_STRING||returned.kind==V_VECTOR);",
-        "after": " if(!local){C1PERF_WORK(\"guard_call_return_in\",1);}"
+        "anchor": "int fence=!local&&(!array||GSC_EVAL_VERIFY);",
+        "after": " if(fence){C1PERF_WORK(\"guard_call_return_in\",1);} if(array){C1PERF_WORK(\"exec_array_return\",1);}"
       },
       {
         "hot": true,
         "anchor": "if(!script_return_value_valid(r,&returned,consumed,line))return 0;",
-        "after": " if(!local){C1PERF_WORK(\"guard_call_return_out\",1);}"
+        "after": " if(fence){C1PERF_WORK(\"guard_call_return_out\",1);}"
       },
       {
         "hot": true,

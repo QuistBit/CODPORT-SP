@@ -186,7 +186,7 @@ typedef struct {
 } ArrayLvalue;
 static int array_sparse_unshared(GscRuntime *,uint32_t,const ArrayLvalue *);
 static int r238_array_value_valid(const GscRuntime *,const Value *);
-static int r238_array_cow_commit(GscRuntime *,Task *,Frame *,const ArrayLvalue *,const Value *,int,int,int,int);
+static int r238_array_cow_commit(GscRuntime *,Task *,Frame *,const ArrayLvalue *,const Value *,int,int,int,int,int);
 static int array_lvalue_capture(GscRuntime *r,Frame *f,int lhs,int line,ArrayLvalue *out,Value *current,int source) {
     int chain[48],count=0,n,index=lhs;Value key,next;const Expr *root;
     memset(out,0,sizeof(*out));
@@ -295,8 +295,8 @@ static int array_local_publish(GscRuntime *r,Frame *f,int slot,const char *name,
     if(slot<0)slot=frame_local_reserve(r,f,name,line);
     return slot>=0&&frame_local_store(r,f,slot,v,line);
 }
-static int array_lvalue_commit(GscRuntime *r,Task *task,Frame *f,const ArrayLvalue *path,
-                               const Value *value,int clear,int line) {
+static int array_lvalue_commit_read(GscRuntime *r,Task *task,Frame *f,const ArrayLvalue *path,
+                               const Value *value,int clear,int line,int entry) {
     ArrayEntry staged[48];ArrayContainer fresh[48];Value root_value=path->base,current;
     Value stored_value=*value;value=&stored_value;
     int staged_count=0,new_count=0,n,index,existing_final=-1,state_index=-1,local_index=-1;
@@ -314,7 +314,7 @@ static int array_lvalue_commit(GscRuntime *r,Task *task,Frame *f,const ArrayLval
     if(value->kind==V_ANIM)return rfail(r,line,"whole anim owner array member is unsupported");
     if(value->kind==V_LEVEL)return rfail(r,line,"whole level values cannot be array members");
     if(value->kind==V_ARRAY&&!array_value_valid(r,value->array))return rfail(r,line,"invalid array member handle");
-    if(!refresh_state_context(r,task))return 0;
+    if((!eval_run(entry)||GSC_EVAL_VERIFY)&&!refresh_state_context(r,task))return 0;
     if(task->status==TASK_DEAD)return 1;
     if(root->kind==E_FIELD) {
         if(!state_field_receiver(r,&path->owner,root->name,line))return 0;
@@ -338,7 +338,7 @@ static int array_lvalue_commit(GscRuntime *r,Task *task,Frame *f,const ArrayLval
     }
     if(clear)return array_clear_member(r,task,f,path,state_index,local_index,global_root,line);
     if(value->kind==V_UNDEFINED&&global_root&&!array_source_active(r))return rfail(r,line,"ordinary undefined persistent game writes are unsupported");
-    if(r->r238_array_value_cow_enabled)return r238_array_cow_commit(r,task,f,path,value,state_index,local_index,global_root,line);
+    if(r->r238_array_value_cow_enabled)return r238_array_cow_commit(r,task,f,path,value,state_index,local_index,global_root,line,entry);
     memset(fresh,0,sizeof(fresh));current=root_value;
     for(n=0;n<path->count;n++) {
         int count,numeric;ArrayKey key=path->keys[n];Value next;
@@ -428,6 +428,10 @@ static int array_lvalue_commit(GscRuntime *r,Task *task,Frame *f,const ArrayLval
         state_field_publish(r,state_index,&field);
     }
     return 1;
+}
+static int array_lvalue_commit(GscRuntime *r,Task *task,Frame *f,const ArrayLvalue *path,
+                               const Value *value,int clear,int line) {
+    return array_lvalue_commit_read(r,task,f,path,value,clear,line,0);
 }
 static int array_assign(GscRuntime *r,Task *task,Frame *f,int lhs,int rhs,int op,int line) {
     ArrayLvalue path;Value current,arg,result;int clear=array_assignment_clear(r->program,rhs,op);

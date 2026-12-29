@@ -315,7 +315,7 @@ static int r238_stage_reaches_any(GscRuntime*r,const R238ArrayStage*s,uint32_t s
  return hit;
 }
 static int r238_array_cow_commit(GscRuntime*r,Task*task,Frame*f,const ArrayLvalue*path,
- const Value*value,int state_index,int local_index,int global_root,int line){
+ const Value*value,int state_index,int local_index,int global_root,int line,int entry){
  Value stored_value=*value;value=&stored_value;
  R238ArrayStage*s;Value root_value=path->base,current,live;const Expr*root=r->program->expr+path->root;
  int refs[GSC_ARRAY_CONTAINER_STORAGE],n,index,parent=-1,ok=0;uint32_t ancestors[48];
@@ -328,7 +328,8 @@ static int r238_array_cow_commit(GscRuntime*r,Task*task,Frame*f,const ArrayLvalu
  /* Finish every potentially foreign validation BEFORE allocating a candidate.
   * A callback or yielding RHS that replaced the owning cell fails closed. */
  if(value->kind==V_ENTITY){int alive=state_entity_live(r,&value->entity);if(!entity_task_current(r))return !r->error[0];if(alive!=1)return rfail(r,line,"array member entity is stale");}
- if(!refresh_state_context(r,task))return 0;if(task->status==TASK_DEAD)return 1;
+ if((!eval_run(entry)||GSC_EVAL_VERIFY)&&!refresh_state_context(r,task))return 0;
+ if(task->status==TASK_DEAD)return 1;
  if(root->kind==E_FIELD&&!state_field_receiver(r,&path->owner,root->name,line))return 0;if(task->status==TASK_DEAD)return 1;
  memset(&live,0,sizeof(live));
  if(global_root){if(!game_array_root_matches(r,&path->base,line))return 0;live=r->game_array_root;}

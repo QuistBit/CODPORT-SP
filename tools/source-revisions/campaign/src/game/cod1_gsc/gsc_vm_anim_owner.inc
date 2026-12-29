@@ -100,7 +100,12 @@ static int anim_data_current(GscRuntime *r,Task *task){
     if(!current&&task){entity_task_retire(r,task);}
     return current;
 }
+/* The owner is a VM token. Its authority must already be established. */
+static void anim_data_owner_copy(const GscRuntime *r,Value *out){
+    Value value;
+    memset(&value,0,sizeof(value));value.kind=V_ANIM;value.object=1;value.object_token=r->array_token;*out=value;
+}
 static int anim_data_read(GscRuntime *r,int line,Value *out){
-    Value value;(void)line;if(!anim_data_current(r,r->executing_task))return 0;
-    memset(&value,0,sizeof(value));value.kind=V_ANIM;value.object=1;value.object_token=r->array_token;*out=value;return 1;
+    (void)line;if(!anim_data_current(r,r->executing_task))return 0;
+    anim_data_owner_copy(r,out);return 1;
 }
