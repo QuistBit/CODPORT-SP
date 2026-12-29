@@ -110,6 +110,17 @@ static int stack_event_queue_suspend_child(GscRuntime*r,Task*t,uint64_t s,Task*p
 #define stack_wait_queue_suspend_child(...) 1
 #define task_retire_frames(t) ((void)0)
 #define task_results_clear(t) ((void)0)
+static int suspended;
+static void task_results_finish(GscRuntime *r,Task *t){
+ /* Every successful child in this fixture waits for an event. */
+ (void)r;(void)t;assert(0);
+}
+static void task_results_suspend(GscRuntime *r,Task *t,uint64_t serial){
+ assert(r==&runtime&&r->executing_task==&parent&&t==&newborn&&t->serial==serial);
+ assert(serial==46&&t->status==TASK_EVENT&&!t->host_entry_pins&&!t->initial_thread_result);
+ assert(queued==1&&!suspended);
+ ++suspended;
+}
 #define configured_precache_child_begin(r,p,c) 0
 #define configured_precache_child_end(r,c,j) ((void)(j))
 #define configured_precache_close(r) ((void)0)
@@ -163,7 +174,9 @@ static void reset(void){
 }
 static void attempt(int expected,int validations){
  Value arg={V_LEVEL},result={0};
+ suspended=0;
  int ok=r243_spawn_initial(&runtime,8,&arg,1,&receiver,83,&result);
+ assert(suspended==expected);
  if(mode==11){ /* loss of the map retires the caller and unwinds without a script error */
   assert(ok&&!runtime.error[0]&&parent.context_retired&&parent.status==TASK_DEAD);
   assert(!acquired&&!executed&&!queued&&calls==1&&!target_calls&&runtime.next_serial==46);
@@ -211,7 +224,9 @@ def main():
     args = parser.parse_args()
     source = (CAMPAIGN / "gsc_vm_r243_thread_start.inc").read_text(encoding="utf-8")
     nodes = (CAMPAIGN / "gsc_vm_vehicle_nodes.inc").read_text(encoding="utf-8")
-    body = nodes[:nodes.index("static int vehicle_node_compare(")]
+    limits = (CAMPAIGN / "gsc_fixture.c").read_text(encoding="utf-8").splitlines()
+    depth, = (s for s in limits if s.startswith("#define R243_THREAD_DEPTH "))
+    body = depth + "\n" + nodes[:nodes.index("static int vehicle_node_compare(")]
     body += source[source.index("static uint64_t r243_map_path_child("):]
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as temp:
