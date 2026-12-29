@@ -1,0 +1,976 @@
+{
+  "archives": {
+    "localized_english_pak0.pk3": {
+      "mtime_ns": 1795688411669781700,
+      "size": 167895169
+    },
+    "localized_english_pak1.pk3": {
+      "mtime_ns": 1795688411671759400,
+      "size": 126070475
+    },
+    "localized_english_pak2.pk3": {
+      "mtime_ns": 1795688508644747100,
+      "size": 17592
+    },
+    "localized_english_pak3.pk3": {
+      "mtime_ns": 1795688505083754600,
+      "size": 8501
+    },
+    "localized_english_pak5.pk3": {
+      "mtime_ns": 1795688505085853900,
+      "size": 9544
+    },
+    "pak0.pk3": {
+      "mtime_ns": 1795688411633396000,
+      "size": 164229067
+    },
+    "pak1.pk3": {
+      "mtime_ns": 1795688411635403000,
+      "size": 165964103
+    },
+    "pak2.pk3": {
+      "mtime_ns": 1795688411637399500,
+      "size": 165555454
+    },
+    "pak3.pk3": {
+      "mtime_ns": 1795688411639396000,
+      "size": 167888227
+    },
+    "pak4.pk3": {
+      "mtime_ns": 1795688411643030400,
+      "size": 167607183
+    },
+    "pak5.pk3": {
+      "mtime_ns": 1795688411644611700,
+      "size": 80540215
+    },
+    "pak6.pk3": {
+      "mtime_ns": 1795688411645640500,
+      "size": 613326
+    },
+    "pak8.pk3": {
+      "mtime_ns": 1795688411646160900,
+      "size": 1091088
+    },
+    "pak9.pk3": {
+      "mtime_ns": 1795688411646678200,
+      "size": 18971056
+    },
+    "paka.pk3": {
+      "mtime_ns": 1795688411648227200,
+      "size": 3101786
+    },
+    "pakb.pk3": {
+      "mtime_ns": 1795688411649229100,
+      "size": 5087181
+    }
+  },
+  "cpu": "AMD64 Family 15 Model 6 Stepping 1, AuthenticAMD",
+  "files": {
+    "WolfSP.exe": "983137e3c887e1b74aa5ce478b31a54f4587f644d3996b28c0a62b09c7f91f03",
+    "cgamex86.dll": "d882ca5a1fecf4ca54ea0928eaa21bcca7fb94b6f55c5c4b11bb29f0e05f60d0",
+    "qagamex86.dll": "6a6b8e9e42016a9a5c308baf37aca8b7202b0de2bd4fd5a9bafb0cb7a898d23e",
+    "uix86.dll": "721fb95aab94c75240e2b8af6bff615215ffbba8b615ccfa31fefeccd4cc3afa"
+  },
+  "platform": "Windows-2025Server-10.0.26100-SP0",
+  "schema": "actor-matrix-v1",
+  "settings": {
+    "cap": 60,
+    "commands": "fixed",
+    "duration": 4500,
+    "pcm": true,
+    "profile": 0,
+    "resolution": [
+      960,
+      540
+    ],
+    "seed": 2003,
+    "software": true,
+    "thread_clock": true,
+    "vm": "results",
+    "warmup": 1000
+  },
+  "source": "fd08a0213b20ac221f6295f8a92642ec52f5fbed",
+  "trials": {
+    "damage-04-00": {
+      "actions": {
+        "cover_arrive": 0,
+        "cover_claim": 0,
+        "cover_hold": 0,
+        "cover_switch": 0,
+        "fireevents": 0,
+        "follow_arrive": 0,
+        "follow_bound": 0,
+        "follow_goal": 0,
+        "follow_moved": 0,
+        "follow_pending": 0,
+        "follow_route": 0,
+        "follow_switch": 0,
+        "shots": 0
+      },
+      "audio_evidence": {
+        "format": {
+          "bits": 16,
+          "channels": 2,
+          "frames": 16384,
+          "rate": 22050
+        },
+        "pulses": 1,
+        "state": "PCM_READY"
+      },
+      "batches": {
+        "classified_ticks": 89,
+        "complete_batches": 89,
+        "complete_ticks": 89,
+        "display": {
+          "contiguous": true,
+          "distinct_times": 89,
+          "frames": 230,
+          "game_ms": 4400,
+          "game_per_wall": 0.9973876151569007,
+          "peak_frame": 127,
+          "peak_time": 4100,
+          "peak_wall_us": 58791.4,
+          "wall_us": 4411524.6
+        },
+        "due4_batches": 0,
+        "due4_starts": 0,
+        "due4_ticks": 0,
+        "over_budget_batches": 0,
+        "over_step_ticks": 0,
+        "peak": {
+          "due": 1,
+          "first": 4100,
+          "last": 4100,
+          "total_us": 35012.3
+        },
+        "ticks": 89
+      },
+      "case": "damage",
+      "count": 4,
+      "engine_tick_ms": {
+        "max": 35.0123,
+        "mean": 3.433073033707865,
+        "n": 89,
+        "p50": 2.6336999999999997,
+        "p95": 5.6930000000000005,
+        "p99": 35.0123,
+        "p999": 35.0123,
+        "sum": 305.5435
+      },
+      "executor": "results",
+      "frame_ms": {
+        "max": 58.7914,
+        "mean": 19.269362608695655,
+        "n": 230,
+        "p50": 18.5073,
+        "p95": 24.818,
+        "p99": 33.3527,
+        "p999": 58.7914,
+        "sum": 4431.9534
+      },
+      "leader": {
+        "inputs": 0,
+        "moved": 0,
+        "state": "88995be5",
+        "steps": 110,
+        "turns": 0
+      },
+      "maps": {
+        "actor_benchmark.bsp": "e95a009bcd81dba7cf83c2be6396608b3a2c7dc389bff7bbee2d16955ba09455",
+        "actor_benchmark.gsc": "13ee54c51f342a437e3d19583894eecbe615eb7e9225073a81964f3eb3031cc1"
+      },
+      "repeat": 0,
+      "runtime": {
+        "audio": "PCM 22050 Hz 16384 frames",
+        "renderer": "llvmpipe (LLVM 23.1.6, 256 bits)",
+        "vendor": "Mesa",
+        "version": "4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)"
+      },
+      "samples": [
+        {
+          "acquired": 0,
+          "actors": 4,
+          "born": 4,
+          "died": 0,
+          "enemies": 0,
+          "hurt": 0,
+          "live": 4,
+          "moved": 0,
+          "moving": 0,
+          "ms": 0,
+          "peak": 4,
+          "poses": 0,
+          "state": "9397678a",
+          "steps": 1,
+          "wire": 0
+        },
+        {
+          "acquired": 0,
+          "actors": 4,
+          "born": 4,
+          "died": 0,
+          "enemies": 0,
+          "hurt": 0,
+          "live": 4,
+          "moved": 0,
+          "moving": 0,
+          "ms": 1000,
+          "peak": 4,
+          "poses": 80,
+          "state": "57e236d1",
+          "steps": 21,
+          "wire": 4
+        },
+        {
+          "acquired": 0,
+          "actors": 4,
+          "born": 4,
+          "died": 0,
+          "enemies": 0,
+          "hurt": 4,
+          "live": 4,
+          "moved": 34,
+          "moving": 2,
+          "ms": 2000,
+          "peak": 4,
+          "poses": 160,
+          "state": "4bc3c18c",
+          "steps": 41,
+          "wire": 4
+        },
+        {
+          "acquired": 0,
+          "actors": 4,
+          "born": 4,
+          "died": 0,
+          "enemies": 0,
+          "hurt": 4,
+          "live": 4,
+          "moved": 70,
+          "moving": 4,
+          "ms": 3000,
+          "peak": 4,
+          "poses": 240,
+          "state": "5221a2d8",
+          "steps": 61,
+          "wire": 4
+        },
+        {
+          "acquired": 0,
+          "actors": 2,
+          "born": 4,
+          "died": 4,
+          "enemies": 0,
+          "hurt": 8,
+          "live": 0,
+          "moved": 124,
+          "moving": 2,
+          "ms": 4000,
+          "peak": 4,
+          "poses": 314,
+          "state": "a9105bb5",
+          "steps": 81,
+          "wire": 2
+        },
+        {
+          "acquired": 0,
+          "actors": 2,
+          "born": 4,
+          "died": 4,
+          "enemies": 0,
+          "hurt": 8,
+          "live": 0,
+          "moved": 132,
+          "moving": 0,
+          "ms": 5000,
+          "peak": 4,
+          "poses": 354,
+          "state": "4afba7ee",
+          "steps": 101,
+          "wire": 2
+        },
+        {
+          "acquired": 0,
+          "actors": 0,
+          "born": 4,
+          "died": 4,
+          "enemies": 0,
+          "hurt": 8,
+          "live": 0,
+          "moved": 132,
+          "moving": 0,
+          "ms": 5500,
+          "peak": 4,
+          "poses": 354,
+          "state": "45d1825e",
+          "steps": 111,
+          "wire": 0
+        }
+      ],
+      "status": "MEASURED",
+      "thread_frames": {
+        "cpu_ms": {
+          "observed": {
+            "max": 46.875,
+            "mean": 7.540760869565218,
+            "n": 230,
+            "p50": 0.0,
+            "p95": 15.625,
+            "p99": 31.25,
+            "p999": 46.875,
+            "sum": 1734.375
+          },
+          "unavailable": 0,
+          "zero": 128
+        },
+        "cycles": {
+          "observed": {
+            "max": 99643171.0,
+            "mean": 17648698.69130435,
+            "n": 230,
+            "p50": 15917481.0,
+            "p95": 25829030.0,
+            "p99": 44701257.0,
+            "p999": 99643171.0,
+            "sum": 4059200699.0
+          },
+          "unavailable": 0,
+          "zero": 0
+        },
+        "samples": 230
+      },
+      "thread_ticks": {
+        "cpu_ms": {
+          "observed": {
+            "max": 31.25,
+            "mean": 2.984550561797753,
+            "n": 89,
+            "p50": 0.0,
+            "p95": 15.625,
+            "p99": 31.25,
+            "p999": 31.25,
+            "sum": 265.625
+          },
+          "unavailable": 0,
+          "zero": 73
+        },
+        "cycles": {
+          "observed": {
+            "max": 76529417.0,
+            "mean": 7518437.539325843,
+            "n": 89,
+            "p50": 5789754.0,
+            "p95": 12444687.0,
+            "p99": 76529417.0,
+            "p999": 76529417.0,
+            "sum": 669140941.0
+          },
+          "unavailable": 0,
+          "zero": 0
+        },
+        "samples": 89
+      },
+      "window": [
+        2100,
+        6550
+      ],
+      "witnesses": {
+        "animation": 0,
+        "contact": 0,
+        "done": 0,
+        "hit": 1,
+        "lastspawn": 0,
+        "playing": 0,
+        "waited": 0
+      }
+    },
+    "damage-16-00": {
+      "actions": {
+        "cover_arrive": 0,
+        "cover_claim": 0,
+        "cover_hold": 0,
+        "cover_switch": 0,
+        "fireevents": 0,
+        "follow_arrive": 0,
+        "follow_bound": 0,
+        "follow_goal": 0,
+        "follow_moved": 0,
+        "follow_pending": 0,
+        "follow_route": 0,
+        "follow_switch": 0,
+        "shots": 0
+      },
+      "audio_evidence": {
+        "format": {
+          "bits": 16,
+          "channels": 2,
+          "frames": 16384,
+          "rate": 22050
+        },
+        "pulses": 1,
+        "state": "PCM_READY"
+      },
+      "batches": {
+        "classified_ticks": 89,
+        "complete_batches": 85,
+        "complete_ticks": 89,
+        "display": {
+          "contiguous": true,
+          "distinct_times": 85,
+          "frames": 144,
+          "game_ms": 4400,
+          "game_per_wall": 0.9998390486367841,
+          "peak_frame": 77,
+          "peak_time": 4150,
+          "peak_wall_us": 150083.7,
+          "wall_us": 4400708.3
+        },
+        "due4_batches": 0,
+        "due4_starts": 0,
+        "due4_ticks": 0,
+        "over_budget_batches": 3,
+        "over_step_ticks": 3,
+        "peak": {
+          "due": 2,
+          "first": 4100,
+          "last": 4150,
+          "total_us": 105667.7
+        },
+        "ticks": 89
+      },
+      "case": "damage",
+      "count": 16,
+      "engine_tick_ms": {
+        "max": 96.8702,
+        "mean": 9.093068539325843,
+        "n": 89,
+        "p50": 6.8168999999999995,
+        "p95": 15.6676,
+        "p99": 96.8702,
+        "p999": 96.8702,
+        "sum": 809.2831
+      },
+      "executor": "results",
+      "frame_ms": {
+        "max": 150.08370000000002,
+        "mean": 30.773820138888887,
+        "n": 144,
+        "p50": 28.389599999999998,
+        "p95": 39.9976,
+        "p99": 117.43830000000001,
+        "p999": 150.08370000000002,
+        "sum": 4431.4301
+      },
+      "leader": {
+        "inputs": 0,
+        "moved": 0,
+        "state": "88995be5",
+        "steps": 110,
+        "turns": 0
+      },
+      "maps": {
+        "actor_benchmark.bsp": "e95a009bcd81dba7cf83c2be6396608b3a2c7dc389bff7bbee2d16955ba09455",
+        "actor_benchmark.gsc": "13ee54c51f342a437e3d19583894eecbe615eb7e9225073a81964f3eb3031cc1"
+      },
+      "repeat": 0,
+      "runtime": {
+        "audio": "PCM 22050 Hz 16384 frames",
+        "renderer": "llvmpipe (LLVM 23.1.6, 256 bits)",
+        "vendor": "Mesa",
+        "version": "4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)"
+      },
+      "samples": [
+        {
+          "acquired": 0,
+          "actors": 16,
+          "born": 16,
+          "died": 0,
+          "enemies": 0,
+          "hurt": 0,
+          "live": 16,
+          "moved": 0,
+          "moving": 0,
+          "ms": 0,
+          "peak": 16,
+          "poses": 0,
+          "state": "c7dd6bc6",
+          "steps": 1,
+          "wire": 0
+        },
+        {
+          "acquired": 0,
+          "actors": 16,
+          "born": 16,
+          "died": 0,
+          "enemies": 0,
+          "hurt": 0,
+          "live": 16,
+          "moved": 0,
+          "moving": 0,
+          "ms": 1000,
+          "peak": 16,
+          "poses": 320,
+          "state": "3bf2c02a",
+          "steps": 21,
+          "wire": 16
+        },
+        {
+          "acquired": 0,
+          "actors": 16,
+          "born": 16,
+          "died": 0,
+          "enemies": 0,
+          "hurt": 16,
+          "live": 16,
+          "moved": 145,
+          "moving": 11,
+          "ms": 2000,
+          "peak": 16,
+          "poses": 640,
+          "state": "128ad62c",
+          "steps": 41,
+          "wire": 16
+        },
+        {
+          "acquired": 0,
+          "actors": 16,
+          "born": 16,
+          "died": 0,
+          "enemies": 0,
+          "hurt": 16,
+          "live": 16,
+          "moved": 263,
+          "moving": 16,
+          "ms": 3000,
+          "peak": 16,
+          "poses": 960,
+          "state": "9200f2a1",
+          "steps": 61,
+          "wire": 16
+        },
+        {
+          "acquired": 0,
+          "actors": 9,
+          "born": 16,
+          "died": 16,
+          "enemies": 0,
+          "hurt": 32,
+          "live": 0,
+          "moved": 494,
+          "moving": 9,
+          "ms": 4000,
+          "peak": 16,
+          "poses": 1259,
+          "state": "004044b3",
+          "steps": 81,
+          "wire": 9
+        },
+        {
+          "acquired": 0,
+          "actors": 9,
+          "born": 16,
+          "died": 16,
+          "enemies": 0,
+          "hurt": 32,
+          "live": 0,
+          "moved": 530,
+          "moving": 0,
+          "ms": 5000,
+          "peak": 16,
+          "poses": 1439,
+          "state": "89985c57",
+          "steps": 101,
+          "wire": 9
+        },
+        {
+          "acquired": 0,
+          "actors": 0,
+          "born": 16,
+          "died": 16,
+          "enemies": 0,
+          "hurt": 32,
+          "live": 0,
+          "moved": 530,
+          "moving": 0,
+          "ms": 5500,
+          "peak": 16,
+          "poses": 1439,
+          "state": "50f2fc8f",
+          "steps": 111,
+          "wire": 0
+        }
+      ],
+      "status": "MEASURED",
+      "thread_frames": {
+        "cpu_ms": {
+          "observed": {
+            "max": 140.625,
+            "mean": 17.03559027777778,
+            "n": 144,
+            "p50": 15.625,
+            "p95": 46.875,
+            "p99": 78.125,
+            "p999": 140.625,
+            "sum": 2453.125
+          },
+          "unavailable": 0,
+          "zero": 24
+        },
+        "cycles": {
+          "observed": {
+            "max": 284502712.0,
+            "mean": 38816983.902777776,
+            "n": 144,
+            "p50": 35325124.0,
+            "p95": 59496734.0,
+            "p99": 198322977.0,
+            "p999": 284502712.0,
+            "sum": 5589645682.0
+          },
+          "unavailable": 0,
+          "zero": 0
+        },
+        "samples": 144
+      },
+      "thread_ticks": {
+        "cpu_ms": {
+          "observed": {
+            "max": 109.375,
+            "mean": 7.198033707865169,
+            "n": 89,
+            "p50": 0.0,
+            "p95": 15.625,
+            "p99": 109.375,
+            "p999": 109.375,
+            "sum": 640.625
+          },
+          "unavailable": 0,
+          "zero": 58
+        },
+        "cycles": {
+          "observed": {
+            "max": 209762970.0,
+            "mean": 19854219.988764044,
+            "n": 89,
+            "p50": 14935867.0,
+            "p95": 34312966.0,
+            "p99": 209762970.0,
+            "p999": 209762970.0,
+            "sum": 1767025579.0
+          },
+          "unavailable": 0,
+          "zero": 0
+        },
+        "samples": 89
+      },
+      "window": [
+        2100,
+        6550
+      ],
+      "witnesses": {
+        "animation": 0,
+        "contact": 0,
+        "done": 0,
+        "hit": 1,
+        "lastspawn": 0,
+        "playing": 0,
+        "waited": 0
+      }
+    },
+    "damage-32-00": {
+      "actions": {
+        "cover_arrive": 0,
+        "cover_claim": 0,
+        "cover_hold": 0,
+        "cover_switch": 0,
+        "fireevents": 0,
+        "follow_arrive": 0,
+        "follow_bound": 0,
+        "follow_goal": 0,
+        "follow_moved": 0,
+        "follow_pending": 0,
+        "follow_route": 0,
+        "follow_switch": 0,
+        "shots": 0
+      },
+      "audio_evidence": {
+        "format": {
+          "bits": 16,
+          "channels": 2,
+          "frames": 16384,
+          "rate": 22050
+        },
+        "pulses": 1,
+        "state": "PCM_READY"
+      },
+      "batches": {
+        "classified_ticks": 89,
+        "complete_batches": 74,
+        "complete_ticks": 89,
+        "display": {
+          "contiguous": true,
+          "distinct_times": 74,
+          "frames": 87,
+          "game_ms": 4400,
+          "game_per_wall": 0.9747315251546637,
+          "peak_frame": 54,
+          "peak_time": 4200,
+          "peak_wall_us": 324402.0,
+          "wall_us": 4514063.5
+        },
+        "due4_batches": 1,
+        "due4_starts": 1,
+        "due4_ticks": 4,
+        "over_budget_batches": 4,
+        "over_step_ticks": 4,
+        "peak": {
+          "due": 3,
+          "first": 4100,
+          "last": 4200,
+          "total_us": 266467.2
+        },
+        "ticks": 89
+      },
+      "case": "damage",
+      "count": 32,
+      "engine_tick_ms": {
+        "max": 232.42870000000002,
+        "mean": 18.352321348314607,
+        "n": 89,
+        "p50": 13.067200000000001,
+        "p95": 36.913000000000004,
+        "p99": 232.42870000000002,
+        "p999": 232.42870000000002,
+        "sum": 1633.3566
+      },
+      "executor": "results",
+      "frame_ms": {
+        "max": 324.402,
+        "mean": 52.39689770114943,
+        "n": 87,
+        "p50": 44.4666,
+        "p95": 126.7954,
+        "p99": 324.402,
+        "p999": 324.402,
+        "sum": 4558.5301
+      },
+      "leader": {
+        "inputs": 0,
+        "moved": 0,
+        "state": "88995be5",
+        "steps": 110,
+        "turns": 0
+      },
+      "maps": {
+        "actor_benchmark.bsp": "e95a009bcd81dba7cf83c2be6396608b3a2c7dc389bff7bbee2d16955ba09455",
+        "actor_benchmark.gsc": "13ee54c51f342a437e3d19583894eecbe615eb7e9225073a81964f3eb3031cc1"
+      },
+      "repeat": 0,
+      "runtime": {
+        "audio": "PCM 22050 Hz 16384 frames",
+        "renderer": "llvmpipe (LLVM 23.1.6, 256 bits)",
+        "vendor": "Mesa",
+        "version": "4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)"
+      },
+      "samples": [
+        {
+          "acquired": 0,
+          "actors": 32,
+          "born": 32,
+          "died": 0,
+          "enemies": 0,
+          "hurt": 0,
+          "live": 32,
+          "moved": 0,
+          "moving": 0,
+          "ms": 0,
+          "peak": 32,
+          "poses": 0,
+          "state": "33d80f5e",
+          "steps": 1,
+          "wire": 0
+        },
+        {
+          "acquired": 0,
+          "actors": 32,
+          "born": 32,
+          "died": 0,
+          "enemies": 0,
+          "hurt": 0,
+          "live": 32,
+          "moved": 0,
+          "moving": 0,
+          "ms": 1000,
+          "peak": 32,
+          "poses": 640,
+          "state": "9b3e4ce4",
+          "steps": 21,
+          "wire": 32
+        },
+        {
+          "acquired": 0,
+          "actors": 32,
+          "born": 32,
+          "died": 0,
+          "enemies": 0,
+          "hurt": 32,
+          "live": 32,
+          "moved": 278,
+          "moving": 18,
+          "ms": 2000,
+          "peak": 32,
+          "poses": 1280,
+          "state": "a0f700be",
+          "steps": 41,
+          "wire": 32
+        },
+        {
+          "acquired": 0,
+          "actors": 32,
+          "born": 32,
+          "died": 0,
+          "enemies": 0,
+          "hurt": 32,
+          "live": 32,
+          "moved": 537,
+          "moving": 32,
+          "ms": 3000,
+          "peak": 32,
+          "poses": 1920,
+          "state": "358eb14d",
+          "steps": 61,
+          "wire": 32
+        },
+        {
+          "acquired": 0,
+          "actors": 19,
+          "born": 32,
+          "died": 32,
+          "enemies": 0,
+          "hurt": 64,
+          "live": 0,
+          "moved": 999,
+          "moving": 19,
+          "ms": 4000,
+          "peak": 32,
+          "poses": 2521,
+          "state": "a7461ee3",
+          "steps": 81,
+          "wire": 19
+        },
+        {
+          "acquired": 0,
+          "actors": 19,
+          "born": 32,
+          "died": 32,
+          "enemies": 0,
+          "hurt": 64,
+          "live": 0,
+          "moved": 1075,
+          "moving": 0,
+          "ms": 5000,
+          "peak": 32,
+          "poses": 2901,
+          "state": "0bbf7c1e",
+          "steps": 101,
+          "wire": 19
+        },
+        {
+          "acquired": 0,
+          "actors": 0,
+          "born": 32,
+          "died": 32,
+          "enemies": 0,
+          "hurt": 64,
+          "live": 0,
+          "moved": 1075,
+          "moving": 0,
+          "ms": 5500,
+          "peak": 32,
+          "poses": 2901,
+          "state": "2b69b00e",
+          "steps": 111,
+          "wire": 0
+        }
+      ],
+      "status": "MEASURED",
+      "thread_frames": {
+        "cpu_ms": {
+          "observed": {
+            "max": 296.875,
+            "mean": 37.71551724137931,
+            "n": 87,
+            "p50": 31.25,
+            "p95": 78.125,
+            "p99": 296.875,
+            "p999": 296.875,
+            "sum": 3281.25
+          },
+          "unavailable": 0,
+          "zero": 1
+        },
+        "cycles": {
+          "observed": {
+            "max": 665410462.0,
+            "mean": 82992294.03448276,
+            "n": 87,
+            "p50": 63873381.0,
+            "p95": 223125129.0,
+            "p99": 665410462.0,
+            "p999": 665410462.0,
+            "sum": 7220329581.0
+          },
+          "unavailable": 0,
+          "zero": 0
+        },
+        "samples": 87
+      },
+      "thread_ticks": {
+        "cpu_ms": {
+          "observed": {
+            "max": 234.375,
+            "mean": 17.5561797752809,
+            "n": 89,
+            "p50": 15.625,
+            "p95": 46.875,
+            "p99": 234.375,
+            "p999": 234.375,
+            "sum": 1562.5
+          },
+          "unavailable": 0,
+          "zero": 25
+        },
+        "cycles": {
+          "observed": {
+            "max": 505185226.0,
+            "mean": 39993158.79775281,
+            "n": 89,
+            "p50": 28653273.0,
+            "p95": 78477717.0,
+            "p99": 505185226.0,
+            "p999": 505185226.0,
+            "sum": 3559391133.0
+          },
+          "unavailable": 0,
+          "zero": 0
+        },
+        "samples": 89
+      },
+      "window": [
+        2100,
+        6550
+      ],
+      "witnesses": {
+        "animation": 0,
+        "contact": 0,
+        "done": 0,
+        "hit": 1,
+        "lastspawn": 0,
+        "playing": 0,
+        "waited": 0
+      }
+    }
+  },
+  "unchanged": true
+}
