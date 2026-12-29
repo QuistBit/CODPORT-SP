@@ -1,0 +1,2554 @@
+{
+  "schema": "actor-client-reassembly-v2",
+  "status": "INSTRUMENTATION_AFFECTED",
+  "frames": [
+    {
+      "source": "7249d079217740c3594fdf28284d8aaada7063a2",
+      "trace_sha256": "680e3046e3e67263b594c61f19e29b82351defe0f10e19e012b62dd5b2cf6ae8",
+      "run": 616,
+      "trial": "damage-04-00",
+      "count": 4,
+      "frame": 80,
+      "time": 4200,
+      "death_frame": 79,
+      "tick_times": [
+        4150,
+        4200
+      ],
+      "wall_ms": 28.030900000000003,
+      "charged_ms": 6.2269000000000005,
+      "outside_ms": 21.804000000000002,
+      "functions": {
+        "CGFA4_CatalogPart": {
+          "calls": 46,
+          "sum_ms": 0.2111,
+          "self_ms": 0.0446
+        },
+        "CGFA4_AssembleParts": {
+          "calls": 4,
+          "sum_ms": 1.5614000000000001,
+          "self_ms": 1.4021000000000001
+        },
+        "CGFA4_Resource": {
+          "calls": 4,
+          "sum_ms": 2.3811,
+          "self_ms": 0.17120000000000002
+        },
+        "CGFA4_Entity": {
+          "calls": 4,
+          "sum_ms": 7.0288,
+          "self_ms": 0.0302
+        },
+        "CGFA4_Read": {
+          "calls": 7,
+          "sum_ms": 3.3000000000000003,
+          "self_ms": 0.030100000000000002
+        },
+        "CG_AddPacketEntities": {
+          "calls": 1,
+          "sum_ms": 7.1062,
+          "self_ms": 0.056900000000000006
+        },
+        "CG_DrawActiveFrame": {
+          "calls": 1,
+          "sum_ms": 8.9395,
+          "self_ms": 0.34140000000000004
+        },
+        "VfsDirTry": {
+          "calls": 14,
+          "sum_ms": 2.2831,
+          "self_ms": 2.2831
+        },
+        "FS_FOpenFileRead": {
+          "calls": 7,
+          "sum_ms": 2.9795000000000003,
+          "self_ms": 0.0896
+        },
+        "FS_FCloseFile": {
+          "calls": 7,
+          "sum_ms": 0.12990000000000002,
+          "self_ms": 0.1193
+        },
+        "FS_Read": {
+          "calls": 7,
+          "sum_ms": 0.13820000000000002,
+          "self_ms": 0.0047
+        },
+        "unzOpenCurrentFile": {
+          "calls": 7,
+          "sum_ms": 0.3063,
+          "self_ms": 0.3063
+        },
+        "VfsInflate": {
+          "calls": 7,
+          "sum_ms": 0.11510000000000001,
+          "self_ms": 0.11510000000000001
+        },
+        "C1AA14_Assemble": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_CopyRegisteredLod": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_CopySurfaces": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_Create": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_LoadLod": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA575_BuildLevels": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA575_Append": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_FreezePart": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_Compose": {
+          "calls": 4,
+          "sum_ms": 0.15480000000000002,
+          "self_ms": 0.1169
+        },
+        "C1AA14_Rebind": {
+          "calls": 4,
+          "sum_ms": 0.024200000000000003,
+          "self_ms": 0.024200000000000003
+        },
+        "C1AA14_ComposeBounds": {
+          "calls": 8,
+          "sum_ms": 0.027,
+          "self_ms": 0.027
+        },
+        "C1AA14_CaptureParts": {
+          "calls": 4,
+          "sum_ms": 0.4161,
+          "self_ms": 0.1105
+        },
+        "C1AA14_Seal": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_WeightProof": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "R_TryActorParts": {
+          "calls": 4,
+          "sum_ms": 0.16490000000000002,
+          "self_ms": 0.010100000000000001
+        },
+        "R_StoreActorParts": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "R_InitialActorParts": {
+          "calls": 4,
+          "sum_ms": 0.0603,
+          "self_ms": 0.0361
+        },
+        "r_actor_initial_capture": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "RE_RegisterCod1TurretActor": {
+          "calls": 4,
+          "sum_ms": 0.4907,
+          "self_ms": 0.1598
+        },
+        "R_LoadActorLod": {
+          "calls": 46,
+          "sum_ms": 0.0626,
+          "self_ms": 0.0626
+        },
+        "R_RegisteredActorPart": {
+          "calls": 46,
+          "sum_ms": 0.0161,
+          "self_ms": 0.0161
+        },
+        "R_DrawElements": {
+          "calls": 94,
+          "sum_ms": 1.8184,
+          "self_ms": 1.8184
+        }
+      },
+      "metrics": {
+        "cg_part_catalog_entries": 78,
+        "cg_part_catalog_names": 372,
+        "cg_part_catalog_reused": 23,
+        "cg_composed_parts": 23,
+        "cg_catalog_search": 4,
+        "cg_catalog_scan_limit": 22,
+        "cg_resource_cold": 4,
+        "cg_register_owner_sum": 818,
+        "cg_register_config_sum": 7022,
+        "cg_resource_registered": 4,
+        "cg_endpoint_submitted": 4,
+        "cg_clip_loads": 7,
+        "r_actor_view_requested": 22672,
+        "r_actor_view_ready": 22672,
+        "r_actor_rebound": 4,
+        "r_actor_surface_sets": 4,
+        "r_actor_draw_surfaces": 97,
+        "r_actor_pins": 23,
+        "r_actor_registration_parts": 23,
+        "r_actor_levels": 12
+      },
+      "registration_edges_full_window": [
+        {
+          "parent": "CGFA4_Resource",
+          "child": "RE_RegisterCod1TurretActor",
+          "calls": 5,
+          "sum_ms": 0.6665
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "C1AA14_ComposeBounds",
+          "calls": 10,
+          "sum_ms": 0.033800000000000004
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_TryActorParts",
+          "calls": 5,
+          "sum_ms": 0.2134
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_InitialActorParts",
+          "calls": 5,
+          "sum_ms": 0.08
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_LoadActorLod",
+          "calls": 56,
+          "sum_ms": 0.08310000000000001
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_RegisteredActorPart",
+          "calls": 56,
+          "sum_ms": 0.0222
+        }
+      ]
+    },
+    {
+      "source": "7249d079217740c3594fdf28284d8aaada7063a2",
+      "trace_sha256": "680e3046e3e67263b594c61f19e29b82351defe0f10e19e012b62dd5b2cf6ae8",
+      "run": 616,
+      "trial": "damage-04-00",
+      "count": 4,
+      "frame": 81,
+      "time": 4200,
+      "death_frame": 79,
+      "tick_times": [],
+      "wall_ms": 15.7475,
+      "charged_ms": 0.0,
+      "outside_ms": 15.7475,
+      "functions": {
+        "CGFA4_CatalogPart": {
+          "calls": 10,
+          "sum_ms": 0.0654,
+          "self_ms": 0.0125
+        },
+        "CGFA4_AssembleParts": {
+          "calls": 1,
+          "sum_ms": 0.3803,
+          "self_ms": 0.3451
+        },
+        "CGFA4_Resource": {
+          "calls": 4,
+          "sum_ms": 0.7694000000000001,
+          "self_ms": 0.16340000000000002
+        },
+        "CGFA4_Entity": {
+          "calls": 4,
+          "sum_ms": 0.9854,
+          "self_ms": 0.0173
+        },
+        "CGFA4_Read": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "CG_AddPacketEntities": {
+          "calls": 1,
+          "sum_ms": 1.0404,
+          "self_ms": 0.0378
+        },
+        "CG_DrawActiveFrame": {
+          "calls": 1,
+          "sum_ms": 2.8155,
+          "self_ms": 0.2485
+        },
+        "VfsDirTry": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "FS_FOpenFileRead": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "FS_FCloseFile": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "FS_Read": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "unzOpenCurrentFile": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "VfsInflate": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_Assemble": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_CopyRegisteredLod": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_CopySurfaces": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_Create": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_LoadLod": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA575_BuildLevels": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA575_Append": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_FreezePart": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_Compose": {
+          "calls": 1,
+          "sum_ms": 0.0477,
+          "self_ms": 0.0337
+        },
+        "C1AA14_Rebind": {
+          "calls": 1,
+          "sum_ms": 0.007500000000000001,
+          "self_ms": 0.007500000000000001
+        },
+        "C1AA14_ComposeBounds": {
+          "calls": 2,
+          "sum_ms": 0.0068000000000000005,
+          "self_ms": 0.0068000000000000005
+        },
+        "C1AA14_CaptureParts": {
+          "calls": 4,
+          "sum_ms": 0.5076,
+          "self_ms": 0.1502
+        },
+        "C1AA14_Seal": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_WeightProof": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "R_TryActorParts": {
+          "calls": 1,
+          "sum_ms": 0.0485,
+          "self_ms": 0.0008
+        },
+        "R_StoreActorParts": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "R_InitialActorParts": {
+          "calls": 1,
+          "sum_ms": 0.019700000000000002,
+          "self_ms": 0.0122
+        },
+        "r_actor_initial_capture": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "RE_RegisterCod1TurretActor": {
+          "calls": 1,
+          "sum_ms": 0.1758,
+          "self_ms": 0.0742
+        },
+        "R_LoadActorLod": {
+          "calls": 10,
+          "sum_ms": 0.0205,
+          "self_ms": 0.0205
+        },
+        "R_RegisteredActorPart": {
+          "calls": 10,
+          "sum_ms": 0.0061,
+          "self_ms": 0.0061
+        },
+        "R_DrawElements": {
+          "calls": 93,
+          "sum_ms": 2.5212000000000003,
+          "self_ms": 2.5212000000000003
+        }
+      },
+      "metrics": {
+        "cg_part_catalog_entries": 20,
+        "cg_part_catalog_names": 102,
+        "cg_part_catalog_reused": 5,
+        "cg_composed_parts": 5,
+        "cg_catalog_search": 1,
+        "cg_catalog_scan_limit": 8,
+        "cg_catalog_hits": 3,
+        "cg_resource_cold": 1,
+        "cg_register_owner_sum": 205,
+        "cg_register_config_sum": 1758,
+        "cg_resource_registered": 1,
+        "cg_endpoint_submitted": 4,
+        "r_actor_view_requested": 5668,
+        "r_actor_view_ready": 5668,
+        "r_actor_rebound": 1,
+        "r_actor_surface_sets": 4,
+        "r_actor_draw_surfaces": 95,
+        "r_actor_pins": 5,
+        "r_actor_registration_parts": 5,
+        "r_actor_levels": 3
+      },
+      "registration_edges_full_window": [
+        {
+          "parent": "CGFA4_Resource",
+          "child": "RE_RegisterCod1TurretActor",
+          "calls": 5,
+          "sum_ms": 0.6665
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "C1AA14_ComposeBounds",
+          "calls": 10,
+          "sum_ms": 0.033800000000000004
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_TryActorParts",
+          "calls": 5,
+          "sum_ms": 0.2134
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_InitialActorParts",
+          "calls": 5,
+          "sum_ms": 0.08
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_LoadActorLod",
+          "calls": 56,
+          "sum_ms": 0.08310000000000001
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_RegisteredActorPart",
+          "calls": 56,
+          "sum_ms": 0.0222
+        }
+      ]
+    },
+    {
+      "source": "7249d079217740c3594fdf28284d8aaada7063a2",
+      "trace_sha256": "ca16dc73096a08e5f166660ad9c980aed13012bbd48bbe8bcd5cce875dab60cb",
+      "run": 616,
+      "trial": "damage-16-00",
+      "count": 16,
+      "frame": 79,
+      "time": 4400,
+      "death_frame": 78,
+      "tick_times": [
+        4250,
+        4300,
+        4350,
+        4400
+      ],
+      "wall_ms": 76.81410000000001,
+      "charged_ms": 37.907000000000004,
+      "outside_ms": 38.9071,
+      "functions": {
+        "CGFA4_CatalogPart": {
+          "calls": 182,
+          "sum_ms": 0.9594,
+          "self_ms": 0.21780000000000002
+        },
+        "CGFA4_AssembleParts": {
+          "calls": 16,
+          "sum_ms": 4.2637,
+          "self_ms": 3.6653000000000002
+        },
+        "CGFA4_Resource": {
+          "calls": 16,
+          "sum_ms": 7.059,
+          "self_ms": 0.6284000000000001
+        },
+        "CGFA4_Entity": {
+          "calls": 16,
+          "sum_ms": 12.4145,
+          "self_ms": 0.1257
+        },
+        "CGFA4_Read": {
+          "calls": 8,
+          "sum_ms": 2.4532000000000003,
+          "self_ms": 0.045700000000000005
+        },
+        "CG_AddPacketEntities": {
+          "calls": 1,
+          "sum_ms": 12.600200000000001,
+          "self_ms": 0.1075
+        },
+        "CG_DrawActiveFrame": {
+          "calls": 1,
+          "sum_ms": 15.5212,
+          "self_ms": 0.18780000000000002
+        },
+        "VfsDirTry": {
+          "calls": 16,
+          "sum_ms": 0.9261,
+          "self_ms": 0.9261
+        },
+        "FS_FOpenFileRead": {
+          "calls": 8,
+          "sum_ms": 1.8467,
+          "self_ms": 0.07390000000000001
+        },
+        "FS_FCloseFile": {
+          "calls": 8,
+          "sum_ms": 0.16570000000000001,
+          "self_ms": 0.1515
+        },
+        "FS_Read": {
+          "calls": 8,
+          "sum_ms": 0.3587,
+          "self_ms": 0.0055000000000000005
+        },
+        "unzOpenCurrentFile": {
+          "calls": 8,
+          "sum_ms": 0.5195000000000001,
+          "self_ms": 0.5195000000000001
+        },
+        "VfsInflate": {
+          "calls": 8,
+          "sum_ms": 0.2959,
+          "self_ms": 0.2959
+        },
+        "C1AA14_Assemble": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_CopyRegisteredLod": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_CopySurfaces": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_Create": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_LoadLod": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA575_BuildLevels": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA575_Append": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_FreezePart": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_Compose": {
+          "calls": 16,
+          "sum_ms": 0.3614,
+          "self_ms": 0.21930000000000002
+        },
+        "C1AA14_Rebind": {
+          "calls": 16,
+          "sum_ms": 0.07880000000000001,
+          "self_ms": 0.07880000000000001
+        },
+        "C1AA14_ComposeBounds": {
+          "calls": 32,
+          "sum_ms": 0.08020000000000001,
+          "self_ms": 0.08020000000000001
+        },
+        "C1AA14_CaptureParts": {
+          "calls": 16,
+          "sum_ms": 1.6097000000000001,
+          "self_ms": 0.4166
+        },
+        "C1AA14_Seal": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_WeightProof": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "R_TryActorParts": {
+          "calls": 16,
+          "sum_ms": 0.37820000000000004,
+          "self_ms": 0.016800000000000002
+        },
+        "R_StoreActorParts": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "R_InitialActorParts": {
+          "calls": 16,
+          "sum_ms": 0.186,
+          "self_ms": 0.1072
+        },
+        "r_actor_initial_capture": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "RE_RegisterCod1TurretActor": {
+          "calls": 16,
+          "sum_ms": 1.5230000000000001,
+          "self_ms": 0.5881000000000001
+        },
+        "R_LoadActorLod": {
+          "calls": 182,
+          "sum_ms": 0.2396,
+          "self_ms": 0.2396
+        },
+        "R_RegisteredActorPart": {
+          "calls": 182,
+          "sum_ms": 0.0509,
+          "self_ms": 0.0509
+        },
+        "R_DrawElements": {
+          "calls": 315,
+          "sum_ms": 5.0639,
+          "self_ms": 5.0639
+        }
+      },
+      "metrics": {
+        "cg_part_catalog_entries": 624,
+        "cg_part_catalog_names": 3650,
+        "cg_part_catalog_reused": 91,
+        "cg_composed_parts": 91,
+        "cg_catalog_search": 16,
+        "cg_catalog_scan_limit": 376,
+        "cg_resource_cold": 16,
+        "cg_register_owner_sum": 3368,
+        "cg_register_config_sum": 22651,
+        "cg_resource_registered": 16,
+        "cg_endpoint_submitted": 16,
+        "cg_clip_loads": 8,
+        "r_actor_view_requested": 90688,
+        "r_actor_view_ready": 90688,
+        "r_actor_rebound": 16,
+        "r_actor_surface_sets": 16,
+        "r_actor_draw_surfaces": 419,
+        "r_actor_pins": 91,
+        "r_actor_registration_parts": 91,
+        "r_actor_levels": 48
+      },
+      "registration_edges_full_window": [
+        {
+          "parent": "CGFA4_Resource",
+          "child": "RE_RegisterCod1TurretActor",
+          "calls": 16,
+          "sum_ms": 1.5230000000000001
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "C1AA14_ComposeBounds",
+          "calls": 32,
+          "sum_ms": 0.08020000000000001
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_TryActorParts",
+          "calls": 16,
+          "sum_ms": 0.37820000000000004
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_InitialActorParts",
+          "calls": 16,
+          "sum_ms": 0.186
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_LoadActorLod",
+          "calls": 182,
+          "sum_ms": 0.2396
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_RegisteredActorPart",
+          "calls": 182,
+          "sum_ms": 0.0509
+        }
+      ]
+    },
+    {
+      "source": "7249d079217740c3594fdf28284d8aaada7063a2",
+      "trace_sha256": "bc92ad46961321d973ff86ba563298c59fa52d7a87730ca546c8460a9cbb856f",
+      "run": 616,
+      "trial": "damage-32-00",
+      "count": 32,
+      "frame": 46,
+      "time": 4300,
+      "death_frame": 45,
+      "tick_times": [
+        4150,
+        4200,
+        4250,
+        4300
+      ],
+      "wall_ms": 151.8283,
+      "charged_ms": 91.7799,
+      "outside_ms": 60.0484,
+      "functions": {
+        "CGFA4_CatalogPart": {
+          "calls": 366,
+          "sum_ms": 2.0500000000000003,
+          "self_ms": 0.5243
+        },
+        "CGFA4_AssembleParts": {
+          "calls": 31,
+          "sum_ms": 8.4402,
+          "self_ms": 7.226100000000001
+        },
+        "CGFA4_Resource": {
+          "calls": 32,
+          "sum_ms": 14.9015,
+          "self_ms": 1.3872
+        },
+        "CGFA4_Entity": {
+          "calls": 32,
+          "sum_ms": 23.1595,
+          "self_ms": 0.1028
+        },
+        "CGFA4_Read": {
+          "calls": 8,
+          "sum_ms": 2.5969,
+          "self_ms": 0.0436
+        },
+        "CG_AddPacketEntities": {
+          "calls": 1,
+          "sum_ms": 23.573700000000002,
+          "self_ms": 0.2049
+        },
+        "CG_DrawActiveFrame": {
+          "calls": 1,
+          "sum_ms": 35.5979,
+          "self_ms": 0.25520000000000004
+        },
+        "VfsDirTry": {
+          "calls": 16,
+          "sum_ms": 1.2493,
+          "self_ms": 1.2493
+        },
+        "FS_FOpenFileRead": {
+          "calls": 8,
+          "sum_ms": 2.1889000000000003,
+          "self_ms": 0.1066
+        },
+        "FS_FCloseFile": {
+          "calls": 8,
+          "sum_ms": 0.13470000000000001,
+          "self_ms": 0.12300000000000001
+        },
+        "FS_Read": {
+          "calls": 8,
+          "sum_ms": 0.19740000000000002,
+          "self_ms": 0.0055000000000000005
+        },
+        "unzOpenCurrentFile": {
+          "calls": 8,
+          "sum_ms": 0.5077,
+          "self_ms": 0.5077
+        },
+        "VfsInflate": {
+          "calls": 8,
+          "sum_ms": 0.1615,
+          "self_ms": 0.1615
+        },
+        "C1AA14_Assemble": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_CopyRegisteredLod": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_CopySurfaces": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_Create": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_LoadLod": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA575_BuildLevels": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA575_Append": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_FreezePart": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_Compose": {
+          "calls": 31,
+          "sum_ms": 1.069,
+          "self_ms": 0.7722
+        },
+        "C1AA14_Rebind": {
+          "calls": 31,
+          "sum_ms": 0.1603,
+          "self_ms": 0.1603
+        },
+        "C1AA14_ComposeBounds": {
+          "calls": 62,
+          "sum_ms": 0.1867,
+          "self_ms": 0.1867
+        },
+        "C1AA14_CaptureParts": {
+          "calls": 34,
+          "sum_ms": 3.8807,
+          "self_ms": 1.747
+        },
+        "C1AA14_Seal": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_WeightProof": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "R_TryActorParts": {
+          "calls": 31,
+          "sum_ms": 1.1017000000000001,
+          "self_ms": 0.0327
+        },
+        "R_StoreActorParts": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "R_InitialActorParts": {
+          "calls": 31,
+          "sum_ms": 0.9077000000000001,
+          "self_ms": 0.2179
+        },
+        "r_actor_initial_capture": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "RE_RegisterCod1TurretActor": {
+          "calls": 31,
+          "sum_ms": 3.7427,
+          "self_ms": 1.0539
+        },
+        "R_LoadActorLod": {
+          "calls": 366,
+          "sum_ms": 0.4097,
+          "self_ms": 0.4097
+        },
+        "R_RegisteredActorPart": {
+          "calls": 366,
+          "sum_ms": 0.083,
+          "self_ms": 0.083
+        },
+        "R_DrawElements": {
+          "calls": 596,
+          "sum_ms": 7.2755,
+          "self_ms": 7.2755
+        }
+      },
+      "metrics": {
+        "cg_part_catalog_entries": 1518,
+        "cg_part_catalog_names": 9158,
+        "cg_part_catalog_reused": 183,
+        "cg_composed_parts": 183,
+        "cg_catalog_search": 31,
+        "cg_catalog_scan_limit": 1426,
+        "cg_catalog_hits": 1,
+        "cg_resource_cold": 31,
+        "cg_register_owner_sum": 6758,
+        "cg_register_config_sum": 44547,
+        "cg_resource_registered": 31,
+        "cg_endpoint_submitted": 32,
+        "cg_clip_loads": 8,
+        "r_actor_view_requested": 175708,
+        "r_actor_view_ready": 175708,
+        "r_actor_rebound": 29,
+        "r_actor_surface_sets": 32,
+        "r_actor_draw_surfaces": 835,
+        "r_actor_pins": 183,
+        "r_actor_registration_parts": 183,
+        "r_actor_levels": 93
+      },
+      "registration_edges_full_window": [
+        {
+          "parent": "CGFA4_Resource",
+          "child": "RE_RegisterCod1TurretActor",
+          "calls": 44,
+          "sum_ms": 5.4935
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "C1AA14_ComposeBounds",
+          "calls": 88,
+          "sum_ms": 0.2536
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_TryActorParts",
+          "calls": 44,
+          "sum_ms": 1.4049
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_InitialActorParts",
+          "calls": 44,
+          "sum_ms": 1.5741
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_LoadActorLod",
+          "calls": 496,
+          "sum_ms": 0.5830000000000001
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_RegisteredActorPart",
+          "calls": 496,
+          "sum_ms": 0.11850000000000001
+        }
+      ]
+    },
+    {
+      "source": "7249d079217740c3594fdf28284d8aaada7063a2",
+      "trace_sha256": "bc92ad46961321d973ff86ba563298c59fa52d7a87730ca546c8460a9cbb856f",
+      "run": 616,
+      "trial": "damage-32-00",
+      "count": 32,
+      "frame": 48,
+      "time": 4700,
+      "death_frame": 45,
+      "tick_times": [
+        4550,
+        4600,
+        4650,
+        4700
+      ],
+      "wall_ms": 181.25220000000002,
+      "charged_ms": 138.0481,
+      "outside_ms": 43.204100000000004,
+      "functions": {
+        "CGFA4_CatalogPart": {
+          "calls": 130,
+          "sum_ms": 0.7203,
+          "self_ms": 0.1993
+        },
+        "CGFA4_AssembleParts": {
+          "calls": 13,
+          "sum_ms": 3.6641000000000004,
+          "self_ms": 3.27
+        },
+        "CGFA4_Resource": {
+          "calls": 32,
+          "sum_ms": 6.714700000000001,
+          "self_ms": 0.7608
+        },
+        "CGFA4_Entity": {
+          "calls": 32,
+          "sum_ms": 9.598600000000001,
+          "self_ms": 0.1521
+        },
+        "CGFA4_Read": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "CG_AddPacketEntities": {
+          "calls": 1,
+          "sum_ms": 9.766200000000001,
+          "self_ms": 0.10990000000000001
+        },
+        "CG_DrawActiveFrame": {
+          "calls": 1,
+          "sum_ms": 15.5046,
+          "self_ms": 0.2204
+        },
+        "VfsDirTry": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "FS_FOpenFileRead": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "FS_FCloseFile": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "FS_Read": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "unzOpenCurrentFile": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "VfsInflate": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_Assemble": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_CopyRegisteredLod": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_CopySurfaces": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_Create": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_LoadLod": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA575_BuildLevels": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA575_Append": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_FreezePart": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_Compose": {
+          "calls": 13,
+          "sum_ms": 0.29400000000000004,
+          "self_ms": 0.19310000000000002
+        },
+        "C1AA14_Rebind": {
+          "calls": 13,
+          "sum_ms": 0.059000000000000004,
+          "self_ms": 0.059000000000000004
+        },
+        "C1AA14_ComposeBounds": {
+          "calls": 26,
+          "sum_ms": 0.0669,
+          "self_ms": 0.0669
+        },
+        "C1AA14_CaptureParts": {
+          "calls": 34,
+          "sum_ms": 4.2521,
+          "self_ms": 1.5346
+        },
+        "C1AA14_Seal": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_WeightProof": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "R_TryActorParts": {
+          "calls": 13,
+          "sum_ms": 0.3032,
+          "self_ms": 0.0092
+        },
+        "R_StoreActorParts": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "R_InitialActorParts": {
+          "calls": 13,
+          "sum_ms": 0.6664,
+          "self_ms": 0.1051
+        },
+        "r_actor_initial_capture": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "RE_RegisterCod1TurretActor": {
+          "calls": 13,
+          "sum_ms": 1.7508000000000001,
+          "self_ms": 0.5055000000000001
+        },
+        "R_LoadActorLod": {
+          "calls": 130,
+          "sum_ms": 0.1733,
+          "self_ms": 0.1733
+        },
+        "R_RegisteredActorPart": {
+          "calls": 130,
+          "sum_ms": 0.035500000000000004,
+          "self_ms": 0.035500000000000004
+        },
+        "R_DrawElements": {
+          "calls": 573,
+          "sum_ms": 7.186100000000001,
+          "self_ms": 7.186100000000001
+        }
+      },
+      "metrics": {
+        "cg_part_catalog_entries": 628,
+        "cg_part_catalog_names": 3886,
+        "cg_part_catalog_reused": 65,
+        "cg_composed_parts": 65,
+        "cg_catalog_search": 13,
+        "cg_catalog_scan_limit": 884,
+        "cg_catalog_hits": 19,
+        "cg_resource_cold": 13,
+        "cg_register_owner_sum": 2876,
+        "cg_register_config_sum": 18967,
+        "cg_resource_registered": 13,
+        "cg_endpoint_submitted": 32,
+        "r_actor_view_requested": 73684,
+        "r_actor_view_ready": 73684,
+        "r_actor_rebound": 11,
+        "r_actor_surface_sets": 32,
+        "r_actor_draw_surfaces": 798,
+        "r_actor_pins": 65,
+        "r_actor_registration_parts": 65,
+        "r_actor_levels": 39
+      },
+      "registration_edges_full_window": [
+        {
+          "parent": "CGFA4_Resource",
+          "child": "RE_RegisterCod1TurretActor",
+          "calls": 44,
+          "sum_ms": 5.4935
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "C1AA14_ComposeBounds",
+          "calls": 88,
+          "sum_ms": 0.2536
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_TryActorParts",
+          "calls": 44,
+          "sum_ms": 1.4049
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_InitialActorParts",
+          "calls": 44,
+          "sum_ms": 1.5741
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_LoadActorLod",
+          "calls": 496,
+          "sum_ms": 0.5830000000000001
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_RegisteredActorPart",
+          "calls": 496,
+          "sum_ms": 0.11850000000000001
+        }
+      ]
+    },
+    {
+      "source": "489f8b7df731066278dc462c10381ae4c5143ab4",
+      "trace_sha256": "c78c62e2ea5d40bc528358fd29ad3dabd7adb962fdb1e1cb2a3dbef20bbb5a1a",
+      "run": 617,
+      "trial": "damage-04-00",
+      "count": 4,
+      "frame": 133,
+      "time": 4150,
+      "death_frame": 132,
+      "tick_times": [
+        4150
+      ],
+      "wall_ms": 26.337600000000002,
+      "charged_ms": 4.0516000000000005,
+      "outside_ms": 22.286,
+      "functions": {
+        "CGFA4_CatalogPart": {
+          "calls": 46,
+          "sum_ms": 0.27040000000000003,
+          "self_ms": 0.053700000000000005
+        },
+        "CGFA4_AssembleParts": {
+          "calls": 4,
+          "sum_ms": 1.2704,
+          "self_ms": 1.1087
+        },
+        "CGFA4_Resource": {
+          "calls": 4,
+          "sum_ms": 2.1362,
+          "self_ms": 0.1437
+        },
+        "CGFA4_Entity": {
+          "calls": 4,
+          "sum_ms": 5.5486,
+          "self_ms": 0.0658
+        },
+        "CGFA4_Read": {
+          "calls": 7,
+          "sum_ms": 1.9518000000000002,
+          "self_ms": 0.0298
+        },
+        "CG_AddPacketEntities": {
+          "calls": 1,
+          "sum_ms": 5.6562,
+          "self_ms": 0.0845
+        },
+        "CG_DrawActiveFrame": {
+          "calls": 1,
+          "sum_ms": 7.4888,
+          "self_ms": 0.2268
+        },
+        "VfsDirTry": {
+          "calls": 14,
+          "sum_ms": 0.9046000000000001,
+          "self_ms": 0.9046000000000001
+        },
+        "FS_FOpenFileRead": {
+          "calls": 7,
+          "sum_ms": 1.6383,
+          "self_ms": 0.0736
+        },
+        "FS_FCloseFile": {
+          "calls": 7,
+          "sum_ms": 0.12660000000000002,
+          "self_ms": 0.116
+        },
+        "FS_Read": {
+          "calls": 7,
+          "sum_ms": 0.1376,
+          "self_ms": 0.004200000000000001
+        },
+        "unzOpenCurrentFile": {
+          "calls": 7,
+          "sum_ms": 0.3513,
+          "self_ms": 0.3513
+        },
+        "VfsInflate": {
+          "calls": 7,
+          "sum_ms": 0.1148,
+          "self_ms": 0.1148
+        },
+        "C1AA14_Assemble": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_CopyRegisteredLod": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_CopySurfaces": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_Create": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_LoadLod": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA575_BuildLevels": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA575_Append": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_FreezePart": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_Compose": {
+          "calls": 4,
+          "sum_ms": 0.1734,
+          "self_ms": 0.12560000000000002
+        },
+        "C1AA14_Rebind": {
+          "calls": 4,
+          "sum_ms": 0.029500000000000002,
+          "self_ms": 0.029500000000000002
+        },
+        "C1AA14_ComposeBounds": {
+          "calls": 8,
+          "sum_ms": 0.0287,
+          "self_ms": 0.0287
+        },
+        "C1AA14_CaptureParts": {
+          "calls": 4,
+          "sum_ms": 0.5298,
+          "self_ms": 0.16740000000000002
+        },
+        "C1AA14_Seal": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_WeightProof": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "R_TryActorParts": {
+          "calls": 4,
+          "sum_ms": 0.18330000000000002,
+          "self_ms": 0.0099
+        },
+        "R_StoreActorParts": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "R_InitialActorParts": {
+          "calls": 4,
+          "sum_ms": 0.0716,
+          "self_ms": 0.042100000000000005
+        },
+        "r_actor_initial_capture": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "RE_RegisterCod1TurretActor": {
+          "calls": 4,
+          "sum_ms": 0.5318,
+          "self_ms": 0.1598
+        },
+        "R_LoadActorLod": {
+          "calls": 46,
+          "sum_ms": 0.07150000000000001,
+          "self_ms": 0.07150000000000001
+        },
+        "R_RegisteredActorPart": {
+          "calls": 46,
+          "sum_ms": 0.016900000000000002,
+          "self_ms": 0.016900000000000002
+        },
+        "R_DrawElements": {
+          "calls": 94,
+          "sum_ms": 2.5791,
+          "self_ms": 2.5791
+        }
+      },
+      "metrics": {
+        "cg_part_catalog_entries": 78,
+        "cg_part_catalog_names": 372,
+        "cg_part_catalog_reused": 23,
+        "cg_composed_parts": 23,
+        "cg_catalog_search": 4,
+        "cg_catalog_scan_limit": 22,
+        "cg_resource_cold": 4,
+        "cg_register_owner_sum": 818,
+        "cg_register_config_sum": 7022,
+        "cg_resource_registered": 4,
+        "cg_endpoint_submitted": 4,
+        "cg_clip_loads": 7,
+        "r_actor_view_requested": 22672,
+        "r_actor_view_ready": 22672,
+        "r_actor_rebound": 4,
+        "r_actor_surface_sets": 4,
+        "r_actor_draw_surfaces": 97,
+        "r_actor_pins": 23,
+        "r_actor_registration_parts": 23,
+        "r_actor_levels": 12
+      },
+      "registration_edges_full_window": [
+        {
+          "parent": "CGFA4_Resource",
+          "child": "RE_RegisterCod1TurretActor",
+          "calls": 5,
+          "sum_ms": 0.6935
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "C1AA14_ComposeBounds",
+          "calls": 10,
+          "sum_ms": 0.037700000000000004
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_TryActorParts",
+          "calls": 5,
+          "sum_ms": 0.2354
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_InitialActorParts",
+          "calls": 5,
+          "sum_ms": 0.093
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_LoadActorLod",
+          "calls": 56,
+          "sum_ms": 0.097
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_RegisteredActorPart",
+          "calls": 56,
+          "sum_ms": 0.0228
+        }
+      ]
+    },
+    {
+      "source": "489f8b7df731066278dc462c10381ae4c5143ab4",
+      "trace_sha256": "c78c62e2ea5d40bc528358fd29ad3dabd7adb962fdb1e1cb2a3dbef20bbb5a1a",
+      "run": 617,
+      "trial": "damage-04-00",
+      "count": 4,
+      "frame": 134,
+      "time": 4200,
+      "death_frame": 132,
+      "tick_times": [
+        4200
+      ],
+      "wall_ms": 21.6185,
+      "charged_ms": 4.2178,
+      "outside_ms": 17.4007,
+      "functions": {
+        "CGFA4_CatalogPart": {
+          "calls": 10,
+          "sum_ms": 0.07780000000000001,
+          "self_ms": 0.0152
+        },
+        "CGFA4_AssembleParts": {
+          "calls": 1,
+          "sum_ms": 0.31770000000000004,
+          "self_ms": 0.2756
+        },
+        "CGFA4_Resource": {
+          "calls": 4,
+          "sum_ms": 0.7246,
+          "self_ms": 0.1832
+        },
+        "CGFA4_Entity": {
+          "calls": 4,
+          "sum_ms": 1.3312000000000002,
+          "self_ms": 0.0332
+        },
+        "CGFA4_Read": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "CG_AddPacketEntities": {
+          "calls": 1,
+          "sum_ms": 1.3906,
+          "self_ms": 0.044500000000000005
+        },
+        "CG_DrawActiveFrame": {
+          "calls": 1,
+          "sum_ms": 3.0512,
+          "self_ms": 0.23070000000000002
+        },
+        "VfsDirTry": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "FS_FOpenFileRead": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "FS_FCloseFile": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "FS_Read": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "unzOpenCurrentFile": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "VfsInflate": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_Assemble": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_CopyRegisteredLod": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_CopySurfaces": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_Create": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_LoadLod": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA575_BuildLevels": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA575_Append": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_FreezePart": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_Compose": {
+          "calls": 1,
+          "sum_ms": 0.0502,
+          "self_ms": 0.0363
+        },
+        "C1AA14_Rebind": {
+          "calls": 1,
+          "sum_ms": 0.0089,
+          "self_ms": 0.0089
+        },
+        "C1AA14_ComposeBounds": {
+          "calls": 2,
+          "sum_ms": 0.009000000000000001,
+          "self_ms": 0.009000000000000001
+        },
+        "C1AA14_CaptureParts": {
+          "calls": 4,
+          "sum_ms": 0.5352,
+          "self_ms": 0.1495
+        },
+        "C1AA14_Seal": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_WeightProof": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "R_TryActorParts": {
+          "calls": 1,
+          "sum_ms": 0.0521,
+          "self_ms": 0.0019
+        },
+        "R_StoreActorParts": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "R_InitialActorParts": {
+          "calls": 1,
+          "sum_ms": 0.021400000000000002,
+          "self_ms": 0.0125
+        },
+        "r_actor_initial_capture": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "RE_RegisterCod1TurretActor": {
+          "calls": 1,
+          "sum_ms": 0.1617,
+          "self_ms": 0.0478
+        },
+        "R_LoadActorLod": {
+          "calls": 10,
+          "sum_ms": 0.025500000000000002,
+          "self_ms": 0.025500000000000002
+        },
+        "R_RegisteredActorPart": {
+          "calls": 10,
+          "sum_ms": 0.0059,
+          "self_ms": 0.0059
+        },
+        "R_DrawElements": {
+          "calls": 93,
+          "sum_ms": 2.6295,
+          "self_ms": 2.6295
+        }
+      },
+      "metrics": {
+        "cg_part_catalog_entries": 20,
+        "cg_part_catalog_names": 102,
+        "cg_part_catalog_reused": 5,
+        "cg_composed_parts": 5,
+        "cg_catalog_search": 1,
+        "cg_catalog_scan_limit": 8,
+        "cg_catalog_hits": 3,
+        "cg_resource_cold": 1,
+        "cg_register_owner_sum": 205,
+        "cg_register_config_sum": 1758,
+        "cg_resource_registered": 1,
+        "cg_endpoint_submitted": 4,
+        "r_actor_view_requested": 5668,
+        "r_actor_view_ready": 5668,
+        "r_actor_rebound": 1,
+        "r_actor_surface_sets": 4,
+        "r_actor_draw_surfaces": 95,
+        "r_actor_pins": 5,
+        "r_actor_registration_parts": 5,
+        "r_actor_levels": 3
+      },
+      "registration_edges_full_window": [
+        {
+          "parent": "CGFA4_Resource",
+          "child": "RE_RegisterCod1TurretActor",
+          "calls": 5,
+          "sum_ms": 0.6935
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "C1AA14_ComposeBounds",
+          "calls": 10,
+          "sum_ms": 0.037700000000000004
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_TryActorParts",
+          "calls": 5,
+          "sum_ms": 0.2354
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_InitialActorParts",
+          "calls": 5,
+          "sum_ms": 0.093
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_LoadActorLod",
+          "calls": 56,
+          "sum_ms": 0.097
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_RegisteredActorPart",
+          "calls": 56,
+          "sum_ms": 0.0228
+        }
+      ]
+    },
+    {
+      "source": "489f8b7df731066278dc462c10381ae4c5143ab4",
+      "trace_sha256": "7f3a43c3d79824ecf595e5cc3e0393691c85e5110a6922acbf222e2defb1c0e4",
+      "run": 617,
+      "trial": "damage-16-00",
+      "count": 16,
+      "frame": 74,
+      "time": 4450,
+      "death_frame": 73,
+      "tick_times": [
+        4300,
+        4350,
+        4400,
+        4450
+      ],
+      "wall_ms": 79.3086,
+      "charged_ms": 39.113600000000005,
+      "outside_ms": 40.195,
+      "functions": {
+        "CGFA4_CatalogPart": {
+          "calls": 182,
+          "sum_ms": 1.0887,
+          "self_ms": 0.268
+        },
+        "CGFA4_AssembleParts": {
+          "calls": 16,
+          "sum_ms": 8.0279,
+          "self_ms": 7.373900000000001
+        },
+        "CGFA4_Resource": {
+          "calls": 16,
+          "sum_ms": 11.2125,
+          "self_ms": 0.6931
+        },
+        "CGFA4_Entity": {
+          "calls": 16,
+          "sum_ms": 17.2334,
+          "self_ms": 0.11660000000000001
+        },
+        "CGFA4_Read": {
+          "calls": 8,
+          "sum_ms": 3.0267,
+          "self_ms": 0.0422
+        },
+        "CG_AddPacketEntities": {
+          "calls": 1,
+          "sum_ms": 17.4749,
+          "self_ms": 0.14
+        },
+        "CG_DrawActiveFrame": {
+          "calls": 1,
+          "sum_ms": 21.145500000000002,
+          "self_ms": 0.2843
+        },
+        "VfsDirTry": {
+          "calls": 16,
+          "sum_ms": 1.2534,
+          "self_ms": 1.2534
+        },
+        "FS_FOpenFileRead": {
+          "calls": 8,
+          "sum_ms": 2.5831,
+          "self_ms": 0.1184
+        },
+        "FS_FCloseFile": {
+          "calls": 8,
+          "sum_ms": 0.1738,
+          "self_ms": 0.1589
+        },
+        "FS_Read": {
+          "calls": 8,
+          "sum_ms": 0.2003,
+          "self_ms": 0.0059
+        },
+        "unzOpenCurrentFile": {
+          "calls": 8,
+          "sum_ms": 0.6195,
+          "self_ms": 0.6195
+        },
+        "VfsInflate": {
+          "calls": 8,
+          "sum_ms": 0.16440000000000002,
+          "self_ms": 0.16440000000000002
+        },
+        "C1AA14_Assemble": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_CopyRegisteredLod": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_CopySurfaces": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_Create": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_LoadLod": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA575_BuildLevels": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA575_Append": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_FreezePart": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_Compose": {
+          "calls": 16,
+          "sum_ms": 0.4778,
+          "self_ms": 0.3296
+        },
+        "C1AA14_Rebind": {
+          "calls": 16,
+          "sum_ms": 0.10640000000000001,
+          "self_ms": 0.10640000000000001
+        },
+        "C1AA14_ComposeBounds": {
+          "calls": 32,
+          "sum_ms": 0.1316,
+          "self_ms": 0.1316
+        },
+        "C1AA14_CaptureParts": {
+          "calls": 16,
+          "sum_ms": 2.0101,
+          "self_ms": 0.5756
+        },
+        "C1AA14_Seal": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_WeightProof": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "R_TryActorParts": {
+          "calls": 16,
+          "sum_ms": 0.49620000000000003,
+          "self_ms": 0.0184
+        },
+        "R_StoreActorParts": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "R_InitialActorParts": {
+          "calls": 16,
+          "sum_ms": 0.2242,
+          "self_ms": 0.1178
+        },
+        "r_actor_initial_capture": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "RE_RegisterCod1TurretActor": {
+          "calls": 16,
+          "sum_ms": 1.7626000000000002,
+          "self_ms": 0.6183000000000001
+        },
+        "R_LoadActorLod": {
+          "calls": 182,
+          "sum_ms": 0.24150000000000002,
+          "self_ms": 0.24150000000000002
+        },
+        "R_RegisteredActorPart": {
+          "calls": 182,
+          "sum_ms": 0.050800000000000005,
+          "self_ms": 0.050800000000000005
+        },
+        "R_DrawElements": {
+          "calls": 315,
+          "sum_ms": 4.8302000000000005,
+          "self_ms": 4.8302000000000005
+        }
+      },
+      "metrics": {
+        "cg_part_catalog_entries": 624,
+        "cg_part_catalog_names": 3650,
+        "cg_part_catalog_reused": 91,
+        "cg_composed_parts": 91,
+        "cg_catalog_search": 16,
+        "cg_catalog_scan_limit": 376,
+        "cg_resource_cold": 16,
+        "cg_register_owner_sum": 3368,
+        "cg_register_config_sum": 22651,
+        "cg_resource_registered": 16,
+        "cg_endpoint_submitted": 16,
+        "cg_clip_loads": 8,
+        "r_actor_view_requested": 90688,
+        "r_actor_view_ready": 90688,
+        "r_actor_rebound": 16,
+        "r_actor_surface_sets": 16,
+        "r_actor_draw_surfaces": 419,
+        "r_actor_pins": 91,
+        "r_actor_registration_parts": 91,
+        "r_actor_levels": 48
+      },
+      "registration_edges_full_window": [
+        {
+          "parent": "CGFA4_Resource",
+          "child": "RE_RegisterCod1TurretActor",
+          "calls": 16,
+          "sum_ms": 1.7626000000000002
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "C1AA14_ComposeBounds",
+          "calls": 32,
+          "sum_ms": 0.1316
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_TryActorParts",
+          "calls": 16,
+          "sum_ms": 0.49620000000000003
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_InitialActorParts",
+          "calls": 16,
+          "sum_ms": 0.2242
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_LoadActorLod",
+          "calls": 182,
+          "sum_ms": 0.24150000000000002
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_RegisteredActorPart",
+          "calls": 182,
+          "sum_ms": 0.050800000000000005
+        }
+      ]
+    },
+    {
+      "source": "489f8b7df731066278dc462c10381ae4c5143ab4",
+      "trace_sha256": "e2aed6d4ac73e3161ffad5e5893b00faa9fddffa92349417a68f71468c160fd7",
+      "run": 617,
+      "trial": "damage-32-00",
+      "count": 32,
+      "frame": 49,
+      "time": 4300,
+      "death_frame": 48,
+      "tick_times": [
+        4150,
+        4200,
+        4250,
+        4300
+      ],
+      "wall_ms": 152.6976,
+      "charged_ms": 89.5296,
+      "outside_ms": 63.168000000000006,
+      "functions": {
+        "CGFA4_CatalogPart": {
+          "calls": 366,
+          "sum_ms": 2.3395,
+          "self_ms": 0.5144000000000001
+        },
+        "CGFA4_AssembleParts": {
+          "calls": 31,
+          "sum_ms": 9.5206,
+          "self_ms": 8.1925
+        },
+        "CGFA4_Resource": {
+          "calls": 32,
+          "sum_ms": 16.4459,
+          "self_ms": 1.6058000000000001
+        },
+        "CGFA4_Entity": {
+          "calls": 32,
+          "sum_ms": 24.695700000000002,
+          "self_ms": 0.127
+        },
+        "CGFA4_Read": {
+          "calls": 8,
+          "sum_ms": 2.4543,
+          "self_ms": 0.0466
+        },
+        "CG_AddPacketEntities": {
+          "calls": 1,
+          "sum_ms": 25.049500000000002,
+          "self_ms": 0.18960000000000002
+        },
+        "CG_DrawActiveFrame": {
+          "calls": 1,
+          "sum_ms": 35.6666,
+          "self_ms": 0.23550000000000001
+        },
+        "VfsDirTry": {
+          "calls": 16,
+          "sum_ms": 1.1022,
+          "self_ms": 1.1022
+        },
+        "FS_FOpenFileRead": {
+          "calls": 8,
+          "sum_ms": 2.0181,
+          "self_ms": 0.0912
+        },
+        "FS_FCloseFile": {
+          "calls": 8,
+          "sum_ms": 0.1456,
+          "self_ms": 0.13440000000000002
+        },
+        "FS_Read": {
+          "calls": 8,
+          "sum_ms": 0.1998,
+          "self_ms": 0.0048000000000000004
+        },
+        "unzOpenCurrentFile": {
+          "calls": 8,
+          "sum_ms": 0.4929,
+          "self_ms": 0.4929
+        },
+        "VfsInflate": {
+          "calls": 8,
+          "sum_ms": 0.167,
+          "self_ms": 0.167
+        },
+        "C1AA14_Assemble": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_CopyRegisteredLod": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_CopySurfaces": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_Create": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_LoadLod": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA575_BuildLevels": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA575_Append": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_FreezePart": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_Compose": {
+          "calls": 31,
+          "sum_ms": 0.73,
+          "self_ms": 0.44880000000000003
+        },
+        "C1AA14_Rebind": {
+          "calls": 31,
+          "sum_ms": 0.1568,
+          "self_ms": 0.1568
+        },
+        "C1AA14_ComposeBounds": {
+          "calls": 62,
+          "sum_ms": 0.1894,
+          "self_ms": 0.1894
+        },
+        "C1AA14_CaptureParts": {
+          "calls": 34,
+          "sum_ms": 4.3702000000000005,
+          "self_ms": 1.5689000000000002
+        },
+        "C1AA14_Seal": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_WeightProof": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "R_TryActorParts": {
+          "calls": 31,
+          "sum_ms": 0.7643000000000001,
+          "self_ms": 0.034300000000000004
+        },
+        "R_StoreActorParts": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "R_InitialActorParts": {
+          "calls": 31,
+          "sum_ms": 0.9783000000000001,
+          "self_ms": 0.2659
+        },
+        "r_actor_initial_capture": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "RE_RegisterCod1TurretActor": {
+          "calls": 31,
+          "sum_ms": 3.7920000000000003,
+          "self_ms": 1.31
+        },
+        "R_LoadActorLod": {
+          "calls": 366,
+          "sum_ms": 0.4329,
+          "self_ms": 0.4329
+        },
+        "R_RegisteredActorPart": {
+          "calls": 366,
+          "sum_ms": 0.11710000000000001,
+          "self_ms": 0.11710000000000001
+        },
+        "R_DrawElements": {
+          "calls": 596,
+          "sum_ms": 6.3647,
+          "self_ms": 6.3647
+        }
+      },
+      "metrics": {
+        "cg_part_catalog_entries": 1518,
+        "cg_part_catalog_names": 9158,
+        "cg_part_catalog_reused": 183,
+        "cg_composed_parts": 183,
+        "cg_catalog_search": 31,
+        "cg_catalog_scan_limit": 1426,
+        "cg_catalog_hits": 1,
+        "cg_resource_cold": 31,
+        "cg_register_owner_sum": 6758,
+        "cg_register_config_sum": 44547,
+        "cg_resource_registered": 31,
+        "cg_endpoint_submitted": 32,
+        "cg_clip_loads": 8,
+        "r_actor_view_requested": 175708,
+        "r_actor_view_ready": 175708,
+        "r_actor_rebound": 29,
+        "r_actor_surface_sets": 32,
+        "r_actor_draw_surfaces": 835,
+        "r_actor_pins": 183,
+        "r_actor_registration_parts": 183,
+        "r_actor_levels": 93
+      },
+      "registration_edges_full_window": [
+        {
+          "parent": "CGFA4_Resource",
+          "child": "RE_RegisterCod1TurretActor",
+          "calls": 44,
+          "sum_ms": 5.7127
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "C1AA14_ComposeBounds",
+          "calls": 88,
+          "sum_ms": 0.27290000000000003
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_TryActorParts",
+          "calls": 44,
+          "sum_ms": 1.106
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_InitialActorParts",
+          "calls": 44,
+          "sum_ms": 1.6004
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_LoadActorLod",
+          "calls": 496,
+          "sum_ms": 0.6188
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_RegisteredActorPart",
+          "calls": 496,
+          "sum_ms": 0.1648
+        }
+      ]
+    },
+    {
+      "source": "489f8b7df731066278dc462c10381ae4c5143ab4",
+      "trace_sha256": "e2aed6d4ac73e3161ffad5e5893b00faa9fddffa92349417a68f71468c160fd7",
+      "run": 617,
+      "trial": "damage-32-00",
+      "count": 32,
+      "frame": 51,
+      "time": 4600,
+      "death_frame": 48,
+      "tick_times": [
+        4500,
+        4550,
+        4600
+      ],
+      "wall_ms": 144.809,
+      "charged_ms": 98.89410000000001,
+      "outside_ms": 45.9149,
+      "functions": {
+        "CGFA4_CatalogPart": {
+          "calls": 130,
+          "sum_ms": 0.9914000000000001,
+          "self_ms": 0.2462
+        },
+        "CGFA4_AssembleParts": {
+          "calls": 13,
+          "sum_ms": 3.9464,
+          "self_ms": 3.4234
+        },
+        "CGFA4_Resource": {
+          "calls": 32,
+          "sum_ms": 7.5926,
+          "self_ms": 0.9872000000000001
+        },
+        "CGFA4_Entity": {
+          "calls": 32,
+          "sum_ms": 11.1684,
+          "self_ms": 0.1917
+        },
+        "CGFA4_Read": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "CG_AddPacketEntities": {
+          "calls": 1,
+          "sum_ms": 11.4208,
+          "self_ms": 0.1477
+        },
+        "CG_DrawActiveFrame": {
+          "calls": 1,
+          "sum_ms": 18.0242,
+          "self_ms": 0.21730000000000002
+        },
+        "VfsDirTry": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "FS_FOpenFileRead": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "FS_FCloseFile": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "FS_Read": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "unzOpenCurrentFile": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "VfsInflate": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_Assemble": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_CopyRegisteredLod": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_CopySurfaces": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_Create": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_LoadLod": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA575_BuildLevels": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA575_Append": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_FreezePart": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_Compose": {
+          "calls": 13,
+          "sum_ms": 0.3296,
+          "self_ms": 0.2058
+        },
+        "C1AA14_Rebind": {
+          "calls": 13,
+          "sum_ms": 0.0637,
+          "self_ms": 0.0637
+        },
+        "C1AA14_ComposeBounds": {
+          "calls": 26,
+          "sum_ms": 0.0835,
+          "self_ms": 0.0835
+        },
+        "C1AA14_CaptureParts": {
+          "calls": 34,
+          "sum_ms": 4.8842,
+          "self_ms": 1.4792
+        },
+        "C1AA14_Seal": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "C1AA14_WeightProof": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "R_TryActorParts": {
+          "calls": 13,
+          "sum_ms": 0.3417,
+          "self_ms": 0.012100000000000001
+        },
+        "R_StoreActorParts": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "R_InitialActorParts": {
+          "calls": 13,
+          "sum_ms": 0.6221,
+          "self_ms": 0.1226
+        },
+        "r_actor_initial_capture": {
+          "calls": 0,
+          "sum_ms": 0.0,
+          "self_ms": 0.0
+        },
+        "RE_RegisterCod1TurretActor": {
+          "calls": 13,
+          "sum_ms": 1.9207,
+          "self_ms": 0.6398
+        },
+        "R_LoadActorLod": {
+          "calls": 130,
+          "sum_ms": 0.1859,
+          "self_ms": 0.1859
+        },
+        "R_RegisteredActorPart": {
+          "calls": 130,
+          "sum_ms": 0.0477,
+          "self_ms": 0.0477
+        },
+        "R_DrawElements": {
+          "calls": 573,
+          "sum_ms": 7.738,
+          "self_ms": 7.738
+        }
+      },
+      "metrics": {
+        "cg_part_catalog_entries": 628,
+        "cg_part_catalog_names": 3886,
+        "cg_part_catalog_reused": 65,
+        "cg_composed_parts": 65,
+        "cg_catalog_search": 13,
+        "cg_catalog_scan_limit": 884,
+        "cg_catalog_hits": 19,
+        "cg_resource_cold": 13,
+        "cg_register_owner_sum": 2876,
+        "cg_register_config_sum": 18967,
+        "cg_resource_registered": 13,
+        "cg_endpoint_submitted": 32,
+        "r_actor_view_requested": 73684,
+        "r_actor_view_ready": 73684,
+        "r_actor_rebound": 11,
+        "r_actor_surface_sets": 32,
+        "r_actor_draw_surfaces": 798,
+        "r_actor_pins": 65,
+        "r_actor_registration_parts": 65,
+        "r_actor_levels": 39
+      },
+      "registration_edges_full_window": [
+        {
+          "parent": "CGFA4_Resource",
+          "child": "RE_RegisterCod1TurretActor",
+          "calls": 44,
+          "sum_ms": 5.7127
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "C1AA14_ComposeBounds",
+          "calls": 88,
+          "sum_ms": 0.27290000000000003
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_TryActorParts",
+          "calls": 44,
+          "sum_ms": 1.106
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_InitialActorParts",
+          "calls": 44,
+          "sum_ms": 1.6004
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_LoadActorLod",
+          "calls": 496,
+          "sum_ms": 0.6188
+        },
+        {
+          "parent": "RE_RegisterCod1TurretActor",
+          "child": "R_RegisteredActorPart",
+          "calls": 496,
+          "sum_ms": 0.1648
+        }
+      ]
+    }
+  ]
+}

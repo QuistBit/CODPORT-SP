@@ -2,6 +2,7 @@
 
 Экспериментальная ветка содержит измерения до принятия изменений в основной цикл.
 
+- [Проверки владельцев в выражениях GSC и периодические пики follow 16](2026-12-29-results-expressions/README.md)
 - [Владельцы задач при возврате из INIT](2026-12-29-placed-readers/README.md)
 - [Запуск Red Square и задачи размещённых NPC](2026-12-29-placed-actors/README.md)
 - [Чтение GSC и порядок событий Pathfinder](2026-12-29-campaign-gsc/README.md)
