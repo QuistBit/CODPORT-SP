@@ -126,6 +126,36 @@ int main(void) {
     }
     CHECK(records==2+COD1_FX_TRACE_LIMIT && glState.currenttmu==1);
     CHECK(glState.currenttextures[0]==42 && glState.currenttextures[1]==999);
+    /* The menu may see a material before the selected live particle.
+     * Verify the original key, then opt in to distinct colour ranges. */
+    R_Cod1FxTraceInit();
+    records=0;
+    COD1_FX_TRACE_DRAW(&stage,0,1);
+    seen=reads;
+    tess.svars.colors[1][3]=231;
+    COD1_FX_TRACE_DRAW(&stage,0,1);
+    CHECK(records==1 && reads==seen);
+    control.integer=2;
+    COD1_FX_TRACE_DRAW(&stage,0,1);
+    CHECK(records==2 && reads>seen && strstr(last,"vertexAlpha=0..231"));
+    seen=reads;
+    COD1_FX_TRACE_DRAW(&stage,0,1);
+    CHECK(records==2 && seen==reads);
+    tess.svars.colors[0][1]=61;
+    COD1_FX_TRACE_DRAW(&stage,0,1);
+    CHECK(records==3 && strstr(last,"rgb=200,61,0"));
+    tess.svars.colors[0][1]=0;
+    tess.svars.colors[1][3]=128;
+    seen=reads;
+    COD1_FX_TRACE_DRAW(&stage,0,1);
+    CHECK(records==3 && seen==reads);
+    for(i=0;i<1024;i++){
+        tess.svars.colors[0][0]=(byte)(i>>8);
+        tess.svars.colors[1][3]=(byte)i;
+        COD1_FX_TRACE_DRAW(&stage,0,1);
+    }
+    CHECK(records==COD1_FX_TRACE_LIMIT && glState.currenttmu==1 && glState.currenttextures[1]==999);
+    control.integer=1;
     R_Cod1FxTraceInit();
     qglGetTexLevelParameteriv=NULL;
     seen=reads;

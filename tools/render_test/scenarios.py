@@ -7,6 +7,7 @@ import zipfile
 
 import catalog
 import inventory
+import fx_clock_trace
 from evidence import events, measure, digest
 import run
 
@@ -240,6 +241,10 @@ def execute(args):
         raise ValueError("a positive timeout is required")
     if args.software and not (port/"opengl32.dll").is_file():
         raise ValueError("--software needs the tester's opengl32.dll in --port")
+    shader = getattr(args, "fx_trace", None)
+    height = getattr(args, "fx_height", None)
+    if height is not None and shader is None:
+        raise ValueError("--fx-height requires --fx-trace")
     rules = weapon_rules(game) if args.mode == "pickup" else {}
     if args.handheld and not rules:
         raise ValueError("--handheld requires the pickup mode and installed SP weapons")
@@ -259,6 +264,8 @@ def execute(args):
         for i, row in enumerate(rows):
             folder = out/f"{size[0]}x{size[1]}"/f"{i:04}"
             cmd = run.command(args, folder, size, scenario=(MODES[args.mode][0], row.name))
+            if shader is not None:
+                cmd = fx_clock_trace.enable(cmd, args.mode, shader, height)
             tests.append((row, size, folder, cmd))
     print(f"{len(tests)} local processes, {len(tests)*6} frames", flush=True)
     if args.dry_run:
@@ -269,6 +276,8 @@ def execute(args):
     manifest = dict(schema="render_test_scenario_v1", mode=args.mode, port=inputs,
                     archives=original, subjects=[r.name for r in rows], resolutions=sizes,
                     tga=args.tga, software=args.software, results=[])
+    if shader is not None:
+        manifest.update(fx_trace=shader, fx_height=height)
     if args.software:
         manifest["driver"] = digest((port/"opengl32.dll").read_bytes())
     run.store(out/"scenarios.json", manifest)
@@ -282,6 +291,13 @@ def execute(args):
             meta = run.run_child(args, folder, cmd, args.timeout)
             try:
                 entry = inspect(home, row, args.mode, size, args.tga)
+                if shader is not None:
+                    trace = fx_clock_trace.collect((home/"console.log").read_text("latin1"),
+                                                   row, entry["shots"], shader, height)
+                    entry["fx_trace"] = trace
+                    entry["errors"].extend(trace["errors"])
+                    entry["warnings"].extend(trace["warnings"])
+                    entry["complete"] = not entry["errors"]
                 if args.mode == "pickup":
                     verify_rules(entry, rules[row.name.lower()])
             except (OSError, KeyError, ValueError) as exc:
@@ -320,6 +336,8 @@ def parser():
     screen = p.add_mutually_exclusive_group()
     screen.add_argument("--resolution", type=run.resolution, default=(960, 540))
     screen.add_argument("--aspects", action="store_true")
+    p.add_argument("--fx-trace", metavar="MATERIAL", help="trace matching draws during a clock scenario")
+    p.add_argument("--fx-height", type=int, help="override and verify the traced emitter height")
     p.add_argument("--timeout", type=int, default=120)
     for option in ("tga", "software", "visible", "hash-pk3", "dry-run"):
         p.add_argument("--"+option, action="store_true")

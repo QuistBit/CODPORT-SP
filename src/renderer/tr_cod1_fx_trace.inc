@@ -5,6 +5,8 @@
 typedef struct {
     const shaderStage_t *stage;
     int unit,texture,kind;
+    int lo,hi;
+    byte rgb[3];
 } cod1FxTraceKey_t;
 
 static cvar_t *cod1FxTrace;
@@ -28,12 +30,24 @@ static qboolean Cod1FxTraceName(const char *name) {
     return qfalse;
 }
 
+static void Cod1FxVertexAlpha(int *low,int *high) {
+    int i,lo=255,hi=0;
+    for(i=0;i<tess.numVertexes;i++) {
+        int a=tess.svars.colors[i][3];
+        if(a<lo)lo=a;
+        if(a>hi)hi=a;
+    }
+    *low=lo;
+    *high=hi;
+}
+
 static void Cod1FxTraceDraw(const shaderStage_t *stage,int stageIndex,int unit) {
     const refEntity_t *entity=backEnd.currentEntity?&backEnd.currentEntity->e:NULL;
     const textureBundle_t *bundle;
     const image_t *image;
     cod1FxTraceKey_t *key;
     int kind,texture,i,n,frame=0,lo=255,hi=0;
+    const int varying=cod1FxTrace && cod1FxTrace->integer==2;
     GLint binding=0,alphaBits=-1,format=0,src=0,dst=0,func=0,env=0;
     GLint wrapS=0,wrapT=0,minFilter=0,magFilter=0;
     GLfloat ref=0;
@@ -48,10 +62,16 @@ static void Cod1FxTraceDraw(const shaderStage_t *stage,int stageIndex,int unit) 
     if(!ri.Printf || !qglIsEnabled || !qglGetIntegerv || !qglGetBooleanv ||
        !qglGetFloatv || !qglGetTexParameteriv ||
        !qglGetTexEnviv)return;
+    /* Mode 2 distinguishes a later particle using a shader already seen
+     * during pregame. Keep the existing per-registration log bound.
+     * Sampled vertex colour cannot establish emitter identity. */
+    if(varying)Cod1FxVertexAlpha(&lo,&hi);
     texture=glState.currenttextures[unit];
     for(i=0;i<cod1FxTraceCount;i++) {
         key=&cod1FxSeen[i];
-        if(key->stage==stage && key->unit==unit && key->texture==texture && key->kind==kind)return;
+        if(key->stage==stage && key->unit==unit && key->texture==texture && key->kind==kind &&
+           (!varying || (key->lo==lo && key->hi==hi &&
+             !memcmp(key->rgb,tess.svars.colors[0],sizeof(key->rgb)))))return;
     }
     key=&cod1FxSeen[cod1FxTraceCount++];
     key->stage=stage;key->unit=unit;key->texture=texture;key->kind=kind;
@@ -60,11 +80,9 @@ static void Cod1FxTraceDraw(const shaderStage_t *stage,int stageIndex,int unit) 
     for(i=0;i<n && i<MAX_IMAGE_ANIMATIONS;i++)
         if(bundle->image[i] && bundle->image[i]->texnum==(GLuint)texture){frame=i;break;}
     image=bundle->image[frame];
-    for(i=0;i<tess.numVertexes;i++) {
-        int a=tess.svars.colors[i][3];
-        if(a<lo)lo=a;
-        if(a>hi)hi=a;
-    }
+    if(!varying)Cod1FxVertexAlpha(&lo,&hi);
+    key->lo=lo;key->hi=hi;
+    for(i=0;i<3;i++)key->rgb[i]=tess.svars.colors[0][i];
     qglGetIntegerv(GL_TEXTURE_BINDING_2D,&binding);
     /* A missing texture-level query leaves alphaBits unknown. Retain the
      * independent sampler, binding and blend measurements. */
