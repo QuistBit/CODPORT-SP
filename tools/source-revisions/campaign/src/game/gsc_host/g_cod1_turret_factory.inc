@@ -98,6 +98,47 @@ int G_Cod1TurretFactoryMove(const GscEntityRef*ref,const float*origin,const floa
  r->pos=e->s.pos;r->apos=e->s.apos;
  return 1;
 }
+/* GAME 38980 stores a stationary position and relinks a linked entity.
+ * This is a field write, not a parent visit: retain the angular trajectory,
+ * the initial constructor projection and the existing local link frame. */
+int G_Cod1TurretFactorySetOrigin(const GscEntityRef*input,const float origin[3]){
+ GscEntityRef owner;
+ GscTurretFactoryRow *r,*saved;
+ gentity_t *e,*expected;
+ vec3_t point;
+ int now=level.time,frame=level.framenum,previous=level.previousTime,ok;
+ if(!input||!origin||GscTurretFactoryPrivate(input,sizeof(*input))||
+    GscTurretFactoryPrivate(origin,sizeof(point))||G_Cod1EntityStorageProtected(origin,sizeof(point)))return 0;
+ owner=*input;
+ if(!G_Cod1TurretFactoryMovable(&owner)||G_Cod1TurretPlacedOwner(&owner))return 0;
+ for(int k=0;k<3;k++){
+  if(!C1TS14_Finite(origin[k]))return 0;
+  point[k]=origin[k];
+ }
+ r=GscTurretFactoryFind(&owner);e=g_entities+owner.slot;
+ if(!r||e->r.linkcount==INT_MAX||e->r.contents!=0x200004)return 0;
+ /* The same nonreentrant scratch as the frame fence. No frame or tag
+  * callback may rebind the allocation while SV_LinkEntity consumes it. */
+ saved=gscFactoryTurretBefore+(r-gscFactoryTurrets);
+ expected=gscFactoryTurretBodies+(r-gscFactoryTurrets);
+ gscFactoryTurretBusy=1;gscFactoryTurretCancelled=0;
+ G_SetOrigin(e,point);VectorCopy(point,e->s.origin);r->pos=e->s.pos;
+ memcpy(saved,r,sizeof(*saved));memcpy(expected,e,sizeof(*expected));
+ /* A non-brush 00200004 body has neither SOLID nor BODY in the adapter. */
+ expected->s.solid=0;expected->r.linked=qtrue;++expected->r.linkcount;
+ VectorAdd(point,e->r.mins,expected->r.absmin);
+ VectorAdd(point,e->r.maxs,expected->r.absmax);
+ for(int k=0;k<3;k++){
+  expected->r.absmin[k]-=1.0f;expected->r.absmax[k]+=1.0f;
+ }
+ trap_LinkEntity(e);
+ ok=gscFactoryTurretBusy&&!gscFactoryTurretCancelled&&level.time==now&&
+    level.framenum==frame&&level.previousTime==previous&&G_Cod1EntitySameAllocation(&owner)&&
+    !memcmp(input,&owner,sizeof(owner))&&!memcmp(origin,point,sizeof(point))&&
+    GscTurretFactoryFind(&owner)==r&&!memcmp(saved,r,sizeof(*r))&&!memcmp(expected,e,sizeof(*e));
+ gscFactoryTurretBusy=0;
+ return ok&&!G_Cod1TurretPlacedOwner(&owner)&&G_Cod1TurretFactoryMovable(&owner);
+}
 /* Only a committed native spawn may own this word. A stale record must
  * never fall through to a second controller for the same allocation. */
 static int GscTurretWordOwner(const GscTurretFactoryRow*r,const GscEntityRef*ref,

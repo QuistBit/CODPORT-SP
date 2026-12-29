@@ -16,6 +16,8 @@ int G_Cod1TurretPlacedOwner(const GscEntityRef*);
 int G_Cod1TurretFactoryOwns(const GscEntityRef*);
 uint64_t G_Cod1TurretFactoryNavigation(const GscEntityRef*);
 int G_Cod1TurretFactoryMovable(const GscEntityRef*);
+/* 38980 writes only position and relinks the already-linked body. */
+int G_Cod1TurretFactorySetOrigin(const GscEntityRef*,const float[3]);
 /* A NULL origin is an angles write. Full poses come from the link owner. */
 int G_Cod1TurretFactoryMove(const GscEntityRef*,const float*,const float*,int);
 /* -1 only for an absent factory allocation, 0 on refusal, 1 on commit. */

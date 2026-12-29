@@ -1573,6 +1573,11 @@ static int EntityControlSetOrigin( void *user, const GscEntityRef *ref,
 
 static int EntityControlOriginField( void *user, const GscEntityRef *ref,
                                      const float origin[3], char *error, size_t size ) {
+    if ( ref && ref->slot && G_Cod1TurretFactoryOwns(ref) ) {
+        if ( EntityValidate(NULL,ref) && G_Cod1TurretFactorySetOrigin(ref,origin) ) return 1;
+        EntityError(error,size,"turret origin field requires a live factory body and finite position");
+        return 0;
+    }
     if ( !ref || ref->slot ) return EntityControlSetOrigin(user,ref,origin,error,size);
     if ( EntityValidate(NULL,ref) && G_Cod1PlayerSetOrigin(ref,origin,0) ) return 1;
     EntityError(error,size,"player origin field requires a current client and finite position");

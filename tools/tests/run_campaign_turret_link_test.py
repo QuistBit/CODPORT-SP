@@ -8,6 +8,7 @@ import run_campaign_player_link_test as player
 from run_campaign_player_link_test import ROOT, GAME, span, stage
 
 OWNER = r"""
+#include <limits.h>
 #include "bg_cod1_weapondef.h"
 #include "bg_cod1_turret_constructor14.h"
 #include "bg_cod1_turret_target.h"
@@ -41,6 +42,11 @@ static int G_Cod1EntityCapture(gentity_t*e,GscEntityRef*r){
 #define cod1EntityEpoch 51
 #define EntityValidate(u,r) G_Cod1EntitySameAllocation(r)
 #define EntityDiagnosticsEnabled() 0
+#define G_Cod1EntityStorageProtected(p,n) 0
+#define EntityControlSetOrigin(...) (abort(),0)
+#define G_Cod1PlayerSetOrigin(...) (abort(),0)
+int G_Cod1TurretPlacedOwner(const GscEntityRef*);
+int G_Cod1TurretFactorySetOrigin(const GscEntityRef*,const float[3]);
 #define ActorTeleportPublish(r) 1
 #define G_Cod1PlayerLinkScale(...) 0
 int G_Cod1PlayerLinkReady(const GscEntityRef*r){return 0;}
@@ -48,6 +54,24 @@ void trap_LinkEntity(gentity_t*e){
  assert(e==g_entities+DUMMY);
  updates++;e->r.linked=qtrue;
  if(scenario==5)dummy.generation++;
+ if(scenario>=35){
+  ++e->r.linkcount;e->s.solid=0;
+  for(int k=0;k<3;k++){
+   e->r.absmin[k]=(e->r.currentOrigin[k]+e->r.mins[k])-1;
+   e->r.absmax[k]=(e->r.currentOrigin[k]+e->r.maxs[k])+1;
+  }
+  if(updates==1){
+   float other[3]={5,6,7};
+   assert(e->s.apos.trType==TR_INTERPOLATE&&e->s.pos.trType==TR_STATIONARY);
+   assert(e->r.currentOrigin[1]==8&&e->s.origin[2]==7);
+   assert(!G_Cod1TurretFactorySetOrigin(&dummy,other));
+   if(scenario==36){++dummy.generation;e->r.currentOrigin[1]=123;}
+   if(scenario==37)e->s.apos.trBase[0]++;
+   if(scenario==38)e->r.absmin[0]++;
+   if(scenario==39)e->r.linked=qfalse;
+   if(scenario==40)++revision;
+  }
+ }
 }
 """
 PLACED = r"""
@@ -91,7 +115,6 @@ static int TurretMountOccupantLease(const GscEntityRef*ref,cod1ActorLease_t*leas
  lease->entity=shooter;lease->actorIndex=0;return 1;
 }
 #define TurretStoragePrivate(p,n) 0
-#define G_Cod1EntityStorageProtected(p,n) 0
 #define G_Cod1ActorPresenceRead(r,a,b,n) (*(a)=cod1ActorByEntity[(r)->slot],1)
 #define Q_stricmp _stricmp
 #define ActorRefEqual(a,b) EntityLinkSame(a,b)
@@ -148,6 +171,7 @@ static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n)
   text="main(){m=getent(\"m\",\"targetname\");d=getent(\"d\",\"targetname\");maps\\vehicle::mount(d,m);}";
  if(!strcmp(path,"maps/vehicle.gsc"))
   text=scenario>=8&&scenario<=32&&scenario!=9&&scenario!=10?"mount(d,m){d linkto(m);wait 0.05;d unlink();}":
+   scenario>=35?"mount(d,m){d.origin=(0,8,7);d.angles=m.angles;d linkto(m,\"tag_test\");wait 0.05;d unlink();}":
    scenario==9?"mount(d,m){d linkto(m,\"tag_test\",(2,0,0),(0,0,0));wait 0.05;d unlink();}":
    scenario==1||scenario==10?"mount(d,m){d linkto(m,\"absent\",(0,0,0),(0,0,0));}":
    "mount(d,m){d linkto(m,\"tag_test\",(2,0,0),(0,0,0));d.angles=(1,2,3);"
@@ -217,6 +241,7 @@ static void trial(int stack,int bad){
  GscMapExecutionCertificate map={51,cert};
  GscTurretFactoryRow*r=gscFactoryTurrets;gentity_t*e=g_entities+DUMMY;
  GscSession*s;scenario=bad;controls.setorigin=entity_write;g_gametype.integer=GT_SINGLE_PLAYER;
+ controls.setorigin_field=EntityControlOriginField;
  s=gsc_session_create_with_dynamic_randomfloat(&source,&entities,&access,&controls,
    NULL,NULL,NULL,NULL,NULL,NULL,&console,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,
    NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,error,sizeof(error));
@@ -312,6 +337,37 @@ static void trial(int stack,int bad){
   MUST(!memcmp(&e->s,&previous,sizeof(previous))&&GscTurretFactoryBody(r)&&EntityLinkCapable(&dummy));
  }
  MUST(G_Cod1TurretFactoryThreadRead(&dummy,&proof));
+ if(bad>=35){
+  trajectory_t angles=e->s.apos;
+  MUST(!G_Cod1TurretFactorySetOrigin(&dummy,(float[]){1,2,NAN})&&!updates);
+  MUST(!G_Cod1TurretFactorySetOrigin(&dummy,r->spawn.origin)&&!updates);
+  MUST(!memcmp(&angles,&e->s.apos,sizeof(angles)));
+  if(bad==41)r->committed=0;
+  ok=gsc_session_start(s,id,level.time,error,sizeof(error));
+  if(bad!=35){
+   MUST(!ok&&updates==(bad==41?0:1)&&!cod1EntityLinks[DUMMY].parent.epoch);
+   if(bad==36)MUST(e->r.currentOrigin[1]==123&&!proof.current(&proof.owner,proof.serial));
+  }else{
+   MUST(ok&&updates==2&&reads==2&&cod1EntityLinks[DUMMY].named);
+   MUST(e->r.currentOrigin[1]==8&&e->r.currentOrigin[2]==7&&e->r.currentAngles[1]==90);
+   MUST(!memcmp(&e->s.pos,&r->pos,sizeof(r->pos))&&proof.current(&proof.owner,proof.serial));
+   MUST(G_Cod1EntityLinkRunEntity(e)&&updates==3&&reads==3);
+   MUST(fabsf(e->r.currentOrigin[1]-8)<0.001f&&e->s.pos.trType==TR_INTERPOLATE);
+   tagX=13;g_entities[CAR].r.currentOrigin[1]=9;
+   MUST(G_Cod1EntityLinkRunEntity(e)&&updates==4&&reads==4);
+   MUST(fabsf(e->r.currentOrigin[1]-24)<0.001f&&e->r.currentOrigin[2]==7);
+   MUST(r->spawn.origin[1]==0&&proof.current(&proof.owner,proof.serial));
+   for(int i=0;i<2;i++){
+    level.time+=50;level.framenum++;
+    MUST(gsc_session_r237_frame_begin(s,id,level.time,&generation,error,sizeof(error)));
+    MUST(gsc_session_r237_run_current_bucket(s,id,generation,error,sizeof(error)));
+    MUST(gsc_session_r237_advance_exclusive(s,id,generation,error,sizeof(error)));
+   }
+   MUST(!cod1EntityLinks[DUMMY].parent.epoch&&e->s.pos.trType==TR_STATIONARY);
+   MUST(fabsf(e->r.currentOrigin[1]-24)<0.001f&&proof.current(&proof.owner,proof.serial));
+  }
+  MUST(gsc_session_destroy(s,error,sizeof(error)));return;
+ }
  if(bad==2)r->committed=0;
  if(bad==3)revision++;
  if(bad==4)e->s.apos.trBase[1]++;
@@ -351,8 +407,9 @@ static void trial(int stack,int bad){
  MUST(gsc_session_destroy(s,error,sizeof(error)));
 }
 int main(void){
- for(int i=0;i<2;i++)for(int j=0;j<35;j++)trial(i,j);
+ for(int i=0;i<2;i++)for(int j=0;j<42;j++)trial(i,j);
  puts("PASS placed MG42 and misc_turret, link and unlink, gunner, muzzle, stale resources and leases, both VMs");
+ puts("PASS factory origin field, implicit tag offset, relink faults and slot reuse in both VMs");
  puts("PASS turret owner, linkto, angles, moving vehicle tag, detach and stale state in two VMs");
 }
 """
@@ -386,6 +443,7 @@ def source():
         pre, routine("G_SetOrigin"), routine("G_SetAngle"), OWNER,
         "int G_Cod1TurretPlacedOwner(const GscEntityRef*);",
         section("gsc_host/g_cod1_turret_factory.inc", "typedef struct {\n int present,", "/* Only a committed native spawn"),
+        section(host, "static int EntityControlOriginField(", "const GscEntityControlHost *G_Cod1EntityControlHost("),
         section(host, "static int EntityGetPose(", "/* Native GetOrigin is a method"),
         section(host, "static int EntityGetAngles(", "static int ScriptSetModelReady("),
         span(links, "typedef struct {GscEntityRef owner,parent;", "static void EntityVisitBorn("),

@@ -13,6 +13,7 @@ static int EntityValidate(void *u,const GscEntityRef *q){return G_Cod1EntitySame
 #define G_Cod1BspHealthStatus(...) (abort(),0)
 #define G_Cod1BspHealthPose(...) (abort(),0)
 #endif
+#define G_Cod1TurretFactorySetOrigin(...) (abort(),0)
 #define G_Cod1SoundBlendCurrent(...) (abort(),0)
 #define C1SM_ScriptHull(...) (abort(),0)
 #define EntityDiagnosticsEnabled() 0
