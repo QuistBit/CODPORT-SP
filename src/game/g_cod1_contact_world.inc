@@ -104,7 +104,9 @@ static C1CWWorld cod1ContactWorld;
 static int Cod1ContactPickup(int kind){
  return kind==C1CW_IMMEDIATE_ITEM||kind==28||kind==29;
 }
-static int Cod1ContactRow(unsigned slot,unsigned mask,C1NWRow*out,C1CWItem*item){
+/* 1 publishes a row in out. 2 verifies a complete existing row in
+ * place. Item side records are always built and checked separately. */
+static int Cod1ContactRow(unsigned slot,unsigned mask,C1NWRow*out,C1CWItem*item,const C1NWRow*expected){
  C1PathEntityRecord*r=cod1PathEntities+slot;
  gentity_t*e=g_entities+slot;
  GscEntityRef ref;
@@ -138,6 +140,14 @@ static int Cod1ContactRow(unsigned slot,unsigned mask,C1NWRow*out,C1CWItem*item)
   out->active=1;out->ref=ref;out->kind=20+r->kind;out->flags=flags;
   out->nativeContents=r->nativeContents;out->shape=e->r;out->state=e->s;
   return 1;
+ }
+ if(expected&&expected->kind!=C1CW_IMMEDIATE_ITEM){
+  /* The same classifier checks the entire owner, shape, state and
+   * padding. Its final allocation check cannot call a provider. */
+  if(!Cod1NavigationInspect(slot,mask,NULL,expected)||!expected->active||
+     memcmp(&expected->ref,&ref,sizeof(ref))||
+     (expected->kind==4&&(expected->nativeContents&mask)))return 0;
+  return 2;
  }
  return Cod1NavigationWorldRow(slot,mask,out)&&out->active&&
     !memcmp(&out->ref,&ref,sizeof(ref))&&
@@ -173,20 +183,26 @@ static int Cod1ContactSweep(C1CWWorld*w,int prepare){
   if(lo[0]>w->box.maxs[0]||hi[0]<w->box.mins[0]||
      lo[1]>w->box.maxs[1]||hi[1]<w->box.mins[1]||
      lo[2]>w->box.maxs[2]||hi[2]<w->box.mins[2])continue;
-  if(!Cod1ContactRow(i,w->teamMask|0x800000u,&v,&item)){
+  /* Keep the original refusal diagnostics, including a changed row
+   * versus an invalid live row. Never reuse proof from an earlier pass. */
+  const C1NWRow*expected=!prepare&&n<w->used&&g_debugMove.integer<=1?w->rows+n:NULL;
+  int result=Cod1ContactRow(i,w->teamMask|0x800000u,&v,&item,expected);
+  if(!result){
    if(g_debugMove.integer>1)G_Printf("[contact row] refused owner=%u tick=%d slot=%d type=%d drop=%d\n",
     w->lease.entity.slot,level.time,i,e->s.eType,e->cod1DroppedAmmo);
    return 0;
   }
-  if(v.kind==C1CW_IMMEDIATE_ITEM){
+  const C1NWRow*row=result==2?expected:&v;
+  if(!row)return 0;
+  if(row->kind==C1CW_IMMEDIATE_ITEM){
    if(prepare)w->items[n]=item;
-   else if(n>=w->used||w->rows[n].kind!=v.kind||!R242ExactATRBytesEqual(w->items+n,&item,sizeof(item)))return 0;
+   else if(n>=w->used||w->rows[n].kind!=row->kind||!R242ExactATRBytesEqual(w->items+n,&item,sizeof(item)))return 0;
   }
   if(i==(int)w->lease.entity.slot){
-   if(self++||v.kind!=4||!v.actor.linked||memcmp(&v.actor.lease,&w->lease,sizeof(w->lease)))return 0;
+   if(self++||row->kind!=4||!row->actor.linked||memcmp(&row->actor.lease,&w->lease,sizeof(w->lease)))return 0;
   }
   if(prepare)w->rows[n]=v;
-  else if(n>=w->used||!R242ExactATRBytesEqual(&w->rows[n],&v,sizeof(v)))return 0;
+  else if(n>=w->used||(result!=2&&!R242ExactATRBytesEqual(&w->rows[n],&v,sizeof(v))))return 0;
   ++n;
  }
  if(prepare)w->used=n;

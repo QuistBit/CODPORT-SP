@@ -30,7 +30,13 @@ static int G_Cod1PathEntityRead(const GscEntityRef*r,unsigned*f){reads++;*f=32;r
 static int G_Cod1ContactDropRead(const GscEntityRef*r,C1CWItem*i){other++;return 0;}
 static int G_Cod1ContactItemRead(const GscEntityRef*r,C1CWItem*i){other++;return 0;}
 static int Cod1PathProjectionRecord(const GscEntityRef*r){return 0;}
+static C1NWRow navigation;
+static int visits;
 static int Cod1NavigationWorldRow(unsigned s,unsigned m,C1NWRow*v){return 0;}
+static int Cod1NavigationInspect(unsigned s,unsigned m,C1NWRow*v,const C1NWRow*expected){
+ assert(!v&&expected);++visits;
+ return !memcmp(&navigation,expected,sizeof(navigation));
+}
 @ACTUAL@
 int main(void){
  int count=0,kind,team,mask;
@@ -52,7 +58,7 @@ int main(void){
   p->kind=kind;p->birth=(mask&16)?2:3;p->present=1;
   G_Cod1EntityCapture(e,&p->entity);if(mask&32)p->entity.generation++;
   ok=!(mask&64);other=reads=0;
-  assert(Cod1ContactRow(slot,channel|0x800000u,v,&aux)==!mask);
+  assert(Cod1ContactRow(slot,channel|0x800000u,v,&aux,NULL)==!mask);
   if(!mask){
    assert(reads==1&&!other&&v->flags==32&&v->nativeContents==native);
    assert(v->kind==20+kind&&Cod1ContactPickup(v->kind)&&v->state.eType==ET_ITEM);
@@ -65,6 +71,22 @@ int main(void){
    assert(Cod1ContactListed(&w,0,&slot,0x800000));
   }
   ++count;
+ }
+ {
+  C1NWRow retained,empty={0};
+  p->present=0;e->s.eType=3;e->s.number=slot;e->inuse=e->r.linked=1;
+  G_Cod1EntityCapture(e,&navigation.ref);navigation.active=1;navigation.kind=4;
+  retained=navigation;memset(v,0,sizeof(*v));
+  assert(Cod1ContactRow(slot,0x840000u,v,&aux,&retained)==2&&visits==1);
+  assert(!memcmp(v,&empty,sizeof(*v)));
+  for(size_t j=0;j<sizeof(retained);++j){
+   unsigned char*b=(unsigned char*)&retained;
+   b[j]^=1;assert(!Cod1ContactRow(slot,0x840000u,v,&aux,&retained));b[j]^=1;
+  }
+  navigation.nativeContents=0x800000u;retained=navigation;
+  assert(!Cod1ContactRow(slot,0x840000u,v,&aux,&retained));
+  navigation.nativeContents=0;navigation.ref.generation++;retained=navigation;
+  assert(!Cod1ContactRow(slot,0x840000u,v,&aux,&retained));
  }
  printf("PASS %d registered item checks, four teams and physical area lists\n",count);
  return 0;

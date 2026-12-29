@@ -27,7 +27,8 @@ static struct {int sealed;uint64_t revision,epoch;} cod1ContactMap={1,17,15};
 #define G_Printf(...) ((void)0)
 /* row types */
 static unsigned seen;
-static int Cod1ContactRow(unsigned slot,unsigned mask,C1NWRow*out,C1CWItem*item){
+static unsigned direct;
+static int Cod1ContactRow(unsigned slot,unsigned mask,C1NWRow*out,C1CWItem*item,const C1NWRow*expected){
  const gentity_t*e=g_entities+slot;
  ++seen;
  assert(mask==0x840000);
@@ -36,6 +37,12 @@ static int Cod1ContactRow(unsigned slot,unsigned mask,C1NWRow*out,C1CWItem*item)
  out->shape=e->r;out->state=e->s;
  if(slot==1){
   out->actor.linked=1;out->actor.lease=cod1ContactWorld.lease;out->kind=4;
+  if(expected){
+   ++direct;
+   int same=!memcmp(out,expected,sizeof(*out));
+   memset(out,0xd3,sizeof(*out)); /* the replay caller must read the verified row */
+   return same?2:0;
+  }
  }else{
   memset(item,0,sizeof(*item));item->selection=slot+123;item->serial=15;
   out->kind=C1CW_IMMEDIATE_ITEM;
@@ -85,6 +92,13 @@ int main(void){
  memset(&g_entities[0].r,0,sizeof(g_entities[0].r));
  g_entities[0].r.linked=1;
  assert(Cod1ContactSweep(w,1)&&w->used==2);
+ direct=0;assert(Cod1ContactSweep(w,0)&&direct==1);
+ g_debugMove.integer=2;assert(Cod1ContactSweep(w,0)&&direct==1);g_debugMove.integer=0;
+ for(size_t j=0;j<sizeof(w->rows[1]);++j){
+  unsigned char*b=(unsigned char*)&w->rows[1];
+  b[j]^=1;assert(!Cod1ContactSweep(w,0));b[j]^=1;
+ }
+ assert(Cod1ContactSweep(w,0));
  for(int item=0;item<2;item++){
   size_t n=item?sizeof(w->items[0]):sizeof(w->rows[0]);
   unsigned char*p=item?(unsigned char*)&w->items[0]:(unsigned char*)&w->rows[0];

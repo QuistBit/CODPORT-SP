@@ -605,7 +605,7 @@ int main(void){
  assert(G_Cod1ContactItemRead(&now,&snap)&&snap.index==65&&snap.weapon==WP_GRENADE_LAUNCHER);
  assert(navigation(SLOT,0x2820011u,&first)&&first.itemSerial==3&&first.nativeContents==0x407c0108u);
  assert(!navigation(SLOT,0x40000u,&row)&&!navigation(SLOT,CONTENTS_ITEM,&row));
- assert(Cod1ContactRow(SLOT,0x840000u,&row,&read)&&!memcmp(&read,&snap,sizeof(read)));
+ assert(Cod1ContactRow(SLOT,0x840000u,&row,&read,NULL)&&!memcmp(&read,&snap,sizeof(read)));
  assert(!DeleteItemCapture(&now,&deletion)&&e->count==10&&!r->consumed);
  rejectVisibility(now);assert(!G_Cod1ScriptItemHiddenPickup(e));
 #define BAD(cell,value) do {int save=(cell);(cell)=(value);deny(now);(cell)=save;}while(0)
@@ -622,14 +622,14 @@ int main(void){
  r->serial=1;deny(now);r->serial=3;
  assert(G_Cod1ContactItemRead(&now,&read)&&!memcmp(&snap,&read,sizeof(read)));
  cod1PathEntities[SLOT].entity=now;
- assert(!navigation(SLOT,0x2820011u,&row)&&!Cod1ContactRow(SLOT,0x840000u,&row,&read));
+ assert(!navigation(SLOT,0x2820011u,&row)&&!Cod1ContactRow(SLOT,0x840000u,&row,&read,NULL));
  cod1PathEntities[SLOT].entity=old;
  G_FreeEntity(e);deny(now);
  assert(G_Cod1ItemLifecycleSpawn(closed,pos,0,&again,NULL,0)&&again.generation==3);
  agree(again);staticRun(again);
  deny(now);assert(e->s.groundEntityNum==ENTITYNUM_WORLD&&e->count==10);
  assert(navigation(SLOT,0x2820011u,&row)&&row.itemSerial!=first.itemSerial);
- assert(Cod1ContactRow(SLOT,0x840000u,&row,&read)&&read.index==66&&memcmp(&snap,&read,sizeof(read)));
+ assert(Cod1ContactRow(SLOT,0x840000u,&row,&read,NULL)&&read.index==66&&memcmp(&snap,&read,sizeof(read)));
  assert(!DeleteItemCapture(&again,&deletion)&&links==2&&reentered==2);
  /* Reload the exact same source, model and position into the same slot.
   * The former contact and its navigation proof cannot authorize this life. */
@@ -647,7 +647,7 @@ int main(void){
   assert(received.serial>expected.serial);
   expected.serial=received.serial;
   assert(!memcmp(&expected,&received,sizeof(received)));
-  assert(Cod1ContactRow(SLOT,0x840000u,&row,&read)&&!memcmp(&read,&received,sizeof(read)));
+  assert(Cod1ContactRow(SLOT,0x840000u,&row,&read,NULL)&&!memcmp(&read,&received,sizeof(read)));
   assert(!memcmp(&oldContact.ref,&prior,sizeof(prior))&&!memcmp(&row.ref,&again,sizeof(again)));
   oldContact.ref=again;
   assert(!memcmp(&row,&oldContact,sizeof(row)));
@@ -670,7 +670,7 @@ int main(void){
  deny(again);assert(!DeleteItemCapture(&again,&deletion));
  cod1EntityLinks[SLOT].owner=again;
  assert(G_Cod1ContactItemRead(&again,&read)&&read.index==43&&DeleteItemCapture(&again,&deletion));
- assert(navigation(SLOT,0x2820011u,&row)&&Cod1ContactRow(SLOT,0x840000u,&row,&read));
+ assert(navigation(SLOT,0x2820011u,&row)&&Cod1ContactRow(SLOT,0x840000u,&row,&read,NULL));
  agree(again);scriptVisibility(again,now);
  cod1EntityLinks[SLOT].owner=old;deny(again);assert(!DeleteItemCapture(&again,&deletion));
  printf("PASS static 65/66, script hide/visit/show, named script and vehicle parents, native USE, value/reader, navigation, contact, DELETE and %d refusals\n",checks);
