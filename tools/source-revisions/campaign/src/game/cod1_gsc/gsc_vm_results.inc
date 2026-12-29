@@ -712,6 +712,15 @@ static int results_local_atom(const GscRuntime *r,const Frame *f,const Expr *e){
     return e->kind==E_NUMBER||e->kind==E_STRING||
         (e->kind==E_LOCALIZED_STRING&&r->objectives_enabled);
 }
+/* The synchronous reducer owns only an already selected VM atom.
+ * It carries no authority across a host, frame change, callback, wait
+ * or capture. A deferred child still owns its full continuation. */
+#if defined(COD1_GSC_RESULTS_LINEAR) && COD1_GSC_RESULTS_LINEAR
+#define RESULTS_LINEAR 1
+#else
+#define RESULTS_LINEAR 0
+#endif
+enum { RESULTS_ATOM_READY=4 };
 /* Only replace a child whose caller carries a native read across the
  * push. The parent phase and argument cursor have already advanced. A
  * plain local child cannot suspend, call the host or fail with a positive
@@ -734,10 +743,21 @@ static int results_operand(GscRuntime *r,Task *task,Frame *f,int frame,int expre
             if(!flow_budget(r,budget,line)||
                !eval_inner(r,f,expression,0,slot,line,NULL,&source))return 0;
             if(source!=slot)*slot=*source;
-            return 1;
+            return RESULTS_LINEAR?RESULTS_ATOM_READY:1;
         }
     }
     return results_node_push(r,task,frame,expression,destination,line);
+}
+/* Re-entering this parent used to go through the outer dispatch loop.
+ * Successful direct operands kept the same frame and native read. Charge
+ * the parent AFTER committing the child, even for the final operand.
+ * On refusal the phase, argument cursor and every stored byte are the
+ * same as at the old top-of-loop budget check. */
+static int results_reduce(GscRuntime *r,Task *task,Frame *f,int frame,int expression,
+                          int destination,int line,int *budget,int checked){
+    int step=results_operand(r,task,f,frame,expression,destination,line,budget,checked);
+    if(RESULTS_LINEAR&&step==RESULTS_ATOM_READY&&!flow_budget(r,budget,line))return 0;
+    return step;
 }
 /* A run belongs to a single native Task. Only transfer to the same self or
  * level, and only through ordinary local parameter binding. A different
@@ -776,6 +796,32 @@ static int results_push_frame(GscRuntime *r,Task *task,int fn,const Value *args,
     }
     return push_frame(r,task,fn,args,argc,self,line);
 }
+/* A fresh, ordinary root is either delivered synchronously or installed
+ * once in the task's real expression stack. A miss must never restart the
+ * root, a callback or the cursor of a suspended statement. */
+static int results_open_root(GscRuntime *r,Task *task,Frame *f,int expression,Value *out,
+                             int line,int *budget,int entryChecked){
+    int frame=task->depth-1;
+    ResultsTask *state=task->results;
+    /* Preserve the original stack and error image on budget/depth
+     * refusal. An older frame may be waiting below this root. Leave
+     * every such capture and the inactive high-water prefix intact.
+     * Placed cohort witnesses retain a byte image of the entire block. */
+    if(results_local_read(r,entryChecked)&&!r->placed_cohort&&state->active[frame]&&*budget>0&&
+       (unsigned)state->node_count<state->written_nodes&&state->written_nodes<=RESULTS_EXPR_CAPACITY&&
+       (!state->node_count||state->nodes[state->node_count-1].frame<frame)&&
+       expression>=0&&expression<r->program->expr_count&&
+       results_local_atom(r,f,&r->program->expr[expression])){
+        const Value *source=out;
+        if(!flow_budget(r,budget,line)||
+           !eval_inner(r,f,expression,0,out,line,NULL,&source))return 0;
+        if(source!=out)*out=*source;
+        return RESULTS_ATOM_READY;
+    }
+    if(!results_node_push(r,task,frame,expression,0,line))return 0;
+    state->pending[frame].expression_active=1;
+    return 1;
+}
 static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expression,Value *out,int line,int *budget,int entryChecked,int *exitRead) {
     ResultsTask *state=task->results;int frame=task->depth-1,k,target,argc,script;
     ResultsPending *pending=&state->pending[frame];
@@ -785,31 +831,16 @@ static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expre
     int parentChecked;
     int continuationChecked=entryChecked;
     if(!pending->expression_active) {
-        /* Preserve the original stack and error image on budget/depth
-         * refusal. An older frame may be waiting below this root. Leave
-         * every such capture and the inactive high-water prefix intact.
-         * Placed cohort witnesses retain a byte image of the entire block. */
-        if(results_local_read(r,entryChecked)&&!r->placed_cohort&&state->active[frame]&&*budget>0&&
-           (unsigned)state->node_count<state->written_nodes&&state->written_nodes<=RESULTS_EXPR_CAPACITY&&
-           (!state->node_count||state->nodes[state->node_count-1].frame<frame)&&
-           expression>=0&&expression<r->program->expr_count&&
-           results_local_atom(r,f,&r->program->expr[expression])){
-            const Value *source=out;
-            if(!flow_budget(r,budget,line)||
-               !eval_inner(r,f,expression,0,out,line,NULL,&source))return 0;
-            if(source!=out)*out=*source;
-            parentChecked=entryChecked;
-            goto deliver;
-        }
-        if(!results_node_push(r,task,frame,expression,0,line))return 0;
-        pending->expression_active=1;
+        int root=results_open_root(r,task,f,expression,out,line,budget,entryChecked);
+        if(!root)return 0;
+        if(root==RESULTS_ATOM_READY){parentChecked=entryChecked;goto deliver;}
     }
     while(state->node_count) {
         ResultsNode *node=&state->nodes[state->node_count-1];
         const Expr *e=&r->program->expr[node->expression];Value value;
         const Value *delivery=&value;
         int done=0,nativeRead=0,localOnly=0,fieldRead=0,sourceRefresh=0;
-        int scriptRead=0;
+        int scriptRead=0,step=RESULTS_ATOM_READY;
         if(node->frame!=frame)return rfail(r,line,"invalid expression continuation frame");
         if(!flow_budget(r,budget,line))return 0;
         if(continuationChecked==EVAL_RESUME){
@@ -844,7 +875,10 @@ static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expre
           case E_UNARY:case E_CAST:case E_FIELD:case E_ISDEFINED:
             if(e->kind==E_ISDEFINED&&e->call_binding==GSC_EXPR_TARGET_LOCAL_SCRIPT)goto script_call;
             if(node->phase==0) {
-                node->phase=1;if(!results_operand(r,task,f,frame,e->a,-1,line,budget,nativeRead))return 0;continuationChecked=nativeRead;continue;
+                node->phase=1;
+                step=results_reduce(r,task,f,frame,e->a,-1,line,budget,nativeRead);
+                if(!step)return 0;
+                if(!RESULTS_LINEAR||step!=RESULTS_ATOM_READY){continuationChecked=nativeRead;continue;}
             }
             memset(&value,0,sizeof(value));
             if(e->kind==E_CAST) {
@@ -897,10 +931,10 @@ static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expre
           case E_BINARY:case E_INDEX:
             if(node->phase==0) {
                 node->phase=1;
-                if(e->kind==E_INDEX&&array_source_active(r)) {
-                    if(!results_operand(r,task,f,frame,e->b,-2,line,budget,nativeRead))return 0;
-                } else if(!results_operand(r,task,f,frame,e->a,-1,line,budget,nativeRead))return 0;
-                continuationChecked=nativeRead;continue;
+                int reverse=e->kind==E_INDEX&&array_source_active(r);
+                step=results_reduce(r,task,f,frame,reverse?e->b:e->a,reverse?-2:-1,line,budget,nativeRead);
+                if(!step)return 0;
+                if(!RESULTS_LINEAR||step!=RESULTS_ATOM_READY){continuationChecked=nativeRead;continue;}
             }
             if(node->phase==1) {
                 if(e->kind==E_BINARY) {
@@ -914,10 +948,10 @@ static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expre
                     }
                 }
                 node->phase=2;
-                if(e->kind==E_INDEX&&array_source_active(r)) {
-                    if(!results_operand(r,task,f,frame,e->a,-1,line,budget,nativeRead))return 0;
-                } else if(!results_operand(r,task,f,frame,e->b,-2,line,budget,nativeRead))return 0;
-                continuationChecked=nativeRead;continue;
+                int reverse=e->kind==E_INDEX&&array_source_active(r);
+                step=results_reduce(r,task,f,frame,reverse?e->a:e->b,reverse?-1:-2,line,budget,nativeRead);
+                if(!step)return 0;
+                if(!RESULTS_LINEAR||step!=RESULTS_ATOM_READY){continuationChecked=nativeRead;continue;}
             }
             memset(&value,0,sizeof(value));
             localOnly=results_binary_data(r,e,&node->a,&node->b,nativeRead);
@@ -999,16 +1033,22 @@ script_call:
              * operands, including those which suspend. */
             argc=e->kind==E_ISDEFINED?1:e->argc;
             if(argc<0||argc>MAX_PARAMS)return rfail(r,line,"invalid expression arity");
-            if(node->argument<argc) {
+            while(node->argument<argc) {
                 k=argc-1-node->argument++;
-                if(!results_operand(r,task,f,frame,e->kind==E_ISDEFINED?e->a:e->args[k],k,line,budget,nativeRead))return 0;
+                step=results_reduce(r,task,f,frame,e->kind==E_ISDEFINED?e->a:e->args[k],k,line,budget,nativeRead);
+                if(!step)return 0;
+                if(!RESULTS_LINEAR||step!=RESULTS_ATOM_READY)break;
+            }
+            if(step!=RESULTS_ATOM_READY) {
                 continuationChecked=(e->kind!=E_METHOD_CALL||results_local_read(r,nativeRead))?nativeRead:0;
                 continue;
             }
             if(e->kind==E_METHOD_CALL) {
                 if(node->phase==0) {
-                    node->phase=1;if(!results_operand(r,task,f,frame,e->a,-3,line,budget,nativeRead))return 0;
-                    continuationChecked=results_local_read(r,nativeRead);continue;
+                    node->phase=1;
+                    step=results_reduce(r,task,f,frame,e->a,-3,line,budget,nativeRead);
+                    if(!step)return 0;
+                    if(!RESULTS_LINEAR||step!=RESULTS_ATOM_READY){continuationChecked=results_local_read(r,nativeRead);continue;}
                 }
                 if(!node->receiver_guard) {
                     if(script) {
@@ -1376,6 +1416,19 @@ static int results_eval_data(GscRuntime *r,Task *task,Frame *f,int expression,Va
     if(r->r55_breakdown_scope||r->native_readonly_scan!=1)
         return results_eval_first56(r,task,f,expression,out,line,budget,entryRead);
     *entryRead=0;
+    if(RESULTS_LINEAR){
+        ResultsTask *state=task->results;
+        int frame=task->depth-1;
+        ResultsPending *pending=&state->pending[frame];
+        if(!pending->expression_active){
+            int root=results_open_root(r,task,f,expression,out,line,budget,checked);
+            if(!root)return 0;
+            if(root==RESULTS_ATOM_READY){
+                *entryRead=results_local_read(r,checked);
+                return 1;
+            }
+        }
+    }
     return results_eval_continuation(r,task,f,expression,out,line,budget,checked,entryRead);
 }
 /* Script identity policy shared by the two interpreters. These are local
