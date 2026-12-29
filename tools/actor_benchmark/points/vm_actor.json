@@ -190,7 +190,7 @@
     "actor": "(ref ? (int)ref->slot : -1)",
     "metrics": [
       {
-        "anchor": " *o->before=*o->stage=cod1Actors[o->lease.actorIndex];*o->entity=g_entities[o->lease.entity.slot];",
+        "anchor": " ActorControllerStoreLive(o);",
         "after": "C1PERF_WORK(\"controller_snap_bytes\",sizeof(*o->before)+sizeof(*o->stage)+sizeof(*o->entity));"
       }
     ]
