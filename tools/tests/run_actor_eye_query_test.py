@@ -120,7 +120,10 @@ def main():
             parser.error("--build-dir must be new or empty; existing files are kept")
         if directory == ROOT or directory in ROOT.parents or directory.is_relative_to(ROOT / "src") or directory.is_relative_to(ROOT / ".git"):
             parser.error("choose a build directory outside production sources and Git metadata")
-        subprocess.run(build_command(directory, options.timing), cwd=directory, check=True)
+        from actor_pose_read_fixture import install_unborrowed
+        command = build_command(directory, options.timing)
+        install_unborrowed(directory, eye_query=True)
+        subprocess.run(command, cwd=directory, check=True)
         if not options.build_only:
             subprocess.run([directory / "actor-eye-query.exe"], cwd=directory, check=True)
 

@@ -9,6 +9,30 @@ from pathlib import Path
 import run_actor_eye_query_test as base
 ROOT,HOST=base.ROOT,base.HOST
 
+def install_unborrowed(directory, *, eye_query):
+    """Provide the unselected phase used by the legacy, isolated callers."""
+    source = (HOST / 'g_cod1_actor_pose_read.inc').read_text('utf-8')
+    expected = 'if(!r||now!=level.time)return 0;\n if(!read)return r->tick==now;'
+    if expected not in source:
+        raise ValueError('review the current-pose branch of ActorPoseReadAllowed')
+    # No borrowed frame can be issued in these fixtures. Enforce the
+    # production current-time and record checks and refuse any other input.
+    adapter = '''
+static int ActorPoseReadAllowed(const C1GARecord *r,int now,const C1ActorPoseRead *read) {
+    return !read&&r&&now==level.time&&r->tick==now;
+}
+'''
+    if eye_query:
+        adapter += '''
+/* The isolated two-bone matrix provider has no alternate clock. */
+static int ActorFaceClockSelected(unsigned i){(void)i;return 0;}
+static int ActorPoseReadBegin(const GscEntityRef*r,int n,C1ActorPoseRead*out){(void)r;(void)n;(void)out;return 0;}
+static int ActorFaceTagMatrixRead(const GscEntityRef*a,const char*n,int t,float out[16],int(*c)(void*),void*x,const C1ActorPoseRead*read){if(read)return 0;return G_Cod1ActorFaceTagMatrix(a,n,t,out,c,x);}
+'''
+    with (Path(directory) / 'actor_eye_layout.inc').open('a', encoding='utf-8') as out:
+        out.write(adapter)
+
+
 def adapt(directory,text,resources):
     d=Path(directory);changes=[];bodies=[]
     def body(file,signature):
@@ -38,13 +62,7 @@ static int ActorFaceTagMatrixRead(const GscEntityRef*a,const char*n,int t,float 
         edit('case 6:++cod1EntityGeneration[efRequest.receiver.slot];break;',
              'case 6:++cod1EntityGeneration[efRequest.receiver.slot];break;case 7:++c1TestReadPhase.generation;break;case 8:c1TestReadLive=0;break;')
     else:
-        p=d/'actor_eye_layout.inc';p.write_text(p.read_text()+'''
-/* No selected Face clock in this two-bone ABI fixture. */
-static int ActorFaceClockSelected(unsigned i){(void)i;return 0;}
-static int ActorPoseReadBegin(const GscEntityRef*r,int n,C1ActorPoseRead*out){(void)r;(void)n;(void)out;return 0;}
-static int ActorPoseReadAllowed(const C1GARecord*r,int n,const C1ActorPoseRead*read){return !read&&r&&r->tick==n;}
-static int ActorFaceTagMatrixRead(const GscEntityRef*a,const char*n,int t,float out[16],int(*c)(void*),void*x,const C1ActorPoseRead*read){if(read)return 0;return G_Cod1ActorFaceTagMatrix(a,n,t,out,c,x);}
-''')
+        install_unborrowed(d, eye_query=True)
     reverse=text
     for a,b in reversed(changes):reverse=reverse.replace(b,a,1)
     return text,{'fixture_edits':changes,'exact_reverse':True,'reverse_sha256':hashlib.sha256(reverse.encode()).hexdigest(),'actual_bodies':bodies,'pose_owner_source':str(HOST/'g_cod1_actor_pose_read.inc') if resources else None,'scope':'Authored phase receipt and unselected scripted sampler; real read owner/private Face sampler and matrix. No GAME Session execution.'}
