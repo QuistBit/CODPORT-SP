@@ -1282,7 +1282,7 @@ def main():
         code = code.replace("@GUNNER_CALLS@", "\n".join(calls))
         ready = (GAME / "gsc_host/g_cod1_actor_map_ready.inc").read_text(encoding="utf-8")
         pos = ready.index("static int ActorMapDeathSightLease(")
-        code = code.replace("@DEATH_SIGHT@", ready[pos:ready.index("\n}", pos) + 2])
+        code = code.replace("@DEATH_SIGHT@", ready[ready.index("static int ActorMapFallingLease("):ready.index("\n}", pos) + 2])
         bank = (GAME / "cod1_precache.h").read_text(encoding="utf-8")
         code = code.replace("@PRECACHE_TYPES@", bank[bank.index("#define COD1_PRECACHE_VERSION"):bank.rindex("#endif")])
         factory = (OVERLAY / "gsc_host/g_cod1_turret_factory.inc").read_text(encoding="utf-8")

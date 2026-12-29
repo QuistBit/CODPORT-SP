@@ -72,11 +72,11 @@ static int ActorMapPriorHitLease(const GscEntityRef*ref,cod1ActorLease_t*l,
  const int borrowed=read!=NULL;
  unsigned i;
  if(!borrowed){
-  if(!ActorPoseReadBeginMode(ref,level.time,&prior,C1_POSE_DEATH_SIGHT))return 0;
+  if(!ActorPoseReadBeginMode(ref,level.time,&prior,C1_POSE_DEATH_HIT))return 0;
   read=&prior;
  }
  i=read->header.lease.actorIndex;
- if(i>=COD1_ACTOR_CAPACITY||read->pendingMuzzle!=C1_POSE_DEATH_SIGHT||
+ if(i>=COD1_ACTOR_CAPACITY||read->pendingMuzzle!=C1_POSE_DEATH_HIT||
     !read->scripted||!read->frame||!ActorRefEqual(ref,&read->header.lease.entity)||
     (borrowed&&!ActorPoseReadAllowed(cod1GenericActors+i,level.time,read)))return 0;
  a=cod1Actors+i;f=cod1FaceFrames+i;
@@ -92,7 +92,7 @@ static int ActorMapPriorHitLease(const GscEntityRef*ref,cod1ActorLease_t*l,
 static int ActorMapCurrentHitLease(const GscEntityRef*ref,cod1ActorLease_t*l){
  const cod1ActorRecord_t*a;
  const C1FaceFrame*f;
- if(!ActorMapDeathSightLease(ref,l))return 0;
+ if(!ActorMapFallingLease(ref,l,1))return 0;
  a=cod1Actors+l->actorIndex;f=cod1FaceFrames+l->actorIndex;
  return !a->alive&&a->turretMount.currentStack[0]==6&&a->spatial.linked&&!a->spatial.busy&&
         a->nativeData.entity.nativeContents==COD1_SPATIAL_ACTOR_CONTENTS&&
@@ -351,7 +351,7 @@ static C1FActorTagCall *ActorFaceTagAcquire(const GscEntityRef*actor,const char*
       ActorGoalLease(actor,&c->lease)||ActorSightDeathTagLease(c)||
       ActorMapDeathHeadLease(c)||
       (current==ActorMapCollisionCurrent&&!name[0]&&
-       (read?(read->pendingMuzzle==C1_POSE_DEATH_SIGHT&&ActorMapPriorHitLease(actor,&c->lease,read)):
+       (read?(read->pendingMuzzle==C1_POSE_DEATH_HIT&&ActorMapPriorHitLease(actor,&c->lease,read)):
         ActorMapCurrentHitLease(actor,&c->lease)))||
       ((current==ActorLookFence||
          (current==ActorMapCollisionCurrent&&!name[0]&&(!read||read->pendingMuzzle==1)))&&

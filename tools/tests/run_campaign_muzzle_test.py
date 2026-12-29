@@ -96,7 +96,10 @@ int G_Cod1GscActorReadPhase(cod1ActorReadPhase_t*out){*out=phase;return validPha
 static int ActorGenericReadOwnerCurrent(const C1GARecord*g,const C1GARecord*h,uint64_t id){
  return !memcmp(g,h,sizeof(*g))&&g->notify->ownerIdentity==id;
 }
-static int sight,blend;
+static int sight,blend,body=1;
+static int ActorMapFallingLease(const GscEntityRef*e,cod1ActorLease_t*l,int physical){
+ return (physical?body:sight)&&!cod1Actors->alive&&GscOwner(e,l);
+}
 static int ActorMapDeathBlendLease(const GscEntityRef*e,cod1ActorLease_t*l){
  return blend&&!cod1Actors->alive&&GscOwner(e,l);
 }
@@ -300,8 +303,15 @@ int main(void){
      assert(!ActorMapDeathPoseLease(&ref,&checked)&&!ActorMapPendingTagLease(&ref,&checked));
 #define HIT() (ActorMapDeathHitLease(&ref,&checked)&&!memcmp(&checked,&g->lease,sizeof(checked)))
 #define BODY() (ActorMapPriorHitLease(&ref,&checked,&read)&&!memcmp(&checked,&g->lease,sizeof(checked)))
+     assert(!BODY()&&HIT()); /* A sight read cannot authorize a physical borrow. */
+     sight=0;
+     assert(!ActorPoseReadAllowed(g,level.time,&read)&&HIT());
+     assert(ActorPoseReadBeginMode(&ref,level.time,&read,C1_POSE_DEATH_HIT)&&BODY());
+     assert(!ActorMapDeathSightLease(&ref,&checked));
+     sight=1;
      assert(HIT()&&BODY());
-     FAIL(sight,0,HIT());FAIL(sight,0,BODY());FAIL(cod1Actors->alive,1,HIT());
+     FAIL(read.pendingMuzzle,C1_POSE_DEATH_SIGHT,BODY());
+     FAIL(body,0,HIT());FAIL(body,0,BODY());FAIL(cod1Actors->alive,1,HIT());
      FAIL(cod1Actors->turretMount.currentStack[0],2,HIT());FAIL(cod1Actors->mapPath.frame,8,HIT());
      FAIL(cod1Actors->nativeData.entity.nativeContents,0x4000000,HIT());
      FAIL(cod1Actors->nativeData.entity.nativeContents,0x4000000,BODY());
@@ -315,17 +325,17 @@ int main(void){
      FAIL(f->gameFrame,11,BODY());FAIL(f->frame,10,HIT());FAIL(read.scripted,0,BODY());
      for(int dt=50;dt<=150;dt+=50){
       level.time=phase.now=600+dt;
-      assert(HIT()&&ActorPoseReadBeginMode(&ref,level.time,&read,C1_POSE_DEATH_SIGHT)&&BODY());
+      assert(HIT()&&ActorPoseReadBeginMode(&ref,level.time,&read,C1_POSE_DEATH_HIT)&&BODY());
      }
      level.time=phase.now=650;assert(!BODY()&&HIT());
-     assert(ActorPoseReadBeginMode(&ref,level.time,&read,C1_POSE_DEATH_SIGHT)&&BODY());
+     assert(ActorPoseReadBeginMode(&ref,level.time,&read,C1_POSE_DEATH_HIT)&&BODY());
      /* The face pass for the next frame finished before the target's
       * Actor pass. A second Actor can already read this target's head. */
      g->tick=f->tick=level.time;f->gameFrame=level.framenum;f->frame++;
      assert(!BODY()&&!ActorMapDeathPoseLease(&ref,&checked));
      assert(ActorMapDeathSightLease(&ref,&checked));
-     assert(HIT());
-     FAIL(sight,0,HIT());FAIL(cod1Actors->alive,1,HIT());
+     sight=0;assert(HIT()&&!ActorMapDeathSightLease(&ref,&checked));sight=1;
+     FAIL(body,0,HIT());FAIL(cod1Actors->alive,1,HIT());
      FAIL(cod1Actors->turretMount.currentStack[0],1,HIT());
      FAIL(cod1Actors->nativeData.entity.nativeContents,0x4000000,HIT());
      FAIL(cod1Actors->spatial.linked,0,HIT());FAIL(cod1Actors->spatial.busy,1,HIT());
@@ -338,6 +348,7 @@ int main(void){
      puts("PASS closed face before Actor, current hit without prior body or script write");
      g->tick=600;
      *cod1Actors=saved;*f=frame;death=1;
+     assert(PREPARE()&&read.pendingMuzzle==C1_POSE_DEATH_SIGHT&&CURRENT());
      puts("PASS falling body in the pre-Actor phase, three frame gaps, 29 invalidated collision reads");
 #undef BODY
 #undef HIT

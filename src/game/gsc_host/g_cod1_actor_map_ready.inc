@@ -118,24 +118,27 @@ static int ActorMapPendingTagLease(const GscEntityRef*ref,cod1ActorLease_t*l){
  return !a->alive&&(ActorMapPendingCommand(a,NULL)||
    (a->turretMount.currentStack[0]==3&&ActorMapGunnerDeath(a)));
 }
-/* 6AA70 scans team membership, which 72F60 clears at action 401.
- * Before that detach a target can be between lethal damage and SET 6,
- * or playing action 400. Only the sight reader can borrow its head.
- * The peer check separately holds the current or previous face frame. */
-static int ActorMapDeathSightLease(const GscEntityRef*ref,cod1ActorLease_t*l){
+/* 6AA70 selects opponents. Physical location traces can independently
+ * intersect a neutral body with actor contents until 596A7. The pose
+ * reader must still bind the selected death MAIN and the face frame.
+ * 72F60 detaches the target at action 401. */
+static int ActorMapFallingLease(const GscEntityRef*ref,cod1ActorLease_t*l,int physical){
  const cod1ActorRecord_t*a;
  unsigned team;
  if(!cod1EntityReady||level.spawning||level.restarted||!ActorClockLease(ref,l)||
     cod1ActorEngineSceneBusyEpoch==ref->epoch||!ActorMapFaceBound(l->actorIndex))return 0;
  a=cod1Actors+l->actorIndex;
  team=cod1Sentients[l->sentientIndex].defaults.team;
- if(a->alive||!a->spatial.linked||(team!=1&&team!=2))return 0;
+ if(a->alive||!a->spatial.linked||(team!=1&&team!=2&&!(physical&&team==3)))return 0;
  if(a->turretMount.currentStack[0]!=6)
-  return ActorMapPendingCommand(a,NULL)||(a->turretMount.currentStack[0]==3&&ActorMapGunnerDeath(a));
+  return !physical&&(ActorMapPendingCommand(a,NULL)||(a->turretMount.currentStack[0]==3&&ActorMapGunnerDeath(a)));
  return ActorMapDeathSource(a)&&a->scriptedController.timer28==400&&
    a->scriptedController.currentSource==GSC_MAP_DEATH&&
    a->scriptedController.lastSelectionFrame==a->mapPath.frame&&
    a->scriptedController.selectionSerial&&a->scriptedController.entered&&!a->scriptedController.invalid;
+}
+static int ActorMapDeathSightLease(const GscEntityRef*ref,cod1ActorLease_t*l){
+ return ActorMapFallingLease(ref,l,0);
 }
 /* The death MAIN starts a blend on self whose child clears it after
  * wait 0.05. SET 6 has already replaced the outgoing combat owner.

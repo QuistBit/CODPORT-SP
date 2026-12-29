@@ -376,6 +376,19 @@ int main(void){
    NO_BLEND(cod1ActorEngineSceneBusyEpoch,ref.epoch);
 #undef NO_BLEND
 #undef BLEND
+   for(unsigned team=0;team<=5;team++){
+    cod1Sentients[7].defaults.team=team;
+    assert(ActorMapDeathSightLease(&ref,&k)==(team==1||team==2));
+    assert(ActorMapFallingLease(&ref,&k,1)==(team>=1&&team<=3));
+   }
+   cod1Sentients[7].defaults.team=3;
+#define NO_BODY(field,value) do{unsigned char save[sizeof(field)];memcpy(save,&(field),sizeof(field)); \
+    (field)=(value);assert(!ActorMapFallingLease(&ref,&k,1));memcpy(&(field),save,sizeof(field));}while(0)
+   NO_BODY(a->alive,1);NO_BODY(a->spatial.linked,0);NO_BODY(a->turretMount.currentStack[0],3);
+   NO_BODY(m->timer28,401);NO_BODY(m->lastSelectionFrame,10);NO_BODY(m->selectionSerial,0);
+   NO_BODY(m->invalid,1);NO_BODY(m->entered,0);NO_BODY(m->currentSource,2);
+#undef NO_BODY
+   assert(ActorMapFallingLease(&ref,&k,1)&&!memcmp(&k,&l,sizeof(k)));
    cod1Sentients[7].defaults.team=4;assert(!ActorMapDeathSightLease(&ref,&k));
    cod1Sentients[7].defaults.team=1;
    m->lastSelectionFrame++;assert(!ActorMapDeathSightLease(&ref,&k));--m->lastSelectionFrame;
@@ -395,6 +408,7 @@ int main(void){
    check_sight(&ref,&l);
 #define NO_READ(x) do{x;assert(!ANGLE&&!ActorMapDeathSightLease(&ref,&k));*a=pending;++cases;}while(0)
    assert(ANGLE&&!memcmp(&k,&l,sizeof(k))&&!memcmp(&pending,a,sizeof(pending)));
+   assert(!ActorMapFallingLease(&ref,&k,1));
    assert(!ActorFloatReceiver(&ref,R243_ACTOR_FLOAT_PATH,&k)&&!ActorGoalLease(&ref,&k));
    NO_READ(--m->lastSelectionFrame);NO_READ(m->invalid=1);NO_READ(m->selectionSerial=0);
    NO_READ(++m->nativeClass268);NO_READ(++m->currentSource);NO_READ(m->entered=0);
@@ -504,7 +518,7 @@ def main():
     a = ready.index("static int ActorMapDeathSightLease(")
     b = sight.index("static int ActorSightDeathTagLease(")
     code = code.replace("@FLOAT@", "\n".join([methods, sources, pending, tags, lease, angle,
-                         ready[a:ready.index("\n}",a)+2], ready[d:ready.index("\n}",d)+2], sight[b:sight.index("\n}",b)+2]]))
+                         ready[ready.index("static int ActorMapFallingLease("):ready.index("\n}",a)+2], ready[d:ready.index("\n}",d)+2], sight[b:sight.index("\n}",b)+2]]))
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
         (path / "work.c").write_text(code, encoding="utf-8")

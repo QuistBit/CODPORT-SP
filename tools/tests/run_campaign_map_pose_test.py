@@ -99,7 +99,7 @@ static int ActorFacePhysicalPose(C1MapCollisionRead*v,const GscEntityRef*actor){
  if(cod1GenericMapOwner.program||cod1GenericEpoch!=actor->epoch)return 0;
  published++;return 1;
 }
-enum {C1_POSE_DEATH_SIGHT=2};
+enum {C1_POSE_DEATH_HIT=4};
 typedef struct {struct {int mounted,currentStack[2];}turretMount;int alive;} cod1ActorRecord_t;
 static cod1ActorRecord_t cod1Actors[12];
 static int mode,selected,mountedPhysical;
@@ -121,7 +121,7 @@ static void checkLifetime(void){
 }
 static int ActorPoseReadBeginMode(const GscEntityRef*e,int now,C1ActorPoseRead*out,int pending){
  ++previousStage;
- if(!step()||e->epoch!=9||now!=1500||pending!=(cod1Actors[11].alive?0:cod1Actors[11].turretMount.currentStack[0]==6?C1_POSE_DEATH_SIGHT:1)||readFault==1)return 0;
+ if(!step()||e->epoch!=9||now!=1500||pending!=(cod1Actors[11].alive?0:cod1Actors[11].turretMount.currentStack[0]==6?C1_POSE_DEATH_HIT:1)||readFault==1)return 0;
  out->header.tick=1450;out->frame=47;out->gameFrame=304;out->identity=92;
  out->scripted=1;out->pendingMuzzle=pending;
  if(readFault==2)out->frame++;
