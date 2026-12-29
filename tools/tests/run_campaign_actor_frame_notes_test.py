@@ -22,7 +22,7 @@ HEAD = r'''
 typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct {GscEntityRef entity;uint64_t serial;unsigned actorIndex,sentientIndex;} cod1ActorLease_t;
 typedef struct {struct {int mounted;}turretMount;unsigned char extra[17000];} cod1ActorRecord_t;
-typedef struct {unsigned char data[3128];} gentity_t;
+typedef struct {unsigned char data[2000];} gentity_t;
 typedef struct {unsigned nameCount;uint64_t ownerIdentity,pending[2],generation[2];int pendingTick[2];
  struct {unsigned token;} flags[2];} Notice;
 typedef struct {float currentWeight,goalWeight;} Node;
@@ -128,7 +128,7 @@ static int current(void*ctx){
  case 1:return 0;
  case 2:*tail()^=1;break;
  case 3:cod1Actors[0].extra[16999]^=1;break;
- case 4:g_entities[0].data[3127]^=1;break;
+ case 4:g_entities[0].data[sizeof(g_entities[0].data)-1]^=1;break;
  case 5:stale=1;break;
  case 6:++cod1GenericActors[0].revision;break;
  case 7:cod1GenericOperation.cancelled=1;break;

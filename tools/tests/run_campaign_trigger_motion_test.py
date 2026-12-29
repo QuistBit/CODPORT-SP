@@ -21,6 +21,20 @@ PRE = r"""
 #include "../qcommon/cod1_exact_bytes_r242.h"
 #include <stddef.h>
 #include "gsc_fixture.h"
+_Static_assert(sizeof(void*)==4 && COD1_STATE_ABI==87 && COD1_STATE_PROTOCOL==61,
+               "paired x86 campaign, unchanged wire");
+_Static_assert(sizeof(entityState_t)==1128 && offsetof(entityState_t,cod1TurretTick)==304 &&
+               sizeof(entityShared_t)==104 && offsetof(entityShared_t,linked)==0 &&
+               offsetof(entityShared_t,linkcount)==4 && offsetof(entityShared_t,svFlags)==8 &&
+               offsetof(entityShared_t,singleClient)==12 && offsetof(entityShared_t,bmodel)==16 &&
+               offsetof(entityShared_t,mins)==20 && offsetof(entityShared_t,maxs)==32 &&
+               offsetof(entityShared_t,contents)==44 && offsetof(entityShared_t,absmin)==48 &&
+               offsetof(entityShared_t,absmax)==60 && offsetof(entityShared_t,currentOrigin)==72 &&
+               offsetof(entityShared_t,currentAngles)==84 && offsetof(entityShared_t,ownerNum)==96 &&
+               offsetof(entityShared_t,eventTime)==100, "shared layout");
+_Static_assert(offsetof(sharedEntity_t,r)==1128 && sizeof(sharedEntity_t)==1232 &&
+               offsetof(gentity_t,r)==1128 && offsetof(gentity_t,client)==1232 &&
+               sizeof(gentity_t)==2000, "GAME and ENGINE prefix / GAME stride");
 level_locals_t level;
 gentity_t g_entities[MAX_GENTITIES];
 enum {BRUSH=MAX_CLIENTS+7};
@@ -101,7 +115,7 @@ static void prepare(int kind,int flags){
 TEST = r"""
 /* Trigger translation may only alter linkcount and the three vectors.
  * Contents projection grants a different, disjoint exception. Check each
- * byte on both sides, including the complete embedded entity state. */
+ * byte on both sides of the collision block. */
 static void projectionBytes(void){
  gentity_t*e=g_entities+BRUSH;
  C1PathEntityRecord*r=cod1PathEntities+BRUSH;

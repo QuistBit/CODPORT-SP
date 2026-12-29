@@ -17,9 +17,9 @@ uint64_t G_Cod1LoopFxNavigationCandidate(const GscEntityRef*);
 int G_Cod1RuntimeScriptContents(const GscEntityRef*);
 typedef struct {int active,kind;GscEntityRef ref;unsigned flags,nativeContents;union {uint64_t bodyModel,loopOperation,turretSerial;};uint64_t itemSelection,itemSerial;cod1PlayerLifetime_t player;cod1ActorPathView_t actor;entityShared_t shape;entityState_t state;} C1NWRow;
 /* The serialized entity state precedes the shared collision block in
- * gentity_t. Store the span from cod1TurretTick through the embedded
- * shared state as a flag if every byte is zero, or as the full bytes
- * otherwise. Contact retains a full C1NWRow. */
+ * gentity_t. The span runs from cod1TurretTick up to (excluding)
+ * r.linked. Store a zero flag or retain every byte of the span.
+ * Contact retains a full C1NWRow. */
 enum {
  C1NW_HEAD=offsetof(entityState_t,cod1TurretTick),
  C1NW_TAIL=offsetof(entityShared_t,linked),

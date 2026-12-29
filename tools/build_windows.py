@@ -62,7 +62,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "build")
     parser.add_argument("--campaign", action="store_true",
-                        help="Use the matched campaign ENGINE/GAME 86 and CGAME/UI 61 source revisions.")
+                        help="Use the matched campaign ENGINE/GAME 87 and CGAME/UI 61 source revisions.")
     parser.add_argument("--actor-profile", action="store_true",
                         help="Instrument a --campaign build for the actor benchmark.")
     parser.add_argument("--voice-trace", action="store_true",

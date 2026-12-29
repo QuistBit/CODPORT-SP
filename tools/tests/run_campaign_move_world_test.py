@@ -41,10 +41,11 @@ static gitem_t bg_itemlist[3];
 #define ET_INVISIBLE 10
 #define SVF_NOCLIENT 1
 
-/* Match the live x86 spans, including the embedded 1128-byte state. */
+/* Match the live x86 state and the adjacent collision fields. */
 typedef struct {int number,eType,modelindex,modelindex2;unsigned char head[288];
  int cod1TurretTick,density,eFlags,solid;unsigned char tail[808];} entityState_t;
-typedef struct {entityState_t embedded;int linked,bmodel,contents,svFlags;float mins[3],maxs[3];unsigned char tail[64];} entityShared_t;
+typedef struct {int linked,linkcount,svFlags,singleClient,bmodel;float mins[3],maxs[3];int contents;
+ float absmin[3],absmax[3],currentOrigin[3],currentAngles[3];int ownerNum,eventTime;} entityShared_t;
 typedef struct {struct {int clientNum,pm_type;} ps;struct {int connected;}pers;} gclient_t;
 typedef struct {entityState_t s;entityShared_t r;int inuse,spawnflags,health,cod1DroppedAmmo;float wait,random;
  gclient_t*client;const char *classname,*model,*target;int nextthink;void(*touch)(void),(*use)(void),(*think)(void),(*die)(void);
@@ -398,12 +399,13 @@ static void checkNavigation(void){
   unsigned char*head=(unsigned char*)e+offsetof(gentity_t,s);
   const unsigned char marker=(unsigned char)((k&1)?0xa5:0);
   unsigned char*p=(unsigned char*)view;
-  e->s.cod1TurretTick=marker;e->r.embedded.cod1TurretTick=marker;
+  e->s.cod1TurretTick=marker;e->s.tail[sizeof(e->s.tail)-1]=marker;
   stale=receipt;
   assert(G_Cod1NavigationWorldBegin(mask,&receipt)&&receipt&&receipt!=stale);
   assert(!G_Cod1NavigationWorldCurrent(stale)&&G_Cod1NavigationWorldCurrent(receipt));
   assert(view->full==(k&1));
-  assert(C1NW_HEAD==304&&C1NW_SPAN==1952&&sizeof(view->shape)==104);
+  assert(C1NW_HEAD==304&&C1NW_SPAN==824&&C1NW_TAIL==0&&sizeof(view->shape)==104);
+  assert(head+C1NW_HEAD+C1NW_SPAN==(unsigned char*)&e->r.linked);
   if(!view->full){
    /* A stale full image equal to a live all-zero span cannot assert full. */
    memset(cod1NavigationWorld.span[1],0,C1NW_SPAN);
@@ -428,7 +430,7 @@ static void checkNavigation(void){
    cod1NavigationWorld.span[1][n]^=1;++mutations;
   }
   assert(G_Cod1NavigationWorldCurrent(receipt));
-  if(k==0)e->r.embedded.number^=1;
+  if(k==0)e->r.linked^=1;
   if(k==1)e->s.cod1TurretTick++;
   if(k==2)++navigationEpoch;
   if(k==3)++level.time;
@@ -437,7 +439,7 @@ static void checkNavigation(void){
   if(k==6)cod1NavigationWorld.rows[0].owner[0]^=1;
   if(k==7)role=0;
   assert(!G_Cod1NavigationWorldCurrent(receipt));
-  current=1;role=1;e->inuse=1;e->r.embedded.number=0;
+  current=1;role=1;e->inuse=1;e->r.linked=0;
   assert(!G_Cod1NavigationWorldCurrent(receipt));
  }
  {
@@ -461,7 +463,7 @@ static void checkEmptyRecords(void){
  memset(g_entities,0,sizeof(g_entities));memset(cod1PathEntities,0,sizeof(cod1PathEntities));
  current=1;role=1;loop=1;level.num_entities=2;
  e->inuse=e->neverFree=1;e->s.number=1;
- e->s.cod1TurretTick=113;e->r.embedded.cod1TurretTick=29;
+ e->s.cod1TurretTick=113;e->s.tail[sizeof(e->s.tail)-1]=29;
  assert(G_Cod1NavigationWorldBegin(mask,&receipt));
  active=*view;assert(active.full==1);
  G_Cod1NavigationWorldEnd(receipt);e->inuse=0;
@@ -632,7 +634,7 @@ static void checkNavigationTransitions(void){
     if(type==2||type==3){
      e->r.linked=1;e->r.contents=CONTENTS_BODY;
      if(cycle&16)e->s.cod1TurretTick=11+cycle;
-     if(cycle&32)e->r.embedded.number=55+cycle;
+     if(cycle&32)e->s.tail[sizeof(e->s.tail)-1]=(unsigned char)(55+cycle);
     }
     if(type==3){
      e->health=30;e->client=g_clients+i;

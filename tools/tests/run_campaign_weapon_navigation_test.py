@@ -291,6 +291,8 @@ static void privateSpan(unsigned mask){
  int owned=0;
  gentity_t*e;
  spanActor=SLOT+1;e=g_entities+spanActor;
+ CHECK(C1NW_HEAD==304&&C1NW_TAIL==0&&C1NW_SPAN==824&&sizeof(e->r)==104);
+ CHECK(liveSpan()+C1NW_SPAN==(unsigned char*)&e->r.linked);
  memset(e,0,sizeof(*e));e->s.number=spanActor;e->classname="actor";
  e->inuse=qtrue;e->r.linked=qtrue;cod1EntityGeneration[spanActor]++;
  for(agreement=0;agreement<=1;agreement++){
@@ -321,11 +323,13 @@ static void privateSpan(unsigned mask){
    }
   }
   /* Independently falsify the lease, allocation, state or shape. */
-  for(spanFault=9;spanFault<=12;spanFault++){
+  for(spanFault=9;spanFault<=14;spanFault++){
    spanRefused(mask);CHECK(spanVisits==2);
    if(spanFault==10)--cod1EntityGeneration[spanActor];
    if(spanFault==11)e->s.modelindex2^=1;
    if(spanFault==12)e->r.currentOrigin[1]=0;
+   if(spanFault==13)e->r.linked=qtrue;
+   if(spanFault==14)e->r.eventTime=0;
   }
   spanFault=0;
   if(!agreement){
@@ -412,6 +416,8 @@ static int actorPathProbe(const GscEntityRef*ref,cod1ActorPathView_t*out){
    if(spanFault==10)++cod1EntityGeneration[ref->slot];
    if(spanFault==11)g_entities[ref->slot].s.modelindex2^=1;
    if(spanFault==12)g_entities[ref->slot].r.currentOrigin[1]=1;
+   if(spanFault==13)g_entities[ref->slot].r.linked=qfalse;
+   if(spanFault==14)g_entities[ref->slot].r.eventTime=1;
   }
   out->linked=1;
   return 1;

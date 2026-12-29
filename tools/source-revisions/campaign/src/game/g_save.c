@@ -810,7 +810,55 @@ void ReadClient( fileHandle_t f, gclient_t *client, int size ) {
 
 //=========================================================
 
-byte entityBuf[ 2 * sizeof( gentity_t ) ];
+/* x86 SAVE_VERSION 25 contains an unused second entityState_t at
+ * [1128,2256). Keep that space on disk only. FOFS, pointer conversion
+ * and runtime copies always refer to the current compact gentity_t. */
+enum {
+    C1_ENTITY_STATE_BYTES = 1128,
+    C1_ENTITY_DISK_TAIL = 2 * C1_ENTITY_STATE_BYTES,
+    C1_ENTITY_DISK_BYTES = 3128
+};
+typedef char C1EntityLayoutCheck[
+    SAVE_VERSION == 25 && sizeof(void *) == 4 &&
+    sizeof(entityState_t) == C1_ENTITY_STATE_BYTES &&
+    offsetof(gentity_t, s) == 0 &&
+    offsetof(gentity_t, r) == C1_ENTITY_STATE_BYTES &&
+    offsetof(entityShared_t, linked) == 0 && sizeof(entityShared_t) == 104 &&
+    offsetof(gentity_t, client) == 1232 && offsetof(gentity_t, health) == 1536 &&
+    offsetof(gentity_t, scriptStatusCurrent) == 1960 &&
+    offsetof(gentity_t, emitTime) == 1996 &&
+    sizeof(gentity_t) + C1_ENTITY_STATE_BYTES == C1_ENTITY_DISK_BYTES ? 1 : -1];
+
+/* The existing RLE writer needs at most two bytes per source byte. */
+byte entityBuf[2 * C1_ENTITY_DISK_BYTES];
+
+static int C1EntityEncodeBody(const gentity_t *temp) {
+    byte disk[C1_ENTITY_DISK_BYTES];
+    memcpy(disk, temp, C1_ENTITY_STATE_BYTES);
+    memset(disk + C1_ENTITY_STATE_BYTES, 0, C1_ENTITY_STATE_BYTES);
+    memcpy(disk + C1_ENTITY_DISK_TAIL, (const byte *)temp + C1_ENTITY_STATE_BYTES,
+           C1_ENTITY_DISK_BYTES - C1_ENTITY_DISK_TAIL);
+    return G_Save_Encode(disk, entityBuf, sizeof(disk), sizeof(entityBuf));
+}
+
+static int C1EntityReadBody(fileHandle_t f, gentity_t *temp, int size) {
+    byte disk[C1_ENTITY_DISK_BYTES];
+    int encoded = 0;
+    if (size != C1_ENTITY_DISK_BYTES) return 0;
+    if (ver == 10) {
+        if (trap_FS_ReadCount(disk, size, f) != size) return 0;
+    } else {
+        if (trap_FS_ReadCount(&encoded, sizeof(encoded), f) != (int)sizeof(encoded) ||
+            encoded <= 0 || encoded > (int)sizeof(entityBuf) ||
+            trap_FS_ReadCount(entityBuf, encoded, f) != encoded ||
+            C1SaveDecodeBytes(entityBuf, encoded, disk, size) != size) return 0;
+    }
+    /* The retired bytes are opaque even if an old save left them nonzero. */
+    memcpy(temp, disk, C1_ENTITY_STATE_BYTES);
+    memcpy((byte *)temp + C1_ENTITY_STATE_BYTES, disk + C1_ENTITY_DISK_TAIL,
+           C1_ENTITY_DISK_BYTES - C1_ENTITY_DISK_TAIL);
+    return 1;
+}
 
 /*
 ===============
@@ -841,7 +889,7 @@ void WriteEntity( fileHandle_t f, gentity_t *ent ) {
 
 	// write the block
 	//if (!G_SaveWrite (&temp, sizeof(temp), f)) G_SaveWriteError();
-	length = G_Save_Encode( (byte *)&temp, entityBuf, sizeof( temp ), sizeof( entityBuf ) );
+	length = C1EntityEncodeBody( &temp );
 	if ( !G_SaveWrite( &length, sizeof( length ), f ) ) {
 		G_SaveWriteError();
 	}
@@ -870,21 +918,13 @@ void ReadEntity( fileHandle_t f, gentity_t *ent, int size ) {
 	ignoreField_t *ifield;
 	gentity_t temp, backup, backup2;
 	vmCvar_t cvar;
-	int decodedSize;
 
 	backup = *ent;
 
-	if ( ver == 10 ) {
-		trap_FS_Read( &temp, size, f );
-	} else {
-		// read the encoded chunk
-		trap_FS_Read( &decodedSize, sizeof( int ), f );
-		if ( decodedSize > sizeof( entityBuf ) ) {
-			G_Error( "G_LoadGame: encoded chunk is greater than buffer" );
-		}
-		trap_FS_Read( entityBuf, decodedSize, f );
-		// decode it
-		G_Save_Decode( entityBuf, decodedSize, (byte *)&temp, sizeof( temp ) );
+	if ( !C1EntityReadBody( f, &temp, size ) ) {
+		trap_FS_FCloseFile( f );
+		G_Error( "G_LoadGame: invalid or truncated entity record" );
+		return;
 	}
 
 	// convert any fields back to the correct data
@@ -914,7 +954,7 @@ void ReadEntity( fileHandle_t f, gentity_t *ent, int size ) {
 	}
 
 	// now copy the temp structure into the existing structure
-	memcpy( ent, &temp, size );
+	memcpy( ent, &temp, sizeof( *ent ) );
 
 	// notify server of changes in position/orientation
 	if ( ent->r.linked && ( !( ent->r.svFlags & SVF_CASTAI ) || !ent->aiInactive ) ) {
@@ -1451,7 +1491,7 @@ qboolean G_SaveGame( char *username ) {
 
 
 	// write out the entity structures
-	i = sizeof( gentity_t );
+	i = C1_ENTITY_DISK_BYTES;
 	if ( !G_SaveWrite( &i, sizeof( i ), f ) ) {
 		G_SaveWriteError();
 	}
@@ -1747,12 +1787,20 @@ void G_LoadGame( char *filename ) {
 	}
 
 	// read the entity structures
-	trap_FS_Read( &i, sizeof( i ), f );
-	size = i;
+	if ( trap_FS_ReadCount( &size, sizeof( size ), f ) != (int)sizeof( size ) ||
+	     size != C1_ENTITY_DISK_BYTES ) {
+		trap_FS_FCloseFile( f );
+		G_Error( "G_LoadGame: incompatible entity record size" );
+		return;
+	}
 	last = 0;
 	while ( 1 )
 	{
-		trap_FS_Read( &i, sizeof( i ), f );
+		if ( trap_FS_ReadCount( &i, sizeof( i ), f ) != (int)sizeof( i ) ) {
+			trap_FS_FCloseFile( f );
+			G_Error( "G_LoadGame: truncated entity index" );
+			return;
+		}
 		if ( i < 0 ) {
 			break;
 		}

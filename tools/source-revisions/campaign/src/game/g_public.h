@@ -66,9 +66,8 @@ If you have questions concerning this license or the applicable additional terms
 //===============================================================
 
 
+/* The single network state is sharedEntity_t.s / gentity_t.s. */
 typedef struct {
-	entityState_t s;                // communicated by server to clients
-
 	qboolean linked;                // qfalse if not in any good cluster
 	int linkcount;
 
@@ -106,6 +105,20 @@ typedef struct {
 	entityState_t s;                // communicated by server to clients
 	entityShared_t r;               // shared by both the server system and game
 } sharedEntity_t;
+
+#if defined(_MSC_VER) && defined(_M_IX86)
+#include <stddef.h>
+/* An object built against a stale state header must not advertise this ABI. */
+typedef char cod1CampaignSharedLayout[
+    COD1_STATE_ABI == 87 &&
+    sizeof(entityState_t) == 1128 && sizeof(entityShared_t) == 104 &&
+    offsetof(entityShared_t, linked) == 0 &&
+    offsetof(entityShared_t, contents) == 44 &&
+    offsetof(entityShared_t, currentOrigin) == 72 &&
+    offsetof(entityShared_t, eventTime) == 100 &&
+    offsetof(sharedEntity_t, s) == 0 && offsetof(sharedEntity_t, r) == 1128 &&
+    sizeof(sharedEntity_t) == 1232 ? 1 : -1];
+#endif
 
 
 

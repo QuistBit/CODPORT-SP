@@ -212,7 +212,7 @@ def receipt(output):
             "incomplete measurement")
     hz, avx, rounds, count, record, entity = map(int, lines[0].split()[1:])
     require(hz > 0 and avx in (0, 1) and rounds == 18 and count == 384 and
-            (record, entity) == (14536, 3128), "unexpected timing shape")
+            (record, entity) == (14600, 2000), "unexpected timing shape")
     layout = []
     for lane, line in enumerate(lines[1:5]):
         tag, index, *addresses = line.split()

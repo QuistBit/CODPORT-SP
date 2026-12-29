@@ -1258,7 +1258,12 @@ static void SV_InitGameVM( qboolean restart ) {
 	sv_gameEntityClientCount = sv_maxclients->integer;
 	SV_ClearGameEntityReferences();
 	if (VM_Call(gvm, GAME_COD1_STATE_ABI, sizeof(playerState_t), sizeof(usercmd_t)) != COD1_STATE_ABI) {
-		Com_Error(ERR_DROP, "PATCH42: rebuild and copy qagamex86.dll together with WolfSP.exe");
+		/* This module never received GAME_INIT. Do not send GAME_SHUTDOWN
+		 * during ERR_DROP cleanup to an incompatible entity owner. */
+		VM_Free( gvm );
+		gvm = NULL;
+		Com_Error(ERR_DROP, "Campaign GAME ABI %d required. Rebuild and copy qagamex86.dll together with WolfSP.exe", COD1_STATE_ABI);
+		return;
 	}
 
 

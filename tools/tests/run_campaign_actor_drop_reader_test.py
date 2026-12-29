@@ -57,9 +57,9 @@ typedef struct {int giType;} Item;
  * last full vector. The actual field layout is private to the GAME host. */
 typedef struct {
     int inuse;struct {int eType;} s;Item*item;int cod1DroppedAmmo,flags;unsigned identity;
-    unsigned char tail[3128-5*sizeof(int)-sizeof(Item*)];
+    unsigned char tail[2000-5*sizeof(int)-sizeof(Item*)];
 } gentity_t;
-_Static_assert(sizeof(gentity_t)==3128,"drop body width");
+_Static_assert(sizeof(gentity_t)==2000,"drop body width");
 static gentity_t g_entities[MAX_GENTITIES];
 #ifndef MAX_ITEMS
 #define MAX_ITEMS 4
@@ -70,7 +70,8 @@ static int gscTestStopRequested,gscTestCompleted;
 static uint64_t gscTestMapEpoch=7,cod1EntityEpoch=7;
 static struct {int dropSelected;} gscTestTurret;
 typedef struct {GscEntityRef entity;unsigned actorIndex;uint64_t serial;} cod1ActorLease_t;
-typedef struct {unsigned char image[14536];} cod1ActorRecord_t;
+/* Match the live campaign x86 record, including the spawn completion owner. */
+typedef struct {unsigned char image[14600];} cod1ActorRecord_t;
 typedef struct {unsigned hash;} cwDef_t;
 static cwDef_t weapon;
 typedef struct {GscEntityRef ref;} Row;
@@ -266,7 +267,8 @@ static void check_images(void){
         }
         assert(previous==queue_reads&&DropActorScope()&&queue_reads==previous+1);
     }
-    assert(altered==35328);
+    assert(n[0]==n[1] && n[2]==n[3]);
+    assert(altered==2*(sizeof(cod1ActorRecord_t)+sizeof(gentity_t)));
     printf("DropActorScope bytes=%u+%u restored=4 one-byte refusals=%u\n",
            (unsigned)n[0],(unsigned)n[2],altered);
 }

@@ -30,6 +30,12 @@ If you have questions concerning this license or the applicable additional terms
 
 
 #include "g_local.h"
+#if defined(_MSC_VER) && defined(_M_IX86)
+typedef char cod1CampaignGamePrefix[
+    offsetof(gentity_t, s) == offsetof(sharedEntity_t, s) &&
+    offsetof(gentity_t, r) == offsetof(sharedEntity_t, r) &&
+    offsetof(gentity_t, client) == sizeof(sharedEntity_t) ? 1 : -1];
+#endif
 #include "../qcommon/cod1_program_controls.h"
 #include "../qcommon/cod1_program_input.h"
 #include "../qcommon/cod1_capsule_read.h"
