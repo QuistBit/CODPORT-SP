@@ -254,15 +254,40 @@ static int GscTurretFactoryPrepare(void*u,const GscTurretSpawnRequest*input,GscT
  saved=*r;trap_LinkEntity(e);if(memcmp(&saved,r,sizeof(saved))||!GscTurretFactoryCurrent(&l)||!GscTurretFactoryBody(r))goto done;ok=1;
 done:gscFactoryTurretBusy=0;if(!ok)GscTestError(error,cap,"turret constructor allocation/precache/script/resource/owner boundary refused");return ok;
 }
-/* A currentness callback cannot silently alter another row of this pool.
- * Scratch belongs to the same nonreentrant scope and never to a stack frame. */
-static int GscTurretFactoryFrameFence(int now,int(*current)(void*),void*context){unsigned i;uint64_t epoch=G_Cod1EntityMapEpoch(),id=gscTestId;GscSession*session=gscTestSession;int initial=gscTestItemInitialization;
+/* Only the native Session observer may avoid the snapshot.
+ * It reads frame identity and can refuse. It cannot enter a host, change
+ * a turret, link an entity or publish a sound on a successful return.
+ * Construction and all other callbacks still need a full snapshot.
+ * SetOrigin fills each of its own scratch rows before using them. */
+static int GscVehicleSessionCurrent(void*);
+static int GscTurretFactoryFrameCheck(int now,int(*current)(void*),void*context,int sessionFrame){
+ unsigned i;
+ uint64_t epoch=G_Cod1EntityMapEpoch(),id=gscTestId;
+ GscSession*session=gscTestSession;
+ int initial=gscTestItemInitialization;
+ const int observe=sessionFrame&&current==GscVehicleSessionCurrent;
  if(!gscFactoryTurretBusy||gscFactoryTurretCancelled||!current||!epoch||now!=level.time||level.spawning||level.restarted||gscTestStopRequested||gscTestCompleted||gscSoundEpoch!=epoch)return 0;
- for(i=0;i<C1TS14_CAPACITY;i++)if(gscFactoryTurrets[i].present){if(!GscTurretFactoryBody(gscFactoryTurrets+i))return 0;gscFactoryTurretBodies[i]=g_entities[gscFactoryTurrets[i].owner.slot];}
- memcpy(gscFactoryTurretBefore,gscFactoryTurrets,sizeof(gscFactoryTurrets));memcpy(gscFactoryTurretSounds,gscSoundIndices,sizeof(gscSoundIndices));
- if(current(context)!=1||!gscFactoryTurretBusy||gscFactoryTurretCancelled||G_Cod1EntityMapEpoch()!=epoch||now!=level.time||level.spawning||level.restarted||gscTestStopRequested||gscTestCompleted||gscTestId!=id||gscTestSession!=session||gscTestItemInitialization!=initial||gscSoundEpoch!=epoch||memcmp(gscFactoryTurretBefore,gscFactoryTurrets,sizeof(gscFactoryTurrets))||memcmp(gscFactoryTurretSounds,gscSoundIndices,sizeof(gscSoundIndices)))return 0;
- for(i=0;i<C1TS14_CAPACITY;i++)if(gscFactoryTurrets[i].present&&(!GscTurretFactoryBody(gscFactoryTurrets+i)||memcmp(gscFactoryTurretBodies+i,g_entities+gscFactoryTurrets[i].owner.slot,sizeof(gentity_t))))return 0;
+ for(i=0;i<C1TS14_CAPACITY;i++)if(gscFactoryTurrets[i].present){
+  if(!GscTurretFactoryBody(gscFactoryTurrets+i))return 0;
+  if(!observe)gscFactoryTurretBodies[i]=g_entities[gscFactoryTurrets[i].owner.slot];
+ }
+ if(!observe){
+  memcpy(gscFactoryTurretBefore,gscFactoryTurrets,sizeof(gscFactoryTurrets));
+  memcpy(gscFactoryTurretSounds,gscSoundIndices,sizeof(gscSoundIndices));
+ }
+ if((observe?GscVehicleSessionCurrent(context):current(context))!=1||
+    !gscFactoryTurretBusy||gscFactoryTurretCancelled||G_Cod1EntityMapEpoch()!=epoch||
+    now!=level.time||level.spawning||level.restarted||gscTestStopRequested||gscTestCompleted||
+    gscTestId!=id||gscTestSession!=session||gscTestItemInitialization!=initial||gscSoundEpoch!=epoch)return 0;
+ if(!observe&&(memcmp(gscFactoryTurretBefore,gscFactoryTurrets,sizeof(gscFactoryTurrets))||
+               memcmp(gscFactoryTurretSounds,gscSoundIndices,sizeof(gscSoundIndices))))return 0;
+ for(i=0;i<C1TS14_CAPACITY;i++)if(gscFactoryTurrets[i].present&&
+   (!GscTurretFactoryBody(gscFactoryTurrets+i)||
+    (!observe&&memcmp(gscFactoryTurretBodies+i,g_entities+gscFactoryTurrets[i].owner.slot,sizeof(gentity_t)))))return 0;
  return 1;
+}
+static int GscTurretFactoryFrameFence(int now,int(*current)(void*),void*context){
+ return GscTurretFactoryFrameCheck(now,current,context,0);
 }
 static int GscTurretFactoryFinish(void*u,const GscTurretSpawnTicket*input,int commit,char*error,size_t cap,int(*current)(void*),void*context){GscTurretFactoryRow*r;GscTurretSpawnTicket ticket;int ok;(void)u;(void)error;(void)cap;
  if(!input||(commit!=0&&commit!=1)||!input->operation||gscFactoryTurretBusy||GscTurretFactoryPrivate(input,sizeof(*input))||GscTurretFactoryPrivate(error,cap)||C1TS14_Overlap(input,sizeof(*input),error,cap))return 0;ticket=*input;r=GscTurretFactoryFind(&ticket.entity);
@@ -281,7 +306,7 @@ static int GscTurretFactoryFrames(int now,int(*current)(void*),void*context){
  if(gscFactoryTurretBusy){gscFactoryTurretCancelled=1;return 0;}
  if(!current)return 0;
  gscFactoryTurretBusy=1;gscFactoryTurretCancelled=0;
- if(!GscTurretFactoryFrameFence(now,current,context))goto done;
+ if(!GscTurretFactoryFrameCheck(now,current,context,1))goto done;
  for(unsigned i=0;i<C1TS14_CAPACITY;i++){
   const GscTurretFactoryRow*r=gscFactoryTurrets+i;
   if(r->present&&(!r->committed||r->session!=gscTestSession||r->sessionId!=gscTestId))goto done;
