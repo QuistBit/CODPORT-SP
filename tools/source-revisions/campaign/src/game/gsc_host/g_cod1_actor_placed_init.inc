@@ -329,14 +329,13 @@ static int ActorMapTriggerPoseCurrent(const C1ActorMapCommand*m,const C1GARecord
     !memcmp(&p->header.lease,&m->lease,sizeof(m->lease))&&
     G_Cod1GscMapTriggerPhase(&p->phase)&&ActorPoseReadAllowed(r,m->now,p);
 }
-static int ActorMapReviewCore(C1ActorMapCommand*m,C1MapSetReview*a,int finish){
- const C1GARecord*r;
- const C1ActorXAnim*owner;
- if(!m||!ActorMapCommandOwned(m,m->q,m->lookNodes,&m->lease,m->current,m->ctx))return 0;
- r=cod1GenericActors+m->lease.actorIndex;owner=cod1ActorXAnim+m->lease.actorIndex;
+/* Keep the record and notification checks independent of the clock.
+ * The initial Look trigger supplies its own tick and controller receipt. */
+static int ActorMapReviewRecord(C1ActorMapCommand*m,C1MapSetReview*a,int finish){
+ const C1GARecord*r=cod1GenericActors+m->lease.actorIndex;
+ const C1ActorXAnim*owner=cod1ActorXAnim+m->lease.actorIndex;
  if(!r->used)return !a->identity&&!owner->identity&&!owner->tree.live&&!r->nodes&&!r->notify&&!r->names;
  if(!r->nodes||!r->notify||!r->names||!r->revision||r->revision==UINT64_MAX||
-    (m->triggerPose?!ActorMapTriggerPoseCurrent(m,r):r->tick!=m->now)||
     memcmp(&r->lease,&m->lease,sizeof(r->lease))||r->runtime!=m->view.instance||r->catalog!=m->view.space||
     !r->notify->ownerIdentity||r->notify->ownerIdentity!=owner->identity||
     r->notify->nameCount>owner->tree.live||r->detachedMG)return 0;
@@ -345,6 +344,13 @@ static int ActorMapReviewCore(C1ActorMapCommand*m,C1MapSetReview*a,int finish){
  a->identity=owner->identity;a->revision=r->revision;a->serial=r->notify->serial;
  a->clocks=(uintptr_t)r->nodes;a->notify=(uintptr_t)r->notify;a->strings=(uintptr_t)r->names;
  return 1;
+}
+static int ActorMapReviewCore(C1ActorMapCommand*m,C1MapSetReview*a,int finish){
+ const C1GARecord*r;
+ if(!m||!ActorMapCommandOwned(m,m->q,m->lookNodes,&m->lease,m->current,m->ctx))return 0;
+ r=cod1GenericActors+m->lease.actorIndex;
+ if(r->used&&(m->triggerPose?!ActorMapTriggerPoseCurrent(m,r):r->tick!=m->now))return 0;
+ return ActorMapReviewRecord(m,a,finish);
 }
 static int ActorMapReviewOwner(C1ActorMapCommand*m,C1MapSetReview*a,int finish){
  return G_Cod1ActorReserveSettled()&&ActorMapReviewCore(m,a,finish);

@@ -34,7 +34,7 @@ static void ActorLookReset(void){ActorSightCancel();memset(&scriptTagCache,0,siz
 /* The map owns a separate sparse graph. An eye query may observe only
  * a committed pose, including one stopped at a scheduler boundary.
  * It must never import the Training banks or drive time. */
-typedef struct {
+typedef struct C1MapEyeRead {
  uint64_t frame,tree,record,identity,bank,initTask,initRevision;
  int gameFrame,tick,partial;
  const void *initInstance;

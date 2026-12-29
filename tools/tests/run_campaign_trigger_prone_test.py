@@ -288,7 +288,7 @@ def run(work, load, asan, expected=0):
     prior += "\n" + load(base / "g_cod1_actor_pose_read.inc")
     prior += "\n" + part(load(host / "g_cod1_native_thread_frame.inc"), "G_Cod1GscMapTriggerPhase")
     review = parts(placed, "ActorMapTriggerPathEdit", "ActorMapTriggerPoseCurrent",
-                   "ActorMapReviewCore", "ActorMapReviewOwner")
+                   "ActorMapReviewRecord", "ActorMapReviewCore", "ActorMapReviewOwner")
     main = load(BASE / "cod1_gsc/gsc_session_map_main.inc")
     path = parts(route, "ActorMapBlendClock", "ActorMapPathDispatch", "ActorMapPathCommandCurrent")
     code = CHECK.replace("@prior@", prior).replace("@review@", review)

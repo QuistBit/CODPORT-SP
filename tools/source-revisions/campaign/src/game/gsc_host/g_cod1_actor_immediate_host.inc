@@ -225,6 +225,43 @@ static int ActorMapSelectTurret(C1ActorMapCommand*m){
  a->turretAnim11B4=q->animation[0].ordinal;
  return 1;
 }
+/* A Look waiter can wake in the trigger wave after INIT, before the
+ * first movement selection. Authorize only its configured side groups
+ * and ordinary gaze SetAnim poses. Check both the physical read and the
+ * same INIT controller around current(). The map transaction still owns
+ * the complete VM request, clip identities, rows and the single commit. */
+static int ActorMapInitLookReview(C1ActorMapCommand*m,C1MapSetReview*a,C1MapEyeRead*eye,
+ C1MapClipRead*clip,int facial,int finish){
+ if(!m||m->lease.actorIndex>=COD1_ACTOR_CAPACITY||!a||!eye||!clip)return 0;
+ const unsigned i=m->lease.actorIndex;
+ const GscActorAnimationRequest*q=m->q;
+ const C1ActorPoseRead*p=m->triggerPose;
+ const C1GARecord*r=cod1GenericActors+i;
+ static const GscActorAnimationRequest empty={0};
+ c1al14State_t look;
+ unsigned n,root,used=facial?1:2;
+ if(!q||m->lookNodes||q->now_ms!=m->now||!p||p->frame||!p->scripted||p->pendingMuzzle||
+    cod1Actors[i].mapPath.frame||cod1Actors[i].scriptedController.lastSelectionFrame||
+    cod1Actors[i].turretMount.mounted||cod1ActorLookOperation.busy||
+    memcmp(&p->header.lease,&m->lease,sizeof(m->lease))||
+    memcmp(q->notify,empty.notify,sizeof(q->notify))||
+    memcmp(q->animation+used,empty.animation+used,sizeof(q->animation)-used*sizeof(q->animation[0]))||
+    !G_Cod1ActorReserveSettled()||!ActorMapCommandCurrent(m,q,&m->lease,m->current,m->ctx)||
+    !ActorMapReviewRecord(m,a,finish)||!r->used||!ActorPoseReadAllowed(r,m->now,p)||
+    !ActorMapEyeReadScoped(&m->lease,m->now,eye,finish,1)||!eye->initTask||
+    eye->initInstance!=p->phase.instance||eye->initGeneration!=p->phase.generation||
+    eye->initSession!=p->phase.session)return 0;
+ memcpy(&look,r->lookCells,sizeof(look));
+ if(!look.ready||!C1AL14_StateValid(&look))return 0;
+ if(facial)return q->method==GSC_ACTOR_ANIMATION_SET&&ActorMapFacialResources(m,clip,finish);
+ n=q->animation[0].ordinal;root=q->animation[1].ordinal;
+ return q->method==GSC_ACTOR_ANIMATION_KNOB_ALL&&n&&n<C1GA_COUNT&&root&&root<C1GA_COUNT&&
+    (root==look.nodes[1]||root==look.nodes[2])&&cod1GenericDefinitions[root].children&&
+    !cod1GenericDefinitions[n].children&&C1AGT14_Descendant(cod1GenericDefinitions,n,root)&&
+    m->clips[0].frames==1&&!m->clips[0].notes&&!m->clips[0].frequencyBits&&
+    !r->notify->pending[n]&&!r->notify->pendingTick[n]&&
+    !r->notify->pending[root]&&!r->notify->pendingTick[root];
+}
 /* Pin the previous pose only for the lifetime of this command. Both
  * ActorMapPathReview calls validate it, including after current(). */
 static int ActorMapPathFieldsAtClock(C1ActorMapCommand*m){
@@ -273,7 +310,14 @@ static int ActorImmediateInvoke(void*unused,const GscActorAnimationRequest*input
    return ok;
   }
   if(ActorFaceCommandCanStage(cod1GenericActors+scope.lease.actorIndex,input))return ActorMapFaceCommand(mapCommand);
-  if(ActorMapFacialPose(input))return ActorMapBlendCommand(mapCommand,1);
+  if(!cod1Actors[scope.lease.actorIndex].mapPath.frame&&!cod1FaceFrames[scope.lease.actorIndex].frame&&
+     cod1GenericActors[scope.lease.actorIndex].tick<scope.now&&
+     (input->method==GSC_ACTOR_ANIMATION_KNOB_ALL||
+      (input->method==GSC_ACTOR_ANIMATION_SET&&ActorMapFacialPose(input)))){
+   C1MapEyeRead init={0};
+   return ActorMapBlendCommand(mapCommand,input->method==GSC_ACTOR_ANIMATION_SET,&init);
+  }
+  if(ActorMapFacialPose(input))return ActorMapBlendCommand(mapCommand,1,NULL);
   if(cod1Actors[scope.lease.actorIndex].mapPath.frame&&
      (input->method==GSC_ACTOR_ANIMATION_SET||input->method==GSC_ACTOR_ANIMATION_KNOB||
       input->method==GSC_ACTOR_ANIMATION_KNOB_RESTART||input->method==GSC_ACTOR_ANIMATION_CLEAR||
@@ -282,7 +326,7 @@ static int ActorImmediateInvoke(void*unused,const GscActorAnimationRequest*input
       input->method==GSC_ACTOR_ANIMATION_FLAGGED_SET||input->method==GSC_ACTOR_ANIMATION_FLAGGED_SET_RESTART||
       input->method==GSC_ACTOR_ANIMATION_FLAGGED_KNOB||input->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL||
       input->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART))
-   return ActorMapBlendCommand(mapCommand,0);
+   return ActorMapBlendCommand(mapCommand,0,NULL);
   if(input->method==GSC_ACTOR_ANIMATION_SET||input->method==GSC_ACTOR_ANIMATION_KNOB_RESTART||
      input->method==GSC_ACTOR_ANIMATION_KNOB)return ActorMapInitialSet(mapCommand);
  }
