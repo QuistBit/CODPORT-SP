@@ -2,7 +2,8 @@
  * intern IDs, actor-pool buffer pointers or map allocator is used. */
 typedef struct {
     GscEntityRef owner;
-    int extrasPresent,sourceCertified,everChanged,published,projected,bspNames;
+    int extrasPresent,sourceCertified,everChanged,published,projected;
+    unsigned short bspNames,spawnNames;
     cod1EntityNativeStaticSnapshot_t stored;
 } cod1EntityNativeStaticRecord_t;
 static cod1EntityNativeStaticRecord_t cod1EntityNativeStatic[MAX_GENTITIES];
@@ -13,6 +14,21 @@ static cod1EntityNativeStaticRecord_t *NativeStaticFind(const GscEntityRef *ref)
     if(!ref||ref->slot>=MAX_GENTITIES||!G_Cod1EntitySameAllocation(ref))return NULL;
     record=&cod1EntityNativeStatic[ref->slot];
     return ActorRefEqual(&record->owner,ref)?record:NULL;
+}
+/* Native type 4 tokens are initially zero in a new GAME allocation.
+ * MapReady follows the BSP entity pass. Only later, non-client births can
+ * establish that initial state here. A missing BSP capture is still an error.
+ * Leave model, health and projection authority to their actual producers. */
+static void NativeStaticSpawnNames(gentity_t *entity) {
+    cod1EntityNativeStaticRecord_t *record;
+    GscEntityRef ref;
+    if(!cod1EntityReady||level.spawning||level.restarted||
+       !G_Cod1EntityCapture(entity,&ref)||ref.slot<MAX_CLIENTS||ref.slot>=ENTITYNUM_WORLD)return;
+    record=&cod1EntityNativeStatic[ref.slot];
+    /* Every previous owner has already retired. Do not repair a stale row. */
+    if(record->owner.epoch||record->stored.exportName.present||record->stored.scriptNoteworthy.present)return;
+    record->owner=ref;
+    record->spawnNames=1;
 }
 static int NativeStaticUnreserved(const GscEntityRef *ref) {
     return ref&&ActorOwnerAllowed(ref,0);
@@ -114,11 +130,15 @@ static int NativeStaticReadTextField(const GscEntityRef *ref,GscStringCastValue 
     char *error,size_t size,int exportField) {
     const cod1EntityNativeStaticRecord_t *record;
     const cod1NativeStaticText_t *text;
+    GscEntityRef owner;
     GscStringCastValue result={0};
     if(!ref || !out || !ActorArguments(ref,sizeof(*ref),out,sizeof(*out),error,size) ||
        ActorOverlap(ref,sizeof(*ref),out,sizeof(*out)) || !EntityValidate(NULL,ref))return 0;
-    record=NativeStaticFind(ref);
-    if(!record || (!record->extrasPresent&&!record->bspNames)){
+    /* A published vehicle body has its own script generation. Resolve
+     * only after EntityValidate admitted that exact script identity. */
+    owner=*ref;owner.generation=cod1EntityGeneration[ref->slot];
+    record=NativeStaticFind(&owner);
+    if(!record || (!record->extrasPresent&&!record->bspNames&&!record->spawnNames)){
         EntityError(error,size,exportField?"export requires captured or projected entity fields":
             "script_noteworthy requires captured or projected entity fields");
         return 0;
@@ -142,6 +162,14 @@ static void NativeStaticDetachAndRetire(const GscEntityRef *ref) {
     if(!ref||ref->slot>=MAX_GENTITIES)return;
     record=&cod1EntityNativeStatic[ref->slot];
     if(!ActorRefEqual(&record->owner,ref))return;
+    if(record->spawnNames&&!record->everChanged&&!record->extrasPresent&&!record->bspNames&&
+       !record->published&&!record->projected){
+        /* Temporary event entities never touched stored. Avoid clearing the
+         * complete native snapshot or scanning its six string pointers. */
+        memset(&record->owner,0,sizeof(record->owner));
+        record->spawnNames=0;
+        return;
+    }
     if(G_Cod1EntitySameAllocation(ref)) {
         e=&g_entities[ref->slot];
         if(e->classname==record->stored.classname.text)e->classname=NULL;

@@ -132,6 +132,8 @@ static int clear_owner(const GscEntityRef *q){
 #define ActorRetireEntity(r) ((void)0)
 #define AmmoCandidateRetire(r) ((void)0)
 #define NativeStaticDetachAndRetire(r) ((void)0)
+static uint32_t nameBirth;
+static void NativeStaticSpawnNames(gentity_t *e){nameBirth=cod1EntityGeneration[e->s.number];}
 #define EntityVisitBorn(r) ((void)0)
 #define ActorRefEqual EntityLinkSame
 
@@ -156,10 +158,10 @@ int main(void){
     scriptMotion[child.slot][1].owner=scriptLaunch[child.slot].owner=former;
     scriptMotion[parent.slot][0].owner=parent;
     refuseBirth=1;G_Cod1EntityBorn(self);
-    assert(failedBirth==1&&cod1EntityGeneration[child.slot]==former.generation);
+    assert(!nameBirth&&failedBirth==1&&cod1EntityGeneration[child.slot]==former.generation);
     assert(EntityLinkSame(&former,&scriptMotion[child.slot][1].owner));
     refuseBirth=0;G_Cod1EntityBorn(self);
-    assert(failedBirth==1&&cod1EntityGeneration[child.slot]==child.generation);
+    assert(nameBirth==child.generation&&failedBirth==1&&cod1EntityGeneration[child.slot]==child.generation);
     assert(EntityLinkSame(&parent,&scriptMotion[parent.slot][0].owner));
     assert(!scriptMotion[child.slot][1].owner.epoch&&!scriptLaunch[child.slot].owner.epoch);
     scriptMotion[child.slot][0].owner=former;

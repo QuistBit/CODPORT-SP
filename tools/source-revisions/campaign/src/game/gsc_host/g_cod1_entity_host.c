@@ -423,6 +423,7 @@ void G_Cod1EntityBorn( gentity_t *ent ) {
         return;
     }
     ++cod1EntityGeneration[slot];
+    NativeStaticSpawnNames(ent);
     EntityVisitBorn(&previous);
     G_Cod1PlayerLifetimeAfterBirth(ent);
 }
