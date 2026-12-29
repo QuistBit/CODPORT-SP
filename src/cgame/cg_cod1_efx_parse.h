@@ -276,6 +276,12 @@ static int ceParseList(ceLexer *p,char out[CEFX_MEDIA][CEFX_PATH],int *n,int eff
 static int ceStandaloneImpactParticle(const cePrimitive *e) {
     return e->type==CE_PARTICLE && e->flags==CE_IMPACT_KILLS;
 }
+/* Unattached world Particle, one constant coefficient. The impact
+ * classifier below must not turn a missing bounce into a new lifetime. */
+static int ceScriptParticleBounce(const cePrimitive *p) {
+    return p->type==CE_PARTICLE && p->flags==(CE_ALPHA|CE_PHYSICS) &&
+           p->bounce.a>0 && p->bounce.a<=1 && p->bounce.a==p->bounce.b;
+}
 /* ceMoveScheduled uses the same trajectory and angular motion for a
  * free model. impactKills is consulted only inside the physics branch.
  * An emitter spawning its own trail still requires a separate schedule. */
@@ -405,7 +411,11 @@ static int ceParsePrimitive(ceLexer *p,cePrimitive *e) {
         else if(ceEqual(key,"rotation")) dest=&e->rotation;
         else if(ceEqual(key,"rotationdelta")) dest=&e->rotationDelta;
         else if(ceEqual(key,"gravity")) dest=&e->gravity;
-        else if(modelInputs && ceEqual(key,"bounce")) {dest=&e->bounce;modelField=1;}
+        else if(modelInputs && ceEqual(key,"bounce")) {
+            dest=&e->bounce;modelField=1;
+            /* ENGINE 49082E enables usePhysics for a parsed bounce. */
+            if(p->muzzle==6 && e->type==CE_PARTICLE)e->flags|=CE_PHYSICS;
+        }
         else if(modelInputs && ceEqual(key,"angle")) {dest=e->angle;components=3;modelField=1;}
         else if(modelInputs && ceEqual(key,"angledelta")) {dest=e->angleDelta;components=3;modelField=1;}
         else if(ceEqual(key,"density")) dest=&e->density;
@@ -540,8 +550,8 @@ static int ceParsePrimitive(ceLexer *p,cePrimitive *e) {
         if(e->type==CE_LINE && (e->flags&~(CE_ALPHA|CE_SHADER_TIME)))
             return ceError(p,"unsupported script Line flags");
         if((e->flags&CE_PHYSICS) && !(e->flags&CE_IMPACT_KILLS) &&
-           !(e->type==CE_EMITTER && (e->flags&CE_MODEL)))
-            return ceError(p,"script nonmodel physics requires impactKills");
+           !(e->type==CE_EMITTER && (e->flags&CE_MODEL)) && !ceScriptParticleBounce(e))
+            return ceError(p,"unsupported script collision response");
         if((e->flags&CE_IMPACT_KILLS) && !(e->flags&CE_PHYSICS) &&
            !ceStandaloneImpactParticle(e) && !ceFreeScriptModel(e))
             return ceError(p,"script impactKills requires physics");

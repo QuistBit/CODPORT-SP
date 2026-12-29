@@ -65,8 +65,8 @@ static int ceRangeGraph(int id,int depth,unsigned char height[CE_CACHE],int *phy
             } else {
                 if(p->deathCount)return 0;
                 if(p->flags&CE_PHYSICS) {
-                    if(!(p->flags&CE_IMPACT_KILLS) ||
-                       p->flags&~(CE_ALPHA|CE_PHYSICS|CE_IMPACT_KILLS|CE_SHADER_TIME))return 0;
+                    if(!ceScriptParticleBounce(p) && (!(p->flags&CE_IMPACT_KILLS) ||
+                       (p->flags&~(CE_ALPHA|CE_PHYSICS|CE_IMPACT_KILLS|CE_SHADER_TIME))))return 0;
                 } else if((p->flags&~(CE_ALPHA|CE_SHADER_TIME)) && !ceStandaloneImpactParticle(p))return 0;
                 continue;
             }

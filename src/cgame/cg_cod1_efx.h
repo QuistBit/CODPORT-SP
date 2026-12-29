@@ -408,6 +408,8 @@ static void ceMakeInto(int id,int primId,const vec3_t origin,const vec3_t basis[
     l->rgbLinear=p->rgb.linear;l->alphaLinear=p->alpha.linear;l->sizeLinear=p->size.linear;l->size2Linear=p->size2.linear;
     l->rotation=ceSample(p->rotation);l->rotationDelta=ceSample(p->rotationDelta);l->nonUniform=p->nonUniform;
     if(p->shaderCount) l->shader=c->shaders[primId][ceRandom()%(unsigned)p->shaderCount];
+    /* ENGINE 48A5F2..48A62B stores equal bounce endpoints directly. */
+    if(c->mode==6 && ceScriptParticleBounce(p))l->bounce=p->bounce.a;
     if((l->impact || l->script) && p->modelCount) {
         l->model=c->models[primId][ceRandom()%(unsigned)p->modelCount];
         if(p->impactCount)l->impactFx=c->impactFx[primId][ceRandom()%(unsigned)p->impactCount];
@@ -463,6 +465,26 @@ static void ceSpawn(int id,const vec3_t origin,const vec3_t basis[3],double at,i
 static void cePosition(const ceLive *l,double at,vec3_t out) {
     double t=(at-l->start)*0.001;int i;
     for(i=0;i<3;++i) out[i]=(float)(l->base[i]+l->vel[i]*t+0.5*l->acc[i]*t*t);
+}
+/* ENGINE 482F88 has integrated velocity before the trace. On contact
+ * 483238 applies the additional fractional acceleration, then 483282
+ * reflects and scales the result. The signed upward speed test at
+ * 4832F0 is specific to Particle. Advance along the original segment
+ * only up to the hit (48333F), with no second trace in this update. */
+static void ceParticleContact(ceLive *l,double at,const trace_t *hit,vec3_t end) {
+    const float *normal=hit->plane.normal;
+    float dt=(float)((at-l->last)*0.001),fraction=hit->fraction;
+    float dot;
+    int i;
+    for(i=0;i<3;i++) {
+        l->vel[i]+=l->acc[i]*(dt*fraction);
+        end[i]=l->pos[i]+(end[i]-l->pos[i])*fraction;
+    }
+    dot=DotProduct(l->vel,normal);
+    for(i=0;i<3;i++)l->vel[i]=(l->vel[i]-2.0f*dot*normal[i])*l->bounce;
+    if(normal[2]>0 && l->vel[2]<4.0f) {
+        VectorClear(l->vel);VectorClear(l->acc);l->flags&=~CE_PHYSICS;
+    }
 }
 /* Swept cosmetic collisions only. No damage, grenade entities or pmove data. */
 static int ceMoveScheduled(ceLive *l,double at,const ceViewAttachment *view,ceRangeBatch *q) {
@@ -540,6 +562,14 @@ static int ceMoveScheduled(ceLive *l,double at,const ceViewAttachment *view,ceRa
                     VectorClear(l->vel);VectorClear(l->acc);l->flags&=~CE_PHYSICS;
                 }
                 l->last=at;return 1;
+            }
+        } else if(l->script && l->type==CE_PARTICLE && l->flags==(CE_ALPHA|CE_PHYSICS) &&
+                  l->bounce>0) {
+            /* Starting inside a solid gives no contact normal. The
+             * attempted movement and the rotation both still complete. */
+            if(!trace.startsolid && !trace.allsolid && trace.fraction<1.0f) {
+                if(!q)++ceState.collided;
+                ceParticleContact(l,at,&trace,end);
             }
         } else if(trace.startsolid||trace.allsolid||trace.fraction<1.0f) {
             l->used=0;if(!q)++ceState.collided;return 0;
