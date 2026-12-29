@@ -425,6 +425,123 @@ static void real(int index,const char *name,const char *jump,const char *idle,co
     CHECK(SV_Cod1TransferEntityTrees()&&object.references==1&&!cdAssetList);
     fail();cleanup();
 }
+static void aircraftMissing(void){
+    entityState_t state=receiver.s,copy=state;
+    CHECK(SV_Cod1CopyScriptPose(&receiver,&copy,committed)==-1);
+    CHECK(!memcmp(&state,&receiver.s,sizeof(state))&&!memcmp(&copy,&state,sizeof(state)));
+}
+static void aircraftTag(const char *name){
+    cod1ScriptTagRequest_t q={0};
+    cod1ScriptTagResult_t tag={0};
+    float a[16];
+    q.version=COD1_SCRIPT_TAG_API;q.bytes=sizeof(q);
+    q.model.version=COD1_TREE_API;q.model.bytes=sizeof(q.model);
+    q.model.key=request.key;q.model.topology=request.topology;q.model.expected=request.revision;
+    q.model.modelIndex=2;q.model.gameTime=committed;strcpy(q.model.path,"xmodel/c47");
+    q.space=request.space;q.cursor=request.cursor;
+    strcpy(q.name,name);q.expectedIndex=-1;
+    CHECK(SV_Cod1DObjScriptTag(&q,&tag)==COD1_DOBJ_OK&&!tag.hasMatrix);
+    q.expectedIndex=tag.index;
+    CHECK(SV_Cod1DObjScriptTag(&q,&tag)==COD1_DOBJ_OK&&tag.hasMatrix&&tag.index==q.expectedIndex);
+    CHECK((unsigned)tag.index<geometry->boneCount&&!strcmp(geometry->boneName[tag.index],name));
+    CHECK(!memcmp(geometry->world[tag.index].p,tag.matrix[3],12));
+    C1AW14_Axis(geometry->world[tag.index].q,a);
+    for(int j=0;j<3;j++)for(int k=0;k<3;k++)CHECK(fabs(a[4*j+k]-tag.matrix[j][k])<.00001);
+}
+/* Like the airborne script_vehicle: a physical, solid, single-model DObj
+ * and useanimtree / flagged knob goals, never a script_model START. */
+static void aircraft(void){
+    cod1DObjBuild_t init={0};
+    cod1DObjSummary_t initial={0};
+    cod1DObjFree_t release={0};
+    unsigned leaves[2],seen=0;
+    float phase=-1;
+    ++current.generation;place("c47");
+    memset(&cent,0,sizeof(cent));cent.currentValid=1;
+    cent.lerpOrigin[2]=1300;cent.lerpAngles[1]=133;
+    committed=first.serverTime=level.time+=50;
+    memset(&receiver,0,sizeof(receiver));
+    receiver.s=base();receiver.s.number=current.slot;receiver.s.modelindex=2;
+    receiver.s.density=COD1_VEHICLE_NET_MARKER;
+    receiver.s.effect1Time=(int)(current.epoch>>32);
+    receiver.s.effect2Time=(int)current.generation;receiver.s.effect3Time=(int)current.epoch;
+    receiver.r.svFlags=SVF_NOCLIENT;
+    sv.num_entities=current.slot+1;
+    sv.configstrings[CS_MODELS+2]=cfg[CS_MODELS+2];
+    sl=cdTrees+current.slot;
+    CHECK(!sl->owner&&!sl->script&&!sl->pose&&!cod1DObjInstances[current.slot]);
+    init.version=COD1_DOBJ_VERSION;init.bytes=sizeof(init);init.modelCount=1;
+    init.key=(cod1SpatialActorKey_t){current.epoch,121,current.slot,current.generation};
+    strcpy(init.models[0].model,"xmodel/c47");
+    CHECK(SV_Cod1DObjBuild(&init,&initial)==COD1_DOBJ_OK&&initial.modelCount==1&&initial.boneCount==10);
+    receiver.r.svFlags=0;receiver.r.linked=1;receiver.r.contents=0x2080;
+    receiver.s.solid=0x302010;
+    previous=receiver.s;
+    fail();
+    layout=original[1];
+    unsigned count=layout.row[0].children+1;
+    CHECK(CDT_Select(&init.key,initial.topologySerial,sl->revision,42,count)==COD1_DOBJ_OK);
+    CHECK(SV_Cod1TransferEntityTrees()&&sl->client.model==cod1DObjInstances[current.slot]);
+    CHECK(!sl->script&&!sl->client.model->vehicleComposition);
+    fail();
+    memset(&request,0,sizeof(request));
+    request.version=COD1_PLAYBACK_VERSION;request.bytes=sizeof(request);
+    request.key=init.key;request.space=(cod1PlaySpace_t){1,2,3,42,4,count};
+    request.topology=initial.topologySerial;request.revision=sl->revision;
+    command(COD1_PLAY_LOAD,0);fail();
+    leaves[0]=leafId(&layout,"c47_idlea");leaves[1]=leafId(&layout,"c47_spin");
+    strcpy(request.notify,"flight");
+    request.origin[COD1_KNOB_WEIGHT]=request.origin[COD1_KNOB_RATE]=1;
+    for(int tick=0;tick<8;++tick){
+        c1spx14Pose_t packet;
+        if(tick){
+            committed=first.serverTime=level.time+=50;
+            command(COD1_PLAY_PREPARE,0);
+        }
+        if(!tick||tick==4)command(COD1_PLAY_FLAGGED_KNOB_ALL,leaves[tick/4]);
+        request.operation=COD1_PLAY_STEP;request.gameTime=committed;request.root=request.clip=0;
+        for(;;){
+            cod1PlayResult_t result;
+            cod1PlayBatch_t batch;
+            CHECK(SV_Cod1DObjPlayback(&request,NULL,&result,&batch)==COD1_DOBJ_OK);
+            request.cursor=result.cursor;
+            if(!result.resume)break;
+            aircraftMissing();request.operation=COD1_PLAY_RESUME;
+        }
+        ready();
+        CHECK(cent.currentState.solid==receiver.s.solid&&C1SPX14_Read(&cent.currentState,committed,&packet));
+        CHECK(packet.parts==1&&packet.count>=2&&!strcmp(packet.model[0],"c47"));
+        for(unsigned j=1;j<packet.count;++j)if(packet.node[j].ordinal==leaves[tick/4]){
+            CHECK(packet.node[j].phase==sl->owner->playback->state.nodes[leaves[tick/4]].phase);
+            if(tick%4&&phase!=packet.node[j].phase)seen|=1u<<(tick/4);
+            phase=packet.node[j].phase;
+        }
+        int before=submitted,ordinary=ordinaryDraws;
+        CG_General(&cent);
+        CHECK(submitted==before+1&&ordinaryDraws==ordinary);
+        CHECK(geometry->partCount==1&&geometry->boneCount==10&&!strcmp(geometry->modelName[0],"c47"));
+        aircraftTag("tag_prop_right");aircraftTag("tag_door_left");
+        if(!tick){
+            entityState_t copy=receiver.s;
+            packet.count=1;
+            CHECK(!C1SPX14_Write(&copy,&packet)&&!memcmp(&copy,&receiver.s,sizeof(copy)));
+            ++receiver.s.effect2Time;aircraftMissing();--receiver.s.effect2Time;
+            sl->client.bank^=1;aircraftMissing();sl->client.bank^=1;
+            sl->queued=1;aircraftMissing();sl->queued=0;
+            sl->owner->playback->pending=1;aircraftMissing();sl->owner->playback->pending=0;
+            ++cent.currentState.effect2Time;omit();cent.currentState=previous;
+            cent.currentState.cod1TurretActorGenericCurrent[1]=0;omit();cent.currentState=previous;
+        }
+    }
+    CHECK(seen==3);
+    memset(&sl->owner->playback->state,0,sizeof(sl->owner->playback->state));fail();
+    CGSPX14_Reset();C1AA14_Free(asset);asset=NULL;
+    release.version=COD1_DOBJ_VERSION;release.bytes=sizeof(release);release.key=init.key;
+    CHECK(SV_Cod1DObjFree(&release)==COD1_DOBJ_OK&&SV_Cod1TransferEntityTrees());
+    CHECK(!sl->pose&&!sl->owner&&!cod1DObjInstances[current.slot]&&!cdAssetList);
+    for(unsigned i=0;i<CD_RESOURCE_MAX;i++)CHECK(!cod1DObjResources[i].references);
+    puts("single vehicle: flagged goals, snapshot, animated mesh and server tag matrices");
+}
 static void run(const char *name,const char *jump,const char *idle,const char *hit,const char *tag){
     setup(name,jump,idle,hit);
     ready();draw(tag);
@@ -785,7 +902,7 @@ MAIN=r"""
     real(0,"parachute_animrig","parachute_jumpa","parachute_idlea","parachute_hita","tag_player");
     real(0,"character_airborne|basehead_01|gear_us_helmet|gear_us_load3|gear_us_frntgnrc|gear_us_thompsonbelt","airborne_jumpa","airborne_idlea","airborne_hita","tag_eye");
     real(1,"c47","c47_idlea","c47_spin","c47_idlea","tag_prop_right");
-    carParts();
+    aircraft();carParts();
     CHECK(eventCount>0&&checkedPoses>=750&&failures>=800&&checkedBones>=40000);
     printf("events=%u\n",eventCount);
     for(int i=1;i<=files;++i)free(data[i]);free(arena.data);

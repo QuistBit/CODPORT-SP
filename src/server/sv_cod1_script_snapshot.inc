@@ -52,7 +52,8 @@ static int CDS_SnapshotPacket(const cod1DObjInstance_t *model, const cdTree_t *t
         ((!play->stepped || play->time != now) &&
          (play->startTime != now || (play->prepared && play->prepareTime == now)))) return 0;
     if (!CDS_ActiveNodes(NULL, tree, active, &count) || !CDS_PacketParts(model,now,packet)) return 0;
-    if (count < 2 && (count != 1 || !model->vehicleComposition)) return 0;
+    if (count < 2 && (count != 1 || !model->entity ||
+                      model->entity->s.density != COD1_VEHICLE_NET_MARKER)) return 0;
     packet->count = count;
     packet->node[0].currentWeight = 1;
     for (i = 1; i < count; ++i) {
@@ -90,7 +91,9 @@ int SV_Cod1CopyScriptPose(const sharedEntity_t *ent, entityState_t *copy, int no
     slot = cdTrees + copy->number;
     if (copy->density == COD1_VEHICLE_NET_MARKER) {
         model=cod1DObjInstances[copy->number];
-        if (!model || !model->vehicleComposition || model->topology.modelCount<2) return 0;
+        /* A vehicle can own a live goal tree before its first attachment,
+         * or keep the same tree after its last attachment was removed. */
+        if (!model || (model->topology.modelCount==1 ? !slot->owner : !model->vehicleComposition)) return 0;
         /* The frame has closed. Use the committed tick above, never the
          * script-only work token or a client view queued for transfer. */
         if (slot->queued || !model->serial || model->entity!=ent ||
@@ -102,7 +105,9 @@ int SV_Cod1CopyScriptPose(const sharedEntity_t *ent, entityState_t *copy, int no
         if (tree && (!slot->revision || !CS_KeyEqual(&tree->key,&model->key))) return -1;
         if (tree && tree->playback) {
             if (!CDS_SnapshotPacket(model,tree,now,&packet)) return -1;
+            if (packet.parts==1 && packet.count==1) return 0;
         } else {
+            if (model->topology.modelCount==1) return 0;
             if (!CDS_PacketParts(model,now,&packet)) return -1;
             packet.count=1;
             packet.node[0].currentWeight=1;

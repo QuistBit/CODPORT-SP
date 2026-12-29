@@ -48,7 +48,9 @@ static int C1SPX14_Vehicle(const entityState_t *s) {
 }
 static int C1SPX14_Owner(const entityState_t *s,const c1spx14Pose_t *p) {
     if (s->density == COD1_SCRIPT_MODEL_NET_MARKER) return p->count >= 2;
-    return p->parts >= 2 && p->count >= 1 &&
+    /* A single physical XModel needs the animation bank only for active
+     * leaves. Empty/bind-only singles retain the ordinary body path. */
+    return ((p->parts == 1 && p->count >= 2) || (p->parts >= 2 && p->count >= 1)) &&
            (uint32_t)s->effect1Time == (uint32_t)(p->epoch >> 32) &&
            (uint32_t)s->effect2Time == p->generation &&
            (uint32_t)s->effect3Time == (uint32_t)p->epoch;
