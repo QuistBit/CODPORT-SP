@@ -13,6 +13,7 @@ from pathlib import Path
 import re
 
 import campaign_input
+import sound_backend
 from bench import engine_failure
 from campaign_log import TICK, DEPLOY
 from report import require
@@ -113,6 +114,7 @@ def observe(raw, directory, recording, until, *, channels=False, require_god=Fal
     if channels:
         require(not pending, "deployment without a closing tick")
         require(recording["streams"]["client"]["last"] == until, "client stream ends outside the window")
+        metadata["audio"] = sound_backend.evidence(rows)
         metadata.update(swap_next_tick_ms=swaps, god_on=god.count("godmode ON"), god_off=god.count("godmode OFF"))
     return events, metadata
 
@@ -152,6 +154,7 @@ def detailed(left, right, recording, first, second):
     channels = {k: outcome(a[k], b[k]) for k in a}
     different = [k for k, v in channels.items() if v["status"] == "DIVERGED"]
     return dict(schema="actor-campaign-channels-v1", recording=recording, before=first, after=second,
+                audio_relation=sound_backend.relation(first["audio"], second["audio"]),
                 channels=channels, differences=different, status="DIVERGED" if different else "MATCHED_EVENTS")
 
 

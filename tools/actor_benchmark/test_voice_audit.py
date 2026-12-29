@@ -1,14 +1,15 @@
 """Diagnostic traces must not equate admission, wakeup and actual playback."""
 import unittest
 from voice_audit import audit, expect
+from test_sound_backend import DEVICE, PCM, ONE, TWO, INFO, FAIL
 
 
-BASE = [
-    "----- Sound Info -----",
+BURST = [
     "[ActorBench] begin time=1050 seed=2003",
     "[voice start] owner=203 tick=2600 seq=5 alias=a channel=0",
     "[voice start] owner=204 tick=2600 seq=6 alias=b channel=3",
 ]
+BASE = DEVICE + BURST
 OK = [
     "[R227 ENGINE] owner=203 gen=2 seq=5 ch=0 reason=play slot=1 duration=225",
     "[R227 ENGINE] owner=204 gen=1 seq=6 ch=3 reason=play slot=2 duration=318",
@@ -35,6 +36,18 @@ def check(lines, mode="notified", engine=False):
 
 
 class VoiceTests(unittest.TestCase):
+    def test_mixer_and_device_are_distinct(self):
+        self.assertTrue(check(BASE + DONE + END)["device"])
+        quiet = check(PCM + BURST + DONE + END)
+        self.assertFalse(quiet["device"])
+        self.assertEqual(quiet["audio_evidence"]["state"], "PCM_READY")
+        live = check(PCM + BURST + OK + [ONE, TWO] + DONE + END, engine=True)
+        self.assertFalse(live["device"])
+        self.assertEqual(live["audio_evidence"]["state"], "PCM_MIXING")
+        for rows in (FAIL, INFO, DEVICE + PCM, PCM + [TWO, ONE]):
+            with self.assertRaises(ValueError):
+                check(rows + BURST + OK + DONE + END)
+
     def test_deadlines(self):
         self.assertEqual(check(BASE + OK + DONE + END, engine=True)["woken"], 2)
         self.assertEqual(check(BASE + DONE + END)["play_receipts"], 0)

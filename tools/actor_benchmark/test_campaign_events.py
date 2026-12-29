@@ -74,6 +74,23 @@ class CampaignEvents(unittest.TestCase):
         self.assertNotIn("private account", str(details))
         self.assertNotIn(str(self.a), str(details))
 
+    def test_sound_setup_is_independent_of_event_order(self):
+        from test_sound_backend import DEVICE, PCM, ONE, TWO, FAIL
+
+        (self.a / "console.log").write_bytes(("\n".join(DEVICE)+"\n").encode() + log(1))
+        (self.b / "console.log").write_bytes(("\n".join(PCM+[ONE, TWO])+"\n").encode() + log(2))
+        d = self.channels()
+        self.assertEqual(d["audio_relation"], "DIFFERENT_BACKENDS")
+        self.assertEqual(d["after"]["audio"]["state"], "PCM_MIXING")
+        self.assertEqual(d["status"], "MATCHED_EVENTS")
+        self.assertNotIn("audio", self.result()["after"])
+        (self.b / "console.log").write_bytes(("\n".join(FAIL)+"\n").encode() +
+                                             log(2).replace(b"face] 18", b"face] 19"))
+        d = self.channels()
+        self.assertEqual(d["audio_relation"], "DIFFERENT_STARTUP")
+        self.assertEqual(d["status"], "DIVERGED")
+        self.assertEqual(d["channels"]["ordered"]["first_row"], 3)
+
     def test_channels_detect_only_changed_order(self):
         (self.b / "console.log").write_bytes(log(2).replace(b"[map face] 18\n[vehicle path] 3",
                                                            b"[vehicle path] 3\n[map face] 18"))

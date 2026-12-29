@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 
 from report import require
+from sound_backend import evidence
 
 
 START = re.compile(r"\[voice start\] owner=(\d+) tick=(\d+) seq=(\d+) alias=\S+ channel=(\d+)")
@@ -31,7 +32,7 @@ def audit(raw, tick, count):
     ends = [n for n, s in enumerate(lines, 1) if s.startswith("[ActorBench] end ")]
     require(len(begins) == 1 and len(ends) <= 1 and (not ends or begins[0] < ends[0]),
             "one benchmark load required")
-    device = "----- Sound Info -----" in lines
+    audio = evidence(lines)
     owners, errors, items = set(), [], {}
     for number, line in enumerate(lines, 1):
         if line.startswith(FATAL):
@@ -110,13 +111,15 @@ def audit(raw, tick, count):
         if "cancel" in row or "cgame" in row:
             failures += 1
     return dict(schema="actor-voice-burst-v1", console_sha256=hashlib.sha256(raw).hexdigest(),
-                device=device, tick=tick, count=count, benchmark_end=bool(ends), errors=errors,
+                device=audio["state"] == "DIRECTSOUND_READY", audio_evidence=audio,
+                tick=tick, count=count, benchmark_end=bool(ends), errors=errors,
                 play_receipts=admitted, capacity_refusals=blocked, cancelled_or_refused=failures,
                 notifications=notified, woken=awakened, records=list(items.values()))
 
 
 def expect(result, mode, engine=False):
-    require(result["device"], "no audio device")
+    require(result["audio_evidence"]["state"] in ("DIRECTSOUND_READY", "PCM_READY", "PCM_MIXING"),
+            "no confirmed sound backend")
     if mode == "capacity":
         require(len(result["errors"]) == 1 and result["capacity_refusals"] and
                 result["capacity_refusals"] == result["cancelled_or_refused"] and

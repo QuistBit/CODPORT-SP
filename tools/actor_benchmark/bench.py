@@ -21,6 +21,7 @@ from build import CASES, COUNTS, MAX_ACTORS, install
 from report import Profile, require, stats
 from campaign_log import extract
 from bench_progress import Progress, batches
+import sound_backend
 # build.py adds the existing diagnostic tools directory to the import path.
 from run import MODULES, assets, resolution, store
 
@@ -78,13 +79,16 @@ def fields(line, required):
     return out
 
 
-def environment(text):
+def environment(text, audio=None):
+    if audio is None:
+        audio = sound_backend.evidence(text.splitlines())
+
     def match(expr):
         part = re.search(expr, text, re.M)
         return part[1].strip() if part else None
     return dict(vendor=match(r"^GL_VENDOR: (.+)"), renderer=match(r"^GL_RENDERER: (.+)"),
                 version=match(r"^GL_VERSION: (.+)"),
-                audio=match(r"^Initializing DirectSound\r?\n([^\r\n]+)") if "Sound Info" not in text else "device")
+                audio=sound_backend.identity(audio))
 
 
 def frame_times(text, start, stop):
@@ -173,6 +177,8 @@ def retry_start(args):
         setattr(args, field, conf[field])
     require(type(conf["software"]) is bool and args.profile in range(4), "invalid saved profile")
     args.software = conf["software"]
+    args.pcm = conf.get("pcm", False)
+    require(type(args.pcm) is bool, "invalid saved PCM option")
     args.vm = conf.get("vm")
     require(args.vm in (None, "results", "stack"), "unknown saved executor")
     args.commands = conf.get("commands", "legacy")
@@ -202,8 +208,8 @@ def retry_start(args):
               process["progress"]["end"]["time"] == epoch + args.duration + args.warmup)
     require(legacy or row["reason"] == process["aborted"] == reason,
             "an invalid end, timeout or engine error cannot be retried")
-    if args.vm:
-        verify_vm_config(folder, args.vm, launch)
+    if args.vm or args.pcm:
+        verify_vm_config(folder, args.vm, launch, args.pcm)
     require(launch["command"] == command(args, folder, case, count), "original launch settings changed")
     link = dict(matrix=Path(os.path.relpath(path, args.out)).as_posix(),
                 matrix_sha256=hashlib.sha256(encoded).hexdigest(), original=key,
@@ -272,20 +278,26 @@ def inspect(text, case, count, seed, length, warmup, fixed=False, stationary=Fal
             totals.append(float(tick["total_us"]))
     require(times == list(range(lo + 50, hi, 50)), "incomplete tick series")
     # publish_us is part of total_us. 'all' from com_speeds omits early frame waits.
-    return dict(samples=rows, witnesses=w, actions=actions[0], leader=leader, runtime=environment(text),
+    audio = sound_backend.evidence(text.splitlines())
+    return dict(samples=rows, witnesses=w, actions=actions[0], leader=leader,
+                runtime=environment(text, audio), audio_evidence=audio,
                 engine_tick_ms=stats(totals, .001), window=[lo+50, hi])
 
 
-def vm_config(mode):
-    # Put two settings into one startup line. The software + profile +
-    # stationary + clock-offset combination already uses all 32 lines.
-    require(mode in ("results", "stack"), "invalid executor")
-    return f"set g_skill 1\nset g_cod1GscStackVm {int(mode == 'stack')}\n".encode("ascii")
+def vm_config(mode, pcm=False):
+    # Software GL + profile + stationary + clock offset can use all 32 lines.
+    require(mode in ("results", "stack") or (pcm and mode is None), "invalid executor")
+    lines = ["set g_skill 1"]
+    if mode:
+        lines.append(f"set g_cod1GscStackVm {int(mode == 'stack')}")
+    if pcm:
+        lines.append("set ab_exit 1")
+    return ("\n".join(lines)+"\n").encode("ascii")
 
 
-def verify_vm_config(folder, mode, launch):
+def verify_vm_config(folder, mode, launch, pcm=False):
     cfg = folder/"main/ab_vm.cfg"
-    require(cfg.read_bytes() == vm_config(mode) and digest(cfg) == launch["vm_config"],
+    require(cfg.read_bytes() == vm_config(mode, pcm) and digest(cfg) == launch["vm_config"],
             "benchmark executor config changed")
 
 
@@ -324,9 +336,15 @@ def command(args, folder, case, count):
         cfg.update(ab_profile=args.profile, ab_from=BEGIN + offset + args.warmup)
     else:
         cfg.update(com_speeds=4)
+    pcm = getattr(args, "pcm", False)
     cmd = [str(args.port/MODULES[0])]
     for k, v in cfg.items():
-        if k == "g_skill" and getattr(args, "vm", None):
+        # Com_StartupVariable needs the +set before S_Init. Leave ab_exit,
+        # needed only at map start, in the same script as skill and VM.
+        if k == "g_skill" and pcm:
+            cmd.extend(["+set", "s_e0331Pcm", "1"])
+            continue
+        if (k == "ab_exit" and pcm) or (k == "g_skill" and getattr(args, "vm", None)):
             cmd.extend(["+exec", "ab_vm.cfg"])
             continue
         require(not re.search(r'[;"\r\n+]', str(v)), "reserved character in path")
@@ -412,10 +430,11 @@ def trial(args, folder, case, count, repeat):
         require(not p.exists() or digest(p) == h, "installed benchmark differs from generator")
     launch = dict(command=cmd, maps=pair)
     mode = getattr(args, "vm", None)
-    if mode:
+    pcm = getattr(args, "pcm", False)
+    if mode or pcm:
         cfg = folder/"main/ab_vm.cfg"
         with cfg.open("xb") as f:
-            f.write(vm_config(mode))
+            f.write(vm_config(mode, pcm))
         launch["vm_config"] = digest(cfg)
     store(folder/"launch.json", launch)
     text = execute(args, folder, cmd)
@@ -425,8 +444,12 @@ def trial(args, folder, case, count, repeat):
                   getattr(args, "commands", "legacy") == "fixed",
                   getattr(args, "commands", "legacy") == "stationary", getattr(args, "clock_offset", 0))
     rec.update(case=case, count=count, repeat=repeat, maps=pair)
+    if mode or pcm:
+        verify_vm_config(folder, mode, launch, pcm)
+    if pcm:
+        require(rec["audio_evidence"]["state"] in ("PCM_READY", "PCM_MIXING"),
+                "missing or ambiguous PCM startup")
     if mode:
-        verify_vm_config(folder, mode, launch)
         rec["executor"] = verify_executor(text, mode)
     if not args.profile:
         frames = frame_times(text, *rec["window"])
@@ -469,6 +492,8 @@ def run(args):
                  settings={k: getattr(args,k) for k in ("duration", "warmup", "seed", "resolution", "cap",
                                                        "profile", "software")},
                  source=args.source, archives=original, trials=records)
+    if getattr(args, "pcm", False):
+        bench["settings"]["pcm"] = True
     if getattr(args, "vm", None):
         bench["settings"]["vm"] = args.vm
     if args.commands != "legacy":
@@ -528,6 +553,8 @@ def options(argv=None):
     p.add_argument("--profile", type=int, choices=range(4), default=0)
     p.add_argument("--vm", choices=("results", "stack"),
                    help="force a GSC executor and require GAME to confirm its selection")
+    p.add_argument("--pcm", action="store_true",
+                   help="use and verify the E0331 software PCM output without a playback device")
     p.add_argument("--thread-clock", action="store_true",
                    help="sample foreground thread CPU time and cycles once per segment and frame")
     p.add_argument("--commands", choices=("fixed", "legacy", "stationary"), default="fixed",

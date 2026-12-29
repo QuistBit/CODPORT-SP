@@ -143,6 +143,32 @@ class StartTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 bench.options(self.command)
 
+    def test_retry_pcm(self):
+        original = self.save(extra=["--pcm"])
+        original["settings"]["pcm"] = True
+        cfg = self.folder/"main/ab_vm.cfg"
+        cfg.write_bytes(bench.vm_config(None, True))
+        launch = json.loads(self.launch.read_bytes())
+        launch["vm_config"] = bench.digest(cfg)
+        bench.store(self.launch, launch)
+        bench.store(self.matrix, original)
+        args = bench.options(self.command)
+        self.assertIs(args.pcm, True)
+        self.assertIsNone(args.vm)
+        with contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit):
+                bench.options(self.command+["--pcm"])
+            for bad in (False, None, "1", 1):
+                original["settings"]["pcm"] = bad
+                bench.store(self.matrix, original)
+                with self.subTest(bad=bad), self.assertRaises(SystemExit):
+                    bench.options(self.command)
+            original["settings"]["pcm"] = True
+            bench.store(self.matrix, original)
+            cfg.write_bytes(b"set ab_exit 0\n")
+            with self.assertRaises(SystemExit):
+                bench.options(self.command)
+
     def test_saved_clock(self):
         self.assertTrue(bench.clock_valid(0) and bench.clock_valid(3600000))
         settings = ["--commands", "stationary", "--clock-offset", "117300"]
