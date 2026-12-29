@@ -336,7 +336,8 @@ typedef struct {
 /* A direct call blocked in its callee retains the caller's control
  * position. The argument values have already been bound in the callee.
  * No pointers into the interpreter workspace or activation read survive. */
-#if !defined(COD1_GSC_RESULTS_WAIT_CALL) || COD1_GSC_RESULTS_WAIT_CALL
+/* H43 reduced pool traffic but missed the damage latency budget. */
+#if defined(COD1_GSC_RESULTS_WAIT_CALL) && COD1_GSC_RESULTS_WAIT_CALL
 #define RESULTS_WAIT_CALL 1
 typedef struct {
     uint64_t serial, sequence, caller, callee;
