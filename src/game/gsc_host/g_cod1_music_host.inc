@@ -34,7 +34,7 @@ static int GscTestMusicExists(void *user,const char *path) {
 }
 static int GscTestMusicPlay(void *user,uint64_t id,int logicalMs,
                            const GscMusicEvent *event,char *error,size_t capacity) {
-    cod1MusicFiles files;cod1MusicPlan plan;char map[128],command[256];int count;
+    cod1MusicFiles files;cod1MusicPlayback plan;char map[128],command[256];int count;
     (void)user;
     if(!event||event->kind!=GSC_MUSIC_PLAY||event->transition_ms||logicalMs<0||
        !GscTestMusicCurrent(id)||!Cod1MusicAliasToken(event->alias))goto refuse;

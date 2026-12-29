@@ -136,6 +136,9 @@ void S_Cod1AmbientModuleReset(void) {
     s_cod1Ambient.epoch=s_cod1Ambient.floor=s_cod1Ambient.operation_id=s_cod1Ambient.incarnation=0;
     s_cod1Ambient.server_id=CL_Cod1AmbientServerId();
     if(lock)Sys_EnterCriticalSection(lock);
+#ifdef C1S_MUSIC_MASTER_READER
+    S_Cod1MusicRoleReset();
+#endif
     S_Cod1AmbientClear();
     if(lock)Sys_LeaveCriticalSection(lock);
     s_cod1AmbientBusy=previous_busy;

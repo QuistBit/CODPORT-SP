@@ -11,8 +11,10 @@
 #define COD1_MUSIC_TABLE_BYTES 1048576
 #define COD1_MUSIC_TOTAL_BYTES 16777216
 typedef struct { char path[CW_VIEW_PATH]; float gain; int looping; } cod1MusicPlan;
-enum { COD1_MUSIC_PLAY=1, COD1_MUSIC_STOP=2 };
-/* Private cgame/executable import payload. No network or savegame layout. */
+/* The reliable command still transports an alias. Only the local
+ * CGAME -> mixer import carries a role, in its existing kind word.
+ * An older mixer refuses unknown kinds before mutating its stream. */
+enum { COD1_MUSIC_PLAY=1, COD1_MUSIC_STOP=2, COD1_MUSIC_PLAY_MASTER=3 };
 typedef struct cod1MusicPlayback_s {
     int kind, transitionMs;
     cod1MusicPlan plan;
@@ -50,7 +52,10 @@ static int Cod1MusicNumber(const char *value,float fallback,float *out) {
 /* Return matching-row count, or -1 for a matching malformed/unsupported row.
  * A second matching row is refused even if its loadspec excludes this map. */
 static int Cod1MusicTable(const char *data,int size,const char *alias,
-                         const char *map,cod1MusicPlan *out) {
+                         const char *map,cod1MusicPlayback *event) {
+    cod1MusicPlan *out;
+    if(!event)return -1;
+    out=&event->plan;
     enum {N,F,V0,V1,P0,P1,CH,TYPE,PROB,LOOP,MASTER,LOAD,SEQ,COUNT};
     static const char *keys[COUNT]={"name","file","vol_min","vol_max","pitch_min","pitch_max","channel","type","probability","loop","masterslave","loadspec","sequence"};
     int columns[COUNT],header=0,found=0,i;const char *p=data,*end=data+size;
@@ -75,7 +80,8 @@ static int Cod1MusicTable(const char *data,int size,const char *alias,
                !Cod1MusicNumber(values[P0],1.0f,&pitch)||!Cod1MusicNumber(values[P1],pitch,&pitchMax)||
                !Cod1MusicNumber(values[PROB],1.0f,&probability)||!Cod1MusicNumber(values[SEQ],0.0f,&sequence)||
                gain<0||gain>4||gain!=gainMax||pitch!=1||pitchMax!=1||probability!=1||sequence!=0||
-               !CW_AliasEqual(values[CH],"music")||!CW_AliasEqual(values[TYPE],"streamed")||values[MASTER][0]||
+               !CW_AliasEqual(values[CH],"music")||!CW_AliasEqual(values[TYPE],"streamed")||
+               (values[MASTER][0]&&!CW_AliasEqual(values[MASTER],"master"))||
                !CW_SoundAliasLoadSpecMatches(values[LOAD],map))return -1;
             if(!values[LOOP][0]||CW_AliasEqual(values[LOOP],"nonlooping"))out->looping=0;
             else if(CW_AliasEqual(values[LOOP],"looping"))out->looping=1;
@@ -83,6 +89,9 @@ static int Cod1MusicTable(const char *data,int size,const char *alias,
             {size_t length=strlen(out->path);
                 if(length<4||(!CW_AliasEqual(out->path+length-4,".wav")&&!CW_AliasEqual(out->path+length-4,".mp3")))return -1;}
             out->gain=gain;
+            /* Numeric slave limits need a distinct mixer contract. */
+            event->kind=values[MASTER][0]?COD1_MUSIC_PLAY_MASTER:COD1_MUSIC_PLAY;
+            event->transitionMs=0;
         }
         p=next;
     }
@@ -92,8 +101,8 @@ static int Cod1MusicFileCompare(const void *a,const void *b){return strcmp((cons
 /* VFS precedence is supplied by the mounted filesystem for each named file.
  * Cross-table duplicate names are refused, not silently assigned precedence. */
 static int Cod1MusicResolve(const cod1MusicFiles *files,const char *alias,
-                           const char *map,cod1MusicPlan *out) {
-    char *list,*data;char (*names)[64];char path[128];cod1MusicPlan pending;
+                           const char *map,cod1MusicPlayback *out) {
+    char *list,*data;char (*names)[64];char path[128];cod1MusicPlayback pending,chosen={0};
     int count,i,j,pos=0,total=0,found=0,result=0,size,matches;
     if(!files||!files->list||!files->read||!files->release||!files->exists||
        !Cod1MusicAliasToken(alias)||!out)return 0;
@@ -120,9 +129,9 @@ static int Cod1MusicResolve(const cod1MusicFiles *files,const char *alias,
         total+=size;memset(&pending,0,sizeof(pending));
         matches=Cod1MusicTable(data,size,alias,map,&pending);files->release(files->user,data);
         if(matches<0||found+matches>1)goto done;
-        if(matches){*out=pending;found=1;}
+        if(matches){chosen=pending;found=1;}
     }
-    if(found&&files->exists(files->user,out->path))result=1;
+    if(found&&files->exists(files->user,chosen.plan.path)){*out=chosen;result=1;}
 done:
     free(names);free(list);if(!result)memset(out,0,sizeof(*out));return result;
 }

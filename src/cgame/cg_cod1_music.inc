@@ -39,7 +39,7 @@ static void CG_Cod1MusicCommand(int kind){
         if(!Cod1MusicAliasToken(value))return;
         memset(&files,0,sizeof(files));files.list=CG_Cod1MusicList;files.read=CG_Cod1MusicRead;
         files.release=CG_Cod1MusicRelease;files.exists=CG_Cod1MusicExists;
-        if(!Cod1MusicResolve(&files,value,cgs.mapname,&playback.plan)){
+        if(!Cod1MusicResolve(&files,value,cgs.mapname,&playback)){
             CG_Printf("CoD1 music: alias unavailable or unsupported: %s\n",value);return;}
     }else if(kind==COD1_MUSIC_STOP){
         if(!Cod1MusicMilliseconds(value,&playback.transitionMs))return;

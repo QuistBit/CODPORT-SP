@@ -254,8 +254,12 @@ int S_Cod1VoiceStream(const struct cod1VoiceRequest_s *input){
 }
 /* Native444B30 scans active/paused voices for alias master35; native444DCD
  * and444E6F cap only slave36 after distance gain, before channel/global gain.
- * Selected owned voices only; this does not admit loaded/ambient master rows. */
-static int SCV_MasterActive(void){int i;for(i=1;i<=scvUpper;i++){SCVTrack *t=&scvTracks[i];if(SCV_Reserved(i)&&t->request.mix_mode==1&&SCV_SourceActive(t)&&!t->mix->stream.kill&&(!t->draining||t->mix->end>s_soundtime)&&t->request.incarnation==scvIncarnation&&t->request.packet.sound.epoch==scvEpoch&&scvEpoch==SCV_EffectsEpoch()&&scvModule==CL_Cod1AmbientServerId())return 1;}return 0;}
+ * Check stream zero separately from the independently leased voices. */
+static int SCV_MasterActive(void){int i;
+#ifdef C1S_MUSIC_MASTER_READER
+ if(S_Cod1MusicMasterActive())return 1;
+#endif
+ for(i=1;i<=scvUpper;i++){SCVTrack *t=&scvTracks[i];if(SCV_Reserved(i)&&t->request.mix_mode==1&&SCV_SourceActive(t)&&!t->mix->stream.kill&&(!t->draining||t->mix->end>s_soundtime)&&t->request.incarnation==scvIncarnation&&t->request.packet.sound.epoch==scvEpoch&&scvEpoch==SCV_EffectsEpoch()&&scvModule==CL_Cod1AmbientServerId())return 1;}return 0;}
 /* Unpublished GSC actors have no CG_SetEntitySoundPosition update.
  * A voice packet carries the GAME owner's origin from this exact utterance.
  * Only use the interpolated entity position for a current snapshot owner. */

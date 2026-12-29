@@ -5,8 +5,31 @@ static struct {
     int active,starting,looping;
     float gain,fadeGain;
     int64_t fadeStart,fadeEnd,lastClock;
+    uint64_t masterRealm;
+    unsigned masterModule;
+    int masterRate;
     fileHandle_t file;
 } s_cod1Music;
+/* This file owns stream zero. The alias mixer may borrow its master
+ * role only while the same stream and client module are current. */
+#define C1S_MUSIC_MASTER_READER 1
+static uint64_t s_cod1MusicRealm=1;
+static void S_Cod1MusicRoleReset(void) {
+    s_cod1Music.masterModule=0;
+    if(s_cod1MusicRealm!=UINT64_MAX)++s_cod1MusicRealm;
+}
+static int S_Cod1MusicRoleCurrent(unsigned module,uint64_t realm,int rate) {
+    return module&&realm==s_cod1MusicRealm&&realm!=UINT64_MAX&&crit&&snd.s_soundStarted&&
+           rate>0&&rate==dma.speed&&module==CL_Cod1AmbientServerId();
+}
+static int S_Cod1MusicMasterActive(void) {
+    const streamingSound_t *ss=&streamingSounds[0];
+    const int64_t now=(int64_t)s_soundtime;
+    return s_cod1Music.masterModule&&s_cod1Music.active&&!s_cod1Music.starting&&
+           ss->file&&ss->file==s_cod1Music.file&&!ss->kill&&now>=s_cod1Music.lastClock&&
+           (!s_cod1Music.fadeEnd||now<s_cod1Music.fadeEnd)&&
+           S_Cod1MusicRoleCurrent(s_cod1Music.masterModule,s_cod1Music.masterRealm,s_cod1Music.masterRate);
+}
 static void S_Cod1MusicClose(void){
     streamingSound_t *ss=&streamingSounds[0];
     Sys_EnterCriticalSection(crit);
@@ -51,7 +74,13 @@ int S_Cod1ScriptMusic(const struct cod1MusicPlayback_s *input){
     int64_t samples;
     if(!input||!snd.s_soundStarted||!crit||dma.speed<=0||s_soundtime<0)return 0;
     event=*input;
-    if(event.kind==COD1_MUSIC_PLAY){
+    if(event.kind==COD1_MUSIC_PLAY||event.kind==COD1_MUSIC_PLAY_MASTER){
+        const unsigned module=event.kind==COD1_MUSIC_PLAY_MASTER?CL_Cod1AmbientServerId():0;
+        const uint64_t realm=s_cod1MusicRealm;
+        const int rate=dma.speed,priorKill=ss->kill;
+        const fileHandle_t priorFile=ss->file;
+        if(event.kind==COD1_MUSIC_PLAY_MASTER&&
+           (s_cod1Music.starting||!S_Cod1MusicRoleCurrent(module,realm,rate)))return 0;
         if(event.transitionMs||!memchr(event.plan.path,0,sizeof(event.plan.path))||
            !CW_ViewPath(checked,event.plan.path,"sound/",0)||strcmp(checked,event.plan.path)||
            !isfinite(event.plan.gain)||event.plan.gain<0||event.plan.gain>4||
@@ -59,9 +88,13 @@ int S_Cod1ScriptMusic(const struct cod1MusicPlayback_s *input){
         /* Original music channel 32 ignores a new request while still busy. */
         if(ss->file&&!ss->kill)return 2;
         if(!S_Cod1MusicPath(event.plan.path,decoded,sizeof(decoded))||!S_Cod1MusicMedia(decoded))return 0;
+        if(module&&(!S_Cod1MusicRoleCurrent(module,realm,rate)||
+           priorFile!=ss->file||priorKill!=ss->kill))return 0;
+        s_cod1Music.masterModule=0;
         s_cod1Music.starting=1;s_cod1Music.looping=event.plan.looping;
         S_StartBackgroundTrack(decoded,decoded,0);s_cod1Music.starting=0;
-        if(!ss->file)return 0;
+        if(!ss->file||ss->kill||(module&&!S_Cod1MusicRoleCurrent(module,realm,rate)))return 0;
+        s_cod1Music.masterRealm=realm;s_cod1Music.masterRate=rate;s_cod1Music.masterModule=module;
         s_cod1Music.active=1;s_cod1Music.file=ss->file;s_cod1Music.gain=event.plan.gain*0.8f;
         s_cod1Music.fadeStart=s_cod1Music.fadeEnd=0;s_cod1Music.lastClock=(int64_t)s_soundtime;return 1;
     }
@@ -74,6 +107,9 @@ int S_Cod1ScriptMusic(const struct cod1MusicPlayback_s *input){
     if(s_cod1Music.active&&ss->file==s_cod1Music.file&&s_cod1Music.fadeEnd)return 1;
     samples=((int64_t)dma.speed*(int64_t)event.transitionMs)/1000;
     if(samples<=0)samples=1;
+    /* Stopping an unrelated legacy track must not confer an old role,
+     * even if the filesystem has reused its numeric handle. */
+    if(!s_cod1Music.active||ss->file!=s_cod1Music.file)s_cod1Music.masterModule=0;
     s_cod1Music.fadeGain=S_Cod1MusicGain();s_cod1Music.gain=s_cod1Music.fadeGain;
     s_cod1Music.active=1;s_cod1Music.file=ss->file;
     s_cod1Music.fadeStart=(int64_t)s_soundtime;s_cod1Music.fadeEnd=(int64_t)s_soundtime+samples;
