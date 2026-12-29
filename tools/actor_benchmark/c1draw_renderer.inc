@@ -1,3 +1,19 @@
+
+/* Synchronous private profiler only. Restrict the bracket to the same
+ * generic stage and complete main-view spans. GL state is never changed. */
+static void C1Draw_SplitFinish(void){qglFinish();}
+static void C1Draw_SplitPre(int count,const glIndex_t *indices,int stage,const char *pass){
+    unsigned state=(unsigned)glState.glStateBits;
+    if(state!=0x10000165u&&state!=0x100u)return;
+    if(state==0x100u&&(count!=2220||tess.numVertexes!=412))return;
+    if(stage!=0||!tess.shader||indices!=tess.indexes||count!=tess.numIndexes||
+       backEnd.projection2D||backEnd.viewParms.isPortal||backEnd.viewParms.frameSceneNum!=1||
+       !qglFinish||strcmp(pass,"generic")||
+       (r_primitives->integer?r_primitives->integer:(qglLockArraysEXT?2:1))!=2)return;
+    C1Draw_SplitBegin(state,tess.shader->index,tess.shader->name,glState.currenttextures[0],
+                      backEnd.refdef.time,tess.numVertexes,count,C1Draw_SplitFinish);
+}
+
 /* The measured function has returned. Close its existing scope before
  * looking up cached texture names or copying strings. Never query GL. */
 static void C1Draw_Record(int count, const glIndex_t *indices, int stage, const char *pass) {

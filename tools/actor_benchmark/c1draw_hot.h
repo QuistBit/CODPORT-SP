@@ -15,4 +15,6 @@ void C1Draw_Source(const void *surface, int ownerNum, unsigned lo, unsigned hi,
 void C1Draw_Clear(void);
 void C1Draw_Append(const void *surface, int indexes);
 C1DrawInfo *C1Draw_End(void);
+void C1Draw_SplitBegin(unsigned state,int shader,const char *material,int tex,int view,
+                       int vertices,int indexes,void (*finish)(void));
 #endif

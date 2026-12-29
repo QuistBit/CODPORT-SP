@@ -357,6 +357,13 @@ def draw_overlay(changes):
         labeled += count
     if len(re.findall(r'\bR_DrawElements\s*\(', blank(text))) != labeled + 1:
         raise ValueError("unlabeled R_DrawElements call")
+    # Keep driver synchronization outside the exact measured draw.
+    *_, start, end = definition(text, "R_DrawElements")
+    wrapper = text[start:end]
+    token = "    C1Perf_Begin("
+    wrapper = once(wrapper, token,
+                   "    C1Draw_SplitPre(numIndexes, indexes, c1Stage, c1Pass);\n" + token)
+    text = text[:start] + wrapper + text[end:]
     changes[shade] = text.encode("utf8")
 
     text = changes[surface].decode("utf8")

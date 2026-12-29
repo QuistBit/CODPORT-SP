@@ -25,6 +25,146 @@ static struct {
     DrawEvent current, pending[DRAW_KEEP];
 } draw;
 
+/* Optional diagnostic for one synchronous follow draw. Runtime opt-in
+ * on a private --hot build. Never add, skip or resubmit a primitive. */
+typedef struct {
+    unsigned ordinal, state, stateSeen, eyeSeen, role, drained;
+    int shader, tex, view, vertices, indexes, actor;
+    unsigned lo, hi, generation, part;
+    int handle, sample, lod;
+    U64 pre, elapsed, post, cycles, start;
+    void (*finish)(void);
+} SplitEvent;
+static struct {
+    FILE *file;
+    unsigned drain, armed, n, dropped, stateSeen, eyeSeen, fired, targets, drains;
+    SplitEvent pending[64];
+} splitDraw;
+
+static void splitOpen(const char *home,U64 hz){
+    char mode[16],path[1024];
+    int fd;
+    DWORD size=GetEnvironmentVariableA("C1_DRAW_FOLLOW",mode,sizeof(mode));
+    if(!size||size>=sizeof(mode)||(strcmp(mode,"observe")&&strcmp(mode,"drain")))return;
+    if(!home||strlen(home)>sizeof(path)-32)return;
+    sprintf_s(path,sizeof(path),"%s/main/actor_split.jsonl",home);
+    if(_sopen_s(&fd,path,_O_CREAT|_O_EXCL|_O_WRONLY|_O_BINARY,_SH_DENYWR,_S_IWRITE|_S_IREAD))return;
+    splitDraw.file=_fdopen(fd,"wb");
+    if(!splitDraw.file){_close(fd);return;}
+    splitDraw.drain=!strcmp(mode,"drain");
+    fprintf(splitDraw.file,"{\"kind\":\"begin\",\"mode\":\"%s\",\"hz\":%llu,\"version\":1}\n",mode,hz);
+}
+
+static int splitEyeBatch(const DrawEvent *batch,int shader){
+    const DrawInput *x=batch->input,*y=x+1;
+    const DrawPart *a=&x->part,*b=&y->part;
+    if(batch->count!=2||batch->omitted||
+       a->shader!=shader||b->shader!=shader||a->part!=1||b->part!=1||a->lod||b->lod||
+       a->ownerNum!=b->ownerNum||a->lo!=b->lo||a->hi!=b->hi||a->generation!=b->generation||
+       a->handle!=b->handle||a->sample!=b->sample||strcmp(a->model,b->model))return 0;
+    return (a->local==0&&x->indexes==336&&b->local==1&&y->indexes==48)||
+           (b->local==0&&y->indexes==336&&a->local==1&&x->indexes==48);
+}
+
+static int splitTransition(const DrawPart *a){
+    const DrawPrevious *p=&draw.seen[a->ownerNum][a->part];
+    return p->frame&&p->frame+1==frameEpoch&&p->lo==a->lo&&p->hi==a->hi&&
+           p->generation==a->generation&&p->handle==a->handle&&p->lod==1;
+}
+static int splitMatchedHead(const DrawPart *a,int view){
+    unsigned i;
+    for(i=0;i<splitDraw.n;i++){
+        const SplitEvent *s=splitDraw.pending+i;
+        if(s->role==2&&s->view==view&&s->actor==a->ownerNum&&s->lo==a->lo&&s->hi==a->hi&&
+           s->generation==a->generation&&s->handle==a->handle&&s->sample==a->sample&&
+           s->part==a->part&&s->lod==a->lod)return 1;
+    }
+    return 0;
+}
+
+void C1Draw_SplitBegin(unsigned state,int shader,const char *material,int tex,int view,
+                       int vertices,int indexes,void (*finish)(void)){
+    const DrawEvent *batch=&draw.current;
+    const DrawPart *a=&batch->input[0].part;
+    SplitEvent *out;
+    unsigned role=0;
+    int window,eye;
+    U64 t;
+    if(!active()||!splitDraw.file||!finish)return;
+    window=lastTime>=124250&&lastTime<=125000;
+    eye=!strcmp(material,"skins/flesh_masked@eyesteeth");
+    if(state==0x10000165u)++splitDraw.stateSeen;
+    if(eye)++splitDraw.eyeSeen;
+    if(eye&&state==0x10000165u&&vertices==127&&indexes==384&&splitEyeBatch(batch,shader)){
+        role=window&&splitMatchedHead(a,view)?1:5; /* same eye geometry with/without LOD change */
+    }else if(state==0x100u&&vertices==412&&indexes==2220&&
+             !strcmp(material,"skins/flesh@testhead05")&&batch->count==1&&!batch->omitted&&
+             a->part==1&&!a->lod&&a->local==2&&a->shader==shader&&batch->input[0].indexes==2220){
+        role=splitTransition(a)?2:6; /* opaque head, first 1 to 0 or steady */
+    }else if(eye)role=3; /* another batch on the material */
+    else if(state==0x10000165u)role=4; /* same effective state */
+    if(!role||(!window&&!(eye&&splitDraw.eyeSeen==1)&&!(state==0x10000165u&&splitDraw.stateSeen==1)))return;
+    if(splitDraw.armed||splitDraw.n>=64){++splitDraw.dropped;return;}
+    out=splitDraw.pending+splitDraw.n;
+    memset(out,0,sizeof(*out));
+    out->ordinal=draw.ordinal+1;
+    out->role=role;out->state=state;out->shader=shader;out->tex=tex;out->view=view;
+    out->vertices=vertices;out->indexes=indexes;
+    out->stateSeen=splitDraw.stateSeen;out->eyeSeen=splitDraw.eyeSeen;
+    out->actor=-1;
+    if(role==1||role==2||role==5||role==6){
+        out->actor=a->ownerNum;out->lo=a->lo;out->hi=a->hi;out->generation=a->generation;
+        out->handle=a->handle;out->sample=a->sample;out->part=a->part;out->lod=a->lod;
+    }
+    if(role==1&&window){
+        if(!splitDraw.fired&&splitDraw.drain){
+            out->drained=splitDraw.fired=1;
+            out->finish=finish;
+            t=qpc();finish();out->pre=qpc()-t;
+        }
+    }
+    splitDraw.armed=1;
+    if(!QueryThreadCycleTime(GetCurrentThread(),&out->start))out->start=0;
+}
+
+/* Called after endSpan and before lookup, texture attribution or I/O. */
+static void splitEnd(U64 elapsed){
+    SplitEvent *out=splitDraw.pending+splitDraw.n;
+    U64 after,t;
+    if(!splitDraw.armed)return;
+    if(out->start&&QueryThreadCycleTime(GetCurrentThread(),&after)&&after>=out->start)
+        out->cycles=after-out->start;
+    if(out->finish){t=qpc();out->finish();out->post=qpc()-t;}
+    out->elapsed=elapsed;
+    ++splitDraw.n;splitDraw.armed=0;
+}
+
+static void splitCommit(void){
+    unsigned i;
+    if(!splitDraw.file)return;
+    for(i=0;i<splitDraw.n;i++){
+        const SplitEvent *s=splitDraw.pending+i;
+        splitDraw.targets+=s->role==1;splitDraw.drains+=s->drained;
+        fprintf(splitDraw.file,"{\"kind\":\"probe\",\"frame\":%u,\"time_ms\":%d,\"view_ms\":%d,"
+            "\"ordinal\":%u,\"role\":%u,\"state\":%u,\"shader\":%d,\"tex\":%d,\"verts\":%d,"
+            "\"indexes\":%d,\"entity\":%d,\"epoch\":[%u,%u],\"generation\":%u,"
+            "\"handle\":%d,\"sample\":%d,\"part\":%u,\"lod\":%d,"
+            "\"state_seen\":%u,\"eye_seen\":%u,\"drained\":%u,\"pre\":%llu,"
+            "\"ticks\":%llu,\"post\":%llu,\"cycles\":%llu}\n",
+            seq,lastTime,s->view,s->ordinal,s->role,s->state,s->shader,s->tex,s->vertices,
+            s->indexes,s->actor,s->lo,s->hi,s->generation,s->handle,s->sample,s->part,s->lod,
+            s->stateSeen,s->eyeSeen,s->drained,s->pre,s->elapsed,s->post,s->cycles);
+    }
+    splitDraw.n=0;
+}
+static void splitClose(void){
+    if(!splitDraw.file)return;
+    if(!ferror(splitDraw.file))
+        fprintf(splitDraw.file,"{\"kind\":\"end\",\"dropped\":%u,\"drains\":%u,\"targets\":%u}\n",
+                splitDraw.dropped,splitDraw.drains,splitDraw.targets);
+    fclose(splitDraw.file);splitDraw.file=NULL;
+}
+
 static void drawOpen(const char *home, U64 hz) {
     char path[1024];
     int fd;
@@ -33,6 +173,7 @@ static void drawOpen(const char *home, U64 hz) {
     if (_sopen_s(&fd, path, _O_CREAT|_O_EXCL|_O_WRONLY|_O_BINARY, _SH_DENYWR, _S_IWRITE|_S_IREAD)) return;
     draw.file = _fdopen(fd, "wb");
     if (!draw.file) { _close(fd); return; }
+    splitOpen(home,hz);
     draw.threshold = (hz + 499) / 500; /* at least 2 ms */
     fprintf(draw.file, "{\"kind\":\"begin\",\"version\":1,\"hz\":%llu,\"threshold\":%llu}\n",
             hz, draw.threshold);
@@ -92,6 +233,7 @@ C1DrawInfo *C1Draw_End(void) {
     DrawEvent *cur = &draw.current, *event;
     unsigned i, changed = 0;
     if (!draw.file || !active()) return NULL;
+    if(splitDraw.armed)splitEnd(duration);
     ++draw.ordinal;
     for (i = 0; i < cur->count; ++i) {
         DrawInput *item = &cur->input[i];
@@ -181,6 +323,7 @@ static void drawCommit(void) {
         }
         fputs("]}\n", f);
     }
+    splitCommit();
     draw.n = draw.ordinal = draw.changes = 0;
     draw.current.count = draw.current.omitted = 0;
 }
@@ -189,6 +332,7 @@ static void drawClose(void) {
     if (!ferror(draw.file))
         fprintf(draw.file, "{\"kind\":\"end\",\"dropped\":%u,\"unmapped\":%u,\"omitted\":%u}\n",
                 draw.dropped, draw.mapMisses, draw.omitted);
+    splitClose();
     fclose(draw.file);
     draw.file = NULL;
 }
