@@ -84,8 +84,12 @@ static struct {int active;GscEntityRef item;} cod1DropPickup;
 typedef struct {int revision,registryRevision,weaponCount;unsigned char bytes[16];} Registry;
 typedef struct {int cwIndex;} DropSample;
 typedef struct {const Registry *table;uint64_t epoch,key,serial;int selected,typed;} cod1DropPublication_t;
-static int G_Cod1DropRegistrationReadsActive(void){return 0;}
-static int CW_RegistryRevision(void){return 8;}
+#ifndef COD1_VERIFY_DROP_READ
+#define COD1_VERIFY_DROP_READ 0
+#endif
+static int registry_version=8,registration_active;
+static int G_Cod1DropRegistrationReadsActive(void){return registration_active;}
+static int CW_RegistryRevision(void){return registry_version;}
 static int CW_Count(void){return 48;}
 static Registry registry, cod1DropTable;
 static cod1ActorRecord_t cod1Actors[1];
@@ -192,6 +196,55 @@ static int caller_observer(void *ctx){
     }
     return ok;
 }
+/* Borrowing needs a complete scan even on a previously verified Actor.
+ * Every case starts in the same live Session and uses the real VM reader. */
+static void check_reads(void){
+    int before=queue_reads,previous=variant;
+    assert(variant==NATIVE);
+    DropActorReadBegin();
+    assert(!cod1ActorDrop.read.allow && !cod1ActorDrop.read.approved);
+    assert(DropActorFence(NULL)&&!cod1ActorDrop.read.approved&&queue_reads==before+1);
+    registration_active=1;
+    DropActorReadBegin();
+    assert(cod1ActorDrop.read.allow && !cod1ActorDrop.read.approved);
+    before=queue_reads;
+    assert(DropActorFence(NULL)&&cod1ActorDrop.read.approved&&queue_reads==before+1);
+    assert(DropActorFence(NULL)&&cod1ActorDrop.read.approved);
+    assert(queue_reads==before+1+COD1_VERIFY_DROP_READ);
+    assert(DropFence(NULL)&&cod1ActorDrop.read.approved);
+    assert(queue_reads==before+1+2*COD1_VERIFY_DROP_READ);
+    before=queue_reads;registration_active=0;
+    assert(DropActorFence(NULL)&&queue_reads==before+1&&!cod1ActorDrop.read.approved);
+    registration_active=1;
+    for(int k=0;k<3;++k){
+        DropActorReadBegin();assert(DropActorFence(NULL)&&cod1ActorDrop.read.approved);
+        before=queue_reads;
+        if(!k)++registry_version;
+        else if(k==1)--bg_numItems;
+        else --level.num_entities;
+        assert(DropActorFence(NULL)&&queue_reads==before+1&&!cod1ActorDrop.read.approved);
+        if(!k)--registry_version;
+        else if(k==1)++bg_numItems;
+        else ++level.num_entities;
+    }
+    DropActorReadBegin();assert(DropActorFence(NULL)&&cod1ActorDrop.read.approved);
+    DropActorReadEnd();before=queue_reads;
+    assert(DropActorFence(NULL)&&queue_reads==before+1&&!cod1ActorDrop.read.approved);
+    DropActorReadBegin();assert(DropActorFence(NULL)&&cod1ActorDrop.read.approved);
+    cod1ActorDrop.callerCurrent=caller_observer;
+    before=queue_reads;
+    assert(DropActorFence(NULL)&&!cod1ActorDrop.read.approved&&queue_reads>before);
+    cod1ActorDrop.callerCurrent=real_callback;
+    DropActorReadBegin();assert(DropActorFence(NULL)&&cod1ActorDrop.read.approved);
+    cod1ActorDrop.callerCurrent=caller_observer;variant=DAMAGE_QUEUE;
+    assert(!DropActorFence(NULL)&&!cod1ActorDrop.read.approved);
+    assert(!cod1ActorDrop.checking&&!cod1DropCall.checking);
+    cod1ActorDrop.callerCurrent=real_callback;variant=previous;
+    memset(g_entities+6,0,sizeof(g_entities[6]));
+    registration_active=0;
+    puts("DropActor canonical queue intervals, revocation and callback mutation verified");
+}
+
 /* A changed byte on either side must fail before the queue is read.
  * Vary the bits and use the exact same active lease throughout. */
 static void check_images(void){
@@ -318,6 +371,7 @@ static int G_Cod1ActorDropWeaponChecked(const GscEntityRef*owner,const char*name
         assert(plan_reads-programs==(variant==INACTIVE?0:held?1+2*COD1_VERIFY_ACTOR_FRAME:2));
         assert(resources-before==(variant==INACTIVE?0:held?1+4*COD1_VERIFY_ACTOR_FRAME:4));
         if(variant==NATIVE)check_images();
+        if(variant==NATIVE&&direct)check_reads();
     }else{
         assert(!ok);
         if(variant==RESTORE_CALLER||variant==DAMAGE_REGISTRY||
@@ -425,7 +479,10 @@ def body(game):
     # Only the fixture aliases each real flag to its own Item.
     code += query.edit(header, "int active,cancelled,checking,now;",
                        "int active,cancelled;union {int checking; Item flag_item;};int now;")
-    for name in ("DropActorQueueCovered", "DropActorScopeRead", "DropActorScope", "DropActorFenceCurrent",
+    code += function(actor, "static int DropActorQueueCovered(")
+    for name in ("DropActorReadEnd", "DropActorReadBegin", "DropActorApprove"):
+        code += function(actor, "static void " + name + "(")
+    for name in ("DropActorQueueRead", "DropActorScopeRead", "DropActorScope", "DropActorFenceCurrent",
                  "DropActorFence", "DropActorProfileCurrent"):
         code += function(actor, "static int " + name + "(")
     for name in ("DropOwnRegistry", "DropRegistryCurrent", "DropScope", "DropFenceRead", "DropFence"):
@@ -451,6 +508,7 @@ def main():
                             "/I" + str(ROOT / "src/qcommon"), "/arch:SSE2",
                             f"/DCOD1_ACTOR_FRAME_REFERENCE={reference}", f"/DCOD1_VERIFY_ACTOR_FRAME={verify}",
                             f"/DCOD1_GSC_TEST_WIP={campaign}", f"/DCOD1_GSC_R216_GAMEPLAY_WIP={gameplay}",
+                            f"/DCOD1_VERIFY_DROP_READ={verify}",
                             "/Fe:" + exe, "drop_reader.c", "/link", "/incremental:no", "/stack:8388608"],
                            check=True, cwd=path)
             subprocess.run([path / exe], check=True, cwd=path)

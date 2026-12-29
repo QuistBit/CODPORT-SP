@@ -31,6 +31,7 @@ static int DropActorScopeRead(int *);
 static int DropActorScope(void);
 static int DropActorStorage(const void*,size_t);
 static void DropActorReset(void);
+static void DropActorReadEnd(void);
 static int DropActorBusy(void);
 int G_Cod1DroppedItemStorageProtected(const void *p,size_t n){
     if(CAR_Overlap(p,n,&cod1DropTable,sizeof(cod1DropTable)))return 1;
@@ -229,10 +230,10 @@ static int DropReadModel(const C1DroppedRow *r,const cod1DropPublication_t **pri
      * Defer to the ordinary full reader for any other input. */
     if(q.version!=COD1_MODEL_RESOURCE_REFERENCE_VERSION || q.bytes!=sizeof(q) ||
        q.reserved || !q.scene || q.slot<1 || q.slot>COD1_PRECACHE_MODELS ||
-       !memchr(q.name,0,sizeof(q.name)) || !q.name[0]) {if(prior)*prior=NULL;prior=NULL;}
+       !memchr(q.name,0,sizeof(q.name)) || !q.name[0]) {DropActorReadEnd();if(prior)*prior=NULL;prior=NULL;}
     if(trap_Cod1ModelResourceReference(&q,&result)!=1 || !DropFenceRead(prior,NULL) ||
        memcmp(&q,&expected,sizeof(q)) || memcmp(&result,&expected,sizeof(result)))return 0;
-    if(r->modelSlot<=0 || r->modelSlot>=MAX_MODELS) {if(prior)*prior=NULL;prior=NULL;}
+    if(r->modelSlot<=0 || r->modelSlot>=MAX_MODELS) {DropActorReadEnd();if(prior)*prior=NULL;prior=NULL;}
     trap_GetConfigstring(CS_MODELS+r->modelSlot,name,sizeof(name));
     return DropFenceRead(prior,NULL) && !strcmp(name,r->model.name);
 }
@@ -278,6 +279,7 @@ static int DropReadRegistration(int cap,cod1WeaponRegistrationRow_t *row,char *e
         DropOwnRegistry(cap,1);
         if(!G_Cod1ReadDropWeaponRegistration(row,error,size))return 0;
     } else {
+        DropActorReadEnd();
         if(!G_Cod1ReadLegacyDropRegistration(&cod1DropTable,cap,row,error,size,DropFence))return 0;
         DropOwnRegistry(cap,0);
     }
@@ -341,7 +343,7 @@ static int DropResolveModel(int weapon,C1DroppedRow *row,char *error,size_t cap,
     const cod1DropPublication_t **prior,int prepared) {
     cod1WeaponRegistrationRow_t selected={0};
     const cod1WeaponRegistrationRow_t *registered=&selected;
-    if (cod1Drops.world) return DropWorldModel(weapon,row);
+    if (cod1Drops.world) {DropActorReadEnd();return DropWorldModel(weapon,row);}
     if (!DropReadRegistration(weapon+1,&selected,error,cap,prior,prepared) ||
         weapon>=cod1DropTable.weaponCount) return 0;
     if (!registered->descriptor.model_present[0] || !registered->descriptor.models[0][0] ||
@@ -365,6 +367,7 @@ int G_Cod1DroppedItemSpawn(const cod1DroppedItemRequest_t*input,GscEntityRef*out
  /* The pure weapon/queue reads end here. Never use an inherited read
   * across allocation, a queue mutation, entity publication or linking. */
  prior=NULL;
+ DropActorReadEnd();
  e=G_Spawn();if(!G_Cod1EntityCapture(e,&ref))goto done;if(level.num_entities!=cod1DropCall.count&&(ref.slot!=(unsigned)cod1DropCall.count||level.num_entities!=cod1DropCall.count+1))goto done;cod1DropCall.count=level.num_entities;cod1DropCall.hasItem=1;cod1DropCall.ref=ref;cod1DropCall.before=*e;if(!DropFence(NULL)||e->client||e->r.bmodel||e->neverFree||cod1ActorByEntity[ref.slot])goto done;
  if(plan.evictEntity){GscEntityRef old=cod1Drops.queue[plan.slot];if(!G_Cod1EntitySameAllocation(&old)||!DropBody(cod1Drops.rows+old.slot))goto done;g_entities[old.slot].think=G_FreeEntity;g_entities[old.slot].nextthink=plan.nextThink;}
  cod1DropCall.queuePinned=0;row=cod1Drops.rows+ref.slot;*row=staged;row->ref=ref;row->state.alive=1;row->state.kind=5;row->state.ground=0;row->state.time=level.time;row->state.angularKind=q.angular?2:0;row->state.angularTime=q.angular?level.time:0;row->state.number=ref.slot;row->state.owner=2047;row->state.flags=16;row->state.weapon=1;for(j=0;j<3;j++){row->state.base[j]=row->state.origin[j]=q.origin[j];row->state.delta[j]=q.velocity[j];row->state.angles[j]=row->state.angularBase[j]=q.angles[j];row->state.angularDelta[j]=q.angular?q.angularDelta[j]:0;row->state.mins[j]=-C1DM_RADIUS;row->state.maxs[j]=C1DM_RADIUS;}

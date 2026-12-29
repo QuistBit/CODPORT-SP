@@ -67,6 +67,8 @@ def emit_throw(path, items):
     end = invoke.index(' stage="final throw publication";', begin)
     provider = function(items, "static int DropModelCurrent(")
     provider += function(actor, "static void DropActorReset(")
+    provider += function(actor, "static void DropActorReadEnd(")
+    provider += function(actor, "static void DropActorReadBegin(")
     provider += function(actor, "static int DropActorDraw(")
     provider += function(actor, "static int DropActorFinalize(")
     for name, body in (("actor_provider.inc", provider), ("actor_start.inc", initial),

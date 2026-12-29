@@ -31,6 +31,7 @@ static int LiveItemPrivate(const void *p,size_t n){
 #include "admission.inc"
 #include "state.inc"
 static void DropActorReset(void);
+static void DropActorReadEnd(void);
 
 static int DropActorStorage(const void *p,size_t n){
     return CAR_Overlap(p,n,cod1ActorByEntity,sizeof(cod1ActorByEntity));
@@ -248,7 +249,8 @@ int run_drop(int selected,int only_row,cod1WeaponRegistrationRow_t *row){
 #include "bg_cod1_drop_throw.h"
 static struct {
     GscEntityRef item;
-    int cwIndex,now,active,cancelled;
+    int cwIndex,now,active,cancelled,checking;
+    struct {int allow,approved,count,items;uint64_t registry;} read;
     uint64_t epoch;
     const cwDef_t *definition;
     unsigned hash;

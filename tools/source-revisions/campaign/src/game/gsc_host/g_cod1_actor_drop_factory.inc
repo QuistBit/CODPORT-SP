@@ -11,6 +11,9 @@ static struct {
  cod1ActorRecord_t record;gentity_t body;
  const char*nameSource,*handSource;char name[64],hand[64];size_t nameBytes,handBytes;
  unsigned definitionHash;int cwIndex;
+ /* Local to the one private DropWeapon invocation. This approval never
+  * survives a call that might write an item, allocate or expose GAME. */
+ struct {int allow,approved,count,items;uint64_t registry;} read;
 } cod1ActorDrop;
 static int DropActorStorage(const void*p,size_t n){return ActorOverlap(p,n,&cod1ActorDrop,sizeof(cod1ActorDrop));}
 static int DropActorBusy(void){if(cod1ActorDrop.active){cod1ActorDrop.cancelled=1;return 1;}return 0;}
@@ -53,6 +56,50 @@ static int DropActorLease(const GscEntityRef*ref,cod1ActorLease_t*l){
  if(!ActorClockLease(ref,l))return 0;
  return cod1Actors[l->actorIndex].alive||ActorMapDeathSource(cod1Actors+l->actorIndex);
 }
+/* This is a read interval in a single synchronous DropWeapon operation,
+ * never an index of all drops on a map. Acquiring permission, checking the
+ * world and publishing a reusable positive answer are distinct operations.
+ * Only DropActorFenceCurrent can approve a complete, canonical scan after
+ * recognizing the native Session + VM reader and checking both owners. */
+static void DropActorReadEnd(void){
+ cod1ActorDrop.read.approved=0;
+ cod1ActorDrop.read.allow=0;
+}
+static void DropActorReadBegin(void){
+ cod1ActorDrop.read.approved=0;
+ cod1ActorDrop.read.allow=cod1ActorDrop.active&&!cod1ActorDrop.checking&&
+    !cod1ActorDrop.cancelled&&cod1ActorDrop.cwIndex>=0&&G_Cod1DropRegistrationReadsActive();
+}
+static void DropActorApprove(void){
+ if(!cod1ActorDrop.read.allow||cod1ActorDrop.cwIndex<0||!cod1ActorDrop.active||
+    cod1ActorDrop.checking||cod1ActorDrop.cancelled||!G_Cod1DropRegistrationReadsActive())return;
+ cod1ActorDrop.read.registry=CW_RegistryRevision();
+ cod1ActorDrop.read.count=level.num_entities;
+ cod1ActorDrop.read.items=bg_numItems;
+ cod1ActorDrop.read.approved=cod1ActorDrop.read.registry!=0;
+}
+static int DropActorQueueRead(int *covered){
+ if(!cod1ActorDrop.read.approved)return DropActorQueueCovered(covered);
+ if(!cod1ActorDrop.read.allow||!cod1ActorDrop.active||cod1ActorDrop.cancelled||
+    cod1ActorDrop.checking||cod1DropCall.checking||cod1ActorDrop.cwIndex<0||
+    cod1ActorDrop.read.count!=level.num_entities||cod1ActorDrop.read.items!=bg_numItems||
+    cod1ActorDrop.read.registry!=CW_RegistryRevision()||!G_Cod1DropRegistrationReadsActive()){
+  DropActorReadEnd();
+  return DropActorQueueCovered(covered);
+ }
+#if defined(COD1_VERIFY_DROP_READ) && COD1_VERIFY_DROP_READ
+ {
+  int local=0;
+  if(!DropActorQueueCovered(&local)||!local){
+   DropActorReadEnd();cod1ActorDrop.cancelled=1;
+   if(covered)*covered=0;
+   return 0;
+  }
+ }
+#endif
+ if(covered)*covered=1;
+ return 1;
+}
 static int DropActorScopeRead(int *covered){cod1ActorLease_t lease;const cwDef_t*d;
  if(covered)*covered=0;
  if(!cod1ActorDrop.active)return 1;
@@ -65,10 +112,11 @@ static int DropActorScopeRead(int *covered){cod1ActorLease_t lease;const cwDef_t
     !R242ExactATRBytesEqual(&cod1ActorDrop.body,g_entities+lease.entity.slot,sizeof(gentity_t)))return 0;
  if(!ActorGoalBuffers(cod1ActorDrop.borrowed,sizeof(GscEntityRef),NULL,0,NULL,0)||memcmp(cod1ActorDrop.borrowed,&cod1ActorDrop.actor,sizeof(GscEntityRef))||!ActorGoalBuffers(cod1ActorDrop.nameSource,cod1ActorDrop.nameBytes,NULL,0,NULL,0)||memcmp(cod1ActorDrop.nameSource,cod1ActorDrop.name,cod1ActorDrop.nameBytes))return 0;
  if(cod1ActorDrop.handBytes&&(!ActorGoalBuffers(cod1ActorDrop.handSource,cod1ActorDrop.handBytes,NULL,0,NULL,0)||memcmp(cod1ActorDrop.handSource,cod1ActorDrop.hand,cod1ActorDrop.handBytes)))return 0;
- d=cod1ActorDrop.cwIndex<0?NULL:CW_Get(cod1ActorDrop.cwIndex);return cod1ActorDrop.cwIndex<0||(d&&d->hash==cod1ActorDrop.definitionHash&&DropActorQueueCovered(covered));
+ d=cod1ActorDrop.cwIndex<0?NULL:CW_Get(cod1ActorDrop.cwIndex);return cod1ActorDrop.cwIndex<0||(d&&d->hash==cod1ActorDrop.definitionHash&&DropActorQueueRead(covered));
 }
 static int DropActorScope(void){return DropActorScopeRead(NULL);}
-/* A positive native admission covers only this one synchronous read.
+/* The Actor admission covers only this synchronous read. The separate
+ * queue interval below may survive it until the next publication boundary.
  * Its full Actor, weapon, allocation and queue check has already succeeded.
  * GAME reads the map header. The private Session reader validates only the
  * bound VM, program and allocation. It cannot change the active registry,
@@ -81,6 +129,7 @@ static int DropActorFenceCurrent(int *nativeRead,int covered){
   * separate cache. The checking flag and that cache are outside all live
   * rows. The native reader also requires exact VM owner/name/hand storage.
   * Any other provider repeats the original check before its first call. */
+ int borrowed=cod1ActorDrop.read.approved;
  int nested=covered&&!cod1ActorDrop.checking&&!cod1ActorDrop.cancelled;
  if(!cod1ActorDrop.active||(!nested&&!DropActorScopeRead(&covered))||cod1ActorDrop.checking){
   cod1ActorDrop.cancelled=1;return 0;
@@ -98,16 +147,22 @@ static int DropActorFenceCurrent(int *nativeRead,int covered){
       cod1ActorDrop.nameSource,cod1ActorDrop.handSource);
  }
 #endif
- if(nested&&!native&&!DropActorScope()){
-  cod1ActorDrop.cancelled=1;return 0;
+ if(!native){
+  /* Nothing in an arbitrary callback can borrow or grant this scope.
+   * Recheck an inherited result before even the first such call. */
+  DropActorReadEnd();
+  if((borrowed||nested)&&!DropActorScope()){
+   cod1ActorDrop.cancelled=1;return 0;
+  }
  }
  cod1ActorDrop.checking=1;
  ok=cod1ActorDrop.current(cod1ActorDrop.user)==1&&(native||DropActorScope());
  if(ok&&cod1ActorDrop.callerCurrent)
   ok=cod1ActorDrop.callerCurrent(cod1ActorDrop.callerUser)==1&&(native||DropActorScope());
  cod1ActorDrop.checking=0;
- if(!ok||!native)return ok&&DropActorScope();
- if(!cod1ActorDrop.active||cod1ActorDrop.cancelled)return 0;
+ if(!ok||!native){DropActorReadEnd();return ok&&DropActorScope();}
+ if(!cod1ActorDrop.active||cod1ActorDrop.cancelled){DropActorReadEnd();return 0;}
+ if(covered)DropActorApprove();
  if(nativeRead)*nativeRead=1;
  return 1;
 }
@@ -130,6 +185,7 @@ static int DropActorFinalize(const cod1DroppedItemRequest_t*q){C1DroppedRow*r;ge
  if(!d||!DropActorFence(NULL)||ref.slot>=MAX_GENTITIES||q->cwIndex!=cod1ActorDrop.cwIndex||q->clip< -1||q->reserve< -1||q->clip>(int)CW_Number(d,"clipSize")||q->reserve>(int)CW_Number(d,"maxAmmo"))return 0;
  r=cod1Drops.rows+ref.slot;if(!LiveItemRefEqual(&ref,&r->ref)||!DropBody(r)||!DropBegin(&ref))return 0;e=g_entities+ref.slot;
  if(!DropModelCurrent(r)||!DropFence(NULL)||!DropBody(r))goto done;
+ DropActorReadEnd();
  r->reserve=q->reserve;r->clip=q->clip;e->count=q->reserve;e->cod1DropClip=q->clip<0?0:q->clip;e->cod1DropReserve=q->reserve<0?0:q->reserve;
  for(i=0;i<3;i++){r->state.origin[i]=r->state.base[i]=q->origin[i];r->state.delta[i]=q->velocity[i];r->state.angles[i]=r->state.angularBase[i]=q->angles[i];r->state.angularDelta[i]=q->angular?q->angularDelta[i]:0;}
  r->state.time=level.time;r->state.angularKind=q->angular?2:0;r->state.angularTime=q->angular?level.time:0;DropApply(r,&r->state);ok=DropBody(r)&&DropFence(NULL);
@@ -187,9 +243,14 @@ static int DropActorInvoke(const GscEntityRef*input,const char*name,const char*h
  }
  memset(&q,0,sizeof(q));q.cwIndex=i;memcpy(q.origin,cod1ActorDrop.body.r.currentOrigin,12);q.origin[2]=(float)(((double)cod1ActorDrop.body.r.maxs[2]-cod1ActorDrop.body.r.mins[2])*0.5+q.origin[2]);
  yaw=(float)((double)cod1ActorDrop.body.r.currentAngles[1]*0.01745329238474369f);q.velocity[0]=(float)((double)(float)cos(yaw)*150.0);q.velocity[1]=(float)((double)(float)sin(yaw)*150.0);
+ /* Pure CRT and the private registration path only. Spawn closes
+  * the interval before reserving any entity or editing the queue. */
+ DropActorReadBegin();
  if(!DropActorDraw(NULL,&draw))goto done;q.velocity[2]=(float)(((double)draw/32768.0*2.0-1.0)*50.0+200.0);
  stage="registered item creation";if(!G_Cod1DroppedItemSpawn(&q,&ref,error,cap))goto done;cod1ActorDrop.item=ref;
+ DropActorReadBegin();
  stage="original ammo distribution";lo=CW_Number(def,"dropAmmoMin");hi=CW_Number(def,"dropAmmoMax");clip=CW_Number(def,"clipSize");if(!isfinite(lo)||!isfinite(hi)||!isfinite(clip)||lo<INT_MIN||lo>INT_MAX||hi<INT_MIN||hi>INT_MAX||clip<0||clip>1024||floor(lo)!=lo||floor(hi)!=hi||floor(clip)!=clip||!C1DA_Plan((int)lo,(int)hi,(int)clip,DropActorDraw,NULL,&ammo))goto done;q.reserve=ammo.reserve;q.clip=ammo.clip;
+ DropActorReadEnd();
  if(!strcmp(cod1ActorDrop.hand,"left"))tag="tag_weapon_left";else if(!strcmp(cod1ActorDrop.hand,"right"))tag="tag_weapon_right";
  if(tag){
   stage="current Actor DObj tag query";memset(tagName,0,sizeof(tagName));strcpy(tagName,tag);if(!DropActorBone(tagName,&bone)||!DropActorFence(NULL))goto done;
@@ -203,11 +264,13 @@ static int DropActorInvoke(const GscEntityRef*input,const char*name,const char*h
    memset(&traceQuery,0,sizeof(traceQuery));traceQuery.version=COD1_SPATIAL_VERSION;traceQuery.bytes=sizeof(traceQuery);memcpy(traceQuery.start,center,12);memcpy(traceQuery.end,matrix+12,12);for(i=0;i<3;i++){traceQuery.mins[i]=-1;traceQuery.maxs[i]=1;}traceQuery.passEntity[0]=actor.slot;traceQuery.passEntity[1]=ENTITYNUM_NONE;traceQuery.contentsMask=0x411;
    stage="tag collision trace";traceBefore=traceQuery;if(trap_Cod1SpatialCapsuleTrace(&traceQuery,&trace)!=COD1_SPATIAL_OK||!DropActorFence(NULL)||memcmp(&traceQuery,&traceBefore,sizeof(traceQuery))||!isfinite(trace.fraction)||trace.fraction<0||trace.fraction>1||!LiveItemFinite(trace.endpos))goto done;memcpy(q.origin,trace.endpos,12);
   }
+  DropActorReadBegin();
   stage="angular randomization";memcpy(q.angles,cod1ActorDrop.body.r.currentAngles,12);q.angular=1;if(!C1DP_Angular(DropActorDraw,NULL,q.angularDelta))goto done;
  }
+ if(!tag)DropActorReadBegin();
  if(!DropActorFence(NULL)||!C1DT_Plan(cod1ActorDrop.body.r.currentOrigin,cod1ActorDrop.body.r.mins[2],cod1ActorDrop.body.r.maxs[2],q.origin,speed,level.time,&thrown))goto done;memcpy(q.velocity,thrown.velocity,12);
  stage="final throw publication";if(!DropActorFinalize(&q)||!DropActorFence(NULL)||!DropBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||memcmp(input,&actor,sizeof(actor)))goto done;*out=ref;ok=1;
- done:if(!ok&&ref.epoch&&G_Cod1EntitySameAllocation(&ref)&&LiveItemRefEqual(&ref,&cod1Drops.rows[ref.slot].ref)){gentity_t*e=g_entities+ref.slot;if(!e->client&&!e->r.bmodel&&!e->neverFree&&e->s.eType==ET_ITEM&&e->classname==cod1Drops.rows[ref.slot].classname){G_FreeEntity(e);if(!G_Cod1EntitySameAllocation(&ref))memset(cod1Drops.rows+ref.slot,0,sizeof(C1DroppedRow));}}
+ done:DropActorReadEnd();if(!ok&&ref.epoch&&G_Cod1EntitySameAllocation(&ref)&&LiveItemRefEqual(&ref,&cod1Drops.rows[ref.slot].ref)){gentity_t*e=g_entities+ref.slot;if(!e->client&&!e->r.bmodel&&!e->neverFree&&e->s.eType==ET_ITEM&&e->classname==cod1Drops.rows[ref.slot].classname){G_FreeEntity(e);if(!G_Cod1EntitySameAllocation(&ref))memset(cod1Drops.rows+ref.slot,0,sizeof(C1DroppedRow));}}
  /* Observe the completed throw, never the temporary centre used by
   * the initial link. The slot is not an identity without its generation. */
  if(ok&&c1ab.active){

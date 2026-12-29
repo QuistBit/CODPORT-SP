@@ -138,6 +138,7 @@ def server():
         drop[drop.index("/* A coverage scan has"):drop.index("static int DropBody(")].replace(
             "CW_WeaponRoot(", "measuredRoot("),
         line(drop,"static int DropBody("),
+        f(actor,"static void DropActorReadEnd("),
         f(drop,"static int DropReadModel("),
         f(drop,"static int DropModelCurrent("),
         drop[drop.index("/* An inventory swap stays"):drop.index("static int cod1DropsStopping;")],
@@ -244,7 +245,10 @@ static struct {
     cod1DropPublication_t owner;
     const cod1DropPublication_t *publication;
 } cod1DropCall;
-static struct {int cwIndex;GscEntityRef item;} cod1ActorDrop;
+static struct {
+    int cwIndex;GscEntityRef item;
+    struct {int allow,approved,count,items;uint64_t registry;} read;
+} cod1ActorDrop;
 static const char *path;
 int trap_Cod1ModelPrecache(const cod1ModelPrecache_t *request){
     CHECK(!Q_stricmp(request->name,path));return 1;
@@ -472,7 +476,9 @@ static void checkItem(const char *weaponName,int owned,int a,int b,int pose){
     CHECK(q.angularDelta[0]==-50 && q.angularDelta[1]==0 && q.angularDelta[2]==30);
     CHECK(C1DT_Plan(owner,mins[2],maxs[2],q.origin,80,level.time,&flight));
     VectorCopy(flight.velocity,q.velocity);
+    cod1ActorDrop.read.allow=cod1ActorDrop.read.approved=1;
     CHECK(DropActorFinalize(&q));
+    CHECK(!cod1ActorDrop.read.allow&&!cod1ActorDrop.read.approved);
     loaded=q.clip<0?0:q.clip;spare=q.reserve<0?0:q.reserve;
     CHECK(dropped->cod1DropClip==loaded && dropped->cod1DropReserve==spare);
     CHECK(dropped->s.pos.trType==TR_GRAVITY && dropped->s.apos.trType==TR_LINEAR);
