@@ -10,7 +10,9 @@ typedef struct {int slot;Task*allocation;unsigned char*task_bytes;unsigned char*
  StackTask *stack_state; StackValue *operands; int operands_held;
  PlacedFrameImage frames[MAX_FRAMES];
 } PlacedCohortMember;
+typedef struct {GscMapExecutionCertificate map;GscEntityExecutionCertificate actor;} PlacedCohortReader;
 struct PlacedCohortWitness {
+ int reader_count;PlacedCohortReader*readers;
  int phase,count,checking,now,bucket,cadence,frame_open,frame_target,start_draining,frame_budget,late_call;
  uint32_t row;uint64_t owner,instance,program_id,catalog,next_serial,insertion,frame_generation,time_root;
  const GscProgram*program;GscMapExecutionCertificate map,anim_map;
@@ -54,7 +56,7 @@ static void placed_cohort_free(GscRuntime*r,PlacedCohortWitness*w){int n,f;if(!w
   placed_release_cells(&r->stack_strings,m->operands,m->operands_held);
   GSC_RUNTIME_FREE(m->task_bytes);GSC_RUNTIME_FREE(m->results_bytes);
   GSC_RUNTIME_FREE(m->stack_state);GSC_RUNTIME_FREE(m->operands);}
- GSC_RUNTIME_FREE(w->members);GSC_RUNTIME_FREE(w);
+ GSC_RUNTIME_FREE(w->readers);GSC_RUNTIME_FREE(w->members);GSC_RUNTIME_FREE(w);
 }
 static int placed_cohort_destructing(GscRuntime*r){
  if(r->placed_cohort_post||(r->placed_cohort&&(r->placed_cohort->phase==PLACED_COHORT_BUSY||r->placed_cohort->phase==PLACED_COHORT_LATE))){
@@ -99,6 +101,7 @@ static int stack_frame_owners_private(const GscRuntime*r,const void*p,size_t siz
 }
 static int placed_cohort_witness_private(const PlacedCohortWitness*w,const void*p,size_t size){int n,f;
  if(!w)return 0;if(cohort_storage_private(w->storage,p,size)||Cod1ModelStringOverlap(p,size,w,sizeof(*w))||
+  Cod1ModelStringOverlap(p,size,w->readers,(size_t)w->count*sizeof(*w->readers))||
   Cod1ModelStringOverlap(p,size,w->members,(size_t)w->count*sizeof(*w->members)))return 1;
  for(n=0;n<w->count;n++)if(Cod1ModelStringOverlap(p,size,w->members[n].allocation,sizeof(Task))||
   (w->members[n].task_bytes&&((const Task*)w->members[n].task_bytes)->results&&Cod1ModelStringOverlap(p,size,((const Task*)w->members[n].task_bytes)->results,sizeof(ResultsTask)))||
@@ -184,6 +187,33 @@ static int placed_cohort_same(GscRuntime*r,const PlacedCohortWitness*w,int extra
  }
  return extras?live>=w->count:live==w->count;
 }
+/* Store a dense program of distinct checks with each immutable snapshot.
+ * Each row preserves the first original slot for both kinds of owner.
+ * The primary map is always read first. A zero receipt/serial has no call.
+ * No successful read or permission survives a callback. */
+static int placed_cohort_index(PlacedCohortWitness*w){
+ int i,k;
+ if(!w->count)return 1;
+ if((size_t)w->count>SIZE_MAX/sizeof(*w->readers))return 0;
+ w->readers=GSC_RUNTIME_CALLOC((size_t)w->count,sizeof(*w->readers));
+ if(!w->readers)return 0;
+ for(i=0;i<w->count;i++){
+  const Task*t=(const Task*)w->members[i].task_bytes;
+  int map=t->map_certificate.receipt&&memcmp(&t->map_certificate,&w->map,sizeof(w->map));
+  int actor=t->certificate.serial!=0;
+  for(k=0;k<w->reader_count&&(map||actor);k++){
+   const PlacedCohortReader*old=w->readers+k;
+   if(map&&!memcmp(&t->map_certificate,&old->map,sizeof(old->map)))map=0;
+   if(actor&&!memcmp(&t->certificate,&old->actor,sizeof(old->actor)))actor=0;
+  }
+  if(map||actor){
+   PlacedCohortReader*next=w->readers+w->reader_count++;
+   if(map)memcpy(&next->map,&t->map_certificate,sizeof(next->map));
+   if(actor)memcpy(&next->actor,&t->certificate,sizeof(next->actor));
+  }
+ }
+ return 1;
+}
 static PlacedCohortWitness*placed_cohort_snapshot(GscRuntime*r,uint64_t owner,uint32_t row,const GscEntityExecutionCertificate*c,const GscMapExecutionCertificate*map){
  PlacedCohortWitness*w;int n,f,k=0,count=0;
  if(!placed_cohort_directory_valid(r)||r->next_serial==UINT64_MAX)return NULL;
@@ -214,34 +244,73 @@ static PlacedCohortWitness*placed_cohort_snapshot(GscRuntime*r,uint64_t owner,ui
   }
   if(t->results){m->results_bytes=GSC_RUNTIME_CALLOC(1,sizeof(*t->results));if(!m->results_bytes)goto fail;memcpy(m->results_bytes,t->results,sizeof(*t->results));}
  }
- if(k!=count||!placed_cohort_same(r,w,0,1))goto fail;return w;
+ if(k!=count||!placed_cohort_same(r,w,0,1)||!placed_cohort_index(w))goto fail;return w;
 fail:placed_cohort_free(r,w);return NULL;
 }
-/* Every retained allocation remains live, even when suspended task bytes did
- * not change. Foreign validation is fenced by the complete same-allocation
- * witness; retirement is terminal, never an expected-set refresh. */
-static int placed_cohort_liveness(GscRuntime*r,PlacedCohortWitness*w,int extras,int births){int n,k,ok=1,seen;uint64_t serial,insertion;
+/* An external entry must compare the complete continuation before any
+ * callback. An unclassified callback must compare it again before the
+ * next one, even if a subsequent provider might undo the mutation.
+ * Neither GAME selector below enters Session or retains VM state. */
+#if (defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP) || defined(COD1_PLACED_NATIVE_READERS)
+extern int G_Cod1PlacedMapRead(GscMapExecutionCertificate);
+extern int G_Cod1PlacedActorReader(const GscEntityExecutionCertificate*);
+#endif
+static int placed_cohort_after(GscRuntime*r,PlacedCohortWitness*w,int extras,int births,int native){
+#if defined(COD1_VERIFY_COHORT) && COD1_VERIFY_COHORT
+ (void)native;
+#else
+ if(native)return !r->error[0];
+#endif
+ return placed_cohort_same(r,w,extras,births);
+}
+static int placed_cohort_map(GscRuntime*r,PlacedCohortWitness*w,GscMapExecutionCertificate map,
+ int extras,int births){
+ int native=0,ok;
+ r->entity_certificate_busy=1;
+#if (defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP) || defined(COD1_PLACED_NATIVE_READERS)
+ /* A plan hit is this exact map read. A miss can rebuild the plan and
+  * cannot establish purity for its own return. */
+ native=G_Cod1PlacedMapRead(map)==1;
+#endif
+ ok=(native||(map.current&&map.current(map.receipt)==1))&&r->entity_certificate_busy==1;
+ r->entity_certificate_busy=0;
+ return ok&&placed_cohort_after(r,w,extras,births,native);
+}
+static int placed_cohort_entity(GscRuntime*r,PlacedCohortWitness*w,const GscEntityExecutionCertificate*input,
+ int extras,int births){
+ GscEntityExecutionCertificate q;
+ int native=0,ok;
+ memcpy(&q,input,sizeof(q));
+#if (defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP) || defined(COD1_PLACED_NATIVE_READERS)
+ /* Read the reservation now, not at snapshot construction. An intervening
+  * foreign map or entity reader can change the allocation or its route. */
+ native=G_Cod1PlacedActorReader(&q)==1;
+#endif
+ r->entity_certificate_busy=1;
+ ok=q.current&&q.current(&q.owner,q.serial)==1&&r->entity_certificate_busy==1;
+ r->entity_certificate_busy=0;
+ return ok&&!memcmp(&q,input,sizeof(q))&&placed_cohort_after(r,w,extras,births,native);
+}
+static int placed_cohort_liveness(GscRuntime*r,PlacedCohortWitness*w,int extras,int births){
+ int n,ok,count;
+ const PlacedCohortReader*readers;
+ uint64_t serial,insertion;
  if(!placed_cohort_same(r,w,extras,births))return 0;
  if(w->checking||r->entity_certificate_busy)return rfail(r,0,"placed cohort allocation query reentered");
+ readers=w->readers;count=w->reader_count;
+ if(count<0||count>w->count||(count&&!readers))return rfail(r,0,"placed cohort lost readers");
  w->checking=1;serial=r->next_serial;insertion=r->r237_next_insertion;
- r->entity_certificate_busy=1;ok=w->map.current&&w->map.current(w->map.receipt)==1&&r->entity_certificate_busy==1;r->entity_certificate_busy=0;
- ok=ok&&placed_cohort_same(r,w,extras,births)&&r->next_serial==serial&&r->r237_next_insertion==insertion;
- /* Equal map/allocation certificates name the same owner, regardless of how
-  * many suspended children retain them. Validate every DISTINCT authority,
-  * with the whole task witness fenced around each foreign invocation. */
- for(n=0;ok&&n<w->count;n++){const Task*saved=(const Task*)w->members[n].task_bytes;GscEntityExecutionCertificate cert=saved->certificate,seal=cert;GscMapExecutionCertificate map=saved->map_certificate;
-  seen=!memcmp(&map,&w->map,sizeof(map));
-  for(k=0;!seen&&k<n;k++){const Task*old=(const Task*)w->members[k].task_bytes;seen=!memcmp(&map,&old->map_certificate,sizeof(map));}
-  if(map.receipt&&!seen){r->entity_certificate_busy=1;ok=map.current&&map.current(map.receipt)==1&&r->entity_certificate_busy==1;r->entity_certificate_busy=0;
-   ok=ok&&placed_cohort_same(r,w,extras,births)&&r->next_serial==serial&&r->r237_next_insertion==insertion;}
-  seen=0;for(k=0;!seen&&k<n;k++){const Task*old=(const Task*)w->members[k].task_bytes;seen=!memcmp(&cert,&old->certificate,sizeof(cert));}
-  if(ok&&cert.serial&&!seen){r->entity_certificate_busy=1;ok=cert.current&&cert.current(&cert.owner,cert.serial)==1&&r->entity_certificate_busy==1;r->entity_certificate_busy=0;
-   ok=ok&&!memcmp(&cert,&seal,sizeof(cert))&&placed_cohort_same(r,w,extras,births)&&r->next_serial==serial&&r->r237_next_insertion==insertion;}
+ ok=placed_cohort_map(r,w,w->map,extras,births)&&r->next_serial==serial&&r->r237_next_insertion==insertion;
+ for(n=0;ok&&n<count;n++){
+  const PlacedCohortReader*read=readers+n;
+  if(read->map.receipt)ok=placed_cohort_map(r,w,read->map,extras,births)&&
+     r->next_serial==serial&&r->r237_next_insertion==insertion;
+  if(ok&&read->actor.serial)ok=placed_cohort_entity(r,w,&read->actor,extras,births)&&
+     r->next_serial==serial&&r->r237_next_insertion==insertion;
  }
+ ok=ok&&w->checking==1&&w->readers==readers&&w->reader_count==count;
  w->checking=0;
  if(!ok)return rfail(r,0,"placed cohort retained allocation retired or callback mutated tasks");
- /* Every successful callback was followed by the exact witness check.
-  * Clearing checking only releases the reentry guard. */
  return 1;
 }
 static int placed_cohort_buffers(GscRuntime*r,const void**p,const size_t*s,int count){int i,j;
@@ -273,25 +342,42 @@ int gsc_execute_placed_cohort_aitype(GscRuntime*r,const void*authorityGrant,uint
  w->phase=PLACED_COHORT_BUSY;if(!placed_cohort_liveness(r,w,0,1))return placed_cohort_fail(r,error,cap,"prior placed task owner retired");memset(&result,0,sizeof(result));
  ok=execute_entity_values_owned_map_r243(r,&entry,&cert,&w->map,NULL,0,&result,NULL,NULL);*out=result;
  if(!ok||result.status!=GSC_ENTITY_ENTRY_RETURNED||result.task_serial!=birth||r->next_serial!=birth+1||
-  !placed_cohort_quiet(r)||!placed_cohort_same(r,w,0,0)||!placed_cohort_liveness(r,w,0,0)||
+  !placed_cohort_quiet(r)||!placed_cohort_liveness(r,w,0,0)||
   !gsc_session_placed_cohort_scope(authorityGrant,r,owner,row,2)||r->next_serial!=birth+1||r->r237_next_insertion!=w->insertion||
   memcmp(input,&entry,sizeof(entry))||memcmp(authority,&cert,sizeof(cert)))
   return placed_cohort_fail(r,error,cap,"next placed aitype changed retained tasks or birth counter");
  w->next_serial=r->next_serial;w->row=row;w->entity=entry.entity;w->certificate=cert;w->aitype_serial=result.task_serial;w->phase=PLACED_COHORT_AITYPED;return 1;
 }
-static int placed_cohort_post_scope(PlacedCohortPost*l){GscRuntime*r=l?l->r:NULL;return r&&l->active&&r->placed_cohort_post==l&&
- r->placed_cohort==l->prior&&l->prior->phase==PLACED_COHORT_BUSY&&l->prior->pending==l->candidate&&
- l->candidate->phase==PLACED_COHORT_POST&&gsc_session_placed_cohort_scope(l->authority,r,l->candidate->owner,l->candidate->row,1)&&placed_cohort_quiet(r)&&placed_cohort_same(r,l->candidate,0,1)&&
- l->run&&!memcmp(l->run,&l->seal,sizeof(l->seal))&&l->input&&!memcmp(l->input,&l->host,sizeof(l->host));}
-static int placed_cohort_post_current(void*ctx){PlacedCohortPost*l=ctx;int ok,n,covered=0;
- if(!placed_cohort_post_scope(l))return 0;if(l->checking)return rfail(l->r,0,"placed cohort post-entry current reentered");l->checking=1;
- ok=placed_cohort_liveness(l->r,l->candidate,0,1)&&placed_cohort_post_scope(l);
- for(n=0;ok&&n<l->candidate->count;n++){const Task*saved=(const Task*)l->candidate->members[n].task_bytes;
-  if(!memcmp(&saved->certificate,&l->certificate,sizeof(l->certificate))){covered=1;break;}}
- if(ok&&!covered){GscEntityExecutionCertificate q=l->certificate;l->r->entity_certificate_busy=1;
-  ok=q.current&&q.current(&q.owner,q.serial)==1&&l->r->entity_certificate_busy==1;l->r->entity_certificate_busy=0;
-  ok=ok&&!memcmp(&q,&l->certificate,sizeof(q))&&placed_cohort_post_scope(l);}
- l->checking=0;return ok&&placed_cohort_post_scope(l);
+/* This bridge checks private Session lease data and pointers only.
+ * Retained tasks are fenced once on the external entry and immediately
+ * after every non-native provider inside placed_cohort_liveness. */
+static int placed_cohort_post_scope(const PlacedCohortPost*l,const PlacedCohortPost*entry){
+ GscRuntime*r;
+ if(!l||!l->active||!l->prior||!l->candidate||!l->run||!l->input)return 0;
+ if(entry&&(l->r!=entry->r||l->prior!=entry->prior||l->candidate!=entry->candidate||
+    l->authority!=entry->authority||l->run!=entry->run||l->input!=entry->input||
+    memcmp(&l->certificate,&entry->certificate,sizeof(l->certificate))))return 0;
+ r=l->r;
+ return r&&r->placed_cohort_post==l&&r->placed_cohort==l->prior&&
+    l->prior->phase==PLACED_COHORT_BUSY&&l->prior->pending==l->candidate&&
+    l->candidate->phase==PLACED_COHORT_POST&&
+    gsc_session_placed_cohort_scope(l->authority,r,l->candidate->owner,l->candidate->row,1)&&
+    placed_cohort_quiet(r)&&!memcmp(l->run,&l->seal,sizeof(l->seal))&&
+    !memcmp(l->input,&l->host,sizeof(l->host));
+}
+static int placed_cohort_post_current(void*ctx){
+ PlacedCohortPost*l=ctx,entry;
+ int ok,n,covered=0;
+ if(!placed_cohort_post_scope(l,NULL))return 0;
+ if(l->checking)return rfail(l->r,0,"placed cohort post-entry current reentered");
+ memcpy(&entry,l,sizeof(entry));l->checking=1;
+ ok=placed_cohort_liveness(entry.r,entry.candidate,0,1)&&placed_cohort_post_scope(l,&entry);
+ for(n=0;ok&&n<entry.candidate->reader_count;n++)
+  if(!memcmp(&entry.candidate->readers[n].actor,&entry.certificate,sizeof(entry.certificate))){covered=1;break;}
+ if(ok&&!covered)ok=placed_cohort_entity(entry.r,entry.candidate,&entry.certificate,0,1);
+ ok=ok&&l->checking==1;
+ l->checking=0;
+ return ok&&placed_cohort_post_scope(l,&entry);
 }
 int gsc_execute_placed_cohort_init(GscRuntime*r,const void*authorityGrant,uint64_t owner,uint32_t row,const GscEntityRef*input,const GscEntityExecutionCertificate*authority,const GscMapExecutionCertificate*mapInput,const GscPlacedInitReturnHost*popHost,const GscPlacedCohortPostHost*postHost,GscPlacedInitRun*out,char*error,size_t cap){
  PlacedCohortWitness*w=r?r->placed_cohort:NULL,*candidate=NULL;PlacedCohortPost post;GscEntityRef entity;GscEntityExecutionCertificate cert;GscMapExecutionCertificate map;
@@ -312,7 +398,7 @@ int gsc_execute_placed_cohort_init(GscRuntime*r,const void*authorityGrant,uint64
  if(!placed_cohort_liveness(r,w,0,1))return placed_cohort_fail(r,error,cap,"placed INIT prior allocation retired");
  ok=execute_placed_init_selected(r,&entity,&cert,&map,&popCopy,1,&result,error,cap);*out=result;
  if(!ok||!result.root_pop_observed||!result.entry_scope_released||result.entry.status!=GSC_ENTITY_ENTRY_RETURNED||
-  result.entry.task_serial!=w->next_serial||r->next_serial<=w->next_serial||!placed_cohort_quiet(r)||!placed_cohort_same(r,w,1,0)||!placed_cohort_liveness(r,w,1,0))
+  result.entry.task_serial!=w->next_serial||r->next_serial<=w->next_serial||!placed_cohort_quiet(r)||!placed_cohort_liveness(r,w,1,0))
   return placed_cohort_fail(r,error,cap,"placed cohort INIT lost prior task continuation or genuine pop");
  /* All previous tasks and the INIT return have just been validated.
   * Remap reachable handles once, before taking the next immutable image.

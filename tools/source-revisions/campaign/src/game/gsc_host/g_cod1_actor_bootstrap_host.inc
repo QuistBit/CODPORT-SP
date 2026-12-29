@@ -759,6 +759,13 @@ static int Cod1ActorBspCohortCurrent(uint64_t receipt){
     Cod1RememberCohort(receipt);
     return 1;
 }
+/* VM bootstrap may share its current continuation proof only for the
+ * non-mutating plan-hit arm of the real BSP check. A miss returns to the
+ * caller for the ordinary map callback and a fresh task comparison. */
+int G_Cod1PlacedMapRead(GscMapExecutionCertificate map){
+    return map.current==Cod1ActorBspCohortCurrent&&cod1ActorPrefix.placedRows&&
+        Cod1CohortHeader(map.receipt)&&Cod1CohortPlanCurrent(map.receipt);
+}
 /* The completed spawner-only branch validates live counters and
  * the cohort header, with no row traversal or plan refresh. A placed
  * cohort always retains the complete ordered frame callbacks. */

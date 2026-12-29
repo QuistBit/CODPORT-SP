@@ -1296,6 +1296,13 @@ static int EntityRuntimeFieldClassify(void *user, const GscEntityRef *ref,
     return GSC_ENTITY_FIELD_VALUE;
 }
 
+/* ActorInheritedCertificate calls EntityValidate directly. Its normal
+ * allocation path and both lease indices are local reads. A vehicle
+ * reservation can cross into a separate publication provider. */
+int G_Cod1PlacedActorReader(const GscEntityExecutionCertificate*cert){
+    return cert&&cert->current==ActorInheritedCertificate&&
+        cert->owner.slot<MAX_GENTITIES&&!cod1ScriptReservation[cert->owner.slot];
+}
 /* Both admissions need the exact native allocator and Actor certificate.
  * Reserved script vehicles may query a distinct publication owner. */
 int G_Cod1NativeActorReader(const GscEntityHost *entities,const GscEntityRef *owner,

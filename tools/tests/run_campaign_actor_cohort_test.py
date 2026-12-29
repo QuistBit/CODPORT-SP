@@ -145,6 +145,9 @@ int main(void){
         assert(readers() && liveReads==2);
         for(i=0;i<64;i++)assert(Cod1ActorBspCohortCurrent(39));
         assert(fullReads==count && liveReads==66);
+        GscMapExecutionCertificate current={39,Cod1ActorBspCohortCurrent}, other={39,Cod1NodeScriptMapCurrent};
+        assert(G_Cod1PlacedMapRead(current) && !G_Cod1PlacedMapRead(other));
+        current.receipt=40;assert(!G_Cod1PlacedMapRead(current));current.receipt=39;
         assert(!Cod1ActorBspCohortCurrent(40));
         /* A spawner between two placed records also invalidates the saved span. */
         for(k=first;k<=last;k++){
@@ -166,10 +169,12 @@ int main(void){
             assert(!readers() && !Cod1ActorBspCohortCurrent(39));
             cod1ActorDeletes[i].state=0;
             cod1PrepassFieldSealed[k]=0;
+            assert(!G_Cod1PlacedMapRead(current));
             assert(!readers() && Cod1ActorBspCohortCurrent(39) && !readers());
             cod1PrepassFieldSealed[k]=1;
             assert(Cod1ActorBspCohortCurrent(39) && readers());
             invalidSlot=row->entity.slot;
+            assert(!G_Cod1PlacedMapRead(current));
             assert(!readers() && !Cod1ActorBspCohortCurrent(39));
             invalidSlot=0;
             assert(readers());
