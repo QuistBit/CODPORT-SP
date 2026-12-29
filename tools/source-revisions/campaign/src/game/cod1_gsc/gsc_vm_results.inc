@@ -835,6 +835,167 @@ static int results_local_atom(const GscRuntime *r,const Frame *f,const Expr *e){
 #define RESULTS_LINEAR 0
 #endif
 enum { RESULTS_ATOM_READY=4 };
+#if defined(COD1_GSC_RESULTS_PLAN) && COD1_GSC_RESULTS_PLAN
+/* A plan contains symbols and an operand schedule only. Never save a
+ * variable address, allocation identity, native read or computed result.
+ * Variable bindings retain the original reverse lookup and missing value.
+ * The caller owns scratch until the last VM-only operation below. */
+static const Value *results_plan_source(const Frame *f,const Expr *e,Value *scratch){
+    static const Value missing={0},yes={V_NUMBER,1,1.0f},no={V_NUMBER,1},world={V_LEVEL};
+    int slot;
+    switch(e->results_plan){
+    case RP_LOCAL:
+        slot=frame_classic_find55(f->classic->locals,f->local_count,e->name,1);
+        return slot<0?&missing:&f->classic->locals[slot].value;
+    case RP_SELF:return &f->self;
+    case RP_LEVEL:return &world;
+    case RP_TRUE:return &yes;
+    case RP_FALSE:return &no;
+    case RP_UNDEFINED:return &missing;
+    case RP_NUMBER:
+        if(e->integer)scalar_integer(scratch,e->integer_value);
+        else {memset(scratch,0,sizeof(*scratch));scratch->kind=V_NUMBER;scratch->number=e->number;}
+        return scratch;
+    case RP_STRING:
+        memset(scratch,0,sizeof(*scratch));scratch->kind=V_STRING;
+        str_copy(scratch->str,sizeof(scratch->str),e->name);return scratch;
+    }
+    return NULL;
+}
+static int results_plan_load(const Frame *f,const Expr *e,Value *dst){
+    const Value *src=results_plan_source(f,e,dst);
+    if(!src)return 0;
+    if(src!=dst)*dst=*src;
+    return 1;
+}
+enum { RP_MISS=-1, RP_FAILED=0, RP_DELIVER=1, RP_MATERIALIZED=2 };
+/* No transition can leave this register pair live. An unsupported type
+ * materializes its operands before the original operator, including the
+ * provider's own guard. A local error also retains the original active
+ * node and budget. Neither path retries a failed helper. */
+static int results_plan_pair(GscRuntime *r,Task *task,Frame *f,int frame,int expression,
+    int destination,Value *out,int line,int *budget,int checked){
+    const Expr *e=&r->program->expr[expression];
+    const Expr *table=r->program->expr;
+    Value va,vb,result;
+    const Value *a,*b=NULL;
+    int status=RP_MISS;
+    int pair=e->results_plan==RP_PAIR;
+    if(e->kind==E_INDEX&&array_source_active(r)){
+        b=results_plan_source(f,table+e->b,&vb);
+        a=results_plan_source(f,table+e->a,&va);
+    }else{
+        a=results_plan_source(f,table+e->a,&va);
+        /* The first undefined binary operand fails before the second
+         * expression begins. Leave phase one to the ordinary evaluator. */
+        if(pair&&a&&(a->kind!=V_UNDEFINED||e->kind==E_INDEX))
+            b=results_plan_source(f,table+e->b,&vb);
+    }
+    if(!a||(pair&&!b&&(e->kind==E_INDEX||a->kind!=V_UNDEFINED)))return RP_MISS;
+    if(e->kind==E_INDEX){
+        status=array_index_read(r,a,b,line,&result);
+    }else if(e->kind==E_FIELD&&(a->kind==V_ARRAY||string_size_field(a,e->name))){
+        status=array_field_read(r,a,e->name,line,&result);
+    }else if(e->kind==E_BINARY&&b&&results_binary_data(r,e,a,b,checked)){
+        status=results_binary56(r,e,a,b,line,&result);
+    }else if(e->kind==E_UNARY&&e->op=='-'&&a->kind==V_NUMBER){
+        status=scalar_unary(r,a,line,&result);
+    }else if(e->kind==E_UNARY&&e->op=='!'&&(a->kind==V_NUMBER||a->kind==V_STRING)){
+        static const Value empty={0};
+        status=results_operator(r,e,*a,empty,line,&result);
+    }
+#if !GSC_EVAL_VERIFY
+    /* The selected source helpers are local only when the exact lexical
+     * run enters their PC53 map branch. The verification build calls
+     * console_context, so it must have a fully materialized continuation. */
+    else if(eval_run(checked)&&e->float_arithmetic==2&&a->kind==V_NUMBER&&
+            r->map_source_float_enabled&&r->program->map_source_float_selected&&
+            results_native_entry(r,task,checked)){
+        if(e->kind==E_CAST&&(e->op==GSC_CAST_FLOAT||e->op==GSC_CAST_INT))
+            status=r232_source_float_cast_read(r,e->op,a,line,&result,checked);
+        else if(e->kind==E_BINARY&&b&&b->kind==V_NUMBER&&(!a->integer||!b->integer)&&
+                (e->op=='+'||e->op=='-'||e->op=='*'||e->op=='/'))
+            status=r232_source_float_value_read(r,e->op,a,b,line,&result,checked);
+    }
+#endif
+    if(status==1){
+        *budget-=pair?5:3;
+        *out=result;
+        return RP_DELIVER;
+    }
+    if(!results_node_push(r,task,frame,expression,destination,line))return RP_FAILED;
+    ResultsTask *s=task->results;
+    ResultsNode *node=&s->nodes[s->node_count-1];
+    s->pending[frame].expression_active=1;
+    node->a=*a;node->phase=1;
+    if(b){node->b=*b;node->phase=2;}
+    *budget-=2*node->phase+(status==0);
+    return status==0?RP_FAILED:RP_MATERIALIZED;
+}
+/* Install the same frame and root set as the regular interpreter just
+ * before the first potentially observable action. The receiver comes
+ * after the reversed argument list. Its allocation and guard are still
+ * handled by the original dispatch, never by the loader. */
+static int results_plan_call(GscRuntime *r,Task *task,Frame *f,int frame,int expression,
+    int destination,int line,int *budget){
+    const Expr *table=r->program->expr,*e=table+expression;
+    ResultsTask *s=task->results;
+    ResultsNode *node;
+    int k;
+    if(!results_node_push(r,task,frame,expression,destination,line))return RP_FAILED;
+    node=&s->nodes[s->node_count-1];
+    s->pending[frame].expression_active=1;
+    for(k=e->argc-1;k>=0;k--){
+        if(!results_plan_load(f,table+e->args[k],node->args+k))break;
+    }
+    node->argument=e->argc-1-k;
+    if(k<0&&e->results_plan==RP_METHOD&&results_plan_load(f,table+e->a,&node->receiver))
+        node->phase=1;
+    *budget-=2*(node->argument+node->phase);
+    return RP_MATERIALIZED;
+}
+/* The ordinary machine charges one transition for an atom and two for
+ * each consumed child, plus the final reduction. If ANY transition might
+ * exhaust the budget or extend physical stack usage, enter it unchanged.
+ * Only an inactive slot beyond all live roots may disappear. The largest
+ * linked fragment here is a parent with atom children, depth two. */
+static int results_plan_enter(GscRuntime *r,Task *task,Frame *f,int frame,int expression,
+    int destination,Value *out,int line,int *budget,int checked){
+    ResultsTask *s=task->results;
+    const Expr *e;
+    if((unsigned)expression>=(unsigned)r->program->expr_count)return RP_MISS;
+    e=r->program->expr+expression;
+    if(!e->results_plan||e->results_plan>RP_METHOD||*budget<1+2*e->results_loads||
+       !results_local_read(r,checked)||r->placed_cohort||!r->state_enabled||
+       !r->flow_enabled||!r->scalar_switch_enabled||!r->program->linked||
+       !f->classic||f->compact||r->executing_task!=task||task->status!=TASK_READY||
+       task->returned_body.serial||r->error[0]||!s->active[frame]||
+       (unsigned)s->node_count>=s->written_nodes||s->written_nodes>RESULTS_EXPR_CAPACITY||
+       (e->results_loads&&s->node_count+1>=s->written_nodes))return RP_MISS;
+    if(out){
+        if(s->pending[frame].expression_active||
+           (s->node_count&&s->nodes[s->node_count-1].frame>=frame))return RP_MISS;
+    }else{
+        ResultsNode *parent;
+        if(!s->pending[frame].expression_active||!s->node_count)return RP_MISS;
+        parent=s->nodes+s->node_count-1;
+        if(parent->frame!=frame)return RP_MISS;
+        if(destination==-1)out=&parent->a;
+        else if(destination==-2)out=&parent->b;
+        else if(destination==-3&&!parent->receiver_guard)out=&parent->receiver;
+        else if((unsigned)destination<MAX_PARAMS)out=parent->args+destination;
+        else return RP_MISS;
+    }
+    if(e->results_plan<RP_SINGLE){
+        if(!results_plan_load(f,e,out))return RP_MISS;
+        --*budget;
+        return RP_DELIVER;
+    }
+    if(e->results_plan<=RP_PAIR)
+        return results_plan_pair(r,task,f,frame,expression,destination,out,line,budget,checked);
+    return results_plan_call(r,task,f,frame,expression,destination,line,budget);
+}
+#endif
 /* Only replace a child whose caller carries a native read across the
  * push. The parent phase and argument cursor have already advanced. A
  * plain local child cannot suspend, call the host or fail with a positive
@@ -844,6 +1005,13 @@ enum { RESULTS_ATOM_READY=4 };
 static int results_operand(GscRuntime *r,Task *task,Frame *f,int frame,int expression,
                            int destination,int line,int *budget,int checked){
     ResultsTask *s=task->results;
+#if defined(COD1_GSC_RESULTS_PLAN) && COD1_GSC_RESULTS_PLAN
+    int planned=results_plan_enter(r,task,f,frame,expression,destination,NULL,line,budget,checked);
+    if(planned!=RP_MISS){
+        if(planned==RP_FAILED)return 0;
+        return planned==RP_DELIVER&&RESULTS_LINEAR?RESULTS_ATOM_READY:1;
+    }
+#endif
     if(results_local_read(r,checked)&&!r->placed_cohort&&s->active[frame]&&*budget>0&&
        s->node_count>0&&s->node_count<s->written_nodes&&s->written_nodes<=RESULTS_EXPR_CAPACITY&&
        expression>=0&&expression<r->program->expr_count&&
@@ -1530,6 +1698,11 @@ static int results_eval_data(GscRuntime *r,Task *task,Frame *f,int expression,Va
     if(r->r55_breakdown_scope||r->native_readonly_scan!=1)
         return results_eval_first56(r,task,f,expression,out,line,budget,entryRead);
     *entryRead=0;
+#if defined(COD1_GSC_RESULTS_PLAN) && COD1_GSC_RESULTS_PLAN
+    int planned=results_plan_enter(r,task,f,task->depth-1,expression,0,out,line,budget,checked);
+    if(planned==RP_DELIVER){*entryRead=checked;return 1;}
+    if(planned==RP_FAILED)return 0;
+#endif
     if(RESULTS_LINEAR){
         ResultsTask *state=task->results;
         int frame=task->depth-1;

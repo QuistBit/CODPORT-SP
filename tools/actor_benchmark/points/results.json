@@ -1,5 +1,51 @@
 [
   {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_plan_enter",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "        --*budget;",
+        "after": "\n        if(s->pending[frame].expression_active){C1PERF_WORK(\"rp_atom_child\",1);}\n        else {C1PERF_WORK(\"rp_atom_root\",1);}"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_plan_pair",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "        *budget-=pair?5:3;",
+        "after": "\n        if(task->results->pending[frame].expression_active){C1PERF_WORK(\"rp_fold_child\",e->results_loads);}\n        else {C1PERF_WORK(\"rp_fold_root\",e->results_loads);}"
+      },
+      {
+        "anchor": "    *budget-=2*node->phase+(status==0);",
+        "after": "\n    if(status==0){C1PERF_WORK(\"rp_refused\",node->phase);}\n    else {C1PERF_WORK(\"rp_stage\",node->phase);}"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_plan_call",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "    *budget-=2*(node->argument+node->phase);",
+        "after": "\n    if(e->kind==E_METHOD_CALL){C1PERF_WORK(\"rp_method\",node->argument+node->phase);}\n    else {C1PERF_WORK(\"rp_args\",node->argument+node->phase);}"
+      }
+    ]
+  },
+  {
     "path": "game/cod1_gsc/gsc_fixture.c",
     "name": "classic_frame_finish",
     "group": "VM",

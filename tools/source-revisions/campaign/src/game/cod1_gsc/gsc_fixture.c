@@ -105,7 +105,11 @@ typedef struct { int kind, op, a, b, integer, argc, line, target, owner_module, 
                  int call_binding;
                  /* R69: separate static receiver script namespace, never builtin. */
                  int receiver_binding_kind, receiver_script_target, receiver_native_target, receiver_event_target;
-                 unsigned char field_write_target, grouped_undefined; } Expr;
+                 unsigned char field_write_target, grouped_undefined;
+#if defined(COD1_GSC_RESULTS_PLAN) && COD1_GSC_RESULTS_PLAN
+                 unsigned char results_plan, results_loads;
+#endif
+               } Expr;
 enum { I_SET, I_GAME_SET, I_CALL, I_THREAD, I_WAIT, I_WAITER, I_NOTIFY, I_JZ, I_JUMP,
        I_METHOD, I_METHOD_THREAD, I_FOR, I_WHILE, I_RETURN, I_BREAK,
        I_DYNAMIC_CALL, I_DYNAMIC_THREAD, I_MUTATE, I_CONTINUE, I_SWITCH, I_EMPTY,
@@ -3758,6 +3762,61 @@ static int objective_preflight_args(const GscProgram *g,int kind,const int *args
 
 #include "gsc_event_payload_preflight.inc"
 
+#if defined(COD1_GSC_RESULTS_PLAN) && COD1_GSC_RESULTS_PLAN
+/* Two bytes in the private IR tail. The linker resolves sources, operand
+ * order and the first suspension point. All descriptors stay relative to
+ * the linked expression table. Staging copies no runtime pointers. */
+enum {
+    RP_NONE, RP_NUMBER, RP_STRING, RP_TRUE, RP_FALSE, RP_UNDEFINED,
+    RP_SELF, RP_LEVEL, RP_LOCAL, RP_SINGLE, RP_PAIR, RP_ARGUMENTS, RP_METHOD
+};
+static int results_link_leaf(const GscProgram *g,int begin,int parent,int child){
+    return child>=begin&&child<parent&&g->expr[child].results_plan>RP_NONE&&
+           g->expr[child].results_plan<RP_SINGLE;
+}
+static void results_link_plan(GscProgram *g,int begin,int end){
+    int n;
+    for(n=begin;n<end;n++){
+        Expr *e=&g->expr[n];
+        int k,argc,plan=RP_NONE,loads=0;
+        switch(e->kind){
+        case E_NUMBER:plan=RP_NUMBER;break;
+        case E_STRING:plan=RP_STRING;break;
+        case E_VAR:
+            if(!strcmp(e->name,"anim")||!strcmp(e->name,"game"))break;
+            plan=!strcmp(e->name,"true")?RP_TRUE:!strcmp(e->name,"false")?RP_FALSE:
+                 !strcmp(e->name,"undefined")?RP_UNDEFINED:!strcmp(e->name,"self")?RP_SELF:
+                 !strcmp(e->name,"level")?RP_LEVEL:RP_LOCAL;
+            break;
+        case E_UNARY:case E_CAST:case E_FIELD:case E_ISDEFINED:
+            if(e->kind==E_ISDEFINED&&e->call_binding==GSC_EXPR_TARGET_LOCAL_SCRIPT)break;
+            if(results_link_leaf(g,begin,n,e->a)){plan=RP_SINGLE;loads=1;}
+            break;
+        case E_BINARY:case E_INDEX:
+            /* A conditional right operand must never be fetched early. */
+            if(e->kind==E_BINARY&&(e->op==T_AND||e->op==T_OR))break;
+            if(results_link_leaf(g,begin,n,e->a)&&results_link_leaf(g,begin,n,e->b)){
+                plan=RP_PAIR;loads=2;
+            }
+            break;
+        case E_VECTOR:case E_NATIVE_CALL:case E_SCOPED_CALL:case E_METHOD_CALL:
+            argc=e->argc;
+            if((unsigned)argc>MAX_PARAMS||(!argc&&e->kind!=E_METHOD_CALL)||
+               (e->kind==E_VECTOR&&argc!=3))break;
+            for(k=argc;k>0&&results_link_leaf(g,begin,n,e->args[k-1]);--k){}
+            if(k)break;
+            if(e->kind==E_METHOD_CALL){
+                if(!results_link_leaf(g,begin,n,e->a))break;
+                plan=RP_METHOD;loads=argc+1;
+            }else {plan=RP_ARGUMENTS;loads=argc;}
+            break;
+        }
+        e->results_plan=(unsigned char)plan;
+        e->results_loads=(unsigned char)loads;
+    }
+}
+#endif
+
 static int program_link_strict(GscProgram *g,const Func *selected,const char *entry_module,int entities,int access,int events,int state,int controls,int flow,int arrays,int results,int payloads,int predicates,int actor_spawners,int function_refs,
                         char *error,size_t error_size) {
     int n,module,target,builtin,music,resource,objective,console,hud,mission,blast,quake,fx,cvar,shellshock,debug_text,debug_line,ambient,precache_item,save_game,tag_fx,native_query,spawner_array;char canonical[MAX_MODULE_PATH];
@@ -4322,6 +4381,9 @@ static int program_link_strict(GscProgram *g,const Func *selected,const char *en
          if((type>=0&&type!=want)||g->expr[e->args[a]].kind==E_ANIM_REF||g->expr[e->args[a]].kind==E_ANIMTREE_VALUE){if(error&&error_size)snprintf(error,error_size,"checkProne expression literal type mismatch");return 0;}}
     }
     commit_receiver_bindings(g,&range);
+#if defined(COD1_GSC_RESULTS_PLAN) && COD1_GSC_RESULTS_PLAN
+    if(results)results_link_plan(g,range.expr_start,range.expr_end);
+#endif
     developer_index_code(g);g->linked=1;return 1;
 }
 #include "gsc_r232_developer.inc"
