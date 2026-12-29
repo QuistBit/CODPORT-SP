@@ -90,14 +90,63 @@ def distribution(values):
     return s
 
 
+def adjacent(a, b):
+    return b["frame"] == a["frame"] + 1 and b["start"] == a["end"]
+
+
 def longest(rows, predicate):
     run = maximum = 0
-    last = -2
+    previous = None
     for r in rows:
-        run = (run + 1 if r["frame"] == last + 1 else 1) if predicate(r) else 0
+        if previous is not None and not adjacent(previous, r):
+            run = 0
+        run = run + 1 if predicate(r) else 0
         maximum = max(maximum, run)
-        last = r["frame"]
+        previous = r
     return maximum
+
+
+def cohort(rows):
+    if not rows:
+        return None
+    wall = sum(r["wall"] for r in rows)
+    # Step service and publication are nested in server. Split server in
+    # three here so that every microsecond in the wall has just one owner.
+    exclusive = {k:sum(r[k] for r in rows) for k in ("steps", "publish", *MAIN[1:])}
+    exclusive["remaining_server"] = sum(r["server"] for r in rows) - exclusive["steps"] - exclusive["publish"]
+    require(min(exclusive.values()) >= 0 and sum(exclusive.values()) == wall, "bad cohort accounting")
+    steps = sum(r["n"] for r in rows)
+    return dict(frames=len(rows), steps=steps,
+                wall_ms=distribution(r["wall"] for r in rows),
+                step_mean_ms=round(exclusive["steps"]/steps/1000, 6) if steps else None,
+                exclusive_ms={k:v/1000 for k,v in exclusive.items()},
+                wall_percent={k:round(v*100/wall, 4) for k,v in exclusive.items()} if wall else None,
+                nested_log_ms={k:sum(r[k] for r in rows)/1000 for k in ("write", "flush", "poll")},
+                prior_recorder_ms=sum(r["recorder"] for r in rows)/1000)
+
+
+def catchup(rows):
+    """Describe the entry to a run separately from its steady state.
+
+    One slow client frame can cause several steps on the following frame.
+    Only pair immediate neighbours on both clocks. Do not infer causation
+    from adjacent frames or include asynchronous swap times in their wall.
+    """
+    starts, previous, sustained = [], [], []
+    buckets = {}
+    for r in rows:
+        buckets.setdefault(str(r["n"]) if r["n"] <= 8 else "9+", []).append(r)
+    for a,b in zip(rows, rows[1:]):
+        if not adjacent(a,b) or b["n"] < 2:
+            continue
+        if a["n"] < 2:
+            starts.append(b)
+            previous.append(a)
+        else:
+            sustained.append(b)
+    return dict(before=cohort(previous), entering=cohort(starts), continuing=cohort(sustained),
+                slow_200ms=cohort([r for r in rows if r["wall"] >= 200000]),
+                by_steps={n:cohort(buckets[n]) for n in sorted(buckets)})
 
 
 def summarize(rows, epoch, settings):
@@ -120,6 +169,7 @@ def summarize(rows, epoch, settings):
                 simulation_ms=[first["start"], last["end"]],
                 frame_ids=[first["frame"], last["frame"]], frames=len(rows), gaps=holes,
                 due_steps=total("n"), steps_per_frame=dict(sorted(Counter(r["n"] for r in rows).items())),
+                catchup_profile=catchup(rows),
                 catchup_frames=sum(r["n"] > 1 for r in rows),
                 longest_catchup=longest(rows, lambda r:r["n"] > 1),
                 longest_four_or_more=longest(rows, lambda r:r["n"] >= 4),

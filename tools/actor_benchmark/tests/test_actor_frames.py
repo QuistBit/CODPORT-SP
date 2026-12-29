@@ -38,6 +38,44 @@ class ActorFrames(unittest.TestCase):
         self.assertAlmostEqual(sum(s["mean"] for s in row["main_phases_ms"].values()),
                                row["wall_ms"]["mean"])
 
+    def test_catchup_uses_consecutive_frames(self):
+        c = A.replace(b"2048", b"2050").replace(b"1000,1200", b"1200,1400")
+        d = A.replace(b"2048", b"2051").replace(b"1000,1200", b"1400,1600")
+        data = A+B+c+d
+        row, = self.runlog(data)["runs"]
+        self.assertEqual(row["longest_four_or_more"], 2)
+        profile = row["catchup_profile"]
+        self.assertEqual([profile[k]["frames"] for k in ("before","entering","continuing")], [1,1,1])
+        self.assertEqual(profile["slow_200ms"]["frames"], 3)
+        self.assertEqual(profile["by_steps"]["4"]["steps"], 12)
+        self.assertIsNone(profile["before"]["step_mean_ms"])
+        self.assertEqual(profile["before"]["nested_log_ms"]["flush"], 1.1)
+        self.assertEqual(profile["before"]["nested_log_ms"]["write"], 1.2)
+        self.assertEqual(profile["entering"]["step_mean_ms"], 57.5)
+        self.assertAlmostEqual(sum(profile["before"]["exclusive_ms"].values()), 1.617)
+        self.assertAlmostEqual(sum(profile["entering"]["exclusive_ms"].values()), 248.5)
+        self.assertAlmostEqual(sum(profile["continuing"]["wall_percent"].values()), 100, places=3)
+        # Filtering must not pair an entry with an absent preceding frame.
+        filtered, = self.runlog(data, start=1400)["runs"]
+        self.assertIsNone(filtered["catchup_profile"]["entering"])
+        self.assertEqual(filtered["catchup_profile"]["continuing"]["frames"], 1)
+
+    def test_discontinuous_time_breaks_streaks(self):
+        c = A.replace(b"2048", b"2049").replace(b"1000,1200", b"1250,1450")
+        for d in (c, c.replace(b"2049", b"2051").replace(b"1250,1450", b"1200,1400")):
+            r = self.runlog(A+d)
+            self.assertEqual(r["status"], "PARTIAL")
+            row, = r["runs"]
+            self.assertEqual((row["longest_four_or_more"], row["longest_catchup"]), (1,1))
+            self.assertIsNone(row["catchup_profile"]["continuing"])
+
+    def test_no_work_zero_wall(self):
+        r = self.runlog(B.replace(b"1617,0,0,50,0,0,350,17", b"0,0,0,0,0,0,0,0")
+                         .replace(b"1,1200,1100,0,0", b"0,0,0,0,0"))
+        row, = r["runs"]
+        self.assertIsNone(row["catchup_profile"]["by_steps"]["0"]["wall_percent"])
+        self.assertIsNone(row["catchup_profile"]["slow_200ms"])
+
     def test_loss(self):
         for fault in (B.replace(b"0,0 bad=", b"1,0 bad="),
                       B.replace(b"0,0 bad=", b"0,2 bad="), B.replace(b"2049",b"2050")):
@@ -73,6 +111,7 @@ class ActorFrames(unittest.TestCase):
         self.assertEqual(r["status"], "PARTIAL")
         self.assertIsNone(r["runs"][0]["step_ms"])
         self.assertEqual(r["runs"][0]["omitted_step_details"],1)
+        self.assertEqual(r["runs"][0]["catchup_profile"]["by_steps"]["9+"]["steps"],9)
 
 
 if __name__ == "__main__":
