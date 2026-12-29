@@ -6486,7 +6486,7 @@ static int run_task(GscRuntime *r,Task *task,int *budget) {
             if(!refresh_state_context(r,task))return 0;
             if(task->status==TASK_DEAD)return 1;
             if(!(r->state_enabled?state_field_write(r,&v,field->name,&args[0],i->line):
-                 bridge_property_write(r,&v,entity_property_descriptor(field->name),&args[0],i->line)))return 0;
+                 bridge_script_property_write(r,&v,entity_property_descriptor(field->name),&args[0],i->line)))return 0;
             break;
           }
           case I_MUTATE: {

@@ -168,6 +168,7 @@ static int ActorMapAvailable(void){return cod1EntityActive && level.num_entities
 #define EntityLinkEnableTrigger(...) (abort(),0)
 #define G_Cod1PlayerLinkScale(...) (abort(),0)
 #define G_Cod1PlayerLinkReady(...) 0
+#define G_Cod1PlayerSetOrigin(...) (abort(),0)
 #define ActorTeleportPublish(q) G_Cod1EntitySameAllocation(q)
 #define ActorNativeStaticInvalidateSource(...) ((void)0)
 #define EntityDiagnosticsEnabled() 0

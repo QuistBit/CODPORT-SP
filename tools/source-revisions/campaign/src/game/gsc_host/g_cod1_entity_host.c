@@ -636,6 +636,11 @@ static int EntitySetOrigin( void *user, const GscEntityRef *ref,
         if ( G_Cod1BspHealthPose(ref,origin,NULL,0) ) return 1;
         EntityError(error,size,"suspended BSP health position lost its live owner");return 0;
     }
+    if ( !ref->slot ) {
+        if ( G_Cod1PlayerSetOrigin(ref,origin,1) ) return 1;
+        EntityError(error,size,"player setorigin requires a current client and finite position");
+        return 0;
+    }
     blend=G_Cod1SoundBlendCurrent(ref);
     if ( !origin || !ent->classname || !C1SM_ScriptHull(ent) || ent->r.bmodel ||
          (ent->r.contents && strcmp(ent->classname,"script_model")) ||
@@ -967,6 +972,13 @@ static int EntityGetPose( const GscEntityRef *ref, float out[3], int angles,
     }
     ent = &g_entities[ref->slot];
     VectorCopy( angles ? ent->r.currentAngles : ent->r.currentOrigin, copy );
+    if ( !angles && !ref->slot && ent->client ) {
+        if ( !G_Cod1PlayerLinkReady(ref) || ent->client->ps.clientNum ) {
+            EntityError(error,size,"player origin read lost its client");
+            return 0;
+        }
+        copy[2]+=ent->client->ps.mins[2];
+    }
     for ( i = 0; i < 3; ++i ) {
         if ( !isfinite( copy[i] ) ) {
             EntityError( error, size, "entity pose contains nonfinite coordinates" );
@@ -992,7 +1004,7 @@ static int EntityOriginMethod(void *user,const GscEntityRef *ref,float out[3],ch
     const gentity_t *ent;float copy[3];int i;(void)user;
     if(!out||!EntityValidate(NULL,ref)){EntityError(error,size,"GetOrigin method received stale owner or missing output");return 0;}
     ent=&g_entities[ref->slot];
-    if(!ent->r.bmodel)VectorCopy(ent->r.currentOrigin,copy);
+    if(!ent->r.bmodel)return EntityGetOrigin(user,ref,out,error,size);
     else {
         volatile float zsum;
         for(i=0;i<3;i++)if(!isfinite(ent->r.absmin[i])||!isfinite(ent->r.absmax[i])){
@@ -1559,9 +1571,17 @@ static int EntityControlSetOrigin( void *user, const GscEntityRef *ref,
     return 1;
 }
 
+static int EntityControlOriginField( void *user, const GscEntityRef *ref,
+                                     const float origin[3], char *error, size_t size ) {
+    if ( !ref || ref->slot ) return EntityControlSetOrigin(user,ref,origin,error,size);
+    if ( EntityValidate(NULL,ref) && G_Cod1PlayerSetOrigin(ref,origin,0) ) return 1;
+    EntityError(error,size,"player origin field requires a current client and finite position");
+    return 0;
+}
+
 const GscEntityControlHost *G_Cod1EntityControlHost( void ) {
     static const GscEntityControlHost host = {
-        NULL, EntityGetString, EntitySetVisible, EntityControlSetOrigin
+        NULL, EntityGetString, EntitySetVisible, EntityControlSetOrigin, EntityControlOriginField
     };
     return &host;
 }

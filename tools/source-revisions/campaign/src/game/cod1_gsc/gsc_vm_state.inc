@@ -376,7 +376,7 @@ static int state_field_commit(GscRuntime *r,const Value *receiver,const char *na
     if(r->controls_enabled&&receiver->kind==V_ENTITY&&control_metadata_name(name))
         return rfail(r,line,"entity target/targetname metadata is read-only");
     if(receiver->kind==V_ENTITY&&property>=0)
-        return bridge_property_write(r,receiver,property,value,line);
+        return bridge_script_property_write(r,receiver,property,value,line);
     if(value->kind==V_UNDEFINED&&receiver->kind==V_STRUCT&&world_handle(r,receiver->object)) {
         index=state_field_index(r,receiver,name);
         if(index>=0)state_field_erase(r,index);

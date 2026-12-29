@@ -543,6 +543,51 @@ int G_Cod1LinkCommand(pmove_t *move){
     return 0;
 }
 
+/* GAME 158C0 -> 14270 is a player method. The ordinary origin field
+ * (38980) writes a stationary trajectory and only relinks a linked entity.
+ * Inputs and GAME coordinates differ by the player hull's feet offset. */
+int G_Cod1PlayerSetOrigin(const GscEntityRef *ref,const float *origin,int method) {
+    C1PlayerLinkRead read;
+    C1PlayerLife *r;
+    gentity_t *e=g_entities;
+    playerState_t *ps;
+    vec3_t position;
+    if(!ref || ref->slot || !origin || (method!=0 && method!=1) ||
+       G_Cod1PlayerLifetimePrivate(ref,sizeof(*ref)) ||
+       G_Cod1PlayerLifetimePrivate(origin,sizeof(position)) ||
+       !G_Cod1PlayerLinkReady(ref) || !Cod1LinkPlayerRead(ref,&read) ||
+       !(r=Cod1LinkPlayerCurrent(&read)))return 0;
+    ps=&r->client->ps;
+    if(ps->clientNum!=0 || !C1EL_Finite(origin,3))return 0;
+    memcpy(position,origin,sizeof(position));
+    if(method){
+        /* Retail first stores binary32 z+1 at the feet. */
+        volatile float raised=position[2]+1.0f;
+        position[2]=raised;
+    }
+    position[2]-=ps->mins[2];
+    if(!isfinite(position[2]))return 0;
+    /* Invalidate an in-flight PMove/tail observation, never detach, reset
+     * the input clock, consume a command or manufacture a trail sample. */
+    G_Cod1PlayerLifetimeActivity(e);
+    if(!r->activity || r->activity==read.activity)return 0;
+    read.activity=r->activity;
+    if(method){
+        memcpy(ps->origin,position,sizeof(position));
+        ps->eFlags^=EF_TELEPORT_BIT;
+        /* 018C0 preserves fractional position and angles. No link syscall. */
+        BG_PlayerStateToEntityState(ps,&e->s,qfalse);
+        memcpy(e->r.currentOrigin,ps->origin,sizeof(position));
+        return 1;
+    }
+    G_SetOrigin(e,position);
+    if(!e->r.linked)return 1;
+    trap_LinkEntity(e);
+    return Cod1LinkPlayerCurrent(&read) && G_Cod1PlayerLinkReady(&read.entity) &&
+        e->r.linked && !memcmp(e->r.currentOrigin,position,sizeof(position)) &&
+        e->s.pos.trType==TR_STATIONARY && !memcmp(e->s.pos.trBase,position,sizeof(position));
+}
+
 int G_Cod1PlayerLinkReady(const GscEntityRef *ref) {
     C1PlayerLinkRead read;
     return Cod1LinkPlayerRead(ref,&read) && !g_entities[ref->slot].tagParent &&

@@ -8,7 +8,7 @@ static GscEntityHost cod1SpawnerPoseHost, cod1SpawnerPoseBase;
 static GscEntityControlHost cod1SpawnerPoseControl, cod1SpawnerPoseControlBase;
 static int cod1SpawnerPoseHostReady;
 static GscEntityAccessHost cod1SpawnerPoseAccess, cod1SpawnerPoseAccessBase;
-enum { SPAWNER_ORIGIN, SPAWNER_CONTROL_ORIGIN, SPAWNER_ANGLES };
+enum { SPAWNER_ORIGIN, SPAWNER_CONTROL_ORIGIN, SPAWNER_ANGLES, SPAWNER_ORIGIN_FIELD };
 
 static int SpawnerPosePrivate(const void *p,size_t n) {
     return G_Cod1EntityStorageProtected(p,n) || Cod1ActorPrefixPrivate(p,n) ||
@@ -72,6 +72,10 @@ static int SpawnerPoseWrite(const GscEntityRef *input,
     if(!record) {
         if(!cod1SpawnerPoseHostReady)return 0;
         if(angular)return cod1SpawnerPoseAccessBase.setangles(cod1SpawnerPoseAccessBase.user,input,value,error,size);
+#ifdef GSC_ENTITY_CONTROL_ORIGIN_FIELD
+        if(field==SPAWNER_ORIGIN_FIELD)
+            return cod1SpawnerPoseControlBase.setorigin_field(cod1SpawnerPoseControlBase.user,input,value,error,size);
+#endif
         if(field==SPAWNER_CONTROL_ORIGIN)
             return cod1SpawnerPoseControlBase.setorigin(cod1SpawnerPoseControlBase.user,input,value,error,size);
         return cod1SpawnerPoseBase.setorigin(cod1SpawnerPoseBase.user,input,value,error,size);
@@ -126,6 +130,14 @@ static int SpawnerPoseControlOrigin(void *user,const GscEntityRef *ref,
     const float vector[3],char *error,size_t size) {
     (void)user;return SpawnerPoseWrite(ref,vector,error,size,SPAWNER_CONTROL_ORIGIN);
 }
+#ifdef GSC_ENTITY_CONTROL_ORIGIN_FIELD
+/* A prototype still owns both forms of the write. Only forward field
+ * assignment after ruling out a spawner with this allocation. */
+static int SpawnerPoseOriginField(void *user,const GscEntityRef *ref,
+    const float vector[3],char *error,size_t size) {
+    (void)user;return SpawnerPoseWrite(ref,vector,error,size,SPAWNER_ORIGIN_FIELD);
+}
+#endif
 static int SpawnerPoseSetAngles(void *user,const GscEntityRef *ref,
     const float vector[3],char *error,size_t size) {
     (void)user;return SpawnerPoseWrite(ref,vector,error,size,SPAWNER_ANGLES);
@@ -138,6 +150,9 @@ static int SpawnerPoseInitialize(void) {
         cod1SpawnerPoseBase=*base;cod1SpawnerPoseHost=*base;
         cod1SpawnerPoseControlBase=*controls;cod1SpawnerPoseControl=*controls;
         cod1SpawnerPoseControl.setorigin=SpawnerPoseControlOrigin;
+#ifdef GSC_ENTITY_CONTROL_ORIGIN_FIELD
+        if(controls->setorigin_field)cod1SpawnerPoseControl.setorigin_field=SpawnerPoseOriginField;
+#endif
         cod1SpawnerPoseHost.setorigin=SpawnerPoseSetOrigin;cod1SpawnerPoseHostReady=1;
     }
     return 1;

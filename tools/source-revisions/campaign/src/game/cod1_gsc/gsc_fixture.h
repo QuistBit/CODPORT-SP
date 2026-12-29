@@ -166,7 +166,11 @@ typedef struct {
                       char *error, size_t size);
     int (*setorigin)(void *user, const GscEntityRef *entity,
                      const float origin[3], char *error, size_t size);
+    /* Optional raw field assignment. Hosts without it retain their
+     * historical setorigin dispatch. Initialize the full control record. */
+    int (*setorigin_field)(void *,const GscEntityRef *,const float[3],char *,size_t);
 } GscEntityControlHost;
+#define GSC_ENTITY_CONTROL_ORIGIN_FIELD 1
 
 /* The number of entities in a single map query is independent of the
  * number of simultaneous array objects. GAME checks this against its

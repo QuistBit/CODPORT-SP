@@ -27,7 +27,12 @@ typedef struct gentity_s {
     const char *classname;
 } gentity_t;
 typedef int (*Set)(void*,const GscEntityRef*,const float*,char*,size_t);
-typedef struct {void *user;Set setorigin;} GscEntityHost,GscEntityControlHost;
+typedef struct {void *user;Set setorigin;} GscEntityHost;
+#ifdef GSC_ENTITY_CONTROL_ORIGIN_FIELD
+typedef struct {void *user;Set setorigin,setorigin_field;} GscEntityControlHost;
+#else
+typedef GscEntityHost GscEntityControlHost;
+#endif
 typedef struct {void *user;int keep;Set setangles;} GscEntityAccessHost;
 typedef struct {struct {int present;const char *text;} classname;int modelByte,modelByteAuthoritative;} cod1EntityNativeStaticSnapshot_t;
 static struct {int maxclients,num_entities,restarted,time;void*clients;} level={0,6,0,500,NULL};
@@ -54,7 +59,17 @@ static const GscEntityAccessHost *G_Cod1ActorConstructorAccessHost(void){
     static const GscEntityAccessHost h={&fallback,351,angle};return &h;
 }
 static const GscEntityHost *G_Cod1EntityHost(void){static const GscEntityHost h={NULL,origin};return &h;}
+#ifdef GSC_ENTITY_CONTROL_ORIGIN_FIELD
+static unsigned fields;
+static int field(void *u,const GscEntityRef*r,const float*value,char*e,size_t n){
+    assert(u==&fields&&r==&other);++fields;return 1;
+}
+static const GscEntityControlHost *G_Cod1EntityControlHost(void){
+    static const GscEntityControlHost h={&fields,origin,field};return &h;
+}
+#else
 static const GscEntityControlHost *G_Cod1EntityControlHost(void){return G_Cod1EntityHost();}
+#endif
 """
 
 CHECK = r"""
@@ -77,6 +92,13 @@ int main(void){
     e->spawnflags=e->inuse=1;e->r.svFlags=3;e->classname="actor_rifleman";
     e->s.apos.trType=e->s.apos.trDuration=e->s.apos.trTime=11;e->s.apos.trDelta[0]=1;
     assert(c->setorigin(c->user,&actor,point,error,sizeof(error)));
+#ifdef GSC_ENTITY_CONTROL_ORIGIN_FIELD
+    assert(c->setorigin_field&&c->setorigin_field(c->user,&actor,point,error,sizeof(error))&&!fields);
+    assert(c->setorigin_field(c->user,&other,point,error,sizeof(error))&&fields==1);
+    e->r.linked=1;
+    assert(!c->setorigin_field(c->user,&actor,point,error,sizeof(error))&&fields==1);
+    e->r.linked=0;
+#endif
     previous=*sp;memcpy(a,bits,12);
     assert(h->setangles(h->user,&actor,a,error,sizeof(error)));
     memcpy(previous.snapshot.angles,bits,12);
@@ -120,9 +142,10 @@ def main():
     with tempfile.TemporaryDirectory() as work:
         temp = Path(work)
         (temp / "pose.c").write_text(text, encoding="utf-8")
-        subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3", *flags, "pose.c",
-                        "/link", "/incremental:no"], cwd=temp, check=True)
-        subprocess.run([temp / "pose.exe"], cwd=temp, check=True)
+        for host in ([], ["/DGSC_ENTITY_CONTROL_ORIGIN_FIELD=1"]):
+            subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3", *flags, *host, "pose.c",
+                            "/link", "/incremental:no"], cwd=temp, check=True)
+            subprocess.run([temp / "pose.exe"], cwd=temp, check=True)
 
 
 if __name__ == "__main__":

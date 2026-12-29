@@ -478,6 +478,16 @@ static int session_control_setorigin(void *user,const GscEntityRef *entity,
     ok=s->controls.setorigin(s->controls.user,&ref,copy,error,size);
     return ok&&!s->abort_requested;
 }
+static int session_control_setorigin_field(void *user,const GscEntityRef *entity,
+    const float origin[3],char *error,size_t size) {
+    GscSession *s=user;GscEntityRef ref;float copy[3];int ok;
+    if(!s||!s->busy||s->abort_requested||!s->controls_enabled||
+       !s->controls.setorigin_field||s->view.state!=GSC_SESSION_RUNNING||!entity||!origin)
+        return session_reject(error,size,"origin assignment outside running control session");
+    ref=*entity;memcpy(copy,origin,sizeof(copy));
+    ok=s->controls.setorigin_field(s->controls.user,&ref,copy,error,size);
+    return ok&&!s->abort_requested;
+}
 static int session_collection_lookup(void *user,const char *name,const char *field,
     GscEntityRef *out,size_t capacity,size_t *count,char *error,size_t size) {
     GscSession *s=user;GscEntityRef copy[GSC_MAP_ENTITY_SLOTS];size_t got=(size_t)-1;int ok;
@@ -2443,6 +2453,7 @@ int gsc_session_prepare_runtime(GscSession *s,uint64_t id,char *err,size_t cap){
             if(s->controls.getstring)runtime_controls.getstring=session_control_getstring;
             if(s->controls.setvisible)runtime_controls.setvisible=session_control_setvisible;
             if(s->controls.setorigin)runtime_controls.setorigin=session_control_setorigin;
+            if(s->controls.setorigin_field)runtime_controls.setorigin_field=session_control_setorigin_field;
             memset(&runtime_collections,0,sizeof(runtime_collections));runtime_collections.user=s;
             if(s->collections.lookup_array)runtime_collections.lookup_array=session_collection_lookup;
             memset(&runtime_predicates,0,sizeof(runtime_predicates));runtime_predicates.user=s;

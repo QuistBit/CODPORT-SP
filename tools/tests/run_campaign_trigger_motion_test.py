@@ -39,6 +39,7 @@ void hurt_think(gentity_t*a){abort();}
 void G_SetOrigin(gentity_t*e,vec3_t x){memcpy(e->r.currentOrigin,x,12);}
 static int EntityValidate(void*u,const GscEntityRef*q){return G_Cod1EntitySameAllocation(q);}
 static int EntitySetOrigin(void*u,const GscEntityRef*q,const float*p,char*err,size_t n){return 0;}
+#define G_Cod1PlayerLinkReady(...) (abort(),0)
 static void EntityError(char*e,size_t cap,const char*m){if(cap)snprintf(e,cap,"%s",m);}
 static void server(gentity_t*gEnt){
  float *origin,*angles;

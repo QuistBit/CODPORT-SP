@@ -136,6 +136,36 @@ static int bridge_add_fog(GscNativeRegistry *registry,GscRuntime *r,int exp,
 #include "gsc_vm_entity_access.inc"
 #include "gsc_vm_entity_controls.inc"
 
+/* A player method and an assignment to .origin have different effects.
+ * Preserve the native method registry for setorigin and the legacy fallback
+ * for hosts without an independent field writer. No ambient dispatch flag. */
+static int bridge_script_property_write(GscRuntime *r,const Value *receiver,int property,
+                                        const Value *value,int line) {
+    GscNativeValue recv,arg;
+    char error[256]={0};
+    int ok;
+    if(property!=ENTITY_PROPERTY_ORIGIN || !r->controls_enabled || !r->controls.setorigin_field)
+        return bridge_property_write(r,receiver,property,value,line);
+    if(!r->access_enabled || !receiver || !value ||
+       !bridge_export_value(r,receiver,&recv,line) || !bridge_export_value(r,value,&arg,line))return 0;
+    if(recv.kind!=GSC_NATIVE_ENTITY || arg.kind!=GSC_NATIVE_VECTOR)
+        return rfail(r,line,"origin assignment requires an entity and vector");
+    if(entity_validate(r,&recv.entity)!=1 || r->error[0])
+        return entity_task_current(r)?rfail(r,line,"origin receiver is stale or missing"):0;
+    if(!entity_task_current(r))return 0;
+    ok=r->controls.setorigin_field(r->controls.user,&recv.entity,arg.vector,error,sizeof(error));
+    error[sizeof(error)-1]=0;
+    if(!entity_task_current(r))return 0;
+    if(!ok || r->error[0])return rfail(r,line,"origin write: %s",error[0]?error:"host callback failed");
+    if(r->state_enabled && r->executing_task){
+        if(!refresh_state_context(r,r->executing_task))return 0;
+        if(r->executing_task->status==TASK_DEAD)return 0;
+    }
+    if(entity_validate(r,&recv.entity)!=1 || r->error[0])
+        return entity_task_current(r)?rfail(r,line,"origin writer retired the receiver"):0;
+    return 1;
+}
+
 static int bridge_init(GscRuntime *r,char *error,size_t error_size) {
     GscNativeContract c;GscNativeRegistry *registry;int index=-1,builtin;
     int exp_index=-1,cull_index=-1,exp_builtin=-1,cull_builtin=-1;

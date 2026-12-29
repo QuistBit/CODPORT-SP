@@ -36,6 +36,7 @@ int G_Cod1PlayerLifetimeSameCompleted(const cod1PlayerLifetime_t*);
 int G_Cod1PlayerLifetimeUnadvanced(const cod1PlayerLifetime_t*);
 void G_Cod1PlayerLifetimeActivity(gentity_t*);
 int G_Cod1PlayerLinkReady(const GscEntityRef *);
+int G_Cod1PlayerSetOrigin(const GscEntityRef *,const float *,int method);
 int G_Cod1PlayerLinkScale(const GscEntityRef *,const float *);
 int G_Cod1PlayerLinkEndFrame(gentity_t *);
 typedef struct {

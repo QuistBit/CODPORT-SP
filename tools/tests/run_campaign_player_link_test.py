@@ -264,14 +264,14 @@ def source():
     ])
 
 
-def main():
+def main(fixture=source):
     parser = argparse.ArgumentParser()
     parser.add_argument("--asan", action="store_true")
     flags = ["/Od", "/fsanitize=address", "/Zi"] if parser.parse_args().asan else ["/O2"]
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         stage(path)
-        (path / "test.c").write_text(source(), encoding="utf-8")
+        (path / "test.c").write_text(fixture(), encoding="utf-8")
         subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", "/fp:precise", "/Gy", "/Gw", *flags,
                         "/D_CRT_SECURE_NO_WARNINGS", "/DGAMEDLL", "/Isrc/game", "/Isrc/game/cod1_gsc",
                         "/I", GAME, "/I", ROOT / "src/game", "/I", ROOT / "src/qcommon",
