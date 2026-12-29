@@ -704,7 +704,7 @@ static ResultsTask *results_pop_empty(GscRuntime *r) {
     return storage;
 }
 static size_t task_directory_bytes(int);
-static GSC_STATE_INLINE int runtime_private_overlap(const GscRuntime*r,const void*p,size_t bytes){
+static GSC_STATE_INLINE int runtime_private_before_stack(const GscRuntime*r,const void*p,size_t bytes){
  if(!r||!bytes)return 0;
  if(r->state_arena_busy){rfail((GscRuntime*)r,0,"state arena allocator reentered");return 1;}
  return prepared_entry_script_scope_private(r,p,bytes)||native_turret_storage_overlap(r,p,bytes)||Cod1ModelStringOverlap(p,bytes,r,sizeof(*r))||
@@ -717,8 +717,10 @@ static GSC_STATE_INLINE int runtime_private_overlap(const GscRuntime*r,const voi
   (r->state_scratch&&Cod1ModelStringOverlap(p,bytes,r->state_scratch,r->state_scratch_bytes))||
   (r->r329_cow_scratch&&Cod1ModelStringOverlap(p,bytes,r->r329_cow_scratch,r->r329_cow_scratch_bytes))||
   results_pool_overlap(r,p,bytes)||
-  (r->classic_spare&&Cod1ModelStringOverlap(p,bytes,r->classic_spare,sizeof(*r->classic_spare)))||
-  stack_frame_owners_private(r,p,bytes);
+  (r->classic_spare&&Cod1ModelStringOverlap(p,bytes,r->classic_spare,sizeof(*r->classic_spare)));
+}
+static GSC_STATE_INLINE int runtime_private_overlap(const GscRuntime*r,const void*p,size_t bytes){
+ return r&&bytes&&(runtime_private_before_stack(r,p,bytes)||stack_frame_owners_private(r,p,bytes));
 }
 struct Builtin {
     const char *name;

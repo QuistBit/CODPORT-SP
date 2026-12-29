@@ -77,27 +77,44 @@ static void stack_owners_track(GscRuntime*r,const void*p,size_t bytes){
 static int placed_owned_depth(const Task *t){
  return t->depth>t->retired_depth?t->depth:t->retired_depth;
 }
-static int stack_frame_owners_private(const GscRuntime*r,const void*p,size_t size){
- uintptr_t start=(uintptr_t)p;int n,f;
+/* -1 always private, 0 outside the historical envelope, 1 needs
+ * a live walk. A retired address in a hole still checks Task depth. */
+static GSC_STATE_INLINE int stack_owner_query(const GscRuntime*r,const void*p,size_t size){
+ uintptr_t start=(uintptr_t)p;
  if(!p||!size)return 0;
- if(stack_wait_archive_private(r,p,size))return 1;
- if(stack_strings_private(&r->stack_strings,p,size))return 1;
- if(start>UINTPTR_MAX-size)return 1;
+ if(stack_wait_archive_private(r,p,size))return -1;
+ if(stack_strings_private(&r->stack_strings,p,size))return -1;
+ if(start>UINTPTR_MAX-size)return -1;
  if(!r->stack_owners_lo||start>r->stack_owners_hi||
     (start<r->stack_owners_lo&&size<=r->stack_owners_lo-start))return 0;
+ return 1;
+}
+static GSC_STATE_INLINE int stack_owner_hits(const void*p,size_t n,const void*q,size_t m,
+ const void*owned,size_t bytes){
+ return Cod1ModelStringOverlap(p,n,owned,bytes)||(q&&Cod1ModelStringOverlap(q,m,owned,bytes));
+}
+/* p and optional q have independently passed the same envelope gate.
+ * While visiting each owner compare both ranges, never their hull. */
+static GSC_STATE_INLINE int stack_owner_walk(const GscRuntime*r,const void*p,size_t size,
+ const void*q,size_t bytes){
+ int n,f;
  for(n=0;n<r->task_count;n++){
   const Task *t=task_at(r,n);int owned;
   if(!t)continue;
   owned=placed_owned_depth(t);if(owned<0||owned>MAX_FRAMES)return 1;
-  if(t->stack&&(Cod1ModelStringOverlap(p,size,t->stack,sizeof(*t->stack))||
-      Cod1ModelStringOverlap(p,size,t->stack->values,(size_t)t->stack->capacity*sizeof(*t->stack->values))))return 1;
+  if(t->stack&&(stack_owner_hits(p,size,q,bytes,t->stack,sizeof(*t->stack))||
+      stack_owner_hits(p,size,q,bytes,t->stack->values,(size_t)t->stack->capacity*sizeof(*t->stack->values))))return 1;
   for(f=0;f<owned;f++){
    const Frame *frame=t->frames+f;
-   if(frame->compact&&Cod1ModelStringOverlap(p,size,frame->compact,stack_local_frame_bytes(frame)))return 1;
-   if(frame->classic&&Cod1ModelStringOverlap(p,size,frame->classic,sizeof(*frame->classic)))return 1;
+   if(frame->compact&&stack_owner_hits(p,size,q,bytes,frame->compact,stack_local_frame_bytes(frame)))return 1;
+   if(frame->classic&&stack_owner_hits(p,size,q,bytes,frame->classic,sizeof(*frame->classic)))return 1;
   }
  }
  return 0;
+}
+static int stack_frame_owners_private(const GscRuntime*r,const void*p,size_t size){
+ int gate=stack_owner_query(r,p,size);
+ return gate<0||(gate&&stack_owner_walk(r,p,size,NULL,0));
 }
 static int placed_cohort_witness_private(const PlacedCohortWitness*w,const void*p,size_t size){int n,f;
  if(!w)return 0;if(cohort_storage_private(w->storage,p,size)||Cod1ModelStringOverlap(p,size,w,sizeof(*w))||

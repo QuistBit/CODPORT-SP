@@ -4,7 +4,18 @@ int gsc_session_spawn_entry_storage_separate(const GscSession *s,const void *p,s
     return s&&(!n||p)&&!session_animation_namespace_private(s,p,n)&&
         (!s->runtime||gsc_runtime_storage_separate(s->runtime,p,n));
 }
+/* These two pure queries immediately perform the full VM checks on the
+ * same arguments. No caller buffer is read before that VM boundary.
+ * Invalid Session shape, zero serial and Session aliases keep the original
+ * storage order, including arena reentry poisoning on an earlier argument. */
+static int session_spawn_query_live(const GscSession *s,uint64_t id){
+    return s&&id&&id==s->view.session_id&&s->busy&&s->runtime&&s->actor_spawn_preparing&&
+        s->actor_spawners_enabled&&!s->abort_requested&&!s->view.error[0]&&
+        s->view.state==GSC_SESSION_RUNNING;
+}
 uint64_t gsc_session_spawn_entry_program(const GscSession *s,uint64_t id,const GscEntityRef *source) {
+    if(source&&session_spawn_query_live(s,id)&&!session_animation_namespace_private(s,source,sizeof(*source)))
+        return gsc_projected_spawn_entry_program(s->runtime,source);
     if(!s||!source||!gsc_session_spawn_entry_storage_separate(s,source,sizeof(*source))||
        !id||id!=s->view.session_id||!s->busy||!s->runtime||!s->actor_spawn_preparing||
        !s->actor_spawners_enabled||s->abort_requested||s->view.error[0]||
@@ -37,6 +48,10 @@ int gsc_session_execute_projected_spawn_entry(GscSession *s,uint64_t id,
 
 uint64_t gsc_session_spawn_issued_owner_program(const GscSession *s,uint64_t id,
     const GscEntityRef *source,const GscEntityRef *owner,uint64_t serial) {
+    if(source&&owner&&serial&&session_spawn_query_live(s,id)&&
+       !session_animation_namespace_private(s,source,sizeof(*source))&&
+       !session_animation_namespace_private(s,owner,sizeof(*owner)))
+        return gsc_spawn_issued_owner_program(s->runtime,source,owner,serial);
     if(!s||!source||!owner||
        !gsc_session_spawn_entry_storage_separate(s,source,sizeof(*source))||
        !gsc_session_spawn_entry_storage_separate(s,owner,sizeof(*owner))||

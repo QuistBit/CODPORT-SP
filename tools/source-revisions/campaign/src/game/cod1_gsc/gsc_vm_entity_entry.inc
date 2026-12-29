@@ -138,9 +138,15 @@ static int inherited_entry_error(char *error,size_t size,const char *message) {
     if(error&&size)str_copy(error,size,message);
     return 0;
 }
+static GSC_STATE_INLINE int runtime_external_prefix(const GscRuntime *r,const void *storage,size_t size) {
+    return r&&!placed_cohort_private(r,storage,size)&&!(r->placed_return&&Cod1ModelStringOverlap(storage,size,r->placed_return,sizeof(*r->placed_return)))&&!r243_critical_vm_private(storage,size)&&!r243_command_vm_private(storage,size)&&!move_delta_private(storage,size)&&!r243_actor_float_vm_private(storage,size)&&!r243_stance_vm_private(storage,size)&&!r243_animtime_vm_private(storage,size)&&!r243s_init_private(r,storage,size)&&!r243_time_root_private(r,storage,size);
+}
+static GSC_STATE_INLINE int runtime_external_suffix(const GscRuntime *r,const void *storage,size_t size){
+    return !(r->r243_controller_capture&&Cod1ModelStringOverlap(storage,size,r->r243_controller_capture,r->r243_controller_capture_bytes));
+}
 int gsc_runtime_storage_separate(const GscRuntime *r,const void *storage,size_t size) {
-    return r&&!placed_cohort_private(r,storage,size)&&!(r->placed_return&&Cod1ModelStringOverlap(storage,size,r->placed_return,sizeof(*r->placed_return)))&&!r243_critical_vm_private(storage,size)&&!r243_command_vm_private(storage,size)&&!move_delta_private(storage,size)&&!r243_actor_float_vm_private(storage,size)&&!r243_stance_vm_private(storage,size)&&!r243_animtime_vm_private(storage,size)&&!r243s_init_private(r,storage,size)&&!r243_time_root_private(r,storage,size)&&!runtime_private_overlap(r,storage,size)&&
-        !(r->r243_controller_capture&&Cod1ModelStringOverlap(storage,size,r->r243_controller_capture,r->r243_controller_capture_bytes));
+    return runtime_external_prefix(r,storage,size)&&!runtime_private_overlap(r,storage,size)&&
+        runtime_external_suffix(r,storage,size);
 }
 static int execute_inherited_entity_entry(GscRuntime *r,const GscInheritedEntityEntry *input,
     const GscInheritedEntityEntryHost *host_input,GscInheritedEntityEntryRun *out,
@@ -281,6 +287,24 @@ uint64_t gsc_projected_spawn_entry_program(const GscRuntime *r,const GscEntityRe
     return gsc_runtime_program_identity(r);
 }
 
+/* A single authorization, without a provider call or writes between
+ * checks. The spans are caller addresses only and are never dereferenced.
+ * An allocator-reentry failure is observable and retains the old path. */
+static int spawn_owner_storage_separate(const GscRuntime*r,const GscEntityRef*a,const GscEntityRef*b){
+ const size_t n=sizeof(*a);
+ int first,second;
+ if(r->state_arena_busy)
+    return gsc_runtime_storage_separate(r,a,n)&&gsc_runtime_storage_separate(r,b,n);
+ if(!runtime_external_prefix(r,a,n)||runtime_private_before_stack(r,a,n))return 0;
+ first=stack_owner_query(r,a,n);
+ if(first<0||!runtime_external_suffix(r,a,n))return 0;
+ if(!runtime_external_prefix(r,b,n)||runtime_private_before_stack(r,b,n))return 0;
+ second=stack_owner_query(r,b,n);
+ if(second<0||!runtime_external_suffix(r,b,n))return 0;
+ if(!first)return !second||!stack_owner_walk(r,b,n,NULL,0);
+ return !stack_owner_walk(r,a,n,second?b:NULL,n);
+}
+
 /* Factory-local issued identity, never a caller-supplied execution certificate.
  * Pure query: GAME must also validate the live lease/source before committing.
  * The record is saved/restored with prepare and unavailable in child callbacks,
@@ -288,8 +312,7 @@ uint64_t gsc_projected_spawn_entry_program(const GscRuntime *r,const GscEntityRe
 uint64_t gsc_spawn_issued_owner_program(const GscRuntime *r,const GscEntityRef *source,
     const GscEntityRef *owner,uint64_t serial) {
     if(!r||!source||!owner||!serial||
-       !gsc_runtime_storage_separate(r,source,sizeof(*source))||
-       !gsc_runtime_storage_separate(r,owner,sizeof(*owner))||
+       !spawn_owner_storage_separate(r,source,owner)||
        !r->started||r->error[0]||!r->advancing||!r->execution_budget||
        !r->executing_task||r->executing_task!=r->actor_spawn_preparing||
        r->executing_task->serial!=r->actor_spawn_preparing_serial||
