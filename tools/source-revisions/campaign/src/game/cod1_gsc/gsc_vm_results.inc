@@ -110,6 +110,19 @@ static void delete_transaction_drop_final_self(const DeleteTransactionLease *l) 
 
 static size_t results_task_bytes(void) {return sizeof(ResultsTask);}
 
+/* While the placed actors are being initialized, the retained children
+ * belong to an exact snapshot. Only a new child of this INIT can hand
+ * storage back before that snapshot. Its parent and older continuations
+ * keep their workspaces. Reuse never grants map storage or scheduling. */
+static int results_sleep_owner(const GscRuntime *r,const Task *task) {
+    if(!r->placed_cohort)return map_continuation_storage(r);
+    return placed_cohort_init_open(r)&&r->r238_array_value_cow_enabled&&
+        r->placed_return->bound&&!r->placed_return->popped&&r->placed_return->root&&
+        r->placed_return->root!=task&&r->placed_return->root->status==TASK_READY&&
+        r->placed_return->serial&&
+        r->placed_return->root->serial==r->placed_return->serial&&
+        task->serial>r->placed_return->serial&&task->serial<r->next_serial;
+}
 /* A clean wait has no borrowed expression or pending statement. Growth
  * of either prefix is recorded before its first write in results_node_push
  * and run_task_results. While suspended, GC can rewrite only live nodes
@@ -118,8 +131,8 @@ static size_t results_task_bytes(void) {return sizeof(ResultsTask);}
 static int results_inactive_prefix(const GscRuntime *r,const Task *task,int depth) {
     const ResultsTask *s=task->results;
     int i;
-    if(!s||!map_continuation_storage(r)||r->native_readonly_scan!=1||
-       !r->map_actor_animations_enabled||r->r55_breakdown_scope||r->placed_cohort||
+    if(!s||!results_sleep_owner(r,task)||r->native_readonly_scan!=1||
+       !r->map_actor_animations_enabled||r->r55_breakdown_scope||
        r->stack_program.words||r->error[0]||task->stack||task->wait_archive||
        !task->serial||depth<=0||depth>s->written_frames||s->written_frames>MAX_FRAMES||
        task->frame_sequence<s->written_frames||s->written_nodes>RESULTS_EXPR_CAPACITY||
@@ -157,8 +170,8 @@ static void results_note_depth(GscRuntime *r,const Task *task) {
     unsigned level=r->r243_thread_start_depth;
     if(level>r->results_pool.peak&&level<=R243_THREAD_DEPTH&&
        r->executing_task==task&&task->status==TASK_READY&&
-       map_continuation_storage(r)&&r->native_readonly_scan==1&&
-       r->map_actor_animations_enabled&&!r->r55_breakdown_scope&&!r->placed_cohort&&
+       results_sleep_owner(r,task)&&r->native_readonly_scan==1&&
+       r->map_actor_animations_enabled&&!r->r55_breakdown_scope&&
        !r->stack_program.words&&!r->error[0]) {
         r->results_pool.peak=level;
     }

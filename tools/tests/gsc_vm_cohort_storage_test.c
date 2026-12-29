@@ -194,7 +194,124 @@ static void cohort_directory_growth(void){
     free(r->extra_tasks);free(r);
 }
 
+/* Run a compiled wait through the interpreter, give back its workspace
+ * while its queue entry is live, then resume after map admission. */
+static void cohort_wait(void){
+    char error[256]={0};
+    GscProgram *g=gsc_program_create();
+    GscRuntime *r;
+    Task *root,*child,seal;
+    ResultsTask *saved;
+    PlacedCohortWitness grant={0};
+    PlacedInitReturnScope pop={0};
+    int budget=200;
+    Value self={0};
+    CHECK(g&&gsc_module_compile(g,"animscripts/stop",
+        "main(){n=.05; wait n; wait n;}",error,sizeof(error)));
+    CHECK(gsc_program_link(g,"animscripts/stop",error,sizeof(error)));
+    r=gsc_runtime_new(g,NULL,NULL,error,sizeof(error));CHECK(r);
+    r->lifetime_enabled=r->results_enabled=r->r237_frame_buckets_enabled=1;
+    r->r238_array_value_cow_enabled=r->r243_thread_start_enabled=1;
+    r->native_readonly_scan=r->map_actor_animations_enabled=1;
+    r->next_serial=r->r237_next_insertion=1;
+    root=task_acquire(r,1);CHECK(root);root->serial=r->next_serial++;
+    root->status=TASK_READY;root->host_entry_pins=2;
+    r->placed_cohort=&grant;grant.owner=5;grant.phase=PLACED_COHORT_BUSY;
+    r->placed_return=&pop;pop.r=r;pop.bound=1;pop.root=root;pop.serial=root->serial;
+    r->placed_init_initial_scope=r->entity_sequence_busy=1;
+    child=task_acquire(r,1);CHECK(child);child->serial=r->next_serial++;child->status=TASK_READY;
+    child->host_entry_pins=1;self.kind=V_LEVEL;
+    r->r243_thread_start_depth=1;r->executing_task=child;
+    CHECK(push_frame(r,child,0,NULL,0,&self,1));
+    CHECK(run_task_results(r,child,&budget));
+    saved=child->results;
+    CHECK(saved&&saved->completed_wait&&child->r237_enqueued&&child->wake_ms==50);
+    CHECK(child->depth==1&&child->frames[0].local_count==1&&child->status==TASK_SLEEP);
+    CHECK(r->results_pool.peak==1&&!r->results_pool.count);
+    r->executing_task=root;root->host_entry_pins--;r->r243_thread_start_depth=0;
+    task_results_suspend(r,child,child->serial);
+    CHECK(child->results==saved);child->host_entry_pins=0;
+    memcpy(&seal,child,sizeof(seal));seal.results=NULL;
+    task_results_suspend(r,child,child->serial);
+    CHECK(!memcmp(&seal,child,sizeof(seal))&&r->results_pool.count==1);
+    CHECK(results_pool_overlap(r,saved,sizeof(*saved)));
+    CHECK(!gsc_runtime_storage_separate(r,(char*)saved+sizeof(*saved)-1,1));
+    r->executing_task=NULL;r->placed_return=NULL;r->placed_cohort=NULL;
+    root->host_entry_pins=0;root->status=TASK_DEAD;
+    r->placed_init_initial_scope=r->entity_sequence_busy=0;
+    r->expand_map_tasks=1;notify_index_cohort(r);
+    CHECK(r237_bucket_set(r,50,0));
+    CHECK(r237_dispatch_task53(r,child,&budget,0,NULL));
+    CHECK(child->wake_ms==100&&child->r237_insertion==2&&child->status==TASK_SLEEP);
+    CHECK(!child->results&&r->results_pool.count==1&&r->results_pool.empty[0]==saved);
+    CHECK(r237_bucket_set(r,100,0));
+    CHECK(r237_dispatch_task53(r,child,&budget,0,NULL));
+    CHECK(child->status==TASK_DEAD&&!gsc_active_threads(r)&&!r->error[0]);
+    gsc_runtime_free(r);gsc_program_free(g);
+}
+
+/* Block transfer on a pending outer expression, stale owner, non-child,
+ * incomplete wait or live borrower. A failed transfer changes no task. */
+static void cohort_pending(void){
+    GscRuntime *r=calloc(1,sizeof(*r));
+    PlacedCohortWitness grant={0};
+    PlacedInitReturnScope pop={0};
+    Task *root,*child,seal;
+    ResultsTask *s=calloc(1,sizeof(*s));
+    int i;
+    CHECK(r&&s);
+    r->lifetime_enabled=r->results_enabled=r->r237_frame_buckets_enabled=1;
+    r->r238_array_value_cow_enabled=r->r243_thread_start_enabled=1;
+    r->native_readonly_scan=r->map_actor_animations_enabled=1;r->next_serial=9;
+    root=task_acquire(r,1);CHECK(root);root->serial=r->next_serial++;root->status=TASK_READY;
+    child=task_acquire(r,1);CHECK(child);child->serial=r->next_serial++;
+    child->status=TASK_EVENT;child->depth=2;child->frame_sequence=4;child->results=s;
+    r->placed_cohort=&grant;grant.owner=5;grant.phase=PLACED_COHORT_BUSY;
+    r->placed_return=&pop;pop.r=r;pop.bound=1;pop.root=root;pop.serial=root->serial;
+    r->placed_init_initial_scope=r->entity_sequence_busy=1;
+    r->executing_task=child;s->written_frames=2;
+    s->active[0]=1;results_mark_suspension(r,child);
+    CHECK(!s->suspended_frames);s->active[0]=0;
+    s->node_count=s->written_nodes=1;results_mark_suspension(r,child);
+    CHECK(!s->suspended_frames);s->node_count=0;
+    results_mark_suspension(r,child);CHECK(s->suspended_frames==2);
+    r->executing_task=root;
+    for(i=0;i<15;i++){
+        s->completed_wait=1;
+        switch(i){
+        case 0:s->active[0]=1;break;
+        case 1:s->node_count=1;break;
+        case 2:s->completed_wait=0;break;
+        case 3:child->retained_archive_refs=1;break;
+        case 4:child->retained_owner_refs=1;break;
+        case 5:grant.pending=&grant;break;
+        case 6:grant.phase=PLACED_COHORT_POST;break;
+        case 7:pop.serial++;break;
+        case 8:pop.popped=1;break;
+        case 9:child->serial=root->serial-1;break;
+        case 10:child->serial=r->next_serial;break;
+        case 11:r->array_dispatch_root=child;break;
+        case 12:r->native_readonly_scan=0;break;
+        case 13:r->r238_array_value_cow_enabled=0;break;
+        case 14:child->delivery_next=root;break;
+        }
+        memcpy(&seal,child,sizeof(seal));
+        task_results_suspend(r,child,child->serial);
+        CHECK(!memcmp(&seal,child,sizeof(seal))&&!r->results_pool.count);
+        s->active[0]=0;s->node_count=0;child->delivery_next=NULL;
+        child->retained_owner_refs=child->retained_archive_refs=0;
+        grant.pending=NULL;grant.phase=PLACED_COHORT_BUSY;
+        pop.serial=root->serial;pop.popped=0;child->serial=r->next_serial-1;
+        r->array_dispatch_root=NULL;r->native_readonly_scan=r->r238_array_value_cow_enabled=1;
+    }
+    task_results_suspend(r,child,child->serial);
+    CHECK(!child->results&&r->results_pool.count==1&&results_pop_empty(r)==s);
+    free(s);free(root);free(child);free(r);
+}
+
 int main(void){
+    cohort_wait();cohort_pending();
+    puts("PASS placed INIT suspension, workspace transfer and resumption");
     cohort_directory_limits();cohort_directory_growth();
     cohort_notifications(0);
     cohort_notifications(1);
