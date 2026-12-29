@@ -31,6 +31,9 @@ static int G_Cod1EntityCapture(gentity_t*e,GscEntityRef*r){
 }
 #define G_Cod1ItemLifecycleOwns(q) 0
 #define G_Cod1ItemLifecycleSetAngles(...) 0
+/* Any ET_ITEM health dispatch here is a failed turret/brush test. */
+#define G_Cod1ScriptHealthOwner(...) (abort(),0)
+#define G_Cod1ScriptHealthPose(...) (abort(),0)
 #define G_Cod1PathTriggerRelink(...) (abort(),0)
 #define G_Cod1GscTestCarbineSpawnAllowed(...) 0
 #define cod1CarbineSpawn 0

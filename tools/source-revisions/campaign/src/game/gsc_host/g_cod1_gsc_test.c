@@ -412,9 +412,9 @@ static int GscTreeModelSelect(GscTreeModel *m,GscVehicleRow *row,const GscSessio
         if(result.revision==seal.revision)return !memcmp(&row->treeSpace,&space,sizeof(space));
         row->treeCursor=0;row->treePending=0;
         row->treeRevision=result.revision;row->treeSpace=space;
+        return G_Cod1ScriptRelink(&q->entity,&seal);
     }
-    else return GscTreeCommit(m,q,result.revision);
-    return 1;
+    return GscTreeCommit(m,q,result.revision);
 }
 
 #include "g_cod1_record_replace.inc"
