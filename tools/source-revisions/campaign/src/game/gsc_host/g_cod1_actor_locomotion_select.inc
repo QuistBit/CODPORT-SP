@@ -950,12 +950,12 @@ static int ActorLocomotionSelect(const GscActorControllerRequest*input,GscActorC
  changed=m->force250||m->currentSource!=source;selection=m->selectionSerial;
  if(changed){
   if((selection!=0)!=!!(service&&service->run))goto done;
-  if(service&&(!service->run(service->context,0,selection,ActorControllerCurrent,o)||!ActorControllerCurrent(o)))goto done;
+  if(service&&(!ActorControllerReplacement(service,0,selection,o)||!ActorControllerCurrent(o)))goto done;
   m->force250=0;a->defaults.allocation.cell0134=0;
   a->nativeInteraction1170=0;a->nativeMode264=0;a->nativeData.entity.nativeEntityFlags&=~UINT32_C(0x10000);
   ++m->revision;cod1Actors[o->lease.actorIndex]=*a;*o->before=*a;
   stage="killanimscript";
-  if(service&&(!service->run(service->context,1,selection,ActorControllerCurrent,o)||!ActorControllerCurrent(o)))goto done;
+  if(service&&(!ActorControllerReplacement(service,1,selection,o)||!ActorControllerCurrent(o)))goto done;
   stage="script state";
   if(!C1AST14_MainSelected(&a->scriptState))goto done;
   if(!selection&&o->map.bank.program){
@@ -975,9 +975,9 @@ static int ActorLocomotionSelect(const GscActorControllerRequest*input,GscActorC
 done:
  if(!ok&&o->map.bank.program){
   if(error&&cap)snprintf(error,cap,"%s for actor %u/%u (%d -> %d)",stage,o->lease.entity.slot,
-     o->lease.entity.generation,o->before->scriptedController.currentSource,o->q.step.locomotion_source);
+     o->lease.entity.generation,cod1ControllerWorkspace.before.scriptedController.currentSource,o->q.step.locomotion_source);
   G_Printf("[map route] select refused owner=%u tick=%d old=%d frame=%llu selected=%llu revision=%llu path=%d next=%d stage=%s\n",
-   o->lease.entity.slot,o->now,o->before->scriptedController.currentSource,o->q.step.frame_generation,m->lastSelectionFrame,
+   o->lease.entity.slot,o->now,cod1ControllerWorkspace.before.scriptedController.currentSource,o->q.step.frame_generation,m->lastSelectionFrame,
    m->revision,C1PFShort((const unsigned char*)a->defaults.pathWords,0x380),o->q.step.locomotion_source,stage);
  }
  ActorControllerEnd();return ok;

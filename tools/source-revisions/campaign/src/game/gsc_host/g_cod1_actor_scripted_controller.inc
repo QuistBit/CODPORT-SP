@@ -99,6 +99,32 @@ typedef struct {
  int(*current)(void*);void*context;
 } C1ControllerOperation;
 static C1ControllerOperation cod1ControllerOperation;
+/* The controller admits one synchronous operation, including its provider
+ * callbacks. Keep independent input, staged Actor and entity images outside
+ * the operation header saved by ActorControllerHold. All three are fully
+ * overwritten before use, including padding compared by exact observers. */
+typedef struct {
+ int held;
+ cod1ActorRecord_t before,stage;
+ gentity_t entity;
+} C1ControllerWorkspace;
+static C1ControllerWorkspace cod1ControllerWorkspace;
+/* held starts before map capture. The normal busy flag retains its
+ * original publication point, after the map and clock have been read. */
+static int ActorControllerWorkspaceBound(const C1ControllerOperation*o){
+ const C1ControllerWorkspace*w=&cod1ControllerWorkspace;
+ return w->held==1&&o->before==&w->before&&o->stage==&w->stage&&o->entity==&w->entity;
+}
+static int ActorControllerWorkspacePrivate(const void*p,size_t n){
+ return ActorOverlap(p,n,&cod1ControllerWorkspace,sizeof(cod1ControllerWorkspace));
+}
+static void ActorControllerStoreLive(C1ControllerOperation*o){
+ C1ControllerWorkspace *w=&cod1ControllerWorkspace;
+ o->before=&w->before;o->stage=&w->stage;o->entity=&w->entity;
+ memcpy(o->before,cod1Actors+o->lease.actorIndex,sizeof(*o->before));
+ memcpy(o->stage,o->before,sizeof(*o->stage));
+ memcpy(o->entity,g_entities+o->lease.entity.slot,sizeof(*o->entity));
+}
 /* Preserve both independent snapshots across a host call. A callback
  * that changes live and private bytes identically must still fail. */
 static void ActorControllerHold(const C1ControllerOperation*o,C1ControllerOperation*saved,C1ControllerNotes*notes){
@@ -140,7 +166,7 @@ typedef struct {
 static C1ControllerProviderGate cod1ControllerProviderGate;
 
 static int ActorControllerProviderDeny(void) {
- if(cod1ControllerOperation.busy)cod1ControllerOperation.cancelled=1;
+ if(cod1ControllerOperation.busy||cod1ControllerWorkspace.held)cod1ControllerOperation.cancelled=1;
  cod1ControllerProviderGate.pending=C1CP_NONE;
  return 0;
 }
@@ -168,7 +194,7 @@ static int ActorControllerProviderEnter(int kind,const GscEntityRef *owner,
  C1ControllerProviderGate *g=&cod1ControllerProviderGate;
  if(kind==C1CP_FRAME_ENTER){if(!ActorControllerAnimationFrameEnter(owner,now,current,context))return ActorControllerProviderDeny();}
  else if(!ActorControllerAnimationMutationAllowed())return ActorControllerProviderDeny();
- if(!o->busy)return 1; /* Exact legacy/default behavior remains outside scope. */
+ if(!o->busy)return cod1ControllerWorkspace.held?ActorControllerProviderDeny():1; /* Exact legacy/default behavior remains outside scope. */
  if(o->cancelled||o->checking||!owner||g->pending!=kind||
     !ActorRefEqual(owner,&g->owner)||now!=g->now||
     current!=g->current||context!=g->context)
@@ -194,7 +220,7 @@ static int ActorControllerProviderArmFrame(int parent,const GscEntityRef *owner,
  int now,int(*current)(void*),void *context) {
  C1ControllerOperation *o=&cod1ControllerOperation;
  C1ControllerProviderGate *g=&cod1ControllerProviderGate;
- if(!o->busy)return 1;
+ if(!o->busy)return cod1ControllerWorkspace.held?ActorControllerProviderDeny():1;
  if(o->cancelled||o->checking||!owner||!current||
     !g->entered||g->parent!=parent||g->pending||g->frames||
     !ActorRefEqual(owner,&g->owner)||now!=g->now)
@@ -215,7 +241,7 @@ static int ActorControllerProviderFinish(int parent,int expectedFrames) {
  * entered inside this controller transaction. Genuine VM mutation belongs
  * to root's SEPARATE AnimationStep owner, not to this scope. */
 static int ActorControllerForeignMutationAllowed(void) {
- return ActorControllerAnimationGenericAllowed()&&(!cod1ControllerOperation.busy?1:ActorControllerProviderDeny());
+ return ActorControllerAnimationGenericAllowed()&&(!cod1ControllerOperation.busy&&!cod1ControllerWorkspace.held?1:ActorControllerProviderDeny());
 }
 static void ActorControllerProviderReset(void) {
  memset(&cod1ControllerProviderGate,0,sizeof(cod1ControllerProviderGate));
@@ -296,6 +322,7 @@ static int ActorControllerPrivate(const void*p,size_t n){C1ControllerOperation*o
   ActorControllerAnimationPrivate(p,n)||ActorOverlap(p,n,&cod1ControllerHost,sizeof(cod1ControllerHost))||
   ActorOverlap(p,n,&cod1ControllerProviderGate,sizeof(cod1ControllerProviderGate))||
   ActorOverlap(p,n,&cod1ControllerNotes,sizeof(cod1ControllerNotes))||
+  ActorControllerWorkspacePrivate(p,n)||
   ActorOverlap(p,n,o,sizeof(*o))||ActorOverlap(p,n,o->before,o->before?sizeof(*o->before):0)||
   ActorOverlap(p,n,o->stage,o->stage?sizeof(*o->stage):0)||
   ActorOverlap(p,n,o->entity,o->entity?sizeof(*o->entity):0)||
@@ -310,7 +337,7 @@ static void ActorControllerExpectedFree(C1ControllerOperation*o){
  }
 }
 static void ActorControllerGrantPoison(void){
- if(cod1ControllerOperation.busy)cod1ControllerOperation.cancelled=1;
+ if(cod1ControllerOperation.busy||cod1ControllerWorkspace.held)cod1ControllerOperation.cancelled=1;
  cod1ControllerProviderGate.pending=C1CP_NONE;
 }
 /* Allocation hook only; not entered/ready. Called once after actual serial. */
@@ -320,7 +347,7 @@ static void ActorControllerFresh(uint32_t i,uint64_t serial){
 }
 static void ActorControllerRetire(uint32_t i,const GscEntityRef*owner){
  if(!owner||i>=COD1_ACTOR_CAPACITY)return;ActorControllerAnimationCancelOwner(owner);
- if(cod1ControllerOperation.busy&&ActorRefEqual(&cod1ControllerOperation.lease.entity,owner))ActorControllerGrantPoison();
+ if((cod1ControllerOperation.busy||cod1ControllerWorkspace.held)&&ActorRefEqual(&cod1ControllerOperation.lease.entity,owner))ActorControllerGrantPoison();
  if(ActorRefEqual(&cod1Actors[i].owner,owner))memset(&cod1Actors[i].scriptedController,0,sizeof(cod1ActorScriptedController_t));
 }
 static void ActorControllerReset(void){
@@ -339,7 +366,7 @@ static int ActorControllerLease(const C1ControllerOperation*o,const GscEntityRef
 static int ActorControllerIdentityGraph(const C1ControllerOperation*o,uint64_t graph){
  cod1ActorLease_t l;const C1GARecord*r;const cod1ActorScriptedController_t*m;
  const GscEntityRef*ref;uint64_t runtime,catalog;
- if(!o||o!=&cod1ControllerOperation||!o->busy||o->cancelled||!o->before||!o->stage||!o->entity||
+ if(!o||o!=&cod1ControllerOperation||!o->busy||o->cancelled||!ActorControllerWorkspaceBound(o)||
     o->now!=level.time||o->epoch!=cod1EntityEpoch||
     (o->map.bank.program?!ActorControllerMapSame(o,graph):(graph||o->epoch!=cod1GenericEpoch))||
     !cod1EntityReady||level.spawning||level.restarted||!o->input||
@@ -397,21 +424,23 @@ static void ActorControllerEnd(void){C1ControllerOperation*o=&cod1ControllerOper
 #else
  memset(&cod1ControllerNotes,0,sizeof(cod1ControllerNotes));
 #endif
- free(o->before);free(o->stage);free(o->entity);memset(o,0,sizeof(*o));
+ memset(o,0,sizeof(*o));cod1ControllerWorkspace.held=0;
 }
 static int C1ObserveInit(const char *predicate,int accepted){if(!accepted)G_Printf("[Foley private] init rejected %s\n",predicate);return accepted;}
 static int ActorControllerBegin(const void*input,size_t bytes,int kind,const GscEntityRef*ref,
  int now,int(*current)(void*),void*ctx){C1ControllerOperation*o=&cod1ControllerOperation;
  if(!ActorControllerAnimationMutationAllowed())return 0;
- if(o->busy){o->cancelled=1;return 0;}
+ if(o->busy||cod1ControllerWorkspace.held){o->cancelled=1;return 0;}
  if(!input||!ref||!current||bytes>sizeof(o->q)||!ActorGoalBuffers(input,bytes,NULL,0,NULL,0)||
-    ActorControllerPrivate(input,bytes)||now!=level.time)return 0;
+    ActorControllerPrivate(input,bytes)||now!=level.time||
+    ActorControllerWorkspacePrivate(ref,sizeof(*ref))||
+    (ctx&&ActorControllerWorkspacePrivate(ctx,1)))return 0;
+ cod1ControllerWorkspace.held=1;
  memset(o,0,sizeof(*o));o->input=input;o->inputBytes=bytes;memcpy(&o->q,input,bytes);
  o->kind=kind;o->now=now;o->current=current;o->context=ctx;o->epoch=cod1EntityEpoch;
  if(!C1ObserveInit("ActorControllerLease",ActorControllerLease(o,ref,&o->lease)))goto fail;
- o->before=malloc(sizeof(*o->before));o->stage=malloc(sizeof(*o->stage));o->entity=malloc(sizeof(*o->entity));
- if(!o->before||!o->stage||!o->entity)goto fail;
- *o->before=*o->stage=cod1Actors[o->lease.actorIndex];*o->entity=g_entities[o->lease.entity.slot];
+ if(o->cancelled||cod1ControllerWorkspace.held!=1)goto fail;
+ ActorControllerStoreLive(o);
  o->resourceRevision=cod1ScriptedResources.revision;o->faceResourceRevision=cod1FaceResources.revision;
  o->genericHeaderBefore=cod1GenericActors[o->lease.actorIndex];
  if(!o->genericHeaderBefore.nodes||!o->genericHeaderBefore.notify||!o->genericHeaderBefore.names||
@@ -422,7 +451,8 @@ static int ActorControllerBegin(const void*input,size_t bytes,int kind,const Gsc
  if(o->recordPointerBefore)o->recordBefore=*o->recordPointerBefore;
  {const cod1EntityNativeStaticRecord_t*s=NativeStaticFind(&o->lease.entity);
   o->nativeStaticPresent=s!=NULL;if(s)o->nativeStaticBefore=*s;}
- if(!C1ObserveInit("ActorControllerMapCapture(o)",ActorControllerMapCapture(o)))goto fail;
+ if(!C1ObserveInit("ActorControllerMapCapture(o)",ActorControllerMapCapture(o))||
+    o->cancelled||!ActorControllerWorkspaceBound(o))goto fail;
  o->busy=1;
  if(!C1ObserveInit("ActorControllerCurrent(o)",ActorControllerCurrent(o)))goto fail;return 1;
  fail:ActorControllerEnd();return 0;
@@ -1125,12 +1155,22 @@ static void ActorControllerActualCommit(cod1ActorRecord_t*a,const cod1ActorActua
  a->turretMount.currentTop=in->top;memcpy(a->turretMount.currentStack,in->stack,sizeof(in->stack));
  a->scriptedController.base_entered_ms=in->base_entered_ms;
 }
+/* The descriptor is borrowed. Validate its opaque context at the
+ * actual call, including the second phase after a service return. */
+static int ActorControllerReplacement(const GscMainReplacementService*service,int phase,
+ uint64_t selection,C1ControllerOperation*o){
+ return service&&service->run&&
+  (!service->context||!ActorControllerWorkspacePrivate(service->context,1))&&
+  service->run(service->context,phase,selection,ActorControllerCurrent,o);
+}
 #include "g_cod1_actor_locomotion_select.inc"
 int G_Cod1ActorSelectWithCleanup(void*u,const GscActorControllerRequest*input,
  GscActorControllerSelection*out,char*error,size_t cap,int(*current)(void*),void*ctx,const GscMainReplacementService*service){
  C1ControllerOperation*o=&cod1ControllerOperation;cod1ActorRecord_t*a;cod1ActorScriptedController_t*m;
  cod1ActorActualState_t actual;cod1ActorCriticalState_t queue;cod1ActorStateCallbacks_t cb;
  GscActorControllerSelection result;GscEntityRef ref;int base,changed,replaced=0,ok=0;(void)u;
+ if((input&&ActorControllerWorkspacePrivate(input,sizeof(*input)))||
+    (service&&ActorControllerWorkspacePrivate(service,sizeof(*service))))return 0;
  if(input&&input->locomotion_source)return ActorLocomotionSelect(input,out,error,cap,current,ctx,service);
  if(!input||!out||!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||
     ActorOverlap(input,sizeof(*input),out,sizeof(*out)))return 0;ref=input->entity;
@@ -1181,11 +1221,11 @@ int G_Cod1ActorSelectWithCleanup(void*u,const GscActorControllerRequest*input,
   uint64_t selection=m->selectionSerial;
   if(repeat){
    if(!service||!service->run||!m->force250||actual.top!=1||actual.stack[1]!=9||queue.command_count||
-      m->revision>=UINT64_MAX-1||!service->run(service->context,0,selection,ActorControllerCurrent,o)||
+      m->revision>=UINT64_MAX-1||!ActorControllerReplacement(service,0,selection,o)||
       !ActorControllerCurrent(o))goto done;
   }else if(m->currentSource||selection)goto done;
   else if(cleanup && (m->revision>=UINT64_MAX-1||
-          !service->run(service->context,0,selection,ActorControllerCurrent,o)||!ActorControllerCurrent(o)))goto done;
+          !ActorControllerReplacement(service,0,selection,o)||!ActorControllerCurrent(o)))goto done;
   m->force250=0;
   a->defaults.allocation.cell0134=0;a->nativeInteraction1170=0;a->nativeMode264=0;
   a->nativeData.entity.nativeEntityFlags&=~UINT32_C(0x10000);
@@ -1193,7 +1233,7 @@ int G_Cod1ActorSelectWithCleanup(void*u,const GscActorControllerRequest*input,
    /* Native 57127..57149 precede 57080. Seal the actual intermediate actor before calling the VM. */
    ++m->revision;
    cod1Actors[o->lease.actorIndex]=*a;*o->before=*a;
-   if(!ActorControllerCurrent(o)||!service->run(service->context,1,selection,ActorControllerCurrent,o)||
+   if(!ActorControllerCurrent(o)||!ActorControllerReplacement(service,1,selection,o)||
       !ActorControllerCurrent(o))goto done;
    m->resumed4=0;
   }

@@ -250,6 +250,9 @@ def fixture():
              function(controller, "static int ActorControllerCurrent(")]
     calls += [function(perception, "static int ActorMapPerception" + name + "(")
               for name in ("Snapshot", "Same", "Current")]
+    header = controller[controller.index("int busy,cancelled,checking,kind,now,replacing9;"):controller.index("} C1ControllerOperation;")]
+    assert "C1ControllerWorkspace" not in header and "*before,*stage" in header
+    assert "ActorControllerWorkspacePrivate(p,n)" in function(controller, "static int ActorControllerPrivate(")
     assert "ActorOverlap(p,n,&cod1ControllerNotes," in function(controller, "static int ActorControllerPrivate(")
     assert "memset(&cod1ControllerNotes," in function(controller, "static void ActorControllerEnd(")
     assert "ActorControllerHold(o,&p.seal,&p.notes)" in function(perception, "static int ActorMapPerceptionRun(")

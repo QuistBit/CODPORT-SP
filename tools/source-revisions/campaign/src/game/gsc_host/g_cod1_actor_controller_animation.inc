@@ -93,7 +93,7 @@ static int ActorControllerAnimationStep(void*u,const GscActorControllerRequest*i
  C1ControllerAnimationOperation*o=&cod1ControllerAnimation;GscEntityRef owner;int resume,iterations=0,ok=0;(void)u;
  uint64_t profileStart=0,profileEpoch=0;unsigned profileOwner=0;int profileNow=0;
  if(o->busy){o->cancelled=1;return 0;}
- if(cod1ControllerOperation.busy){cod1ControllerOperation.cancelled=1;return 0;}
+ if(cod1ControllerOperation.busy||cod1ControllerWorkspace.held){cod1ControllerOperation.cancelled=1;return 0;}
  if(!input||!services||!current||!ActorGoalBuffers(input,sizeof(*input),NULL,0,error,cap)||
     !ActorGoalBuffers(services,sizeof(*services),NULL,0,error,cap))return 0;
  profileEpoch=cod1EntityEpoch;profileOwner=input->entity.slot;profileNow=input->now_ms;profileStart=ActorProfileStart31();
