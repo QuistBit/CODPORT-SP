@@ -114,11 +114,73 @@ static GscActorGoalHost goalHost;
 #define G_Cod1ActorGoalHost() (&goalHost)
 static int aliases,emptyAliases;
 static char protectedStorage[2048];
+static const void *extraOwner;
+static size_t extraBytes;
 static int G_Cod1EntityStorageProtected(const void *p,size_t n){
  if(n)++aliases;else ++emptyAliases;
- return ActorOverlap(p,n,protectedStorage,sizeof(protectedStorage));
+ return ActorOverlap(p,n,protectedStorage,sizeof(protectedStorage))||ActorOverlap(p,n,extraOwner,extraBytes);
 }
 @BUFFERS@
+static int PriorGoalBuffers(const void *p,size_t n,void *out,size_t bytes,char *error,size_t size){
+ return !ActorGoalPrivate(p,n)&&!ActorGoalPrivate(out,bytes)&&!ActorGoalPrivate(error,size)&&
+    !ActorOverlap(p,n,out,bytes)&&ActorArguments(p,n,out,bytes,error,size);
+}
+static void BatchProof(void){
+ char *block=malloc(3*65536);
+ assert(block);
+ char *s=block+(65536-((uintptr_t)block&65535))%65536;
+ memset(s,61,512);
+ /* Control an extra live range while keeping the real overlap predicate. */
+ aliases=0;
+ assert(ActorGoalBuffers(s+12,8,s+32,8,s+64,32)&&aliases==1);
+ /* Two immutable inputs may be unaligned, nested or identical. */
+ assert(ActorGoalRanges(s+12,8,s+15,4,NULL,0));
+ assert(ActorGoalRanges(s+12,8,s+12,8,NULL,0));
+ assert(ActorGoalRanges(s+32,8,s+12,8,s+64,32));
+ assert(!ActorGoalRanges(NULL,4,s+12,8,NULL,0));
+ assert(!ActorGoalRanges(s+12,8,NULL,2,NULL,0));
+ assert(!ActorGoalRanges(s+12,8,(const void*)(UINTPTR_MAX-3),4,NULL,0));
+ assert(!ActorGoalRanges((const void*)(UINTPTR_MAX-2),4,s+30,4,NULL,0));
+ assert(ActorGoalRanges(s+65532,4,s+65535,1,NULL,0));
+ aliases=0;
+ assert(ActorGoalRanges(s+65532,4,s+65536,1,NULL,0)&&aliases==2);
+ extraOwner=s+65535;extraBytes=1;
+ assert(!ActorGoalRanges(s+65532,4,s+65536,1,NULL,0));
+ assert(ActorGoalRanges(s+65532,3,s+65536,1,NULL,0));
+ extraOwner=s+24;extraBytes=1;aliases=0;
+ assert(ActorGoalBuffers(s+12,8,s+32,8,s+64,32)&&aliases==4);
+ extraOwner=s+32;
+ assert(!ActorGoalBuffers(s+12,8,s+32,8,s+64,32));
+ extraOwner=s+24;
+ assert(ActorGoalBuffers(s+12,8,s+32,8,s+64,32));
+ assert(!ActorGoalBuffers(s+12,8,s+13,1,s+64,32));
+ assert(!ActorGoalBuffers(s+12,8,s+32,8,s+18,1));
+ assert(!ActorGoalBuffers(s+12,8,s+32,8,s+37,8));
+ assert(!ActorGoalBuffers(s+12,8,NULL,1,s+64,32));
+ assert(!ActorGoalBuffers(s+12,8,(void *)(UINTPTR_MAX-1),2,NULL,0));
+ assert(!ActorGoalBuffers(s+12,8,s+32,8,(char *)UINTPTR_MAX,1));
+ for(unsigned owner=0;owner<100;owner++){
+  extraOwner=s+owner;
+  for(unsigned width=1;width<=17;width+=8){
+   extraBytes=width;
+   for(unsigned mode=0;mode<8;mode++)for(unsigned j=0;j<4;j++){
+    char *a=s+12,*b=s+19+j,*c=s+27+j;
+    size_t an=(mode&1)?8:0,bn=(mode&2)?8:0,cn=(mode&4)?68:0;
+    int paired=PriorGoalBuffers(a,an,NULL,0,NULL,0)&&PriorGoalBuffers(b,bn,NULL,0,NULL,0);
+    assert(paired==ActorGoalRanges(a,an,b,bn,NULL,0));
+    assert(paired==ActorGoalRanges(b,bn,a,an,NULL,0));
+    int expected=PriorGoalBuffers(a,an,b,bn,c,cn);
+    assert(expected==ActorGoalBuffers(a,an,b,bn,c,cn));
+    assert(PriorGoalBuffers(c,cn,a,an,b,bn)==ActorGoalBuffers(c,cn,a,an,b,bn));
+   }
+  }
+ }
+ extraOwner=NULL;extraBytes=0;
+ for(unsigned i=0;i<512;i++)assert(s[i]==61);
+ assert(!emptyAliases);
+ free(block);
+ aliases=0;
+}
 @CHECKS@
 
 /* Only the session pin and unrelated service owners are synthetic.
@@ -281,6 +343,7 @@ int main(void){
  C1PNActorRouteResult output;
  Observation actual;
  unsigned n=0;
+ BatchProof();
  assert(!ActorGoalPrivate(NULL,0)&&!ActorGoalPrivate(protectedStorage,0));
  assert(ActorGoalBuffers(protectedStorage,0,protectedStorage,0,protectedStorage,0));
  assert(!aliases&&!emptyAliases);

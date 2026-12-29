@@ -100,6 +100,21 @@ const GscActorGoalHost *G_Cod1ActorGoalHost(void){
     return &host;
 }
 @BUFFERS@
+/* Check both implementations on the same live owners, including changes
+ * made by the provider. Count the independent reference walk separately. */
+static unsigned batchVisits;
+static int CheckBuffers(const void *p,size_t n,void *q,size_t m,char *r,size_t k){
+    unsigned before=inspections;
+    int actual=ActorGoalBuffers(p,n,q,m,r,k);
+    unsigned visits=inspections-before;
+    batchVisits+=visits;
+    before=inspections;
+    int exact=!ActorGoalPrivate(p,n)&&!ActorGoalPrivate(q,m)&&!ActorGoalPrivate(r,k)&&
+        !ActorOverlap(p,n,q,m)&&ActorArguments(p,n,q,m,r,k);
+    assert(actual==exact&&visits<=inspections-before+1);
+    return actual;
+}
+#define ActorGoalBuffers CheckBuffers
 static C1FActorTagCall *ActorFaceTagAcquire(const GscEntityRef *a,const char *name,int now,
     int (*current)(void *),void *ctx,const C1ActorPoseRead *read){
     assert(!cod1FaceTagOperation);
@@ -232,14 +247,14 @@ static void test(int world,float *origin,float *angles,int valid,int started){
         for(i=0;i<(world?3:16);i++)expected.origin[i]=(float)((world?13:1)+i);
         if(world)for(i=0;i<3;i++)expected.angles[i]=(float)(1+i);
     }
-    inspections=acquires=releases=checks=0;
+    batchVisits=inspections=acquires=releases=checks=0;
     cod1FaceTagResources=NULL;memset(&row,0,sizeof(row));
     extra=NULL;cod1FaceTagSerial=7;
     int ok=world?G_Cod1ActorFaceTagWorld(&data.actor,data.name,level.time,origin,angles,provider,&data)
                 :G_Cod1ActorFaceTagMatrix(&data.actor,data.name,level.time,origin,provider,&data);
     assert(ok==valid && !memcmp(&data,&expected,sizeof(data)));
     assert(acquires==started && releases==acquires && cod1FaceTagOperation==NULL);
-    if(valid)assert(checks==2 && inspections==(world?14:6));
+    if(valid)assert(checks==2 && batchVisits>0 && inspections-batchVisits==(world?14:6));
     cases++;
 }
 

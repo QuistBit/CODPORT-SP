@@ -32,10 +32,33 @@ def source():
         raise ValueError("unrecognized storage bypass")
     return "\n".join((HOSTS, fn(registry, "static int ActorArguments("),
                       goal[goal.index("static int cod1ActorGoalBusy"):goal.index("static int ActorGoalLease(")],
-                      fn(field, "static int ScriptSentientProtected("),
+                      ADMISSION, fn(field, "static int ScriptSentientProtected("),
                       fn(face, "static int ActorFacePoseRead("),
                       fn(field, "static int ActorPoseReadSelected("),
                       fn(field, "int G_Cod1ActorReadMapPoseField("), CHECKS))
+
+
+ADMISSION = r"""
+/* Preserve the logical member-count assertions even when stack layout
+ * permits the production query to cover several members at once. */
+static uint64_t batchGeneric;
+static unsigned batchStorage;
+static int CheckedAdmission(const void *p,size_t n,void *q,size_t m,char *r,size_t k){
+    uint64_t from=resourceCounts.genericPrivate;
+    unsigned start=storageCount;
+    int actual=ActorGoalBuffers(p,n,q,m,r,k);
+    uint64_t group=resourceCounts.genericPrivate-from;
+    unsigned calls=storageCount-start;
+    batchGeneric+=group;batchStorage+=calls;
+    from=resourceCounts.genericPrivate;start=storageCount;
+    int exact=!ActorGoalPrivate(p,n)&&!ActorGoalPrivate(q,m)&&!ActorGoalPrivate(r,k)&&
+        !ActorOverlap(p,n,q,m)&&ActorArguments(p,n,q,m,r,k);
+    CHECK(actual==exact);
+    CHECK(group<=resourceCounts.genericPrivate-from+1&&calls<=storageCount-start+1);
+    return actual;
+}
+#define ActorGoalBuffers CheckedAdmission
+"""
 
 
 HOSTS = r"""
@@ -72,12 +95,12 @@ CHECKS = r"""
 static void ReadPose(const GscEntityRef *ref,GscStringCastValue *out,char *err,size_t n,
                      int expected,int generic,int storage){
     int ok;
-    resourceCounts.genericPrivate=0;
+    batchGeneric=batchStorage=resourceCounts.genericPrivate=0;
     storageCount=0;fallback=0;
     ok=G_Cod1ActorReadMapPoseField(ref,out,err,n);
     CHECK(ok==expected);
-    if(generic>=0)CHECK(resourceCounts.genericPrivate==(unsigned)generic);
-    if(storage>=0)CHECK(storageCount==(unsigned)storage);
+    if(generic>=0)CHECK(resourceCounts.genericPrivate-batchGeneric==(unsigned)generic);
+    if(storage>=0)CHECK(storageCount-batchStorage==(unsigned)storage);
     ++poseCases;
 }
 

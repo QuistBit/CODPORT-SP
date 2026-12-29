@@ -61,7 +61,7 @@ static void Call(int command,const GscActorAnimationRequest *q,char *e,size_t by
                  int(*current)(void*),int expected,int claims,int callbacks){
     int ctx=4,ok;
     unsigned repeats=0;
-    resourceCounts.genericPrivate=0;
+    batchGeneric=batchStorage=resourceCounts.genericPrivate=0;
     begun=handed=immediateCalls=0;
     ok=command?ActorImmediateInvoke(NULL,q,e,bytes,current,&ctx):
         ActorGenericValidate(NULL,&q->entity,q->runtime_identity,q->now_ms,e,bytes,current,&ctx);
@@ -71,7 +71,7 @@ static void Call(int command,const GscActorAnimationRequest *q,char *e,size_t by
     CHECK(ok==expected&&begun==(unsigned)claims&&handed==(unsigned)callbacks);
     if(expected==1){
         unsigned normal=bytes?2:1;
-        CHECK(resourceCounts.genericPrivate==(command?2+repeats*(bytes?2:1):normal+repeats));
+        CHECK(resourceCounts.genericPrivate-batchGeneric==(command?2+repeats*(bytes?2:1):normal+repeats));
         CHECK(immediateCalls==(command?(repeats?2:!bytes):0));
     }
     ++commandCases;

@@ -12,8 +12,33 @@ static int ActorGoalPrivate(const void *p,size_t n) {
         ActorOverlap(p,n,&cod1ActorGoalCancelled,sizeof(cod1ActorGoalCancelled))||
         ActorOverlap(p,n,G_Cod1ActorGoalHost(),sizeof(GscActorGoalHost))||G_Cod1EntityStorageProtected(p,n);
 }
+/* This is a synchronous storage query, never a proof carried across
+ * a callback. For a single 64 KiB address block a negative answer for
+ * the enclosing range excludes every member. A hit can lie in a gap.
+ * Query the members separately then, and on malformed or split ranges.
+ * The envelope is only used for overlap tests. No bytes are accessed. */
+static int ActorGoalRanges(const void *p,size_t n,const void *q,size_t m,const void *r,size_t k) {
+    if(n && (m || k) && p && (!m || q) && (!k || r)){
+        uintptr_t lo=(uintptr_t)p, hi, a=(uintptr_t)q, b=(uintptr_t)r;
+        if(n<=UINTPTR_MAX-lo && m<=UINTPTR_MAX-a && k<=UINTPTR_MAX-b){
+            hi=lo+n;
+            if(m){
+                if(a<lo)lo=a;
+                if(a+m>hi)hi=a+m;
+            }
+            if(k){
+                if(b<lo)lo=b;
+                if(b+k>hi)hi=b+k;
+            }
+            if((lo>>16)==((hi-1)>>16) && !ActorGoalPrivate((const void*)lo,hi-lo)){
+                return 1;
+            }
+        }
+    }
+    return !ActorGoalPrivate(p,n)&&!ActorGoalPrivate(q,m)&&!ActorGoalPrivate(r,k);
+}
 static int ActorGoalBuffers(const void *p,size_t n,void *out,size_t bytes,char *error,size_t size) {
-    return !ActorGoalPrivate(p,n)&&!ActorGoalPrivate(out,bytes)&&!ActorGoalPrivate(error,size)&&
+    return ActorGoalRanges(p,n,out,bytes,error,size)&&
         !ActorOverlap(p,n,out,bytes)&&ActorArguments(p,n,out,bytes,error,size);
 }
 static int ActorClockLease(const GscEntityRef *ref,cod1ActorLease_t *lease) {

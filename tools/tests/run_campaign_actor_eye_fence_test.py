@@ -47,6 +47,7 @@ static int ActorMapSightEnclosed(const C1FActorTagCall*c){return c->sourcePose==
 #define G_Cod1ActorPlacedMapDataCurrent(a,b) 0
 #define TurretAnimationMapCurrent(a) 0
 #define ActorGoalBuffers(a,b,c,d,e,f) ((a)!=NULL)
+#define ActorGoalRanges(p,n,q,m,r,k) (ActorGoalBuffers(p,n,NULL,0,NULL,0) && ActorGoalBuffers(q,m,NULL,0,NULL,0))
 #define ActorLookPrivate(a,b) 0
 #define ActorSightTagOwned(c,p) 1
 #define ActorFaceInitialSight(c) 0

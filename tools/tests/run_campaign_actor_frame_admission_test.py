@@ -93,7 +93,10 @@ int main(void){
  reset(0,NULL,0);assert(reference(in,out)&&entries==1);previous=scans;
  reset(0,NULL,0);assert(step(in,out)&&entries==1);next=scans;
  printf("%d matched frame admissions, generic range scans %d -> %d\n",cases,previous,next);
- return previous==5&&next==3?0:71;
+ /* Adjacent spans share one query only within a single address block.
+  * Both paths still revisit the input after the provider. */
+ int batched=((uintptr_t)in>>16)==(((uintptr_t)out+sizeof(*out)-1)>>16);
+ return previous==5-batched&&next==3-batched?0:71;
 }
 """
 
@@ -122,6 +125,7 @@ def fixture(read):
                  "\n#undef ActorOverlap\n")
     buffers = "\n".join((routine(registry, "static int ActorArguments("),
                          routine(goal, "static int ActorGoalPrivate("),
+                         routine(goal, "static int ActorGoalRanges("),
                          routine(goal, "static int ActorGoalBuffers(")))
     first = routine(frame, "static C1FaceFrameCall *ActorFaceFrameRead(")
     second = routine(frame, "int G_Cod1ActorFaceFrameStep(")

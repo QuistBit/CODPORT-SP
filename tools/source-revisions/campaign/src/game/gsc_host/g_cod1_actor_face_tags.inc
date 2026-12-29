@@ -199,14 +199,16 @@ static int ActorFaceInitialSight(const C1FActorTagCall*c){
     c->sourcePose==2&&ActorSightTagOwned(c,NULL);
 }
 static int ActorFaceTagCurrent(const C1FActorTagCall *c){
+ const char *end;
  const cod1ActorRecord_t *a;const C1GARecord *g;
  if(!c||cod1FaceTagOperation!=c||cod1FaceTagExhausted||c->serial!=cod1FaceTagSerial||
  (c->sourcePose==3?!ActorMapLocalPoseOwned(c):c->sourcePose==2?!ActorSightTagOwned(c,NULL):c->sourcePose&&(!c->sourceRevision||c->sourceRevision!=ActorSourceTagRevision(c->actor.epoch)))||
  (c->jumper&&!ActorFaceTagJumperCurrent(c))||
  c->faceRevision!=cod1FaceResources.revision||!ActorFaceReady(c->actor.epoch)||c->scriptedRevision!=cod1ScriptedResources.revision||c->scripted!=ActorScriptedClockSelected(c->lease.actorIndex)||(c->scripted&&!ActorScriptedReady(c->actor.epoch))||
- !ActorGoalBuffers(c->borrowed,sizeof(*c->borrowed),NULL,0,NULL,0)||
- !ActorGoalBuffers(c->name,strlen(c->copiedName)+1,NULL,0,NULL,0)||
- memcmp(c->borrowed,&c->actor,sizeof(c->actor))||memcmp(c->name,c->copiedName,strlen(c->copiedName)+1)||
+ /* These are two read-only inputs. They may overlap one another. */
+ !(end=memchr(c->copiedName,0,sizeof(c->copiedName)))||
+ !ActorGoalRanges(c->borrowed,sizeof(*c->borrowed),c->name,(size_t)(end-c->copiedName)+1,NULL,0)||
+ memcmp(c->borrowed,&c->actor,sizeof(c->actor))||memcmp(c->name,c->copiedName,(size_t)(end-c->copiedName)+1)||
  !ActorLeaseValid(&c->lease)||!cod1EntityReady||level.spawning||level.restarted||c->now!=level.time)return 0;
  a=cod1Actors+c->lease.actorIndex;g=cod1GenericActors+c->lease.actorIndex;
  return (!a->turretMount.mounted||((c->sourcePose==2||c->sourcePose==3)&&
