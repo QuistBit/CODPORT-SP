@@ -715,7 +715,7 @@ static int results_local_atom(const GscRuntime *r,const Frame *f,const Expr *e){
 /* The synchronous reducer owns only an already selected VM atom.
  * It carries no authority across a host, frame change, callback, wait
  * or capture. A deferred child still owns its full continuation. */
-#if defined(COD1_GSC_RESULTS_LINEAR) && COD1_GSC_RESULTS_LINEAR
+#if !defined(COD1_GSC_RESULTS_LINEAR) || COD1_GSC_RESULTS_LINEAR
 #define RESULTS_LINEAR 1
 #else
 #define RESULTS_LINEAR 0
