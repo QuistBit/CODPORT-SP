@@ -1579,6 +1579,13 @@ static int EntityControlSetOrigin( void *user, const GscEntityRef *ref,
 
 static int EntityControlOriginField( void *user, const GscEntityRef *ref,
                                      const float origin[3], char *error, size_t size ) {
+    if ( ref && ref->slot && EntityValidate(NULL,ref) &&
+         g_entities[ref->slot].classname &&
+         !strcmp(g_entities[ref->slot].classname,"script_vehicle") ) {
+        if ( G_Cod1VehicleOriginField(ref,origin) ) return 1;
+        EntityError(error,size,"vehicle origin field lost its body, trajectory or current program");
+        return 0;
+    }
     if ( ref && ref->slot && G_Cod1TurretFactoryOwns(ref) ) {
         if ( EntityValidate(NULL,ref) && G_Cod1TurretFactorySetOrigin(ref,origin) ) return 1;
         EntityError(error,size,"turret origin field requires a live factory body and finite position");

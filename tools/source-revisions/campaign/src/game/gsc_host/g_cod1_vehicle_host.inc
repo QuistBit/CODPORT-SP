@@ -16,6 +16,9 @@ typedef struct {
  unsigned mode;cod1VehiclePathLease_t pathLease;int firstThink,nextThink;float currentSpeed;
  float childOrigin[2][3],childAngles[2][3];int childLinked[2];
  float bodyAngles[3],gunAngles[3];
+ /* Entity trajectory owned by a direct origin write until physics publishes. */
+ int fieldOriginActive;
+ float fieldOrigin[3];
  int spawnFlags;
  int maxHealth; /* Native entity +1dc, reset with this exact vehicle allocation. */
  int weaponItem;
@@ -157,12 +160,17 @@ static int GscVehicleWeaponReady(const GscVehicleRow*);
 static int GscVehicleRegisterWeapon(GscVehicleRow*,const GscVehicleSpawnRequest*,char*,size_t);
 static int GscVehiclePreparedHull(GscVehicleRow*r,int health,int contents){gentity_t*e;int i;
  if(!GscVehicleBody(r)||!r->dobj||!r->topology.topologySerial||!GscVehicleWeaponReady(r))return 0;e=g_entities+r->owner.slot;
- if(!e->r.linked||(e->r.svFlags&SVF_NOCLIENT)||e->s.pos.trType!=TR_INTERPOLATE||e->s.apos.trType!=TR_INTERPOLATE||e->r.contents!=contents||e->clipmask!=0x810211||!e->takedamage||e->health!=health||
+ if(!e->r.linked||(e->r.svFlags&SVF_NOCLIENT)||
+  (r->fieldOriginActive?
+   (r->fieldOriginActive!=1||e->s.pos.trType!=TR_STATIONARY||
+    e->s.pos.trTime||e->s.pos.trDuration||memcmp(e->s.pos.trBase,r->fieldOrigin,12)||
+    e->s.pos.trDelta[0]!=0||e->s.pos.trDelta[1]!=0||e->s.pos.trDelta[2]!=0):
+   e->s.pos.trType!=TR_INTERPOLATE)||e->s.apos.trType!=TR_INTERPOLATE||e->r.contents!=contents||e->clipmask!=0x810211||!e->takedamage||e->health!=health||
   e->spawnflags!=r->spawnFlags||!GscVehicleDriverCurrent(r,e)||
   (uint32_t)e->s.effect1Time!=(uint32_t)(r->owner.epoch>>32)||
   (uint32_t)e->s.effect2Time!=r->owner.generation||(uint32_t)e->s.effect3Time!=(uint32_t)r->owner.epoch||
   memcmp(e->s.origin2,r->bodyAngles,12)||memcmp(e->s.cod1TurretAngles,r->gunAngles,12)||
-  memcmp(e->r.currentOrigin,r->record.origin,12)||memcmp(e->r.currentAngles,r->record.angles,12)||
+  memcmp(e->r.currentOrigin,r->fieldOriginActive?r->fieldOrigin:r->record.origin,12)||memcmp(e->r.currentAngles,r->record.angles,12)||
   memcmp(e->r.mins,r->hull.mins,12)||memcmp(e->r.maxs,r->hull.maxs,12))return 0;
  if(r->target.epoch){
   if(!r->record.targetActive||r->target.epoch!=r->owner.epoch||r->target.slot>=MAX_GENTITIES||

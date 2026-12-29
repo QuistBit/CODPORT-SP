@@ -44,6 +44,7 @@ static int G_Cod1EntityCapture(gentity_t*e,GscEntityRef*r){
 #define EntityDiagnosticsEnabled() 0
 #define G_Cod1EntityStorageProtected(p,n) 0
 #define EntityControlSetOrigin(...) (abort(),0)
+#define G_Cod1VehicleOriginField(...) (abort(),0)
 #define G_Cod1PlayerSetOrigin(...) (abort(),0)
 int G_Cod1TurretPlacedOwner(const GscEntityRef*);
 int G_Cod1TurretFactorySetOrigin(const GscEntityRef*,const float[3]);

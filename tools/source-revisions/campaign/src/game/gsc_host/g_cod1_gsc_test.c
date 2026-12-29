@@ -336,6 +336,7 @@ static int GscCampaignProgramRead(uint64_t epoch,cod1ProgramValues_t *values);
 static int GscCampaignProgramCurrent(uint64_t epoch);
 #include "../g_cod1_actor_read_phase.h"
 #include "g_cod1_vehicle_parts.inc"
+#include "g_cod1_vehicle_origin.inc"
 /* The sealed request carries the compiled node count. A script lease can exist
  * without topology. Other owners still require the resident model. */
 /* A vehicle can replace its composition, but a tree edit only changes

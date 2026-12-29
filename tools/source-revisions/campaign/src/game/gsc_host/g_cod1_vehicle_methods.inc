@@ -202,6 +202,13 @@ static int GscVehicleMethodPublish(GscVehicleMethodLease*l,const C1V14Record*rec
  gentity_t*e;unsigned i;int changed=0;GscVehicleRow*r=l->row;
  if(!GscVehicleMethodCurrent(l))return 0;e=g_entities+r->owner.slot;
  for(i=0;i<3;i++)if(e->r.currentOrigin[i]!=record->origin[i]||e->s.pos.trBase[i]!=record->origin[i]||e->r.currentAngles[i]!=record->angles[i]||e->s.apos.trBase[i]!=record->angles[i])changed=1;
+ if(r->fieldOriginActive){
+  /* Restore interpolation even when the new path starts at exactly the
+   * position just written by the script. Publish sound children here. */
+  changed=1;
+  r->fieldOriginActive=0;
+  memset(r->fieldOrigin,0,sizeof(r->fieldOrigin));
+ }
  r->record=*record;
  if(changed){G_SetOrigin(e,r->record.origin);G_SetAngle(e,r->record.angles);e->s.pos.trType=e->s.apos.trType=TR_INTERPOLATE;}
  l->expected=*r;
