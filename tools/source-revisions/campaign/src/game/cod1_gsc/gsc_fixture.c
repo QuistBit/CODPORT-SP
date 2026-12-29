@@ -257,9 +257,40 @@ static GscPreflightRange preflight_range(const GscProgram *program,const Func *s
  * distinct from the candidate VM's internal type 6 stack marker. */
 enum { V_UNDEFINED, V_NUMBER, V_STRING, V_VECTOR, V_ENTITY, V_LEVEL, V_ARRAY, V_FUNCTION, V_LOCALIZED_STRING, V_STRUCT, V_ANIM, V_ANIMATION, V_NODE, V_HUDELEM, V_ANIMATION_TREE, V_NAMESPACED_ANIMATION, V_VEHICLE_NODE };
 typedef GscActorCallable FunctionIdentity;
+/* A VM value has exactly one payload. The stack codec, entity bridge
+ * and native calls already select that payload by kind. Keep the scalar
+ * representation, indices and ownership token outside this union. Some
+ * failed operand conversions and ancestor captures read them before
+ * rejecting a kind. No pointer to a cell crosses the script ABI.
+ * Use separate fields in the wide build for differential tests. */
+#if !defined(COD1_GSC_COMPACT_VALUE) || COD1_GSC_COMPACT_VALUE
+typedef struct {
+    int kind, integer;
+    float number;
+    int integer_exact;
+    int32_t integer_value;
+    uint32_t array;
+    union {
+        char str[128];
+        struct {
+            float vector[3];
+            GscEntityRef entity;
+            GscNodeRef node;
+            GscVehicleNodeRef vehicle_node;
+            GscHudElemRef hud;
+            FunctionIdentity function;
+        };
+    };
+    uint32_t object;
+    uint64_t object_token;
+} Value;
+_Static_assert(offsetof(Value,function)+sizeof(FunctionIdentity)<=offsetof(Value,str)+128,
+               "reference payload outgrew the inline string storage");
+#else
 typedef struct { int kind, integer; float number; int integer_exact; int32_t integer_value; char str[128];
                  float vector[3]; GscEntityRef entity; GscNodeRef node; GscVehicleNodeRef vehicle_node; GscHudElemRef hud; uint32_t array; FunctionIdentity function;
                  uint32_t object; uint64_t object_token; } Value;
+#endif
 #include "gsc_stack_code.h"
 #include "gsc_stack_value.h"
 #include "gsc_stack_runtime.h"
@@ -5752,7 +5783,7 @@ static int eval_nested(GscRuntime *r,Frame *f,const Expr *e,int index,int depth,
  * frame. Initialize the entire result once. Exact integer construction
  * already initializes every byte, including unused reference fields. */
 /* The continuation interpreter can deliver a private literal, self
- * or a classic local without staging a second 280-byte Value. Only
+ * or a classic local without staging a second Value. Only
  * a carried native read can receive a borrowed pointer. Provider-backed
  * reads, compact locals and observer calls retain the usual scratch. */
 static int eval_inner(GscRuntime *r,Frame *f,int index,int depth,Value *out,int line,int *localOnly,const Value **direct) {
