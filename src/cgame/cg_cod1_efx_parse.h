@@ -212,7 +212,7 @@ static int ceParseCurve(ceLexer *p,ceCurve *c,int components,int allowNonlinear)
         if(!ceSkipLines(p)) return 0;
         if(p->kind==CE_CLOSE) {
             if(c->nonlinear&&(c->linear||c->random||c->clamp||c->parmCount))
-                return ceError(p,"unsupported mixed/parameterized nonlinear size curve");
+                return ceError(p,"unsupported mixed/parameterized nonlinear curve");
             return ceNext(p);
         }
         if(p->kind!=CE_WORD) return ceError(p,"expected curve field or '}'");
@@ -342,7 +342,7 @@ static int ceParsePrimitive(ceLexer *p,cePrimitive *e) {
         else if(ceEqual(key,"size2")) curve=&e->size2;
         else if(ceEqual(key,"length")) curve=&e->length;
         if(curve) { if(!ceParseCurve(p,curve,curve==&e->rgb?3:1,
-            p->muzzle==6&&e->type==CE_PARTICLE&&curve==&e->size)) return 0;continue; }
+            p->muzzle==6 && e->type==CE_PARTICLE && (curve==&e->size || curve==&e->alpha))) return 0;continue; }
         if(ceEqual(key,"shaders")) { if(!ceParseList(p,e->shaders,&e->shaderCount,0)) return 0;continue; }
         if(ceEqual(key,"playfx")) { if(!ceParseList(p,e->play,&e->playCount,1)) return 0;continue; }
         if(ceEqual(key,"emitfx")) { if(!ceParseList(p,e->emit,&e->emitCount,1)) return 0;continue; }
@@ -454,10 +454,14 @@ static int ceParsePrimitive(ceLexer *p,cePrimitive *e) {
     if(p->muzzle==6) {
         /* Script world effects share only actually executed primitives.
          * Relative/depth-hack and delayed sounds stay unsupported.
-         * R200 additionally admits only unparameterized Particle.size nonlinear
-         * curves using the documented port smoothstep; weapon modes stay strict. */
+         * Particle.size keeps its existing port policy. A separate alpha
+         * evaluator handles the unparameterized useAlpha particle only. */
         int allowed=CE_ALPHA|CE_PHYSICS|CE_IMPACT_KILLS|CE_EMIT|CE_MODEL|CE_SHADER_TIME|
                     CE_IMPACTFX|CE_DEATHFX;
+        /* Flags may occur after the curve. Do not silently use the other
+         * retail branch that modulates RGB instead of writing opacity. */
+        if(e->alpha.nonlinear && e->flags!=CE_ALPHA)
+            return ceError(p,"nonlinear alpha requires a plain useAlpha particle");
         /* Same events as mode 4. A physical model has a trace normal,
          * a nonphysical particle has an exact terminal position. Do not
          * conflate expiry with impact or infer a child selection policy. */

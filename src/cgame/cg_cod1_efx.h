@@ -694,12 +694,22 @@ static void ceSubmitQuad(const ceLive *l,const vec3_t center,const vec3_t left,c
         trap_R_AddPolyToScene(l->shader,4,v);
     }
 }
+/* ENGINE 48F75F, 494629..494640, 48387D..483966. A nonlinear alpha
+ * parameter is the end of the initial hold, as a percentage of life.
+ * The admitted form has no parameter, so the hold ends at birth. Keep
+ * the rounded remaining weight distinct from a rounded elapsed fraction.
+ * The active scheduler already includes delay and any range clock shift. */
+static float ceScriptAlphaNoHold(const ceLive *l,double elapsed) {
+    float remaining=elapsed>0.0?(float)(1.0-elapsed):1.0f;
+    return ceClamp((float)((double)remaining*l->alpha0+(1.0-remaining)*l->alpha1),0,1);
+}
 /* A paused range keeps the last evaluated random curve values, but
  * binds shader starts to the held view clock. Every regular draw and
  * deterministic replay uses one clock for both. */
 static void ceDrawClocks(const ceLive *l,unsigned clock,unsigned noise,const ceViewAttachment *view) {
     if(l->script && !ceScriptLiveCurrent(l,l->scriptCacheGeneration,l->scriptSceneGeneration,l->scriptSerial))return;
-    float t=(float)(((double)cg.time-l->start)/(l->end-l->start));
+    double elapsed=((double)cg.time-l->start)/(l->end-l->start);
+    float t=(float)elapsed;
     float size=ceMix(l->size0,l->size1,l->sizeLinear?t:0);
     float size2=l->nonUniform?ceMix(l->size20,l->size21,l->size2Linear?t:0):size;
     float alpha=ceClamp(ceMix(l->alpha0,l->alpha1,l->alphaLinear?t:0),0,1);
@@ -708,7 +718,8 @@ static void ceDrawClocks(const ceLive *l,unsigned clock,unsigned noise,const ceV
     if(l->muzzle||l->impact||l->script) {
         size=ceMix(l->size0,l->size1,ceCurveBias(l,&p->size,t,1,noise));
         size2=l->nonUniform?ceMix(l->size20,l->size21,ceCurveBias(l,&p->size2,t,2,noise)):size;
-        alpha=ceMuzzleAlpha(l->alpha0,l->alpha1,p->alpha.linear,p->alpha.random,t,
+        if(l->script && p->alpha.nonlinear)alpha=ceScriptAlphaNoHold(l,elapsed);
+        else alpha=ceMuzzleAlpha(l->alpha0,l->alpha1,p->alpha.linear,p->alpha.random,t,
             ceMuzzleRandomUnit(l->noise,noise,3));
     }
     for(i=0;i<3;++i)rgb[i]=ceClamp(ceMix(l->rgb0[i],l->rgb1[i],(l->muzzle||l->impact||l->script)?ceCurveBias(l,&p->rgb,t,4,noise):(l->rgbLinear?t:0)),0,1);
