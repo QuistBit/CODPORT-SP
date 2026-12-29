@@ -119,6 +119,7 @@ typedef struct {
     const float *mins, *maxs;
     uint32_t mask;
     int slots[MAX_GENTITIES], count;
+    int entityBounds;
 } cod1SpatialArea_t;
 
 /* GAME 67D20 can change origin and angles before the next Actor
@@ -153,7 +154,10 @@ static int CS_Area_r( worldSector_t *node, cod1SpatialArea_t *area, int suppress
         if (!CS_Bounds(ent->r.absmin,ent->r.absmax)) return COD1_SPATIAL_INVALID;
         {
             const float *low=ent->r.absmin, *high=ent->r.absmax;
-            if (cod1SpatialActors[slot].active) {
+            /* ENGINE 44DF2F uses the DObj XY envelope to link sectors.
+             * Service 44 (41F9CD..41FA2D) tests the linked entity's six
+             * physical abs bounds. Trace candidates still need the envelope. */
+            if (!area->entityBounds && cod1SpatialActors[slot].active) {
                 low=cod1SpatialActors[slot].areaMins;
                 high=cod1SpatialActors[slot].areaMaxs;
             }
@@ -190,6 +194,7 @@ int SV_Cod1SpatialArea( const cod1SpatialAreaQuery_t *query, int *slots, int cap
     if (!CS_TableReady() || !CM_HasV59() || !sv_numworldSectors) return COD1_SPATIAL_UNAVAILABLE;
     memset(&area,0,sizeof(area));
     area.mins=input.mins; area.maxs=input.maxs; area.mask=input.contentsMask;
+    area.entityBounds=1;
     status=CS_Area_r(sv_worldSectors,&area,ENTITYNUM_NONE);
     if (status!=COD1_SPATIAL_OK) return status;
     *count=area.count;
