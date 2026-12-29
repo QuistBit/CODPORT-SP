@@ -1,6 +1,7 @@
 #ifndef GSC_FIXTURE_H
 #define GSC_FIXTURE_H
 #define GSC_READ_ONLY_SPAWNER 1
+#define GSC_READ_ONLY_BSP_RECEIVERS 1
 /* Experimental native actor expression lane for controlled A/B builds. */
 #if defined(GAMEDLL) && defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP && \
     defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
@@ -1625,6 +1626,10 @@ typedef struct {
     /* Optional GAME continuation after this same program check succeeds.
      * Only the private native binder can select it. */
     GscDeveloperAfterProgram developer_after_program;
+    /* Exact native BSP readers. A match never supplies liveness. */
+    int (*turret_current)(const GscEntityRef *,uint64_t);
+    int (*touch_current)(const GscEntityRef *,uint64_t);
+    int (*placed_model_current)(const GscEntityRef *,uint64_t);
 } GscReadOnlyContext;
 void gsc_runtime_bind_readonly_context(GscRuntime *, const GscReadOnlyContext *,
     void *, int (*validate)(void *, const GscEntityRef *));

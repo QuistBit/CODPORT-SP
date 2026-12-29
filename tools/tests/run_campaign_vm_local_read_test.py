@@ -2286,7 +2286,79 @@ static void operand_cancellation_cases(void){
     puts("PASS nested numeric and receiver arguments through wait cancellation and full block reset");
 }
 
+/* Run the actual guard and refresh path over both an ordinary frame and
+ * the synchronous child of a still-pinned map entry. No actor execution
+ * permit is implied by a BSP entity read. */
+static int bsp_reads[3],bsp_live;
+static int bsp_test_read(const GscEntityRef*e,uint64_t serial,int kind){
+    ++bsp_reads[kind];
+    return bsp_live&&e->epoch==51&&e->slot==5&&serial==e->generation&&serial==1;
+}
+static int bsp_turret(const GscEntityRef*e,uint64_t serial){return bsp_test_read(e,serial,0);}
+static int bsp_trigger(const GscEntityRef*e,uint64_t serial){return bsp_test_read(e,serial,1);}
+static int bsp_model(const GscEntityRef*e,uint64_t serial){return bsp_test_read(e,serial,2);}
+static int bsp_inactive(void){return 0;}
+static void bsp_receiver_reads(void){
+    GscRuntime *r=&runtime;
+    GscReadOnlyContext *c=&r->readonly_context;
+    GscBreakdown55 scope={0};
+    int i,start,budget=40,checks=0;
+    for(start=0;start<2;start++)for(i=0;i<3;i++){
+        Task *t,*root;
+        int read=0;
+        memset(r,0,sizeof(*r));memset(&program,0,sizeof(program));
+        memset(bsp_reads,0,sizeof(bsp_reads));bsp_live=1;
+        stale_peer=number_effect=0;
+        t=bind_task(1);root=r->tasks+1;
+        t->certificate.serial=1;
+        c->turret_current=bsp_turret;c->touch_current=bsp_trigger;c->placed_model_current=bsp_model;
+        t->certificate.current=i==0?bsp_turret:i==1?bsp_trigger:bsp_model;
+        r->execution_budget=&budget;r->r237_frame_buckets_enabled=r->r243_thread_start_enabled=1;
+        t->depth=2;t->frames[0].self=t->frames[1].self=t->initial_self;
+        t->host_entry_pins=1;r->r237_frame_open=!start;
+        if(start){
+            r->map_model_start_root=root;r->r243_thread_start_depth=1;
+            root->host_entry_pins=1;root->serial=r->resources_entry_serial=8;
+            root->map_certificate=t->map_certificate;r->r237_start_draining=1;
+            assert(gsc_runtime_model_starting(r));
+        }
+#define BSP_NO(v,bad) do {unsigned char before[sizeof(v)];memcpy(before,&(v),sizeof(v)); \
+    (v)=(bad);assert(!readonly_context_selected(r,t));memcpy(&(v),before,sizeof(v));checks++; \
+    assert(readonly_context_selected(r,t));}while(0)
+        BSP_NO(c->frame_active,bsp_inactive);BSP_NO(c->actor_current,NULL);
+        BSP_NO(t->status,TASK_SLEEP);BSP_NO(t->serial,0);BSP_NO(t->context_retired,1);
+        BSP_NO(t->initial_self.kind,V_LEVEL);BSP_NO(t->initial_self.entity.slot,6);
+        BSP_NO(t->initial_self.entity.generation,2);BSP_NO(t->initial_self.entity.epoch,9);
+        BSP_NO(t->certificate.current,foreign_actor);BSP_NO(t->certificate.serial,2);
+        BSP_NO(t->certificate.owner.slot,7);BSP_NO(t->map_certificate.current,foreign_map);
+        BSP_NO(t->map_certificate.receipt,19);BSP_NO(t->returned_body.serial,1);
+        BSP_NO(r->native_readonly_scan,0);BSP_NO(r->executing_task,root);
+        BSP_NO(r->advancing,0);BSP_NO(r->execution_budget,NULL);
+        BSP_NO(r->r55_breakdown_scope,&scope);BSP_NO(r->r243_thread_start_enabled,0);
+        BSP_NO(r->r237_frame_buckets_enabled,0);BSP_NO(r->entities.validate,NULL);
+        BSP_NO(r->map_actor_animations_enabled,0);BSP_NO(r->animation_refs_enabled,1);
+        if(start){
+            BSP_NO(t->host_entry_pins,0);BSP_NO(root->serial,42);
+            BSP_NO(root->host_entry_pins,0);BSP_NO(r->r243_thread_start_depth,0);
+            BSP_NO(r->r237_frame_open,1);BSP_NO(r->map_model_start_stamp,2);
+            BSP_NO(r->now_ms,1);BSP_NO(r->map_model_start_root,NULL);
+        }else BSP_NO(r->r237_frame_open,0);
+#undef BSP_NO
+        assert(!bsp_reads[0]&&!bsp_reads[1]&&!bsp_reads[2]&&!owners&&!allocations);
+        assert(results_guard_read(r,t,17,&read)&&read==1);
+        assert(bsp_reads[i]==1&&owners==1&&allocations==1);
+        assert(refresh_state_context(r,t)&&bsp_reads[i]==2&&owners==2&&allocations==2);
+        /* Lose the receiver between otherwise identical reads. The
+         * certificate has to be called before any new allocation query. */
+        bsp_live=0;read=0;
+        assert(!results_guard_read(r,t,17,&read)&&!read&&!r->error[0]);
+        assert(t->status==TASK_DEAD&&t->context_retired&&bsp_reads[i]==3&&allocations==2);
+    }
+    memset(r,0,sizeof(*r));memset(&program,0,sizeof(program));
+    printf("PASS published turret, trigger and model reads, %d unrelated and stale cases\n",checks);
+}
 int main(void){
+    bsp_receiver_reads();
     operand_cancellation_cases();
     direct_root_cases();
     operand_cases();

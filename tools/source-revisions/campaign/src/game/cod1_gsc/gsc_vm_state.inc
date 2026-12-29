@@ -454,6 +454,27 @@ GscDeveloperAfterProgram gsc_runtime_namespace_developer(const GscRuntime *r,
        !readonly_certificate_matches(&c->developer,developer))return NULL;
     return c->developer_after_program;
 }
+/* The published turret, touch and placed-model readers bind to the birth
+ * generation of the original BSP allocation. Match the reader and the
+ * issuing task only. The caller must still check the certificate before
+ * the first allocation read, including the placed model's role check. */
+static int readonly_bsp_thread(const GscRuntime *r,const Task *task) {
+    const GscReadOnlyContext *c=&r->readonly_context;
+    const GscEntityExecutionCertificate *cert=&task->certificate;
+    if(!cert->current||(cert->current!=c->turret_current&&cert->current!=c->touch_current&&
+       cert->current!=c->placed_model_current))return 0;
+    if(r->executing_task!=task||!r->advancing||!r->execution_budget||
+       !r->r237_frame_buckets_enabled||!r->r243_thread_start_enabled||
+       r->placed_cohort||r->r55_breakdown_scope||r->stack_program.words||
+       !task->serial||task->status!=TASK_READY||task->context_retired||
+       !cert->owner.epoch||!cert->owner.generation||cert->serial!=cert->owner.generation||
+       task->initial_self.kind!=V_ENTITY||
+       !state_ref_equal(&cert->owner,&task->initial_self.entity))return 0;
+    /* main and its pinned inline children execute before an R237 frame
+     * opens. Verify the actual start root and clock in that interval. */
+    if(r->r237_start_draining)return task->host_entry_pins&&gsc_runtime_model_starting(r);
+    return r->r237_frame_open!=0;
+}
 static int readonly_context_selected(const GscRuntime *r, const Task *task) {
     const GscReadOnlyContext *c = &r->readonly_context;
     int owner=task->certificate.serial!=0;
@@ -472,7 +493,8 @@ static int readonly_context_selected(const GscRuntime *r, const Task *task) {
         if(task->certificate.current!=c->vehicle_current&&
            task->certificate.current!=c->damage_trigger_current&&
            task->certificate.current!=c->script_model_current&&
-           task->certificate.current!=c->spawner_current)return 0;
+           task->certificate.current!=c->spawner_current&&
+           !readonly_bsp_thread(r,task))return 0;
     }
     return c->map.current && r->executing_task == task &&
         r->entities.user == r->readonly_entity_user && r->entities.validate == r->readonly_entity_validate &&

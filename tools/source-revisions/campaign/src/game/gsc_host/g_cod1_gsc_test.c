@@ -2657,6 +2657,7 @@ admit_program:
         readonlyContext.vehicle_current=G_Cod1VehicleThreadCurrent;
         readonlyContext.damage_trigger_current=G_Cod1DamageTriggerThreadCurrent;
         G_Cod1BindReadOnlyScriptModel(&readonlyContext);
+        G_Cod1BindReadOnlyBspReceivers(&readonlyContext);
         G_Cod1BindReadOnlySpawner(&readonlyContext);
         G_Cod1BindReadOnlyActor(&readonlyContext);
         gsc_session_bind_scan(gscTestSession,gscTestId,G_Cod1EntityHost(),&readonlyContext,1);

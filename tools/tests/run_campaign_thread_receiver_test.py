@@ -63,6 +63,11 @@ static int other(const GscEntityRef*r,uint64_t serial){return 0;}
 #define ScriptModelThreadCurrent other
 #define G_Cod1PlacedModelThreadCurrent other
 #define ScriptBrushThreadCurrent other
+typedef struct {
+ int (*turret_current)(const GscEntityRef*,uint64_t);
+ int (*touch_current)(const GscEntityRef*,uint64_t);
+ int (*placed_model_current)(const GscEntityRef*,uint64_t);
+} GscReadOnlyContext;
 @CALLS@
 static void setup(unsigned generation,int kind){
  live=(GscEntityRef){UINT64_C(0x1234567887654321),7,generation};
@@ -83,6 +88,12 @@ static int resolve(const GscEntityRef*r,GscEntityExecutionCertificate*c){
 }
 int main(void){
  int count=0;
+ GscReadOnlyContext context={0};
+ G_Cod1BindReadOnlyBspReceivers(NULL);
+ G_Cod1BindReadOnlyBspReceivers(&context);
+ assert(context.turret_current==ScriptThreadTurretCurrent&&
+        context.touch_current==G_Cod1TouchThreadCurrent&&
+        context.placed_model_current==G_Cod1PlacedModelThreadCurrent&&!checks);
  for(role=0;role<3;role++)for(unsigned i=0;i<512;i++){
   const int kind=i&1?2:14;
   setup(i==511?UINT32_MAX:i+1,kind);
@@ -134,6 +145,7 @@ def source():
         function(ROOT / "src/game/g_cod1_trigger_lookat.inc", "static int Cod1LookAtSame("),
         function(GAME / "g_trigger.c", "int G_Cod1SignThreadCurrent("),
         function(host / "g_cod1_script_thread_authority.inc", "static int ScriptThreadResolve("),
+        function(host / "g_cod1_script_thread_authority.inc", "void G_Cod1BindReadOnlyBspReceivers("),
     ]
     return CHECK.replace("@CALLS@", "\n".join(calls))
 

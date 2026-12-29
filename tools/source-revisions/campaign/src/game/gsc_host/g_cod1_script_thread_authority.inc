@@ -122,6 +122,14 @@ static int ScriptThreadResolve(void *user,const GscEntityRef *input,
     }
     return ActorThreadResolve(NULL,&ref,out,error,size);
 }
+#ifdef GSC_READ_ONLY_BSP_RECEIVERS
+void G_Cod1BindReadOnlyBspReceivers(GscReadOnlyContext *context){
+    if(!context)return;
+    context->turret_current=ScriptThreadTurretCurrent;
+    context->touch_current=G_Cod1TouchThreadCurrent;
+    context->placed_model_current=G_Cod1PlacedModelThreadCurrent;
+}
+#endif
 const GscThreadEntityAuthorityHost *G_Cod1ScriptThreadAuthorityHost(void) {
     static const GscThreadEntityAuthorityHost host={NULL,ScriptThreadResolve};
     return &host;
