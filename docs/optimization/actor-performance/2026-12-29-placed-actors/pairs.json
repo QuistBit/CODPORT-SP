@@ -1,0 +1,1162 @@
+{
+  "windows": "x86",
+  "fixedtime": 25,
+  "step": 50,
+  "width": 640,
+  "height": 480,
+  "renderer": "llvmpipe",
+  "pcm": true,
+  "executor": "Results",
+  "A": "e51c45746aaba349bd98f2b663d59f9bfbd3ebe3",
+  "B": "f6259317c0b094a6a27e98c4692584a6caa858da",
+  "compiler": {
+    "bytes": 1228,
+    "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+  },
+  "source_receipts": [
+    {
+      "bytes": 417947,
+      "sha256": "398a66976d60853f3892a4afd38b96875f3c1f7f87b48e7821db521ab81a0b24"
+    },
+    {
+      "bytes": 417947,
+      "sha256": "ba5bb39ab119022a754b6bd0872debf96117f368f150497c6064433aea4bc4a4"
+    }
+  ],
+  "units": 174,
+  "dependencies": 5725,
+  "changed_inputs": [
+    "src/game/cod1_gsc/gsc_fixture.h",
+    "src/game/cod1_gsc/gsc_vm_state.inc",
+    "src/game/g_cod1_actor_thread_authority.h",
+    "src/game/gsc_host/g_cod1_gsc_test.c",
+    "src/game/gsc_host/g_cod1_script_thread_authority.inc"
+  ],
+  "changed_units": [
+    "game/g_active",
+    "game/g_client",
+    "game/g_cmds",
+    "game/g_cod1_author_fog",
+    "game/g_cod1_entity_host",
+    "game/g_cod1_gsc_test",
+    "game/g_combat",
+    "game/g_items",
+    "game/g_main",
+    "game/g_misc",
+    "game/g_missile",
+    "game/g_mover",
+    "game/g_save",
+    "game/g_spawn",
+    "game/g_trigger",
+    "game/g_utils",
+    "game/g_weapon",
+    "game/gsc_fixture",
+    "game/gsc_native_imports",
+    "game/gsc_session"
+  ],
+  "modules": [
+    {
+      "server": "1d3e2794c5c99fe679a533241e35473dc5efd448aeff0a01c2fb8c892a485c50",
+      "client": "dd63480e2ae1a567994fa26a7a1baa1896d6940efb862b51bbd9c04d814e10ec",
+      "game": "c965ad77957b7af050c88e112fc937670bc6f236c5a6304318c2599ce2b5bc4b"
+    },
+    {
+      "server": "1d3e2794c5c99fe679a533241e35473dc5efd448aeff0a01c2fb8c892a485c50",
+      "client": "dd63480e2ae1a567994fa26a7a1baa1896d6940efb862b51bbd9c04d814e10ec",
+      "game": "1b7d8b61ee4cac41ef1bf88179f865d49433468ffa4fcdd97672765d1f65c115"
+    }
+  ],
+  "pairs": {
+    "redsquare": {
+      "A": "e51c45746aaba349bd98f2b663d59f9bfbd3ebe3",
+      "B": "f6259317c0b094a6a27e98c4692584a6caa858da",
+      "order": [
+        "AB",
+        "BA",
+        "BA",
+        "AB"
+      ],
+      "matched_rows": 95,
+      "logical_sha256": "fff1f2e06da106e4370c95d16b306b79c5c4e7dea31fade0f9aab7764fb4d61d",
+      "arguments": "0d8bde925181f96283eef89408f106e8e26e514a728a0a7b3c9d46a51342003e",
+      "terminal": "[GSC R77] frame failed: line 373: actor animation host refused or changed command: slot=192 generation=1 method=7 ordinal=2044 notify= precision=53 rounding=0  [animscripts/look::SetLookAnims/8738] [animscripts/look::lookAtTarget/8648]",
+      "summary": {
+        "main_ms": {
+          "before": [
+            14162.0694,
+            14256.850999999999,
+            13054.5981,
+            14229.3647
+          ],
+          "after": [
+            361.46180000000004,
+            367.62789999999995,
+            349.8968,
+            455.5603000000001
+          ],
+          "median_before": 14195.71705,
+          "median_after": 364.54485,
+          "ratio": 38.94093429107557,
+          "delta_ms": -13831.172199999999,
+          "delta_pct": -97.43200819855733,
+          "paired_median_pct": -97.37056882544624,
+          "faster": 4
+        },
+        "init_ms": {
+          "before": [
+            3273.4843,
+            3624.9947,
+            3019.409,
+            3093.2639
+          ],
+          "after": [
+            3389.8487,
+            3170.9301,
+            3176.0685,
+            3309.4294
+          ],
+          "median_before": 3183.3741,
+          "median_after": 3242.74895,
+          "ratio": 0.9816899640041514,
+          "delta_ms": 59.37485000000015,
+          "delta_pct": 1.8651546483336778,
+          "paired_median_pct": 4.371586317761422,
+          "faster": 1
+        },
+        "gsc_tick_ms": {
+          "before": [
+            18039.309,
+            18518.7392,
+            16653.6457,
+            17889.5377
+          ],
+          "after": [
+            4287.674099999999,
+            4204.9074,
+            4054.7837999999997,
+            4353.6221
+          ],
+          "median_before": 17964.42335,
+          "median_after": 4246.29075,
+          "ratio": 4.230615473045504,
+          "delta_ms": -13718.1326,
+          "delta_pct": -76.36277732232357,
+          "paired_median_pct": -75.94767974146038,
+          "faster": 4
+        }
+      },
+      "runs": [
+        {
+          "revision": "e51c45746aaba349bd98f2b663d59f9bfbd3ebe3",
+          "scene": "redsquare",
+          "start": [
+            700
+          ],
+          "last": [
+            700
+          ],
+          "ticks": 1,
+          "god": 0,
+          "ui": 1,
+          "entry": 1,
+          "pcm": 1,
+          "stack": false,
+          "ok": false,
+          "log": {
+            "bytes": 394347,
+            "sha256": "85ec03a97a62a0f6ceb34b9603d38d7eed8f32f405c6ddb576ffee9308a2b991"
+          },
+          "timing": {
+            "kernel_ms": 1875.0,
+            "user_ms": 38390.625,
+            "elapsed_ms": 41767.3259
+          },
+          "unchanged": true,
+          "owned_child_reaped": true,
+          "aborted": true,
+          "exit": 1,
+          "trace": {
+            "bytes": 19197,
+            "sha256": "a4d766362c4f965a8617be731c5a76746e1cdb09f9c3b71978c595f1b6a5c1c7"
+          },
+          "first_tick": [
+            700,
+            18039.309
+          ],
+          "placed": 27,
+          "main_ms": 14162.0694,
+          "init_ms": 3273.4843,
+          "run": "redsquare15"
+        },
+        {
+          "revision": "f6259317c0b094a6a27e98c4692584a6caa858da",
+          "scene": "redsquare",
+          "start": [
+            700
+          ],
+          "last": [
+            700
+          ],
+          "ticks": 1,
+          "god": 0,
+          "ui": 1,
+          "entry": 1,
+          "pcm": 1,
+          "stack": false,
+          "ok": false,
+          "log": {
+            "bytes": 386223,
+            "sha256": "b7bacdaef2fc7ed063fe59a0bbd3901cc7c4c6a1e8aa8d701d805b28b0989303"
+          },
+          "timing": {
+            "kernel_ms": 1734.375,
+            "user_ms": 24140.625,
+            "elapsed_ms": 27135.4263
+          },
+          "unchanged": true,
+          "owned_child_reaped": true,
+          "aborted": true,
+          "exit": 1,
+          "trace": {
+            "bytes": 19193,
+            "sha256": "d7511169f59ee2536cf6aebab8ea19fff8862b23285926ab22b3a510f659f4c1"
+          },
+          "first_tick": [
+            700,
+            4287.674099999999
+          ],
+          "placed": 27,
+          "main_ms": 361.46180000000004,
+          "init_ms": 3389.8487,
+          "run": "redsquare16"
+        },
+        {
+          "revision": "f6259317c0b094a6a27e98c4692584a6caa858da",
+          "scene": "redsquare",
+          "start": [
+            700
+          ],
+          "last": [
+            700
+          ],
+          "ticks": 1,
+          "god": 0,
+          "ui": 1,
+          "entry": 1,
+          "pcm": 1,
+          "stack": false,
+          "ok": false,
+          "log": {
+            "bytes": 393761,
+            "sha256": "a7a05fadad01046748f1bab7daa40f99499f4adf5c4960e6130299ea72c5d00d"
+          },
+          "timing": {
+            "kernel_ms": 1937.5,
+            "user_ms": 25656.25,
+            "elapsed_ms": 28227.9388
+          },
+          "unchanged": true,
+          "owned_child_reaped": true,
+          "aborted": true,
+          "exit": 1,
+          "trace": {
+            "bytes": 19192,
+            "sha256": "6da3efeba4dcd95736df9eed3eddd069e82d79ed050fcc554379e02a958c9a4c"
+          },
+          "first_tick": [
+            700,
+            4204.9074
+          ],
+          "placed": 27,
+          "main_ms": 367.62789999999995,
+          "init_ms": 3170.9301,
+          "run": "redsquare17"
+        },
+        {
+          "revision": "e51c45746aaba349bd98f2b663d59f9bfbd3ebe3",
+          "scene": "redsquare",
+          "start": [
+            700
+          ],
+          "last": [
+            700
+          ],
+          "ticks": 1,
+          "god": 0,
+          "ui": 1,
+          "entry": 1,
+          "pcm": 1,
+          "stack": false,
+          "ok": false,
+          "log": {
+            "bytes": 393742,
+            "sha256": "817b8d49f83ab2051b60086b3f4c5feed625d10d4cd8ca3027f32bb800c805b5"
+          },
+          "timing": {
+            "kernel_ms": 2343.75,
+            "user_ms": 40781.25,
+            "elapsed_ms": 44584.9165
+          },
+          "unchanged": true,
+          "owned_child_reaped": true,
+          "aborted": true,
+          "exit": 1,
+          "trace": {
+            "bytes": 19174,
+            "sha256": "39a43e8428a8b6c697dfc57e4dc56c599ee98a03d5bc5cf83f91cc96076f9c5d"
+          },
+          "first_tick": [
+            700,
+            18518.7392
+          ],
+          "placed": 27,
+          "main_ms": 14256.850999999999,
+          "init_ms": 3624.9947,
+          "run": "redsquare18"
+        },
+        {
+          "revision": "f6259317c0b094a6a27e98c4692584a6caa858da",
+          "scene": "redsquare",
+          "start": [
+            700
+          ],
+          "last": [
+            700
+          ],
+          "ticks": 1,
+          "god": 0,
+          "ui": 1,
+          "entry": 1,
+          "pcm": 1,
+          "stack": false,
+          "ok": false,
+          "log": {
+            "bytes": 393453,
+            "sha256": "7e3487d9cdc32d90f6549ad857f65373be207c6ada7bf0c998db7010b0ec7933"
+          },
+          "timing": {
+            "kernel_ms": 2015.625,
+            "user_ms": 24656.25,
+            "elapsed_ms": 27049.1324
+          },
+          "unchanged": true,
+          "owned_child_reaped": true,
+          "aborted": true,
+          "exit": 1,
+          "trace": {
+            "bytes": 19127,
+            "sha256": "01d27e9b1b81064234d3022a208713c426ee916898cb6b30d9878d62e231353a"
+          },
+          "first_tick": [
+            700,
+            4054.7837999999997
+          ],
+          "placed": 27,
+          "main_ms": 349.8968,
+          "init_ms": 3176.0685,
+          "run": "redsquare19"
+        },
+        {
+          "revision": "e51c45746aaba349bd98f2b663d59f9bfbd3ebe3",
+          "scene": "redsquare",
+          "start": [
+            700
+          ],
+          "last": [
+            700
+          ],
+          "ticks": 1,
+          "god": 0,
+          "ui": 1,
+          "entry": 1,
+          "pcm": 1,
+          "stack": false,
+          "ok": false,
+          "log": {
+            "bytes": 393706,
+            "sha256": "175734a27e51381f30ce5edf51d2e4faacfb1c2430f09862dcd039a064eff141"
+          },
+          "timing": {
+            "kernel_ms": 1968.75,
+            "user_ms": 37250.0,
+            "elapsed_ms": 40631.7342
+          },
+          "unchanged": true,
+          "owned_child_reaped": true,
+          "aborted": true,
+          "exit": 1,
+          "trace": {
+            "bytes": 19151,
+            "sha256": "4248f66b1d063ecb2f06fd7356dee0046e932b2fc3310cbeb8b24c39b39481a8"
+          },
+          "first_tick": [
+            700,
+            16653.6457
+          ],
+          "placed": 27,
+          "main_ms": 13054.5981,
+          "init_ms": 3019.409,
+          "run": "redsquare20"
+        },
+        {
+          "revision": "e51c45746aaba349bd98f2b663d59f9bfbd3ebe3",
+          "scene": "redsquare",
+          "start": [
+            700
+          ],
+          "last": [
+            700
+          ],
+          "ticks": 1,
+          "god": 0,
+          "ui": 1,
+          "entry": 1,
+          "pcm": 1,
+          "stack": false,
+          "ok": false,
+          "log": {
+            "bytes": 393767,
+            "sha256": "4f6ae684a852fa367b6a6d7a01c0a2894b12ba4a8d0a9ecdd7776a57b8ed9cf2"
+          },
+          "timing": {
+            "kernel_ms": 2140.625,
+            "user_ms": 37687.5,
+            "elapsed_ms": 41301.239
+          },
+          "unchanged": true,
+          "owned_child_reaped": true,
+          "aborted": true,
+          "exit": 1,
+          "trace": {
+            "bytes": 19166,
+            "sha256": "1578241cb003ee5eed6b57abd52740b9fba7c38cd7385577e5a74ad30edf2ed5"
+          },
+          "first_tick": [
+            700,
+            17889.5377
+          ],
+          "placed": 27,
+          "main_ms": 14229.3647,
+          "init_ms": 3093.2639,
+          "run": "redsquare21"
+        },
+        {
+          "revision": "f6259317c0b094a6a27e98c4692584a6caa858da",
+          "scene": "redsquare",
+          "start": [
+            700
+          ],
+          "last": [
+            700
+          ],
+          "ticks": 1,
+          "god": 0,
+          "ui": 1,
+          "entry": 1,
+          "pcm": 1,
+          "stack": false,
+          "ok": false,
+          "log": {
+            "bytes": 393799,
+            "sha256": "d78ad068f9fa18619157a877a1a4cf14f18fa6d28e5108ff905f338658814ad9"
+          },
+          "timing": {
+            "kernel_ms": 1890.625,
+            "user_ms": 25421.875,
+            "elapsed_ms": 28226.695
+          },
+          "unchanged": true,
+          "owned_child_reaped": true,
+          "aborted": true,
+          "exit": 1,
+          "trace": {
+            "bytes": 19154,
+            "sha256": "5498766fe1dfb0f9afbc7b4c212d7b824454d1647240a36e3b4c22ff6e29d5ca"
+          },
+          "first_tick": [
+            700,
+            4353.6221
+          ],
+          "placed": 27,
+          "main_ms": 455.5603000000001,
+          "init_ms": 3309.4294,
+          "run": "redsquare22"
+        }
+      ]
+    },
+    "carride": {
+      "A": "e51c45746aaba349bd98f2b663d59f9bfbd3ebe3",
+      "B": "f6259317c0b094a6a27e98c4692584a6caa858da",
+      "order": [
+        "AB",
+        "BA",
+        "BA",
+        "AB"
+      ],
+      "matched_rows": 32,
+      "logical_sha256": "b6c468a1c2326bb104439e4b7c33998fc5db3f8ddcd5c5ca818eab59b154c3a5",
+      "arguments": "fce018993033dcc70593e5c8a526e20b3bf2697faae4a6565bffe96d43dbc24a",
+      "terminal": "[GSC R77] start failed: line 99: R243 thread target authority refused: no owned allocation; caller=maps/carride::main slot=196 generation=1 [maps/carride::main/3498]",
+      "summary": {
+        "main_ms": {
+          "before": [
+            645.8003,
+            646.9684,
+            712.8199,
+            884.786
+          ],
+          "after": [
+            315.3133,
+            358.67359999999996,
+            322.23109999999997,
+            306.31269999999995
+          ],
+          "median_before": 679.89415,
+          "median_after": 318.7722,
+          "ratio": 2.132852707983946,
+          "delta_ms": -361.12194999999997,
+          "delta_pct": -53.114437004642554,
+          "paired_median_pct": -52.984838458025266,
+          "faster": 4
+        },
+        "init_ms": {
+          "before": [
+            79.769,
+            81.7462,
+            109.8996,
+            85.1309
+          ],
+          "after": [
+            84.5921,
+            83.4415,
+            98.0393,
+            102.5753
+          ],
+          "median_before": 83.43854999999999,
+          "median_after": 91.31569999999999,
+          "ratio": 0.9137371777251886,
+          "delta_ms": 7.87715,
+          "delta_pct": 9.440660222403196,
+          "paired_median_pct": 4.060095828107279,
+          "faster": 1
+        }
+      },
+      "runs": [
+        {
+          "revision": "e51c45746aaba349bd98f2b663d59f9bfbd3ebe3",
+          "scene": "carride",
+          "start": [],
+          "last": [],
+          "ticks": 0,
+          "god": 0,
+          "ui": 0,
+          "entry": 0,
+          "pcm": 1,
+          "stack": false,
+          "ok": false,
+          "log": {
+            "bytes": 303724,
+            "sha256": "b08c50e6058d3b6b19752e5c4e4492b6ac2592f4bde2a7f4745f339a82cfc59c"
+          },
+          "timing": {
+            "kernel_ms": 1890.625,
+            "user_ms": 20359.375,
+            "elapsed_ms": 22582.3633
+          },
+          "unchanged": true,
+          "owned_child_reaped": true,
+          "aborted": true,
+          "exit": 1,
+          "trace": {
+            "bytes": 6324,
+            "sha256": "4904ef6cdd5ecaa0842824982b37a812c51d665fec8915f21b35f1dedceb6d23"
+          },
+          "first_tick": null,
+          "placed": 6,
+          "main_ms": 645.8003,
+          "init_ms": 79.769,
+          "run": "carride6"
+        },
+        {
+          "revision": "f6259317c0b094a6a27e98c4692584a6caa858da",
+          "scene": "carride",
+          "start": [],
+          "last": [],
+          "ticks": 0,
+          "god": 0,
+          "ui": 0,
+          "entry": 0,
+          "pcm": 1,
+          "stack": false,
+          "ok": false,
+          "log": {
+            "bytes": 303052,
+            "sha256": "bd853acdd1ba88b75183439625d0f29824b11a4db0df37a364a240449b2a6b57"
+          },
+          "timing": {
+            "kernel_ms": 1750.0,
+            "user_ms": 20609.375,
+            "elapsed_ms": 22549.2998
+          },
+          "unchanged": true,
+          "owned_child_reaped": true,
+          "aborted": true,
+          "exit": 1,
+          "trace": {
+            "bytes": 6320,
+            "sha256": "24967c4274be6dff20702fdb883c037649d025c1868ff7484936953496ee1448"
+          },
+          "first_tick": null,
+          "placed": 6,
+          "main_ms": 315.3133,
+          "init_ms": 84.5921,
+          "run": "carride7"
+        },
+        {
+          "revision": "f6259317c0b094a6a27e98c4692584a6caa858da",
+          "scene": "carride",
+          "start": [],
+          "last": [],
+          "ticks": 0,
+          "god": 0,
+          "ui": 0,
+          "entry": 0,
+          "pcm": 1,
+          "stack": false,
+          "ok": false,
+          "log": {
+            "bytes": 303113,
+            "sha256": "a39cea678258e9e7f86f65eecc6ea0d9d549d2d686f7d83709e64f7040295062"
+          },
+          "timing": {
+            "kernel_ms": 1812.5,
+            "user_ms": 22453.125,
+            "elapsed_ms": 24254.2263
+          },
+          "unchanged": true,
+          "owned_child_reaped": true,
+          "aborted": true,
+          "exit": 1,
+          "trace": {
+            "bytes": 6320,
+            "sha256": "b4901892f51dcee0713c275ce441b7558679543eaf5ce0757d02882ac59c82e4"
+          },
+          "first_tick": null,
+          "placed": 6,
+          "main_ms": 358.67359999999996,
+          "init_ms": 83.4415,
+          "run": "carride8"
+        },
+        {
+          "revision": "e51c45746aaba349bd98f2b663d59f9bfbd3ebe3",
+          "scene": "carride",
+          "start": [],
+          "last": [],
+          "ticks": 0,
+          "god": 0,
+          "ui": 0,
+          "entry": 0,
+          "pcm": 1,
+          "stack": false,
+          "ok": false,
+          "log": {
+            "bytes": 303078,
+            "sha256": "999081f6f975cb4616867403ddc8d65cf7c244ed31d8043226757f4f71a40e3e"
+          },
+          "timing": {
+            "kernel_ms": 1843.75,
+            "user_ms": 21453.125,
+            "elapsed_ms": 23728.8461
+          },
+          "unchanged": true,
+          "owned_child_reaped": true,
+          "aborted": true,
+          "exit": 1,
+          "trace": {
+            "bytes": 6328,
+            "sha256": "4e8155e93ae58015a94dc817199d417d39e3bee14dc07d2449d8ab39acf184cc"
+          },
+          "first_tick": null,
+          "placed": 6,
+          "main_ms": 646.9684,
+          "init_ms": 81.7462,
+          "run": "carride9"
+        },
+        {
+          "revision": "f6259317c0b094a6a27e98c4692584a6caa858da",
+          "scene": "carride",
+          "start": [],
+          "last": [],
+          "ticks": 0,
+          "god": 0,
+          "ui": 0,
+          "entry": 0,
+          "pcm": 1,
+          "stack": false,
+          "ok": false,
+          "log": {
+            "bytes": 295663,
+            "sha256": "d50c2b13053c464a91ac707847e7a97bc817403550d135c78aa22f0a3578a338"
+          },
+          "timing": {
+            "kernel_ms": 1687.5,
+            "user_ms": 21171.875,
+            "elapsed_ms": 23141.7971
+          },
+          "unchanged": true,
+          "owned_child_reaped": true,
+          "aborted": true,
+          "exit": 1,
+          "trace": {
+            "bytes": 6343,
+            "sha256": "fc2f414ecc0e65d894596b076af624af9b8d04ab2ad6b473bc63a31e652f26df"
+          },
+          "first_tick": null,
+          "placed": 6,
+          "main_ms": 322.23109999999997,
+          "init_ms": 98.0393,
+          "run": "carride10"
+        },
+        {
+          "revision": "e51c45746aaba349bd98f2b663d59f9bfbd3ebe3",
+          "scene": "carride",
+          "start": [],
+          "last": [],
+          "ticks": 0,
+          "god": 0,
+          "ui": 0,
+          "entry": 0,
+          "pcm": 1,
+          "stack": false,
+          "ok": false,
+          "log": {
+            "bytes": 303153,
+            "sha256": "4a73fc6877e0d0e889f86ff497f61b641199f0355a4db656fb8dc6bbbb5e71f1"
+          },
+          "timing": {
+            "kernel_ms": 1625.0,
+            "user_ms": 21515.625,
+            "elapsed_ms": 23724.5967
+          },
+          "unchanged": true,
+          "owned_child_reaped": true,
+          "aborted": true,
+          "exit": 1,
+          "trace": {
+            "bytes": 6341,
+            "sha256": "60dd9eae08ef30d18914a0ed2b13f02e211f31643029fca563add159f2157aa0"
+          },
+          "first_tick": null,
+          "placed": 6,
+          "main_ms": 712.8199,
+          "init_ms": 109.8996,
+          "run": "carride11"
+        },
+        {
+          "revision": "e51c45746aaba349bd98f2b663d59f9bfbd3ebe3",
+          "scene": "carride",
+          "start": [],
+          "last": [],
+          "ticks": 0,
+          "god": 0,
+          "ui": 0,
+          "entry": 0,
+          "pcm": 1,
+          "stack": false,
+          "ok": false,
+          "log": {
+            "bytes": 295508,
+            "sha256": "47f0d15d89298511113591f7d201c1c30360ee5813972b718182109e41e06cd4"
+          },
+          "timing": {
+            "kernel_ms": 1609.375,
+            "user_ms": 21078.125,
+            "elapsed_ms": 23752.1384
+          },
+          "unchanged": true,
+          "owned_child_reaped": true,
+          "aborted": true,
+          "exit": 1,
+          "trace": {
+            "bytes": 6320,
+            "sha256": "297dad23697372ef3ffcc567940a491e47c776222084b08075323fc596027338"
+          },
+          "first_tick": null,
+          "placed": 6,
+          "main_ms": 884.786,
+          "init_ms": 85.1309,
+          "run": "carride12"
+        },
+        {
+          "revision": "f6259317c0b094a6a27e98c4692584a6caa858da",
+          "scene": "carride",
+          "start": [],
+          "last": [],
+          "ticks": 0,
+          "god": 0,
+          "ui": 0,
+          "entry": 0,
+          "pcm": 1,
+          "stack": false,
+          "ok": false,
+          "log": {
+            "bytes": 303057,
+            "sha256": "d66cbf38e7d77cacb9eace29b888306555fa5c76fe68b97c92c82130ba32c7fc"
+          },
+          "timing": {
+            "kernel_ms": 1609.375,
+            "user_ms": 21078.125,
+            "elapsed_ms": 23120.3509
+          },
+          "unchanged": true,
+          "owned_child_reaped": true,
+          "aborted": true,
+          "exit": 1,
+          "trace": {
+            "bytes": 6326,
+            "sha256": "4f4643d119e6fe604ede1df4bc7266f3b0b00b654a9f97bd77d999a120461890"
+          },
+          "first_tick": null,
+          "placed": 6,
+          "main_ms": 306.31269999999995,
+          "init_ms": 102.5753,
+          "run": "carride13"
+        }
+      ]
+    },
+    "redsquare_seed2003": {
+      "A": "e51c45746aaba349bd98f2b663d59f9bfbd3ebe3",
+      "B": "f6259317c0b094a6a27e98c4692584a6caa858da",
+      "order": [
+        "AB"
+      ],
+      "matched_rows": 95,
+      "logical_sha256": "fff1f2e06da106e4370c95d16b306b79c5c4e7dea31fade0f9aab7764fb4d61d",
+      "arguments": "f46268fc42a62907cde9dd5b8348aae8f5b88f9c10859c858c9b561914211bed",
+      "terminal": "[GSC R77] frame failed: line 373: actor animation host refused or changed command: slot=192 generation=1 method=7 ordinal=2044 notify= precision=53 rounding=0  [animscripts/look::SetLookAnims/8738] [animscripts/look::lookAtTarget/8648]",
+      "summary": {
+        "main_ms": {
+          "before": [
+            13544.8384
+          ],
+          "after": [
+            362.16899999999987
+          ],
+          "median_before": 13544.8384,
+          "median_after": 362.16899999999987,
+          "ratio": 37.39922080575644,
+          "delta_ms": -13182.6694,
+          "delta_pct": -97.3261475013242,
+          "paired_median_pct": -97.3261475013242,
+          "faster": 1
+        },
+        "init_ms": {
+          "before": [
+            3086.6981
+          ],
+          "after": [
+            3135.2856
+          ],
+          "median_before": 3086.6981,
+          "median_after": 3135.2856,
+          "ratio": 0.984503006679838,
+          "delta_ms": 48.58750000000009,
+          "delta_pct": 1.5740930413635335,
+          "paired_median_pct": 1.5740930413635335,
+          "faster": 0
+        },
+        "gsc_tick_ms": {
+          "before": [
+            17260.5898
+          ],
+          "after": [
+            4055.672
+          ],
+          "median_before": 17260.5898,
+          "median_after": 4055.672,
+          "ratio": 4.255913643904143,
+          "delta_ms": -13204.917800000001,
+          "delta_pct": -76.50328263985512,
+          "paired_median_pct": -76.50328263985512,
+          "faster": 1
+        }
+      },
+      "runs": [
+        {
+          "revision": "e51c45746aaba349bd98f2b663d59f9bfbd3ebe3",
+          "scene": "redsquare",
+          "start": [
+            700
+          ],
+          "last": [
+            700
+          ],
+          "ticks": 1,
+          "god": 0,
+          "ui": 1,
+          "entry": 1,
+          "pcm": 1,
+          "stack": false,
+          "ok": false,
+          "log": {
+            "bytes": 393450,
+            "sha256": "7f1ffef7f70178d0eed2c6abc765513f679985aa2fb096f04ceb378a4151f5f0"
+          },
+          "timing": {
+            "kernel_ms": 1953.125,
+            "user_ms": 37468.75,
+            "elapsed_ms": 40667.0728
+          },
+          "unchanged": true,
+          "owned_child_reaped": true,
+          "aborted": true,
+          "exit": 1,
+          "trace": {
+            "bytes": 19161,
+            "sha256": "620c32a2585f066ba44f54ac722d62e01f88b2304decaf44498fd09ec4271265"
+          },
+          "first_tick": [
+            700,
+            17260.5898
+          ],
+          "placed": 27,
+          "main_ms": 13544.8384,
+          "init_ms": 3086.6981,
+          "run": "redsquare25"
+        },
+        {
+          "revision": "f6259317c0b094a6a27e98c4692584a6caa858da",
+          "scene": "redsquare",
+          "start": [
+            700
+          ],
+          "last": [
+            700
+          ],
+          "ticks": 1,
+          "god": 0,
+          "ui": 1,
+          "entry": 1,
+          "pcm": 1,
+          "stack": false,
+          "ok": false,
+          "log": {
+            "bytes": 394400,
+            "sha256": "b64f36deafdced61fab7f6aff3adec9b225b9ff61354089c58009c754ef76bfd"
+          },
+          "timing": {
+            "kernel_ms": 2109.375,
+            "user_ms": 24515.625,
+            "elapsed_ms": 27096.2577
+          },
+          "unchanged": true,
+          "owned_child_reaped": true,
+          "aborted": true,
+          "exit": 1,
+          "trace": {
+            "bytes": 19130,
+            "sha256": "be3fa3ce07ce8633885e0eb936ed0e04357fbb889c3158796d5aaccb304fc83a"
+          },
+          "first_tick": [
+            700,
+            4055.672
+          ],
+          "placed": 27,
+          "main_ms": 362.16899999999987,
+          "init_ms": 3135.2856,
+          "run": "redsquare26"
+        }
+      ]
+    },
+    "carride_seed2003": {
+      "A": "e51c45746aaba349bd98f2b663d59f9bfbd3ebe3",
+      "B": "f6259317c0b094a6a27e98c4692584a6caa858da",
+      "order": [
+        "BA",
+        "AB"
+      ],
+      "matched_rows": 32,
+      "logical_sha256": "b6c468a1c2326bb104439e4b7c33998fc5db3f8ddcd5c5ca818eab59b154c3a5",
+      "arguments": "96f4557dc292b61195124ea7661797eab039cdde0cbd86df2fbe7c5727314957",
+      "terminal": "[GSC R77] start failed: line 99: R243 thread target authority refused: no owned allocation; caller=maps/carride::main slot=196 generation=1 [maps/carride::main/3498]",
+      "summary": {
+        "main_ms": {
+          "before": [
+            768.2723,
+            792.6419999999999
+          ],
+          "after": [
+            290.7038,
+            353.5989
+          ],
+          "median_before": 780.45715,
+          "median_after": 322.15135,
+          "ratio": 2.4226412523182037,
+          "delta_ms": -458.3058,
+          "delta_pct": -58.72273705225201,
+          "paired_median_pct": -58.77559709332239,
+          "faster": 2
+        },
+        "init_ms": {
+          "before": [
+            120.7706,
+            100.8423
+          ],
+          "after": [
+            100.8734,
+            79.7002
+          ],
+          "median_before": 110.80645,
+          "median_after": 90.2868,
+          "ratio": 1.2272718714142046,
+          "delta_ms": -20.51965,
+          "delta_pct": -18.518461696047474,
+          "paired_median_pct": -18.72035463809726,
+          "faster": 2
+        }
+      },
+      "runs": [
+        {
+          "revision": "f6259317c0b094a6a27e98c4692584a6caa858da",
+          "scene": "carride",
+          "start": [],
+          "last": [],
+          "ticks": 0,
+          "god": 0,
+          "ui": 0,
+          "entry": 0,
+          "pcm": 1,
+          "stack": false,
+          "ok": false,
+          "log": {
+            "bytes": 303107,
+            "sha256": "034f3d515dce2bc25e8658efe4326574cdd7247f6ec26ad42af1fdeb83d42c7e"
+          },
+          "timing": {
+            "kernel_ms": 1562.5,
+            "user_ms": 20875.0,
+            "elapsed_ms": 23190.6998
+          },
+          "unchanged": true,
+          "owned_child_reaped": true,
+          "aborted": true,
+          "exit": 1,
+          "trace": {
+            "bytes": 6338,
+            "sha256": "5eb04f60dc1262ee27178d04dd4f7d7f21283ed6d6873fa4a9b2b5198c952205"
+          },
+          "first_tick": null,
+          "placed": 6,
+          "main_ms": 290.7038,
+          "init_ms": 100.8734,
+          "run": "carride14"
+        },
+        {
+          "revision": "e51c45746aaba349bd98f2b663d59f9bfbd3ebe3",
+          "scene": "carride",
+          "start": [],
+          "last": [],
+          "ticks": 0,
+          "god": 0,
+          "ui": 0,
+          "entry": 0,
+          "pcm": 1,
+          "stack": false,
+          "ok": false,
+          "log": {
+            "bytes": 295562,
+            "sha256": "48366b44e4dafc6888499ef81c99fe4de6c3a0b643ecc4e532167b1c087d0000"
+          },
+          "timing": {
+            "kernel_ms": 1750.0,
+            "user_ms": 21109.375,
+            "elapsed_ms": 23137.7644
+          },
+          "unchanged": true,
+          "owned_child_reaped": true,
+          "aborted": true,
+          "exit": 1,
+          "trace": {
+            "bytes": 6344,
+            "sha256": "15e9402ad885fc46e1f6999f633db9ca8aa1777ba29125d48f8668a357c81ebd"
+          },
+          "first_tick": null,
+          "placed": 6,
+          "main_ms": 768.2723,
+          "init_ms": 120.7706,
+          "run": "carride15"
+        },
+        {
+          "revision": "e51c45746aaba349bd98f2b663d59f9bfbd3ebe3",
+          "scene": "carride",
+          "start": [],
+          "last": [],
+          "ticks": 0,
+          "god": 0,
+          "ui": 0,
+          "entry": 0,
+          "pcm": 1,
+          "stack": false,
+          "ok": false,
+          "log": {
+            "bytes": 303110,
+            "sha256": "0be2d6ee8341361ba57f4fbc423260f3fdd021830db13b7819c9bf36ea0288c3"
+          },
+          "timing": {
+            "kernel_ms": 1968.75,
+            "user_ms": 22312.5,
+            "elapsed_ms": 24812.036
+          },
+          "unchanged": true,
+          "owned_child_reaped": true,
+          "aborted": true,
+          "exit": 1,
+          "trace": {
+            "bytes": 6356,
+            "sha256": "fa39293910e35ba3657f7b117e887036aaceba308a51a36a8c22dad7e3197847"
+          },
+          "first_tick": null,
+          "placed": 6,
+          "main_ms": 792.6419999999999,
+          "init_ms": 100.8423,
+          "run": "carride16"
+        },
+        {
+          "revision": "f6259317c0b094a6a27e98c4692584a6caa858da",
+          "scene": "carride",
+          "start": [],
+          "last": [],
+          "ticks": 0,
+          "god": 0,
+          "ui": 0,
+          "entry": 0,
+          "pcm": 1,
+          "stack": false,
+          "ok": false,
+          "log": {
+            "bytes": 303111,
+            "sha256": "4fbfac764131dbf28c02da00d7e4b86c7f897cfc874c3af5478e27fcf1d7133d"
+          },
+          "timing": {
+            "kernel_ms": 1953.125,
+            "user_ms": 22687.5,
+            "elapsed_ms": 25404.1728
+          },
+          "unchanged": true,
+          "owned_child_reaped": true,
+          "aborted": true,
+          "exit": 1,
+          "trace": {
+            "bytes": 6320,
+            "sha256": "ae5c30f15eeef097f92b43f5744115b7296de9bf8fcef09325635a432ff44218"
+          },
+          "first_tick": null,
+          "placed": 6,
+          "main_ms": 353.5989,
+          "init_ms": 79.7002,
+          "run": "carride17"
+        }
+      ]
+    }
+  }
+}

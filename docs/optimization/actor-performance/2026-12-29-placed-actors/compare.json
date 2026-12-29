@@ -1,0 +1,83 @@
+{
+  "same_invocation": true,
+  "same_other_modules": true,
+  "different_inputs": [
+    "src/game/cod1_gsc/gsc_vm_results.inc"
+  ],
+  "common_state": [
+    "animations",
+    "checks",
+    "classic_size",
+    "completed",
+    "cow",
+    "current",
+    "dead",
+    "event",
+    "expand",
+    "expression",
+    "first_serial",
+    "frame_bytes",
+    "frames",
+    "freq",
+    "held",
+    "last_serial",
+    "live",
+    "liveness",
+    "members",
+    "next_insertion",
+    "next_serial",
+    "pins",
+    "post",
+    "r237",
+    "readonly",
+    "ready",
+    "result_size",
+    "row",
+    "sleep",
+    "slots_size",
+    "stack_bytes",
+    "stack_checks",
+    "stage",
+    "suspended",
+    "task_bytes",
+    "task_capacity",
+    "task_size",
+    "tasks",
+    "threads",
+    "world"
+  ],
+  "before": "redsquare3",
+  "after": "redsquare5",
+  "same_prefix": 81,
+  "matched_prefix_before_growth": 79,
+  "end_ms": {
+    "before": 193032.0719,
+    "after": 3069.5319,
+    "delta": -189962.54,
+    "delta_pct": -98.40983321072669
+  },
+  "witness_ms": {
+    "before": 191658.1184,
+    "after": 2748.4529,
+    "delta": -188909.6655,
+    "delta_pct": -98.56596061625532
+  },
+  "span_bytes": {
+    "before": 1110940288672,
+    "after": 58867232240,
+    "delta": -1052073056432,
+    "delta_pct": -94.70113444977596
+  },
+  "peak_ms": {
+    "before": 69.9414,
+    "after": 10.3542,
+    "delta": -59.5872,
+    "delta_pct": -85.19589256148718
+  },
+  "result_bytes": {
+    "before": 1052073056432,
+    "after": 0,
+    "delta": -1052073056432,
+    "delta_pct": -100.0
+  }
+}
