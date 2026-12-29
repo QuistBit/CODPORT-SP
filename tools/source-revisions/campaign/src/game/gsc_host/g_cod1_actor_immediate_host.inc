@@ -225,14 +225,98 @@ static int ActorMapSelectTurret(C1ActorMapCommand*m){
  a->turretAnim11B4=q->animation[0].ordinal;
  return 1;
 }
-/* A Look waiter can wake in the trigger wave after INIT, before the
- * first movement selection. Authorize only its configured side groups
- * and ordinary gaze SetAnim poses. Check both the physical read and the
- * same INIT controller around current(). The map transaction still owns
- * the complete VM request, clip identities, rows and the single commit. */
-static int ActorMapInitLookReview(C1ActorMapCommand*m,C1MapSetReview*a,C1MapEyeRead*eye,
- C1MapClipRead*clip,int facial,int finish){
- if(!m||m->lease.actorIndex>=COD1_ACTOR_CAPACITY||!a||!eye||!clip)return 0;
+/* Side knobs belong to the configured Look groups. Before movement
+ * starts the receiver may have its INIT tree or an active scripted
+ * state 9. A closed facial SetAnim already has its own clock path. */
+static int ActorMapUnroutedLook(const C1ActorMapCommand*m){
+ const unsigned i=m->lease.actorIndex;
+ const GscActorAnimationRequest*q=m->q;
+ if(cod1Actors[i].mapPath.frame||cod1GenericActors[i].tick>=m->now)return 0;
+ if(cod1FaceFrames[i].frame)return q->method==GSC_ACTOR_ANIMATION_KNOB_ALL&&
+    cod1Actors[i].scriptedController.currentSource==4;
+ return q->method==GSC_ACTOR_ANIMATION_KNOB_ALL||
+    (q->method==GSC_ACTOR_ANIMATION_SET&&ActorMapFacialPose(q));
+}
+typedef struct C1MapLookBlend {
+ C1MapEyeRead eye;
+ const C1NormalRecord*source;
+ C1NormalRecord record;
+ cod1ActorScriptedController_t controller;
+ cod1ActorScriptedAux_t aux;
+ c1XAnimRow_t body;
+} C1MapLookBlend;
+/* A sparse insertion can relink an adjacent sibling or a shared parent.
+ * Preserve both clock banks and the registration on every named path.
+ * Concurrent dialogue has its own generation, distinct from the body. */
+static int ActorMapLookTracks(const C1GARecord*r,unsigned root,const C1ActorXAnimCommand*edit){
+ for(unsigned j=0;j<r->notify->nameCount;++j){
+  unsigned n=r->names[j].ordinal;
+  if(!n||n>=C1GA_COUNT||C1AGT14_Descendant(cod1GenericDefinitions,n,root))return 0;
+  if(!edit)continue;
+  for(;;n=cod1GenericDefinitions[n].parent){
+   const c1XAnimRow_t*old=C1XAnimGet(edit->tx.tree,n);
+   const c1XAnimRow_t*next=C1XAnimRead(&edit->tx,n);
+   if(!old||!next||next->generation!=old->generation||next->slot!=old->slot||
+      next->registrationGeneration!=old->registrationGeneration||
+      memcmp(&next->server,&old->server,sizeof(old->server))||
+      memcmp(&next->client,&old->client,sizeof(old->client))||
+      memcmp(&next->flag,&old->flag,sizeof(old->flag)))return 0;
+   if(!n)break;
+  }
+ }
+ return 1;
+}
+/* SELECT records the frame of the last source change. Many later UPDATEs
+ * can advance the scripted body without selecting a new MAIN. Bind that
+ * exact record at the preceding closed tick, never a locomotion receipt. */
+static int ActorMapScriptedLookOwner(const C1ActorMapCommand*m,C1MapLookBlend*saved,
+ unsigned root,const C1ActorXAnimCommand*edit){
+ const cod1ActorLease_t*l=&m->lease;
+ const unsigned i=l->actorIndex;
+ const cod1ActorRecord_t*a=cod1Actors+i;
+ const cod1ActorScriptedController_t*c=&a->scriptedController;
+ const cod1ActorScriptedAux_t*aux=&a->scriptedAux;
+ const C1NormalRecord*n=cod1NormalRecords[i];
+ const C1GARecord*r=cod1GenericActors+i;
+ const C1FaceFrame*f=cod1FaceFrames+i;
+ const c1XAnimTree_t*tree=&cod1ActorXAnim[i].tree;
+ const C1ActorPoseRead*p=m->triggerPose;
+ const c1XAnimRow_t*row;
+ C1MapEyeRead trigger={0};
+ if(!p||!p->frame||p->frame!=f->frame||f->open||f->done!=1||f->suppressed||
+    !ActorMapInitLookPrevious(l,f,m->now,1,&trigger)||
+    trigger.initInstance!=p->phase.instance||trigger.initGeneration!=p->phase.generation||
+    trigger.initSession!=p->phase.session||cod1MapTrees.projection[i].queued.selection||
+    cod1ControllerOperation.busy||cod1NormalOperation.busy||cod1NormalUpdate.busy||actorStop.busy||
+    !a->alive||!a->dobj.present||a->scriptStateBusy||a->mapPath.source||
+    !c->initialized||!c->entered||!c->initTask||!c->revision||c->invalid||c->force250||c->resumed4||
+    c->actorSerial!=l->serial||c->runtime!=f->runtime||c->catalog!=f->catalog||
+    c->currentSource!=4||!c->selectionSerial||!c->lastSelectionFrame||c->lastSelectionFrame>f->frame||
+    aux->actorSerial!=l->serial||!aux->revision||aux->prefix!=FRESH_PREFIX_UNUSED||
+    aux->record!=FRESH_AUX_OWNED||!EntityLinkScripted(a)||
+    !n||(edit&&n!=saved->source)||!n->present||!n->revision||n->clockSelection||n->created>n->updated||
+    n->updated!=f->tick||!n->value.firstUpdate||!C1ASR14_Record(&n->value)||
+    n->runtime!=r->runtime||n->catalog!=r->catalog||n->resources!=cod1ScriptedResources.revision||
+    memcmp(&n->lease,l,sizeof(*l))||n->mapSelection!=c->selectionSerial||n->mapIdentity!=f->identity||
+    !ActorMapScriptedStack(l,a,n->mapIdentity,n->mapRegistration)||!ActorMapLiveRecord(r,tree,n)||
+    !(row=C1XAnimGet(tree,n->value.clip))||
+    (edit&&(edit->tx.tree!=tree||edit->tx.revision!=tree->revision||edit->tx.failed))||
+    !ActorMapLookTracks(r,root,edit))return 0;
+ if(edit)return !memcmp(n,&saved->record,sizeof(*n))&&
+    !memcmp(c,&saved->controller,sizeof(*c))&&!memcmp(aux,&saved->aux,sizeof(*aux))&&
+    !memcmp(row,&saved->body,sizeof(*row));
+ saved->source=n;
+ memcpy(&saved->record,n,sizeof(*n));memcpy(&saved->controller,c,sizeof(*c));
+ memcpy(&saved->aux,aux,sizeof(*aux));memcpy(&saved->body,row,sizeof(*row));
+ return 1;
+}
+/* Both owners use the same validated request and the same sparse journal.
+ * Recheck the phase, pose, resources and registrations across current(). */
+static int ActorMapLookBlendReview(C1ActorMapCommand*m,C1MapSetReview*a,C1MapLookBlend*saved,
+ C1MapClipRead*clip,int facial,const C1ActorXAnimCommand*edit){
+ if(!m||m->lease.actorIndex>=COD1_ACTOR_CAPACITY||!a||!saved||!clip)return 0;
+ C1MapEyeRead*eye=&saved->eye;
+ const int finish=edit!=NULL;
  const unsigned i=m->lease.actorIndex;
  const GscActorAnimationRequest*q=m->q;
  const C1ActorPoseRead*p=m->triggerPose;
@@ -240,17 +324,17 @@ static int ActorMapInitLookReview(C1ActorMapCommand*m,C1MapSetReview*a,C1MapEyeR
  static const GscActorAnimationRequest empty={0};
  c1al14State_t look;
  unsigned n,root,used=facial?1:2;
- if(!q||m->lookNodes||q->now_ms!=m->now||!p||p->frame||!p->scripted||p->pendingMuzzle||
-    cod1Actors[i].mapPath.frame||cod1Actors[i].scriptedController.lastSelectionFrame||
+ if(!q||m->lookNodes||q->now_ms!=m->now||!p||!p->scripted||p->pendingMuzzle||
+    cod1Actors[i].mapPath.frame||(p->frame?facial:!!cod1Actors[i].scriptedController.lastSelectionFrame)||
     cod1Actors[i].turretMount.mounted||cod1ActorLookOperation.busy||
     memcmp(&p->header.lease,&m->lease,sizeof(m->lease))||
     memcmp(q->notify,empty.notify,sizeof(q->notify))||
     memcmp(q->animation+used,empty.animation+used,sizeof(q->animation)-used*sizeof(q->animation[0]))||
     !G_Cod1ActorReserveSettled()||!ActorMapCommandCurrent(m,q,&m->lease,m->current,m->ctx)||
     !ActorMapReviewRecord(m,a,finish)||!r->used||!ActorPoseReadAllowed(r,m->now,p)||
-    !ActorMapEyeReadScoped(&m->lease,m->now,eye,finish,1)||!eye->initTask||
-    eye->initInstance!=p->phase.instance||eye->initGeneration!=p->phase.generation||
-    eye->initSession!=p->phase.session)return 0;
+    !ActorMapEyeReadScoped(&m->lease,m->now,eye,finish,1))return 0;
+ if(!p->frame&&(!eye->initTask||eye->initInstance!=p->phase.instance||
+    eye->initGeneration!=p->phase.generation||eye->initSession!=p->phase.session))return 0;
  memcpy(&look,r->lookCells,sizeof(look));
  if(!look.ready||!C1AL14_StateValid(&look))return 0;
  if(facial)return q->method==GSC_ACTOR_ANIMATION_SET&&ActorMapFacialResources(m,clip,finish);
@@ -260,7 +344,8 @@ static int ActorMapInitLookReview(C1ActorMapCommand*m,C1MapSetReview*a,C1MapEyeR
     !cod1GenericDefinitions[n].children&&C1AGT14_Descendant(cod1GenericDefinitions,n,root)&&
     m->clips[0].frames==1&&!m->clips[0].notes&&!m->clips[0].frequencyBits&&
     !r->notify->pending[n]&&!r->notify->pendingTick[n]&&
-    !r->notify->pending[root]&&!r->notify->pendingTick[root];
+    !r->notify->pending[root]&&!r->notify->pendingTick[root]&&
+    (!p->frame||ActorMapScriptedLookOwner(m,saved,root,edit));
 }
 /* Pin the previous pose only for the lifetime of this command. Both
  * ActorMapPathReview calls validate it, including after current(). */
@@ -310,12 +395,9 @@ static int ActorImmediateInvoke(void*unused,const GscActorAnimationRequest*input
    return ok;
   }
   if(ActorFaceCommandCanStage(cod1GenericActors+scope.lease.actorIndex,input))return ActorMapFaceCommand(mapCommand);
-  if(!cod1Actors[scope.lease.actorIndex].mapPath.frame&&!cod1FaceFrames[scope.lease.actorIndex].frame&&
-     cod1GenericActors[scope.lease.actorIndex].tick<scope.now&&
-     (input->method==GSC_ACTOR_ANIMATION_KNOB_ALL||
-      (input->method==GSC_ACTOR_ANIMATION_SET&&ActorMapFacialPose(input)))){
-   C1MapEyeRead init={0};
-   return ActorMapBlendCommand(mapCommand,input->method==GSC_ACTOR_ANIMATION_SET,&init);
+  if(ActorMapUnroutedLook(mapCommand)){
+   C1MapLookBlend look={0};
+   return ActorMapBlendCommand(mapCommand,input->method==GSC_ACTOR_ANIMATION_SET,&look);
   }
   if(ActorMapFacialPose(input))return ActorMapBlendCommand(mapCommand,1,NULL);
   if(cod1Actors[scope.lease.actorIndex].mapPath.frame&&

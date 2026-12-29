@@ -1,7 +1,7 @@
-"""Verify pre-clock INIT gaze through the real GAME review and sparse XAnim journal.
+"""Verify INIT and state-9 gaze through the real GAME review and XAnim journal.
 
-External Session, entity allocation and immutable clip lookups are controlled peers.
-No MAIN selection, startup bucket or death prediction exists in these tests.
+External Session, entity allocation, link and clip lookups are controlled peers.
+Use the real scripted stack, active record, named tracks and trigger proof.
 """
 import argparse
 from pathlib import Path
@@ -22,30 +22,49 @@ CHECK = r"""
 #include <string.h>
 #include "cod1_gsc/gsc_fixture.h"
 #include "cod1_xanim_commands.h"
+#include "cod1_actor_scripted_record14.h"
+#include "g_cod1_actor_scripted_prefix.h"
 #include "bg_cod1_actor_look14.h"
 #define G_Printf(...) ((void)0)
-enum { COD1_ACTOR_CAPACITY=1,C1GA_COUNT=13,NATIVE_TRIGGERS=4 };
+enum { COD1_ACTOR_CAPACITY=1,C1GA_COUNT=14,BODY=13,FACE=12,NATIVE_TRIGGERS=4 };
 static c1agt14Definition_t cod1GenericDefinitions[C1GA_COUNT]={
- {0,4,0},{0,0,0},{0,2,0},{0,2,0},{0,3,0},{2,0,0},{2,0,0},
- {3,0,0},{3,0,0},{4,0,0},{4,0,0},{4,1,0},{11,0,0}
+ {0,5,0},{0,0,0},{0,2,0},{0,2,0},{0,3,0},{2,0,0},{2,0,0},
+ {3,0,0},{3,0,0},{4,0,0},{4,0,0},{4,1,0},{11,0,0},{0,0,0}
 };
 static struct {char name[48];}cod1GenericNames[C1GA_COUNT];
 static c1agf14Topology_t topology;
 static c1anm14Metadata_t metadata;
-typedef struct {GscEntityRef entity;uint64_t serial;unsigned actorIndex;} cod1ActorLease_t;
+typedef struct {GscEntityRef entity;uint64_t serial;unsigned actorIndex,sentientIndex;} cod1ActorLease_t;
 typedef struct {uint64_t ownerIdentity,serial,pending[C1GA_COUNT],generation[C1GA_COUNT];
  int pendingTick[C1GA_COUNT];unsigned nameCount;c1afl14State_t flags[C1GA_COUNT];} Notes;
-typedef struct {unsigned ordinal;char name[64];} Name;
+typedef struct {unsigned ordinal;char text[64];} Name;
 typedef struct {cod1ActorLease_t lease;int tick,used,detachedMG;uint64_t revision,runtime,catalog;
  Notes*notify;c1atl14Node_t*nodes;Name*names;unsigned lookCells[16];} C1GARecord;
 #include "gsc_host/g_cod1_actor_pose_read.h"
 typedef struct {int selected,done,open,count,nextNote,poisoned,scripted,tick,gameFrame,suppressed;
  uint64_t frame,identity,runtime,catalog;cod1ActorLease_t lease;} C1FaceFrame;
-typedef struct {int initialized,entered,invalid,currentSource,entered_ms;
- uint64_t actorSerial,selectionSerial,lastSelectionFrame,initTask,revision,runtime,catalog;} cod1ActorScriptedController_t;
-typedef struct {int alive,initialized,nativeDataInitialized,dataInitialized,modelBusy,modelMethodBusy;
- struct{int busy;}spatial,dobj;struct{int mounted,currentStack[2];}turretMount;
- struct{uint64_t frame;}mapPath;cod1ActorScriptedController_t scriptedController;} cod1ActorRecord_t;
+@owners@
+typedef struct {
+ int alive,initialized,nativeDataInitialized,dataInitialized,modelBusy,modelMethodBusy,scriptStateBusy;
+ struct{int busy;}spatial;
+ struct{int busy,present;}dobj;
+ struct{int mounted,currentStack[2],currentTop,claimedNode40;}turretMount;
+ struct{int top,stack[2],command_count;}critical;
+ struct{int active;uint64_t receipt;GscEntityRef enemy;}combat;
+ struct{int assigned;uint64_t assignment;}goal;
+ uint64_t goalGraphReceipt,positionAssignment;
+ struct{uint64_t frame;int source;struct{uint64_t selection,frame,tree,registration;}push;}mapPath;
+ cod1ActorScriptedController_t scriptedController;
+ cod1ActorScriptedAux_t scriptedAux;
+} cod1ActorRecord_t;
+typedef struct {struct{unsigned node0040;}rawGoal;int claimGraph,enemyKnown;GscEntityRef enemy;}cod1SentientRecord_t;
+static cod1SentientRecord_t cod1Sentients[1];
+static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
+static int EntityLinkScripted(const cod1ActorRecord_t*a){return a->scriptedAux.link==FRESH_LINK_UNATTACHED;}
+static struct {int busy;}cod1ControllerOperation,cod1NormalOperation,cod1NormalUpdate,actorStop;
+static struct {uint64_t revision;}cod1ScriptedResources={41};
+static struct {unsigned order[C1GA_COUNT];}cod1GenericSourceOrder;
+static C1NormalRecord body,other,*cod1NormalRecords[1];
 typedef struct {uint64_t identity;c1XAnimTree_t tree;} C1ActorXAnim;
 typedef struct {unsigned frames,notes,frequencyBits,flags,serial;} C1MapClipRead;
 typedef struct {cod1ActorLease_t lease;const C1ActorPoseRead*triggerPose;
@@ -60,7 +79,7 @@ static C1ActorXAnim cod1ActorXAnim[1];
 static C1FaceFrame cod1FaceFrames[1];
 static struct {uint64_t epoch,revision;int busy;const c1anm14Metadata_t*metadata[C1GA_COUNT];}cod1LocoResources={5,11};
 static struct {int time,framenum,previousTime;}level={750,11,700};
-static struct {struct {uint64_t record,tree;}projection[1];}cod1MapTrees;
+static struct {struct {uint64_t record,tree;struct {uint64_t selection;}queued;}projection[1];}cod1MapTrees;
 static struct {uint64_t id,program;}cod1GenericMapOwner={82,31};
 static struct {int busy;}cod1ActorLookOperation;
 static struct {int integer;}g_debugMove;
@@ -84,8 +103,7 @@ static int ActorMapClipRead(unsigned n,uint64_t epoch,C1MapClipRead*out){
  if(!n||n>=C1GA_COUNT||epoch!=5||cod1GenericDefinitions[n].children)return 0;
  *out=clips[n];return out->frames!=0;
 }
-static const char*ActorGenericName(const C1GARecord*r,unsigned n){return "";}
-static int ActorGenericNameSet(C1GARecord*r,unsigned n,const char*s,size_t size){assert(!s&&!size);return 1;}
+@names@
 static int ActorGenericBinding(const GscAnimationLengthRequest*q,uint64_t rt){
  return q->runtime_identity==rt&&rt==51&&q->ordinal&&q->ordinal<C1GA_COUNT;
 }
@@ -119,7 +137,7 @@ static int ActorMapCommandCurrent(C1ActorMapCommand*m,const GscActorAnimationReq
 #define ActorLocomotionClosure(...) (abort(),0)
 @production@
 static int current(void*ctx){
- C1MapEyeRead nested={0};
+ C1MapLookBlend nested={0};
  cod1ActorScriptedController_t*c=&cod1Actors->scriptedController;
  assert(ctx==&command&&cod1MapReview&&cod1GenericOperation.busy&&cod1GenericOperation.commandGuard);
  assert(!ActorMapBlendCommand(&command,0,&nested));
@@ -157,6 +175,31 @@ static int current(void*ctx){
  case 29:++cod1FaceFrames->suppressed;break;
  case 30:++cod1GenericActors->notify->ownerIdentity;break;
  case 31:++clips[issued.animation[0].ordinal].serial;break;
+ case 32:++body.revision;break;
+ case 33:other=body;cod1NormalRecords[0]=&other;break;
+ case 34:++cod1Actors->scriptedAux.revision;break;
+ case 35:++body.mapSelection;++c->selectionSerial;break;
+ case 36:++c->lastSelectionFrame;break;
+ case 37:++body.updated;break;
+ case 38:++body.mapRegistration;break;
+ case 39:++body.mapSlot;break;
+ case 40:++body.mapIdentity;break;
+ case 41:++cod1MapTrees.projection[0].queued.selection;break;
+ case 42:++cod1Actors->critical.command_count;break;
+ case 43:++actorStop.busy;break;
+ case 44:++cod1NormalUpdate.busy;break;
+ case 45:++cod1NormalOperation.busy;break;
+ case 46:++cod1ControllerOperation.busy;break;
+ case 47:++body.value.origin[0];break;
+ case 48:++notes.pending[BODY];break;
+ case 49:++notes.pending[FACE];break;
+ case 50:++body.endFrame;break;
+ case 51:C1XAnimEdit(&cod1GenericOperation.commandGuard->tx,BODY)->server.goalWeight=.25f;break;
+ case 52:C1XAnimEdit(&cod1GenericOperation.commandGuard->tx,FACE)->flag.cursor=0;break;
+ case 53:C1XAnimEdit(&cod1GenericOperation.commandGuard->tx,0)->client.rate=2;break;
+ case 54:++c->resumed4;break;
+ case 55:++body.lease.serial;break;
+ case 56:++c->force250;break;
  default:abort();
  }
  return 1;
@@ -177,6 +220,9 @@ static void setup(void){
  memset(&notes,0,sizeof(notes));memset(nodes,0,sizeof(nodes));
  invalid=callCount=fault=inside=cod1ActorLookOperation.busy=0;settled=1;
  cod1LocoResources.revision=11;level.previousTime=700;level.time=750;
+ memset(names,0,sizeof(names));memset(&body,0,sizeof(body));cod1NormalRecords[0]=NULL;
+ cod1ControllerOperation.busy=cod1NormalOperation.busy=cod1NormalUpdate.busy=actorStop.busy=0;
+ cod1MapTrees.projection[0].queued.selection=0;level.framenum=11;
  *cod1ActorLookClocks=(C1ActorLookClock){5,19,700};
  r->lease=f->lease=lease;
  r->used=f->selected=f->scripted=a->alive=a->nativeDataInitialized=a->dataInitialized=c->initialized=c->entered=1;
@@ -218,8 +264,57 @@ static void request(unsigned target,unsigned root,float weight){
  command.lease=lease;command.view.instance=51;command.view.space=71;
  command.clips[0]=clips[target];
 }
+static void register_leaf(c1XAnimTxn_t*tx,unsigned n,const char*name){
+ c1XAnimRow_t*row=C1XAnimEnsure(tx,n,C1XANIM_SERVER,C1XANIM_ZERO_ANCESTORS);
+ assert(row&&ActorGenericNameSet(cod1GenericActors,n,name,strlen(name)));
+ row->server.rate=row->server.goalWeight=row->server.currentWeight=1;
+ row->server.phase=.375f;row->server.oldPhase=.25f;
+ row->client=row->server;
+ row->flag.token=n+1;row->flag.cursor=-1;
+ row->registrationGeneration=++notes.serial;
+ notes.generation[n]=notes.serial;
+}
+/* Real trigger phase eleven, selection one, closed animation frame ten.
+ * SCRIPTED UPDATE owns the normal record. A separate face can have a
+ * later registration on the same actor tree. */
+static void scripted(unsigned main,int speech){
+ cod1ActorRecord_t*a=cod1Actors;
+ cod1ActorScriptedController_t*c=&a->scriptedController;
+ C1FaceFrame*f=cod1FaceFrames;
+ c1XAnimTree_t*t=&cod1ActorXAnim->tree;
+ c1XAnimTxn_t tx={0};
+ setup();
+ level.time=bucket.now=phase.now=1250;level.framenum=phase.gameFrame=21;
+ level.previousTime=phase.previousTime=cod1ActorLookClocks->tick=cod1GenericActors->tick=f->tick=1200;
+ f->gameFrame=20;f->done=1;f->frame=10;phase.generation=bucket.generation=11;
+ c->currentSource=4;c->lastSelectionFrame=c->selectionSerial=1;
+ a->dobj.present=1;a->turretMount.currentTop=a->critical.top=1;
+ a->turretMount.currentStack[0]=a->critical.stack[0]=4;
+ a->turretMount.currentStack[1]=a->critical.stack[1]=9;
+ a->scriptedAux.actorSerial=lease.serial;a->scriptedAux.revision=33;
+ a->scriptedAux.record=FRESH_AUX_OWNED;a->scriptedAux.link=FRESH_LINK_UNATTACHED;
+ a->scriptedAux.prefix=FRESH_PREFIX_UNUSED;
+ cod1GenericSourceOrder.order[main]=main+50;
+ assert(C1XAnimStart(&tx,t));
+ register_leaf(&tx,main,"body");
+ if(speech)register_leaf(&tx,FACE,"animscript faceanim");
+ for(unsigned i=0;i<tx.count;i++){
+  const c1XAnimRow_t*v=&tx.changes[i].row;
+  nodes[v->ordinal]=v->server;notes.flags[v->ordinal]=v->flag;
+ }
+ assert(C1XAnimCommit(&tx));
+ body.lease=lease;body.runtime=c->runtime;body.catalog=c->catalog;body.resources=cod1ScriptedResources.revision;
+ body.present=1;body.created=750;body.updated=1200;body.revision=27;
+ body.value.firstUpdate=1;body.value.clip=main;body.clipNative=cod1GenericSourceOrder.order[main];
+ body.mapSelection=c->selectionSerial;body.mapIdentity=f->identity;
+ body.mapSlot=C1XAnimGet(t,main)->generation;body.mapRegistration=notes.generation[main];
+ cod1NormalRecords[0]=&body;
+ cod1GenericActors->revision=111;ActorMapFaceProject(0);
+ assert(ActorMapFaceBound(0)&&ActorMapLiveRecord(cod1GenericActors,t,&body));
+ request(5,2,1);assert(ActorMapUnroutedLook(&command));
+}
 static void check(int facial,int success,int reached){
- C1MapEyeRead eye={0};
+ C1MapLookBlend eye={0};
  c1XAnimTree_t*t=&cod1ActorXAnim->tree;
  uint64_t tree=t->revision,record=cod1GenericActors->revision;
  unsigned n=issued.animation[0].ordinal;
@@ -234,10 +329,21 @@ static void check(int facial,int success,int reached){
   assert(!memcmp(before,nodes,sizeof(nodes))&&!C1XAnimGet(t,n));
   return;
  }
- assert(eye.initTask==18&&eye.initRevision==22&&eye.initGeneration==1);
- assert(ActorMapFaceBound(0)&&cod1GenericActors->tick==700&&cod1FaceFrames->tick==700&&
-        !cod1FaceFrames->frame&&!cod1FaceFrames->done&&!cod1FaceFrames->open&&
-        cod1ActorLookClocks->tick==700&&!cod1Actors->mapPath.frame);
+ if(eye.eye.frame){
+  assert(eye.eye.frame==10&&eye.eye.tick==1200&&!eye.eye.initTask&&eye.source==&body);
+  assert(!memcmp(&eye.record,&body,sizeof(body))&&ActorMapLiveRecord(cod1GenericActors,t,&body));
+  assert(cod1Actors->scriptedController.lastSelectionFrame==1&&cod1Actors->scriptedController.revision==22);
+  assert(cod1FaceFrames->frame==10&&cod1FaceFrames->done&&!cod1FaceFrames->open&&
+         cod1FaceFrames->tick==1200&&cod1GenericActors->tick==1200&&cod1ActorLookClocks->tick==1200);
+  assert(!memcmp(nodes+BODY,before+BODY,sizeof(nodes[BODY]))&&
+         !memcmp(nodes+FACE,before+FACE,sizeof(nodes[FACE]))&&
+         !memcmp(nodes,before,sizeof(nodes[0]))&&!cod1Actors->mapPath.frame&&ActorMapFaceBound(0));
+ }else{
+  assert(eye.eye.initTask==18&&eye.eye.initRevision==22&&eye.eye.initGeneration==1);
+  assert(ActorMapFaceBound(0)&&cod1GenericActors->tick==700&&cod1FaceFrames->tick==700&&
+         !cod1FaceFrames->frame&&!cod1FaceFrames->done&&!cod1FaceFrames->open&&
+         cod1ActorLookClocks->tick==700&&!cod1Actors->mapPath.frame);
+ }
  assert(C1XAnimGet(t,n)&&!memcmp(&C1XAnimGet(t,n)->server,nodes+n,sizeof(nodes[n])));
 }
 int main(void){
@@ -276,8 +382,45 @@ int main(void){
  setup();request(5,0,.5f);check(1,0,0);
  setup();request(9,0,.5f);issued.method=GSC_ACTOR_ANIMATION_FLAGGED_RESTART;check(1,0,0);
  setup();request(9,0,.5f);clips[9].frames=2;check(1,0,0);
+ for(i=0;i<2;i++){
+  scripted(BODY,i);
+  uint64_t serial=notes.serial;
+  check(0,1,1);assert(nodes[5].goalWeight==1&&!nodes[6].goalWeight);
+  request(7,3,1);assert(ActorMapUnroutedLook(&command));check(0,1,1);
+  assert(nodes[7].goalWeight==1&&nodes[5].goalWeight==1&&notes.serial==serial&&notes.nameCount==1+i);
+  assert(!strcmp(ActorGenericName(cod1GenericActors,BODY),"body"));
+  if(i)assert(!strcmp(ActorGenericName(cod1GenericActors,FACE),"animscript faceanim"));
+ }
+ for(i=1;i<=56;i++)if(i!=31){scripted(BODY,1);fault=i;check(0,0,1);}
+ scripted(6,0);check(0,0,0); /* Scripted leaf lies in the requested knob group. */
+ scripted(BODY,1);request(9,0,.5f);assert(!ActorMapUnroutedLook(&command));check(1,0,0);
+ scripted(BODY,0);cod1Actors->mapPath.frame=3;assert(!ActorMapUnroutedLook(&command));
+ scripted(BODY,0);cod1GenericActors->tick=1250;assert(!ActorMapUnroutedLook(&command));
+ scripted(BODY,0);issued.method=GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART;assert(!ActorMapUnroutedLook(&command));
+ scripted(BODY,0);cod1Actors->scriptedController.currentSource=2;assert(!ActorMapUnroutedLook(&command));
+#define REJECT(expr) do{scripted(BODY,1);expr;check(0,0,0);}while(0)
+ REJECT(cod1NormalRecords[0]=NULL);REJECT(body.value.firstUpdate=0);
+ REJECT(body.updated=1150);REJECT(body.created=1250);REJECT(body.clockSelection=1);
+ REJECT(body.endOrdinal=BODY);REJECT(body.value.clip=0);REJECT(body.value.mode=1);
+ REJECT(body.mapRegistration=notes.serial);REJECT(body.mapSlot++);
+ REJECT(body.mapIdentity++);REJECT(body.mapSelection++);REJECT(body.resources++);
+ REJECT(cod1Actors->scriptedAux.link=FRESH_LINK_UNKNOWN);
+ REJECT(cod1Actors->scriptedAux.record=FRESH_AUX_EMPTY);
+ REJECT(cod1Actors->scriptedController.lastSelectionFrame=11);
+ REJECT(cod1Actors->scriptedController.lastSelectionFrame=0);
+ REJECT(cod1Actors->scriptedController.currentSource=3);
+ REJECT(cod1Actors->turretMount.currentStack[1]=4);REJECT(cod1Actors->critical.top=0);
+ REJECT(cod1Actors->mapPath.source=1);REJECT(cod1Actors->scriptStateBusy=1);
+ REJECT(cod1FaceFrames->done=0);REJECT(cod1FaceFrames->open=1);REJECT(cod1FaceFrames->count=1);
+ REJECT(cod1FaceFrames->gameFrame=19);REJECT(cod1ActorLookClocks->tick=1150);
+ REJECT(phase.nativeStage=0);REJECT(gscMapTriggerBucket=NULL);REJECT(phase.generation=bucket.generation=12);
+ REJECT(issued.animation[1].ordinal=3);REJECT(issued.notify[0]='x');
+ REJECT(command.clips[0].frequencyBits=1);REJECT(notes.pendingTick[2]=1200);
+ REJECT(notes.pending[BODY]=7);REJECT(notes.pending[FACE]=3);
+ REJECT(cod1Actors->turretMount.mounted=1);REJECT(settled=0);
+#undef REJECT
  C1XAnimDestroy(&cod1ActorXAnim->tree);
- puts("PASS INIT gaze side knobs and eye SetAnim, sparse goals, phase and rollback fences");
+ puts("PASS INIT and scripted gaze, independent body and face, clock, selection and rollback");
  return 0;
 }
 """
@@ -302,8 +445,14 @@ def production():
     placed = actor("placed_init")
     route = read(BASE / "gsc_host/g_cod1_actor_map_route.inc")
     look = actor("look_host")
+    update = read(BASE / "gsc_host/g_cod1_actor_map_update.inc")
+    controller = actor("scripted_controller")
+    owners = section(read(GAME / "g_cod1_actor_scripted_controller.h"), "typedef struct {", "enum {C1CP_NONE")
+    owners += section(actor("scripted_record"), "typedef struct {", "/* 13590,")
+    names = section(read(BASE / "gsc_host/g_cod1_actor_notify_names.inc"),
+                    "static const char actorGenericEmptyName", "static int ActorGenericNamesEqual(")
     xanim = actor("xanim")
-    return "\n".join((
+    code = "\n".join((
         part(actor("generic_host"), "ActorGenericReadOwnerCurrent"),
         read(BASE / "gsc_host/g_cod1_actor_pose_read.inc"),
         part(read(GAME / "gsc_host/g_cod1_native_thread_frame.inc"), "G_Cod1GscMapTriggerPhase"),
@@ -323,17 +472,24 @@ def production():
         part(xanim, "ActorXAnimCommandGenerations"),
         part(xanim, "ActorXAnimPublishRows"),
         part(actor("locomotion_resources"), "ActorLocomotionStage"),
-        part(actor("immediate_host"), "ActorMapInitLookReview"),
+        section(controller, "static int ActorMapScriptedBase(", "/* A script notification can replace"),
+        part(update, "ActorMapFaceRegistration"),
+        part(update, "ActorMapFaceTrack"),
+        part(update, "ActorMapRecordTracks"),
+        part(update, "ActorMapRegisteredLeaf"),
+        part(update, "ActorMapLiveRecord"),
+        section(actor("immediate_host"), "static int ActorMapUnroutedLook(", "/* Pin the previous pose"),
         part(route, "ActorMapPathApply"),
         part(route, "ActorMapBlendCommand"),
     ))
+    return CHECK.replace("@owners@", owners).replace("@names@", names).replace("@production@", code)
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--asan", action="store_true")
     args = parser.parse_args()
-    code = CHECK.replace("@production@", production())
+    code = production()
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     includes = ["/I" + str(k) for k in (GAME, BASE, GAME / "cod1_gsc", BASE / "cod1_gsc", ROOT / "src/qcommon")]
     with tempfile.TemporaryDirectory() as work:

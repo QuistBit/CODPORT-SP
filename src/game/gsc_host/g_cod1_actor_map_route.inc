@@ -1395,9 +1395,9 @@ static int ActorMapFacialResources(C1ActorMapCommand*m,C1MapClipRead*saved,int f
 static int ActorMapFacialCurrent(C1ActorMapCommand*m,C1MapClipRead*saved,int finish){
  return ActorMapBlendClock(m)&&ActorMapFacialResources(m,saved,finish);
 }
-struct C1MapEyeRead;
-static int ActorMapInitLookReview(C1ActorMapCommand*,C1MapSetReview*,struct C1MapEyeRead*,
- C1MapClipRead*,int,int);
+struct C1MapLookBlend;
+static int ActorMapLookBlendReview(C1ActorMapCommand*,C1MapSetReview*,struct C1MapLookBlend*,
+ C1MapClipRead*,int,const C1ActorXAnimCommand*);
 extern int G_Cod1GscMapPredictionEdit(const GscActorAnimationRequest*,const cod1ActorReadPhase_t*);
 /* A prediction can stage only the same death MAIN's own commands. This
  * checks the journal and the physical frame. The caller must additionally
@@ -1436,7 +1436,7 @@ static int ActorMapPathApply(C1ActorMapCommand*m,C1ActorXAnimCommand*edit,int re
     edit->stage==cod1ActorReserve.record&&edit->owner==cod1ActorReserve.owner&&
     ActorMapPredictionEdit(m)&&ActorReserveExchange(edit->stage,cod1ActorReserve.frame,&edit->tx,0);
 }
-static int ActorMapBlendCommand(C1ActorMapCommand*m,int facial,struct C1MapEyeRead*init){
+static int ActorMapBlendCommand(C1ActorMapCommand*m,int facial,struct C1MapLookBlend*look){
  C1MapClipRead clip={0};
  unsigned i=m->lease.actorIndex;
  C1MapSetReview a={0};
@@ -1448,7 +1448,7 @@ static int ActorMapBlendCommand(C1ActorMapCommand*m,int facial,struct C1MapEyeRe
  if(!q||!m->current||q->precision_bits!=53||q->rounding||cod1MapReview||cod1GenericOperation.busy||
     m->triggerPose)return 0;
  if(r->tick!=m->now&&
-    (init||(q->method==GSC_ACTOR_ANIMATION_SET&&!q->notify[0]&&
+    (look||(q->method==GSC_ACTOR_ANIMATION_SET&&!q->notify[0]&&
       (facial?ActorMapFacialPose(q):cod1Actors[i].mapPath.frame!=0))||
      (facial?ActorMapTriggerFaceEdit(m,r):ActorMapTriggerPathEdit(m,r)))){
   const int mode=ActorMapPriorBlendMode(cod1Actors+i,q,facial);
@@ -1457,10 +1457,10 @@ static int ActorMapBlendCommand(C1ActorMapCommand*m,int facial,struct C1MapEyeRe
   }
   m->triggerPose=&prior;
  }
- if(init){
-  if(reserved||!ActorMapInitLookReview(m,&a,init,&clip,facial,0)){stage=-3;goto done;}
+ if(look){
+  if(reserved||!ActorMapLookBlendReview(m,&a,look,&clip,facial,NULL)){stage=-3;goto done;}
  }else if((facial&&reserved)||!ActorMapPathReview(m,&a,0,reserved))goto done;
- stage=-1;if(!init&&!(facial?ActorMapFacialCurrent(m,&clip,0):ActorMapPathCommandCurrent(m,0))){
+ stage=-1;if(!look&&!(facial?ActorMapFacialCurrent(m,&clip,0):ActorMapPathCommandCurrent(m,0))){
   const C1FaceFrame*f=cod1FaceFrames+i;
   G_Printf("[map path owner] actor=%u time=%d frame=%llu selected=%llu clock=%d/%d/%d/%d bound=%d\n",
    m->lease.entity.slot,m->now,f->frame,cod1Actors[i].mapPath.frame,f->done,f->open,f->nextNote,f->count,ActorMapFaceBound(i));goto done;
@@ -1476,11 +1476,11 @@ static int ActorMapBlendCommand(C1ActorMapCommand*m,int facial,struct C1MapEyeRe
  cod1MapReview=&a;cod1GenericOperation.commandGuard=&edit;cod1GenericOperation.busy=1;
  live=m->current(m->ctx)==1;
  cod1GenericOperation.busy=0;cod1GenericOperation.commandGuard=NULL;cod1MapReview=NULL;
- if(!live||!(init?ActorMapInitLookReview(m,&a,init,&clip,facial,1):ActorMapPathReview(m,&a,1,reserved))||
+ if(!live||!(look?ActorMapLookBlendReview(m,&a,look,&clip,facial,&edit):ActorMapPathReview(m,&a,1,reserved))||
     !ActorMapReviewRows(&a,r,1)||
     !edit.locomotionProvider||edit.resources!=cod1LocoResources.revision||
     edit.revision!=r->revision||edit.identity!=edit.owner->identity||
-    (!init&&!(facial?ActorMapFacialCurrent(m,&clip,1):ActorMapPathCommandCurrent(m,1)))||
+    (!look&&!(facial?ActorMapFacialCurrent(m,&clip,1):ActorMapPathCommandCurrent(m,1)))||
     !ActorMapPathApply(m,&edit,reserved))goto done;
  ActorXAnimPublishRows(&edit);ActorMapFaceProject(i);ok=1;
 done:
