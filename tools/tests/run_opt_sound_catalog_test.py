@@ -148,6 +148,132 @@ static void check_loose(cod1AliasCatalog_t *out){
     assert(FS_Cod1AliasTables(out,sizeof(*out))&&out->generation>serial&&out->decoded[0]=='A');
     assert(!old_exists(NULL,w.path[0])&&!FS_Cod1AliasWaves(&w,sizeof(w)));
 }
+static void flip_member(void) {
+    FILE *f=fopen("synthetic.zip","r+b");
+    int v;
+    assert(f&&!fseek(f,30+strlen("soundaliases/f.csv")+2,SEEK_SET));
+    v=fgetc(f);assert(v!=EOF&&!fseek(f,-1,SEEK_CUR));
+    assert(fputc(v^1,f)!=EOF&&!fclose(f));
+}
+static void test_call_waves(cod1AliasCatalog_t *out) {
+    cod1AliasWaves_t w={0};
+    unsigned long pos;
+    unsigned stamp=101;
+    fileHandle_t f=0;
+    int n=sizeof(*out);
+    char c;
+    FILE *target;
+    int size;
+    w.count=1;strcpy(w.path[0],"sound/probe.wav");
+    assert(FS_Cod1AliasTablesForCall(out,n,stamp));
+    assert(FS_Cod1AliasWavesForCall(&w,sizeof(w),stamp)&&!fsAliasProof->waveHits);
+    assert(FS_Cod1AliasWavesForCall(&w,sizeof(w),stamp)&&fsAliasProof->waveHits==1);
+    /* A separate consumer gets no view even for exactly the same WAV. */
+    assert(FS_Cod1AliasWaves(&w,sizeof(w))&&!fsAliasProof->invocation);
+    assert(FS_Cod1AliasTablesForCall(out,n,stamp)&&!fsAliasProof->reused);
+    assert(FS_Cod1AliasWavesForCall(&w,sizeof(w),stamp)&&!fsAliasProof->waveHits);
+    assert(FS_Cod1AliasWavesForCall(&w,sizeof(w),stamp)&&fsAliasProof->waveHits==1);
+    strcpy(w.path[1],"sound/absent.wav");w.count=2;
+    assert(!FS_Cod1AliasWavesForCall(&w,sizeof(w),stamp)&&!fsAliasProof->invocation);
+    w.count=1;
+    assert(FS_Cod1AliasTablesForCall(out,n,stamp)&&!fsAliasProof->reused);
+    assert(FS_Cod1AliasWavesForCall(&w,sizeof(w),stamp)&&!fsAliasProof->waveHits);
+    assert(!_mkdir("loose")&&!_mkdir("loose/sound"));
+    assert(!FS_Cod1AliasWavesForCall(&w,sizeof(w),stamp)&&!fsAliasProof->invocation);
+    assert(!_rmdir("loose/sound")&&!_rmdir("loose"));
+    assert(FS_Cod1AliasTablesForCall(out,n,stamp)&&!fsAliasProof->reused);
+    assert(FS_Cod1AliasWavesForCall(&w,sizeof(w),stamp)&&!fsAliasProof->waveHits);
+    /* A private PCM cursor may coexist and must not be repositioned. */
+    assert(FS_FOpenFileRead(w.path[0],&f,qtrue)>0&&f&&!fsh[f].borrowedZip);
+    assert(FS_Read(&c,1,f)==1&&c=='X');
+    assert(FS_Cod1AliasWavesForCall(&w,sizeof(w),stamp)&&fsAliasProof->waveHits==1);
+    assert(FS_Read(&c,1,f)==1&&c=='Y');FS_FCloseFile(f);
+    assert(FS_FOpenFileRead(w.path[0],&f,qfalse)>0&&f&&fsh[f].borrowedZip);
+    assert(!FS_Cod1AliasWavesForCall(&w,sizeof(w),stamp)&&!fsAliasProof->invocation);
+    assert(FS_Read(&c,1,f)==1&&c=='X');FS_FCloseFile(f);
+    assert(FS_Cod1AliasTablesForCall(out,n,stamp)&&!fsAliasProof->reused);
+    assert(FS_Cod1AliasWavesForCall(&w,sizeof(w),stamp)&&!fsAliasProof->waveHits);
+    /* The existence probe reads the signed size from this member's central
+     * record. Change that byte alone, leave CSV data and ZIP length intact. */
+    assert(FS_AliasOwner(w.path[0],&pos));
+    target=fopen("synthetic.zip","r+b");
+    assert(target&&!fseek(target,(long)pos+24,SEEK_SET));
+    size=fgetc(target);
+    assert(size==4&&!fseek(target,-1,SEEK_CUR)&&fputc(0,target)!=EOF&&!fclose(target));
+    assert(FS_Cod1AliasTablesForCall(out,n,++stamp)&&!fsAliasProof->reused);
+    assert(!FS_Cod1AliasWavesForCall(&w,sizeof(w),stamp)&&!fsAliasProof->invocation);
+    target=fopen("synthetic.zip","r+b");
+    assert(target&&!fseek(target,(long)pos+24,SEEK_SET)&&fputc(size,target)!=EOF&&!fclose(target));
+    assert(FS_Cod1AliasTablesForCall(out,n,stamp)&&!fsAliasProof->reused);
+    assert(FS_Cod1AliasWavesForCall(&w,sizeof(w),stamp)&&!fsAliasProof->waveHits);
+    puts("positive WAV view, direct consumer, alias miss, override, borrower and changed size checked");
+}
+static void test_call(cod1AliasCatalog_t *out) {
+    unsigned gen;
+    int n=sizeof(*out);
+    fileHandle_t f=0;
+    char c;
+    uint64_t one=7, next=one+((uint64_t)1<<32);
+    assert(FS_Cod1AliasTablesForCall(out,n,one)&&!fsAliasProof->reused);
+    gen=out->generation;
+    assert(FS_Cod1AliasTablesForCall(out,n,one)&&fsAliasProof->reused==fsAliasProof->used);
+    assert(out->generation==gen&&out->decoded[0]=='A');
+    /* A distinct native call, or any unscoped query, requires fresh bytes. */
+    assert(FS_Cod1AliasTablesForCall(out,n,next)&&!fsAliasProof->reused);
+    assert(FS_Cod1AliasTablesForCall(out,n,next)&&fsAliasProof->reused);
+    assert(FS_Cod1AliasTables(out,n)&&!fsAliasProof->reused);
+    assert(FS_Cod1AliasTables(out,n)&&!fsAliasProof->reused);
+    assert(FS_Cod1AliasTablesForCall(out,n,next)&&!fsAliasProof->reused);
+    assert(!FS_Cod1AliasTablesForCall(out,n-1,next));
+    assert(FS_Cod1AliasTablesForCall(out,n,next)&&!fsAliasProof->reused);
+    /* A loose override invalidates the view immediately, even mid-call. */
+    assert(!_mkdir("loose")&&!_mkdir("loose/soundaliases"));
+    assert(!FS_Cod1AliasTablesForCall(out,n,next)&&!out->generation&&!fsAliasProof);
+    assert(!_rmdir("loose/soundaliases")&&!_rmdir("loose"));
+    assert(FS_Cod1AliasTablesForCall(out,n,next)&&out->generation>gen&&!fsAliasProof->reused);
+    {
+        searchpath_t added={0};
+        directory_t dir={0};
+        strcpy(dir.path,".");strcpy(dir.gamedir,"extra");
+        added.next=fs_searchpaths;added.dir=&dir;fs_searchpaths=&added;
+        assert(!FS_Cod1AliasTablesForCall(out,n,next)&&!out->generation&&!fsAliasProof);
+        fs_searchpaths=added.next;
+        assert(FS_Cod1AliasTablesForCall(out,n,next)&&!fsAliasProof->reused);
+    }
+    out->csv[0].offset++;
+    assert(!FS_Cod1AliasTablesForCall(out,n,next)&&!out->generation);
+    assert(FS_Cod1AliasTablesForCall(out,n,next)&&!fsAliasProof->reused);
+    assert(FS_FOpenFileRead(out->csv[0].path,&f,qfalse)>0&&f&&fsh[f].borrowedZip);
+    assert(FS_Read(&c,1,f)==1&&c=='A');
+    assert(!FS_Cod1AliasTablesForCall(out,n,next)&&!out->generation);
+    assert(FS_Read(&c,1,f)==1&&c=='A');FS_FCloseFile(f);
+    /* A single command observes its published image. An external edit
+     * without a size or directory change is detected on the next entry. */
+    assert(FS_Cod1AliasTablesForCall(out,n,++next)&&!fsAliasProof->reused);
+    flip_member();
+    assert(FS_Cod1AliasTablesForCall(out,n,next)&&fsAliasProof->reused&&out->decoded[0]=='A');
+    assert(!FS_Cod1AliasTablesForCall(out,n,++next)&&!out->generation&&!fsAliasProof);
+    flip_member();
+    assert(FS_Cod1AliasTablesForCall(out,n,next)&&!fsAliasProof->reused);
+    /* An explicit VFS mutation barrier forces a fresh read mid-command. */
+    flip_member();FS_Cod1AliasInvalidateView();
+    assert(!FS_Cod1AliasTablesForCall(out,n,next)&&!out->generation&&!fsAliasProof);
+    flip_member();
+    assert(FS_Cod1AliasTablesForCall(out,n,next)&&!fsAliasProof->reused);
+    flip_member();
+    assert(!FS_Cod1AliasTables(out,n)&&!out->generation&&!fsAliasProof);
+    flip_member();
+    assert(FS_Cod1AliasTables(out,n)&&out->decoded[0]=='A'&&!fsAliasProof->reused);
+    /* Restart while a view is live, then deliberately offer the old
+     * invocation and output buffer again. The mount owns a fresh proof. */
+    assert(FS_Cod1AliasTablesForCall(out,n,next)&&!fsAliasProof->reused);
+    assert(FS_Cod1AliasTablesForCall(out,n,next)&&fsAliasProof->reused);
+    gen=out->generation;
+    FS_Shutdown(qfalse);assert(!fsAliasProof);
+    mount("synthetic.zip");mount(NULL);
+    assert(FS_Cod1AliasTablesForCall(out,n,next)&&out->generation>gen&&!fsAliasProof->reused);
+    puts("native call image, separate calls, VFS add/restart, loose override, borrower and byte edits checked");
+}
 static void test_change(void){
     cod1AliasCatalog_t *out=calloc(1,sizeof(*out));
     unsigned gen;
@@ -155,7 +281,7 @@ static void test_change(void){
     assert(out);
     mount("synthetic.zip");mount(NULL);
     assert(FS_Cod1AliasTables(out,sizeof(*out))&&out->count==1);
-    assert(out->decoded[0]=='A');check_loose(out);gen=out->generation;
+    assert(out->decoded[0]=='A');check_loose(out);test_call_waves(out);test_call(out);gen=out->generation;
     assert(FS_Cod1AliasTables(out,sizeof(*out))&&out->generation==gen);
     {
         unsigned char bytes[32768];size_t n;
@@ -302,6 +428,7 @@ def main():
         for name, ch in [('synthetic.zip', b'A'), ('replacement.zip', b'B')]:
             with zipfile.ZipFile(d / name, 'w', compression=zipfile.ZIP_DEFLATED) as z:
                 z.writestr('soundaliases/f.csv', ch * 4096)
+                z.writestr('sound/probe.wav', b'XYZW')
         cmd = ['cl.exe', '/nologo', '/TC', '/O2', '/MT', '/W2', '/std:c11',
                '/D_CRT_SECURE_NO_WARNINGS', '/Fe:test.exe', '/I' + str(ROOT / 'src/qcommon'),
                '/I' + str(CAMPAIGN), '/I' + str(ROOT / 'src/game'), 'test.c', '/link', '/INCREMENTAL:NO']

@@ -73,28 +73,30 @@
   {
     "path": "qcommon/fs_cod1_sound_catalog.inc",
     "name": "FS_Cod1AliasTables",
+    "implementation": "FS_Cod1AliasTablesForCall",
     "group": "Sound",
     "actor": "-1",
     "metrics": [
       {
-        "anchor": "ok = FS_AliasLoad(out);",
+        "anchor": "ok = FS_AliasLoad(out, invocation);",
         "before": "C1PERF_WORK(\"snd_catalog_requests\",1);"
       },
       {
         "anchor": "if (!ok) {",
-        "before": "if(ok){C1PERF_WORK(\"snd_catalog_tables\",out->count);C1PERF_WORK(\"snd_catalog_decoded\",out->used);C1PERF_WORK(\"snd_catalog_compared\",fsAliasProof->used);}"
+        "before": "if(ok){C1PERF_WORK(\"snd_catalog_tables\",out->count);C1PERF_WORK(\"snd_catalog_decoded\",out->used);if(fsAliasProof->reused){C1PERF_WORK(\"snd_catalog_reused\",fsAliasProof->reused);}else{C1PERF_WORK(\"snd_catalog_compared\",fsAliasProof->used);}}"
       }
     ]
   },
   {
     "path": "qcommon/fs_cod1_sound_catalog.inc",
     "name": "FS_Cod1AliasWaves",
+    "implementation": "FS_Cod1AliasWavesForCall",
     "group": "Sound",
     "actor": "-1",
     "metrics": [
       {
         "anchor": "errno = saved;",
-        "before": "if(ok){C1PERF_WORK(\"snd_catalog_wavs\",in->count);}"
+        "before": "if(ok){C1PERF_WORK(\"snd_catalog_wavs\",in->count);if(view&&view->waveHits){C1PERF_WORK(\"snd_catalog_wav_reused\",view->waveHits);}}"
       }
     ]
   },

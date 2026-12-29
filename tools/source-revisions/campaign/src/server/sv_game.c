@@ -35,6 +35,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "../qcommon/cod1_sound_catalog.h"
 #include "sv_cod1_shared_api.h"
 #include "sv_cod1_dobj_pose.h"
+#include "sv_cod1_dobj_frame_work.h"
 #include "sv_cod1_location_trace.h"
 #include "../qcommon/cod1_shared_dobj.h"
 #include "sv_cod1_model_configstring_r50.h"
@@ -465,6 +466,15 @@ static int SV_Cod1EntityParseRewind(void){
  sv.entityParsePoint=base;sv_cod1EntityParseRewound=1;return 1;
 }
 
+/* Each full frame and each individual budget slice has its own execution
+ * generation, even when both share one simulation time. A client command
+ * cannot extend a completed frame or borrow the interrupted execution. */
+static uint64_t SV_AliasReadInvocation(void) {
+    svCod1DObjFrameWork_t call = SV_Cod1DObjPoseWorkCurrent();
+    return call.command == GAME_RUN_FRAME || call.command == GAME_RUN_FRAME_SLICE ?
+           call.generation : 0;
+}
+
 int SV_GameSystemCalls( int *args ) {
 	switch ( args[0] ) {
 	case G_PRINT:
@@ -505,28 +515,35 @@ int SV_GameSystemCalls( int *args ) {
 		Cmd_ArgvBuffer( args[1], VMA( 2 ), args[3] );
 		return 0;
 	case G_SEND_CONSOLE_COMMAND:
+		FS_Cod1AliasInvalidateView();
 		Cbuf_ExecuteText( args[1], VMA( 2 ) );
+		FS_Cod1AliasInvalidateView();
 		return 0;
 
 	case G_COD1_ALIAS_TABLES:
 		if (!gvm || currentVM != gvm || !gvm->dllHandle || !gvm->entryPoint) return 0;
-		return FS_Cod1AliasTables(VMA(1), args[2]);
+		return FS_Cod1AliasTablesForCall(VMA(1), args[2], SV_AliasReadInvocation());
 	case G_COD1_ALIAS_WAVES:
 		if (!gvm || currentVM != gvm || !gvm->dllHandle || !gvm->entryPoint) return 0;
-		return FS_Cod1AliasWaves(VMA(1), args[2]);
+		return FS_Cod1AliasWavesForCall(VMA(1), args[2], SV_AliasReadInvocation());
 	case G_FS_FOPEN_FILE:
+		if (args[3] != FS_READ) FS_Cod1AliasInvalidateView();
 		return FS_FOpenFileByMode( VMA( 1 ), VMA( 2 ), args[3] );
 	case G_FS_READ:
 		return FS_Read( VMA( 1 ), args[2], args[3] );
 	case G_FS_WRITE:
+		FS_Cod1AliasInvalidateView();
 		return FS_Write( VMA( 1 ), args[2], args[3] );
 	case G_FS_RENAME:
+		FS_Cod1AliasInvalidateView();
 		FS_Rename( VMA( 1 ), VMA( 2 ) );
 		return 0;
 	case G_FS_FCLOSE_FILE:
+		FS_Cod1AliasInvalidateView();
 		FS_FCloseFile( args[1] );
 		return 0;
 	case G_FS_COPY_FILE:
+		FS_Cod1AliasInvalidateView();
 		FS_CopyFileOS( VMA( 1 ), VMA( 2 ) );    //DAJ
 		return 0;
 	case G_FS_GETFILELIST:

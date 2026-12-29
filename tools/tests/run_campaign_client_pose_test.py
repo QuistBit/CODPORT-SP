@@ -30,6 +30,7 @@ static int VM_Call(vm_t *owner,int command,int arg,...){
  svCod1DObjFrameWork_t p;
  currentVM=owner;
  p=SV_Cod1DObjPoseWorkCurrent();
+ assert(SV_AliasReadInvocation()==(command==GAME_CLIENT_THINK?0:p.generation));
  if(command==GAME_CLIENT_THINK){
   clients++;
   assert((p.generation!=0)==(allowed&&!nesting));
@@ -72,6 +73,7 @@ static void frame(int command,int complete){
  svFrameSlice.running=0;
  assert(transfers==pre+complete);
  assert(!SV_Cod1DObjPoseWorkCurrent().generation);
+ assert(!SV_AliasReadInvocation());
 }
 int main(void){
  int i;
@@ -107,7 +109,9 @@ def main():
     args = parser.parse_args()
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     source = (ROOT / "tools/source-revisions/campaign/src/server/sv_cod1_frame_work.inc").read_text(encoding="utf-8")
-    code = FIXTURE.replace("/* production */", source[:source.index("int SV_FrameSliceDrainMsec(")])
+    server = (ROOT / "tools/source-revisions/campaign/src/server/sv_game.c").read_text(encoding="utf-8")
+    alias = server[server.index("static uint64_t SV_AliasReadInvocation("):server.index("int SV_GameSystemCalls(")]
+    code = FIXTURE.replace("/* production */", source[:source.index("int SV_FrameSliceDrainMsec(")] + alias)
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
         (path / "work.c").write_text(code, encoding="utf-8")

@@ -1,5 +1,6 @@
 /* A short, synchronous read of the sound directory as mounted by files.c.
- * No monitor, checksum, wall timestamp or map ID substitutes for a read.
+ * Independent calls and the first request of every native execution prove
+ * the complete packed image. Neither server time nor map ID is a read scope.
  * Only plain PK3 members whose complete representation can be proved are
  * admitted. All other cases return 0 to use the ordinary filesystem calls. */
 #include "cod1_sound_catalog.h"
@@ -13,12 +14,17 @@
 #define C1SA_PATHS 128
 typedef struct {
     pack_t *pak;
+    unzFile mounted;
     unsigned long directory, local, length, offset;
     unz_file_info info;
 } fsAliasMember_t;
 
 typedef struct {
-    unsigned generation, count, used, paths;
+    unsigned generation, count, used, paths, reused, waveHits;
+    /* Only positive observations from this particular call. A collision
+     * forces another real directory lookup. No PCM or file handle is held. */
+    struct { pack_t *pak; unzFile mounted; unsigned long directory; } waves[C1SA_WAVS];
+    uint64_t invocation;
     searchpath_t *roots[C1SA_PATHS];
     fsAliasMember_t entries[C1SA_MEMBERS];
     unsigned char packed[C1SA_PACKED];
@@ -31,6 +37,10 @@ static unsigned fsAliasSerial;
 static void FS_FreeAliasCatalog(void) {
     free(fsAliasProof);
     fsAliasProof = NULL;
+}
+
+void FS_Cod1AliasInvalidateView(void) {
+    if (fsAliasProof) fsAliasProof->invocation = 0;
 }
 
 static int FS_AliasNamespace(const char *branch, fsAliasProof_t *capture) {
@@ -168,6 +178,7 @@ static int FS_AliasCold(fsAliasProof_t *p, cod1AliasCatalog_t *out) {
             strstr(csv->path, "rtcwkey")) return 0;
         m->pak = FS_AliasOwner(csv->path, &m->directory);
         if (!m->pak || m->pak->sharedZipInUse) return 0;
+        m->mounted = m->pak->handle;
         /* Avoid escalating an unavailable, possibly unused member into a
          * fatal unique reopen here. The ordinary parser may exit earlier. */
         {
@@ -252,28 +263,71 @@ static int FS_AliasProofRead(fsAliasProof_t *p) {
     return 1;
 }
 
-static int FS_AliasLoad(cod1AliasCatalog_t *out) {
+/* The packed image belongs to this mount. Check the actual owner and
+ * position before dereferencing any saved archive, even for a repeated
+ * request. Never touch another borrower's cursor. The decoded image is
+ * private to GAME, populated only on a successful cold read. */
+static int FS_AliasMounted(const fsAliasProof_t *p, const cod1AliasCatalog_t *out) {
+    unsigned i, used = 0;
+    if (out->count != p->count) return 0;
+    for (i = 0; i < p->count; ++i) {
+        const fsAliasMember_t *m = &p->entries[i];
+        const cod1AliasTable_t *csv = &out->csv[i];
+        unsigned n = m->info.size_filename;
+        unsigned long pos;
+        pack_t *pak;
+        if (n >= sizeof(csv->path) || csv->path[n] ||
+            memcmp(csv->path, p->packed + m->offset + 30, n) ||
+            csv->offset != used || csv->size != m->info.uncompressed_size) return 0;
+        used += csv->size;
+        pak = FS_AliasOwner(csv->path, &pos);
+        if (!pak || pak != m->pak || pos != m->directory || pak->sharedZipInUse ||
+            !pak->handle || pak->handle != m->mounted ||
+            ((unz_s *)pak->handle)->pfile_in_zip_read) return 0;
+    }
+    return out->used == used;
+}
+
+static int FS_AliasLoad(cod1AliasCatalog_t *out, uint64_t invocation) {
     fsAliasProof_t *p;
     unsigned i;
     if (!fsAliasProof && !FS_AliasNamespace("soundaliases", NULL)) return 0;
     if (!fsAliasProof) fsAliasProof = calloc(1, sizeof(*fsAliasProof));
     p = fsAliasProof;
     if (!p || !FS_AliasNamespace("soundaliases", p)) return 0;
+    p->reused = 0;
+    if (invocation && (invocation != p->invocation || out->generation != p->generation))
+        memset(p->waves, 0, sizeof(p->waves));
     if (p->generation && out->generation == p->generation) {
-        if (!FS_AliasProofRead(p)) return 0;
+        if (!FS_AliasMounted(p, out)) return 0;
+        /* One immutable CSV view per actual synchronous native call.
+         * Loose directories and ownership are still checked per request.
+         * External PK3 edits enter at the next invocation or direct read. */
+        if (invocation && invocation == p->invocation) p->reused = p->used;
+        else if (!FS_AliasProofRead(p)) return 0;
+        p->invocation = invocation;
         for (i = 0; i < p->count; ++i) p->entries[i].pak->referenced |= FS_GENERAL_REF;
         return 1;
     }
+    p->invocation = 0;
     p->used = p->generation = 0;
     if (!FS_AliasCold(p, out) || !FS_AliasProofRead(p)) return 0;
     p->generation = out->generation = ++fsAliasSerial;
+    p->invocation = invocation;
     return 1;
 }
 
 int FS_Cod1AliasTables(cod1AliasCatalog_t *out, int bytes) {
+    return FS_Cod1AliasTablesForCall(out, bytes, 0);
+}
+
+int FS_Cod1AliasTablesForCall(cod1AliasCatalog_t *out, int bytes, uint64_t invocation) {
     int saved = errno, ok;
-    if (!out || bytes != sizeof(*out)) return 0;
-    ok = FS_AliasLoad(out);
+    if (!out || bytes != sizeof(*out)) {
+        FS_Cod1AliasInvalidateView();
+        return 0;
+    }
+    ok = FS_AliasLoad(out, invocation);
     if (!ok) {
         FS_FreeAliasCatalog();
         out->generation = 0;
@@ -285,23 +339,33 @@ int FS_Cod1AliasTables(cod1AliasCatalog_t *out, int bytes) {
 /* A positive .wav probe observes the signed directory size. It does not
  * consume samples, select a variant or change a playback cursor. Only
  * successful complete batches use this path; uncertain rows fall back. */
-static int FS_AliasBatch(const cod1AliasWaves_t *w) {
+static int FS_AliasBatch(const cod1AliasWaves_t *w, fsAliasProof_t *view) {
     pack_t *seen[C1SA_WAVS], *previous = NULL;
     unz_s z;
     unsigned i;
     int ok = 0;
-    if (!w->count || w->count > C1SA_WAVS || !FS_AliasNamespace("sound", NULL)) return 0;
+    if (!w->count || w->count > C1SA_WAVS || !FS_AliasNamespace("sound", view)) return 0;
     for (i = 0; i < w->count; ++i) {
         const char *path = w->path[i];
         unsigned long pos;
         size_t n;
+        unsigned bucket;
         pack_t *pak;
         if (!memchr(path, 0, C1SA_PATH)) goto done;
         n = strlen(path);
         if (n <= 10 || strncmp(path, "sound/", 6) || Q_stricmp(path + n - 4, ".wav") ||
             strstr(path, "..") || strchr(path, ':') || strstr(path, "rtcwkey")) goto done;
         pak = FS_AliasOwner(path, &pos);
-        if (!pak || pak->sharedZipInUse) goto done;
+        if (!pak || !pak->handle || pak->sharedZipInUse ||
+            ((unz_s *)pak->handle)->pfile_in_zip_read) goto done;
+        bucket = (unsigned)(pos ^ (pos >> 7)) % C1SA_WAVS;
+        if (view && view->waves[bucket].pak == pak &&
+            view->waves[bucket].mounted == pak->handle &&
+            view->waves[bucket].directory == pos) {
+            ++view->waveHits;
+            seen[i] = pak;
+            continue;
+        }
         if (pak != previous) {
             if (previous) {
                 previous = NULL;
@@ -316,6 +380,11 @@ static int FS_AliasBatch(const cod1AliasWaves_t *w) {
         if (!FS_AliasDirectory(pak, &z, pos) || (int)z.cur_file_info.uncompressed_size <= 0 ||
             !z.cur_file_info.compressed_size ||
             (z.cur_file_info.compression_method != 0 && z.cur_file_info.compression_method != 8)) goto done;
+        if (view) {
+            view->waves[bucket].pak = pak;
+            view->waves[bucket].mounted = pak->handle;
+            view->waves[bucket].directory = pos;
+        }
         seen[i] = pak;
     }
     ok = 1;
@@ -326,8 +395,17 @@ done:
 }
 
 int FS_Cod1AliasWaves(const cod1AliasWaves_t *in, int bytes) {
-    int saved = errno;
-    int ok = in && bytes == sizeof(*in) && FS_AliasBatch(in);
+    return FS_Cod1AliasWavesForCall(in, bytes, 0);
+}
+
+int FS_Cod1AliasWavesForCall(const cod1AliasWaves_t *in, int bytes, uint64_t invocation) {
+    int saved = errno, ok;
+    fsAliasProof_t *view = fsAliasProof;
+    /* A wave batch can join a current CSV read. It never establishes one. */
+    if (!invocation || !view || view->invocation != invocation) view = NULL;
+    if (view) view->waveHits = 0;
+    ok = in && bytes == sizeof(*in) && FS_AliasBatch(in, view);
+    if (!ok || !view) FS_Cod1AliasInvalidateView();
     errno = saved;
     return ok;
 }
