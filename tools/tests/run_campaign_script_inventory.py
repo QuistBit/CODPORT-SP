@@ -372,7 +372,7 @@ def main():
     parser.add_argument("--map", dest="maps", action="append", metavar="maps/name")
     parser.add_argument("--script-only", action="store_true")
     parser.add_argument("--audit-decimals", action="store_true",
-                        help="Keep unresolved decimal operands in a separate, non-executable link report")
+                        help="Inventory wide decimal spellings without assigning runtime values")
     parser.add_argument("--asan", action="store_true")
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
@@ -380,7 +380,7 @@ def main():
         binary = build(Path(work), args.asan, args.audit_decimals)
         result = report(binary, args.archives, args.maps, args.script_only)
         if args.audit_decimals:
-            result["scope"] += " Offline decimal audit. No integer value was assigned to unresolved operands."
+            result["scope"] += " Offline decimal audit. Wide integer tokens are retained as text."
     with args.report.open("x", encoding="utf-8") as out:
         json.dump(result, out, indent=2, sort_keys=True)
         out.write("\n")

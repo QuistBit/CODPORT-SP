@@ -296,7 +296,9 @@ static int bsp_rows(uint32_t count,int weapons){
     return 0;
 }
 static int decimal_profile_check(void){
+#if defined(COD1_GSC_AUDIT_DECIMALS)
     static const char *values[]={"2147483648","9999999999","100000000000"};
+#endif
     static const char code[]="main(){ /* 9999999999 */ s=\"2147483648\";\n"
         "x=2147483647; y=7777777777.0; a=2147483648; b=(9999999999); c=-100000000000; }";
     char why[512]={0};
@@ -322,8 +324,55 @@ static int decimal_profile_check(void){
     if(n!=3||gsc_runtime_new(g,NULL,NULL,why,sizeof(why))||!strstr(why,"offline decimal inventory"))return 21;
     gsc_program_free(g);
 #else
-    (void)values;
-    if(g||!strstr(why,"integer outside int32 range"))return 22;
+    static const int32_t want[]={INT32_MAX,INT32_MIN,1410065407,1215752192};
+    int n=0,floats=0;
+    if(!g)return 22;
+    for(int j=0;j<g->expr_count;j++)if(g->expr[j].kind==E_NUMBER){
+        const Expr*e=g->expr+j;
+        if(!e->integer){
+            if(e->number!=7777777777.0f)return 23;
+            ++floats;
+        }else{
+            if(n>=4||e->integer_value!=want[n]||e->number!=(float)want[n])return 24;
+            ++n;
+        }
+    }
+    if(n!=4||floats!=1)return 25;
+    gsc_program_free(g);
+    {
+        static const struct {const char*text;int32_t expected;} checks[]={
+            {"010",10},{"09",9},{"0000000000000000002147483648",INT32_MIN},
+            {"2147483649",INT32_MIN+1},{"4294967295",-1},{"4294967296",0},
+            {"4294967297",1},{"18446744073709551615",-1},{"18446744073709551616",0},
+            {"9999999999999999999999999999999999999999999999999999999999999999",-1}
+        };
+        char source[180];
+        for(size_t i=0;i<sizeof(checks)/sizeof(checks[0]);i++){
+            snprintf(source,sizeof(source),"main(){a=%s;}",checks[i].text);
+            g=gsc_compile(source,why,sizeof(why));
+            if(!g||g->expr_count!=1||g->expr[0].kind!=E_NUMBER||!g->expr[0].integer||
+               g->expr[0].integer_value!=checks[i].expected)return 26;
+            gsc_program_free(g);
+        }
+        snprintf(source,sizeof(source),"main(){a=%0127d;}",9);
+        g=gsc_compile(source,why,sizeof(why));
+        if(!g||g->expr_count!=1||g->expr[0].integer_value!=9)return 27;
+        gsc_program_free(g);
+        snprintf(source,sizeof(source),"main(){a=%0128d;}",9);
+        if(gsc_compile(source,why,sizeof(why))||!strstr(why,"number too long"))return 28;
+        if(gsc_compile("main(){a=0x10;}",why,sizeof(why)))return 29;
+        if(gsc_compile("main(){a=4294967296invalid;}",why,sizeof(why)))return 30;
+        if(gsc_compile("main(){a=999999999999999999999999999999999999999999999999.0;}",why,sizeof(why))||
+           !strstr(why,"outside float32 range"))return 31;
+        g=gsc_program_create_with_names();
+        if(!g||!gsc_module_compile(g,"wide","main(){switch(1){case -2147483648:break;}}",why,sizeof(why))||
+           g->case_count!=1||g->cases[0].integer!=INT32_MIN)return 32;
+        gsc_program_free(g);
+        g=gsc_program_create_with_names();
+        if(!g||gsc_module_compile(g,"alias","main(){switch(1){case 1:break;case 4294967297:break;}}",why,sizeof(why))||
+           !strstr(why,"duplicate case label"))return 33;
+        gsc_program_free(g);
+    }
 #endif
     return 0;
 }

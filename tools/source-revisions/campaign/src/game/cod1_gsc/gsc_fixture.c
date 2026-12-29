@@ -931,6 +931,12 @@ static int randomfloat_decimal_bits(const char *text,uint32_t *bits) {
     *bits=((uint32_t)(top+e+127)<<23)|(sig&UINT32_C(0x7fffff));
     return randomfloat_decode_bound(*bits,NULL,NULL);
 }
+/* ENGINE 457BE9 negates an integer literal as a DWORD before 456090.
+ * Keep type-5 values exact even at INT32_MIN. Use the VM's low-word rule. */
+static int32_t scalar_signed(uint32_t);
+static int32_t literal_negative(int32_t value) {
+    return scalar_signed(0u-(uint32_t)value);
+}
 static int randomfloat_literal_bits(const GscProgram *g,int index,uint32_t *out) {
     const Expr *e;uint32_t bits,parsed;int negate=0;
     if(!g||!out||index<0||index>=g->expr_count)return 0;
@@ -941,7 +947,7 @@ static int randomfloat_literal_bits(const GscProgram *g,int index,uint32_t *out)
     if(e->kind!=E_NUMBER)return 0;
     if(e->integer==1) {
         int32_t value=e->integer_value;
-        if(negate)value=value?-(value):0;
+        if(negate)value=literal_negative(value);
         if(!randomfloat_integer_bits(value,&bits))return 0;
     } else {
         if(e->integer!=0 || !randomfloat_decimal_bits(e->name,&bits))return 0;
@@ -975,7 +981,7 @@ static int float32_randomfloat_literal_bits(const GscProgram *g,int index,uint32
  if(e->kind!=E_NUMBER)return 0;
  if(e->integer==1){
   int32_t value=e->integer_value;
-  if(negative){if(value==INT32_MIN)return 0;value=-value;}
+  if(negative)value=literal_negative(value);
   return native_getfloat_int32_bits(value,g->float32_randomfloat_profile.rounding,bits)&&float_arithmetic_bound_valid(*bits);
  }
  if(e->integer!=0)return 0;
@@ -1044,7 +1050,7 @@ static int entity_spawn_flags_literal(const GscProgram *g,int index,int32_t *out
     }
     if(e->kind!=E_NUMBER||e->integer!=1)return 0;
     value=e->integer_value;
-    if(negate){if(value==INT32_MIN)return 0;value=-value;}
+    if(negate)value=literal_negative(value);
     *out=value;return 1;
 }
 int gsc_program_select_r222_carbine_items(GscProgram *g) {
@@ -1631,7 +1637,6 @@ static void next(Parser *p) {
     }
     if (isdigit((unsigned char)c)||(c=='.'&&isdigit((unsigned char)peek_next(p)))) {
         char *end;
-        long integer;
         start=p->pos;t->type=T_NUMBER;
         if (c=='.') {dot=1;bump(p);}
         while (isdigit((unsigned char)peek(p))) bump(p);
@@ -1645,20 +1650,28 @@ static void next(Parser *p) {
         n=p->pos-start;
         if (n>=sizeof(t->word)) {fail(p,t->line,t->col,"number too long");t->type=T_INVALID;return;}
         memcpy(t->word,p->source+start,n);t->word[n]=0;
-        errno=0;t->number=strtof(t->word,&end);
-        if (errno||*end||!isfinite(t->number)) {fail(p,t->line,t->col,"number outside float32 range");t->type=T_INVALID;return;}
-        if (!dot) {
-            errno=0;integer=strtol(t->word,&end,10);
-            if (errno||*end||integer<INT_MIN||integer>INT_MAX) {
+        if(!dot) {
+            /* Original code-mode action 35 (46C5BA) reads %d, not %i.
+             * The linked scanner accumulates 10*u + digit in a DWORD
+             * (520D0B, 520D49, 520DD1). Neither strtol saturation nor
+             * rounding through the float cache can reproduce this. */
+            uint32_t bits=0;
+            for(size_t i=0;i<n;++i) {
+                uint32_t digit=(uint32_t)(t->word[i]-'0');
 #if defined(COD1_GSC_AUDIT_DECIMALS)
-                if(!*end&&(errno==ERANGE||(!errno&&integer>INT_MAX))){
+                /* This offline build inventories original wide spellings. */
+                if(bits>((uint32_t)INT32_MAX-digit)/10u) {
                     t->type=T_AUDIT_DECIMAL;
                     return;
                 }
 #endif
-                fail(p,t->line,t->col,"integer outside int32 range");t->type=T_INVALID;return;
+                bits=bits*10u+digit;
             }
-            t->integer=1;t->integer_value=(int32_t)integer;
+            t->integer=1;t->integer_value=scalar_signed(bits);
+            t->number=(float)t->integer_value;
+        } else {
+            errno=0;t->number=strtof(t->word,&end);
+            if (errno||*end||!isfinite(t->number)) {fail(p,t->line,t->col,"number outside float32 range");t->type=T_INVALID;return;}
         }
         return;
     }
@@ -2526,9 +2539,8 @@ static int parse_do_while(Parser *p,GscProgram *g,int depth) {
     g->code[instruction].expr=loop.cond_expr;
     return 1;
 }
-/* Preserve exact integer label text via strtol, never through float32:
- * 16777216 and 16777217 must be distinct labels. The existing tokeniser's
- * magnitude limit remains in force (including its INT_MIN limitation). */
+/* Labels consume the same low word as ordinary integer expressions.
+ * A second conversion would diverge on wide literals and float aliases. */
 static int parse_case_label(Parser *p,GscProgram *g,int owner) {
     CaseNode label;int n,index,is_default=word(p,"default"),sign=1;
     memset(&label,0,sizeof(label));label.owner_switch=owner;label.line=p->tok.line;
@@ -2539,7 +2551,7 @@ static int parse_case_label(Parser *p,GscProgram *g,int owner) {
         if(accept(p,'-'))sign=-1;
         if(p->tok.type==T_NUMBER&&p->tok.integer) {
             label.kind=GSC_CASE_INTEGER;
-            label.integer=sign*(int)strtol(p->tok.word,NULL,10);
+            label.integer=sign<0?literal_negative(p->tok.integer_value):p->tok.integer_value;
         } else if(sign==1&&p->tok.type==T_STRING) {
             label.kind=p->tok.unknown_escape_count&&!p->native_quoted_strings?GSC_CASE_RAW_STRING:GSC_CASE_STRING;
             label.string_literal=retain_string(p,g,GSC_STRING_OWNER_CASE,g->case_count);

@@ -18,6 +18,25 @@ int queue_probe(GscRuntime *,int,int);
 int containers(GscRuntime *);
 void continuation_layout(void);
 
+/* Check the low bits before the diagnostic sink's float conversion.
+ * Values on both sides of the wait must survive the same frame boundary. */
+static void decimal_literals(int stack){
+    Trial t;
+    static const int expected[]={5407,2192,-5407,-2192,-3648,-3648,3647,-1,0,1,10,9,13,14};
+    prepare(&t,
+        "main(){a=9999999999;b=100000000000;wait .001;"
+        "report(a%10000);report(b%10000);report(-9999999999%10000);report(-100000000000%10000);"
+        "report(2147483648%10000);report(-2147483648%10000);report(-2147483649%10000);"
+        "report(4294967295);report(4294967296);report(4294967297);report(010);report(09);"
+        "switch(1){case 4294967297:report(13);break;default:report(0);break;}"
+        "switch(-1){case -4294967297:report(14);break;default:report(0);break;}}",stack);
+    require(&t,gsc_start(t.vm)&&!t.count,"decimal operands suspended");
+    frame(&t,2);
+    require(&t,t.count==sizeof(expected)/sizeof(*expected),"decimal result count");
+    for(int j=0;j<t.count;++j)expect(&t,j,expected[j]);
+    finish(&t);
+}
+
 static void suspended_order(int stack){
     Trial t;
     prepare(&t,
@@ -119,7 +138,7 @@ int main(void){
         events(stack);trigger_activations(stack);animation_events(stack);
         repeated_payload_slots(stack);event_evaluation(stack);live_self(stack);
         stopped_error(stack);path_case(stack);steps(stack);stack_operand_roots(stack);
-        roots(stack,0);roots(stack,1);only_formal(stack);
+        roots(stack,0);roots(stack,1);only_formal(stack);decimal_literals(stack);
         printf("%s campaign argument, continuation, ownership and cancellation checks passed\n",
             stack?"stack":"results");
     }
