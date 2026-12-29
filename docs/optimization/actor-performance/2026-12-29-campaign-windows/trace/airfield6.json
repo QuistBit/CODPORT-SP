@@ -1,0 +1,4940 @@
+{
+  "log": "040affacdbedf613d9257af21090e6e9a9c40f941d7cd58f548b6bdd416e0da9",
+  "run": "airfield6",
+  "revision": "700f84a5ba70c9f245b72aaa879708cb5266f620",
+  "schema": "codport-script-render-v1",
+  "packets": [
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "peak": 106,
+      "max_reported_bytes": 298,
+      "reports": 2,
+      "first_peak_tick": 600,
+      "first_peak_sequence": 3
+    }
+  ],
+  "rejected_lines": 0,
+  "unassociated_renderer_lines": 2,
+  "counts": {
+    "snapshot": 99,
+    "client": 48,
+    "renderer_candidates": 29,
+    "client-not-submitted": 32,
+    "renderer-unmatched": 32,
+    "client-unobserved": 19
+  },
+  "objects": [
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 137,
+      "model": 2,
+      "kind": "script_model",
+      "path": "xmodel/fx",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8352.0,
+            18104.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 1,
+          "clusters": 1,
+          "line": 1176
+        },
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8352.0,
+            18104.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 4,
+          "index": 1,
+          "clusters": 1,
+          "line": 1917
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8352.0,
+            18104.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2124
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 146,
+      "model": 5,
+      "kind": "script_vehicle",
+      "path": "xmodel/vehicle_plane_stuka",
+      "generation": 1,
+      "epoch": "0.1",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -36440.0,
+            22800.0,
+            1648.0
+          ],
+          "angles": [
+            0.0,
+            345.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 5,
+          "clusters": 1,
+          "line": 1177
+        }
+      ],
+      "client": [],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-unobserved"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 148,
+      "model": 6,
+      "kind": "script_vehicle",
+      "path": "xmodel/artillery_flakvierling",
+      "generation": 2,
+      "epoch": "0.1",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -7532.0,
+            18203.0,
+            -839.0
+          ],
+          "angles": [
+            0.0,
+            143.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 6,
+          "clusters": 1,
+          "line": 1178
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "vehicle-body",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -7532.0,
+            18203.0,
+            -839.0
+          ],
+          "angles": [
+            0.0,
+            143.0,
+            0.0
+          ],
+          "handle": 262,
+          "submitted": 1,
+          "line": 2125
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 671,
+          "line": 2186,
+          "handle": 262,
+          "route": "frustum",
+          "levels": "-",
+          "lod": -1,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 154,
+      "model": 7,
+      "kind": "script_vehicle",
+      "path": "xmodel/vehicle_german_condor",
+      "generation": 19,
+      "epoch": "0.1",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -9798.0,
+            16396.0,
+            -904.0
+          ],
+          "angles": [
+            0.0,
+            225.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 7,
+          "clusters": 16,
+          "line": 1179
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -9798.0,
+            16396.0,
+            -904.0
+          ],
+          "angles": [
+            0.0,
+            225.0,
+            0.0
+          ],
+          "handle": 165,
+          "submitted": 1,
+          "line": 2126
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 671,
+          "line": 2187,
+          "handle": 165,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 2,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 155,
+      "model": 8,
+      "kind": "script_vehicle",
+      "path": "xmodel/vehicle_german_truck_truckride",
+      "generation": 222,
+      "epoch": "0.1",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            173.0,
+            6744.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            95.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 8,
+          "clusters": 2,
+          "line": 1180
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            136.0,
+            6812.0,
+            -926.608
+          ],
+          "angles": [
+            -1.665,
+            82.584,
+            -0.092
+          ],
+          "handle": 166,
+          "submitted": 1,
+          "line": 2127
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 671,
+          "line": 2188,
+          "handle": 166,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 436,
+          "default": 0,
+          "shader": "skins/metal@ford"
+        },
+        {
+          "tick": 671,
+          "line": 2189,
+          "handle": 166,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 437,
+          "default": 0,
+          "shader": "skins/glass_blend_out@ford"
+        },
+        {
+          "tick": 671,
+          "line": 2190,
+          "handle": 166,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 438,
+          "default": 0,
+          "shader": "skins/glass_blend_in@ford"
+        },
+        {
+          "tick": 671,
+          "line": 2191,
+          "handle": 166,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 439,
+          "default": 0,
+          "shader": "skins/wheel_metal@fordhub"
+        },
+        {
+          "tick": 671,
+          "line": 2192,
+          "handle": 166,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 440,
+          "default": 0,
+          "shader": "skins/tread_metal@fordtread"
+        },
+        {
+          "tick": 671,
+          "line": 2193,
+          "handle": 166,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 441,
+          "default": 0,
+          "shader": "skins/metal_masked@fordsteer"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 156,
+      "model": 5,
+      "kind": "script_vehicle",
+      "path": "xmodel/vehicle_plane_stuka",
+      "generation": 37,
+      "epoch": "0.1",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -36392.0,
+            23152.0,
+            1648.0
+          ],
+          "angles": [
+            0.0,
+            345.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 9,
+          "clusters": 1,
+          "line": 1181
+        }
+      ],
+      "client": [],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-unobserved"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 157,
+      "model": 5,
+      "kind": "script_vehicle",
+      "path": "xmodel/vehicle_plane_stuka",
+      "generation": 1,
+      "epoch": "0.1",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -35872.0,
+            23824.0,
+            1648.0
+          ],
+          "angles": [
+            0.0,
+            345.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 10,
+          "clusters": 1,
+          "line": 1182
+        }
+      ],
+      "client": [],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-unobserved"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 162,
+      "model": 9,
+      "kind": "script_vehicle",
+      "path": "xmodel/vehicle_german_truck",
+      "generation": 1,
+      "epoch": "0.1",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -14116.0,
+            15879.0,
+            -880.0
+          ],
+          "angles": [
+            0.0,
+            95.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 12,
+          "clusters": 1,
+          "line": 1183
+        }
+      ],
+      "client": [],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-unobserved"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 166,
+      "model": 9,
+      "kind": "script_vehicle",
+      "path": "xmodel/vehicle_german_truck",
+      "generation": 1,
+      "epoch": "0.1",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -11094.0,
+            15419.0,
+            -852.0
+          ],
+          "angles": [
+            0.0,
+            95.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 13,
+          "clusters": 9,
+          "line": 1184
+        }
+      ],
+      "client": [],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-unobserved"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 170,
+      "model": 5,
+      "kind": "script_vehicle",
+      "path": "xmodel/vehicle_plane_stuka",
+      "generation": 1,
+      "epoch": "0.1",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -9912.0,
+            17923.0,
+            -728.0
+          ],
+          "angles": [
+            0.0,
+            90.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 14,
+          "clusters": 4,
+          "line": 1185
+        }
+      ],
+      "client": [],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-unobserved"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 175,
+      "model": 5,
+      "kind": "script_vehicle",
+      "path": "xmodel/vehicle_plane_stuka",
+      "generation": 1,
+      "epoch": "0.1",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -20520.0,
+            19854.0,
+            -740.0
+          ],
+          "angles": [
+            0.0,
+            360.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 17,
+          "clusters": 2,
+          "line": 1186
+        }
+      ],
+      "client": [],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-unobserved"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 176,
+      "model": 5,
+      "kind": "script_vehicle",
+      "path": "xmodel/vehicle_plane_stuka",
+      "generation": 1,
+      "epoch": "0.1",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -20136.0,
+            21854.0,
+            -728.0
+          ],
+          "angles": [
+            0.0,
+            360.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 18,
+          "clusters": 1,
+          "line": 1187
+        }
+      ],
+      "client": [],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-unobserved"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 177,
+      "model": 5,
+      "kind": "script_vehicle",
+      "path": "xmodel/vehicle_plane_stuka",
+      "generation": 1,
+      "epoch": "0.1",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -20508.0,
+            19438.0,
+            -740.0
+          ],
+          "angles": [
+            0.0,
+            360.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 19,
+          "clusters": 4,
+          "line": 1188
+        }
+      ],
+      "client": [],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-unobserved"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 178,
+      "model": 5,
+      "kind": "script_vehicle",
+      "path": "xmodel/vehicle_plane_stuka",
+      "generation": 1,
+      "epoch": "0.1",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -20580.0,
+            22142.0,
+            -728.0
+          ],
+          "angles": [
+            0.0,
+            360.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 20,
+          "clusters": 2,
+          "line": 1189
+        }
+      ],
+      "client": [],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-unobserved"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 187,
+      "model": 5,
+      "kind": "script_vehicle",
+      "path": "xmodel/vehicle_plane_stuka",
+      "generation": 1,
+      "epoch": "0.1",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -14368.0,
+            16311.0,
+            -728.0
+          ],
+          "angles": [
+            0.0,
+            90.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 21,
+          "clusters": 4,
+          "line": 1190
+        }
+      ],
+      "client": [],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-unobserved"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 193,
+      "model": 9,
+      "kind": "script_vehicle",
+      "path": "xmodel/vehicle_german_truck",
+      "generation": 1,
+      "epoch": "0.1",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -7279.0,
+            13113.0,
+            -880.0
+          ],
+          "angles": [
+            0.0,
+            185.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 22,
+          "clusters": 2,
+          "line": 1191
+        }
+      ],
+      "client": [],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-unobserved"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 201,
+      "model": 9,
+      "kind": "script_vehicle",
+      "path": "xmodel/vehicle_german_truck",
+      "generation": 1,
+      "epoch": "0.1",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -12767.0,
+            17249.0,
+            -880.0
+          ],
+          "angles": [
+            0.0,
+            185.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 23,
+          "clusters": 2,
+          "line": 1192
+        }
+      ],
+      "client": [],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-unobserved"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 229,
+      "model": 2,
+      "kind": "script_model",
+      "path": "xmodel/fx",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8352.0,
+            18168.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 29,
+          "clusters": 1,
+          "line": 1193
+        },
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8352.0,
+            18168.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 4,
+          "index": 25,
+          "clusters": 1,
+          "line": 1927
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8352.0,
+            18168.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2137
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 232,
+      "model": 2,
+      "kind": "script_model",
+      "path": "xmodel/fx",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8416.0,
+            18168.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 32,
+          "clusters": 1,
+          "line": 1194
+        },
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8416.0,
+            18168.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 4,
+          "index": 28,
+          "clusters": 1,
+          "line": 1928
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8416.0,
+            18168.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2138
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 235,
+      "model": 2,
+      "kind": "script_model",
+      "path": "xmodel/fx",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8416.0,
+            18104.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 35,
+          "clusters": 1,
+          "line": 1195
+        },
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8416.0,
+            18104.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 4,
+          "index": 31,
+          "clusters": 1,
+          "line": 1929
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8416.0,
+            18104.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2139
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 238,
+      "model": 2,
+      "kind": "script_model",
+      "path": "xmodel/fx",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8344.0,
+            18464.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 38,
+          "clusters": 1,
+          "line": 1196
+        },
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8344.0,
+            18464.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 4,
+          "index": 34,
+          "clusters": 1,
+          "line": 1930
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8344.0,
+            18464.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2140
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 241,
+      "model": 2,
+      "kind": "script_model",
+      "path": "xmodel/fx",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8344.0,
+            18528.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 41,
+          "clusters": 1,
+          "line": 1197
+        },
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8344.0,
+            18528.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 4,
+          "index": 37,
+          "clusters": 1,
+          "line": 1931
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8344.0,
+            18528.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2141
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 244,
+      "model": 2,
+      "kind": "script_model",
+      "path": "xmodel/fx",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8408.0,
+            18528.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 44,
+          "clusters": 1,
+          "line": 1198
+        },
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8408.0,
+            18528.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 4,
+          "index": 40,
+          "clusters": 1,
+          "line": 1932
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8408.0,
+            18528.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2142
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 247,
+      "model": 2,
+      "kind": "script_model",
+      "path": "xmodel/fx",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8408.0,
+            18464.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 47,
+          "clusters": 1,
+          "line": 1199
+        },
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8408.0,
+            18464.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 4,
+          "index": 43,
+          "clusters": 1,
+          "line": 1933
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8408.0,
+            18464.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2143
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 250,
+      "model": 2,
+      "kind": "script_model",
+      "path": "xmodel/fx",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8680.0,
+            18224.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 50,
+          "clusters": 1,
+          "line": 1200
+        },
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8680.0,
+            18224.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 4,
+          "index": 46,
+          "clusters": 1,
+          "line": 1934
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8680.0,
+            18224.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2144
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 253,
+      "model": 2,
+      "kind": "script_model",
+      "path": "xmodel/fx",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8744.0,
+            18224.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 53,
+          "clusters": 1,
+          "line": 1201
+        },
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8744.0,
+            18224.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 4,
+          "index": 49,
+          "clusters": 1,
+          "line": 1935
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8744.0,
+            18224.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2145
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 256,
+      "model": 2,
+      "kind": "script_model",
+      "path": "xmodel/fx",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8744.0,
+            18288.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 56,
+          "clusters": 1,
+          "line": 1202
+        },
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8744.0,
+            18288.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 4,
+          "index": 52,
+          "clusters": 1,
+          "line": 1936
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8744.0,
+            18288.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2146
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 259,
+      "model": 2,
+      "kind": "script_model",
+      "path": "xmodel/fx",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8680.0,
+            18288.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 59,
+          "clusters": 1,
+          "line": 1203
+        },
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8680.0,
+            18288.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 4,
+          "index": 55,
+          "clusters": 1,
+          "line": 1937
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8680.0,
+            18288.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2147
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 262,
+      "model": 2,
+      "kind": "script_model",
+      "path": "xmodel/fx",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8664.0,
+            18640.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 62,
+          "clusters": 1,
+          "line": 1204
+        },
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8664.0,
+            18640.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 4,
+          "index": 58,
+          "clusters": 1,
+          "line": 1938
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8664.0,
+            18640.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2148
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 265,
+      "model": 2,
+      "kind": "script_model",
+      "path": "xmodel/fx",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8728.0,
+            18640.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 65,
+          "clusters": 1,
+          "line": 1205
+        },
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8728.0,
+            18640.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 4,
+          "index": 61,
+          "clusters": 1,
+          "line": 1939
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8728.0,
+            18640.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2149
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 268,
+      "model": 2,
+      "kind": "script_model",
+      "path": "xmodel/fx",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8728.0,
+            18704.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 68,
+          "clusters": 1,
+          "line": 1206
+        },
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8728.0,
+            18704.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 4,
+          "index": 64,
+          "clusters": 1,
+          "line": 1940
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8728.0,
+            18704.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2150
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 271,
+      "model": 2,
+      "kind": "script_model",
+      "path": "xmodel/fx",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8664.0,
+            18704.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 71,
+          "clusters": 1,
+          "line": 1207
+        },
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8664.0,
+            18704.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 4,
+          "index": 67,
+          "clusters": 1,
+          "line": 1941
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -8664.0,
+            18704.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2151
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 274,
+      "model": 2,
+      "kind": "script_model",
+      "path": "xmodel/fx",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -9152.0,
+            18672.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 74,
+          "clusters": 1,
+          "line": 1208
+        },
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -9152.0,
+            18672.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 4,
+          "index": 70,
+          "clusters": 1,
+          "line": 1942
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -9152.0,
+            18672.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2152
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 277,
+      "model": 2,
+      "kind": "script_model",
+      "path": "xmodel/fx",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -9216.0,
+            18672.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 77,
+          "clusters": 2,
+          "line": 1209
+        },
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -9216.0,
+            18672.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 4,
+          "index": 73,
+          "clusters": 2,
+          "line": 1943
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -9216.0,
+            18672.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2153
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 280,
+      "model": 2,
+      "kind": "script_model",
+      "path": "xmodel/fx",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -9216.0,
+            18736.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 80,
+          "clusters": 2,
+          "line": 1210
+        },
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -9216.0,
+            18736.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 4,
+          "index": 76,
+          "clusters": 2,
+          "line": 1944
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -9216.0,
+            18736.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2154
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 283,
+      "model": 2,
+      "kind": "script_model",
+      "path": "xmodel/fx",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -9152.0,
+            18736.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 83,
+          "clusters": 1,
+          "line": 1211
+        },
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -9152.0,
+            18736.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 4,
+          "index": 79,
+          "clusters": 1,
+          "line": 1945
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -9152.0,
+            18736.0,
+            -872.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2155
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 310,
+      "model": 5,
+      "kind": "script_vehicle",
+      "path": "xmodel/vehicle_plane_stuka",
+      "generation": 1,
+      "epoch": "0.1",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -31805.0,
+            35214.0,
+            5042.0
+          ],
+          "angles": [
+            0.0,
+            320.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 86,
+          "clusters": 1,
+          "line": 1212
+        }
+      ],
+      "client": [],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-unobserved"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 312,
+      "model": 2,
+      "kind": "script_model",
+      "path": "xmodel/fx",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -7676.0,
+            18332.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 87,
+          "clusters": 1,
+          "line": 1213
+        },
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -7676.0,
+            18332.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 4,
+          "index": 83,
+          "clusters": 1,
+          "line": 1947
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -7676.0,
+            18332.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2157
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 313,
+      "model": 2,
+      "kind": "script_model",
+      "path": "xmodel/fx",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -7700.0,
+            18068.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 88,
+          "clusters": 1,
+          "line": 1214
+        },
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -7700.0,
+            18068.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 4,
+          "index": 84,
+          "clusters": 1,
+          "line": 1948
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -7700.0,
+            18068.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2158
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 314,
+      "model": 2,
+      "kind": "script_model",
+      "path": "xmodel/fx",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -7768.0,
+            18192.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 89,
+          "clusters": 1,
+          "line": 1215
+        },
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -7768.0,
+            18192.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 4,
+          "index": 85,
+          "clusters": 1,
+          "line": 1949
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -7768.0,
+            18192.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2159
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 315,
+      "model": 2,
+      "kind": "script_model",
+      "path": "xmodel/fx",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -7532.0,
+            17832.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 90,
+          "clusters": 1,
+          "line": 1216
+        },
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -7532.0,
+            17832.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 4,
+          "index": 86,
+          "clusters": 1,
+          "line": 1950
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -7532.0,
+            17832.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2160
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 316,
+      "model": 2,
+      "kind": "script_model",
+      "path": "xmodel/fx",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -7400.0,
+            18100.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 91,
+          "clusters": 1,
+          "line": 1217
+        },
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -7400.0,
+            18100.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 4,
+          "index": 87,
+          "clusters": 1,
+          "line": 1951
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -7400.0,
+            18100.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2161
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 317,
+      "model": 2,
+      "kind": "script_model",
+      "path": "xmodel/fx",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -7360.0,
+            18384.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 92,
+          "clusters": 1,
+          "line": 1218
+        },
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -7360.0,
+            18384.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 4,
+          "index": 88,
+          "clusters": 1,
+          "line": 1952
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -7360.0,
+            18384.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2162
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 318,
+      "model": 2,
+      "kind": "script_model",
+      "path": "xmodel/fx",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -7220.0,
+            17848.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 93,
+          "clusters": 1,
+          "line": 1219
+        },
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -7220.0,
+            17848.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 4,
+          "index": 89,
+          "clusters": 1,
+          "line": 1953
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -7220.0,
+            17848.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2163
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 319,
+      "model": 2,
+      "kind": "script_model",
+      "path": "xmodel/fx",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -7040.0,
+            18104.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 94,
+          "clusters": 1,
+          "line": 1220
+        },
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -7040.0,
+            18104.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 4,
+          "index": 90,
+          "clusters": 1,
+          "line": 1954
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -7040.0,
+            18104.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2164
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 320,
+      "model": 2,
+      "kind": "script_model",
+      "path": "xmodel/fx",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -6980.0,
+            18304.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 95,
+          "clusters": 1,
+          "line": 1221
+        },
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -6980.0,
+            18304.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 4,
+          "index": 91,
+          "clusters": 1,
+          "line": 1955
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -6980.0,
+            18304.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2165
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 321,
+      "model": 2,
+      "kind": "script_model",
+      "path": "xmodel/fx",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -6960.0,
+            17876.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 96,
+          "clusters": 1,
+          "line": 1222
+        },
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -6960.0,
+            17876.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 4,
+          "index": 92,
+          "clusters": 1,
+          "line": 1956
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -6960.0,
+            17876.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2166
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 322,
+      "model": 2,
+      "kind": "script_model",
+      "path": "xmodel/fx",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -6780.0,
+            18152.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 97,
+          "clusters": 1,
+          "line": 1223
+        },
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -6780.0,
+            18152.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 4,
+          "index": 93,
+          "clusters": 1,
+          "line": 1957
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -6780.0,
+            18152.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2167
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 323,
+      "model": 2,
+      "kind": "script_model",
+      "path": "xmodel/fx",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -6912.0,
+            17696.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 98,
+          "clusters": 1,
+          "line": 1224
+        },
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -6912.0,
+            17696.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sequence": 4,
+          "index": 94,
+          "clusters": 1,
+          "line": 1958
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -6912.0,
+            17696.0,
+            -874.0
+          ],
+          "angles": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2168
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 324,
+      "model": 5,
+      "kind": "script_vehicle",
+      "path": "xmodel/vehicle_plane_stuka",
+      "generation": 1,
+      "epoch": "0.1",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -32740.0,
+            34366.0,
+            5034.0
+          ],
+          "angles": [
+            0.0,
+            320.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 99,
+          "clusters": 2,
+          "line": 1225
+        }
+      ],
+      "client": [],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-unobserved"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 332,
+      "model": 5,
+      "kind": "script_vehicle",
+      "path": "xmodel/vehicle_plane_stuka",
+      "generation": 1,
+      "epoch": "0.1",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -36031.0,
+            12490.0,
+            1648.0
+          ],
+          "angles": [
+            0.0,
+            345.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 101,
+          "clusters": 1,
+          "line": 1226
+        }
+      ],
+      "client": [],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-unobserved"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 333,
+      "model": 5,
+      "kind": "script_vehicle",
+      "path": "xmodel/vehicle_plane_stuka",
+      "generation": 1,
+      "epoch": "0.1",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -35833.0,
+            13625.0,
+            1648.0
+          ],
+          "angles": [
+            0.0,
+            345.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 102,
+          "clusters": 1,
+          "line": 1227
+        }
+      ],
+      "client": [],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-unobserved"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 337,
+      "model": 8,
+      "kind": "script_vehicle",
+      "path": "xmodel/vehicle_german_truck_truckride",
+      "generation": 1,
+      "epoch": "0.1",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -7634.0,
+            17752.0,
+            -863.0
+          ],
+          "angles": [
+            1.47,
+            -175.51,
+            0.16
+          ],
+          "sequence": 1,
+          "index": 103,
+          "clusters": 4,
+          "line": 1228
+        }
+      ],
+      "client": [],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-unobserved"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 166,
+      "model": 96,
+      "kind": "script_model",
+      "path": "xmodel/prop_panzerfaust_lid",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            163.62,
+            6768.349,
+            -871.693
+          ],
+          "angles": [
+            359.756,
+            162.586,
+            -1.798
+          ],
+          "sequence": 4,
+          "index": 9,
+          "clusters": 1,
+          "line": 1918
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            163.618,
+            6768.492,
+            -871.579
+          ],
+          "angles": [
+            359.802,
+            162.585,
+            -1.656
+          ],
+          "handle": 260,
+          "submitted": 1,
+          "line": 2128
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 671,
+          "line": 2194,
+          "handle": 260,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 890,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 671,
+          "line": 2195,
+          "handle": 260,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 891,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 170,
+      "model": 96,
+      "kind": "script_model",
+      "path": "xmodel/prop_panzerfaust_lid",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            167.932,
+            6766.734,
+            -862.252
+          ],
+          "angles": [
+            0.024,
+            171.079,
+            -1.814
+          ],
+          "sequence": 4,
+          "index": 10,
+          "clusters": 1,
+          "line": 1919
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            167.929,
+            6766.901,
+            -862.134
+          ],
+          "angles": [
+            0.048,
+            171.079,
+            -1.667
+          ],
+          "handle": 260,
+          "submitted": 1,
+          "line": 2129
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 671,
+          "line": 2196,
+          "handle": 260,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 890,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 671,
+          "line": 2197,
+          "handle": 260,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 891,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 175,
+      "model": 96,
+      "kind": "script_model",
+      "path": "xmodel/prop_panzerfaust_lid",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            116.722,
+            6824.705,
+            -869.789
+          ],
+          "angles": [
+            358.352,
+            55.573,
+            0.76
+          ],
+          "sequence": 4,
+          "index": 13,
+          "clusters": 1,
+          "line": 1920
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            117.681,
+            6813.458,
+            -870.111
+          ],
+          "angles": [
+            358.475,
+            55.575,
+            0.674
+          ],
+          "handle": 260,
+          "submitted": 1,
+          "line": 2130
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 671,
+          "line": 2198,
+          "handle": 260,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 176,
+      "model": 96,
+      "kind": "script_model",
+      "path": "xmodel/prop_panzerfaust_lid",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            167.196,
+            6761.39,
+            -853.093
+          ],
+          "angles": [
+            359.945,
+            168.585,
+            -1.813
+          ],
+          "sequence": 4,
+          "index": 14,
+          "clusters": 1,
+          "line": 1921
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            167.193,
+            6761.581,
+            -852.961
+          ],
+          "angles": [
+            359.976,
+            168.584,
+            -1.667
+          ],
+          "handle": 260,
+          "submitted": 1,
+          "line": 2131
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 671,
+          "line": 2199,
+          "handle": 260,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 890,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 671,
+          "line": 2200,
+          "handle": 260,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 891,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 177,
+      "model": 96,
+      "kind": "script_model",
+      "path": "xmodel/prop_panzerfaust_lid",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            107.671,
+            6871.221,
+            -876.167
+          ],
+          "angles": [
+            276.042,
+            185.212,
+            170.225
+          ],
+          "sequence": 4,
+          "index": 15,
+          "clusters": 1,
+          "line": 1922
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            104.98,
+            6843.907,
+            -877.074
+          ],
+          "angles": [
+            276.086,
+            185.576,
+            171.951
+          ],
+          "handle": 260,
+          "submitted": 1,
+          "line": 2132
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 671,
+          "line": 2201,
+          "handle": 260,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 178,
+      "model": 96,
+      "kind": "script_model",
+      "path": "xmodel/prop_panzerfaust_lid",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            143.595,
+            6790.998,
+            -854.897
+          ],
+          "angles": [
+            0.359,
+            258.33,
+            74.788
+          ],
+          "sequence": 4,
+          "index": 16,
+          "clusters": 1,
+          "line": 1923
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            141.435,
+            6780.457,
+            -856.624
+          ],
+          "angles": [
+            2.434,
+            257.739,
+            72.903
+          ],
+          "handle": 260,
+          "submitted": 1,
+          "line": 2133
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 671,
+          "line": 2202,
+          "handle": 260,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 890,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 671,
+          "line": 2203,
+          "handle": 260,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 891,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 187,
+      "model": 97,
+      "kind": "script_model",
+      "path": "xmodel/prop_panzerfaust_emptybox",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            168.427,
+            6863.195,
+            -876.489
+          ],
+          "angles": [
+            0.087,
+            173.084,
+            -1.812
+          ],
+          "sequence": 4,
+          "index": 17,
+          "clusters": 1,
+          "line": 1924
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            167.714,
+            6863.066,
+            -876.581
+          ],
+          "angles": [
+            0.176,
+            175.812,
+            -1.654
+          ],
+          "handle": 261,
+          "submitted": 1,
+          "line": 2134
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 671,
+          "line": 2204,
+          "handle": 261,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 193,
+      "model": 97,
+      "kind": "script_model",
+      "path": "xmodel/prop_panzerfaust_emptybox",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            152.143,
+            6772.291,
+            -879.8
+          ],
+          "angles": [
+            359.756,
+            162.586,
+            -1.798
+          ],
+          "sequence": 4,
+          "index": 18,
+          "clusters": 1,
+          "line": 1925
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            152.141,
+            6772.413,
+            -879.696
+          ],
+          "angles": [
+            359.802,
+            162.585,
+            -1.656
+          ],
+          "handle": 261,
+          "submitted": 1,
+          "line": 2135
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 671,
+          "line": 2205,
+          "handle": 261,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 890,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 671,
+          "line": 2206,
+          "handle": 261,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 891,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 201,
+      "model": 97,
+      "kind": "script_model",
+      "path": "xmodel/prop_panzerfaust_emptybox",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            156.036,
+            6768.934,
+            -870.415
+          ],
+          "angles": [
+            0.024,
+            171.079,
+            -1.814
+          ],
+          "sequence": 4,
+          "index": 19,
+          "clusters": 1,
+          "line": 1926
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            156.034,
+            6769.08,
+            -870.303
+          ],
+          "angles": [
+            0.048,
+            171.079,
+            -1.667
+          ],
+          "handle": 261,
+          "submitted": 1,
+          "line": 2136
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 671,
+          "line": 2207,
+          "handle": 261,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 890,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 671,
+          "line": 2208,
+          "handle": 261,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 891,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 310,
+      "model": 97,
+      "kind": "script_model",
+      "path": "xmodel/prop_panzerfaust_emptybox",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            123.758,
+            6835.644,
+            -877.579
+          ],
+          "angles": [
+            358.352,
+            55.573,
+            0.76
+          ],
+          "sequence": 4,
+          "index": 82,
+          "clusters": 1,
+          "line": 1946
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            124.677,
+            6824.063,
+            -878.016
+          ],
+          "angles": [
+            358.475,
+            55.575,
+            0.674
+          ],
+          "handle": 261,
+          "submitted": 1,
+          "line": 2156
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 671,
+          "line": 2209,
+          "handle": 261,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 324,
+      "model": 97,
+      "kind": "script_model",
+      "path": "xmodel/prop_panzerfaust_emptybox",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            155.396,
+            6764.108,
+            -861.24
+          ],
+          "angles": [
+            359.945,
+            168.585,
+            -1.813
+          ],
+          "sequence": 4,
+          "index": 95,
+          "clusters": 1,
+          "line": 1959
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            155.394,
+            6764.279,
+            -861.115
+          ],
+          "angles": [
+            359.976,
+            168.584,
+            -1.667
+          ],
+          "handle": 261,
+          "submitted": 1,
+          "line": 2169
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 671,
+          "line": 2210,
+          "handle": 261,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 890,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 671,
+          "line": 2211,
+          "handle": 261,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 891,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 332,
+      "model": 97,
+      "kind": "script_model",
+      "path": "xmodel/prop_panzerfaust_emptybox",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            120.769,
+            6864.651,
+            -869.993
+          ],
+          "angles": [
+            8.563,
+            2.245,
+            -10.703
+          ],
+          "sequence": 4,
+          "index": 97,
+          "clusters": 1,
+          "line": 1960
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            123.543,
+            6849.064,
+            -870.371
+          ],
+          "angles": [
+            18.44,
+            28.064,
+            -6.441
+          ],
+          "handle": 261,
+          "submitted": 1,
+          "line": 2170
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 671,
+          "line": 2213,
+          "handle": 261,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 333,
+      "model": 97,
+      "kind": "script_model",
+      "path": "xmodel/prop_panzerfaust_emptybox",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 650,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            156.928,
+            6764.56,
+            -851.203
+          ],
+          "angles": [
+            0.087,
+            173.084,
+            -1.812
+          ],
+          "sequence": 4,
+          "index": 98,
+          "clusters": 1,
+          "line": 1961
+        }
+      ],
+      "client": [
+        {
+          "tick": 650,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            156.759,
+            6763.512,
+            -851.199
+          ],
+          "angles": [
+            0.107,
+            173.083,
+            -1.664
+          ],
+          "handle": 261,
+          "submitted": 1,
+          "line": 2171
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 671,
+          "line": 2214,
+          "handle": 261,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 890,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 671,
+          "line": 2215,
+          "handle": 261,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 891,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "airfield",
+      "serial": 7,
+      "entity": 155,
+      "model": 8,
+      "kind": "script_vehicle",
+      "path": "xmodel/vehicle_german_truck_truckride",
+      "generation": 222,
+      "epoch": "0.1",
+      "lease": "0.4",
+      "snapshot": [
+        {
+          "tick": 700,
+          "route": "pose",
+          "hidden": 0,
+          "parts": 1,
+          "nodes": 2,
+          "clip": "airfield_truck_start",
+          "xyz": [
+            136.0,
+            6812.0,
+            -926.608
+          ],
+          "angles": [
+            -1.461,
+            82.584,
+            -0.121
+          ],
+          "sequence": 6,
+          "index": 7,
+          "clusters": 2,
+          "line": 2122
+        }
+      ],
+      "client": [],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-unobserved"
+      ]
+    }
+  ],
+  "scope": "Throttled observations. Renderer candidates share an entity and handle within 200 ms. They lack generation data. Unmarked script models may also lack generations. A missing record cannot prove absence. No pixel or original-game comparison."
+}
