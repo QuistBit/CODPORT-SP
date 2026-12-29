@@ -1322,6 +1322,59 @@ static int EntityRuntimeFieldClassify(void *user, const GscEntityRef *ref,
     return GSC_ENTITY_FIELD_VALUE;
 }
 
+#include "../cod1_gsc/gsc_actor_field_index.h"
+#if C1_ACTOR_FIELDS
+/* Supplement the shared class-0 spelling list with the existing reference
+ * and control names. origin and angles still use the bridge, not this table. */
+static const char *const actorFieldNames[]={
+    "enemy","grenade","target","targetname",
+#include "../cod1_gsc/gsc_entity_native_fields.inc"
+};
+static unsigned ActorFieldLower(unsigned char ch){
+    return ch>='A'&&ch<='Z'?ch+('a'-'A'):ch;
+}
+static unsigned ActorFieldSlot(const char *name,size_t n){
+    /* Nonempty, NUL-terminated VM span. A one-letter name has name[1]==0. */
+    return (ActorFieldLower(name[0])+5u*ActorFieldLower(name[1])+
+            23u*ActorFieldLower(name[n-1])+15u*(unsigned)n)&511u;
+}
+/* Once per binding. No cached names from scripts, owners, allocations,
+ * generations or field values. Fail closed to the legacy classifier on
+ * ANY collision or unsupported change to the authoritative list. */
+void G_Cod1BuildActorFieldIndex(GscActorFieldIndex *index){
+    unsigned i,k;
+    const size_t count=sizeof(actorFieldNames)/sizeof(actorFieldNames[0]);
+    memset(index,0,sizeof(*index));
+    if(count>255)return;
+    for(i=0;i<count;++i){
+        const char *s=actorFieldNames[i];
+        size_t n=strlen(s);
+        if(!n||n>=128)return;
+        k=ActorFieldSlot(s,n);
+        if(index->slot[k])return;
+        index->slot[k]=(unsigned char)(i+1);
+        if(!Q_stricmp(s,"favoriteenemy"))index->favorite=(unsigned char)(i+1);
+    }
+    index->ready=index->favorite!=0;
+}
+/* Only a held native entry with a checked spawner-only cohort can call
+ * this function. Exactly one allocation read, also on dynamic misses. */
+int G_Cod1ActorFieldKind(const GscActorFieldIndex *index,const GscEntityRef *ref,
+    const char *name,size_t n,char *error,size_t size){
+    unsigned id;
+    if(!EntityValidate(NULL,ref)){
+        EntityError(error,size,EntityTargetName(name)?"target field requires a live entity":
+                    "native field namespace requires current ready-map identity");
+        return -1;
+    }
+    id=index->slot[ActorFieldSlot(name,n)];
+    if(!id||Q_stricmp(name,actorFieldNames[id-1]))return GSC_ENTITY_FIELD_DYNAMIC;
+    if(id<=2)return GSC_ENTITY_FIELD_REFERENCE;
+    if(id==index->favorite)return GSC_ENTITY_FIELD_ASSIGNABLE_REFERENCE;
+    return GSC_ENTITY_FIELD_VALUE;
+}
+#endif
+
 /* ActorInheritedCertificate calls EntityValidate directly. Its normal
  * allocation path and both lease indices are local reads. A vehicle
  * reservation can cross into a separate publication provider. */

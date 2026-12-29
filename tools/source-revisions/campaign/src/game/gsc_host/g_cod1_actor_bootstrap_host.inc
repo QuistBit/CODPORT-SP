@@ -1093,6 +1093,15 @@ static GscEntityFieldHost Cod1CampaignFields(void){
     fields.write=Cod1CampaignFieldWrite;
     return fields;
 }
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP && \
+    defined(COD1_GSC_ACTOR_FIELDS) && COD1_GSC_ACTOR_FIELDS
+int G_Cod1CampaignFieldBindings(const GscEntityFieldHost *fields){
+    const GscEntityFieldHost *base=G_Cod1ActorTrainingFieldHost();
+    return fields->user==base->user&&fields->classify==base->classify&&
+        fields->read==Cod1CampaignFieldRead&&fields->write==Cod1CampaignFieldWrite&&
+        fields->read_reference==base->read_reference&&fields->write_reference==base->write_reference;
+}
+#endif
 const GscSessionActorBootstrapHost *G_Cod1ActorBspBootstrapHost(void){
  GscSessionActorBootstrapHost host;uint32_t route,i;int found;
  if(!Cod1ActorBspCohortCurrent(cod1ActorPrefix.receipt)||cod1ActorPrefix.runAttempted)return NULL;

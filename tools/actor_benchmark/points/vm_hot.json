@@ -15,6 +15,11 @@
         "hot": true,
         "anchor": "    if((!held||!entity_field_classification_known(r,native))&&!entity_task_current(r))return r->error[0]?-1:-2;",
         "before": "    if(entry){if(checked){C1PERF_WORK(\"field_read_entry\",1);}else{C1PERF_WORK(\"field_write_entry\",1);}}\n    if(held&&entity_field_classification_known(r,native)){if(checked){C1PERF_WORK(\"field_read_native\",1);}else{C1PERF_WORK(\"field_write_native\",1);}}\n"
+      },
+      {
+        "hot": true,
+        "anchor": "    r->entity_field_busy=0;error[sizeof(error)-1]=0;",
+        "before": "#if C1_ACTOR_FIELDS\n    if(dispatched){\n        C1PERF_WORK(\"field_index_bytes\",n+1);\n        if(native<0){C1PERF_WORK(\"field_index_refused\",1);}\n        else if(native==GSC_ENTITY_FIELD_DYNAMIC){C1PERF_WORK(\"field_index_dynamic\",1);}\n        else if(native==GSC_ENTITY_FIELD_VALUE){C1PERF_WORK(\"field_index_value\",1);}\n        else {C1PERF_WORK(\"field_index_reference\",1);}\n    }else if(held){C1PERF_WORK(\"field_index_other_binding\",1);}\n#endif\n"
       }
     ]
   },

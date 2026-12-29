@@ -67,6 +67,8 @@ def main():
                         help="Log finite voice admission and cancellations in --campaign.")
     parser.add_argument("--campaign-route", action="store_true",
                         help="Include local campaign command capture and replay in --actor-profile.")
+    parser.add_argument("--actor-fields", action="store_true",
+                        help="Use the indexed Actor field classifier in the campaign GAME module.")
     parser.add_argument("--actor-hot", action="store_true",
                         help="Include high frequency probes in --actor-profile.")
     parser.add_argument("--actor-no-memory", action="store_true",
@@ -78,6 +80,8 @@ def main():
     args = parser.parse_args()
     if args.voice_trace and not args.campaign:
         parser.error("--voice-trace requires --campaign")
+    if args.actor_fields and not args.campaign:
+        parser.error("--actor-fields requires --campaign")
     if args.actor_profile and not args.campaign:
         parser.error("--actor-profile requires --campaign")
     if args.campaign_route and not args.actor_profile:
@@ -170,6 +174,8 @@ def main():
             sources = [inputs / path for path in group["sources"]]
             flags = ["/I" + str(inputs / flag[2:]) if flag.startswith("/I") else flag
                      for flag in group["flags"]]
+            if args.actor_fields and name == "game":
+                flags.append("/DCOD1_GSC_ACTOR_FIELDS=1")
             if args.voice_trace and name in ("wolf", "game", "cgame"):
                 flags.append("/DCOD1_VOICE_TRACE=1")
             flags.extend(["/MP2", "/sourceDependencies", str(dependencies)])

@@ -1,4 +1,5 @@
 #include "gsc_session.h"
+#include "gsc_actor_field_index.h"
 #include "gsc_damage_command.h"
 #include "gsc_native_turret_events.h"
 #include "gsc_actor_presence.h"
@@ -186,6 +187,9 @@ struct GscSession {
     uint32_t namespace_start_origin_ordinals[2];
     int namespace_start_origin_enabled,map_start_pose_enabled,declaration_start_pose_enabled;
     GscRuntime *bsp_runtime;void *bsp_scope;int bsp_promoted;uint32_t bsp_count;GscEntityScriptEntry bsp_entries[GSC_AI_ARRAY_CAPACITY];
+#if C1_ACTOR_FIELDS
+    GscActorFieldIndex actor_field_index;
+#endif
 };
 static void session_message(char *dst, size_t cap, const char *text) {
     if (dst && cap) snprintf(dst, cap, "%s", text ? text : "adapter failure");
@@ -2369,6 +2373,38 @@ int gsc_session_actor_classification(const GscRuntime *runtime,const GscReadOnly
         G_Cod1NativeActorClassifier(&s->actor_bootstrap.fields,&s->entities,owner,scan)&&
         session_actor_native_pair(s);
 }
+#if C1_ACTOR_FIELDS
+/* Immediately follows gsc_session_actor_classification on the same VM
+ * stack. Only session_actor_ready may enter GAME here, and its exact
+ * spawner-only certificate was admitted before the first map read.
+ * Return 0 only BEFORE taking the operation. A refusal is final, even
+ * when the old classifier would have returned a dynamic field. */
+int gsc_session_actor_classify_checked(const GscEntityFieldHost *fields,const GscEntityRef *owner,
+    const char *name,size_t n,char *error,size_t cap,int *out){
+    GscSession *s=fields->user;
+    SessionMapItemActorLease lease;
+    int composed=fields->classify==session_map_item_actor_classify;
+    if(!s->actor_field_index.ready||composed!=!!s->composed_map_items_enabled||
+       !G_Cod1CampaignFieldBindings(&s->actor_bootstrap.fields))return 0;
+    if(composed){
+        if(fields->read!=session_map_item_actor_read||fields->write!=session_map_item_actor_write||
+           fields->read_reference!=session_map_item_actor_read_reference||
+           fields->write_reference!=session_map_item_actor_write_reference)return 0;
+        lease=session_map_item_actor_lease(s);
+    }else if(fields->classify!=session_actor_classify||
+             fields->read!=session_actor_read||fields->write!=session_actor_write||
+             fields->read_reference!=session_actor_read_reference||
+             fields->write_reference!=session_actor_write_reference)return 0;
+    *out=-1;
+    if(composed&&!session_map_item_actor_current(s,&lease))return 1;
+    if(session_actor_ready(s)){
+        *out=G_Cod1ActorFieldKind(&s->actor_field_index,owner,name,n,error,cap);
+        if(!session_actor_ready(s))*out=-1;
+    }
+    if(composed&&!session_map_item_actor_current(s,&lease))*out=-1;
+    return 1;
+}
+#endif
 /* The physical request is borrowed from this particular active drop.
  * Only the selected, synchronous spawner-only map may qualify. All map,
  * program and entity owners are read afresh on every invocation. */
@@ -2858,6 +2894,9 @@ int gsc_session_prepare_runtime(GscSession *s,uint64_t id,char *err,size_t cap){
             if(fields.read_reference)fields.read_reference=session_declaration_item_read_reference;
             if(fields.write_reference)fields.write_reference=session_declaration_item_write_reference;
         }
+#if C1_ACTOR_FIELDS
+        G_Cod1BuildActorFieldIndex(&s->actor_field_index);
+#endif
         GscEntityMethodHost methods={s,session_actor_method};
         GscSpawnerTeamMethodHost teams={s,session_actor_team_validate,session_actor_team_set};
         GscAttachmentQueryHost attachments={s,session_actor_attachment};

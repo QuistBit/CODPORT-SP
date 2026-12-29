@@ -1,0 +1,28 @@
+[
+  {
+    "path": "game/cod1_gsc/gsc_session.c",
+    "name": "gsc_session_actor_classify_checked",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "    *out=-1;",
+        "after": "\n    if(composed){C1PERF_WORK(\"field_index_composed\",1);}\n"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_entity_host.c",
+    "name": "G_Cod1ActorFieldKind",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "    id=index->slot[ActorFieldSlot(name,n)];",
+        "after": "\n    if(id){C1PERF_WORK(\"field_index_exact_test\",1);}\n"
+      }
+    ]
+  }
+]

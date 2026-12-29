@@ -1,3 +1,4 @@
+#include "gsc_actor_field_index.h"
 #include "gsc_sentient_node14.h"
 static int node_ref_live(GscRuntime *,const GscNodeRef *,int,int *);
 /* R168 selected native field namespace. Included before private state access.
@@ -80,16 +81,38 @@ static int entity_field_classification_known(const GscRuntime *r,int native) {
 }
 static int entity_field_classify_read(GscRuntime *r,const GscEntityRef *owner,const char *name,int line,int *checked,int entry) {
     GscEntityRef ref;char copied[128],error[256];int native,finished,held=0;
+#if C1_ACTOR_FIELDS
+    size_t n;
+    int dispatched;
+    if(!r->entity_fields_enabled)return 0;
+    if(!name||!name[0]||(n=strlen(name))>=sizeof(copied))return -1;
+    /* Own exactly one frozen span and reference before opening the busy
+     * boundary. This also protects an ordinary callback that writes them. */
+    ref=*owner;memcpy(copied,name,n+1);
+#else
     if(!r->entity_fields_enabled)return 0;
     if(!name||!name[0]||strlen(name)>=sizeof(copied))return -1;
     ref=*owner;str_copy(copied,sizeof(copied),name);memset(error,0,sizeof(error));
+#endif
     if(!entity_field_begin(r,line))return -1;
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
     held=entry&&entity_field_actor_classification(r,owner,copied);
 #else
     (void)entry;
 #endif
+#if C1_ACTOR_FIELDS
+    /* held includes the exact VM, Session, GAME, map, allocation and
+     * non-Item.count admission. No callback or yield may split this pair. */
+    error[0]=0;
+    dispatched=held&&gsc_session_actor_classify_checked(&r->entity_fields,&ref,copied,
+        n,error,sizeof(error),&native);
+    if(!dispatched){
+        memset(error,0,sizeof(error));
+#endif
     native=r->entity_fields.classify(r->entity_fields.user,&ref,copied,error,sizeof(error));
+#if C1_ACTOR_FIELDS
+    }
+#endif
     r->entity_field_busy=0;error[sizeof(error)-1]=0;
     if(r->error[0])return -1;
     if((!held||!entity_field_classification_known(r,native))&&!entity_task_current(r))return r->error[0]?-1:-2;
