@@ -597,6 +597,48 @@ static void results_clear_statement(ResultsTask *state,int frame,int freshKind) 
     memset(p,0,offsetof(ResultsPending,args)+results_argument_bytes(p->argument));
     memset((unsigned char*)p+offsetof(ResultsPending,loop),0,end-offsetof(ResultsPending,loop));
 }
+#ifndef COD1_GSC_RESULTS_RESET
+#define COD1_GSC_RESULTS_RESET 1
+#endif
+/* An inactive node belongs to this task and this linked program until
+ * results_reset_suspension (or the full pool reset). Use only the previous
+ * completed node's writes. The new expression has not started yet.
+ * A short reset leaves exactly the same all-zero image, including Value
+ * tails visible to the GC, COW and suspended-call checks. */
+static void results_reset_node(const GscRuntime *r,ResultsNode *node){
+    int argc=node->argument;
+    if(!node->phase&&!argc){
+        memset(node,0,offsetof(ResultsNode,a));
+        return;
+    }
+    if(COD1_GSC_RESULTS_RESET&&!node->function_guard&&!node->receiver_guard&&
+       r->program->linked&&!r->placed_cohort&&!r->r55_breakdown_scope&&
+       r->program->expr&&r->program->expr_count>0&&
+       (unsigned)node->expression<(unsigned)r->program->expr_count){
+        const Expr *old=r->program->expr+node->expression;
+        if(!argc&&node->phase==1&&
+           (old->kind==E_FIELD||old->kind==E_CAST||old->kind==E_UNARY||
+            old->kind==E_ISDEFINED||old->kind==E_BINARY)){
+            /* Success at phase one of a binary is short-circuit. A
+             * reversed index, a method and a script return cannot enter. */
+            memset(node,0,offsetof(ResultsNode,b));
+            return;
+        }
+        if(!argc&&node->phase==2&&(old->kind==E_BINARY||old->kind==E_INDEX)){
+            memset(node,0,offsetof(ResultsNode,receiver));
+            return;
+        }
+        if(!node->phase&&argc>0&&argc<=MAX_PARAMS&&
+           (old->kind==E_VECTOR||old->kind==E_NATIVE_CALL)){
+            /* Args are populated right to left but only a complete call
+             * can release this slot. A callee result uses CALL_READY. */
+            memset(node,0,offsetof(ResultsNode,a));
+            memset(node->args,0,(size_t)argc*sizeof(Value));
+            return;
+        }
+    }
+    memset(node,0,offsetof(ResultsNode,args)+results_argument_bytes(argc));
+}
 static int results_node_push(GscRuntime *r,Task *task,int frame,int expression,int destination,int line) {
     ResultsNode *node;ResultsTask *state=task->results;
     if(expression<0||expression>=r->program->expr_count||
@@ -604,11 +646,13 @@ static int results_node_push(GscRuntime *r,Task *task,int frame,int expression,i
         return rfail(r,line,"resumable expression nesting limit");
     node=&state->nodes[state->node_count++];
     if(state->node_count>state->written_nodes)state->written_nodes=(unsigned char)state->node_count;
-    /* A child destination sets phase (a/b/receiver) or advances argument
-     * before its push. Returned script values also have a nonzero phase.
-     * With both cursors zero no operand has been written. */
-    if(!node->phase&&!node->argument)memset(node,0,offsetof(ResultsNode,a));
-    else memset(node,0,offsetof(ResultsNode,args)+results_argument_bytes(node->argument));
+    results_reset_node(r,node);
+#if defined(COD1_VERIFY_RESULTS_RESET) && COD1_VERIFY_RESULTS_RESET
+    {
+        static const ResultsNode zero={0};
+        if(memcmp(node,&zero,sizeof(zero)))return rfail(r,line,"expression slot not clean on reuse");
+    }
+#endif
     node->expression=expression;node->frame=frame;node->destination=destination;return 1;
 }
 static int results_operator(GscRuntime *r,const Expr *e,Value a,Value b,int line,Value *out) {
