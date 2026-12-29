@@ -338,6 +338,7 @@ static void SV_AddEntitiesVisibleFromPoint( vec3_t origin, clientSnapshot_t *fra
 	int clientarea, clientcluster;
 	int leafnum;
 	int c_fullsend;
+	qboolean cod1Local;
 	byte    *clientpvs;
 	byte    *bitvector;
 
@@ -358,6 +359,7 @@ static void SV_AddEntitiesVisibleFromPoint( vec3_t origin, clientSnapshot_t *fra
 	clientpvs = CM_ClusterPVS( clientcluster );
 
 	c_fullsend = 0;
+	cod1Local = localClient && sv_gametype->integer == GT_SINGLE_PLAYER && CM_HasV59();
 
 	playerEnt = SV_GentityNum( frame->ps.clientNum );
 
@@ -411,6 +413,16 @@ static void SV_AddEntitiesVisibleFromPoint( vec3_t origin, clientSnapshot_t *fra
 
 		// broadcast entities are always sent
 		if ( ent->r.svFlags & SVF_BROADCAST ) {
+			SV_AddEntToSnapshot( svEnt, ent, eNums );
+			continue;
+		}
+
+		/* CoD SP 44D709..44D716 admits a linked entity with zero clusters
+		 * before either area or PVS lookup. A box can touch only leaves
+		 * with cluster -1 (44DE91), including above the playable world.
+		 * Preserve the separate legacy portal and visibility dummy paths. */
+		if ( cod1Local && !svEnt->numClusters &&
+			 !( ent->r.svFlags & ( SVF_PORTAL | SVF_VISDUMMY | SVF_VISDUMMY_MULTIPLE ) ) ) {
 			SV_AddEntToSnapshot( svEnt, ent, eNums );
 			continue;
 		}
