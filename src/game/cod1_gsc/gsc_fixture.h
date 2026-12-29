@@ -367,9 +367,10 @@ typedef int (*GscFxPlayCallback)(void *, int logical_ms, const GscFxPlayEvent *,
 typedef struct { void *user; GscFxLoadCallback load; GscFxPlayCallback play; } GscFxHost;
 /* R116 independently selected setcvar superset. Original ordered GetString0,
  * GetType1 and either ordinary GetString1 or the shared localized text builder
- * precede publication. Ordinary strings are a selected bounded subset: no
- * unproven scalar GetString coercion, no quote/@ rewriting, extras ignored after
- * normal evaluation. Localized input consumes all arguments from index 1.
+ * precede publication. Names remain ordinary strings. R232 source-float
+ * programs with exact scalars admit numeric GetString1 and, with vector
+ * arithmetic, vector GetString1. No quote/@ rewriting. Ordinary values
+ * ignore evaluated extras. Localized input consumes all operands from 1.
  * REGISTER then SET carry identical copied data and raw native flag metadata;
  * this flag is not a target-engine flag mapping. The nonzero operation_id is a
  * nonwrapping per-runtime port token, not a native argument. Undefined is port result policy.
