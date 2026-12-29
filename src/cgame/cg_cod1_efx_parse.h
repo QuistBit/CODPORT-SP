@@ -197,6 +197,7 @@ static int ceFlags(ceLexer *p,char v[CEFX_VALUES][CEFX_TOKEN],int n,int spawn,in
         "orgOnCylinder","axisFromSphere","evenDistribution","rgbComponentInterpolation","randrotaroundfwd"};
     int extended=p->muzzle==4 || p->muzzle==6;
     int i,j,limit=spawn?(extended?9:8):(extended?10:(p->muzzle==3?8:(p->muzzle?6:4))); const char **names=spawn?spawns:flags;
+    if(!spawn && p->muzzle==2)limit=7; /* useModel, checked on the complete emitter below */
     for(i=0;i<n;++i) {
         for(j=0;j<limit;++j) if(ceEqual(v[i],names[j])) break;
         if(j==limit) { strncpy(p->token,v[i],sizeof(p->token)-1);return ceError(p,"unsupported flag"); }
@@ -313,6 +314,9 @@ static int ceStaticScriptLine(const cePrimitive *e) {
 }
 static int ceParsePrimitive(ceLexer *p,cePrimitive *e) {
     char key[CEFX_TOKEN],v[CEFX_VALUES][CEFX_TOKEN];int n,components;
+    const int bulletEmitter=p->muzzle==2 && e->type==CE_EMITTER;
+    const int modelInputs=bulletEmitter || p->muzzle==3 || p->muzzle==4 || p->muzzle==6;
+    int modelField=0;
     ceRange *dest;
     if(!ceSkipLines(p)||p->kind!=CE_OPEN) return ceError(p,"expected primitive '{'");
     if(!ceNext(p)) return 0;
@@ -322,6 +326,14 @@ static int ceParsePrimitive(ceLexer *p,cePrimitive *e) {
         if(p->kind==CE_CLOSE) break;
         if(p->kind!=CE_WORD) return ceError(p,"expected field or closing '}'");
         strcpy(key,p->token);
+        /* Bullet water rings stay in the contact plane. Limit this mode
+         * to the size, colour and opacity fields the oriented quad reads.
+         * Attachment, trajectory and shape generation stay out of scope. */
+        if(p->muzzle==2 && e->type==CE_ORIENTED &&
+           !ceEqual(key,"name") && !ceEqual(key,"count") && !ceEqual(key,"delay") &&
+           !ceEqual(key,"life") && !ceEqual(key,"rgb") && !ceEqual(key,"alpha") &&
+           !ceEqual(key,"size") && !ceEqual(key,"shaders"))
+            return ceError(p,"unsupported bullet oriented particle field");
         if(p->muzzle==6 && e->type==CE_SOUND) {
             /* No second list, offsets, delays, counts or other spatial modes. */
             if(!ceEqual(key,"sounds") || e->soundCount)return ceError(p,"unsupported script Sound field");
@@ -359,7 +371,13 @@ static int ceParsePrimitive(ceLexer *p,cePrimitive *e) {
         if(ceEqual(key,"shaders")) { if(!ceParseList(p,e->shaders,&e->shaderCount,0)) return 0;continue; }
         if(ceEqual(key,"playfx")) { if(!ceParseList(p,e->play,&e->playCount,1)) return 0;continue; }
         if(ceEqual(key,"emitfx")) { if(!ceParseList(p,e->emit,&e->emitCount,1)) return 0;continue; }
-        if((p->muzzle==3||p->muzzle==4||p->muzzle==6) && ceEqual(key,"models")) { if(!ceParseList(p,e->models,&e->modelCount,2)) return 0;continue; }
+        if(modelInputs && ceEqual(key,"models")) {
+            if(bulletEmitter && e->modelCount)return ceError(p,"duplicate bullet model list");
+            if(!ceParseList(p,e->models,&e->modelCount,2))return 0;
+            if(bulletEmitter && !e->modelCount)return ceError(p,"empty bullet model list");
+            modelField=1;
+            continue;
+        }
         if(p->muzzle==3 && ceEqual(key,"sounds")) { if(!ceParseList(p,e->sounds,&e->soundCount,3)) return 0;continue; }
         if(p->muzzle==6 && (ceEqual(key,"impactfx") || ceEqual(key,"deathfx"))) {
             int impact=ceEqual(key,"impactfx"),*count=impact?&e->impactCount:&e->deathCount;
@@ -387,9 +405,9 @@ static int ceParsePrimitive(ceLexer *p,cePrimitive *e) {
         else if(ceEqual(key,"rotation")) dest=&e->rotation;
         else if(ceEqual(key,"rotationdelta")) dest=&e->rotationDelta;
         else if(ceEqual(key,"gravity")) dest=&e->gravity;
-        else if((p->muzzle==3||p->muzzle==4||p->muzzle==6) && ceEqual(key,"bounce")) dest=&e->bounce;
-        else if((p->muzzle==3||p->muzzle==4||p->muzzle==6) && ceEqual(key,"angle")) {dest=e->angle;components=3;}
-        else if((p->muzzle==3||p->muzzle==4||p->muzzle==6) && ceEqual(key,"angledelta")) {dest=e->angleDelta;components=3;}
+        else if(modelInputs && ceEqual(key,"bounce")) {dest=&e->bounce;modelField=1;}
+        else if(modelInputs && ceEqual(key,"angle")) {dest=e->angle;components=3;modelField=1;}
+        else if(modelInputs && ceEqual(key,"angledelta")) {dest=e->angleDelta;components=3;modelField=1;}
         else if(ceEqual(key,"density")) dest=&e->density;
         else if(ceEqual(key,"variance")) dest=&e->variance;
         else if(ceEqual(key,"origin")) { dest=e->origin;components=3; }
@@ -431,7 +449,15 @@ static int ceParsePrimitive(ceLexer *p,cePrimitive *e) {
         if(!e->shaderCount) return ceError(p,"visual primitive has no shader");
     }
     if(e->type==CE_RUNNER && !e->playCount) return ceError(p,"FxRunner has no child effect");
-    if(p->muzzle!=3 && p->muzzle!=4 && p->muzzle!=6 && e->type==CE_EMITTER && (!(e->flags&CE_EMIT)||!e->emitCount || e->shaderCount))
+    if(p->muzzle==2 && (modelField || (e->flags&CE_MODEL))) {
+        /* A model shard must die at the first contact. The authored
+         * bounce range is sampled but cannot turn this into a rebound.
+         * Reject child effects and emitters that own another schedule. */
+        if(!bulletEmitter || e->flags!=(CE_MODEL|CE_PHYSICS|CE_IMPACT_KILLS) ||
+           !e->modelCount || e->spawn || e->nonUniform || e->shaderCount ||
+           e->playCount || e->emitCount || e->impactCount || e->deathCount || e->soundCount)
+            return ceError(p,"unsupported bullet shard composition");
+    } else if(p->muzzle!=3 && p->muzzle!=4 && p->muzzle!=6 && e->type==CE_EMITTER && (!(e->flags&CE_EMIT)||!e->emitCount || e->shaderCount))
         return ceError(p,"R1 supports unmodelled emitFx emitters only");
     if(p->muzzle!=3 && p->muzzle!=4 && p->muzzle!=6 && (e->flags&CE_PHYSICS) && !(e->flags&CE_IMPACT_KILLS))
         return ceError(p,"R1 physics requires impactKills (bounce not implemented)");
@@ -590,7 +616,7 @@ static int ceParseMode(const char *data,size_t size,ceDefinition *out,char error
              (muzzle && ceEqual(p.token,"tail"))?CE_TAIL:
              (muzzle && ceEqual(p.token,"line"))?CE_LINE:
              ((muzzle==3 || muzzle==6) && ceEqual(p.token,"sound"))?CE_SOUND:
-             ((muzzle==4 || muzzle==6) && ceEqual(p.token,"orientedparticle"))?CE_ORIENTED:0;
+             ((muzzle==2 || muzzle==4 || muzzle==6) && ceEqual(p.token,"orientedparticle"))?CE_ORIENTED:0;
         if(p.kind!=CE_WORD||!type) { ceError(&p,"unsupported primitive");break; }
         if(muzzle==6 && out->count && out->prim[out->count-1].type==CE_SOUND) {
             ceError(&p,"script Sound must be terminal");break;

@@ -177,11 +177,13 @@ static int ceRegisterMode(const char *name,int depth,int mode) {
         }
         for(j=0;j<p->playCount;++j) { c->child[i][j]=ceRegisterMode(p->play[j],depth+1,mode);if(!c->child[i][j])ok=0; }
         for(j=0;j<p->emitCount;++j) { c->emitted[i][j]=ceRegisterMode(p->emit[j],depth+1,mode);if(!c->emitted[i][j])ok=0; }
-        if(mode==4) {
+        if(mode==2 || mode==4) {
             for(j=0;j<p->modelCount;++j) {
                 c->models[i][j]=trap_R_RegisterModel(p->models[j]);
                 if(!c->models[i][j]) { ok=0;CG_Printf("CoD1 NATIVE_EFX_R1: missing model %s in %s\n",p->models[j],path); }
             }
+        }
+        if(mode==4) {
             for(j=0;j<p->impactCount;++j) {
                 c->impactFx[i][j]=ceRegisterMode(p->impact[j],depth+1,mode);
                 if(!c->impactFx[i][j])ok=0;
@@ -406,7 +408,7 @@ static void ceMakeInto(int id,int primId,const vec3_t origin,const vec3_t basis[
     l->rgbLinear=p->rgb.linear;l->alphaLinear=p->alpha.linear;l->sizeLinear=p->size.linear;l->size2Linear=p->size2.linear;
     l->rotation=ceSample(p->rotation);l->rotationDelta=ceSample(p->rotationDelta);l->nonUniform=p->nonUniform;
     if(p->shaderCount) l->shader=c->shaders[primId][ceRandom()%(unsigned)p->shaderCount];
-    if((l->rocket || l->script) && p->modelCount) {
+    if((l->impact || l->script) && p->modelCount) {
         l->model=c->models[primId][ceRandom()%(unsigned)p->modelCount];
         if(p->impactCount)l->impactFx=c->impactFx[primId][ceRandom()%(unsigned)p->impactCount];
         ceSampleVector(p->angle,l->angles);ceSampleVector(p->angleDelta,l->spin);l->bounce=ceSample(p->bounce);
@@ -517,7 +519,7 @@ static int ceMoveScheduled(ceLive *l,double at,const ceViewAttachment *view,ceRa
             } else CG_Trace(&trace,start,NULL,NULL,end,ENTITYNUM_NONE,MASK_SOLID);
         } else CG_Trace(&trace,l->pos,NULL,NULL,end,ENTITYNUM_NONE,MASK_SOLID);
         if(!ceScriptLiveCurrent(l,cache,scene,serial))return 0;
-        if((l->rocket || l->script) && l->model) {
+        if((l->impact || l->script) && l->model) {
             if(trace.startsolid||trace.allsolid) {
                 /* Model debris born on an impact plane may initially overlap it.
                  * Do not manufacture a second impact at an undefined normal. */
@@ -548,7 +550,7 @@ static int ceMoveScheduled(ceLive *l,double at,const ceViewAttachment *view,ceRa
      * integrate spin twice. The old non-muzzle path deliberately stays intact. */
     if((l->muzzle||l->impact||l->script) && (l->type==CE_PARTICLE||l->type==CE_ORIENTED) && at>l->last)
         ceMuzzleRotate(&l->rotation,&l->rotationDelta,(float)(at-l->last));
-    if((l->rocket || l->script) && l->model && at>l->last) {
+    if((l->impact || l->script) && l->model && at>l->last) {
         float ms=(float)(at-l->last);for(i=0;i<3;i++)l->angles[i]+=ms*.01f*l->spin[i];
     }
     VectorCopy(end,l->pos);l->last=at;return 1;
