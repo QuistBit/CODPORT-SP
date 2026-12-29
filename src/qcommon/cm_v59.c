@@ -121,23 +121,30 @@ static qboolean CM_TraceV59Internal(trace_t *out, const vec3_t start, const vec3
     const vec3_t mins, const vec3_t maxs, int model, int mask,
     int capsule, const sphere_t *sphere, qboolean diagnosticClip) {
     v59_hit hit;
-    int i,box=0,status;
+    int i,box=0,status,tilted,brushPosition=0;
     if (!codWorld || model >= BOX_MODEL_HANDLE - 1) return qfalse;
+    tilted=sphere && (sphere->offset[0]!=0 || sphere->offset[1]!=0 || sphere->offset[2]<0);
+    if (capsule && model>0 && sphere && sphere->use &&
+        start[0]==end[0] && start[1]==end[1] && start[2]==end[2]) {
+        int first,count,surfaces;
+        brushPosition=!v59_model_brush_range(codWorld,model,&first,&count,&surfaces) && !surfaces;
+    }
     {
         qboolean point=!model && mins[0]==0 && mins[1]==0 && mins[2]==0 &&
             maxs[0]==0 && maxs[1]==0 && maxs[2]==0;
         box=!model&&!capsule&&!point&&!diagnosticClip;
         if (!point && ((!capsule&&!box) || maxs[0] <= mins[0] || maxs[1] <= mins[1] ||
-            maxs[2] <= mins[2] || (!box&&maxs[0]-mins[0] != maxs[1]-mins[1]))) {
+            maxs[2] <= mins[2] || (!box&&!brushPosition&&maxs[0]-mins[0] != maxs[1]-mins[1]))) {
             ++fallbackQueries;
             ++shapeFallbacks;
             CM_Cod1DiagReport();
             return qfalse;
         }
     }
-    /* Yaw-only transforms keep a capsule vertical and are exact. Pitch/roll
-     * need the oriented mesh kernel; do not silently reinterpret the shape. */
-    if (sphere && (sphere->offset[0] != 0 || sphere->offset[1] != 0 || sphere->offset[2] < 0)) {
+    /* A stationary capsule against an inline brush keeps the signed
+     * offset built by CM_TransformedBoxTraceInternal (41D3B0). Only
+     * terrain and sweeps still require an oriented mesh solver. */
+    if (tilted && !brushPosition) {
         if (!warnedRotation) { warnedRotation=1; Com_Printf("CoD1 collision: tilted inline capsule uses legacy fallback (oriented mesh pending)\n"); }
         ++fallbackQueries;
         ++tiltedFallbacks;
@@ -145,7 +152,10 @@ static qboolean CM_TraceV59Internal(trace_t *out, const vec3_t start, const vec3
         return qfalse;
     }
     if (diagnosticClip && !codPlayerClip->integer) mask &= ~CONTENTS_PLAYERCLIP;
-    status=box?v59_query_box(codContext,start,end,mins,maxs,(unsigned)mask,model,1):v59_query(codContext,start,end,mins,maxs,(unsigned)mask,model,1);
+    if (brushPosition)
+        status=v59_inline_capsule_position(codContext,start,mins,maxs,sphere->offset,
+            sphere->radius,sphere->halfheight,(unsigned)mask,model);
+    else status=box?v59_query_box(codContext,start,end,mins,maxs,(unsigned)mask,model,1):v59_query(codContext,start,end,mins,maxs,(unsigned)mask,model,1);
     if(box&&status)return qfalse;
     if (status) {
         Com_Error(ERR_DROP, "CoD1 native capsule query rejected (model %d)", model);

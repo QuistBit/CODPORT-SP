@@ -76,6 +76,7 @@ static int trap_EntityContactCapsule(float*lo,float*hi,const gentity_t*b){
  if(fail==3)g_entities[0].r.currentOrigin[0]+=1;
  if(fail==4)return -1;
  if(fail==5&&i==3)generation[1]++;
+ if(fail==15&&i==1)g_entities[1].r.currentAngles[2]+=1;
  return (hit>>i)&1;
 }
 #include "g_cod1_contact_damage.inc"
@@ -123,6 +124,7 @@ static void reset(int a,int b,int c){
   v->ref=(GscEntityRef){17,i,1};generation[i]=1;
   v->kind=i==4?28:25;
   v->nativeContents=i==5?0x200000:0x405c0008u;
+  g_entities[i].r.linked=g_entities[i].r.bmodel=1;
   g_entities[i].r.contents=CONTENTS_TRIGGER;g_entities[i].s.modelindex=17+i;
   v->shape=g_entities[i].r;v->state=g_entities[i].s;
  }
@@ -313,10 +315,31 @@ static void controller(void){
  assert(vmEvents==15);
  puts("PASS UPDATE brush/actor pairs, bitset boundaries, duplicates and interrupted delivery");
 }
+static void rotations(void){
+ for(int kind=0;kind<3;++kind)for(int mode=0;mode<9;++mode){
+  reset(1,2,3);
+  if(kind==1)multiple(0,1);
+  if(kind==2)hurt(0);
+  C1NWRow*v=cod1ContactWorld.rows;
+  gentity_t*e=&g_entities[1];
+  e->r.currentAngles[0]=.94f;e->r.currentAngles[1]=358.99f;e->r.currentAngles[2]=1.09f;
+  if(mode>=2&&mode<=4)e->r.currentAngles[mode-2]=NAN;
+  if(mode==5)e->r.currentAngles[1]=INFINITY;
+  if(mode==6)e->r.bmodel=0;
+  if(mode==7)e->r.linked=0;
+  v->shape=e->r;
+  if(mode==8)fail=15;
+  hit=mode?2:0;
+  if(mode==0)assert(run()==1&&probes==14&&!offers&&!queued);
+  else if(mode==1)assert(run()==2&&probes==14&&offers==1&&recipient==1&&queued==!!kind);
+  else assert(!run()&&!offers&&!queued);
+ }
+ puts("PASS rotated brush hits and misses, finite axes, link and changed pose");
+}
 int main(void){
  controller();
  area();
- teams();
+ teams();rotations();
  int tests=0;
  for(int k=0;k<3;k++)for(int flags=0;flags<512;flags++){
   reset(1,2,3);

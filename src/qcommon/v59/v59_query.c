@@ -38,14 +38,19 @@ V59_API v59_context *v59_context_create(const v59_world*w){v59_context*c;if(!w)r
  if(!c->brushseen||!c->surfaceseen||!c->edgeseen||!c->vertexseen||!c->events||!c->gathered){v59_context_free(c);return NULL;}return c;
 }
 V59_API void v59_context_free(v59_context*c){if(!c)return;free(c->brushseen);free(c->surfaceseen);free(c->edgeseen);free(c->vertexseen);free(c->events);free(c->gathered);free(c);}
-static int v59_query_shape(v59_context*c,const float*start,const float*end,const float*mins,const float*maxs,uint32_t mask,int model_id,float fraction,int box){
+typedef struct {float radius,halfheight,axis[3];} position_sphere;
+static int v59_query_shape(v59_context*c,const float*start,const float*end,const float*mins,const float*maxs,uint32_t mask,int model_id,float fraction,int box,const position_sphere*sphere){
  trace_work*t;float center[3],lo[3],hi[3];int i,k,point=1;if(!c||!start||!end||!mins||!maxs||!isfinite(fraction)||fraction<0||fraction>1||model_id<0||model_id>=c->w->nmodels||model_id==510)return -1;
  for(k=0;k<3;k++){if(!isfinite(start[k])||!isfinite(end[k])||!isfinite(mins[k])||!isfinite(maxs[k])||mins[k]>maxs[k])return -1;if(mins[k]!=0||maxs[k]!=0)point=0;}
- if(!point){for(k=0;k<3;k++)if(mins[k]>=maxs[k])return -1;if(!box&&fs(maxs[0],mins[0])!=fs(maxs[1],mins[1]))return -1;}
+ if(!point){for(k=0;k<3;k++)if(mins[k]>=maxs[k])return -1;if(!box&&!sphere&&fs(maxs[0],mins[0])!=fs(maxs[1],mins[1]))return -1;}
  t=&c->t;memset(t,0,sizeof(*t));c->stationary=1;c->unsupported=0;
  for(k=0;k<3;k++){center[k]=fm(fa(mins[k],maxs[k]),.5f);t->size0[k]=fs(mins[k],center[k]);t->size1[k]=fs(maxs[k],center[k]);
   t->start[k]=fa(start[k],center[k]);t->end[k]=fa(end[k],center[k]);t->delta[k]=fs(t->end[k],t->start[k]);if(start[k]!=end[k])c->stationary=0;}
- t->delta2=dot(t->delta,t->delta);t->radius=fminf(t->size1[0],t->size1[2]);t->halfheight=t->size1[2];t->offset[2]=fs(t->halfheight,t->radius);
+ t->delta2=dot(t->delta,t->delta);t->radius=fminf(t->size1[0],t->size1[2]);t->halfheight=t->size1[2];
+ /* Match the sphere already rounded by the caller, even if the second
+  * centering above rounded the local half widths differently. */
+ if(sphere){t->radius=sphere->radius;t->halfheight=sphere->halfheight;cp(sphere->axis,t->offset);}
+ else t->offset[2]=fs(t->halfheight,t->radius);
  for(i=0;i<8;i++)for(k=0;k<3;k++)t->corners[i][k]=(i&(1<<k))?t->size1[k]:t->size0[k];
  t->max_offset=fa(fa(t->size1[1],t->size1[2]),t->size1[0]);t->mask=mask;t->fraction=fraction;t->capsule=!box&&!point;t->point=point;
  for(k=0;k<3;k++){
@@ -66,8 +71,21 @@ static int v59_query_shape(v59_context*c,const float*start,const float*end,const
  if(c->unsupported)return -2;
  for(k=0;k<3;k++)t->endpos[k]=fa(start[k],fm(t->delta[k],t->fraction));return 0;
 }
-V59_API int v59_query(v59_context*c,const float*s,const float*e,const float*mi,const float*ma,uint32_t mask,int model,float fraction){return v59_query_shape(c,s,e,mi,ma,mask,model,fraction,0);}
-V59_API int v59_query_box(v59_context*c,const float*s,const float*e,const float*mi,const float*ma,uint32_t mask,int model,float fraction){return v59_query_shape(c,s,e,mi,ma,mask,model,fraction,1);}
+V59_API int v59_query(v59_context*c,const float*s,const float*e,const float*mi,const float*ma,uint32_t mask,int model,float fraction){return v59_query_shape(c,s,e,mi,ma,mask,model,fraction,0,NULL);}
+V59_API int v59_query_box(v59_context*c,const float*s,const float*e,const float*mi,const float*ma,uint32_t mask,int model,float fraction){return v59_query_shape(c,s,e,mi,ma,mask,model,fraction,1,NULL);}
+V59_API int v59_inline_capsule_position(v59_context*c,const float*center,const float*mins,const float*maxs,
+ const float*halfAxis,float radius,float halfheight,uint32_t mask,int model_id){
+ position_sphere sphere;int k;
+ if(!c||!c->w||!center||!mins||!maxs||!halfAxis||model_id<=0||model_id>=c->w->nmodels||
+    !isfinite(radius)||!isfinite(halfheight)||radius<=0||halfheight<radius||
+    model_id>=510||c->w->models[model_id].ranges[3])return -1;
+ for(k=0;k<3;++k)if(!isfinite(halfAxis[k])||!isfinite(mins[k])||!isfinite(maxs[k])||
+     !(mins[k]<maxs[k]))return -1;
+ cp(halfAxis,sphere.axis);sphere.radius=radius;sphere.halfheight=halfheight;
+ /* Use the same endpoint selection, strict plane comparisons, mask,
+  * order and first-solid exit as any stationary brush query. */
+ return v59_query_shape(c,center,center,mins,maxs,mask,model_id,1,0,&sphere);
+}
 V59_API const void *v59_prepared(const v59_context*c){return &c->prep;}
 V59_API const void *v59_result(const v59_context*c){return &c->t;}
 V59_API int v59_stationary(const v59_context*c){return c->stationary;}

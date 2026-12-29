@@ -3,6 +3,13 @@
  * Test every matching brush before offering a touch. A broadphase
  * overlap does not imply a second contact. */
 extern int G_Cod1DamageTriggerThreadCurrent(const GscEntityRef*,uint64_t);
+/* A bound brush can be pitched or rolled by its parent. 11E10 passes
+ * the complete current rotation to the positional capsule query. The
+ * row still pins every component through both contact notifications. */
+static int Cod1ContactRotation(const gentity_t*e){
+ return e->r.linked&&e->r.bmodel&&isfinite(e->r.currentAngles[0])&&
+    isfinite(e->r.currentAngles[1])&&isfinite(e->r.currentAngles[2]);
+}
 static int Cod1ContactDamage(const C1NWRow*v){
  const gentity_t*e;
  if(!v||v->kind!=25||v->nativeContents!=0x405c0008u||
@@ -15,7 +22,7 @@ static int Cod1ContactDamage(const C1NWRow*v){
   * authored flags, model, trigger handlers and current pose. */
  return !e->client&&!e->touch&&!e->use&&
     !memcmp(&v->state,&e->s,sizeof(e->s))&&!memcmp(&v->shape,&e->r,sizeof(e->r))&&
-    !e->r.currentAngles[0]&&!e->r.currentAngles[2]&&isfinite(e->r.currentAngles[1]);
+    Cod1ContactRotation(e);
 }
 /* The team mask is independent of the player callback. Flag 8 removes
  * that callback but does not remove a team from the native contents. */
@@ -28,7 +35,7 @@ static int Cod1ContactBrush(const C1NWRow*v){
    if(v->nativeContents!=0x405c0008u||!G_Cod1PathTriggerHurtCurrent(&v->ref))return 0;
    e=g_entities+v->ref.slot;
    return !memcmp(&v->state,&e->s,sizeof(e->s))&&!memcmp(&v->shape,&e->r,sizeof(e->r))&&
-      !e->r.currentAngles[0]&&!e->r.currentAngles[2]&&isfinite(e->r.currentAngles[1]);
+      Cod1ContactRotation(e);
  }
  if(!v||v->kind!=22)return Cod1ContactDamage(v);
  if(v->state.modelindex<=0||!v->shape.linked||!v->shape.bmodel||
@@ -42,7 +49,7 @@ static int Cod1ContactBrush(const C1NWRow*v){
    ((!e->think&&!e->nextthink)||(e->think==multi_wait&&e->wait>0)||
     (e->think==G_FreeEntity&&!e->touch&&e->wait<=0&&e->nextthink>0))&&
    !memcmp(&v->state,&e->s,sizeof(e->s))&&!memcmp(&v->shape,&e->r,sizeof(e->r))&&
-   !e->r.currentAngles[0]&&!e->r.currentAngles[2]&&isfinite(e->r.currentAngles[1]);
+   Cod1ContactRotation(e);
 }
 enum { C1CW_TOUCH=1, C1CW_ACTIVATE, C1CW_CLAIMED };
 typedef struct {
