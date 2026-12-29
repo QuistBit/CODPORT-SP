@@ -49,8 +49,26 @@ static int Cod1MusicNumber(const char *value,float fallback,float *out) {
     if(end==value||*end||!isfinite(number)||number>3.4028234663852886e38||number< -3.4028234663852886e38)return 0;
     *out=(float)number;return isfinite(*out);
 }
-/* Return matching-row count, or -1 for a matching malformed/unsupported row.
- * A second matching row is refused even if its loadspec excludes this map. */
+/* The same name can be registered separately on different maps. Apply
+ * loadspec before counting playable variants. CSV errors and malformed
+ * filters still reject the table, including an incomplete negation. */
+static int Cod1MusicMapRow(const char *spec,const char *map) {
+    const char *p=spec;
+    while(*p){
+        size_t length;
+        p+=strspn(p," \t");
+        if(!*p)break;
+        if(*p=='!'){
+            ++p;p+=strspn(p," \t");
+            if(!*p||*p=='!')return -1;
+        }
+        length=strcspn(p," \t");
+        if(!length||length>=sizeof(((cwSoundAliasVariant *)0)->loadspec))return -1;
+        p+=length;
+    }
+    return CW_SoundAliasLoadSpecMatches(spec,map);
+}
+/* Return the number of applicable rows, or -1 on ambiguity or bad input. */
 static int Cod1MusicTable(const char *data,int size,const char *alias,
                          const char *map,cod1MusicPlayback *event) {
     cod1MusicPlan *out;
@@ -75,14 +93,16 @@ static int Cod1MusicTable(const char *data,int size,const char *alias,
         if(!header){if(!bad&&columns[N]>=0&&columns[F]>=0)header=1;}
         else if(CW_AliasEqual(values[N],alias)){
             float gain,gainMax,pitch,pitchMax,probability,sequence;
-            if(bad||++found>1||!CW_ViewPath(out->path,values[F],"sound/",0)||
+            int applicable=bad?-1:Cod1MusicMapRow(values[LOAD],map);
+            if(applicable<0)return -1;
+            if(!applicable){p=next;continue;}
+            if(++found>1||!CW_ViewPath(out->path,values[F],"sound/",0)||
                !Cod1MusicNumber(values[V0],1.0f,&gain)||!Cod1MusicNumber(values[V1],gain,&gainMax)||
                !Cod1MusicNumber(values[P0],1.0f,&pitch)||!Cod1MusicNumber(values[P1],pitch,&pitchMax)||
                !Cod1MusicNumber(values[PROB],1.0f,&probability)||!Cod1MusicNumber(values[SEQ],0.0f,&sequence)||
                gain<0||gain>4||gain!=gainMax||pitch!=1||pitchMax!=1||probability!=1||sequence!=0||
                !CW_AliasEqual(values[CH],"music")||!CW_AliasEqual(values[TYPE],"streamed")||
-               (values[MASTER][0]&&!CW_AliasEqual(values[MASTER],"master"))||
-               !CW_SoundAliasLoadSpecMatches(values[LOAD],map))return -1;
+               (values[MASTER][0]&&!CW_AliasEqual(values[MASTER],"master")))return -1;
             if(!values[LOOP][0]||CW_AliasEqual(values[LOOP],"nonlooping"))out->looping=0;
             else if(CW_AliasEqual(values[LOOP],"looping"))out->looping=1;
             else return -1;
@@ -99,7 +119,7 @@ static int Cod1MusicTable(const char *data,int size,const char *alias,
 }
 static int Cod1MusicFileCompare(const void *a,const void *b){return strcmp((const char *)a,(const char *)b);}
 /* VFS precedence is supplied by the mounted filesystem for each named file.
- * Cross-table duplicate names are refused, not silently assigned precedence. */
+ * At most one eligible row can exist across all mounted tables. */
 static int Cod1MusicResolve(const cod1MusicFiles *files,const char *alias,
                            const char *map,cod1MusicPlayback *out) {
     char *list,*data;char (*names)[64];char path[128];cod1MusicPlayback pending,chosen={0};

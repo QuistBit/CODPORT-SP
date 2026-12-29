@@ -38,7 +38,7 @@ static struct {const char *mapname;} cgs={"maps/sample.bsp"};
 #define GscTestError(dst,n,what) snprintf(dst,n,"%s",what)
 #define Q_stricmp _stricmp
 #define CG_Printf(...) ((void)0)
-static char table[1024],command[256];
+static char table[1024],second[1024],command[256];
 static const char *map="sample",*arg="start_test";
 static int sends,missing,duplicate,cancelRead,argcTest=2;
 static int trap_FS_GetFileList(const char *dir,const char *ext,char *out,int n){
@@ -50,7 +50,8 @@ static int trap_FS_GetFileList(const char *dir,const char *ext,char *out,int n){
 static int trap_FS_FOpenFile(const char *path,int *file,int mode){
  assert(mode==FS_READ);
  if(!strcmp(path,"soundaliases/a.csv")||!strcmp(path,"soundaliases/b.csv")){
-  *file=1;return (int)strlen(table);
+  *file=second[0]&&!strcmp(path,"soundaliases/b.csv")?3:1;
+  return (int)strlen(*file==3?second:table);
  }
  assert(!strcmp(path,"sound/metadata/test.mp3"));
  *file=missing?0:2;
@@ -58,11 +59,12 @@ static int trap_FS_FOpenFile(const char *path,int *file,int mode){
 }
 static void trap_FS_Read(char *out,int n,int file){
  /* Only metadata can be read. The second handle exposes existence alone. */
- assert(file==1&&n==(int)strlen(table));
- memcpy(out,table,(size_t)n);
+ const char *source=file==3?second:table;
+ assert((file==1||file==3)&&n==(int)strlen(source));
+ memcpy(out,source,(size_t)n);
  if(cancelRead)current=0;
 }
-static void trap_FS_FCloseFile(int file){assert(file==1||file==2);}
+static void trap_FS_FCloseFile(int file){assert(file==1||file==2||file==3);}
 static void trap_Cvar_VariableStringBuffer(const char *name,char *out,int n){
  assert(!strcmp(name,"mapname"));snprintf(out,n,"%s",map);
 }
@@ -149,6 +151,52 @@ static void stopNow(void){
  const cod1MusicPlayback stop={COD1_MUSIC_STOP,0};
  assert(S_Cod1ScriptMusic(&stop)==1&&!SCV_MasterActive());
 }
+static void mapRows(void){
+ const char *a="start_test,metadata/test.mp3,1.25,music,streamed,,sample \n";
+ const char *b="START_TEST,metadata/test.mp3,1.2,music,streamed,master,other\n";
+ const char *head="name,file,vol_min,channel,type,masterslave,loadspec\n";
+ int order,split;
+ const char *savedMap=map,*savedCgs=cgs.mapname;
+ for(order=0;order<2;++order)for(split=0;split<2;++split){
+  int prior=calls,issued=sends;
+  const char *first=order?b:a,*last=order?a:b;
+  second[0]=0;
+  snprintf(table,sizeof(table),"%s%s%s",head,first,split?"":last);
+  if(split)snprintf(second,sizeof(second),"%s%s",head,last);
+  duplicate=split;
+  map="sample";cgs.mapname="maps/SAMPLE.bsp";
+  assert(emit()&&sends==issued+1);
+  CG_Cod1MusicCommand(COD1_MUSIC_PLAY);
+  assert(calls==prior+1&&received.plan.gain==1.25f&&received.kind==COD1_MUSIC_PLAY);
+  stopNow();
+  map="other";cgs.mapname="maps\\OtHer.BSP";
+  assert(emit()&&sends==issued+2);
+  CG_Cod1MusicCommand(COD1_MUSIC_PLAY);
+  assert(calls==prior+2&&received.plan.gain==1.2f&&received.kind==COD1_MUSIC_PLAY_MASTER);
+  stopNow();
+  map="third";cgs.mapname="maps/third.bsp";deny();
+  map="sample";cgs.mapname="maps/sample.bsp";
+  if(split){
+   snprintf(table,sizeof(table),"%s%s",head,a);
+   snprintf(second,sizeof(second),"%s%s",head,a);
+  }else snprintf(table,sizeof(table),"%s%s%s",head,a,a);
+  deny();
+  duplicate=0;second[0]=0;
+ }
+ {
+  const char *bad[]={"!","other ! ","!!sample","! !sample","\"other"};
+  for(unsigned i=0;i<sizeof(bad)/sizeof(bad[0]);++i){
+   snprintf(table,sizeof(table),"%s%sstart_test,metadata/test.mp3,1,music,streamed,,%s\n",head,a,bad[i]);
+   deny();
+  }
+ }
+ snprintf(table,sizeof(table),"%s%sstart_test,metadata/test.mp3,1,music,streamed,,other ! Sample\n",head,a);
+ assert(emit());
+ CG_Cod1MusicCommand(COD1_MUSIC_PLAY);
+ assert(received.plan.gain==1.25f&&received.kind==COD1_MUSIC_PLAY);
+ stopNow();
+ map=savedMap;cgs.mapname=savedCgs;
+}
 int main(void){
  cod1MusicPlayback role,other,stop={COD1_MUSIC_STOP,10};
  int i;
@@ -205,7 +253,8 @@ int main(void){
  assert(S_Cod1ScriptMusic(&role)==1&&SCV_MasterActive());
  s_cod1Music.active=0; /* Legacy replacement, same numeric file. */
  assert(S_Cod1ScriptMusic(&stop)==1&&!SCV_MasterActive());stopNow();
- puts("PASS synthetic alias roles, imports, stream ownership and reset boundaries");
+ mapRows();
+ puts("PASS map-scoped aliases, import ownership, stream roles and reset boundaries");
  return 0;
 }
 '''
