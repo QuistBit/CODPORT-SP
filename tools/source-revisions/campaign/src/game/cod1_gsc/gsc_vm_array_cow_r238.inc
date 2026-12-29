@@ -121,7 +121,7 @@ static int r238_cow_references_reference(GscRuntime*r,const ArrayLvalue*path,int
  if(!stack_wait_archive_handles(r,r238_count_task_handle,&task_refs))return rfail(r,line,"R238 array COW root identity invalid");
  return 1;
 }
-static int r238_cow_references(GscRuntime*r,const ArrayLvalue*path,int*refs,int line){
+static int r238_cow_references_bound(GscRuntime*r,const ArrayLvalue*path,int*refs,int line,int activeOnly){
  ArrayCollection c;int n,k,f,j;Task*t;ResultsTask*s;
  R238TaskRefs task_refs={&c,refs};
  int first[GSC_ARRAY_CONTAINER_STORAGE],last[GSC_ARRAY_CONTAINER_STORAGE],next[GSC_ARRAY_ENTRY_CAPACITY];
@@ -145,10 +145,11 @@ static int r238_cow_references(GscRuntime*r,const ArrayLvalue*path,int*refs,int 
  }
  /* This pass marks only. Every handle is checked against array_count,
   * queue entries are written before count grows and no remap table or
-  * root log is read. The caller still receives the full zero-padded
-  * reference vector, including slots outside the active arena. */
+  * root log is read. The commit only consumes counts for IDs in this
+  * walk. Keep the padded form for full-vector callers and diagnostics. */
  c.record=NULL;c.count=c.failed=c.remap=0;
- memset(c.marked,0,(size_t)r->array_count);memset(refs,0,GSC_ARRAY_CONTAINER_STORAGE*sizeof(*refs));
+ size_t counts=activeOnly?(size_t)r->array_count:GSC_ARRAY_CONTAINER_STORAGE;
+ memset(c.marked,0,(size_t)r->array_count);memset(refs,0,counts*sizeof(*refs));
  /* For the selected COW lane each root can mark reachability and count
   * its value reference during the same visit. Captured lvalues stay roots
   * even when their references are intentionally excluded. No host callbacks
@@ -202,6 +203,9 @@ static int r238_cow_references(GscRuntime*r,const ArrayLvalue*path,int*refs,int 
  return 1;
 original:
  return r238_cow_references_reference(r,path,refs,line);
+}
+static int r238_cow_references(GscRuntime*r,const ArrayLvalue*path,int*refs,int line){
+ return r238_cow_references_bound(r,path,refs,line,0);
 }
 #include "gsc_vm_cow_lookup55.inc"
 static int r238_stage_new(GscRuntime*r,R238ArrayStage*s,int line,uint32_t*out){
@@ -320,6 +324,7 @@ static int r238_array_cow_commit(GscRuntime*r,Task*task,Frame*f,const ArrayLvalu
  R238ArrayStage*s;Value root_value=path->base,current,live;const Expr*root=r->program->expr+path->root;
  int refs[GSC_ARRAY_CONTAINER_STORAGE],n,index,parent=-1,ok=0;uint32_t ancestors[48];
  int oldEntries,touched[48],touchedCount=0,shortStore;
+ int countedArrays,oldArrays,changed[48],changedCount=0;
  /* Caller retains the R233 gate for ordinary type0 stores and diverts
   * literal CLEAR before this path. A type0 member owns an entry, not an
   * array reference; existing deep-copy/count/owner checks still apply. */
@@ -347,7 +352,8 @@ static int r238_array_cow_commit(GscRuntime*r,Task*task,Frame*f,const ArrayLvalu
    if(!array_read_key(r,ancestor.array,path->keys+k,line,&next))return 0;ancestor=next;
   }
  }
- if(!r238_cow_references(r,path,refs,line))return 0;
+ countedArrays=r->array_count;
+ if(!r238_cow_references_bound(r,path,refs,line,1))return 0;
  if(root->kind==E_FIELD&&state_index<0){if(!state_fields_reserve_free(r,1,line))return 0;
   for(n=0;n<r->state_field_capacity;n++)if(!r->state_fields[n].used){state_index=n;break;}
   if(state_index<0)return rfail(r,line,"COW state reservation unavailable");}
@@ -366,7 +372,7 @@ static int r238_array_cow_commit(GscRuntime*r,Task*task,Frame*f,const ArrayLvalu
  }
  r->state_scratch=s;r->state_scratch_bytes=sizeof(*s);
  s->arrays=r->array_count;s->entries=r->array_entry_count;oldEntries=s->entries;s->lookup_entries=-1;
- memcpy(s->containers,r->arrays,(size_t)s->arrays*sizeof(*s->containers));
+ oldArrays=s->arrays;
  /* A scalar store with at most two keys can read at most one old
   * parent. Its key and physical owner cannot change. New and cloned
   * members append in full. An array RHS may inspect the entire staged
@@ -384,7 +390,7 @@ static int r238_array_cow_commit(GscRuntime*r,Task*task,Frame*f,const ArrayLvalu
   }
   if(current.kind!=V_ARRAY||!current.array||current.array>(uint32_t)s->arrays){rfail(r,line,"R238 array COW requires array parents");goto done;}
   owner=current.array;
-  if(owner<=(uint32_t)r->array_count&&refs[owner-1]>1){
+  if(owner<=(uint32_t)r->array_count&&owner<=(uint32_t)countedArrays&&refs[owner-1]>1){
    if(!r238_stage_clone(r,s,owner,line,&current.array))goto done;
    if(parent<0)root_value=current;else{s->members[parent].value=current;if(parent<oldEntries)touched[touchedCount++]=parent;}owner=current.array;
   }
@@ -404,6 +410,17 @@ static int r238_array_cow_commit(GscRuntime*r,Task*task,Frame*f,const ArrayLvalu
    }
   }else index=r238_stage_find(s,owner,&key);
   if(index<0){
+   /* Existing metadata is observed only when a new key needs counts.
+    * Every appended container (including each clone) starts in
+    * r238_stage_new. Keep one old copy per owner, at most one per key. */
+   if(owner<=(uint32_t)oldArrays){
+    int i,slot=(int)owner-1;
+    for(i=0;i<changedCount;i++)if(changed[i]==slot)break;
+    if(i==changedCount){
+     changed[changedCount++]=slot;
+     s->containers[slot]=r->arrays[slot];
+    }
+   }
    if(global_root&&!array_source_active(r)&&key.kind==V_NUMBER&&key.number!=s->containers[owner-1].numeric_count){rfail(r,line,"sparse numeric persistent game writes are unsupported");goto done;}
    if(s->entries>=GSC_ARRAY_ENTRY_CAPACITY){rfail(r,line,"R238 array COW entry capacity");goto done;}
    index=s->entries++;memset(s->members+index,0,sizeof(s->members[0]));s->members[index].owner=(int)owner;s->members[index].key=key;
@@ -420,7 +437,9 @@ static int r238_array_cow_commit(GscRuntime*r,Task*task,Frame*f,const ArrayLvalu
  if(!global_root&&root->kind==E_VAR&&!array_local_publish(r,f,local_index,root->name,&root_value,line))goto done;
  /* The entire new arena and owning-cell replacement publish together. There
   * are no host calls, allocations or validation failures after this point. */
- memcpy(r->arrays,s->containers,(size_t)s->arrays*sizeof(*r->arrays));
+ for(n=0;n<changedCount;n++)r->arrays[changed[n]]=s->containers[changed[n]];
+ if(s->arrays>oldArrays)memcpy(r->arrays+oldArrays,s->containers+oldArrays,
+     (size_t)(s->arrays-oldArrays)*sizeof(*r->arrays));
  /* Staged changes remain private until every guard above succeeds.
   * Only a path parent or the final lvalue can modify an existing member;
   * deep clone/new-member writes append after oldEntries. There is at most

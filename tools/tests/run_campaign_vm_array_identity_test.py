@@ -161,14 +161,54 @@ static void check_classic_roots(void){
     compare_classic_roots(t);frame_release(f);
     assert(!f->classic&&!f->local_count&&!f->classic_nonarrays);
 }
-/* Compare every public directory byte to an independent rebuild after
- * all-live collections. Poisoned links must neither affect graph traversal
- * nor leak through a successful commit. A failed walk publishes nothing. */
+/* Compare all initialized directory bytes against an independent rebuild.
+ * Discarded slots retain poison until the first relevant append. */
+static void check_collection_extension(void){
+    Value empty={0};ArrayEntry edge={0};
+    int i,old;
+    reset();
+    for(i=0;i<N;i++){states[i].used=1;reference(&states[i].value,i+1);}
+    memset(v.array_lookup_head+N,0xf3,sizeof(v.array_lookup_head)-N*sizeof(uint16_t));
+    memset(v.array_lookup_tail+N,0xff,sizeof(v.array_lookup_tail)-N*sizeof(uint16_t));
+    assert(array_collect_safe_point(&v)&&v.array_lookup_owners==N);
+    edge.key.kind=V_NUMBER;edge.value.kind=V_NUMBER;
+    for(i=1;i<=3;i++){
+        assert(array_new(&v,1,&empty)&&empty.array==N+i);
+        assert(array_entry_find(&v,empty.array,&edge.key)==-1);
+        assert(v.array_lookup_owners==N&&v.array_lookup_tail[N+i-1]==0xffff);
+    }
+    old=v.array_entry_count;
+    edge.owner=N+3;array_entry_append55(&v,&edge);
+    assert(v.array_lookup_owners==N+3&&v.array_lookup_tail[N+3]==0xffff);
+    assert(!v.array_lookup_head[N]&&!v.array_lookup_tail[N]);
+    assert(!v.array_lookup_head[N+1]&&!v.array_lookup_tail[N+1]);
+    assert(array_entry_find(&v,N+3,&edge.key)==old);
+    edge.owner=N+1;array_entry_append55(&v,&edge);
+    edge.owner=N+3;array_entry_append55(&v,&edge);
+    assert(array_entry_find(&v,N+3,&edge.key)==old);
+    assert(array_entry_find(&v,N+1,&edge.key)==old+1);
+    assert(array_entry_find(&v,N+2,&edge.key)==-1);
+    assert(v.array_lookup_next[old]==old+3);
+    /* A sparse remap must rebuild the index, including discarded owners. */
+    assert(array_collect_safe_point(&v)&&v.array_count==N&&v.array_entry_count==old);
+    assert(v.array_lookup_owners==GSC_ARRAY_CONTAINER_STORAGE);
+    assert(!v.array_lookup_head[N]&&!v.array_lookup_tail[N+2]);
+    for(i=0;i<2;++i){
+        v.array_lookup_owners=i?-1:GSC_ARRAY_CONTAINER_STORAGE+1;
+        edge.owner=1;
+        assert(array_entry_find(&v,1,&edge.key)==0);
+        array_entry_append55(&v,&edge);
+        assert(v.array_lookup_owners==GSC_ARRAY_CONTAINER_STORAGE);
+        assert(array_entry_find(&v,1,&edge.key)==0);
+    }
+    puts("PASS ignored suffix, growth with holes, duplicate keys and rebuild");
+}
 static void check_collection_directory(void){
     static uint16_t heads[GSC_ARRAY_CONTAINER_STORAGE],tails[GSC_ARRAY_CONTAINER_STORAGE];
     static uint16_t links[GSC_ARRAY_ENTRY_CAPACITY];
     unsigned state=2003;
     int k,i;
+    check_collection_extension();
     for(k=0;k<32;k++){
         reset();
         for(i=0;i<N;i++){states[i].used=1;reference(&states[i].value,i+1);}
@@ -192,11 +232,11 @@ static void check_collection_directory(void){
         if(v.array_entry_count){
             Value *last=&v.array_entries[v.array_entry_count-1].value;
             Value saved=*last;
-            int entries=v.array_lookup_entries;
+            int entries=v.array_lookup_entries,prefix=v.array_lookup_owners;
             reference(last,N);
             last->object_token++;
             assert(!array_collect_safe_point(&v)&&strstr(v.error,"root invalid"));
-            assert(v.array_lookup_entries==entries);
+            assert(v.array_lookup_entries==entries&&v.array_lookup_owners==prefix);
             for(i=0;i<GSC_ARRAY_CONTAINER_STORAGE;i++){
                 assert(v.array_lookup_head[i]==0x5d5d&&v.array_lookup_tail[i]==0xfafa);
             }
@@ -205,8 +245,12 @@ static void check_collection_directory(void){
         }
         assert(array_collect_safe_point(&v)&&v.array_count==N);
         assert(v.array_lookup_entries==v.array_entry_count);
-        assert(!memcmp(heads,v.array_lookup_head,sizeof(heads)));
-        assert(!memcmp(tails,v.array_lookup_tail,sizeof(tails)));
+        assert(v.array_lookup_owners==N);
+        assert(!memcmp(heads,v.array_lookup_head,N*sizeof(*heads)));
+        assert(!memcmp(tails,v.array_lookup_tail,N*sizeof(*tails)));
+        for(i=N;i<GSC_ARRAY_CONTAINER_STORAGE;i++){
+            assert(v.array_lookup_head[i]==0x5d5d&&v.array_lookup_tail[i]==0xfafa);
+        }
         assert(!memcmp(links,v.array_lookup_next,sizeof(links)));
     }
 }
@@ -251,9 +295,11 @@ static void check_collection_capacity(void){
             n=entries=1;
         }else assert(v.array_count==n&&v.array_entry_count==entries);
         assert(v.array_lookup_entries==entries);
+        assert(v.array_lookup_owners==(kind==3?GSC_ARRAY_CONTAINER_STORAGE:n));
         for(int i=0;i<GSC_ARRAY_CONTAINER_STORAGE;i++){
             const int expected=i<entries?i+1:0;
-            assert(v.array_lookup_head[i]==expected&&v.array_lookup_tail[i]==expected);
+            if(i<v.array_lookup_owners)assert(v.array_lookup_head[i]==expected&&v.array_lookup_tail[i]==expected);
+            else assert(v.array_lookup_head[i]==0xa7a7&&v.array_lookup_tail[i]==0x9393);
         }
         for(int i=0;i<entries;i++)assert(!v.array_lookup_next[i]);
         for(int i=entries;i<GSC_ARRAY_ENTRY_CAPACITY;i++)assert(v.array_lookup_next[i]==0x6d6d);
@@ -647,6 +693,55 @@ static void check_empty_wait(void){
     }
     puts("PASS sleeping and event roots, ordered logs, COW, resume, payload and foreign frame stores");
 }
+/* The longest valid path updates one old container and appends 47.
+ * A late refusal and failed acquisition must publish no staged data. */
+static void check_cow_boundaries(void){
+    static R238ArrayStage scratch;
+    static ArrayContainer before[GSC_ARRAY_CONTAINER_STORAGE];
+    static Expr root;
+    for(int mode=0;mode<6;mode++){
+        ArrayLvalue path={0};Value value={0};Task*t;
+        int ok;
+        reset();program.expr=&root;root.kind=E_VAR;strcpy(root.name,"game");
+        memset(&scratch,0x68,sizeof(scratch));
+        v.r329_cow_scratch=&scratch;v.r329_cow_scratch_bytes=sizeof(scratch);
+        v.task_count=1;t=v.tasks;t->status=TASK_READY;t->depth=1;
+        reference(&v.game_array_root,N);path.base=v.game_array_root;path.count=48;
+        for(int i=0;i<48;i++)path.keys[i].kind=V_NUMBER;
+        path.keys[0].number=2;
+        for(int i=0;i<N;i++)v.array_entries[i].value.kind=V_NUMBER;
+        v.arrays[N-1].keybinding=19;
+        value.kind=V_NUMBER;value.number=901;
+        memcpy(before,v.arrays,sizeof(before));memcpy(saved,v.array_entries,sizeof(saved));
+        if(mode==1)path.keys[47].number=9;
+        if(mode==2){v.state_scratch=&scratch;v.state_scratch_bytes=sizeof(scratch);}
+        if(mode==3)v.state_arena_busy=1;
+        if(mode==4)v.entity_certificate_busy=1;
+        if(mode==5)v.r329_cow_scratch_bytes--;
+        ok=r238_array_cow_commit(&v,t,t->frames,&path,&value,-1,-1,1,1,0);
+        if(mode){
+            assert(!ok&&v.error[0]&&v.array_count==N&&v.array_entry_count==2*N);
+            assert(!memcmp(before,v.arrays,sizeof(before))&&!memcmp(saved,v.array_entries,sizeof(saved)));
+            if(mode==1)assert(strstr(v.error,"sparse numeric"));
+        }else{
+            assert(ok&&!v.error[0]&&v.array_count==N+47&&v.array_entry_count==2*N+48);
+            assert(!memcmp(before,v.arrays,(N-1)*sizeof(*before)));
+            assert(v.arrays[N-1].count==3&&v.arrays[N-1].numeric_count==3&&v.arrays[N-1].keybinding==19);
+            for(int i=N;i<N+47;i++)assert(v.arrays[i].count==1&&v.arrays[i].numeric_count==1&&!v.arrays[i].keybinding);
+            for(int i=0;i<48;i++){
+                int index=array_entry_find(&v,N+i,path.keys+i);
+                assert(index==2*N+i);
+                if(i==47)assert(v.array_entries[index].value.number==901);
+                else assert(v.array_entries[index].value.array==(uint32_t)(N+i+1));
+            }
+        }
+        assert(v.game_array_root.array==N);
+        if(mode==2)assert(v.state_scratch==&scratch&&v.state_scratch_bytes==sizeof(scratch));
+        else assert(!v.state_scratch&&!v.state_scratch_bytes);
+        assert(v.state_arena_busy==(mode==3)&&v.entity_certificate_busy==(mode==4));
+    }
+    puts("PASS COW 48-level path, late refusal and nested acquisition guards");
+}
 /* Repeatedly shrink and grow the extended arena. Exercise sparse owners,
  * duplicate references, cycles, empty graphs and garbage unreachable from
  * a root. The full walk must give the same result including inactive slots. */
@@ -655,6 +750,7 @@ static void check_cow_directory(void){
     static int a[GSC_ARRAY_CONTAINER_STORAGE],b[GSC_ARRAY_CONTAINER_STORAGE];
     unsigned seed=2003,trial;
     int i,limit;
+    check_cow_boundaries();
     reset();
     v.expand_map_tasks=v.lifetime_enabled=v.r237_frame_buckets_enabled=v.r243_thread_start_enabled=1;
     limit=array_container_limit(&v);
@@ -690,6 +786,10 @@ static void check_cow_directory(void){
         assert(r238_cow_references(&v,NULL,a,1));
         assert(r238_cow_references_reference(&v,NULL,b,1));
         assert(!memcmp(a,b,sizeof(a)));
+        memset(a,0x55,sizeof(a));
+        assert(r238_cow_references_bound(&v,NULL,a,1,1));
+        assert(!memcmp(a,b,(size_t)used*sizeof(*a)));
+        for(i=used;i<GSC_ARRAY_CONTAINER_STORAGE;i++)assert(a[i]==0x55555555);
         if(rows){
             v.array_entries[rows-1].owner=(trial&1)?used+1:0;
             assert(!r238_cow_references(&v,NULL,a,1)&&strstr(v.error,"entry owner invalid"));
@@ -698,6 +798,11 @@ static void check_cow_directory(void){
             reference(&v.array_entries[0].value,used+1);
             assert(!r238_cow_references(&v,NULL,a,1)&&strstr(v.error,"live graph invalid"));
             v.error[0]=0;
+            memset(a,0x55,sizeof(a));memset(b,0x66,sizeof(b));
+            assert(!r238_cow_references_bound(&v,NULL,a,1,1)&&strstr(v.error,"live graph invalid"));
+            v.error[0]=0;
+            assert(!r238_cow_references_reference(&v,NULL,b,1)&&strstr(v.error,"live graph invalid"));
+            assert(!memcmp(a,b,sizeof(a)));v.error[0]=0;
         }
     }
     puts("PASS 256 COW directory comparisons, including both arena boundaries");
@@ -1062,8 +1167,19 @@ def main():
         eager = cow[cow.index("static int r238_array_cow_commit("):]
         eager = eager[:eager.index("\n}") + 2].replace("r238_array_cow_commit(", "r238_eager_commit(")
         select = "shortStore=path->count<=2&&value->kind!=V_ARRAY;"
-        assert eager.count(select) == 1
-        (path / "eager.inc").write_text(eager.replace(select, "shortStore=0;"), encoding="utf-8")
+        # Reconstruct the eager container and member transaction as the oracle.
+        for anchor, replacement in (
+            (select, "shortStore=0;"),
+            ("oldArrays=s->arrays;", "oldArrays=s->arrays;memcpy(s->containers,r->arrays,(size_t)s->arrays*sizeof(*s->containers));"),
+            ("if(owner<=(uint32_t)oldArrays){", "if(0){"),
+            ("if(!r238_cow_references_bound(r,path,refs,line,1))", "if(!r238_cow_references_reference(r,path,refs,line))"),
+        ):
+            assert eager.count(anchor) == 1, anchor
+            eager = eager.replace(anchor, replacement)
+        publish = eager.index(" for(n=0;n<changedCount;n++)")
+        tail = eager.index(" /* Staged changes remain private", publish)
+        eager = eager[:publish] + " memcpy(r->arrays,s->containers,(size_t)s->arrays*sizeof(*r->arrays));\n" + eager[tail:]
+        (path / "eager.inc").write_text(eager, encoding="utf-8")
         (path / "arrays.c").write_text(TEST, encoding="utf-8")
         flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
         subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", "/Gy", "/Gw", *flags,

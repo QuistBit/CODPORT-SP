@@ -593,6 +593,7 @@
   {
     "path": "game/cod1_gsc/gsc_vm_array_cow_r238.inc",
     "name": "r238_cow_references",
+    "implementation": "r238_cow_references_bound",
     "group": "VM",
     "actor": "-1",
     "metrics": [
@@ -641,7 +642,7 @@
         "before": "C1PERF_WORK(\"cow_full_fallback\",1);"
       },
       {
-        "anchor": " memset(c.marked,0,(size_t)r->array_count);memset(refs,0,GSC_ARRAY_CONTAINER_STORAGE*sizeof(*refs));",
+        "anchor": " memset(c.marked,0,(size_t)r->array_count);memset(refs,0,counts*sizeof(*refs));",
         "before": "C1PERF_WORK(\"cow_entries\",n); C1PERF_BEGIN(\"VM\",\"cow_clear_marks\",-1);",
         "after": "C1PERF_END();"
       },
@@ -686,7 +687,7 @@
     "actor": "(task && task->initial_self.kind == V_ENTITY ? (int)task->initial_self.entity.slot : -1)",
     "metrics": [
       {
-        "anchor": " memcpy(s->containers,r->arrays,(size_t)s->arrays*sizeof(*s->containers));",
+        "anchor": " oldArrays=s->arrays;",
         "before": "C1PERF_BEGIN(\"VM\",\"cow_copy_stage\",-1);"
       },
       {
@@ -694,7 +695,7 @@
         "after": "C1PERF_END();if(shortStore&&path->count==2)C1PERF_WORK(\"cow_pair_rhs\",1);else if(shortStore)C1PERF_WORK(\"cow_single_rhs\",1);else if(path->count==1)C1PERF_WORK(\"cow_one_array\",1);else if(value->kind==V_ARRAY)C1PERF_WORK(\"cow_nested_array\",path->count);else C1PERF_WORK(\"cow_nested_value\",path->count);"
       },
       {
-        "anchor": " memcpy(r->arrays,s->containers,(size_t)s->arrays*sizeof(*r->arrays));",
+        "anchor": " for(n=0;n<changedCount;n++)r->arrays[changed[n]]=s->containers[changed[n]];",
         "before": "C1PERF_WORK(\"cow_touched\",touchedCount);C1PERF_WORK(\"cow_appended\",s->entries-oldEntries);C1PERF_BEGIN(\"VM\",\"cow_publish\",-1);"
       },
       {

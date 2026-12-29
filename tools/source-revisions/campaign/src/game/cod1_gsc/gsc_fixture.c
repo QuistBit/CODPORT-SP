@@ -606,7 +606,7 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; Stac
                     int map_start_loop_limit,map_start_loop_count;
                     uint64_t map_model_start_stamp; Task *map_model_start_root, *array_dispatch_root; int array_next_scan, array_next_entry_scan;
                     int array_count, array_entry_count;
-                    int array_lookup_entries;
+                    int array_lookup_entries, array_lookup_owners;
                     uint16_t array_lookup_head[GSC_ARRAY_CONTAINER_STORAGE],array_lookup_tail[GSC_ARRAY_CONTAINER_STORAGE],array_lookup_next[GSC_ARRAY_ENTRY_CAPACITY];
                     ArrayContainer arrays[GSC_ARRAY_CONTAINER_STORAGE];
                     ArrayEntry array_entries[GSC_ARRAY_ENTRY_CAPACITY]; int bsp_construction_only,bsp_promoted;

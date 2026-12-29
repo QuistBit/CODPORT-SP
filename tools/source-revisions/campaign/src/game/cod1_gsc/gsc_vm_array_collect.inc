@@ -297,12 +297,12 @@ static void array_collect_mark_graph(GscRuntime *r,ArrayCollection *c){
         /* The mark queue holds each valid ID once. Every reachable
          * token and every owner has been validated before this write.
          * As in array_index_rebuild55, preserve the unused next suffix. */
-        /* Publish the full directory, including a clean unused suffix.
-         * No active owner can address the private scratch beyond active. */
+        /* Publish only the validated prefix. Entries above this bound
+         * are not part of the index, even if a later array_new grows
+         * the arena. The first append prepares any newly visible slots. */
         memcpy(r->array_lookup_head,head,active);
         memcpy(r->array_lookup_tail,tail,active);
-        memset(r->array_lookup_head+r->array_count,0,sizeof(head)-active);
-        memset(r->array_lookup_tail+r->array_count,0,sizeof(tail)-active);
+        r->array_lookup_owners=r->array_count;
         memcpy(r->array_lookup_next,next,(size_t)r->array_entry_count*sizeof(next[0]));
         r->array_lookup_entries=r->array_entry_count;
     }
