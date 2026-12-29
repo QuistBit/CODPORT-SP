@@ -32,6 +32,9 @@ If you have questions concerning this license or the applicable additional terms
 #include "qcommon.h"
 #include "cod1_client_trace_r241.h"
 #include "cod1_client_frame_scopes.h"
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+#include "cod1_actor_timings.h"
+#endif
 #include <setjmp.h>
 #if defined(_WIN32) && defined(_M_IX86)
 #include "cod1_jobs_win.inc"
@@ -159,24 +162,45 @@ void Com_EndRedirect( void ) {
  * remain immediately visible to readers, including diagnostic hunk dumps. */
 static void Com_FlushLog( void ) {
 	if ( logNeedsFlush && logfile && FS_Initialized() ) {
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+        uint64_t atFLUSH=C1AT_Clock();
+#endif
 		FS_Flush( logfile );
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+        C1AT_Span(C1AT_FLUSH,atFLUSH);
+#endif
 		logNeedsFlush = qfalse;
 	}
 }
 
 static void Com_PublishLog(void){
  if(logNeedsFlush && logfile && FS_Initialized()){
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+    uint64_t atPOLL=C1AT_Clock();
+#endif
   FS_FlushLog(logfile,0);logNeedsFlush=qfalse;
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+    C1AT_Span(C1AT_POLL,atPOLL);
+#endif
  }
 }
 static void Com_WriteLog( const char *text ) {
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+    uint64_t atWRITE=C1AT_Clock();
+#endif
  FS_EnableAsyncLog(logfile,com_asyncLog && com_asyncLog->integer);
 	FS_Write( text, strlen( text ), logfile );
 	logNeedsFlush = qtrue;
 	if ( com_logfile->integer > 1 || com_errorEntered ) {
 		Com_FlushLog();
 	}
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+    C1AT_Span(C1AT_WRITE,atWRITE);
+#endif
 }
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+#include "cod1_actor_timings.inc"
+#endif
 
 /*
 =============
@@ -2168,6 +2192,9 @@ void Com_Init( char *commandLine ) {
 	com_dropsim = Cvar_Get( "com_dropsim", "0", CVAR_CHEAT );
 	com_viewlog = Cvar_Get( "viewlog", "0", CVAR_CHEAT );
 	com_speeds = Cvar_Get( "com_speeds", "0", 0 );
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+    com_actorTelemetry=Cvar_Get("com_actorTelemetry","1",CVAR_TEMP);
+#endif
 	com_timedemo = Cvar_Get( "timedemo", "0", CVAR_CHEAT );
 	com_cameraMode = Cvar_Get( "com_cameraMode", "0", CVAR_CHEAT );
 
@@ -2504,6 +2531,9 @@ void Com_Frame( void ) {
 
 
 	if ( setjmp( abortframe ) ) {
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+        C1AT_Close();
+#endif
 		lastClientRate = periodRemainder = 0;
         Com_FlushLog();
         CL_R241TraceAbort();
@@ -2513,6 +2543,9 @@ void Com_Frame( void ) {
      * Paused servers and suppressed draws can return without reporting
      * GAME or renderer work. Do not debit the preceding frame again. */
     speedMode = com_speeds->integer;
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+    C1AT_Open();
+#endif
     wallStart = speedMode == 4 ? SV_ProfileFrameStart() : 0;
     C1J_Configure(com_multithreading->integer,com_workerThreads->integer);
     if(logfile && FS_Initialized())FS_EnableAsyncLog(logfile,com_asyncLog->integer);
@@ -2572,6 +2605,9 @@ void Com_Frame( void ) {
 	}
 	{
 		frameTraceToken_t trace = CL_FrameTraceEnter(FRAME_PHASE_CAP_POLL);
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+        uint64_t atCAP=C1AT_Clock();
+#endif
 		do {
 			com_frameTime = Com_EventLoop();
 			if ( lastTime > com_frameTime ) {
@@ -2581,6 +2617,9 @@ void Com_Frame( void ) {
 			}
 			msec = com_frameTime - lastTime;
 		} while ( msec < earlyWait );
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+        C1AT_Span(C1AT_CAP,atCAP);
+#endif
 		CL_FrameTraceLeave(trace, FRAME_PHASE_CAP_POLL);
 	}
     CL_R241TraceMark(CT241_CAP_EXIT);
@@ -2628,7 +2667,13 @@ void Com_Frame( void ) {
     CL_R241TraceMark(CT241_SV_ENTER);
 	{
 	    frameTraceToken_t trace = CL_FrameTraceEnter(FRAME_PHASE_SERVER);
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+        uint64_t atSERVER=C1AT_Clock();
+#endif
 	    SV_FrameWithBudget( msec, sliceBudget, measureClient );
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+        C1AT_Span(C1AT_SERVER,atSERVER);
+#endif
 	    CL_FrameTraceLeave(trace, FRAME_PHASE_SERVER);
 	}
     CL_R241TraceMark(CT241_SV_EXIT);
@@ -2663,8 +2708,14 @@ void Com_Frame( void ) {
 		}
         /* Retail 42F3E6 delivers input even while GAME 11 is suspended.
          * Lifecycle and direct semantic barriers retain their own drains. */
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+        uint64_t atEVENT=C1AT_Clock();
+#endif
         Com_EventLoop();
         Cbuf_Execute();
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+        C1AT_Span(C1AT_EVENT,atEVENT);
+#endif
 
 		//
 		// client side
@@ -2684,7 +2735,13 @@ void Com_Frame( void ) {
                 comDrawPace.delay = framePeriod - lastClientMsec;
             }
         }
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+        uint64_t atCLIENT=C1AT_Clock();
+#endif
         CL_Frame(msec);
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+        C1AT_Span(C1AT_CLIENT,atCLIENT);
+#endif
         clientServerMsec = SV_FrameSliceDrainMsec() - comDrawPace.serverAtStart;
         if (measureClient) {
             lastClientEnd = (unsigned)Sys_Milliseconds();
@@ -2746,6 +2803,9 @@ void Com_Frame( void ) {
     Com_PublishLog();
     CL_R241TraceFrameEnd();
     if (wallStart) SV_ProfileFrameEnd(wallStart, com_frameNumber);
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+    C1AT_End(com_frameNumber,com_frameMsec,msec,sliceBudget);
+#endif
 	com_frameNumber++;
 }
 
@@ -2755,6 +2815,9 @@ Com_Shutdown
 =================
 */
 void Com_Shutdown( void ) {
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+    C1AT_Close();
+#endif
  C1J_Shutdown();
  Hunk_ProfileCheckpoint36("shutdown");
 	if ( logfile ) {

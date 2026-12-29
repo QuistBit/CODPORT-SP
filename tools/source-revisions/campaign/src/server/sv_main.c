@@ -869,6 +869,29 @@ happen before SV_Frame is called
 ==================
 */
 #include "sv_tick_profile.inc"
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+#include "../qcommon/cod1_actor_timings.h"
+/* Read only already-published values. Pausing and map changes must never
+ * cause an early GAME call or advance a clock for the recorder. */
+int SV_ReadActorTiming(c1atServer_t *out){
+    unsigned i;
+    const char *map;
+    if(!com_sv_running||!com_sv_running->integer||sv.state!=SS_GAME||sv.restarting||
+       !svs.clients||svs.clients[0].state!=CS_ACTIVE||
+       svs.clients[0].netchan.remoteAddress.type!=NA_LOOPBACK||!sv_mapname)return 0;
+    map=sv_mapname->string;
+    if(!map||!*map)return 0;
+    for(i=0;map[i];i++){
+        unsigned ch=(unsigned char)map[i];
+        if(i+1>=sizeof(out->map)||!((ch>='a'&&ch<='z')||(ch>='A'&&ch<='Z')||
+           (ch>='0'&&ch<='9')||ch=='_'||ch=='/'||ch=='-'||ch=='.'))return 0;
+        out->map[i]=(char)ch;
+    }
+    out->map[i]=0;out->id=sv.serverId;out->time=svs.time;out->residual=sv.timeResidual;
+    out->smooth=sv_frameSmoothing?sv_frameSmoothing->integer:-1;
+    return 1;
+}
+#endif
 #include "../qcommon/cod1_shared_dobj.h"
 #include "sv_cod1_client_clock.h"
 
@@ -1085,10 +1108,22 @@ void SV_FrameWithBudget( int msec, int sliceBudgetMsec, qboolean allowPartial ) 
             svs.time += frameMsec;
             SV_TickNext(svs.time);
             if (svTickProbe.start) svTickProbe.step = frameMsec;
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+            uint64_t atSTEP=C1AT_Clock();
+#endif
             SV_RunDueFrame();
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+            C1AT_Span(C1AT_STEP,atSTEP);
+#endif
             frameMsec = SV_FrameQuantum();
         }
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+        uint64_t atPUBLISH=C1AT_Clock();
+#endif
         SV_PublishFrame(due);
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+        C1AT_Span(C1AT_PUBLISH,atPUBLISH);
+#endif
     }
     if (sliceBudgetMsec > 0) {
         unsigned elapsed = (unsigned)Sys_Milliseconds() - sliceStart;

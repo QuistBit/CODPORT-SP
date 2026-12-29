@@ -71,6 +71,8 @@ def main():
                         help="Include local campaign command capture and replay in --actor-profile.")
     parser.add_argument("--campaign-live", action="store_true",
                         help="Measure Actor population and state on closed --campaign-route ticks.")
+    parser.add_argument("--actor-telemetry", action="store_true",
+                        help="Measure local frame, catch-up, logging and swap intervals in an experimental --campaign build.")
     parser.add_argument("--actor-fields", action="store_true",
                         help="Use the indexed Actor field classifier in the campaign GAME module.")
     parser.add_argument("--actor-face-batch", action="store_true",
@@ -86,6 +88,8 @@ def main():
     args = parser.parse_args()
     if args.voice_trace and not args.campaign:
         parser.error("--voice-trace requires --campaign")
+    if args.actor_telemetry and not args.campaign:
+        parser.error("--actor-telemetry requires --campaign")
     if args.actor_fields and not args.campaign:
         parser.error("--actor-fields requires --campaign")
     if args.actor_face_batch and not args.campaign:
@@ -185,6 +189,8 @@ def main():
             sources = [inputs / path for path in group["sources"]]
             flags = ["/I" + str(inputs / flag[2:]) if flag.startswith("/I") else flag
                      for flag in group["flags"]]
+            if args.actor_telemetry and name in ("wolf", "renderer"):
+                flags.append("/DCOD1_ACTOR_TELEMETRY=1")
             if args.actor_fields and name == "game":
                 flags.append("/DCOD1_GSC_ACTOR_FIELDS=1")
             if args.actor_face_batch and name == "game":

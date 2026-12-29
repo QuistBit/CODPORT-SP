@@ -46,6 +46,9 @@ If you have questions concerning this license or the applicable additional terms
 #include "../qcommon/qcommon.h"
 #include "../qcommon/cod1_client_trace_r241.h"
 #include "../qcommon/cod1_client_frame_scopes.h"
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+#include "../qcommon/cod1_actor_timings.h"
+#endif
 #include "resource.h"
 #include "glw_win.h"
 #include "win_local.h"
@@ -1289,14 +1292,25 @@ void GLimp_EndFrame( void ) {
             CL_R241TraceMark(CT241_SWAP_ENTER);
             trace = CL_FrameTraceEnter(FRAME_PHASE_SWAP);
         }
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+        c1atFlip_t stamp=C1AT_FlipBegin();
+        int swapOk=1;
+#endif
 		if ( glConfig.driverType > GLDRV_ICD ) {
 			if ( !qwglSwapBuffers( glw_state.hDC ) ) {
 				ri.Error( ERR_FATAL, "GLimp_EndFrame() - SwapBuffers() failed!\n" );
 			}
 		} else
 		{
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+            swapOk=SwapBuffers(glw_state.hDC)!=0;
+#else
 			SwapBuffers( glw_state.hDC );
+#endif
 		}
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+        C1AT_FlipEnd(stamp,swapOk);
+#endif
         if ( !glConfig.smpActive ) {
             CL_FrameTraceLeave(trace, FRAME_PHASE_SWAP);
             CL_R241TraceMark(CT241_SWAP_EXIT);

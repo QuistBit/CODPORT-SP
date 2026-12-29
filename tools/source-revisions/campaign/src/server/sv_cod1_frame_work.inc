@@ -77,7 +77,13 @@ void SV_Cod1GameClientThink(int clientNum) {
     if (!nested && clientNum == 0 && SV_CommandPoseCurrent() && svDObjWorkGeneration != UINT64_MAX) {
         svDObjInput.generation = ++svDObjWorkGeneration;
     }
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+    uint64_t atTHINK=nested?0:C1AT_Clock();
+#endif
     VM_Call(gvm,GAME_CLIENT_THINK,clientNum);
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+    if(!nested)C1AT_Span(C1AT_THINK,atTHINK);
+#endif
     svDObjInput.inCommand = nested;
     svDObjInput.generation = 0;
 }
@@ -191,7 +197,13 @@ void SV_RunClientFrameSlice(void) {
         return;
     }
     svFrameSlice.running = qtrue;
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+    uint64_t atSLICE=C1AT_Clock();
+#endif
     result = SV_CallDObjFrameWork(GAME_RUN_FRAME_SLICE, svFrameSlice.target, budget);
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+    C1AT_Span(C1AT_SLICE,atSLICE);
+#endif
     svFrameSlice.running = qfalse;
     svFrameSliceDrainMsec += (int)((unsigned)Sys_Milliseconds() - start);
     if (svTickProbe.start) ++svTickProbe.partialCalls;
@@ -217,7 +229,13 @@ void SV_FinishFrameSlice(void) {
     if (ownsSegment) SV_TickOpenPartial(SV_TickEntry(), svFrameSlice.step);
     start = (unsigned)Sys_Milliseconds();
     svFrameSlice.running = qtrue;
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+    uint64_t atBARRIER=C1AT_Clock();
+#endif
     SV_CallDObjFrameWork(GAME_RUN_FRAME, svFrameSlice.target, 0);
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+    C1AT_Span(C1AT_BARRIER,atBARRIER);
+#endif
     svFrameSlice.running = qfalse;
     svFrameSlice.sealed = qtrue;
     ++svFrameSlice.barriers;
