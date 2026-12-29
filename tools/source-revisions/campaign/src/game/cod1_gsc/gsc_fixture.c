@@ -5174,6 +5174,10 @@ static int task_member(const GscRuntime*,const Task*);
 static int task_directory_limit(const GscRuntime *r){
     return r->lifetime_enabled?GSC_LIFETIME_TASK_CAPACITY+r->extra_capacity:MAX_THREADS;
 }
+static int placed_cohort_init_open(const GscRuntime *);
+static int task_directory_can_grow(const GscRuntime *r){
+    return r->expand_map_tasks||placed_cohort_init_open(r);
+}
 static int task_reserve_next(GscRuntime *,int);
 #include "gsc_vm_retirement.inc"
 

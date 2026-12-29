@@ -17,6 +17,11 @@ struct PlacedCohortWitness {
  GscEntityRef entity;GscEntityExecutionCertificate certificate;
  uint64_t aitype_serial;PlacedCohortMember*members;PlacedCohortWitness*pending;PlacedCohortStorage*storage;
 };
+static int placed_cohort_directory_valid(const GscRuntime *r){
+ return r->extra_capacity>=0&&r->extra_capacity<=INT_MAX-GSC_LIFETIME_TASK_CAPACITY&&
+  !!r->extra_tasks==!!r->extra_capacity&&(!r->extra_capacity||r->lifetime_enabled)&&
+  r->task_count>=0&&r->task_count<=task_directory_limit(r);
+}
 struct PlacedCohortPost {
  GscRuntime*r;PlacedCohortWitness*prior,*candidate;int active,checking;
  const GscPlacedInitRun*run;GscPlacedInitRun seal;
@@ -154,7 +159,8 @@ static int placed_cohort_same(GscRuntime*r,const PlacedCohortWitness*w,int extra
   r->r237_frame_target_ms!=w->frame_target||r->r237_start_draining!=w->start_draining||r->r237_frame_budget!=w->frame_budget||
   memcmp(&r->anim_data,&w->anim_map,sizeof(w->anim_map))||
   (births&&(r->next_serial!=w->next_serial||r->r237_next_insertion!=w->insertion))||
-  r->task_count<0||r->task_count>GSC_LIFETIME_TASK_CAPACITY)return 0;
+  !placed_cohort_directory_valid(r)||w->count<0||w->count>r->task_count||
+  (w->count&&!w->members))return 0;
  for(n=0;n<w->count;n++){const PlacedCohortMember*m=&w->members[n];Task*t;
   if(m->slot<0||m->slot>=r->task_count||(t=task_at(r,m->slot))!=m->allocation||!t||
    !R242ExactATRBytesEqual(t,m->task_bytes,sizeof(*t))||t->status==TASK_DEAD)return 0;
@@ -179,8 +185,13 @@ static int placed_cohort_same(GscRuntime*r,const PlacedCohortWitness*w,int extra
  return extras?live>=w->count:live==w->count;
 }
 static PlacedCohortWitness*placed_cohort_snapshot(GscRuntime*r,uint64_t owner,uint32_t row,const GscEntityExecutionCertificate*c,const GscMapExecutionCertificate*map){
- PlacedCohortWitness*w;int n,f,k=0,count=gsc_active_threads(r);
- if(count<0||count>GSC_LIFETIME_TASK_CAPACITY||r->next_serial==UINT64_MAX)return NULL;
+ PlacedCohortWitness*w;int n,f,k=0,count=0;
+ if(!placed_cohort_directory_valid(r)||r->next_serial==UINT64_MAX)return NULL;
+ for(n=0;n<r->task_count;n++){
+  const Task*t=task_at(r,n);if(!t)return NULL;
+  if(t->status!=TASK_DEAD)count++;
+ }
+ if((size_t)count>SIZE_MAX/sizeof(*w->members))return NULL;
  w=GSC_RUNTIME_CALLOC(1,sizeof(*w));if(!w)return NULL;w->count=count;w->owner=owner;w->row=row;w->entity=c->owner;w->certificate=*c;w->map=*map;
  placed_cohort_clock(r,w);
  if(count){w->members=GSC_RUNTIME_CALLOC((size_t)count,sizeof(*w->members));if(!w->members){w->count=0;placed_cohort_free(r,w);return NULL;}}

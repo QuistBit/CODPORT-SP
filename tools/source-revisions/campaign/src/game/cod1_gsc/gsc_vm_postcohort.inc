@@ -61,6 +61,18 @@ int gsc_execute_placed_postcohort(GscRuntime*r,const void*authority,uint64_t own
  w->phase=PLACED_COHORT_LATE_DONE;return 1;
 }
 
+/* Only a Session-admitted INIT may need more physical task slots before
+ * the map entry. This grant does not change array or scheduler policy.
+ * The post-entry callback observes a closed cohort again. */
+static int placed_cohort_init_open(const GscRuntime *r){
+ const PlacedCohortWitness *w=r->placed_cohort;
+ return w&&w->owner&&w->phase==PLACED_COHORT_BUSY&&!w->pending&&!w->checking&&
+  !r->error[0]&&!r->placed_cohort_post&&r->lifetime_enabled&&
+  r->r237_frame_buckets_enabled&&r->r243_thread_start_enabled&&
+  r->entity_sequence_busy==1&&r->placed_init_initial_scope==1&&
+  r->placed_return&&r->placed_return->r==r;
+}
+
 /* The cohort creates waittill and endon subscriptions before the map
  * enables the notification index. Admit those same physical slots once,
  * after consumption of the immutable image and before the first map

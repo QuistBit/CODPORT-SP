@@ -67,7 +67,7 @@ static int task_reserve_next(GscRuntime *r,int line){
     int count=r->extra_capacity;
     Task **directory;size_t bytes;
     if(r->task_count<task_directory_limit(r))return 1;
-    if(!r->expand_map_tasks)return rfail(r,line,"task limit");
+    if(!task_directory_can_grow(r))return rfail(r,line,"task limit");
     if(count>(INT_MAX-GSC_LIFETIME_TASK_CAPACITY)/2)return rfail(r,line,"task directory overflow");
     count=count?count*2:GSC_LIFETIME_TASK_CAPACITY;
     bytes=task_directory_bytes(count);

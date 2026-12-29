@@ -111,7 +111,7 @@ static int r243_routed_prefix(GscRuntime*r,const Value*receiver,
   Task*t=task_at(r,i);
   if(t&&t!=caller&&t->status==TASK_DEAD&&!t->host_entry_pins&&!t->retained_owner_refs&&!t->retained_archive_refs)capacity=1;
  }
- if(!capacity && r->expand_map_tasks){if(!task_reserve_next(r,line))return 0;capacity=1;}
+ if(!capacity && task_directory_can_grow(r)){if(!task_reserve_next(r,line))return 0;capacity=1;}
  if(!capacity)return rfail(r,line,"scripted init task capacity unavailable before native prefix");
  memset(owned,0,sizeof(owned));memcpy(owned,args,(size_t)argc*sizeof(Value));
  memset(&q,0,sizeof(q));q.entity=receiver->entity;q.now_ms=r->now_ms;
