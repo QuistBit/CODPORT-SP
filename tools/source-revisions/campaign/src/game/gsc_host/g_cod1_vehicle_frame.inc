@@ -146,7 +146,7 @@ static int GscVehicleTouches(GscVehicleMethodLease*l){
  }
  for(i=0;i<3;i++){
   queryMin[i]=l->row->record.origin[i]-half[i];queryMax[i]=l->row->record.origin[i]+half[i];
-  mins[i]=l->row->record.origin[i]+l->row->topology.firstModelBounds.mins[i];maxs[i]=l->row->record.origin[i]+l->row->topology.firstModelBounds.maxs[i];
+  mins[i]=l->row->record.origin[i]+l->row->hull.mins[i];maxs[i]=l->row->record.origin[i]+l->row->hull.maxs[i];
  }
  memcpy(expectedBounds,queryMin,12);memcpy(expectedBounds+3,queryMax,12);memcpy(expectedBounds+6,mins,12);memcpy(expectedBounds+9,maxs,12);
  count=trap_EntitiesInBox(queryMin,queryMax,entities,MAX_GENTITIES);

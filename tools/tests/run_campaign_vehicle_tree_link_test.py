@@ -105,6 +105,7 @@ int trap_Cod1DObjScriptTag(const cod1ScriptTagRequest_t*q,cod1ScriptTagResult_t*
  int index=!strcmp(q->name,"tag_player")?2:!strcmp(q->name,"tag_left")?3:
            !strcmp(q->name,"tag_right")?4:-1;
  assert(q->model.key.slot==CAR&&q->model.key.lease==37&&q->model.topology==6);
+ if(index>=0&&!strcmp(q->model.path,"xmodel/shifted"))--index;
  if(index<0||q->model.expected!=serverRevision||q->cursor!=serverCursor||
     memcmp(&q->space,&serverSpace,sizeof(serverSpace)))return COD1_DOBJ_STALE;
  ++probes;
@@ -116,7 +117,7 @@ int trap_Cod1DObjScriptTag(const cod1ScriptTagRequest_t*q,cod1ScriptTagResult_t*
   assert(C1EL_Frame(offset,angles,matrix));memcpy(out->matrix,matrix,sizeof(matrix));
   out->hasMatrix=1;
  }
- if(index==4)switch(bad){
+ if(!strcmp(q->name,"tag_right"))switch(bad){
  case 1:return COD1_DOBJ_UNAVAILABLE;
  case 2:out->index++;break;
  case 3:out->revision++;break;
@@ -125,6 +126,7 @@ int trap_Cod1DObjScriptTag(const cod1ScriptTagRequest_t*q,cod1ScriptTagResult_t*
  case 6:++gscVehicles->treeRevision;break;
  case 7:cod1EntityLinkCancelled=1;break;
  case 8:out->index=-1;return COD1_DOBJ_TAG_ABSENT;
+ case 9:if(!strcmp(q->model.path,"xmodel/shifted"))return COD1_DOBJ_STALE;break;
  }
  return COD1_DOBJ_OK;
 }

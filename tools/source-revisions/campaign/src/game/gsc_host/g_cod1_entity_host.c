@@ -1147,6 +1147,12 @@ static int EntitySetModel( void *user, const GscEntityRef *ref,
         return 0;
     }
     ent = &g_entities[ref->slot];
+    if ( ent->classname && !strcmp( ent->classname, "script_vehicle" ) ) {
+        GscEntityRef owner=*ref;
+        if ( !G_Cod1VehicleSetModel( ref, model, error, size ) ) return 0;
+        ActorNativeStaticInvalidateSource(&owner);
+        return 1;
+    }
     if ( !model || !ent->classname || strcmp( ent->classname, "script_model" ) ||
          !C1SM_ScriptHull(ent) || ent->r.bmodel || ent->s.eType != ET_GENERAL ||
          ent->s.density != COD1_SCRIPT_MODEL_NET_MARKER ) {

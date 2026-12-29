@@ -420,7 +420,8 @@ int G_Cod1EntityLinksBeforeFree(const GscEntityRef*r){
  * survive the selection. Check every linked sibling before publishing any
  * revision. The index-only SERVER query does not load or sample a pose. */
 static int EntityLinkVehicleTree(const GscEntityRef *parent,const GscTreeModel *previous,
-                                 const GscTreeModel *issued){
+                                 const GscTreeModel *issued,unsigned keep,int verify){
+    signed char remap[128];
     GscTreeModel current={0},after={0};
     uint32_t first=cod1EntityLinkHeads[parent->slot],next;
     unsigned count=0;
@@ -431,10 +432,15 @@ static int EntityLinkVehicleTree(const GscEntityRef *parent,const GscTreeModel *
     /* Only the composition committer may replace a topology, and only
      * with the exact receipt issued for this physical key. Tree selection
      * still requires the same topology and a strictly newer revision. */
-    if(issued){
+    if(verify){
+        if(issued || memcmp(&current,previous,sizeof(current)))return 0;
+    }else if(issued){
         if(memcmp(&current,issued,sizeof(current)) ||
            current.topology<=previous->topology || current.revision<previous->revision)return 0;
     }else if(current.topology!=previous->topology || current.revision<=previous->revision)return 0;
+    /* Allocate by original bone, not by possible child count. Repeated
+     * names must receive the same answer across the entire sibling list. */
+    memset(remap,-1,sizeof(remap));
     next=first;
     while(next){
         const C1EntityLink *edge;
@@ -450,25 +456,33 @@ static int EntityLinkVehicleTree(const GscEntityRef *parent,const GscTreeModel *
         if(!tag->vehicle || !tag->name[0] || !memchr(tag->name,0,sizeof(tag->name)) ||
            memcmp(&tag->model,previous,sizeof(*previous)) ||
            G_Cod1VehicleScriptTag(parent,&current,tag->name,-1,&row)!=1 ||
-           row.index!=tag->index || cod1EntityLinkCancelled)return 0;
+           (unsigned)tag->index>=127 || (unsigned)row.index>=127 ||
+           ((!issued || (unsigned)tag->index<keep) && row.index!=tag->index) ||
+           (remap[tag->index]>=0 && remap[tag->index]!=row.index) || cod1EntityLinkCancelled)return 0;
+        remap[tag->index]=(signed char)row.index;
     }
     if(cod1EntityLinkCancelled || !G_Cod1ScriptFrameEntered() ||
        !G_Cod1VehicleScriptTree(parent,&after) || memcmp(&current,&after,sizeof(current)) ||
        !EntityLinkSame(parent,cod1EntityLinkParents+parent->slot) ||
        first!=cod1EntityLinkHeads[parent->slot])return 0;
     /* The link guard is held. No callback or allocation in this pass. */
-    for(next=first;next;next=cod1EntityLinks[next-1].next)
-        if(cod1EntityLinks[next-1].named)cod1LinkTags[next-1].model=current;
+    if(verify)return 1;
+    for(next=first;next;next=cod1EntityLinks[next-1].next){
+        C1LinkTag *tag=cod1LinkTags+next-1;
+        if(!cod1EntityLinks[next-1].named)continue;
+        tag->index=remap[tag->index];
+        tag->model=current;
+    }
     return 1;
 }
 int G_Cod1VehiclePartsRelink(const GscEntityRef *parent,const GscTreeModel *previous,
-                              const GscTreeModel *issued){
+                              const GscTreeModel *issued,unsigned keep){
     int ok;
-    if(!parent || !previous || !issued || parent->slot>=MAX_GENTITIES)return 0;
+    if(!parent || !previous || parent->slot>=MAX_GENTITIES || keep>=128)return 0;
     if(cod1EntityLinkBusy){cod1EntityLinkCancelled=1;return 0;}
     if(!cod1EntityLinkHeads[parent->slot])return 1;
     cod1EntityLinkBusy=1;cod1EntityLinkCancelled=0;
-    ok=EntityLinkVehicleTree(parent,previous,issued);
+    ok=EntityLinkVehicleTree(parent,previous,issued,keep,!issued);
     cod1EntityLinkBusy=0;cod1EntityLinkCancelled=0;
     return ok;
 }
@@ -484,7 +498,7 @@ int G_Cod1ScriptRelink(const GscEntityRef *parent,const GscTreeModel *previous) 
     if(cod1EntityLinkBusy){cod1EntityLinkCancelled=1;return 0;}
     if(!previous->script){
         cod1EntityLinkBusy=1;cod1EntityLinkCancelled=0;
-        ok=EntityLinkVehicleTree(parent,previous,NULL);
+        ok=EntityLinkVehicleTree(parent,previous,NULL,0,0);
         cod1EntityLinkBusy=0;cod1EntityLinkCancelled=0;
         return ok;
     }

@@ -39,7 +39,7 @@ def one(text, first, replacement):
 def inputs(args):
     models="""character_foley head_foley gear_us_helmet_scrim gear_us_foley weapon_thompson
        character_airborne basehead_01 gear_us_helmet gear_us_load3 gear_us_frntgnrc gear_us_thompsonbelt
-       parachute_animrig c47 parachute_flat_a vehicle_car vehicle_peugeot_glass_front
+       parachute_animrig c47 parachute_flat_a vehicle_car vehicle_peugeot_carride vehicle_peugeot_glass_front
        vehicle_peugeot_glass_rear vehicle_peugeot_shatteredglass_front
        vehicle_peugeot_shatteredglass_rear""".split()
     with ExitStack() as stack:
@@ -181,7 +181,9 @@ int FS_ReadFile(const char *path,void **out){
     fileHandle_t file=0;
     int n=trap_FS_FOpenFile(path,&file,FS_READ);
     if(!file)return -1;
-    if(changeVehicleOnRead){++receiver.s.effect2Time;changeVehicleOnRead=0;}
+    if(changeVehicleOnRead==2){
+        sv.configstrings[CS_MODELS+225]=cfg[CS_MODELS+2];changeVehicleOnRead=0;
+    }else if(changeVehicleOnRead){++receiver.s.effect2Time;changeVehicleOnRead=0;}
     *out=malloc(n);CHECK(*out&&trap_FS_ReadCount(*out,n,file)==n);
     trap_FS_FCloseFile(file);return n;
 }
@@ -691,12 +693,86 @@ static void carParts(void){
                 CHECK(fabs(axis[4*j+k]-p->bones.pose.matrix[i][4*j+k])<.00001);
         }
         CGSPX14_Reset();C1AA14_Free(asset);asset=NULL;
+        if(n==1||n==5){
+            cod1VehicleRefresh_t change={0},bad;
+            cod1VehicleRefreshResult_t receipt={0};
+            cod1DObjInstance_t *keep=cod1DObjInstances[current.slot];
+            cod1ScriptModelRequest_t *old=&change.previous.models.base;
+            cod1ScriptModelResult_t *result=&receipt.composition.base;
+            change.previous=v;change.previous.resultBytes=sizeof(receipt);
+            old->version=COD1_VEHICLE_REFRESH_API;old->bytes=sizeof(change);
+            change.replacementIndex=225;
+            strcpy(change.replacement,"xmodel/vehicle_peugeot_carride");
+            strcpy(cfg[CS_MODELS+225],change.replacement);
+            sv.configstrings[CS_MODELS+225]=cfg[CS_MODELS+225];
+            change.requiredRoles=1u|(15u<<C1VT14_WHEEL);
+            bad=change;bad.previous.models.parts.count--;
+            CHECK(SV_Cod1DObjScriptModel(&bad.previous.models.base,result)==COD1_DOBJ_STALE);
+            bad=change;strcpy(bad.previous.models.parts.part[0].tag,"tag_driver");
+            CHECK(SV_Cod1DObjScriptModel(&bad.previous.models.base,result)==COD1_DOBJ_STALE);
+            bad=change;bad.previous.models.base.modelIndex=225;
+            CHECK(SV_Cod1DObjScriptModel(&bad.previous.models.base,result)==COD1_DOBJ_STALE);
+            bad=change;bad.replacementIndex=2;
+            CHECK(SV_Cod1DObjScriptModel(&bad.previous.models.base,result)==COD1_DOBJ_STALE);
+            bad=change;bad.replacementIndex=0;
+            CHECK(SV_Cod1DObjScriptModel(&bad.previous.models.base,result)==COD1_DOBJ_INVALID);
+            bad=change;bad.requiredRoles|=1u<<C1VT14_COUNT;
+            CHECK(SV_Cod1DObjScriptModel(&bad.previous.models.base,result)==COD1_DOBJ_INVALID);
+            bad=change;--bad.previous.resultBytes;
+            CHECK(SV_Cod1DObjScriptModel(&bad.previous.models.base,result)==COD1_DOBJ_INVALID);
+            bad=change;--bad.previous.models.base.bytes;
+            CHECK(SV_Cod1DObjScriptModel(&bad.previous.models.base,result)==COD1_DOBJ_INVALID);
+            if(n==1){
+                changeVehicleOnRead=2;
+                CHECK(SV_Cod1DObjScriptModel(old,result)==COD1_DOBJ_STALE&&!changeVehicleOnRead);
+                sv.configstrings[CS_MODELS+225]=cfg[CS_MODELS+225];
+            }
+            bad=change;bad.requiredRoles|=1u<<C1VT14_DETACH;
+            CHECK(SV_Cod1DObjScriptModel(&bad.previous.models.base,result)==COD1_DOBJ_INVALID);
+            CHECK(!result->frame&&keep==cod1DObjInstances[current.slot]&&sl->owner==selected);
+            CHECK(SV_Cod1DObjScriptModel(old,result)==COD1_DOBJ_OK);
+            CHECK(result->version==old->version&&result->bytes==sizeof(receipt)&&result->frame);
+            CHECK(result->topology>q->topology&&sl->owner==selected&&!sl->pose);
+            CHECK(selected?result->revision>q->expected:result->revision==q->expected);
+            CHECK(!memcmp(&receiver.s,&state,sizeof(state))&&receipt.primaryBones==31);
+            CHECK(receipt.tags[C1VT14_BODY]==2&&receipt.tags[C1VT14_PLAYER]==29&&
+                  receipt.tags[C1VT14_WHEEL]==5&&receipt.tags[C1VT14_DETACH]==-1);
+            CHECK(receipt.composition.summary.boneCount==33&&receipt.composition.summary.modelCount==3);
+            CHECK(memcmp(&receipt.composition.summary.firstModelBounds,&initial.firstModelBounds,sizeof(initial.firstModelBounds)));
+            /* Publish the GAME model index on the same live entity. DObj
+             * transfer and the actual packet/mesh path then run normally. */
+            receiver.s.modelindex=old->modelIndex=change.replacementIndex;
+            strcpy(old->path,change.replacement);
+            old->topology=result->topology;old->expected=result->revision;
+            CHECK(SV_Cod1TransferEntityTrees());
+            CHECK(carTag(old,"tag_body").index==2&&carTag(old,"tag_driver").index==11);
+            CHECK(carTag(old,"tag_passenger").index==17&&carTag(old,"tag_player").index==29);
+            copy=receiver.s;
+            CHECK(SV_Cod1CopyScriptPose(&receiver,&copy,committed)==1&&copy.solid==state.solid);
+            delta(&previous,&copy,&cent.currentState);previous=cent.currentState;
+            CHECK(C1SPX14_Read(&cent.currentState,committed,&packet)&&packet.parts==3);
+            before=submitted;CG_General(&cent);
+            CHECK(submitted==before+1&&ordinaryDraws==ordinary);
+            CHECK(geometry->partCount==3&&geometry->boneCount==33);
+            CHECK(!strcmp(geometry->modelName[0],"vehicle_peugeot_carride"));
+            for(unsigned i=0;i<2;++i){
+                CHECK(!strcmp(geometry->modelName[i+1],names[steps[n][i]-1]));
+                CHECK(cod1DObjInstances[current.slot]->topology.models[i+1].anchorBone==2);
+            }
+            CHECK(!memcmp(geometry->world[17].p,sl->pose->bones.pose.matrix[17]+12,12));
+            CGSPX14_Reset();C1AA14_Free(asset);asset=NULL;
+            change.replacementIndex=2;strcpy(change.replacement,"xmodel/vehicle_car");
+            CHECK(SV_Cod1DObjScriptModel(old,result)==COD1_DOBJ_OK&&receipt.primaryBones==32);
+            CHECK(receipt.tags[C1VT14_BODY]==3&&receipt.tags[C1VT14_PLAYER]==30);
+            receiver.s.modelindex=2;q->topology=result->topology;q->expected=result->revision;
+            CHECK(SV_Cod1TransferEntityTrees()&&carTag(q,"tag_passenger").index==18);
+        }
     }
     release.version=COD1_DOBJ_VERSION;release.bytes=sizeof(release);release.key=q->key;
     CHECK(SV_Cod1DObjFree(&release)==COD1_DOBJ_OK&&SV_Cod1TransferEntityTrees());
     CHECK(!sl->pose&&!sl->owner&&!cod1DObjInstances[current.slot]);
     for(unsigned i=0;i<CD_RESOURCE_MAX;i++)CHECK(!cod1DObjResources[i].references);
-    puts("vehicle DObj glass, passenger tag, deltas and CPU mesh verified locally");
+    puts("vehicle DObj glass, body replacement, shifted tags, deltas and CPU mesh verified locally");
 }
 """
 INIT=take(pose_fixture,"int main(void){","    strcpy(cfg[CS_COD1_JUMPER]")

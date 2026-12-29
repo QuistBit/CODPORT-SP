@@ -87,7 +87,7 @@ typedef struct entity_s {
 }gentity_t;
 typedef struct {
  struct {vec3_t origin;}record;
- struct {struct {vec3_t mins,maxs;}firstModelBounds;}topology;
+ struct {vec3_t mins,maxs;}hull;
 } Row;
 typedef struct {struct {GscEntityRef owner;}q;Row*row;} GscVehicleMethodLease;
 static gentity_t g_entities[MAX_GENTITIES];
@@ -195,7 +195,7 @@ static void G_Damage(gentity_t*e,gentity_t*source,gentity_t*attacker,void*dir,vo
 }
 @BRIDGE@
 static GscVehicleMethodLease l={.q.owner={2,1,91}};
-static Row row={.record.origin={1,2,3},.topology.firstModelBounds={{-62,-40,0},{62,44,150}}};
+static Row row={.record.origin={1,2,3},.hull={{-62,-40,0},{62,44,150}}};
 static gentity_t*reset(void){
  gentity_t*e=g_entities+4;
  memset(g_entities,0,sizeof(g_entities));memset(gen,0,sizeof(gen));gen[2]=gen[4]=1;

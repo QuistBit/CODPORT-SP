@@ -25,6 +25,10 @@ typedef struct {
  uint64_t driverLife,driverBinding;
  int driverFollow,driverBlocked;
  GscEntityRef owner,children[2],target;C1V14Record record;cod1DObjSummary_t topology;
+ /* The constructor installs collision bounds once. A later model can
+  * have a different serialized radius and a different skeleton. */
+ c1mBounds_t hull;
+ unsigned primaryBones;
  char model[128],targetname[128];
 } GscVehicleRow;
 /* BSP owners are allocated in the map's original entity order. Model
@@ -159,7 +163,7 @@ static int GscVehiclePreparedHull(GscVehicleRow*r,int health,int contents){genti
   (uint32_t)e->s.effect2Time!=r->owner.generation||(uint32_t)e->s.effect3Time!=(uint32_t)r->owner.epoch||
   memcmp(e->s.origin2,r->bodyAngles,12)||memcmp(e->s.cod1TurretAngles,r->gunAngles,12)||
   memcmp(e->r.currentOrigin,r->record.origin,12)||memcmp(e->r.currentAngles,r->record.angles,12)||
-  memcmp(e->r.mins,r->topology.firstModelBounds.mins,12)||memcmp(e->r.maxs,r->topology.firstModelBounds.maxs,12))return 0;
+  memcmp(e->r.mins,r->hull.mins,12)||memcmp(e->r.maxs,r->hull.maxs,12))return 0;
  if(r->target.epoch){
   if(!r->record.targetActive||r->target.epoch!=r->owner.epoch||r->target.slot>=MAX_GENTITIES||
      r->record.targetEntity!=(int)r->target.slot||!G_Cod1EntitySameAllocation(&r->target))return 0;
@@ -385,13 +389,10 @@ static int GscVehicleCurrent(GscVehicleLease*l){return !gscVehicleCancelled&&gsc
  !memcmp(l->borrowed,&l->request,sizeof(l->request))&&!level.restarted&&!level.spawning&&l->current(l->context)==1&&
  !gscVehicleCancelled&&!memcmp(l->borrowed,&l->request,sizeof(l->request))&&level.time==l->time&&l->epoch==G_Cod1EntityMapEpoch()&&(!l->row||(l->row->present&&l->row->serial==l->serial&&GscVehicleRef(&l->row->owner,&l->owner)&&G_Cod1EntitySameAllocation(&l->owner)));}
 static const char *const gscVehicleTagName[C1VT14_COUNT]={
- "tag_player","tag_detach","tag_popout","tag_body","tag_turret","tag_barrel",
- "tag_flash","tag_flash_11","tag_flash_2","tag_flash_22",
- "tag_wheel_front_left","tag_wheel_front_right","tag_wheel_back_left",
- "tag_wheel_back_right","tag_wheel_middle_left","tag_wheel_middle_right"
+ C1VT14_NAMES
 };
-/* Bind vehicle roles once to the primary XModel. A part edit pins the
- * same primary resource and C1DT_FindBone resolves it before all parts. */
+/* Initial roles on the primary model. Subsequent refreshes bind the
+ * same names on the candidate DObj before publishing its topology. */
 static int GscVehicleBindTags(GscVehicleLease*l){
  GscVehicleRow*r=l->row,before=*r;
  int32_t tags[C1VT14_COUNT];
@@ -475,7 +476,8 @@ static int GscVehicleConstruct(const GscEntityRef*placed,const GscVehicleSpawnRe
  }
  if(i==COD1_DOBJ_OK)r->dobj=1;
  if(i!=COD1_DOBJ_OK||!topology.topologySerial||topology.modelCount!=1||!topology.boneCount||topology.boneCount>=128)goto done;
- r->topology=topology;VectorCopy(topology.firstModelBounds.mins,e->r.mins);VectorCopy(topology.firstModelBounds.maxs,e->r.maxs);
+ r->topology=topology;r->hull=topology.firstModelBounds;r->primaryBones=topology.boneCount;
+ VectorCopy(topology.firstModelBounds.mins,e->r.mins);VectorCopy(topology.firstModelBounds.maxs,e->r.maxs);
  r->spawnFlags=e->spawnflags;
  e->r.contents=GscVehicleContents(r->spawnFlags);e->r.svFlags&=~SVF_NOCLIENT;
  trap_LinkEntity(e);if(!GscVehicleCurrent(&lease)||!e->r.linked||!GscVehicleBody(r))goto done;

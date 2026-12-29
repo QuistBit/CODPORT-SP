@@ -167,6 +167,22 @@ typedef struct {
     cod1DObjSummary_t summary;
 } cod1VehicleCompositionResult_t;
 
+/* The base always identifies the previous live vehicle. A replacement
+ * supplies a second registration, preserving all authored attachments.
+ * A parts-only refresh must keep the original primary resource. */
+#include "bg_cod1_vehicle_roles.h"
+#define COD1_VEHICLE_REFRESH_API 4u
+typedef struct {
+    cod1VehicleComposition_t previous;
+    uint32_t replacementIndex, requiredRoles;
+    char replacement[64];
+} cod1VehicleRefresh_t;
+typedef struct {
+    cod1VehicleCompositionResult_t composition;
+    uint32_t primaryBones;
+    int32_t tags[C1VT14_COUNT];
+} cod1VehicleRefreshResult_t;
+
 typedef struct {
     uint32_t version, bytes;
     cod1SpatialActorKey_t key;

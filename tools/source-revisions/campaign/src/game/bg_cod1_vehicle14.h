@@ -25,10 +25,7 @@ typedef struct {
  float speed,lookahead,origin[3],direction[3],angles[3],distance;int16_t next,previous;
 } C1V14PathNode;
 typedef struct {float pitch,roll,gain,phase,speed,decel;} C1V14Jolt;
-/* 3EBDD..3ECE6 stores the DObj indices in this physical order. */
-enum {C1VT14_PLAYER,C1VT14_DETACH,C1VT14_POPOUT,C1VT14_BODY,
-      C1VT14_TURRET,C1VT14_BARREL,C1VT14_FLASH,C1VT14_FLASH_11,C1VT14_FLASH_2,C1VT14_FLASH_22,
-      C1VT14_WHEEL,C1VT14_COUNT=C1VT14_WHEEL+6};
+#include "bg_cod1_vehicle_roles.h"
 typedef struct {
  int16_t nodeIndex;uint16_t flags;float pathFraction,speed,lookahead;
  float pathState;float pathOrigin[3],pathAngles[3],pathLookOrigin[3];
