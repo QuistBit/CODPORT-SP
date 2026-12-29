@@ -1892,7 +1892,8 @@ int gsc_has_active_threads(const GscRuntime *runtime);
  * indices -1..127 are selected port bounds. Old public layouts remain intact.
  * model_identity is a provider cookie: the actual provider must revalidate
  * entity/model/tag at publication. Separate callbacks are not atomic.
- * Native argument evaluation remains LTR; undefined is selected result policy.
+ * The caller evaluates right to left. The host checks the completed
+ * argument slots in native getter order. The selected result is undefined.
  * Receiver/thread/function-reference native forms remain unsupported. */
 enum { GSC_TAG_FX_PLAY=1, GSC_TAG_FX_MODEL=1, GSC_TAG_FX_BONE=2,
        GSC_TAG_FX_TAG_CAPACITY=128, GSC_TAG_FX_TOKEN_CAPACITY=130,

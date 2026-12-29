@@ -13,6 +13,7 @@ CHECK = r"""
 #undef main
 #include "gsc_native_method_order.inc"
 #include "gsc_native_operand_order.inc"
+#include "gsc_special_operand_order.inc"
 
 int queue_probe(GscRuntime *,int,int);
 int containers(GscRuntime *);
@@ -134,6 +135,7 @@ int main(void){
         relay(stack,0);relay(stack,1);order_profile(stack,21);suspended_order(stack);
         order_case(stack);
         operands_order(stack);
+        special_operands(stack);
         vector_order_profile(stack,321);index_order(stack);plain_store_order(stack);
         events(stack);trigger_activations(stack);animation_events(stack);
         repeated_payload_slots(stack);event_evaluation(stack);live_self(stack);
@@ -220,6 +222,7 @@ def main():
         for name in ("tools/tests/gsc_stack_compare.c", "tools/tests/gsc_stack_roots.inc",
                      "tools/tests/gsc_native_method_order.inc",
                      "tools/tests/gsc_native_operand_order.inc",
+                     "tools/tests/gsc_special_operand_order.inc",
                      "src/game/g_cod1_trigger_queue.h"):
             target = path / name
             target.parent.mkdir(parents=True, exist_ok=True)

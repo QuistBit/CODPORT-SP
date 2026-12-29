@@ -2,8 +2,8 @@
  * registration and getters. Arg0 GetString, optional Arg1 GetIString ONLY,
  * optional Arg2 GetString; absent image registers ui_campaign. Extras ignored
  * after evaluation. Paths/default images truncate to 63 bytes. Selected finite
- * GetString formatting follows R121; native argument evaluation remains the
- * inherited LTR port policy. Publication means EXEC_APPEND request only. */
+ * GetString formatting follows R121. Operand evaluation has finished at
+ * this boundary. Publication means an EXEC_APPEND request only. */
 static int save_game_runtime_preflight(const GscProgram *g,const GscPreflightRange *range,const GscSaveGameHost *host,char *error,size_t size) {
     int n,kind,needed=0;
     for(n=range->code_start;n<range->code_end;n++) {

@@ -1,8 +1,8 @@
 /* Original 0x200355a0 checks startup before GetLocalizedString(0), returns
  * without a pool call for empty text, and has no argc guard or Add* result.
  * This optional port admits ordinary/localized printable strings only. The
- * engine GetLocalizedString coercion and native argument evaluation order are
- * still boundaries. The existing deferred child scheduler is unchanged. */
+ * engine GetLocalizedString coercion remains a separate boundary. The VM
+ * supplies the evaluated arguments in source-index order. */
 static int precache_string_runtime_preflight(const GscProgram *g,
     const GscPrecacheStringHost *host,char *error,size_t size) {
     int n;
