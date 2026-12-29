@@ -12,7 +12,8 @@ def main():
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--build-dir',type=Path,required=True);p.add_argument('--asan',action='store_true');a=p.parse_args();d=a.build_dir.resolve()
  if os.name!='nt'or os.environ.get('VSCMD_ARG_TGT_ARCH','').lower()!='x86'or not shutil.which('cl'):p.error('Initialized Windows/MSVC x86 required')
  if not d.is_relative_to(ROOT/'build/native-game-runtime')or(d.exists()and(not d.is_dir()or any(d.iterdir()))):p.error('Fresh private build directory required')
- need(w.git_output('branch','--show-current')=='optimization/native-game-runtime'and subprocess.run(['git','merge-base','--is-ancestor','73d0489075d7622ea54ffac69713749b059cec13','HEAD'],cwd=ROOT,capture_output=True).returncode==0,'Own branch/accepted parent ancestry')
+ branch=w.git_output('branch','--show-current')
+ need(branch in ('optimization/native-game-runtime','experimental/actor-runtime-architecture') and subprocess.run(['git','merge-base','--is-ancestor','73d0489075d7622ea54ffac69713749b059cec13','HEAD'],cwd=ROOT,capture_output=True).returncode==0,'Own branch/accepted parent ancestry')
  d.mkdir(parents=True,exist_ok=True);report=dict(schema=1,status='running',steps=[],GAME_authority=False,VFS_fixture=True)
  try:
   compiler=str(Path(shutil.which('cl')).resolve());linker=str(Path(shutil.which('link')).resolve());ref=base.load(w.REFERENCE)
@@ -21,7 +22,7 @@ def main():
   scope=base.shared();scope.update(SOURCE=SOURCE,EXE=EXE)
   cc,link=scope['commands'](d,compiler,linker,str(library.resolve()),a.asan,False);factory,origin=base.support.factory(False)
   tools=sorted({Path(__file__).resolve(),SOURCE,*base.tools()},key=str)
-  identity=dict(production_src_tree=w.actual_src_tree(),source_HEAD=w.git_output('rev-parse','HEAD'),configuration='asan'if a.asan else'plain',asan=a.asan,tool_sources=[pin(q)for q in tools],compiler=pin(compiler),linker=pin(linker),library=pin(library),compile_commands=cc,link_command=link,factory=origin,scope='Actual GAME adapter/include and three whole GSC TUs; authored catalogs and bounded early-authority/VFS leaves. Not genuine GAME or whole GAME ASan.')
+  identity=dict(production_src_tree=w.actual_src_tree(),source_branch=branch,source_HEAD=w.git_output('rev-parse','HEAD'),configuration='asan'if a.asan else'plain',asan=a.asan,tool_sources=[pin(q)for q in tools],compiler=pin(compiler),linker=pin(linker),library=pin(library),compile_commands=cc,link_command=link,factory=origin,scope='Actual GAME adapter/include and three whole GSC TUs; authored catalogs and bounded early-authority/VFS leaves. Not genuine GAME or whole GAME ASan.')
   bid=w.digest(identity);(d/'gsc_declaration_namespace_build.h').write_bytes(('#define NS_BUILD_ID "'+bid+'"\n#define NS_CONFIGURATION "'+identity['configuration']+'"\n#define NS_AVAILABLE 1\n').encode());(d/'gsc_declaration_namespace_factory.inc').write_bytes(factory);(d/'dependencies').mkdir()
   for i,command in enumerate([*cc,link]):
    step=w.measure(command,d,'build-'+str(i),w.windows_api(),timeout=180);step['phase']='link'if i==len(cc)else'compile';report['steps'].append(step);need(step['exit_code']==0 and not step['timed_out']and step['owned_child_reaped']and not Path(step['stderr']).read_bytes(),'Actual whole compile/link exit/stderr')

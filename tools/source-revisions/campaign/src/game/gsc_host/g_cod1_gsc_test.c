@@ -1421,8 +1421,10 @@ static int GscTestFloat32RandomFloatRead(const GscFloat32SelectionSeal *seal,cha
  if(!GscTestFloat32RandomFloatScope(seal)||!memchr(value,0,MAX_CVAR_VALUE_STRING)||
     C1CP47_Float32RandomFloatValue(value)<0)return 0;
  if(seal->preparing){
+  GscProgramText captured;
+  if(!GscEarlyTextCopy(&captured))return 0;
   for(i=0;i<sizeof(gscEarlyKeys)/sizeof(gscEarlyKeys[0]);i++)
-   if(gscEarlyKeys[i]==C1CP47_K_FLOAT32_RANDOMFLOAT)return !strcmp(value,GscEarlyValue(i));
+   if(gscEarlyKeys[i]==C1CP47_K_FLOAT32_RANDOMFLOAT)return !strcmp(value,GscEarlyValue(&captured,i));
   return 0;
  }
  return 1;
@@ -1783,16 +1785,16 @@ static int C1CP47_ProgramPair(const char*map,const char*path){
  }
  return !strcmp(path+5+i,".gsc");
 }
-static const char*GscProgramOption(unsigned key){
+static const char*GscProgramOption(GscProgramText *text,unsigned key){
  unsigned i;
  for(i=0;i<sizeof(gscEarlyKeys)/sizeof(gscEarlyKeys[0]);i++){
-  const char*v=GscEarlyValue(i);
+  const char*v=GscEarlyValue(text,i);
   if(gscEarlyKeys[i]==key)return memchr(v,0,GscEarlyCapacity(i))?v:NULL;
  }
  return NULL;
 }
-static int GscProgramHas(unsigned key,const char*expected){
- const char*v=GscProgramOption(key);
+static int GscProgramHas(GscProgramText *text,unsigned key,const char*expected){
+ const char*v=GscProgramOption(text,key);
  return v&&expected&&!strcmp(v,expected);
 }
 /* 1 selects existing map services and constructor plan. 0 leaves a separate
@@ -1800,15 +1802,16 @@ static int GscProgramHas(unsigned key,const char*expected){
 /* Pure read of the early configuration. The same test runs again on the
  * allocated Session before it can compile or dispatch any script. */
 static int GscProgramMapActorProfile(const char*path){
+ GscProgramText captured;
  if(!gscTestPreparingEarly||gscTestEntityMode!=43||gscTestTurret.selected)return 0;
- if(!GscProgramHas(C1CP47_K_ROOT,path))return -1;
- if(gscTestEarlyProgram.declarationTrees[0]||!GscProgramHas(C1CP47_F_GRAPH_STARTUP,"1"))return 0;
- if(!GscProgramHas(C1CP47_F_BSP_CONSTRUCT,"1")||!GscProgramHas(C1CP47_F_CLIENT_STARTUP,"1")||
-    !GscProgramHas(C1CP47_F_ENABLE,"1")||!GscProgramHas(C1CP47_F_MODE,"43")||
-    !GscProgramHas(C1CP47_F_ACTOR_PREFIX,"1")||!GscProgramHas(C1CP47_F_AI_ARRAYS,"1")||
-    !GscProgramHas(C1CP47_F_DELETE,"1"))return 0;
+ if(!GscEarlyTextCopy(&captured)||!GscProgramHas(&captured,C1CP47_K_ROOT,path))return -1;
+ if(captured.declarationTrees[0]||!GscProgramHas(&captured,C1CP47_F_GRAPH_STARTUP,"1"))return 0;
+ if(!GscProgramHas(&captured,C1CP47_F_BSP_CONSTRUCT,"1")||!GscProgramHas(&captured,C1CP47_F_CLIENT_STARTUP,"1")||
+    !GscProgramHas(&captured,C1CP47_F_ENABLE,"1")||!GscProgramHas(&captured,C1CP47_F_MODE,"43")||
+    !GscProgramHas(&captured,C1CP47_F_ACTOR_PREFIX,"1")||!GscProgramHas(&captured,C1CP47_F_AI_ARRAYS,"1")||
+    !GscProgramHas(&captured,C1CP47_F_DELETE,"1"))return 0;
  if(strncmp(path,"maps/",5))return 0;
- if(!C1CP47_ProgramPair(GscProgramOption(C1CP47_K_MAP),path))return -1;
+ if(!C1CP47_ProgramPair(GscProgramOption(&captured,C1CP47_K_MAP),path))return -1;
  return 1;
 }
 static int GscProgramMapActors(const char*path){
@@ -1888,6 +1891,7 @@ static void GscTestInitPhase( int levelTime,int early ) {
     int nodeProgramSelected=0,mapActors=0,placedBspCount=0;
     GscReadOnlyContext readonlyContext={0};
     char error[GSC_SESSION_ERROR_CAP], path[MAX_CVAR_VALUE_STRING];
+    GscProgramText captured={0};
     if (!GscTestEnter()) return;
     gscTestPreparingEarly=early;
     if(!early&&gscTestEarlyProgram.epoch==G_Cod1EntityMapEpoch()&&gscTestEarlyProgram.attempted){
@@ -1897,7 +1901,8 @@ static void GscTestInitPhase( int levelTime,int early ) {
             G_Printf("[GSC R76] early program handoff refused\n");GscTestDrop();GscTestLeave();return;
         }
         nodeProgramSelected=gscTestEarlyProgram.nodeSelected;
-        memcpy(path,gscTestEarlyProgram.path,sizeof(path));
+        if(!GscEarlyTextCopy(&captured)){GscTestDrop();GscTestLeave();return;}
+        memcpy(path,GscEarlyValue(&captured,16),sizeof(path));
         if(!GscTestObjectiveBegin()||!GscTestMissionBegin()){G_Printf("[GSC R76] late scene context refused\n");GscTestDrop();GscTestLeave();return;}
         goto admit_program;
     }
@@ -1950,7 +1955,7 @@ static void GscTestInitPhase( int levelTime,int early ) {
 #if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
         trap_Cvar_Register(&gscTestTrainingGrenades,"g_cod1GscTrainingGrenades","0",0);
 #endif
-        if(!GscTestEarlyCapture()){GscTestDrop();GscTestLeave();return;}
+        if(!GscTestEarlyCapture()||!GscEarlyTextCopy(&captured)){GscTestDrop();GscTestLeave();return;}
     }
     memset(path, 0, sizeof(path));
     GscConfigString47(C1CP47_K_ROOT, path, sizeof(path));
@@ -2007,7 +2012,7 @@ static void GscTestInitPhase( int levelTime,int early ) {
 #endif
     }
     if((gscTestEntityMode==30 || (gscTestEntityMode==31 || (gscTestEntityMode==32 || (gscTestEntityMode==33 || (gscTestEntityMode==34 || gscTestEntityMode==35 || gscTestEntityMode==36 || gscTestEntityMode==37 || gscTestEntityMode==38 || gscTestEntityMode==39 || (gscTestEntityMode==40||(gscTestEntityMode==41||(gscTestEntityMode==42||gscTestEntityMode==43)))))))))gscTestMapEpoch=G_Cod1EntityMapEpoch();
-    if(early&&(!GscTestEarlyCurrent()||strcmp(path,GscEarlyValue(16)))){GscTestDrop();GscTestLeave();return;}
+    if(early&&(!GscTestEarlyCurrent()||strcmp(path,GscEarlyValue(&captured,16)))){GscTestDrop();GscTestLeave();return;}
     if(gscTestEntityMode==47) {
         gscTestMapEpoch=G_Cod1EntityMapEpoch();gscTestNamespaceStartOriginQueries=0;
         gscTestSession=GscTestCreateMode40(&host,0,error,sizeof(error));
@@ -2201,7 +2206,7 @@ static void GscTestInitPhase( int levelTime,int early ) {
                     G_Printf("[NGR47] ModelPart owner retired after selection\n");GscTestDrop();GscTestLeave();return;
                 }
             }
-            if(gscTestPreparingEarly&&!gscTestTurret.selected&&!gscVehicleFramesSelected&&gscTestEarlyProgram.declarationTrees[0]){
+            if(gscTestPreparingEarly&&!gscTestTurret.selected&&!gscVehicleFramesSelected&&captured.declarationTrees[0]){
                 GscDeclarationSelectionSeal models;GscDeclarationSelectionCapture(&models);
                 if(!GscTestSelectDeclarationWeaponModels(&models,error,sizeof(error))||
                    !GscTestSelectDeclarationWeaponClassnames(&models,error,sizeof(error))||
@@ -2572,7 +2577,7 @@ static void GscTestInitPhase( int levelTime,int early ) {
         G_Printf("R243 player startup capabilities refused: %s\n",error);
         GscTestDrop();GscTestLeave();return;
     }
-    if(early&&!gscTestTurret.selected&&!gscVehicleFramesSelected&&gscTestEarlyProgram.declarationTrees[0]&&
+    if(early&&!gscTestTurret.selected&&!gscVehicleFramesSelected&&captured.declarationTrees[0]&&
        !GscDeclarationItemSelect(error,sizeof(error))){G_Printf("[NGR86] independent item calls selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
     if(gscVehicleFramesSelected&&!GscMapItemSelect(error,sizeof(error))){G_Printf("[Campaign] item services selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
     if(gscTestEntityMode==43&&G_Cod1GscFeature47(C1CP47_F_ACTOR_PREFIX)==1){
@@ -2588,9 +2593,9 @@ static void GscTestInitPhase( int levelTime,int early ) {
     if(early){
         GscSessionScriptRootsPlan roots;memset(&roots,0,sizeof(roots));
         roots.epoch=gscTestEarlyProgram.epoch;roots.receipt=gscTestEarlyProgram.receipt;
-        roots.user=&gscTestEarlyProgram;roots.current=GscTestScriptRootsCurrent;
-        if(strlen(GscEarlyValue(15))>=sizeof(roots.mapname)){GscTestDrop();GscTestLeave();return;}
-        strcpy(roots.mapname,GscEarlyValue(15));
+        roots.user=&gscEarlyRootIdentity;roots.current=GscTestScriptRootsCurrent;
+        if(strlen(GscEarlyValue(&captured,15))>=sizeof(roots.mapname)){GscTestDrop();GscTestLeave();return;}
+        strcpy(roots.mapname,GscEarlyValue(&captured,15));
         if(!gsc_session_select_script_roots(gscTestSession,&roots,error,sizeof(error))){G_Printf("[GSC R78] global/map program selection failed: %s\n",error);GscTestDrop();GscTestLeave();return;}
     }
     if(!GscTestSelectFloat32RandomFloat(error,sizeof(error))){
@@ -2605,7 +2610,9 @@ static void GscTestInitPhase( int levelTime,int early ) {
         GscSessionSnapshot snapshot;
         if(!GscTestEarlyCurrent()||!gsc_session_snapshot(gscTestSession,&snapshot)||snapshot.state!=GSC_SESSION_COMPILED||snapshot.session_id!=gscTestId){GscTestDrop();GscTestLeave();return;}
         gscTestEarlyProgram.id=gscTestId;gscTestEarlyProgram.nodeSelected=nodeProgramSelected;
-        memcpy(gscTestEarlyProgram.path,path,sizeof(path));gscTestEarlyProgram.prepared=1;
+        if(!memchr(path,0,sizeof(path))||strcmp(path,GscEarlyValue(&captured,16))||
+           !GscProgramTextAccess(GSC_TEXT_UNCHANGED,&captured)){GscTestDrop();GscTestLeave();return;}
+        gscTestEarlyProgram.prepared=1;
         G_Printf("[GSC R76] program compiled before BSP allocation epoch=%llu id=%llu\n",(unsigned long long)gscTestEarlyProgram.epoch,(unsigned long long)gscTestId);
         GscTestLeave();return;
     }

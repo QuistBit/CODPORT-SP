@@ -54,9 +54,13 @@ static int cod1ProgramValues;
 static struct {
     int accepted,open,ready;
     unsigned uses,nested,version;
+    uint64_t identity;
     cod1ProgramInput_t packet;
     char expected[5][COD1_PROGRAM_CONTROLS_TREES];
 } cod1ProgramInput;
+/* No reset, rebind, DLL gateway reset or map change can resurrect
+ * a packet. Saturation permanently selects exact public string checks. */
+static uint64_t cod1ProgramInputSequence;
 
 static void G_Cod1ResetProgramInput(void) {
     cod1ProgramInput.accepted=cod1ProgramInput.open=cod1ProgramInput.ready=0;
@@ -112,6 +116,26 @@ static int G_Cod1InputText(int capture,const char *a,const char *b,const char *c
 void G_Cod1ProgramInputCommit(void){
     if(cod1ProgramInput.ready==1)cod1ProgramInput.ready=2;
 }
+uint64_t G_Cod1ProgramInputIdentity(void){
+    return cod1ProgramInput.open&&!cod1ProgramInput.nested&&cod1ProgramInput.ready?
+           cod1ProgramInput.identity:0;
+}
+static int G_Cod1ProgramInputUse(cod1ProgramValues_t *out){
+    ++cod1ProgramInput.uses;
+    *out=cod1ProgramInput.packet.live;
+    return 1;
+}
+int G_Cod1ProgramInputObserve(uint64_t identity,cod1ProgramValues_t *out){
+#if defined(COD1_VERIFY_PROGRAM_INPUT) && COD1_VERIFY_PROGRAM_INPUT
+    (void)identity;(void)out;
+#else
+    if(identity && identity==G_Cod1ProgramInputIdentity() && out &&
+       cod1ProgramInput.ready==2 && cod1ProgramInput.uses!=~0u){
+        return G_Cod1ProgramInputUse(out);
+    }
+#endif
+    return 0;
+}
 int G_Cod1ProgramInput(const char *developer,const char *save,const char *map,
                        const char *randomFloat,const char *trees,cod1ProgramValues_t *out) {
     unsigned version;
@@ -122,19 +146,18 @@ int G_Cod1ProgramInput(const char *developer,const char *save,const char *map,
     cod1ProgramInput_t packet={0};
     int result;
     if(!cod1ProgramInput.open || cod1ProgramInput.nested || !out)return -1;
+#if defined(COD1_VERIFY_PROGRAM_INPUT) && COD1_VERIFY_PROGRAM_INPUT
     if(cod1ProgramInput.ready==2 && cod1ProgramInput.uses!=~0u &&
        G_Cod1InputText(0,developer,save,map,randomFloat,trees)){
-#if defined(COD1_VERIFY_PROGRAM_INPUT) && COD1_VERIFY_PROGRAM_INPUT
         /* Retire the last read and perform the full original comparison.
          * The genuine resolver advances its own lookup state this time. */
         observed=cod1ProgramInput.packet.live;
         verify=1;
-#else
-        ++cod1ProgramInput.uses;
-        *out=cod1ProgramInput.packet.live;
-        return 1;
-#endif
     }
+#else
+    if(cod1ProgramInput.ready==2 && cod1ProgramInput.uses!=~0u &&
+       G_Cod1InputText(0,developer,save,map,randomFloat,trees))return G_Cod1ProgramInputUse(out);
+#endif
     G_Cod1ProgramInputFence();
     if(!cod1ProgramInput.open)return -1;
     version=cod1ProgramInput.version;
@@ -152,10 +175,12 @@ int G_Cod1ProgramInput(const char *developer,const char *save,const char *map,
        version!=cod1ProgramInput.version || !cod1ProgramInput.open)return 0;
     if(result==C1PI_READ){
         cod1ProgramInput.packet=packet;
+        cod1ProgramInput.identity=0;
         cod1ProgramInput.ready=1;
         if(!G_Cod1InputText(1,developer,save,map,randomFloat,trees)){
             G_Cod1ProgramInputFence();return 0;
         }
+        if(cod1ProgramInputSequence!=UINT64_MAX)cod1ProgramInput.identity=++cod1ProgramInputSequence;
     }
     *out=packet.live;
     return 1;

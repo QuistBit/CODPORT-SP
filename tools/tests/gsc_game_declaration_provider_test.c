@@ -19,6 +19,10 @@ static char gp_expected[C1DT45_READ_CAPACITY];
 static const char*gp_atr;
 static const unsigned char*gp_clip;static size_t gp_clip_bytes;static int gp_clip_open;
 static uint64_t G_Cod1EntityMapEpoch(void){return UINT64_C(0xd43);}
+static int GscEarlyTrees(char trees[C1DT45_READ_CAPACITY]){
+ memcpy(trees,gscTestEarlyProgram.declarationTrees,C1DT45_READ_CAPACITY);
+ return 1;
+}
 static int GscTestEarlyCurrent(void){return active&&active->live&&!strcmp(gp_expected,gscTestEarlyProgram.declarationTrees);}
 static int GscCampaignProgramCurrent(uint64_t e){return e==G_Cod1EntityMapEpoch()&&GscTestEarlyCurrent()&&certificate(e);}
 static void GscTestError(char*e,size_t n,const char*s){if(e&&n)snprintf(e,n,"%s",s);}

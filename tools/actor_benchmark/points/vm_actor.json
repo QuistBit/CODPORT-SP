@@ -895,7 +895,7 @@
         "after": "C1PERF_WORK(\"program_control_batch\",1);"
       },
       {
-        "anchor": " for(n=0;n<gscNativeProgram.count;n++){",
+        "anchor": " for(n=0;ok&&n<gscNativeProgram.count;n++){",
         "after": "C1PERF_WORK(\"program_control_legacy\",1);"
       }
     ]
@@ -923,7 +923,7 @@
     "hot": true,
     "metrics": [
       {
-        "anchor": " GscCampaignProgramSeal seal;int ok=0;",
+        "anchor": " int ok=0;",
         "before": "C1PERF_WORK(\"program_current\",1);"
       }
     ],
@@ -1179,6 +1179,24 @@
       {
         "anchor": " return GscTestModuleReadCurrent()&&trap_Cvar_VariableIntegerValue(\"developer_script\")==gscMapDeveloper.enabled;",
         "before": "C1PERF_WORK(\"session_dev_hit\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_early_program_handoff.inc",
+    "name": "GscProgramTextAccess",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": " if(op==GSC_TEXT_COPY&&transfer){memcpy(transfer,&text,sizeof(text));return 1;}",
+        "before": " if(op==GSC_TEXT_COPY&&transfer)C1PERF_WORK(\"program_text_copy\",sizeof(text));\n"
+      },
+      {
+        "anchor": " if(op==GSC_TEXT_UNCHANGED&&transfer)return !memcmp(transfer,&text,sizeof(text));",
+        "before": " if(op==GSC_TEXT_UNCHANGED&&transfer)C1PERF_WORK(\"program_text_check\",sizeof(text));\n"
       }
     ]
   },

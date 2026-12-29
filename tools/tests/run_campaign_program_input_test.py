@@ -48,13 +48,15 @@ def fixture(w,asan=False,verify=False):
     emit('developer.inc',read(active('game/gsc_host/g_cod1_map_developer.inc')).split('static int GscMapDeveloperSelect(')[0])
     tail='static int liveSave,liveDeveloper,bulkReads,checkReply=1;\n'
     tail+=portion(prog.PRELUDE,'static int moduleReads,settingReads;','static void compare_image(')
-    tail+=portion(prog.PRELUDE,'static void reset(int alt)','static int substitute(')
+    tail+=portion(prog.PRELUDE,'static void begin_declaration(int alt)','static int substitute(')
     emit('owner-tail.inc',tail)
     e=read(EA)
     keep=(e[:e.index('static int GscTestEarlySelected(')]+
           portion(e,'static int GscTestEarlyOwner(','uint64_t G_Cod1GscTestEarlyProgramIdentity(')+
           e[e.index('/* Compilation resources'):])
     keep=replace(keep,'return R242ExactATRBytesEqual(','++imageChecks;return R242ExactATRBytesEqual(')
+    keep=replace(keep,'memcpy(transfer,&text,sizeof(text));','++textCopies;memcpy(transfer,&text,sizeof(text));')
+    keep=replace(keep,'return !memcmp(transfer,&text,sizeof(text));','return ++textChecks,!memcmp(transfer,&text,sizeof(text));')
     emit('handoff.inc',keep)
     sysgate=read(SY)
     code=portion(sysgate,'static int cod1ProgramControls;','void    trap_Printf(') if 'void    trap_Printf(' in sysgate else portion(sysgate,'static int cod1ProgramControls;','void\ttrap_Printf(')

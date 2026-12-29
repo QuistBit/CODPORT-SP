@@ -29,14 +29,54 @@ static const unsigned gscEarlyKeys[]={
 static struct {
  uint64_t epoch,receipt,id;void*user;int(*current)(void*,uint64_t,uint64_t);
  int attempted,prepared,consumed,nodeSelected,busy,cancelled;
- /* LaneString generates only "0", "1", "43" or "" for native features.
-  * Each engine-owned setting and the root retain the full input width. */
  int legacy;
+ uint64_t declaration;
+} gscTestEarlyProgram;
+#if !defined(COD1_PROGRAM_VALUES_API)
+typedef struct cod1ProgramValues_s cod1ProgramValues_t;
+#endif
+
+/* Only the short, revocable receipt above crosses into the Session. No
+ * mutable view of the declaration survives capture. The selected root
+ * also supplies the path on consume, after both compilation checks. */
+typedef struct {
  char features[C1CP47_F_COUNT][3];
  char options[C1CP47_K_DECLARATION_TREES-C1CP47_K_ROOT][MAX_CVAR_VALUE_STRING];
- char path[MAX_CVAR_VALUE_STRING];
  char declarationTrees[C1DT45_READ_CAPACITY];
-} gscTestEarlyProgram;
+} GscProgramText;
+enum GscProgramAccess {
+ GSC_TEXT_PUBLISH, GSC_TEXT_CURRENT, GSC_TEXT_COPY, GSC_TEXT_UNCHANGED
+};
+static int GscProgramTextAccess(enum GscProgramAccess op,GscProgramText *transfer){
+ static GscProgramText text;
+ static uint64_t generation;
+ if(op==GSC_TEXT_PUBLISH){
+  /* Publish once per map. A stale copy of the receipt cannot regain
+   * ownership after another capture, including identical source text. */
+  if(!transfer||!gscTestEarlyProgram.attempted||!gscTestEarlyProgram.busy||
+     gscTestEarlyProgram.declaration||gscTestEarlyProgram.prepared||
+     gscTestEarlyProgram.consumed||gscTestEarlyProgram.cancelled||generation==UINT64_MAX){
+   gscTestEarlyProgram.cancelled=1;return 0;
+  }
+  memcpy(&text,transfer,sizeof(text));
+  gscTestEarlyProgram.declaration=++generation;
+  return 1;
+ }
+ if(!generation||generation!=gscTestEarlyProgram.declaration)return 0;
+ if(op==GSC_TEXT_CURRENT)return 1;
+ if(op==GSC_TEXT_COPY&&transfer){memcpy(transfer,&text,sizeof(text));return 1;}
+ if(op==GSC_TEXT_UNCHANGED&&transfer)return !memcmp(transfer,&text,sizeof(text));
+ return 0;
+}
+static int GscEarlyTextCopy(GscProgramText *out){
+ return GscProgramTextAccess(GSC_TEXT_COPY,out);
+}
+static int GscEarlyTrees(char trees[C1DT45_READ_CAPACITY]){
+ GscProgramText text;
+ if(!GscEarlyTextCopy(&text))return 0;
+ memcpy(trees,text.declarationTrees,sizeof(text.declarationTrees));
+ return 1;
+}
 /* Legacy features can hold arbitrary live strings. Only the legacy
  * declaration owns this additional storage. Never bind a legacy image to
  * the native reader. Every seal covers the full active representation. */
@@ -51,16 +91,17 @@ static void GscEarlySealCapture(GscEarlySeal *out){
 }
 static int GscEarlySealed(const GscEarlySeal *seal){
  return !memcmp(seal->program,&gscTestEarlyProgram,sizeof(seal->program))&&
+        (!gscTestEarlyProgram.declaration||GscProgramTextAccess(GSC_TEXT_CURRENT,NULL))&&
         (!gscTestEarlyProgram.legacy||!memcmp(seal->features,gscEarlyLegacyFeatures,sizeof(seal->features)));
 }
-static char *GscEarlyValue(unsigned i){
+static char *GscEarlyValue(GscProgramText *text,unsigned i){
  const unsigned key=gscEarlyKeys[i];
- if(key>=C1CP47_K_ROOT)return gscTestEarlyProgram.options[key-C1CP47_K_ROOT];
- return gscTestEarlyProgram.legacy?gscEarlyLegacyFeatures[key]:gscTestEarlyProgram.features[key];
+ if(key>=C1CP47_K_ROOT)return text->options[key-C1CP47_K_ROOT];
+ return gscTestEarlyProgram.legacy?gscEarlyLegacyFeatures[key]:text->features[key];
 }
 static size_t GscEarlyCapacity(unsigned i){
  return gscEarlyKeys[i]<C1CP47_K_ROOT&&!gscTestEarlyProgram.legacy?
-    sizeof(gscTestEarlyProgram.features[0]):MAX_CVAR_VALUE_STRING;
+    sizeof(((GscProgramText*)0)->features[0]):MAX_CVAR_VALUE_STRING;
 }
 /* A caller with a just-checked lane and the exact native Actor reader
  * can reuse that lane across the synchronous owner read. Always call the
@@ -80,27 +121,34 @@ static int GscTestEarlyOwner(void){
 }
 static int GscTestEarlyCurrent(void){
  char value[MAX_CVAR_VALUE_STRING],declarationTrees[C1DT45_READ_CAPACITY];unsigned i;int ok=1;
+ GscProgramText text;
  if(gscTestEarlyProgram.busy){gscTestEarlyProgram.cancelled=1;return 0;}
- if(!GscTestEarlyOwner())return 0;
+ if(!GscTestEarlyOwner()||!GscEarlyTextCopy(&text))return 0;
  gscTestEarlyProgram.busy=1;
  for(i=0;i<sizeof(gscEarlyKeys)/sizeof(gscEarlyKeys[0]);i++){
   if(gscEarlyKeys[i]==C1CP47_K_FLOAT32_RANDOMFLOAT&&!GscTestEarlyOwner()){ok=0;break;}
   memset(value,0,sizeof(value));GscConfigString47(gscEarlyKeys[i],value,sizeof(value));
-  if(!memchr(value,0,sizeof(value))||!memchr(GscEarlyValue(i),0,GscEarlyCapacity(i))||strcmp(value,GscEarlyValue(i))||
+  if(!memchr(value,0,sizeof(value))||!memchr(GscEarlyValue(&text,i),0,GscEarlyCapacity(i))||strcmp(value,GscEarlyValue(&text,i))||
      (gscEarlyKeys[i]==C1CP47_K_FLOAT32_RANDOMFLOAT&&C1CP47_Float32RandomFloatValue(value)<0)||!GscTestEarlyOwner()){ok=0;break;}
  }
  if(ok){
   if(!GscTestEarlyOwner())ok=0;
   else{
    memset(declarationTrees,0xff,sizeof(declarationTrees));GscConfigString47(C1CP47_K_DECLARATION_TREES,declarationTrees,sizeof(declarationTrees));
-   if(!memchr(declarationTrees,0,sizeof(declarationTrees))||strcmp(declarationTrees,gscTestEarlyProgram.declarationTrees)||!GscTestEarlyOwner())ok=0;
+   if(!memchr(declarationTrees,0,sizeof(declarationTrees))||strcmp(declarationTrees,text.declarationTrees)||!GscTestEarlyOwner())ok=0;
   }
  }
+ if(ok&&!GscProgramTextAccess(GSC_TEXT_UNCHANGED,&text))ok=0;
  if(!ok)gscTestEarlyProgram.cancelled=1;
  gscTestEarlyProgram.busy=0;return ok;
 }
 static int GscTestEarlyCapture(void){
  unsigned i;GscMapAnimationNames declarationNames;
+ GscProgramText text={0};
+ char trees[C1DT45_READ_CAPACITY];
+ if(gscTestEarlyProgram.declaration||gscTestEarlyProgram.prepared||gscTestEarlyProgram.consumed){
+  gscTestEarlyProgram.cancelled=1;return 0;
+ }
  if(!GscTestEarlyOwner()||gscTestEarlyProgram.busy)return 0;
  gscTestEarlyProgram.legacy=GscCampaignLane47()!=1;
  gscTestEarlyProgram.busy=1;
@@ -112,29 +160,28 @@ static int GscTestEarlyCapture(void){
    * truncation can turn an unsupported value into a valid setting. */
   char compact[MAX_CVAR_VALUE_STRING]={0};
   const size_t capacity=GscEarlyCapacity(i);
-  char *slot=GscEarlyValue(i),*value=capacity==sizeof(compact)?slot:compact;
+  char *slot=GscEarlyValue(&text,i),*value=compact;
   GscConfigString47(gscEarlyKeys[i],value,sizeof(compact));
   if(!memchr(value,0,capacity)){
    gscTestEarlyProgram.cancelled=1;gscTestEarlyProgram.busy=0;return 0;
   }
-  if(value==compact)memcpy(slot,value,capacity);
+  memcpy(slot,value,capacity);
   if((gscEarlyKeys[i]==C1CP47_K_FLOAT32_RANDOMFLOAT&&C1CP47_Float32RandomFloatValue(value)<0)||!GscTestEarlyOwner()){
    gscTestEarlyProgram.cancelled=1;gscTestEarlyProgram.busy=0;return 0;
   }
  }
  if(!GscTestEarlyOwner()){gscTestEarlyProgram.cancelled=1;gscTestEarlyProgram.busy=0;return 0;}
- memset(gscTestEarlyProgram.declarationTrees,0xff,sizeof(gscTestEarlyProgram.declarationTrees));
- GscConfigString47(C1CP47_K_DECLARATION_TREES,gscTestEarlyProgram.declarationTrees,sizeof(gscTestEarlyProgram.declarationTrees));
- if((!C1DT45_Automatic(gscTestEarlyProgram.declarationTrees,sizeof(gscTestEarlyProgram.declarationTrees))&&
-     !C1DT45_Parse(gscTestEarlyProgram.declarationTrees,sizeof(gscTestEarlyProgram.declarationTrees),&declarationNames))||!GscTestEarlyOwner()){
+ memset(trees,0xff,sizeof(trees));
+ GscConfigString47(C1CP47_K_DECLARATION_TREES,trees,sizeof(trees));
+ if((!C1DT45_Automatic(trees,sizeof(trees))&&
+     !C1DT45_Parse(trees,sizeof(trees),&declarationNames))||!GscTestEarlyOwner()){
   gscTestEarlyProgram.cancelled=1;gscTestEarlyProgram.busy=0;return 0;
  }
+ memcpy(text.declarationTrees,trees,sizeof(trees));
+ if(!GscProgramTextAccess(GSC_TEXT_PUBLISH,&text)){gscTestEarlyProgram.busy=0;return 0;}
  gscTestEarlyProgram.busy=0;return GscTestEarlyCurrent();
 }
 
-#if !defined(COD1_PROGRAM_VALUES_API)
-typedef struct cod1ProgramValues_s cod1ProgramValues_t;
-#endif
 /* Native GAME and its BSP declaration reader are synchronous. Profile
  * values come from the immutable map table. Bind those bytes at handoff.
  * Every execution still reads every live engine value and the map owner.
@@ -155,7 +202,8 @@ static void GscNativeProgramBind(void){
  G_Cod1ProgramInputFence();
 #endif
  memset(&gscNativeProgram,0,sizeof(gscNativeProgram));
- if(gscTestEarlyProgram.legacy||GscCampaignLane47()!=1||!gscTestSession||!gscTestId||gscTestEarlyProgram.id!=gscTestId||
+ if(gscTestEarlyProgram.legacy||!GscProgramTextAccess(GSC_TEXT_CURRENT,NULL)||
+    GscCampaignLane47()!=1||!gscTestSession||!gscTestId||gscTestEarlyProgram.id!=gscTestId||
     !G_Cod1NativeProgramReader(gscTestEarlyProgram.current,gscTestEarlyProgram.user))return;
  for(i=0;i<sizeof(gscEarlyKeys)/sizeof(*gscEarlyKeys);i++)
   if(!C1CP47_MapOwnedKey(gscEarlyKeys[i]))gscNativeProgram.live[gscNativeProgram.count++]=i;
@@ -163,8 +211,8 @@ static void GscNativeProgramBind(void){
  gscNativeProgram.profile=gscCampaignOwner47.profile;gscNativeProgram.session=gscTestSession;
  gscNativeProgram.id=gscTestId;gscNativeProgram.epoch=gscTestEarlyProgram.epoch;
 }
-/* Every admission and every possible callback boundary includes all bytes
- * of the sealed declaration, including padding and unused string tails. */
+/* The receipt remains mutable. Check all of its bytes, including
+ * padding. The declaration itself is private to GscProgramTextAccess. */
 #include "../../qcommon/cod1_exact_bytes_r242.h"
 static int GscProgramImageEqual(const void*left,const void*right,size_t size){
  return R242ExactATRBytesEqual(left,right,size);
@@ -174,7 +222,8 @@ static int GscNativeProgramScopeRead(uint64_t epoch,int laneActive){
  return epoch==gscNativeProgram.epoch&&gscNativeProgram.profile==gscCampaignOwner47.profile&&
     gscTestSession==gscNativeProgram.session&&gscTestId==gscNativeProgram.id&&
     !gscTestPreparingEarly&&!level.spawning&&!level.restarted&&!gscTestStopRequested&&
-    (laneActive||GscCampaignLane47()==1)&&GscVehicleMapCurrent(epoch);
+    (laneActive||GscCampaignLane47()==1)&&GscVehicleMapCurrent(epoch)&&
+    GscProgramTextAccess(GSC_TEXT_CURRENT,NULL);
 }
 static int GscNativeProgramScope(uint64_t epoch){
  return GscNativeProgramScopeRead(epoch,0);
@@ -212,12 +261,20 @@ static int GscNativeProgramControlsSelected(void){
 static int GscNativeProgramCurrent(uint64_t epoch,cod1ProgramValues_t *values){
 #if defined(COD1_PROGRAM_VALUES_API)
  cod1ProgramValues_t live={0};
+#if defined(COD1_PROGRAM_INPUT_API)
+ /* The two opaque numbers are neither a permission nor a live answer.
+  * Both sides must independently retain the very same immutable objects.
+  * No borrowed pointer, Cvar or program result is stored here. */
+ static uint64_t heldDeclaration,heldPacket;
+ uint64_t observedPacket=0;
+#endif
 #else
  (void)values;
 #endif
+ GscProgramText text;
  char value[MAX_CVAR_VALUE_STRING],trees[C1DT45_READ_CAPACITY];
  unsigned n;
- int now=level.time,count=level.num_entities,ok=1,nativeOwner=0;
+ int now=level.time,count=level.num_entities,ok=1,nativeOwner=0,exported=0;
 #if defined(COD1_PROGRAM_CONTROLS_API)
  int readOnly=0,laneActive=0;
 #endif
@@ -239,28 +296,38 @@ static int GscNativeProgramCurrent(uint64_t epoch,cod1ProgramValues_t *values){
   * Recheck the list order if a later revision introduces a new live key. */
  _Static_assert(COD1_PROGRAM_CONTROLS_TREES==C1DT45_READ_CAPACITY,"tree buffer ABI");
  if(GscNativeProgramControlsSelected()){
-  const char (*options)[MAX_CVAR_VALUE_STRING]=gscTestEarlyProgram.options;
-  const char *randomFloat=options[C1CP47_K_FLOAT32_RANDOMFLOAT-C1CP47_K_ROOT];
-  const char *developer=options[C1CP47_K_DEVELOPER-C1CP47_K_ROOT];
-  const char *save=options[C1CP47_K_SAVE-C1CP47_K_ROOT];
-  const char *map=options[C1CP47_K_MAP-C1CP47_K_ROOT];
   int same;
-#if defined(COD1_PROGRAM_VALUES_API)
-#if defined(COD1_PROGRAM_INPUT_API)
-  /* Same complete image on every admission, same private native owner.
-   * Keep the original callback and busy/return fences even on a hit. */
-  same=nativeOwner&&G_Cod1ProgramValuesActive()?
-      G_Cod1ProgramInput(developer,save,map,randomFloat,gscTestEarlyProgram.declarationTrees,&live):-1;
-  if(same<0)
-#endif
-  if(values&&nativeOwner&&G_Cod1ProgramValuesActive()){
-   same=trap_Cod1ProgramValues(developer,save,map,randomFloat,gscTestEarlyProgram.declarationTrees,
-                               &live,sizeof(live));
+#if defined(COD1_PROGRAM_INPUT_API) && defined(COD1_PROGRAM_VALUES_API)
+  if(nativeOwner&&G_Cod1ProgramValuesActive()&&
+     heldDeclaration==gscTestEarlyProgram.declaration&&
+     G_Cod1ProgramInputObserve(heldPacket,&live)){
+   same=1;
   }else
 #endif
-   same=trap_Cod1ProgramControls(developer,save,map,randomFloat,gscTestEarlyProgram.declarationTrees);
+  {
+   if(!GscEarlyTextCopy(&text)){ok=0;goto checked;}
+   exported=1;
+   const char (*options)[MAX_CVAR_VALUE_STRING]=text.options;
+   const char *randomFloat=options[C1CP47_K_FLOAT32_RANDOMFLOAT-C1CP47_K_ROOT];
+   const char *developer=options[C1CP47_K_DEVELOPER-C1CP47_K_ROOT];
+   const char *save=options[C1CP47_K_SAVE-C1CP47_K_ROOT];
+   const char *map=options[C1CP47_K_MAP-C1CP47_K_ROOT];
+#if defined(COD1_PROGRAM_VALUES_API)
+#if defined(COD1_PROGRAM_INPUT_API)
+   same=nativeOwner&&G_Cod1ProgramValuesActive()?
+       G_Cod1ProgramInput(developer,save,map,randomFloat,text.declarationTrees,&live):-1;
+   if(same==1)observedPacket=G_Cod1ProgramInputIdentity();
+   if(same<0)
+#endif
+   if(values&&nativeOwner&&G_Cod1ProgramValuesActive()){
+    same=trap_Cod1ProgramValues(developer,save,map,randomFloat,text.declarationTrees,&live,sizeof(live));
+   }else
+#endif
+    same=trap_Cod1ProgramControls(developer,save,map,randomFloat,text.declarationTrees);
+   if(same==1&&C1CP47_Float32RandomFloatValue(randomFloat)<0)same=0;
+  }
   if(same!=-1){
-   ok=same==1&&C1CP47_Float32RandomFloatValue(randomFloat)>=0;
+   ok=same==1;
    if(ok&&nativeOwner&&G_Cod1ProgramControlsActive()==1&&
       G_Cod1NativeProgramReader(gscTestEarlyProgram.current,gscTestEarlyProgram.user)){
     /* Take a fresh lane after ENGINE. The exact Actor reader has no
@@ -277,16 +344,17 @@ static int GscNativeProgramCurrent(uint64_t epoch,cod1ProgramValues_t *values){
   }
  }
 #endif
- for(n=0;n<gscNativeProgram.count;n++){
+ if(!exported&&!GscEarlyTextCopy(&text))ok=0;
+ for(n=0;ok&&n<gscNativeProgram.count;n++){
   unsigned i=gscNativeProgram.live[n],key=gscEarlyKeys[i];
   memset(value,0,sizeof(value));GscConfigString47(key,value,sizeof(value));
-  if(!GscNativeTextEqual(value,gscTestEarlyProgram.options[key-C1CP47_K_ROOT],sizeof(value))||
+  if(!GscNativeTextEqual(value,text.options[key-C1CP47_K_ROOT],sizeof(value))||
      (key==C1CP47_K_FLOAT32_RANDOMFLOAT&&C1CP47_Float32RandomFloatValue(value)<0)||
      !GscTestEarlyOwner()){ok=0;break;}
  }
  if(ok){
   memset(trees,0xff,sizeof(trees));GscConfigString47(C1CP47_K_DECLARATION_TREES,trees,sizeof(trees));
-  ok=GscNativeTextEqual(trees,gscTestEarlyProgram.declarationTrees,sizeof(trees))&&GscTestEarlyOwner();
+  ok=GscNativeTextEqual(trees,text.declarationTrees,sizeof(trees))&&GscTestEarlyOwner();
  }
 #if defined(COD1_PROGRAM_CONTROLS_API)
 checked:
@@ -295,12 +363,20 @@ checked:
  gscTestEarlyProgram.busy=0;
  if(!ok||now!=level.time||count!=level.num_entities)return 0;
 #if defined(COD1_PROGRAM_CONTROLS_API)
- /* The bound Actor reader and the negotiated ENGINE comparison cannot
-  * call back or write either image. Only busy changed, now restored to
-  * its entry value. Still recheck the full dynamic scope on return. */
+ /* Retain every exported byte through the final owner and lane checks.
+  * Only a comparison hit inside GAME avoided exporting any addresses. */
  if(readOnly){
-  if(!GscNativeProgramScopeRead(epoch,laneActive))return 0;
+  if(!GscNativeProgramScopeRead(epoch,laneActive)||
+     (exported&&!GscProgramTextAccess(GSC_TEXT_UNCHANGED,&text)))return 0;
 #if defined(COD1_PROGRAM_VALUES_API)
+#if defined(COD1_PROGRAM_INPUT_API)
+  /* Bind only an actual successful cold read, after checking every
+   * returned byte and both live owners. Until the existing commit
+   * changes ready to 2 this number cannot serve another consumer. */
+  if(laneActive&&observedPacket&&observedPacket==G_Cod1ProgramInputIdentity()){
+   heldDeclaration=gscTestEarlyProgram.declaration;heldPacket=observedPacket;
+  }
+#endif
   /* Publish no value before BOTH owner checks and the fresh lane.
    * A legacy reader, size mismatch or lost offer keeps independent
    * integer queries. A live integer mismatch is a developer refusal,
@@ -310,7 +386,8 @@ checked:
   return 1;
  }
 #endif
- return GscNativeProgramSame(epoch);
+ return GscNativeProgramSame(epoch)&&
+    (!exported||GscProgramTextAccess(GSC_TEXT_UNCHANGED,&text));
 }
 #endif
 
@@ -340,8 +417,12 @@ static int GscTestEarlyPending(void){
   gscTestEarlyProgram.epoch==G_Cod1EntityMapEpoch();
 }
 
+/* Session requires a stable callback identity, never an address into
+ * the mutable binding or the declaration. Epoch and BSP receipt remain
+ * the live authorities for this root selection. */
+static unsigned char gscEarlyRootIdentity;
 static int GscTestScriptRootsCurrent(void*user,uint64_t epoch,uint64_t receipt){
- return user==&gscTestEarlyProgram&&epoch==gscTestEarlyProgram.epoch&&receipt==gscTestEarlyProgram.receipt&&GscTestEarlyCurrent();
+ return user==&gscEarlyRootIdentity&&epoch==gscTestEarlyProgram.epoch&&receipt==gscTestEarlyProgram.receipt&&GscTestEarlyCurrent();
 }
 
 /* Compilation resources belong to the captured declaration lifetime. During
@@ -356,8 +437,27 @@ static int GscCampaignProgramSealed(const GscCampaignProgramSeal*c){
   c->preparing==gscTestPreparingEarly&&c->spawning==level.spawning&&c->now==level.time&&c->count==level.num_entities&&c->session==gscTestSession&&c->id==gscTestId&&
   GscEarlySealed(&c->early);
 }
-static int GscCampaignProgramRead(uint64_t epoch,cod1ProgramValues_t *values){
+/* Keep the large legacy callback seal off the native x86 stack. */
+#if defined(_MSC_VER)
+__declspec(noinline)
+#elif defined(__GNUC__) || defined(__clang__)
+__attribute__((noinline))
+#endif
+static int GscCampaignProgramOrdered(uint64_t epoch){
  GscCampaignProgramSeal seal;int ok=0;
+ GscEarlySealCapture(&seal.early);seal.session=gscTestSession;seal.id=gscTestId;seal.epoch=epoch;
+ seal.preparing=gscTestPreparingEarly;seal.spawning=level.spawning;seal.now=level.time;seal.count=level.num_entities;
+ if(gscTestEarlyProgram.attempted){
+  /* A retired declaration cannot fall back to an unrelated ordinary map. */
+  if(gscTestEarlyProgram.epoch!=epoch||!GscTestEarlyCurrent()||!GscCampaignProgramSealed(&seal))return 0;
+  if(seal.spawning)ok=!gscTestEarlyProgram.consumed&&
+   (seal.preparing||(gscTestEarlyProgram.prepared&&seal.session&&seal.id==gscTestEarlyProgram.id));
+  else ok=gscTestEarlyProgram.prepared&&gscTestEarlyProgram.consumed&&GscVehicleMapCurrent(epoch)&&GscCampaignProgramSealed(&seal)&&GscTestEarlyCurrent();
+ }else ok=!seal.preparing&&GscVehicleMapCurrent(epoch);
+ return ok&&GscCampaignProgramSealed(&seal);
+}
+static int GscCampaignProgramRead(uint64_t epoch,cod1ProgramValues_t *values){
+ int ok=0;
  if(!epoch||epoch!=G_Cod1EntityMapEpoch()||g_gametype.integer!=GT_SINGLE_PLAYER||level.restarted||gscTestStopRequested)return 0;
 #if defined(COD1_CAMPAIGN_PROGRAM_READER)
  if(gscNativeProgram.epoch==epoch&&!level.spawning&&!gscTestPreparingEarly){
@@ -373,16 +473,7 @@ static int GscCampaignProgramRead(uint64_t epoch,cod1ProgramValues_t *values){
  G_Cod1ProgramInputFence();
 #endif
 #endif
- GscEarlySealCapture(&seal.early);seal.session=gscTestSession;seal.id=gscTestId;seal.epoch=epoch;
- seal.preparing=gscTestPreparingEarly;seal.spawning=level.spawning;seal.now=level.time;seal.count=level.num_entities;
- if(gscTestEarlyProgram.attempted){
-  /* A retired declaration cannot fall back to an unrelated ordinary map. */
-  if(gscTestEarlyProgram.epoch!=epoch||!GscTestEarlyCurrent()||!GscCampaignProgramSealed(&seal))return 0;
-  if(seal.spawning)ok=!gscTestEarlyProgram.consumed&&
-   (seal.preparing||(gscTestEarlyProgram.prepared&&seal.session&&seal.id==gscTestEarlyProgram.id));
-  else ok=gscTestEarlyProgram.prepared&&gscTestEarlyProgram.consumed&&GscVehicleMapCurrent(epoch)&&GscCampaignProgramSealed(&seal)&&GscTestEarlyCurrent();
- }else ok=!seal.preparing&&GscVehicleMapCurrent(epoch);
- return ok&&GscCampaignProgramSealed(&seal);
+ return GscCampaignProgramOrdered(epoch);
 }
 static int GscCampaignProgramCurrent(uint64_t epoch){
  return GscCampaignProgramRead(epoch,NULL);

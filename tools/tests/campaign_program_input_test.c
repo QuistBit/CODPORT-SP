@@ -7,6 +7,9 @@
 static int (QDECL *syscall)(int arg,...);
 enum {G_MILLISECONDS=2};
 static int verifiedFaults;
+static unsigned textCopies,textChecks;
+static int exposedArgument;
+static unsigned exposedByte;
 static void trap_Error(const char *text){
     assert(!strcmp(text, "campaign program input disagrees with fresh ENGINE controls"));
     ++verifiedFaults;
@@ -64,6 +67,11 @@ static int QDECL dispatch(int arg,...){
     }
     va_end(ap);
     int reply=server_dispatch(args);
+    if(exposedArgument&&(arg==G_COD1_PROGRAM_INPUT||arg==G_COD1_PROGRAM_VALUES||
+                         arg==G_COD1_PROGRAM_CONTROLS)){
+        ((unsigned char*)args[exposedArgument])[exposedByte]^=1;
+        exposedArgument=0;
+    }
     if(arg==G_COD1_PROGRAM_INPUT&&fault){
         switch(fault){
         case 1:dllEntry(dispatch);break;
@@ -110,7 +118,7 @@ static void context(int present,int version){
     reset(0);
     gscMapDeveloper.token=19;gscMapDeveloper.session=gscTestSession;
     gscMapDeveloper.enabled=useDev;gscMapDeveloper.epoch=epoch;
-    imageChecks=ownerChecks=laneReads=0;
+    imageChecks=ownerChecks=laneReads=textCopies=textChecks=0;
     requests=old=accounts=consumed=writer=fault=seen=0;
     G_Cod1ProgramInputBegin();
 }
@@ -127,6 +135,9 @@ static void run(int n,int interleave){
     }
     G_Cod1ProgramInputEnd();
     assert(ownerChecks==2u*n&&imageChecks==(unsigned)n&&!gscTestEarlyProgram.busy&&!gscTestEarlyProgram.cancelled);
+    /* A direct comparison hit must not export or recheck the large
+     * declaration. Real imports still validate every exported byte. */
+    assert(textCopies==(unsigned)(requests+old)&&textChecks==textCopies);
 }
 static void sequences(void){
     static const int lengths[]={1,2,3,4,5,6,9,97,1027};
@@ -227,9 +238,67 @@ static void changes(void){
     G_Cod1ProgramInputEnd();
     puts("PASS raw pointers, late creation, restart, latch, Session, binding, revocation and callback faults");
 }
+static void exposed_writes(void){
+    int checked=0;
+    InstallControls(1);
+    for(int version=1;version<=3;++version){
+        for(int arg=1;arg<=5;++arg){
+            unsigned capacity=arg==5?COD1_PROGRAM_CONTROLS_TREES:MAX_CVAR_VALUE_STRING;
+            for(exposedByte=0;exposedByte<capacity;++exposedByte){
+                GscProgramText before,after;
+                context(1,version);
+                assert(GscEarlyTextCopy(&before));
+                exposedArgument=arg;
+                assert(!GscMapDeveloperCurrent(19)&&!exposedArgument&&!cod1ProgramInput.ready);
+                assert(!gscTestEarlyProgram.busy&&GscEarlyTextCopy(&after));
+                assert(!memcmp(&before,&after,sizeof(before)));
+                G_Cod1ProgramInputEnd();
+                ++checked;
+            }
+        }
+    }
+    printf("PASS program transfer writes=%d lease=%u text=%u\n",checked,
+           (unsigned)sizeof(gscTestEarlyProgram),(unsigned)sizeof(GscProgramText));
+}
+static void receipt_lifetime(void){
+    cod1ProgramValues_t reply={0};
+    uint64_t before,current;
+    InstallControls(1);context(1,3);
+    assert(!G_Cod1ProgramInputIdentity()&&!G_Cod1ProgramInputObserve(0,&reply));
+    assert(GscCampaignProgramCurrent(epoch));
+    before=G_Cod1ProgramInputIdentity();assert(before);
+    assert(!G_Cod1ProgramInputObserve(before+1,&reply)&&!reply.bytes);
+    access(0);assert(!G_Cod1ProgramInputObserve(before,&reply)&&!G_Cod1ProgramInputIdentity());
+    /* A direct public read cannot publish the pair on behalf of GAME. */
+    assert(G_Cod1ProgramInput("1","0","pathfinder","1","1",&reply)==1);
+    current=G_Cod1ProgramInputIdentity();assert(current&&current!=before);
+    assert(!G_Cod1ProgramInputObserve(current,&reply));
+    G_Cod1ProgramInputCommit();
+    assert(!G_Cod1ProgramInputObserve(before,&reply));
+    textCopies=textChecks=0;
+    assert(GscCampaignProgramCurrent(epoch)&&textCopies==1&&textChecks==1);
+    assert(GscCampaignProgramCurrent(epoch));
+#if defined(COD1_VERIFY_PROGRAM_INPUT) && COD1_VERIFY_PROGRAM_INPUT
+    assert(textCopies==2&&textChecks==2);
+#else
+    assert(textCopies==1&&textChecks==1);
+#endif
+    G_Cod1ProgramInputEnd();
+    assert(!G_Cod1ProgramInputIdentity()&&!G_Cod1ProgramInputObserve(current,&reply));
+    /* No wrap. Once exhausted, content validation and all original guards
+     * keep running with the same public V3 packet semantics. Run last. */
+    context(1,3);cod1ProgramInputSequence=UINT64_MAX-1;
+    assert(GscCampaignProgramCurrent(epoch)&&G_Cod1ProgramInputIdentity()==UINT64_MAX);
+    access(0);assert(GscCampaignProgramCurrent(epoch)&&!G_Cod1ProgramInputIdentity());
+    assert(!G_Cod1ProgramInputObserve(UINT64_MAX,&reply));
+    textCopies=textChecks=0;
+    assert(GscCampaignProgramCurrent(epoch)&&textCopies==1&&textChecks==1);
+    G_Cod1ProgramInputEnd();
+    puts("PASS packet identity, public inputs, commit, import fences and saturation");
+}
 int main(void){
     printf("PASS controlled order checks=%d\n",CheckOrder());
-    sequences();changes();
+    sequences();changes();exposed_writes();
     assert(!verifiedFaults);
 #if defined(COD1_VERIFY_PROGRAM_INPUT) && COD1_VERIFY_PROGRAM_INPUT
     InstallControls(1);context(1,3);
@@ -239,5 +308,6 @@ int main(void){
     G_Cod1ProgramInputEnd();EngineWriter(8);
     puts("PASS mismatching fresh ENGINE controls rejected by verifier");
 #endif
+    receipt_lifetime();
     return 0;
 }

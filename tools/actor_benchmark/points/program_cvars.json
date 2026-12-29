@@ -61,6 +61,34 @@
   },
   {
     "path": "game/g_syscalls.c",
+    "name": "G_Cod1ProgramInputObserve",
+    "group": "GAME",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "        return G_Cod1ProgramInputUse(out);",
+        "before": "        C1PERF_WORK(\"program_input_bound\",1);\n"
+      }
+    ]
+  },
+  {
+    "path": "game/g_syscalls.c",
+    "name": "G_Cod1ProgramInputUse",
+    "group": "GAME",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "    ++cod1ProgramInput.uses;",
+        "after": "\n        C1PERF_WORK(\"program_input_reuse\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/g_syscalls.c",
     "name": "G_Cod1ProgramInput",
     "group": "GAME",
     "actor": "-1",
@@ -70,10 +98,6 @@
       {
         "anchor": "    if(!cod1ProgramInput.open || cod1ProgramInput.nested || !out)return -1;",
         "before": "    if(!cod1ProgramInput.open || cod1ProgramInput.nested)C1PERF_WORK(\"program_input_inactive\",1);\n"
-      },
-      {
-        "anchor": "        ++cod1ProgramInput.uses;",
-        "after": "\n        C1PERF_WORK(\"program_input_reuse\",1);"
       },
       {
         "anchor": "        verify=1;",

@@ -38,10 +38,10 @@ static void GscDeclarationSelectionCapture(GscDeclarationSelectionSeal*c){
  * even if its map/configuration retires before Session can copy the bytes. */
 static int GscTestRequiredDeclarationRead(void*user,const char*tree,GscSessionSource*out,char*error,size_t size){
  GscDeclarationSelectionSeal seal;fileHandle_t file=0;void*bytes=NULL;
- char name[64],path[96];size_t n;int length,got,ok=0;
+ char name[64],path[96],trees[C1DT45_READ_CAPACITY];size_t n;int length,got,ok=0;
  if(!out)return 0;memset(out,0,sizeof(*out));
  GscDeclarationSelectionCapture(&seal);
- if(user!=seal.session||!C1DT45_Automatic(gscTestEarlyProgram.declarationTrees,sizeof(gscTestEarlyProgram.declarationTrees))||
+ if(user!=seal.session||!GscEarlyTrees(trees)||!C1DT45_Automatic(trees,sizeof(trees))||
     !GscDeclarationSelectionCurrent(&seal))goto retired;
  if(!tree){GscTestError(error,size,"required declaration tree is missing");goto done;}
  for(n=0;n<sizeof(name)&&tree[n];n++){
@@ -86,13 +86,14 @@ static int GscTestSelectRequiredDeclarations(const GscDeclarationSelectionSeal*s
 static int GscTestSelectDeclarationNamespace(char*error,size_t size){
  GscDeclarationSelectionSeal seal;GscSessionMapAnimationSelection selection;
  void*bytes[GSC_MAP_ANIMATION_CATALOGS]={0};uint32_t hashes[GSC_MAP_ANIMATION_CATALOGS]={0};
- fileHandle_t file=0;char path[96];int length,got,accepted,ok=0;unsigned i;
+ fileHandle_t file=0;char path[96],trees[C1DT45_READ_CAPACITY];int length,got,accepted,ok=0;unsigned i;
  if(!gscTestPreparingEarly||gscTestEntityMode!=43)return GscTestDeclarationOptionAllowed(error,size);
  memset(&selection,0,sizeof(selection));GscDeclarationSelectionCapture(&seal);
  if(!GscDeclarationSelectionCurrent(&seal))goto retired;
- if(C1DT45_Automatic(gscTestEarlyProgram.declarationTrees,sizeof(gscTestEarlyProgram.declarationTrees)))
+ if(!GscEarlyTrees(trees))goto retired;
+ if(C1DT45_Automatic(trees,sizeof(trees)))
   return GscTestSelectRequiredDeclarations(&seal,error,size);
- if(!C1DT45_Parse(gscTestEarlyProgram.declarationTrees,sizeof(gscTestEarlyProgram.declarationTrees),&selection.names))goto retired;
+ if(!C1DT45_Parse(trees,sizeof(trees),&selection.names))goto retired;
  if(!selection.names.count)return 1;
  selection.map_certificate.receipt=seal.epoch;selection.map_certificate.current=GscCampaignProgramCurrent;
  for(i=0;i<selection.names.count;i++){
