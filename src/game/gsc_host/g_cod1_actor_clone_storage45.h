@@ -29,6 +29,9 @@ static void ActorClonePoolClear(void){
 static int ActorGenericAllocateBlock45(C1GARecord*r,int fresh){
  ActorCloneBlock45*b=malloc(sizeof(*b));
  if(!b)return 0;
+#ifdef C1_ACTOR_STORAGE_ISSUED
+ C1_ACTOR_STORAGE_ISSUED(b,sizeof(*b));
+#endif
  r->nodes=b->nodes;r->notify=&b->notify;r->names=b->names;
  if(fresh){memset(r->nodes,0,sizeof(b->nodes));memset(r->notify,0,sizeof(b->notify));}
  return 1;

@@ -5,6 +5,9 @@
  * are limited to nonsolid script_model/script_origin; model assignment is
  * limited to script_model. Brush pushing, actor movement and mission native sets
  * require their own confirmed contracts. */
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+#include "g_cod1_actor_storage_pages.h"
+#endif
 #include "../g_local.h"
 #include "../g_cod1_entity_host.h"
 #include "../g_cod1_gsc_test.h"

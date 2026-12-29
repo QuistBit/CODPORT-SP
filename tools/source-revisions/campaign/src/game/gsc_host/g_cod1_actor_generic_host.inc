@@ -146,11 +146,12 @@ static struct {
  uint64_t generation;
  int ready;
 } cod1MapTrees;
-static int ActorMapTreeStorage(const void*p,size_t n){
+static int ActorMapTreeStorageRanges(const void*p,size_t n,int scan){
  unsigned i;
  if(!p||!n||!cod1MapTrees.ready)return 0;
  if(ActorOverlap(p,n,&cod1MapTrees,sizeof(cod1MapTrees))||
     ActorOverlap(p,n,cod1ActorXAnim,sizeof(cod1ActorXAnim)))return 1;
+ if(!scan)return 0;
  for(i=0;i<COD1_ACTOR_CAPACITY;i++){
   const C1GARecord*r=cod1MapTrees.deferred+i;
   if(ActorXAnimStoragePrivate(i,p,n)||(r->nodes&&ActorOverlap(p,n,r->nodes,sizeof(ActorCloneBlock45))))return 1;
@@ -165,6 +166,14 @@ static int ActorMapTreeStorage(const void*p,size_t n){
      (t->rows&&ActorOverlap(p,n,t->rows,(t->capacity+1)*sizeof(*t->rows))))return 1;
  }
  return 0;
+}
+/* Reservation and release call this directly, before Generic admission.
+ * Keep the full live directory check on both of those paths. */
+static int ActorMapTreeStorage(const void*p,size_t n){
+#ifdef C1_ACTOR_STORAGE_ISSUED
+ if(ActorOverlap(p,n,cod1ActorStoragePages,sizeof(cod1ActorStoragePages)))return 1;
+#endif
+ return ActorMapTreeStorageRanges(p,n,1);
 }
 static void ActorMapTreesReset(void){
  unsigned i;
@@ -316,12 +325,18 @@ static int ActorGenericClipRanges(const void *p,size_t n,TurretClipExtent *exten
 }
 static int ActorMapReviewPrivate(const void*,size_t);
 static int ActorGenericPrivate(const void *p,size_t n) {
+ unsigned i;
+ int scan=1;
  if(ActorMapReviewPrivate(p,n))return 1;
- unsigned i;if(ActorReservePrivate(p,n)||ActorOverlap(p,n,cod1GenericOperation.proposalStage,cod1GenericOperation.proposalBytes)||ActorXAnimCommandPrivate(cod1GenericOperation.commandGuard,p,n)||ActorLocomotionPrivate(p,n)||ActorOverlap(p,n,actorGenericEmptyName,sizeof(actorGenericEmptyName))||ActorFacePrivate(p,n)||ActorOverlap(p,n,actorClonePool,sizeof(actorClonePool)))return 1;
- for(i=0;i<2;i++)if(actorClonePool[i].nodes &&
+#ifdef C1_ACTOR_STORAGE_ISSUED
+ if(ActorOverlap(p,n,cod1ActorStoragePages,sizeof(cod1ActorStoragePages)))return 1;
+ scan=ActorStorageMayOverlap(p,n);
+#endif
+ if(ActorReservePrivate(p,n)||ActorOverlap(p,n,cod1GenericOperation.proposalStage,cod1GenericOperation.proposalBytes)||ActorXAnimCommandPrivate(cod1GenericOperation.commandGuard,p,n)||ActorLocomotionPrivate(p,n)||ActorOverlap(p,n,actorGenericEmptyName,sizeof(actorGenericEmptyName))||ActorFacePrivate(p,n)||ActorOverlap(p,n,actorClonePool,sizeof(actorClonePool)))return 1;
+ if(scan)for(i=0;i<2;i++)if(actorClonePool[i].nodes &&
    (ActorOverlap(p,n,actorClonePool[i].nodes,C1GA_COUNT*sizeof(c1atl14Node_t))||
     ActorOverlap(p,n,actorClonePool[i].names,C1GA_COUNT*sizeof(C1GANameEntry))||ActorOverlap(p,n,actorClonePool[i].notify,sizeof(C1GANotifyState))))return 1;
- if(ActorMapTreeStorage(p,n)||ActorOverlap(p,n,&cod1GenericMGMap,sizeof(cod1GenericMGMap))||
+ if(ActorMapTreeStorageRanges(p,n,scan)||ActorOverlap(p,n,&cod1GenericMGMap,sizeof(cod1GenericMGMap))||
     ActorOverlap(p,n,&cod1GenericClipExtent,sizeof(cod1GenericClipExtent))||
     ActorOverlap(p,n,cod1GenericActors,sizeof(cod1GenericActors))||ActorOverlap(p,n,cod1ActorXAnim,sizeof(cod1ActorXAnim))||
     ActorOverlap(p,n,&cod1GenericUnmountedBank,sizeof(cod1GenericUnmountedBank))||
@@ -336,11 +351,11 @@ static int ActorGenericPrivate(const void *p,size_t n) {
     ActorOverlap(p,n,&cod1GenericReceipt,sizeof(cod1GenericReceipt))||ActorOverlap(p,n,&cod1GenericNotifyIdentity,sizeof(cod1GenericNotifyIdentity))||
     ActorOverlap(p,n,&cod1GenericOperation,sizeof(cod1GenericOperation))||
     ActorOverlap(p,n,cod1GenericOperation.stage,cod1GenericOperation.bytes)||ActorOverlap(p,n,cod1GenericOperation.nameStage,cod1GenericOperation.nameBytes)||ActorOverlap(p,n,cod1GenericOperation.notifyStage,cod1GenericOperation.notifyBytes))return 1;
- /* For a nonempty span on a ready map, ActorMapTreeStorage has already
-  * checked every XAnim allocation for this exact p,n. Only address
-  * comparisons have occurred since. No decision survives this call. */
+ /* All stages, callbacks, static owners and clip banks stay independent.
+  * For a nonempty span on a ready map, ActorMapTreeStorage has already
+  * covered every XAnim allocation for this exact p,n. */
  const int checkXAnim=cod1NativeAnimEnabled&&!(p&&n&&cod1MapTrees.ready);
- for(i=0;i<COD1_ACTOR_CAPACITY;i++)if((checkXAnim&&ActorXAnimStoragePrivate(i,p,n))||ActorGenericNamesPrivate(p,n,cod1GenericActors+i)||ActorOverlap(p,n,cod1GenericActors[i].nodes,
+ if(scan)for(i=0;i<COD1_ACTOR_CAPACITY;i++)if((checkXAnim&&ActorXAnimStoragePrivate(i,p,n))||ActorGenericNamesPrivate(p,n,cod1GenericActors+i)||ActorOverlap(p,n,cod1GenericActors[i].nodes,
      cod1GenericActors[i].nodes?C1GA_COUNT*sizeof(c1atl14Node_t):0)||ActorOverlap(p,n,cod1GenericActors[i].notify,cod1GenericActors[i].notify?sizeof(C1GANotifyState):0))return 1;
  if(cod1GenericLookEpoch && p && n){
   const uintptr_t address=(uintptr_t)p;

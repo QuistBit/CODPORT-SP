@@ -60,6 +60,9 @@ static int C1XAnimInit(c1XAnimTree_t *t,const c1agt14Definition_t *defs,const c1
         t->revision==UINT64_MAX || t->serverPoseRevision==UINT64_MAX) return 0;
     t->slots=calloc(topology->count,sizeof(*t->slots));
     if (!t->slots) return 0;
+#ifdef C1_ACTOR_STORAGE_ISSUED
+    C1_ACTOR_STORAGE_ISSUED(t->slots,topology->count*sizeof(*t->slots));
+#endif
     t->defs=defs; t->topology=topology; t->count=topology->count;
     ++t->revision;
     ++t->serverPoseRevision;
@@ -431,6 +434,9 @@ static int C1XAnimApply(c1XAnimTxn_t *tx) {
         if (size>t->count) size=t->count;
         grown=realloc(t->rows,(size+1)*sizeof(*grown));
         if (!grown) return C1XAnimFail(tx);
+#ifdef C1_ACTOR_STORAGE_ISSUED
+        C1_ACTOR_STORAGE_ISSUED(grown,(size+1)*sizeof(*grown));
+#endif
         t->rows=grown; t->capacity=size;
     }
     for (i=0;i<tx->count;++i) {
