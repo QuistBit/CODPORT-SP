@@ -24,13 +24,16 @@ def source(ui, shared, common):
     a = ui.index("static int ui_benchPending;")
     helpers = ui[a:ui.index("#define UI_FPS_FRAMES", a)]
     assert "trap_Cvar_Set(" not in helpers and "trap_Key_SetCatcher(" not in helpers
+    probe = (ROOT / "tools/source-revisions/campaign/src/cgame/cg_cod1_render_scenario.inc").read_text("utf8")
+    lifecycle = (PROBE + probe[:probe.index("static void RTC_ProbeSelect(void) {")] +
+                 function(probe, "static void RTC_ProbeStep(void) {"))
     return (ENV + function(common, "char *SkipWhitespace( char *data, qboolean *hasNewLines ) {") +
             function(common, "char *COM_ParseExt( char **data_p, qboolean allowLineBreaks ) {") +
             helpers + HOOKS + action + "\n}\n" +
             function(shared, "void Item_Action( itemDef_t *item ) {") +
             function(shared, "void Menu_HandleMouseMove( menuDef_t *menu, float x, float y ) {") +
             function(shared, "void Menu_HandleKey( menuDef_t *menu, int key, qboolean down ) {") +
-            function(ui, "void _UI_KeyEvent( int key, qboolean down ) {") + TEST)
+            function(ui, "void _UI_KeyEvent( int key, qboolean down ) {") + lifecycle + TEST)
 
 
 ENV = r'''
@@ -79,6 +82,7 @@ static void trap_Cvar_VariableStringBuffer(const char *k,char *v,int n){
     else if (!strcmp(k,"rt_exit")) Q_strncpyz(v,rtExit,n);
     else if (!strcmp(k,"rt_trace")) Q_strncpyz(v,trace,n);
     else if (!strcmp(k,"rt_scenario")) Q_strncpyz(v,scenario,n);
+    else if (!strcmp(k,"rt_subject")) *v=0;
     else if (!strcmp(k,"sv_rtMap")) Q_strncpyz(v,bsp,n);
     else if (!strcmp(k,"sv_rtCrc")) Q_strncpyz(v,crc,n);
     else assert(0);
@@ -92,7 +96,8 @@ static int trap_Cvar_VariableValue(const char *k){
     assert(0);return -1;
 }
 static void trap_Cvar_Set(const char*k,const char*v){
-    if(!strcmp(k,"cl_paused")){assert(!strcmp(v,"0"));paused=0;}
+    if(!strcmp(k,"rt_scenario")){assert(!strcmp(v,"0"));scenario="0";}
+    else if(!strcmp(k,"cl_paused")){assert(!strcmp(v,"0"));paused=0;}
     else {assert(!strcmp(k,"g_playerstart")&&!strcmp(v,"1"));started=1;}
 }
 static void trap_Cmd_ExecuteText(int mode,const char*k){assert(mode==EXEC_APPEND&&!strcmp(k,"cod1pregamestart\n"));cmds++;}
@@ -142,6 +147,35 @@ static int Item_SetFocus(itemDef_t*i,float x,float y){
 static void Item_RunScript(itemDef_t*item,const char*script) {
     assert(item==&b && script==b.action && UI_BenchStartAction(script));
     ++actionCount;
+'''
+
+PROBE = r'''
+/* Exercise CGAME startup and the first live step on the same cvars as the
+ * real UI handlers. The render and capture side has no role before select. */
+typedef struct { char label[48]; } RTC_Shot;
+static struct { int state,exit,tga; RTC_Shot shot[6]; } rtcBatch;
+static struct { int installedBsp,serial,elapsed,fxMode; } rtc;
+static struct { int time,snap,clientFrame; float viewFade; } cg;
+static struct { float scrFadeAlphaCurrent; } cgs;
+static struct { int integer; } cg_paused;
+static int selections,quits,cheats=1;
+static int RTC_Read(const char *k,int min,int max,int fallback){
+    if (!strcmp(k,"rt_scenario"))return atoi(scenario);
+    if (!strcmp(k,"rt_exit"))return atoi(rtExit);
+    if (!strcmp(k,"sv_cheats"))return cheats;
+    assert(!strcmp(k,"rt_tga"));return fallback;
+}
+static void CG_Printf(const char *fmt,...){}
+static int RT_SafeName(const char *s,int n){return !!*s&&strlen(s)<=(size_t)n;}
+static int RTC_CaptureSize(const RTC_Shot *q){return -1;}
+static void trap_SendConsoleCommand(const char *s){assert(!strcmp(s,"quit\n"));++quits;}
+static void RTC_ProbeSelect(void){assert(started&&!paused&&!strcmp(scenario,"0"));++selections;}
+static void RTC_ProbeAdvance(void){abort();}
+static int RTC_ProbeSelected(int drop){abort();return 0;}
+static void RTC_Set(const char *key,int n){abort();}
+static int RTC_ProbePickupReady(int index,int age){abort();return 0;}
+static int RTC_ProbeClockReady(int index,int age){abort();return 0;}
+static void RTC_ProbeCapture(const char *label){abort();}
 '''
 
 TEST = r'''
@@ -215,6 +249,31 @@ int main(void){
         assert(actionCount==1&&cmds==1&&started&&hidden&&!paused&&!catcher&&clears==2);
         assert(prints==1&&!strcmp(printText,"[ActorBench] pregame start=1 pause=0 catcher=0\n"));
     }
+    for(int n=1;n<=2;n++)for(int order=0;order<2;order++){
+        setup();
+        batch=exitFlag="";map="render_test";rtExit="1";trace="2";scenario=n==1?"1":"2";
+        if(order)arm();
+        RTC_ProbeBegin();
+        if(!order)arm();
+        assert(rtcProbe.mode==n&&atoi(scenario)==n&&ui_benchPending==UI_BATCH_SCENARIO);
+        rtc.serial=1;cg.snap=1;cg.time=1000;cg_paused.integer=1;
+        RTC_ProbeStep();cg.time+=650;RTC_ProbeStep();
+        assert(atoi(scenario)==n&&!selections&&!quits);
+        refresh();refresh();
+        assert(actionCount==1&&started&&!paused&&!catcher&&cmds==1&&clears==2);
+        cg_paused.integer=0;cg.viewFade=1.0f;RTC_ProbeStep();
+        assert(atoi(scenario)==n&&!selections);
+        cg.viewFade=0;RTC_ProbeStep();
+        assert(!strcmp(scenario,"0")&&selections==1&&rtcProbe.setup==1);
+        selections=0;scenario="2";RTC_ProbeFinish(NULL);
+        assert(quits==1&&!strcmp(scenario,"2"));quits=0;
+    }
+    scenario="1";cheats=0;RTC_ProbeBegin();
+    assert(!rtcProbe.mode&&!strcmp(scenario,"0")&&quits==1);
+    cheats=1;quits=0;scenario="2";RTC_ProbeBegin();scenario="1";
+    cg.time=900;RTC_ProbeStep();cg.time+=600;RTC_ProbeStep();
+    assert(!rtcProbe.mode&&!strcmp(scenario,"1")&&quits==1&&!selections);
+    printf("PASS render scenario pregame, four orders and two aborts\n");
     printf("PASS button/text/action and %d refusals\n", rejected+2);return 0;
 }
 '''

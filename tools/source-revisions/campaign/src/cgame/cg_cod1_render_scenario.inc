@@ -14,6 +14,8 @@ static struct {
 static void RTC_ProbeFinish(const char *error) {
     CG_Printf("[render_test] stage=probe-end mode=%d name=%s captured=%d expected=%d reason=%s\n",
               rtcProbe.mode,rtcProbe.subject,rtcProbe.index,RTC_PROBE_COUNT,error?error:"complete");
+    if (!rtcProbe.setup && RTC_Read("rt_scenario",0,2,0)==rtcProbe.mode)
+        trap_Cvar_Set("rt_scenario","0");
     rtcProbe.mode=0;
     if (rtcBatch.exit) trap_SendConsoleCommand("quit\n");
 }
@@ -22,7 +24,6 @@ static void RTC_ProbeBegin(void) {
     char subject[256];
     memset(&rtcProbe,0,sizeof(rtcProbe));
     if (!mode || rtcBatch.state || rtc.installedBsp) return;
-    trap_Cvar_Set("rt_scenario","0");
     rtcBatch.exit=RTC_Read("rt_exit",0,1,0);
     rtcBatch.tga=RTC_Read("rt_tga",0,1,0);
     rtcProbe.mode=mode;
@@ -138,6 +139,13 @@ static void RTC_ProbeStep(void) {
     if (cgs.scrFadeAlphaCurrent>.001f || cg.viewFade>.001f || cg_paused.integer) return;
     if (!rtcProbe.setup) {
         if (age<500 || !rtc.serial) return;
+        /* UI_BenchBatch reads the same one-shot request when opening
+         * pregame and again before dispatching Start. Consume it only
+         * on the first live view after the pause and fade. */
+        if (RTC_Read("rt_scenario",0,2,0)!=rtcProbe.mode) {
+            RTC_ProbeFinish("changed-scenario"); return;
+        }
+        trap_Cvar_Set("rt_scenario","0");
         RTC_ProbeSelect();
         rtcProbe.setup=1;
     } else if (rtcProbe.saving) {
