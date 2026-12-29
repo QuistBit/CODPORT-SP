@@ -56,6 +56,7 @@ int G_Cod1NodeGraphStageMap(GscSession *,uint64_t,uint64_t *);
 int G_Cod1NodeGraphStageCurrent(GscSession *,uint64_t,uint64_t);
 /* One-shot transfer of placed/sorted graph DATA to current map/registry/
  * program lifetime; no pathfinding/VM mutation grant. Stage APIs stay scoped. */
+int G_Cod1NodeGraphVehicleBirth(GscSession*,uint64_t,const GscEntityRef*);
 int G_Cod1NodeGraphDisconnectPaths(GscSession *,uint64_t,const GscEntityRef *,int,char *,size_t,int (*)(void *),void *);
 int G_Cod1NodeGraphConnectPaths(GscSession *,uint64_t,const GscEntityRef *,char *,size_t,int (*)(void *),void *);
 int G_Cod1NodeGraphPublish(GscSession *,uint64_t,uint64_t);

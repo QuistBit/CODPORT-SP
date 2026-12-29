@@ -72,6 +72,7 @@ typedef struct {
 cod1PathContact_t G_Cod1NodeGraphContact(const GscEntityRef *);
 cod1PathContact_t G_Cod1PathPhysicalContact(const GscEntityRef *);
 int G_Cod1ContactFlags(const GscEntityRef *,uint32_t *);
+int G_Cod1VehiclePathState(const GscEntityRef*,int);
 int G_Cod1PathEntityRead(const GscEntityRef *,uint32_t *);
 /* Completion of the admitted BSP TOUCH constructor only; requires the
  * allocation/dispatch receipt held privately by g_spawn.c. */

@@ -393,7 +393,9 @@ static int Cod1PathEntityOverlap(const void*p,size_t n){
 }
 static int Cod1DoorCurrent(const GscEntityRef*);
 static int Cod1PlacementMasked(const GscEntityRef*);
-extern int G_Cod1VehiclePathState(const GscEntityRef*,int);
+static int Cod1PathRecordOwns(const C1PathEntityRecord*r,const GscEntityRef*ref){
+ return r->present&&r->entity.epoch==ref->epoch&&r->entity.generation==ref->generation&&r->entity.slot==ref->slot;
+}
 static int Cod1PathVehicle(const GscEntityRef *ref){
  const gentity_t *e=g_entities+ref->slot;
  if (!e->classname || (strcmp(e->classname,"script_vehicle") &&
@@ -407,7 +409,7 @@ static int Cod1PathFlagsCurrent(const GscEntityRef*input,uint32_t*out,int contac
  const cod1ActorPathView_t*actor,uint64_t*checked){
  const GscEntityRef ref=*input;
  const C1PathEntityRecord*r=cod1PathEntities+ref.slot;
- if(!r->present||r->entity.epoch!=ref.epoch||r->entity.generation!=ref.generation||r->entity.slot!=ref.slot){
+ if(!Cod1PathRecordOwns(r,&ref)){
   int vehicle=Cod1PathVehicle(&ref);
   if(vehicle){
    if(actor)return 0;

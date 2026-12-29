@@ -865,6 +865,54 @@ int G_Cod1NodeGraphPostCohortEnd(GscSession*s,uint64_t id,uint64_t receipt,const
  cod1GraphBusy=0;return ok;
 }
 
+/* GAME 3AB4A sets the path bit on each vehicle allocation. The initial
+ * 6FAD0 sweep captured only the allocations live then. A later constructor
+ * must publish a fresh owner before any contact, connect or disconnect.
+ * This is a callback-free tail of the validated vehicle commit. There is
+ * no link mutation or graph publication while any graph reader is pinned. */
+int G_Cod1NodeGraphVehicleBirth(GscSession*s,uint64_t id,const GscEntityRef*input){
+ C1DPGraphCandidate*g=cod1GraphStaged;
+ GscEntityRef ref,old;
+ C1DPOwner*rows;C1DPOwner fresh={0};
+ unsigned i;uint32_t flags;
+ if(!cod1GraphPublished)return 1;
+ if(!g)return 0;
+ if(!g->owners&&!g->ownerCount)return 1; /* Pending initial sweep. */
+ if(!input||!s||!id||cod1GraphBusy||cod1GraphCancelled||cod1GraphWorld||
+    !cod1GraphReceipt||!cod1GraphTopologyRevision||!g->owners||!g->ownerCount||
+    g->ownerCount>MAX_GENTITIES||!cod1GraphPrepared||cod1GraphPrepared->sessionId!=id||
+    !Cod1NodePreparedOwner(cod1GraphPrepared->registryEpoch)||
+    cod1GraphResource.incarnation<=cod1NodeRetiredResource||
+    memcmp(&cod1GraphResource,&cod1NodeResource,sizeof(cod1GraphResource))||
+    !gsc_session_running_path_graph(s,id,cod1GraphReceipt))return 0;
+ ref=*input;
+ if(ref.slot>=ENTITYNUM_WORLD||!G_Cod1EntitySameAllocation(&ref)||
+    G_Cod1VehiclePathState(&ref,0)!=1||!G_Cod1PathEntityRead(&ref,&flags)||flags!=0x1000u)return 0;
+ old=cod1PathOwnerRefs[ref.slot];
+ if(old.epoch){
+  /* EntityBirth never wraps a generation. Do not steal a live owner's
+   * ring, even if a replacement has the same classname and path bit. */
+  if(ref.slot>=g->ownerCount||old.slot!=ref.slot||old.epoch!=ref.epoch||
+     !old.generation||old.generation>=ref.generation||G_Cod1EntitySameAllocation(&old))return 0;
+ }else if(old.slot||old.generation)return 0;
+ if(ref.slot<g->ownerCount){
+  const C1DPOwner*o=g->owners+ref.slot;
+  if(o->entity!=ref.slot||o->head||(!old.epoch&&(o->flags||o->time)))return 0;
+ }else{
+  /* A fresh G_Spawn may extend level.num_entities beyond the original
+   * owner directory. No borrowed row survives the graph busy fence. */
+  rows=realloc(g->owners,((size_t)ref.slot+1)*sizeof(*rows));
+  if(!rows)return 0;
+  memset(rows+g->ownerCount,0,(ref.slot+1-g->ownerCount)*sizeof(*rows));
+  for(i=g->ownerCount;i<=ref.slot;i++)rows[i].entity=(uint16_t)i;
+  g->owners=rows;g->ownerCount=ref.slot+1;
+ }
+ fresh.entity=(uint16_t)ref.slot;fresh.flags=flags;
+ g->owners[ref.slot]=fresh;
+ cod1PathOwnerRefs[ref.slot]=ref;
+ return 1;
+}
+
 /* 726C0 stamps the dynamic owner at +2B8, including an empty
  * disconnect. 725D0 changes bit 14 without clearing this stamp. Do
  * not substitute the BSP birth flags or borrow an idle Session during

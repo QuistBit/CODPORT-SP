@@ -511,7 +511,12 @@ static int GscVehicleFinish(void*u,const GscVehicleSpawnTicket*input,int commit,
  if(!input||(commit!=0&&commit!=1)||!input->operation||gscVehicleBusy||GscVehiclePrivate(input,sizeof(*input))||GscVehiclePrivate(error,cap)||C1V14_Overlap(input,sizeof(*input),error,cap))return 0;r=GscVehicleFind(&input->entity);
  if(!r)return !commit;if(r->serial!=input->operation||r->program!=input->program)return 0;
  if(!commit)return GscVehicleDestroy(r,1);
- if(!current||!current(context)||!GscVehiclePrepared(r)||r->committed||level.time>INT_MAX-50)return 0;r->committed=1;r->firstThink=1;r->nextThink=level.time+50;return 1;
+ if(!current||!current(context)||!GscVehiclePrepared(r)||r->committed||level.time>INT_MAX-50)return 0;
+ r->committed=1;
+ if(!G_Cod1NodeGraphVehicleBirth(gscTestSession,gscTestId,&r->owner)){
+  r->committed=0;GscTestError(error,cap,"vehicle path owner birth refused");return 0;
+ }
+ r->firstThink=1;r->nextThink=level.time+50;return 1;
 }
 static int GscVehiclePrepare(void*u,const GscVehicleSpawnRequest*input,GscVehicleSpawnTicket*out,
  char*error,size_t cap,int(*current)(void*),void*context){

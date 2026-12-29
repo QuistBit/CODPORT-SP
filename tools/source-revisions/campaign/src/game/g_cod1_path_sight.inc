@@ -2,6 +2,7 @@
  * typed allocation, query one target, and publish only while it is current. */
 int G_Cod1PathSight(const GscEntityRef*input,const float*start,const float*end,int*out){
     GscEntityRef ref;cod1PathSightQuery_t q;cod1ActorPathView_t a,after;
+    const C1PathEntityRecord*record;
     entityShared_t shared;uint32_t flags,afterFlags;int nativeActor,result,status,model,type;
     uintptr_t p=(uintptr_t)out,base=(uintptr_t)g_entities;
     if(cod1PathWorldPhase==C1_NODE_PLACING||!input||!start||!end||!out||Cod1PathEntityOverlap(out,sizeof(*out))||
@@ -11,9 +12,13 @@ int G_Cod1PathSight(const GscEntityRef*input,const float*start,const float*end,i
      * touching model/bounds. The typed model owner supplies C4=2080;
      * no generic physical0 inference or DObj/bbox substitution. */
     nativeActor=G_Cod1ActorPathRead(&ref,&a);
-    if(!nativeActor&&(cod1PathEntities[ref.slot].kind==7||cod1PathEntities[ref.slot].kind==8||cod1PathEntities[ref.slot].kind==9)){
-        if((cod1PathEntities[ref.slot].kind==7?!Cod1PathEntityModelCurrent(&ref):!Cod1HealthCurrent(&ref))||
-           (cod1PathEntities[ref.slot].nativeContents&0x02820011u))return 0;
+    /* Recycled slots can still hold the previous BSP model or projection.
+     * Use the same typed allocation as Cod1PathFlagsCurrent. */
+    record=&cod1PathEntities[ref.slot];
+    if(nativeActor||!Cod1PathRecordOwns(record,&ref))record=NULL;
+    if(record&&(record->kind==7||record->kind==8||record->kind==9)){
+        if((record->kind==7?!Cod1PathEntityModelCurrent(&ref):!Cod1HealthCurrent(&ref))||
+           (record->nativeContents&0x02820011u))return 0;
         *out=0;return 1;
     }
     memset(&q,0,sizeof(q));q.version=COD1_SPATIAL_VERSION;q.bytes=sizeof(q);q.slot=ref.slot;
@@ -21,7 +26,7 @@ int G_Cod1PathSight(const GscEntityRef*input,const float*start,const float*end,i
     shared=g_entities[ref.slot].r;model=g_entities[ref.slot].s.modelindex;type=g_entities[ref.slot].s.eType;
     /* A selected interaction brush represents different native contents.
      * Only its current world projection can be sent to the SERVER query. */
-    if(!nativeActor&&cod1PathEntities[ref.slot].projected&&
+    if(record&&record->projected&&
        !Cod1PathProjectionActive(&ref,(uint32_t)shared.contents))return 0;
     if(nativeActor){
         if(!a.linked)return 0;
