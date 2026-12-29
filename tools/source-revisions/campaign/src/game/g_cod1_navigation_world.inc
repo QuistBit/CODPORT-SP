@@ -8,13 +8,14 @@
 #include "g_cod1_rocket_navigation.h"
 #include "bg_cod1_grenade_terminal.h"
 int G_Cod1TurretNavigationMask(const GscEntityRef*,unsigned*);
+uint64_t G_Cod1TurretFactoryNavigation(const GscEntityRef*);
 uint64_t G_Cod1LoopFxNavigation(const GscEntityRef*);
 /* Paired with the local GAME owner. A standalone provider only has the
  * complete single-row call and cannot participate in ordered reads. */
 #define C1NW_LOCAL_LOOP_READ 1
 uint64_t G_Cod1LoopFxNavigationCandidate(const GscEntityRef*);
 int G_Cod1RuntimeScriptContents(const GscEntityRef*);
-typedef struct {int active,kind;GscEntityRef ref;unsigned flags,nativeContents;union {uint64_t bodyModel,loopOperation;};uint64_t itemSelection,itemSerial;cod1PlayerLifetime_t player;cod1ActorPathView_t actor;entityShared_t shape;entityState_t state;} C1NWRow;
+typedef struct {int active,kind;GscEntityRef ref;unsigned flags,nativeContents;union {uint64_t bodyModel,loopOperation,turretSerial;};uint64_t itemSelection,itemSerial;cod1PlayerLifetime_t player;cod1ActorPathView_t actor;entityShared_t shape;entityState_t state;} C1NWRow;
 /* The serialized entity state precedes the shared collision block in
  * gentity_t. Store the span from cod1TurretTick through the embedded
  * shared state as a flag if every byte is zero, or as the full bytes
@@ -275,7 +276,7 @@ static int Cod1NavigationTriggerMask(const GscEntityRef*ref,unsigned mask,unsign
  * discriminator has an accompanying C1CWItem snapshot. */
 int G_Cod1MapDroppedWeapon(const GscEntityRef*);
 uint64_t G_Cod1MapBodyPhysical(const GscEntityRef*);
-enum { C1NW_TRIGGER=13, C1CW_IMMEDIATE_ITEM, C1NW_EVENT, C1NW_GRENADE, C1NW_DROPPED, C1NW_CORPSE, C1NW_VEHICLE, C1NW_VEHICLE_SOUND, C1NW_SCRIPT_ITEM, C1NW_LOOP_FX, C1NW_ROCKET=40 };
+enum { C1NW_TRIGGER=13, C1CW_IMMEDIATE_ITEM, C1NW_EVENT, C1NW_GRENADE, C1NW_DROPPED, C1NW_CORPSE, C1NW_VEHICLE, C1NW_VEHICLE_SOUND, C1NW_SCRIPT_ITEM, C1NW_LOOP_FX, C1NW_ROCKET=40, C1NW_FACTORY_TURRET };
 /* Free-standing event entities stay linked while snapshots deliver
  * them. Their lifetime is owned by G_RunEntity. They have no movement
  * channels. Keep the allocation, event state and shape in the same
@@ -523,6 +524,13 @@ static int Cod1NavigationObserveRun(unsigned slot,unsigned mask,C1NWRow*out,cons
  else if(e->r.linked&&!e->r.contents&&!e->r.bmodel&&e->s.eType==ET_GENERAL&&
          G_Cod1TurretNavigationMask(&v.ref,&contents)){
   if((contents|(unsigned)e->r.contents)&mask)return 0;v.kind=12;v.nativeContents=contents;
+ }
+ else if(e->s.eType==ET_GENERAL&&e->r.contents&&e->classname&&!strcmp(e->classname,"misc_turret")){
+  /* A script-spawned gun retains its native contents. A trace using
+   * either of those channels still requires a physical collision reader. */
+  if(((unsigned)e->r.contents&mask)||r->present||e->freeAfterEvent||
+     !(v.turretSerial=G_Cod1TurretFactoryNavigation(&v.ref)))return 0;
+  v.kind=C1NW_FACTORY_TURRET;v.nativeContents=(unsigned)e->r.contents;
  }
  else if(Cod1NavigationTriggerMask(&v.ref,mask,&contents)){v.kind=C1NW_TRIGGER;v.nativeContents=contents;}
  else if(Cod1NavigationModelMask(&v.ref,mask,&contents)){v.kind=8;v.nativeContents=contents;}

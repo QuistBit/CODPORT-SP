@@ -48,6 +48,7 @@ gclient_t g_clients[MAX_CLIENTS];
 #define G_Cod1PlayerLifetimeSameCompleted(player) 0
 #define G_Cod1DeadPlayer(e) 0
 #define G_Cod1TurretNavigationMask(ref,p) 0
+#define G_Cod1TurretFactoryNavigation(ref) (abort(),0)
 #define Cod1NavigationTriggerMask(ref,m,p) 0
 #define Cod1NavigationModelMask(ref,m,p) 0
 #define G_Cod1ScriptBrushNonsolidOwned(ref) 0

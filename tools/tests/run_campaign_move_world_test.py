@@ -333,6 +333,13 @@ typedef struct { int poseTick,modelIndex;unsigned nativeContents;int turretClass
 static C1TRecord turret;
 static int cod1EntityReady=1,cod1TurretBusy,cod1TurretFrameBusyEpoch,cod1TurretAnimatedSkeleton=1;
 static int turretLive,turretChecks;
+/* The actual factory and link are exercised in turret_link. Vary only the
+ * serial here while both copies of the collision image remain identical. */
+static uint64_t factorySerial;
+static uint64_t G_Cod1TurretFactoryNavigation(const GscEntityRef*ref){
+ assert(ref->slot==1&&ref->epoch==3&&ref->generation==2);
+ return factorySerial;
+}
 static unsigned cod1TurretResourceEpoch=3;
 static C1TRecord*TurretFind(const GscEntityRef*ref){return turretLive&&ref->slot==1&&ref->generation==2?&turret:NULL;}
 static int TurretStoragePrivate(const void*out,size_t n){turretChecks++;return out==&turret.nativeContents;}
@@ -833,6 +840,25 @@ int main(void){
   ++e->s.cod1TurretTick;check(0x2820011u,0);--e->s.cod1TurretTick;
   testActorId=1;check(0x2820011u,0);testActorId=0;
   check(4,0);turretLive=0;
+  e->r.contents=0x200004;level.num_entities=2;
+  for(j=0;j<2;j++){
+   uint64_t receipt;
+   unsigned mask=j?0x2820011u:0x820011u;
+   check(mask,0);
+   factorySerial=UINT64_C(0x100000013);
+   assert(Cod1NavigationWorldRow(1,mask,&a)&&a.active&&a.kind==C1NW_FACTORY_TURRET);
+   assert(a.nativeContents==0x200004&&a.turretSerial==factorySerial);
+   checkBytes(mask,&a);
+   check(4,0);check(0x200000,0);
+   r->present=1;check(mask,0);r->present=0;
+   e->freeAfterEvent=1;check(mask,0);e->freeAfterEvent=0;
+   assert(G_Cod1NavigationWorldBegin(mask,&receipt)&&G_Cod1NavigationWorldCurrent(receipt));
+   factorySerial=19;
+   assert(!Cod1NavigationInspect(1,mask,NULL,&a)&&!G_Cod1NavigationWorldCurrent(receipt));
+   factorySerial=0;
+  }
+  level.num_entities=0;
+  puts("PASS factory gun, both movement masks, masked channels and changed 64-bit owner");
   memset(e,0,sizeof(*e));e->inuse=1;
   for(i=1;i<=3;i++){
    *m=(ScriptModelThreadOwner){i,1,0,i==1?0x2080u:0,ref};

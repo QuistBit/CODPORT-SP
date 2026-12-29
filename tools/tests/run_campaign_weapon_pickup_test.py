@@ -173,6 +173,7 @@ static int G_Cod1RocketNavigation(const GscEntityRef*ref){
 #define G_Cod1PlayerLifetimeSameCompleted(...) 0
 #define G_Cod1DeadPlayer(...) 0
 #define G_Cod1TurretNavigationMask(...) 0
+#define G_Cod1TurretFactoryNavigation(...) (abort(),0)
 #define Cod1NavigationTriggerMask(...) 0
 #define Cod1NavigationModelMask(...) 0
 #define G_Cod1ScriptBrushNonsolidOwned(...) 0

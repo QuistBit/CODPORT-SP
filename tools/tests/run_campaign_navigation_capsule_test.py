@@ -334,7 +334,9 @@ def probe(m):
   'FINITE':chunk(m[sp],'static int CS_Finite(', 'static int CS_Passes('),
   'SERVER':chunk(m[sp],'static int CS_QueryTrace(', '/* R113 reuses'),
   'ENTRY':chunk(m[g/'g_syscalls.c'],'static int ( QDECL * syscall )','/* A module loaded by an older engine'),
-  'DLL':chunk(m[g/'g_syscalls.c'],'int G_Cod1AcceptCapsuleReads(', 'int G_Cod1AcceptModelReads('),
+  'DLL':'\n'.join(routine(m[g/'g_syscalls.c'], name) for name in
+                  ('int G_Cod1AcceptCapsuleReads(', 'int G_Cod1CapsuleReadsActive(',
+                   'int trap_Cod1NavigationCapsule(')),
   'MASK':routine(m[loco],'static unsigned ActorPredictionMask('),
   'CALL':routine(m[host],'static int ActorMapFirstCapsule(int(*current)'),
   'ACTOR':routine(m[loco],'static int ActorCapsuleMoveTrace('),

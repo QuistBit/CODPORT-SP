@@ -184,6 +184,26 @@ static void setup(GscSession*s,uint64_t id){
  r->modelResource.version=COD1_MODEL_RESOURCE_REFERENCE_VERSION;r->modelResource.bytes=sizeof(r->modelResource);
  r->modelResource.operation=COD1_MODEL_RESOURCE_QUERY;r->modelResource.scene=3;r->modelResource.slot=4;
  assert(GscTurretFactoryBody(r)&&EntityLinkCapable(&dummy));
+ assert(G_Cod1TurretFactoryNavigation(&dummy)==9);
+ if(!scenario){
+  GscEntityRef other=dummy;
+  GscTurretFactoryRow saved=*r;
+  ++other.generation;
+  assert(!G_Cod1TurretFactoryNavigation(&other));
+  ++r->sessionId;assert(!G_Cod1TurretFactoryNavigation(&dummy));--r->sessionId;
+  ++r->itemIncarnation;assert(!G_Cod1TurretFactoryNavigation(&dummy));--r->itemIncarnation;
+  gscFactoryTurretBusy=1;assert(!G_Cod1TurretFactoryNavigation(&dummy));gscFactoryTurretBusy=0;
+  gscFactoryTurretCancelled=1;assert(!G_Cod1TurretFactoryNavigation(&dummy));gscFactoryTurretCancelled=0;
+  r->spawn.contents=e->r.contents=4;assert(!G_Cod1TurretFactoryNavigation(&dummy));
+  r->spawn.contents=e->r.contents=saved.spawn.contents;
+  e->r.linked=qfalse;assert(!G_Cod1TurretFactoryNavigation(&dummy));e->r.linked=qtrue;
+  cod1Turrets[0].owner=dummy;cod1Turrets[0].used=1;
+  assert(!G_Cod1TurretFactoryNavigation(&dummy));memset(cod1Turrets,0,sizeof(cod1Turrets));
+  r->modelIndex=e->s.modelindex=0;r->modelPath=e->model=NULL;
+  r->model[0]=0;r->modelResource.scene=0;
+  assert(G_Cod1TurretFactoryNavigation(&dummy)==9);
+  *r=saved;e->model=r->modelPath;e->s.modelindex=r->modelIndex;
+ }
 }
 static void trial(int stack,int bad){
  char error[1024]={0};uint64_t id,generation;int ok;
@@ -295,6 +315,7 @@ static void trial(int stack,int bad){
  if(bad==2)r->committed=0;
  if(bad==3)revision++;
  if(bad==4)e->s.apos.trBase[1]++;
+ if(bad>=2&&bad<=4)MUST(!G_Cod1TurretFactoryNavigation(&dummy));
  ok=gsc_session_start(s,id,level.time,error,sizeof(error));
  if(bad>=1&&bad<=5){
   MUST(!ok&&updates==(bad==5));
@@ -313,6 +334,7 @@ static void trial(int stack,int bad){
    tagX=13;g_entities[CAR].r.currentOrigin[1]=9;
    MUST(G_Cod1EntityLinkRunEntity(e)&&updates==4&&reads==3);
    MUST(fabsf(e->r.currentOrigin[1]-24)<0.001f&&r->spawn.origin[1]==0);
+   MUST(G_Cod1TurretFactoryNavigation(&dummy)==proof.serial);
    for(int i=0;i<2;i++){
     level.time+=50;level.framenum++;
     MUST(gsc_session_r237_frame_begin(s,id,level.time,&generation,error,sizeof(error)));
@@ -323,6 +345,7 @@ static void trial(int stack,int bad){
         e->s.pos.trType==TR_STATIONARY&&e->s.apos.trType==TR_STATIONARY);
    MUST(proof.current(&proof.owner,proof.serial)&&G_Cod1EntityLinkRunEntity(e)&&updates==4);
    MUST(G_Cod1TurretFactoryBeforeFree(&dummy)&&!proof.current(&proof.owner,proof.serial));
+   MUST(!G_Cod1TurretFactoryNavigation(&dummy));
   }
  }
  MUST(gsc_session_destroy(s,error,sizeof(error)));
@@ -361,12 +384,12 @@ def source():
               .replace("@LINK@", section(host, "static int EntityLinkPlacedGun(const GscEntityRef *ref", '#include "g_cod1_actor_map_clock.inc"')))
     return "\n".join([
         pre, routine("G_SetOrigin"), routine("G_SetAngle"), OWNER,
+        "int G_Cod1TurretPlacedOwner(const GscEntityRef*);",
         section("gsc_host/g_cod1_turret_factory.inc", "typedef struct {\n int present,", "/* Only a committed native spawn"),
         section(host, "static int EntityGetPose(", "/* Native GetOrigin is a method"),
         section(host, "static int EntityGetAngles(", "static int ScriptSetModelReady("),
         span(links, "typedef struct {GscEntityRef owner,parent;", "static void EntityVisitBorn("),
         span(links, "static int EntityLinkSame(", "void G_Cod1EntityLinkBrushBorn("),
-        "int G_Cod1TurretPlacedOwner(const GscEntityRef*);",
         "static int EntityLinkPlacedGun(const GscEntityRef*,const float*,const float*,int);",
         span(links, "static int EntityLinkCapable(", "/* Scripted action state"),
         span(links, "static void EntityLinkPose(", "/* A normal record"),

@@ -46,7 +46,13 @@ static int GscTurretFactoryBody(const GscTurretFactoryRow*r){const gentity_t*e;
   !memcmp(&e->s.pos,&r->pos,sizeof(r->pos))&&!memcmp(&e->s.apos,&r->apos,sizeof(r->apos))&&!e->s.loopSound&&
   !memcmp(e->r.mins,r->spawn.mins,12)&&!memcmp(e->r.maxs,r->spawn.maxs,12)&&!memcmp(e->r.currentOrigin,r->pos.trBase,12)&&!memcmp(e->r.currentAngles,r->apos.trBase,12);
 }
-static int GscTurretFactoryThreadCurrent(const GscEntityRef*ref,uint64_t serial){GscTurretFactoryRow*r=GscTurretFactoryFind(ref);return r&&r->committed&&r->serial==serial&&r->session==gscTestSession&&r->sessionId==gscTestId&&GscTurretFactoryBody(r);}
+static int GscTurretFactoryCurrentRow(const GscTurretFactoryRow*r,uint64_t serial){
+ return r&&r->committed&&r->serial==serial&&r->session==gscTestSession&&
+        r->sessionId==gscTestId&&GscTurretFactoryBody(r);
+}
+static int GscTurretFactoryThreadCurrent(const GscEntityRef*ref,uint64_t serial){
+ return GscTurretFactoryCurrentRow(GscTurretFactoryFind(ref),serial);
+}
 int G_Cod1TurretFactoryThreadRead(const GscEntityRef*ref,GscEntityExecutionCertificate*out){GscTurretFactoryRow*r;GscEntityExecutionCertificate c;
  if(!ref||!out||GscTurretFactoryPrivate(ref,sizeof(*ref))||GscTurretFactoryPrivate(out,sizeof(*out))||C1TS14_Overlap(ref,sizeof(*ref),out,sizeof(*out)))return 0;
  r=GscTurretFactoryFind(ref);if(!r||!GscTurretFactoryThreadCurrent(ref,r->serial))return 0;memset(&c,0,sizeof(c));c.owner=*ref;c.serial=r->serial;c.current=GscTurretFactoryThreadCurrent;*out=c;return 1;
@@ -54,6 +60,17 @@ int G_Cod1TurretFactoryThreadRead(const GscEntityRef*ref,GscEntityExecutionCerti
 int G_Cod1TurretFactoryBeforeFree(const GscEntityRef*ref){GscTurretFactoryRow*r=GscTurretFactoryFind(ref);if(r)memset(r,0,sizeof(*r));return 1;}
 int G_Cod1TurretFactoryOwns(const GscEntityRef*ref){
  return gscFactoryTurretSerial&&GscTurretFactoryFind(ref)!=NULL;
+}
+/* 31150 / 233D0 publishes the linked body before setmodel and the first
+ * think. Movement reads that same allocation, including a pose already
+ * published by LinkTo. No tag evaluation or resource import belongs here. */
+uint64_t G_Cod1TurretFactoryNavigation(const GscEntityRef*ref){
+ const GscTurretFactoryRow*r;
+ if(!ref||gscFactoryTurretBusy||gscFactoryTurretCancelled||gscTestStopRequested||
+    gscTestCompleted||level.spawning||level.restarted||!gscTestSession||!gscTestId||
+    !(r=GscTurretFactoryFind(ref))||!r->serial||r->spawn.contents!=0x200004||
+    !GscTurretFactoryCurrentRow(r,r->serial)||G_Cod1TurretPlacedOwner(ref))return 0;
+ return r->serial;
 }
 int G_Cod1TurretFactoryMovable(const GscEntityRef*ref){
  const GscTurretFactoryRow*r;
