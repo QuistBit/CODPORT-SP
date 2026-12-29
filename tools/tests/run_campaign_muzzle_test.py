@@ -124,6 +124,10 @@ static int ActorFaceClockSelected(unsigned i){return i==0;}
 static int ActorLookScope(C1ALCall*c){return c->now==level.time;}
 static int ActorLookPreparePose(C1ALCall*c){return 0;}
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
+enum {GSC_ACTOR_ANIMATION_FLAGGED_RESTART=6};
+typedef struct {int method;GscEntityRef entity;} FaceRequest;
+typedef struct {cod1ActorLease_t lease;const FaceRequest*q;int now;} C1ActorMapCommand;
+/* face restart */
 static int death;
 static int ActorBlastEyeCurrent(void*ctx){return ctx!=NULL&&death;}
 static int ActorMapDeathPoseLease(const GscEntityRef*e,cod1ActorLease_t*l){
@@ -209,6 +213,30 @@ int main(void){
   assert(ActorLookPrepareQuery(&call,&read)&&call.poseRead==&read);
   assert(g->tick==600&&g->revision==68&&f->gameFrame==12&&f->frame==9);
 #define CURRENT() ActorPoseReadAllowed(g,650,&read)
+  {
+   FaceRequest leaf={GSC_ACTOR_ANIMATION_FLAGGED_RESTART,ref};
+   C1ActorMapCommand m={g->lease,&leaf,650};
+   C1ActorPoseRead prior={0};
+#define PRIOR() ActorMapFacePrior(&m,&prior)
+#define VALID_FACE() ActorPoseReadAllowed(g,650,&prior)
+   assert(PRIOR()&&VALID_FACE()&&prior.pendingMuzzle==1);
+   FAIL(leaf.method,0,PRIOR());FAIL(leaf.entity.generation,5,PRIOR());FAIL(m.q,NULL,PRIOR());
+   FAIL(m.lease.serial,34,PRIOR());FAIL(m.lease.actorIndex,1,PRIOR());FAIL(m.now,600,PRIOR());
+   FAIL(phase.previousTime,550,PRIOR());FAIL(phase.generation,11,PRIOR());
+   FAIL(f->open,1,PRIOR());FAIL(f->count,1,PRIOR());FAIL(f->poisoned,1,PRIOR());
+   FAIL(pending,0,VALID_FACE());FAIL(cod1Actors->alive,1,VALID_FACE());
+   FAIL(g->revision,69,VALID_FACE());FAIL(notes.ownerIdentity,8,VALID_FACE());
+   pending=0;blend=sight=1;
+   assert(!PRIOR()&&!VALID_FACE());
+   blend=sight=0;cod1Actors->alive=1;
+   assert(PRIOR()&&VALID_FACE()&&!prior.pendingMuzzle);
+   pending=1;cod1Actors->alive=0;
+   assert(!VALID_FACE()&&CURRENT());
+   assert(g->revision==68&&g->tick==600&&f->gameFrame==12&&f->frame==9);
+   puts("PASS timed face restart on outgoing and live pose, no selected death blend or sight");
+#undef VALID_FACE
+#undef PRIOR
+  }
   assert(CURRENT());
   FAIL(pending,0,CURRENT());FAIL(cod1Actors->alive,1,CURRENT());FAIL(validPhase,0,CURRENT());
   FAIL(phase.previousTime,550,CURRENT());FAIL(phase.generation,11,CURRENT());
@@ -428,6 +456,8 @@ def main():
     code = FIXTURE.replace("/* validation */", function(vm, "int R232MapPendingLookReceiver(") + "\n" +
                            function(session, "int MapSessionPendingLookReceiver("))
     code = code.replace("/* selected pose type */", pose)
+    placed = (GAME / "gsc_host/g_cod1_actor_placed_init.inc").read_text(encoding="utf-8")
+    code = code.replace("/* face restart */", function(placed, "static int ActorMapFacePrior("))
     tags = (GAME / "gsc_host/g_cod1_actor_face_tags.inc").read_text(encoding="utf-8")
     code = code.replace("/* damage pose */", function(tags, "static int ActorMapPriorHitLease(") +
                         "\n" + function(tags, "static int ActorMapCurrentHitLease(") +

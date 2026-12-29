@@ -1254,6 +1254,17 @@ static void ActorMapFaceProject(unsigned i){
  cod1MapTrees.projection[i].record=cod1GenericActors[i].revision;
  cod1MapTrees.projection[i].tree=cod1ActorXAnim[i].tree.revision;
 }
+/* A timed facial restart can wake in the trigger wave after lethal
+ * damage queued SET 6. Bind the outgoing owner's closed tree just as
+ * for a map-bank restart. The selected death blend cannot start a leaf.
+ * The command review rechecks the same mode on both sides of current(). */
+static int ActorMapFacePrior(const C1ActorMapCommand*m,C1ActorPoseRead*out){
+ const cod1ActorLease_t*l=&m->lease;
+ if(!m->q||m->q->method!=GSC_ACTOR_ANIMATION_FLAGGED_RESTART||
+    l->actorIndex>=COD1_ACTOR_CAPACITY||!ActorRefEqual(&m->q->entity,&l->entity))return 0;
+ return ActorPoseReadBeginMode(&l->entity,m->now,out,!cod1Actors[l->actorIndex].alive)&&
+    !memcmp(&out->header.lease,l,sizeof(*l));
+}
 static int ActorMapFaceCommand(C1ActorMapCommand*m){
  unsigned i=m->lease.actorIndex;
  C1MapSetReview a={0};
@@ -1263,8 +1274,7 @@ static int ActorMapFaceCommand(C1ActorMapCommand*m){
  C1ActorPoseRead prior;
  if(cod1MapReview||cod1GenericOperation.busy||m->triggerPose)return 0;
  if(r->tick!=m->now){
-  if(!m->q||m->q->method!=GSC_ACTOR_ANIMATION_FLAGGED_RESTART||
-     !ActorPoseReadBegin(&m->lease.entity,m->now,&prior))return 0;
+  if(!ActorMapFacePrior(m,&prior))return 0;
   m->triggerPose=&prior;
  }
  if(!ActorMapReviewOwner(m,&a,0)||!ActorMapFaceBound(i))goto done;
