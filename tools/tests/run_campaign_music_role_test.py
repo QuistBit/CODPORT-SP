@@ -82,6 +82,9 @@ static struct {int speed;} dma={1000};
 static struct {int s_soundStarted;} snd={1};
 static unsigned module=19;
 static unsigned CL_Cod1AmbientServerId(void){return module;}
+/* Campaign snd_dma.c supplies this reader before the stream adapter. */
+#define SND_COD1_LOADED_OWNER_H
+static int S_Cod1AliasMasterActive(void);
 #define Sys_EnterCriticalSection(x) ((void)0)
 #define Sys_LeaveCriticalSection(x) ((void)0)
 #define Sys_EndStreamedFile(x) ((void)0)
@@ -112,12 +115,14 @@ typedef struct {
  struct {struct {int kill;} stream;int end;} *mix;
  int draining;
 } SCVTrack;
-static SCVTrack scvTracks[1];
+static SCVTrack scvTracks[2];
 static int scvUpper,scvEpoch,scvIncarnation;
 static unsigned scvModule;
-#define SCV_Reserved(i) 0
-#define SCV_SourceActive(t) 0
-#define SCV_EffectsEpoch() 0
+static int voiceLive,loadedLive;
+#define SCV_Reserved(i) ((i)==1)
+#define SCV_SourceActive(t) voiceLive
+#define SCV_EffectsEpoch() 7
+static int S_Cod1LoadedMasterActive(void){return loadedLive;}
 '''
 
 CHECKS = r'''
@@ -197,10 +202,58 @@ static void mapRows(void){
  stopNow();
  map=savedMap;cgs.mapname=savedCgs;
 }
+static void numericRole(void){
+ const int prior=calls,issued=sends,started=starts;
+ cod1MusicPlayback slave,bad,stop={COD1_MUSIC_STOP,10};
+ /* Synthetic row and file-presence stub only. */
+ snprintf(table,sizeof(table),
+  "name,file,vol_min,channel,type,masterslave,loadspec\n"
+  "start_test,metadata/test.mp3,1.25,music,streamed,0.75,sample\n");
+ assert(emit()&&sends==issued+1&&!strcmp(command,"cod1_mu_play start_test"));
+ CG_Cod1MusicCommand(COD1_MUSIC_PLAY);
+ assert(calls==prior+1&&starts==started+1&&received.kind==COD1_MUSIC_PLAY_SLAVE);
+ assert(received.slaveCap==0.75f&&received.plan.gain==1.25f&&!received.plan.looping);
+ assert(S_Cod1MusicGain()==1.0f&&!SCV_MasterActive());
+ slave=received;
+ loadedLive=1;
+ assert(!S_Cod1MusicMasterActive()&&S_Cod1MusicGain()==0.75f*0.8f);
+ assert(S_Cod1ScriptMusic(&slave)==2&&starts==started+1);
+ ++module;assert(S_Cod1MusicGain()==1.0f);--module;
+ ++dma.speed;assert(S_Cod1MusicGain()==1.0f);--dma.speed;
+ --s_soundtime;assert(S_Cod1MusicGain()==1.0f);++s_soundtime;
+ streamingSounds[0].kill=1;assert(S_Cod1MusicGain()==1.0f);streamingSounds[0].kill=0;
+ loadedLive=0;assert(S_Cod1MusicGain()==1.0f);
+ scvTracks[1].mix=calloc(1,sizeof(*scvTracks[1].mix));assert(scvTracks[1].mix);
+ scvTracks[1].request.packet.sound.epoch=scvEpoch=7;
+ scvTracks[1].request.incarnation=scvIncarnation=1;
+ scvModule=module;scvUpper=voiceLive=scvTracks[1].request.mix_mode=1;
+ assert(SCV_MasterActive()&&S_Cod1MusicGain()==0.75f*0.8f);
+ assert(S_Cod1ScriptMusic(&stop)==1);s_soundtime+=5;
+ assert(S_Cod1MusicGain()==0.75f*0.8f*0.5f);
+ voiceLive=0;assert(S_Cod1MusicGain()==0.5f);
+ s_soundtime+=5;assert(S_Cod1MusicGain()==0);stopNow();
+ free(scvTracks[1].mix);scvTracks[1].mix=NULL;scvUpper=0;
+ loadedLive=1;
+ assert(S_Cod1ScriptMusic(&slave)==1&&S_Cod1MusicGain()==0.75f*0.8f);
+ S_Cod1MusicRoleReset();assert(S_Cod1MusicGain()==1.0f);stopNow();
+ bad=slave;bad.slaveCap=2;assert(S_Cod1ScriptMusic(&bad)==1&&S_Cod1MusicGain()==1.0f);stopNow();
+ bad=slave;bad.slaveCap=0;assert(S_Cod1ScriptMusic(&bad)==1&&S_Cod1MusicGain()==0);stopNow();
+ bad=slave;bad.slaveCap=NAN;assert(!S_Cod1ScriptMusic(&bad));
+ bad.slaveCap=-1;assert(!S_Cod1ScriptMusic(&bad));
+ bad.slaveCap=5;assert(!S_Cod1ScriptMusic(&bad));
+ module=0;assert(!S_Cod1ScriptMusic(&slave));module=19;
+ assert(starts==started+4);
+ loadedLive=0;
+ missing=1;deny();missing=0;
+ duplicate=1;deny();duplicate=0;
+ row("0.75","music","streamed","other");deny();
+ row("0.75","voice","streamed","sample");deny();
+ row("0.75","music","loaded","sample");deny();
+}
 int main(void){
  cod1MusicPlayback role,other,stop={COD1_MUSIC_STOP,10};
  int i;
- const char *unsupported[]={"0.75","master2"," master","slave","NaN","-1"};
+ const char *unsupported[]={" 0.75","1.2x","0x1","5","0.","1e2","master2"," master","slave","NaN","-1"};
  assert(sizeof(cod1MusicPlayback)==80&&COD1_MUSIC_PLAY==1&&COD1_MUSIC_STOP==2);
  row("MaStEr","music","streamed","sample");
  assert(emit()&&sends==1&&!strcmp(command,"cod1_mu_play start_test"));
@@ -253,8 +306,8 @@ int main(void){
  assert(S_Cod1ScriptMusic(&role)==1&&SCV_MasterActive());
  s_cod1Music.active=0; /* Legacy replacement, same numeric file. */
  assert(S_Cod1ScriptMusic(&stop)==1&&!SCV_MasterActive());stopNow();
- mapRows();
- puts("PASS map-scoped aliases, import ownership, stream roles and reset boundaries");
+ mapRows();numericRole();
+ puts("PASS map-scoped aliases, stream ownership, numeric caps, master changes and resets");
  return 0;
 }
 '''
@@ -267,7 +320,9 @@ def fixture():
     script=owner[owner.index('int S_Cod1ScriptMusic('):]
     voice=(CAMPAIGN/'client/snd_cod1_voice.inc').read_text('utf-8')
     live=voice[voice.index('static int SCV_MasterActive('):voice.index('/* Unpublished GSC actors')]
-    return '\n'.join((PRE,path,HOST,control,BOUNDARY,script,VOICE,live,CHECKS))
+    loaded=(SRC/'client/snd_cod1_loaded_owner.inc').read_text('utf-8')
+    reader=loaded[loaded.index('static int S_Cod1AliasMasterActive('):loaded.index('void S_Cod1LoadedMix(')]
+    return '\n'.join((PRE,path,HOST,control,BOUNDARY,script,VOICE,live,reader,CHECKS))
 
 
 if __name__=='__main__':

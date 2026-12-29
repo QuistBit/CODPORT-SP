@@ -14,9 +14,13 @@ typedef struct { char path[CW_VIEW_PATH]; float gain; int looping; } cod1MusicPl
 /* The reliable command still transports an alias. Only the local
  * CGAME -> mixer import carries a role, in its existing kind word.
  * An older mixer refuses unknown kinds before mutating its stream. */
-enum { COD1_MUSIC_PLAY=1, COD1_MUSIC_STOP=2, COD1_MUSIC_PLAY_MASTER=3 };
+enum { COD1_MUSIC_PLAY=1, COD1_MUSIC_STOP=2, COD1_MUSIC_PLAY_MASTER=3,
+       COD1_MUSIC_PLAY_SLAVE=4 };
 typedef struct cod1MusicPlayback_s {
-    int kind, transitionMs;
+    int kind;
+    /* Only PLAY_SLAVE carries a cap. STOP retains the existing millisecond
+     * word, other play roles still require that word to be zero. */
+    union { int transitionMs; float slaveCap; };
     cod1MusicPlan plan;
 } cod1MusicPlayback;
 typedef struct {
@@ -48,6 +52,19 @@ static int Cod1MusicNumber(const char *value,float fallback,float *out) {
     number=strtod(value,&end);
     if(end==value||*end||!isfinite(number)||number>3.4028234663852886e38||number< -3.4028234663852886e38)return 0;
     *out=(float)number;return isfinite(*out);
+}
+/* Numeric masterslave is an absolute alias gain ceiling. Accept only
+ * unsigned decimal metadata, within the same domain as the base gain. */
+static int Cod1MusicSlaveCap(const char *text,float *out) {
+    const char *p=text;
+    if(!p||!*p||*p<'0'||*p>'9')return 0;
+    while(*p>='0'&&*p<='9')++p;
+    if(*p=='.'){
+        ++p;if(*p<'0'||*p>'9')return 0;
+        while(*p>='0'&&*p<='9')++p;
+    }
+    return !*p&&(size_t)(p-text)<sizeof(((cwSoundAliasVariant *)0)->masterSlave)&&
+        Cod1MusicNumber(text,0,out)&&*out>=0&&*out<=4;
 }
 /* The same name can be registered separately on different maps. Apply
  * loadspec before counting playable variants. CSV errors and malformed
@@ -101,17 +118,20 @@ static int Cod1MusicTable(const char *data,int size,const char *alias,
                !Cod1MusicNumber(values[P0],1.0f,&pitch)||!Cod1MusicNumber(values[P1],pitch,&pitchMax)||
                !Cod1MusicNumber(values[PROB],1.0f,&probability)||!Cod1MusicNumber(values[SEQ],0.0f,&sequence)||
                gain<0||gain>4||gain!=gainMax||pitch!=1||pitchMax!=1||probability!=1||sequence!=0||
-               !CW_AliasEqual(values[CH],"music")||!CW_AliasEqual(values[TYPE],"streamed")||
-               (values[MASTER][0]&&!CW_AliasEqual(values[MASTER],"master")))return -1;
+               !CW_AliasEqual(values[CH],"music")||!CW_AliasEqual(values[TYPE],"streamed"))return -1;
             if(!values[LOOP][0]||CW_AliasEqual(values[LOOP],"nonlooping"))out->looping=0;
             else if(CW_AliasEqual(values[LOOP],"looping"))out->looping=1;
             else return -1;
             {size_t length=strlen(out->path);
                 if(length<4||(!CW_AliasEqual(out->path+length-4,".wav")&&!CW_AliasEqual(out->path+length-4,".mp3")))return -1;}
             out->gain=gain;
-            /* Numeric slave limits need a distinct mixer contract. */
-            event->kind=values[MASTER][0]?COD1_MUSIC_PLAY_MASTER:COD1_MUSIC_PLAY;
             event->transitionMs=0;
+            if(!values[MASTER][0])event->kind=COD1_MUSIC_PLAY;
+            else if(CW_AliasEqual(values[MASTER],"master"))event->kind=COD1_MUSIC_PLAY_MASTER;
+            else {
+                if(!Cod1MusicSlaveCap(values[MASTER],&event->slaveCap))return -1;
+                event->kind=COD1_MUSIC_PLAY_SLAVE;
+            }
         }
         p=next;
     }
