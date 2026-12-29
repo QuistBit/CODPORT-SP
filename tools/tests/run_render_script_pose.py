@@ -70,6 +70,19 @@ def inputs(args):
                 key="xanim/"+leaf
                 files[key]=read_original(key)
                 layouts+=packed(leaf.encode("ascii"))
+        # Match the observed compiled size and target ordinal using a bounded
+        # retained subset. Siblings are compiled in reverse declaration order.
+        raw=read_original("animtrees/stalingrad_drones.atr").decode("ascii")
+        raw=re.sub(r"//[^\r\n]*","",raw)
+        branch=re.search(r"\bwalk_run\s*:\s*loopsync\s*\{([^}]*)\}",raw)
+        assert branch
+        deaths=raw[:branch.start()].split()[:9]
+        runs=[s for s in branch[1].split() if re.fullmatch(r"(?:pistol_)?crouchrun_loop_forward_[123]",s)]
+        assert len(deaths)==9 and len(runs)==6 and runs[-4]=="pistol_crouchrun_loop_forward_3"
+        for leaf in deaths[::-1]+runs[::-1]:
+            key="xanim/"+leaf
+            files[key]=read_original(key)
+            layouts+=packed(leaf.encode("ascii"))
         return struct.pack("<I",len(files))+b"".join(packed(k.encode("ascii"))+packed(v)
             for k,v in files.items())+layouts
 
@@ -325,7 +338,7 @@ static void omit(void){
     int before=submitted;
     CHECK(!CGSPX14_Submit(&cent)&&submitted==before);++failures;
 }
-static cod1PlayLayout_t original[3];
+static cod1PlayLayout_t original[3],drone;
 static void layouts(void){
     for(int tree=0;tree<3;++tree){
         int n=word();CHECK(n<32);
@@ -334,6 +347,14 @@ static void layouts(void){
             int length=word();CHECK(length>0&&length<64);
             CHECK(fread(original[tree].row[i].name,1,length,stdin)==length);
         }
+    }
+    drone.row[0].children=10;
+    drone.row[1].children=6;
+    drone.row[1].branchFlags=COD1_PLAY_BRANCH_LOOPSYNC;
+    for(int i=2;i<=16;++i){
+        int length=word();CHECK(length>0&&length<64);
+        drone.row[i].parent=(i>=11);
+        CHECK(fread(drone.row[i].name,1,length,stdin)==length);
     }
 }
 static unsigned leafId(const cod1PlayLayout_t *t,const char *name){
@@ -426,6 +447,52 @@ static void real(int index,const char *name,const char *jump,const char *idle,co
     CDT_Set(current.slot,NULL,NULL);fail();
     CHECK(SV_Cod1TransferEntityTrees()&&object.references==1&&!cdAssetList);
     fail();cleanup();
+}
+/* Original XAnim and an equipped original character. Keep the synthetic
+ * receiver independent of the actual map allocation and model choice. */
+static void dronePose(void){
+    cod1PlayResult_t result={0};
+    unsigned prior=eventCount;
+    CHECK(!strcmp(drone.row[14].name,"pistol_crouchrun_loop_forward_3"));
+    setup(foley,drone.row[14].name,drone.row[15].name,drone.row[2].name);
+    sl->owner=NULL;sl->server.tree=NULL;memset(&sl->client,0,sizeof(sl->client));
+    object.references=1;
+    CHECK(CDT_Select(&object.key,object.serial,sl->revision,42,17)==COD1_DOBJ_OK);
+    CHECK(SV_Cod1TransferEntityTrees()&&sl->client.model==&object&&object.references==2);
+    layout=drone;
+    memset(&request,0,sizeof(request));
+    request.version=3;request.bytes=sizeof(request);request.gameTime=committed;
+    request.key=object.key;request.space=assets.space;request.space.nodes=17;
+    request.space.index=5;request.topology=object.serial;request.revision=sl->revision;
+    request.operation=COD1_PLAY_LOAD;
+    CHECK(SV_Cod1DObjPlayback(&request,&layout,&result,NULL)==COD1_DOBJ_INVALID);
+    CHECK(!sl->owner->assets&&!sl->owner->playback&&!cdAssetList);
+    request.version=COD1_PLAYBACK_VERSION;
+    command(COD1_PLAY_LOAD,0);
+    request.clip=327694u;
+    request.operation=COD1_PLAY_FLAGGED_KNOB;
+    request.origin[COD1_KNOB_WEIGHT]=request.origin[COD1_KNOB_RATE]=1;
+    strcpy(request.notify,"animdone");
+    CHECK(SV_Cod1DObjPlayback(&request,NULL,&result,NULL)==COD1_DOBJ_OK);
+    CHECK(result.cursor>request.cursor);request.cursor=result.cursor;
+    for(int tick=0;tick<10;tick++){
+        c1spx14Pose_t packet={0};
+        if(tick){
+            committed=first.serverTime=level.time+=50;
+            command(COD1_PLAY_PREPARE,0);
+        }
+        command(COD1_PLAY_STEP,0);
+        ready();draw("tag_eye");
+        CHECK(C1SPX14_Read(&cent.currentState,committed,&packet));
+        CHECK(packet.count==3&&packet.node[1].ordinal==1&&packet.node[2].ordinal==14);
+        CHECK(packet.node[2].parent==1&&!strcmp(packet.node[2].clip,drone.row[14].name));
+        CHECK(packet.node[1].phase==packet.node[2].phase);
+        CHECK(packet.node[2].phase==sl->owner->playback->state.nodes[14].phase);
+    }
+    CHECK(eventCount==prior+3&&sl->owner->playback->state.nodes[14].cycle==1);
+    CDT_Set(current.slot,NULL,NULL);fail();
+    CHECK(SV_Cod1TransferEntityTrees()&&object.references==1&&!cdAssetList);
+    cleanup();
 }
 static void vehicleMissing(void){
     entityState_t state=receiver.s,copy=state;
@@ -959,6 +1026,7 @@ MAIN=r"""
     real(0,"parachute_animrig","parachute_jumpa","parachute_idlea","parachute_hita","tag_player");
     real(0,"character_airborne|basehead_01|gear_us_helmet|gear_us_load3|gear_us_frntgnrc|gear_us_thompsonbelt","airborne_jumpa","airborne_idlea","airborne_hita","tag_eye");
     real(1,"c47","c47_idlea","c47_spin","c47_idlea","tag_prop_right");
+    dronePose();
     singleVehicle(0);singleVehicle(1);carParts();
     CHECK(eventCount>0&&checkedPoses>=750&&failures>=800&&checkedBones>=40000);
     printf("events=%u\n",eventCount);

@@ -42,7 +42,7 @@ typedef struct {
 /* Paired ABI82. Layout only crosses on load. Frames carry the accepted
  * tree identity and cursor. Neither module passes catalog or VM addresses. */
 #define G_COD1_DOBJ_PLAYBACK 1034
-#define COD1_PLAYBACK_VERSION 3u
+#define COD1_PLAYBACK_VERSION 4u
 #define COD1_PLAYBACK_EVENTS 1024u
 enum { COD1_PLAY_LOAD=1, COD1_PLAY_START, COD1_PLAY_STOP, COD1_PLAY_PREPARE, COD1_PLAY_STEP, COD1_PLAY_RESUME, COD1_PLAY_SAMPLE };
 /* Only SAMPLE returns this prefix in result.record. The command keeps
@@ -53,9 +53,16 @@ typedef struct {
     uint16_t cycle,oldCycle;
 } cod1PlaySample_t;
 typedef char cod1PlaySampleFits[(sizeof(cod1PlaySample_t)<=104)?1:-1];
+/* v4 transports only authored branch attributes. The implicit root and
+ * leaves carry zero. ENGINE derives the sync root bit and inherited modes.
+ * Retain a whole row in the immutable layout identity, including these bits. */
+#define COD1_PLAY_BRANCH_LOOPSYNC    1u
+#define COD1_PLAY_BRANCH_NONLOOPSYNC 2u
+#define COD1_PLAY_BRANCH_COMPLETE    8u
 typedef struct {
     uint32_t parent,children;
     char name[64];
+    uint32_t branchFlags;
 } cod1PlayRow_t;
 typedef struct {cod1PlayRow_t row[32];} cod1PlayLayout_t;
 typedef struct {

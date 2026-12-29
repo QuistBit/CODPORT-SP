@@ -20,6 +20,8 @@ PREFIX = r"""
 #include "cod1_actor_generic_metadata14.h"
 #include "qcommon/cod1_actor_generic_clock14.h"
 #include "qcommon/cod1_actor_bone14.h"
+#include "qcommon/cod1_actor_current_root14.h"
+#include "qcommon/cod1_actor_scripted_record14.h"
 #define Z_Malloc(n) calloc(1,n)
 #define Z_Free free
 typedef struct {uint64_t epoch; unsigned slot,generation; uint64_t lease;} cod1SpatialActorKey_t;
@@ -37,19 +39,94 @@ static int CDPA_Still(const cod1PlayRequest_t *q,uint64_t m,uint64_t f){
 static int FS_ReadFile(const char *path,void **out){
     ++reads;
     if(!strcmp(path,"xanim/body")){*out=bodyBytes;return sizeof(bodyBytes);}
+    if(!strcmp(path,"xanim/loop")){*out=loopBytes;return sizeof(loopBytes);}
     assert(!strcmp(path,"xanim/delta"));
     if(mode==2)++cod1DObjMutation;
     *out=deltaBytes;
     return sizeof(deltaBytes)-(mode==1);
 }
 static void FS_FreeFile(void *p){
-    assert(p==bodyBytes || p==deltaBytes);
+    assert(p==bodyBytes || p==deltaBytes || p==loopBytes);
     if(mode==3 && p==deltaBytes)++cod1DObjMutation;
     ++releases;
 }
 """
 
 CHECK = r"""
+static void synchronization(void){
+    cdTree_t first={0},second={0};
+    cod1PlayLayout_t layout={0},bad;
+    cod1PlayRequest_t request={0};
+    CDPEntityScripted state={0},before;
+    CDPNormalStart start={0};
+    c1agt14Definition_t defs[5];
+    CDPEntityCatalog catalog;
+    cdAssets_t *a;
+    const unsigned invalid[][2]={
+        {0,COD1_PLAY_BRANCH_COMPLETE}, {1,4}, {1,0x80000000u},
+        {1,COD1_PLAY_BRANCH_LOOPSYNC|COD1_PLAY_BRANCH_NONLOOPSYNC},
+        {2,COD1_PLAY_BRANCH_NONLOOPSYNC}, {2,COD1_PLAY_BRANCH_LOOPSYNC},
+        {3,COD1_PLAY_BRANCH_COMPLETE}, {4,COD1_PLAY_BRANCH_NONLOOPSYNC}
+    };
+    unsigned i;
+    int initial=reads;
+    request.key.epoch=7;
+    request.space.index=5;
+    request.space.nodes=5;
+    layout.row[0].children=1;
+    layout.row[1].children=2;
+    layout.row[1].branchFlags=COD1_PLAY_BRANCH_NONLOOPSYNC|COD1_PLAY_BRANCH_COMPLETE;
+    layout.row[2].parent=1;layout.row[2].children=1;
+    layout.row[2].branchFlags=COD1_PLAY_BRANCH_COMPLETE;
+    layout.row[3].parent=1;strcpy(layout.row[3].name,"body");
+    layout.row[4].parent=2;strcpy(layout.row[4].name,"delta");
+    for(i=0;i<sizeof(invalid)/sizeof(*invalid);i++){
+        bad=layout;
+        bad.row[invalid[i][0]].branchFlags=invalid[i][1];
+        assert(!CDPA_Load(&first,&request,&bad,11));
+        assert(!first.assets && !cdAssetList && reads==initial);
+    }
+    bad=layout;bad.row[2].parent=2;
+    assert(!CDPA_Load(&first,&request,&bad,11));
+    bad=layout;bad.row[2].children=2;
+    assert(!CDPA_Load(&first,&request,&bad,11));
+    assert(!first.assets && !cdAssetList && reads==initial);
+    /* A loop beneath an inherited nonloop mode fails after the first
+     * valid leaf. Inverting the mismatch fails on the first clip. */
+    bad=layout;strcpy(bad.row[4].name,"loop");
+    assert(!CDPA_Load(&first,&request,&bad,11));
+    assert(!first.assets && !cdAssetList && reads==initial+2 && reads==releases);
+    bad=layout;bad.row[1].branchFlags=COD1_PLAY_BRANCH_LOOPSYNC;
+    assert(!CDPA_Load(&first,&request,&bad,11));
+    assert(!first.assets && !cdAssetList && reads==initial+3 && reads==releases);
+    assert(CDPA_Load(&first,&request,&layout,11));
+    a=first.assets;
+    assert(a && a->refs==1 && a->def[1].flags==14 && a->def[2].flags==10);
+    assert(!a->def[3].flags && !a->def[4].flags && a->body[3] && !a->body[4]);
+    /* Same identity, different attributes must not alias an admitted bank. */
+    bad=layout;bad.row[2].branchFlags=0;
+    assert(!CDPA_Load(&second,&request,&bad,11) && !second.assets && a->refs==1);
+    assert(!CDPA_Load(&first,&request,&bad,11) && first.assets==a && a->refs==1);
+    assert(CDPA_Load(&second,&request,&layout,11) && second.assets==a && a->refs==2);
+    assert(reads==initial+5 && reads==releases);
+    memcpy(defs,a->def,sizeof(defs));
+    catalog=(CDPEntityCatalog){defs,5,5,a->clips,a->meta};
+    for(i=0;i<5;i++)state.flags[i].cursor=-1;
+    start.clip=(5u<<16)|3;start.root=5u<<16;start.token=1;
+    assert(CDPNormalConstruct(&catalog,&state,&start) && state.present);
+    assert(state.record.clip==start.clip && state.flags[3].token==1);
+    before=state;
+    defs[2].flags=8; /* Lost the inherited mode. */
+    assert(!CDPNormalStop(&catalog,&state) && !memcmp(&before,&state,sizeof(state)));
+    defs[2].flags=14; /* An extra explicit root. */
+    assert(!CDPNormalStop(&catalog,&state) && !memcmp(&before,&state,sizeof(state)));
+    defs[2].flags=a->def[2].flags;
+    assert(CDPNormalStop(&catalog,&state) && !state.present && !state.flags[3].token);
+    CDPA_Release(second.assets);
+    CDPA_Release(first.assets);
+    assert(!cdAssetList);
+}
+
 int main(void){
     cdTree_t one={0},two={0};
     cod1PlayLayout_t layout={0};
@@ -95,7 +172,8 @@ int main(void){
     assert(cdAssetList==a && a->refs==1);
     CDPA_Release(two.assets);
     assert(!cdAssetList);
-    puts("PASS mixed playback resources, root motion, authored mark, shared lifetime, stale reads");
+    synchronization();
+    puts("PASS mixed resources, markers, sync validation, start/stop, shared lifetime, stale reads");
     return 0;
 }
 """
@@ -106,11 +184,13 @@ def source(files, check):
     return "\n".join([
         PREFIX,
         extract(GAME / "cod1_dobj.h", "#define COD1_PLAYBACK_VERSION", "/* Paired ABI83"),
+        extract(api, "typedef struct {\n    c1atl14Node_t nodes[32];", "/* Immutable compiled order"),
         extract(api, "struct cdAssets_s {", "static int cdPlayBusy;"),
         routine(api, "static void CDPA_Dispose("),
         routine(api, "static void CDPA_Release("),
         files,
         routine(api, "static int CDPA_Decode("),
+        routine(api, "static int CDPA_CompileLayout("),
         routine(api, "static int CDPA_Load("),
         check,
     ])
@@ -124,7 +204,7 @@ def main():
     delta = (struct.pack("<HHHBHHhHBB6fB", 14, 19, 0, 2, 25, 1, 0, 2, 0, 18,
                          0, 3, 1, 4, 1, 4, 1) + b"mark\0" + struct.pack("<H", 9))
     files = "".join("static unsigned char %sBytes[]={%s};\n" % (name, ",".join(map(str, data)))
-                    for name, data in [("body", sample(0)), ("delta", delta)])
+                    for name, data in [("body", sample(0)), ("delta", delta), ("loop", sample(1))])
     for profile in (ROOT / "src/qcommon", GAME.parent / "qcommon"):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp)

@@ -20,11 +20,19 @@ static int GscPlaybackLayout(const GscSession *s,const GscEntityTreeRequest *q,
     for (i=0;i<q->compiled_count;++i) {
         GscEntityTreeNode row=gsc_session_entity_tree_node(s,q,current,ctx,time,i);
         cod1PlayRow_t *target=layout->row+i;
-        if (!row.present || row.implicit_leaf || (i && row.parent>=i) ||
-            (!i && (row.parent || !row.children))) return 0;
-        target->parent=row.parent;target->children=row.children;
-        if (row.children) {
-            if (row.flags!=(unsigned)(GSC_ANIMATION_NODE_BRANCH|(i?0:GSC_ANIMATION_NODE_IMPLICIT_ROOT))) return 0;
+        if (!row.present || row.implicit_leaf || row.children>=q->compiled_count ||
+            (i && row.parent>=i) || (!i && (row.parent || !row.children))) return 0;
+        target->parent=row.parent;target->children=row.children;target->branchFlags=0;
+        if (!i) {
+            if (row.flags!=(GSC_ANIMATION_NODE_BRANCH|GSC_ANIMATION_NODE_IMPLICIT_ROOT)) return 0;
+        } else if (row.children) {
+            const unsigned attrs=GSC_ANIMATION_NODE_COMPLETE|GSC_ANIMATION_NODE_LOOPSYNC|
+                                 GSC_ANIMATION_NODE_NONLOOPSYNC;
+            if (!row.declaration || (row.flags&~attrs)!=GSC_ANIMATION_NODE_BRANCH ||
+                ((row.flags&GSC_ANIMATION_NODE_LOOPSYNC) && (row.flags&GSC_ANIMATION_NODE_NONLOOPSYNC))) return 0;
+            if (row.flags&GSC_ANIMATION_NODE_COMPLETE) target->branchFlags|=COD1_PLAY_BRANCH_COMPLETE;
+            if (row.flags&GSC_ANIMATION_NODE_LOOPSYNC) target->branchFlags|=COD1_PLAY_BRANCH_LOOPSYNC;
+            if (row.flags&GSC_ANIMATION_NODE_NONLOOPSYNC) target->branchFlags|=COD1_PLAY_BRANCH_NONLOOPSYNC;
         } else {
             if (!row.declaration || row.flags || !memchr(row.name,0,sizeof(row.name)) ||
                 !row.name[0] || (i==leaf && (q->method==GSC_ENTITY_NORMAL_START ||

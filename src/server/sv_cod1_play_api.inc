@@ -26,6 +26,24 @@ typedef struct {
 static void CDPCancel(c1afl14State_t *f) {
     f->token=0; f->cursor=-1; f->descendant=0;
 }
+/* ActorGeneric compiles an explicit sync group as mode | 4 and propagates
+ * just its mode to intermediate branches. COMPLETE (8) is local. Check
+ * canonical definitions here and again on normal start/stop admission. */
+static int CDPValidDefinition(const c1agt14Definition_t *d,unsigned i) {
+    unsigned flags=d[i].flags,mode=flags&3u,parent;
+    if (!i) return !d[i].parent && d[i].children && !flags;
+    if (d[i].parent>=i) return 0;
+    if (!d[i].children) return !flags;
+    parent=d[d[i].parent].flags&3u;
+    if ((flags&~15u) || mode==3u) return 0;
+    return (flags&4u) ? mode && !parent : mode==parent;
+}
+static int CDPClipMode(const c1agt14Definition_t *d,unsigned i,
+        const c1ar14Root_t *clip,const c1anm14Metadata_t *meta) {
+    unsigned mode=d[d[i].parent].flags&3u;
+    return !mode || (clip && meta && (clip->flags&1u)==(mode==1u) &&
+                     meta->loop==(clip->flags&1u));
+}
 static int CDPValidTree(const CDPEntityCatalog *c, const CDPEntityScripted *s) {
     unsigned i;
     if (!c || !s || !c->id || c->id>65535 || c->count<2 || c->count>32 ||
@@ -33,8 +51,9 @@ static int CDPValidTree(const CDPEntityCatalog *c, const CDPEntityScripted *s) {
         !C1AGT14_Valid(c->def,s->nodes,c->count)) return 0;
     for (i=0;i<c->count;i++) {
         const c1afl14State_t *f=s->flags+i;
-        if (c->def[i].flags || (i && c->def[i].parent>=i) || f->descendant ||
+        if (!CDPValidDefinition(c->def,i) || f->descendant ||
             f->cursor< -1 || (!f->token && f->cursor!=-1)) return 0;
+        if (!c->def[i].children && !CDPClipMode(c->def,i,c->clips[i],c->meta[i])) return 0;
         if (f->token && (c->def[i].children || !C1AGM14_Valid(c->meta[i]) ||
                          f->cursor>=(int)c->meta[i]->count)) return 0;
     }
@@ -199,10 +218,36 @@ static int CDPA_Decode(cdAssets_t *a,unsigned i,const cod1PlayRequest_t *q,uint6
     a->hz[i]=meta->frequency;
     return 1;
 }
+/* The VM passes the compiled order, with every parent before its children.
+ * Never accept a caller-provided sync-root bit. Derive it once, before VFS
+ * callbacks, and keep the original layout intact for shared-asset checks. */
+static int CDPA_CompileLayout(cdAssets_t *a,unsigned count) {
+    unsigned i,order[32];
+    const unsigned attrs=COD1_PLAY_BRANCH_LOOPSYNC|COD1_PLAY_BRANCH_NONLOOPSYNC|
+                         COD1_PLAY_BRANCH_COMPLETE;
+    if (count<2 || count>32) return 0;
+    for (i=0;i<count;++i) {
+        const cod1PlayRow_t *row=&a->layout.row[i];
+        c1agt14Definition_t *def=&a->def[i];
+        if ((i && row->parent>=i) || (!i && (row->parent || !row->children)) ||
+            row->children>=count || (row->branchFlags&~attrs) ||
+            (row->children ? row->name[0]!=0 : !CD_Path(row->name,sizeof(row->name)))) return 0;
+        def->parent=row->parent;
+        def->children=row->children;
+        def->flags=row->branchFlags;
+        if (i && row->children) {
+            if (def->flags&3u) def->flags|=4u;
+            else def->flags|=a->def[row->parent].flags&3u;
+        }
+        if (!CDPValidDefinition(a->def,i)) return 0;
+        order[i]=i;
+    }
+    return C1AGF14_Build(a->def,count,order,&a->topology);
+}
 static int CDPA_Load(cdTree_t *tree,const cod1PlayRequest_t *q,const cod1PlayLayout_t *input,uint64_t frame) {
     uint64_t mutation=cod1DObjMutation;
     cdAssets_t *a;
-    unsigned i,order[32],count=q->space.nodes;
+    unsigned i,count=q->space.nodes;
     if (!input || count<2 || count>32) return 0;
     for (a=cdAssetList;a;a=a->next) {
         if (a->epoch!=q->key.epoch || memcmp(&a->space,&q->space,sizeof(q->space))) continue;
@@ -220,16 +265,11 @@ static int CDPA_Load(cdTree_t *tree,const cod1PlayRequest_t *q,const cod1PlayLay
     a->space=q->space;
     a->epoch=q->key.epoch;
     memcpy(&a->layout,input,count*sizeof(input->row[0]));
-    for (i=0;i<count;++i) {
-        const cod1PlayRow_t *row=&a->layout.row[i];
-        if ((i && row->parent>=i) || (!i && (row->parent || !row->children)) ||
-            row->children>=count || (row->children ? row->name[0]!=0 : !CD_Path(row->name,sizeof(row->name)))) goto fail;
-        a->def[i].parent=row->parent;
-        a->def[i].children=row->children;
-        order[i]=i;
+    if (!CDPA_CompileLayout(a,count)) goto fail;
+    for (i=1;i<count;++i) if (!a->def[i].children) {
+        if (!CDPA_Decode(a,i,q,mutation,frame) ||
+            !CDPClipMode(a->def,i,a->clips[i],a->meta[i])) goto fail;
     }
-    if (!C1AGF14_Build(a->def,count,order,&a->topology)) goto fail;
-    for (i=1;i<count;++i) if (!a->def[i].children && !CDPA_Decode(a,i,q,mutation,frame)) goto fail;
     if (!CDPA_Still(q,mutation,frame) || tree->assets) goto fail;
     a->refs=1;a->next=cdAssetList;cdAssetList=a;
     tree->assets=a;
