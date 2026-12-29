@@ -1,4 +1,5 @@
 #include "../bg_cod1_actor_bullet14.h"
+#include "../bg_cod1_script_entity.h"
 #include "../bg_cod1_bullet_priority14.h"
 #include "../cod1_gsc/gsc_actor_hit14.h"
 #include "g_cod1_vehicle_bullet.h"
@@ -369,7 +370,7 @@ static int ActorBulletLocation(const cod1LocationTraceRequest_t*query,const cod1
      !isfinite(trace->fraction)||trace->fraction<0||trace->fraction>1||
      trace->allsolid||(trace->contents&0x10))return 0;
   /* CS_QueryTrace ORs startsolid from losing candidates into the
-   * nearest hit. World and player capsule contacts have no DObj part.
+   * nearest hit. World, capsule and vehicle hits have no DObj part.
    * A player still goes through the lease, width and team checks. */
   if(trace->startsolid){
    double step=0;
@@ -382,17 +383,30 @@ static int ActorBulletLocation(const cod1LocationTraceRequest_t*query,const cod1
       trace->plane.dist||trace->plane.type!=3||trace->plane.signbits||
       trace->surfaceFlags||trace->plane.normal[0]||trace->plane.normal[1]||
       trace->plane.normal[2]))return 0;
-   if(trace->entityNum==ENTITYNUM_WORLD||trace->entityNum==0){
+   if(trace->entityNum==ENTITYNUM_WORLD||trace->entityNum==0||!hit->part.kind){
     static const cod1LocationPart_t empty={0};
     if(trace->entityNum==0){
      if(query->owner==0||query->suppressedEntity==0||trace->contents!=CONTENTS_BODY)return 0;
     }else if(trace->contents&CONTENTS_BODY)return 0;
+    else if(trace->entityNum!=ENTITYNUM_WORLD){
+     /* CS_QueryTrace can merge a losing start overlap into a later
+      * nonzero box entry. A vehicle hull has no DObj part. Require
+      * the physical slot and contents here, then let the ordinary
+      * stage 10 allocation, vehicle bank and damage checks own the hit. */
+     const int n=trace->entityNum;
+     const gentity_t*e;
+     if(n>=ENTITYNUM_WORLD||n>=level.num_entities||n==query->owner||
+        n==query->suppressedEntity||trace->startsolid!=qtrue)return 0;
+     e=g_entities+n;
+     if(!e->inuse||!e->r.linked||e->r.bmodel||e->s.number!=n||e->s.eType!=ET_GENERAL||
+        e->s.density!=COD1_VEHICLE_NET_MARKER||e->r.contents!=trace->contents)return 0;
+    }
     if(memcmp(&hit->part,&empty,sizeof(empty))||
        !((unsigned)trace->contents&query->mask)||
        ((unsigned)trace->contents&COD1_SPATIAL_ACTOR_CONTENTS)||
        (!exitWorld&&!trace->plane.normal[0]&&!trace->plane.normal[1]&&!trace->plane.normal[2]))return 0;
     for(unsigned i=0;i<3;i++){
-     /* Both v59_query_shape and C1PC_MovingBoxTrace use float steps. */
+     /* World, transformed box and player capsule use float steps. */
      volatile float delta=query->end[i]-query->start[i];
      volatile float travel=delta*trace->fraction;
      volatile float at=query->start[i]+travel;

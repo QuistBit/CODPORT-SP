@@ -18,6 +18,7 @@ CHECK = r"""
 #include "gsc_fixture.h"
 #include "g_cod1_dropped_item.h"
 #include "bg_cod1_actor_bullet14.h"
+#include "bg_cod1_script_entity.h"
 #include "gsc_actor_hit14.h"
 #include "gsc_host/g_cod1_vehicle_bullet.h"
 #include "g_cod1_gsc_combat.h"
@@ -108,6 +109,33 @@ int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceR
  out->trace.fraction=0.1f;
  out->trace.entityNum=n==0?71:n==1?0:ENTITYNUM_WORLD;
  out->trace.endpos[0]=(float)((n+1)*10);
+ if(mode>=100){
+  static const float low[]={-10,-10,-20},high[]={10,10,20},zero[3]={0};
+  trace_t overlap,*t=&out->trace;
+  assert(!n);
+  /* A losing overlap contributes only startsolid. The winning
+   * transformed box retains its own endpoint, contents and plane. */
+  assert(C1PC_MovingBoxTrace(&overlap,q->start,q->end,zero,zero,low,high,zero,CONTENTS_BODY));
+  assert(overlap.startsolid&&!overlap.allsolid&&overlap.fraction==1);
+  t->entityNum=70;t->fraction=.0587347f;t->startsolid|=overlap.startsolid;
+  t->contents=0x2080;t->plane.normal[0]=-1;t->endpos[0]=100.f*t->fraction;
+  switch(mode){
+  case 101:t->fraction=0;break;
+  case 102:t->fraction=1;break;
+  case 103:t->allsolid=qtrue;break;
+  case 104:t->contents|=CONTENTS_BODY;break;
+  case 105:t->contents=0x2000;break;
+  case 106:t->entityNum=ENTITYNUM_NONE;break;
+  case 107:t->entityNum=q->owner;break;
+  case 108:t->endpos[1]=.01f;break;
+  case 109:t->plane.normal[0]=0;break;
+  case 110:t->plane.normal[0]=NAN;break;
+  case 111:out->part.actor.generation=3;break;
+  case 112:out->part.kind=COD1_LOCATION_BOX;break;
+  case 113:t->startsolid=(qboolean)2;break;
+  }
+  return COD1_SPATIAL_OK;
+ }
  if(mode>=80){
   static const float low[]={-10,-10,-20},high[]={10,10,20},zero[3]={0};
   trace_t overlap;
@@ -641,6 +669,40 @@ int main(void){
  level.num_entities=73;
  puts("PASS 12 inline brush contacts, 8 invalid handles, 48 invalid traces and 192 stale contacts");
  puts("PASS hand and mounted ray origins, 12 overlapping starts with forward Actor contacts and 48 blocked, stale or invalid traces");
+ for(mode=100;mode<=123;mode++)for(rifle=0;rifle<=1;rifle++){
+  C1ALCall c={0};C1ActorBulletContact v={0};
+  cod1LocationTraceRequest_t q;trace_t trace={0};int stage=0;
+  float start[3]={0},end[3]={100,0,0},dir[3]={1,0,0};
+  gentity_t*t=g_entities+70,old=*t;
+  memset(t,0,sizeof(*t));t->s.number=70;t->s.eType=ET_GENERAL;
+  t->s.density=COD1_VEHICLE_NET_MARKER;t->health=400;t->r.contents=0x2080;
+  t->inuse=t->r.linked=t->takedamage=qtrue;
+  c.entity.slot=72;c.entity.epoch=5;c.mapEye=1;
+  C1B14TraceRequest(&q,72,rifle,start,end);valid=fence=1;segments=calls=0;
+  switch(mode){
+  case 114:t->s.number++;break;
+  case 115:t->inuse=qfalse;break;
+  case 116:t->r.linked=qfalse;break;
+  case 117:t->s.density=COD1_SCRIPT_MODEL_NET_MARKER;break;
+  case 118:t->r.bmodel=qtrue;break;
+  case 119:t->s.eType=ET_MOVER;break;
+  case 120:t->r.contents=0;break;
+  case 121:truck.deleteAttempted=1;break;
+  case 122:t->takedamage=qfalse;break;
+  case 123:gscVehicleBusy=1;break;
+  }
+  int ok=ActorBulletTrace(&c,&v,&q,&trace,dir,1,rifle,125,&stage,&pathSeed);
+  assert(calls==1&&t->health==400&&ok==(mode==100));
+  if(ok){
+   assert(stage==10&&v.hull.serial==9&&segments==1&&incident[0]==125);
+   assert(v.hull.damage==125&&v.hull.before==400&&v.hull.after==275);
+   assert(!v.strikes&&!v.allies&&ActorBulletContactCurrent(&v));
+   t->r.linkcount++;assert(!ActorBulletContactCurrent(&v));t->r.linkcount--;
+   truck.deleteAttempted=1;assert(!ActorBulletContactCurrent(&v));
+  }else assert(!segments&&!v.hull.serial&&stage==(mode>=121?10:2));
+  gscVehicleBusy=truck.deleteAttempted=0;*t=old;
+ }
+ puts("PASS 2 forward vehicle hits with a losing overlap, 46 invalid or stale contacts");
  for(mode=21;mode<=22;mode++)for(rifle=0;rifle<=1;rifle++)
  for(int immune=0;immune<3;immune++)for(int hp=-999;hp<=603;hp+=71){
   C1ALCall c={0};C1ActorBulletContact v={0};
