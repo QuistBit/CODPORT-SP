@@ -1,0 +1,6097 @@
+{
+  "schema": "actor-drop-steps-v1",
+  "status": "INSTRUMENTATION_AFFECTED",
+  "metrics": "[calls,units,repeated]",
+  "probes": [
+    {
+      "matrix": 713,
+      "source": "f4df080e767f1491c54eefb2a3ef206ab28dae31",
+      "trial": "damage-04-00",
+      "tick": 4100,
+      "state": "45d1825e",
+      "ticks_ms": {
+        "n": 1,
+        "mean": 59.785500000000006,
+        "max": 59.785500000000006,
+        "sum": 59.785500000000006,
+        "p50": 59.785500000000006,
+        "p95": 59.785500000000006,
+        "p99": 59.785500000000006,
+        "p999": 59.785500000000006
+      },
+      "cycles": {
+        "n": 1,
+        "mean": 130766324.0,
+        "max": 130766324,
+        "sum": 130766324,
+        "p50": 130766324,
+        "p95": 130766324,
+        "p99": 130766324,
+        "p999": 130766324
+      },
+      "functions": {
+        "FS_Cod1AliasTables": {
+          "calls": 8,
+          "sum_ms": 4.5239,
+          "self_ms": 4.5239,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "CAR_BuildFull": {
+          "calls": 1,
+          "sum_ms": 3.4881,
+          "self_ms": 3.4881,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 19300,
+          "compared": 0,
+          "allocated": 0
+        },
+        "CAR_CacheMatches": {
+          "calls": 48,
+          "sum_ms": 2.3206,
+          "self_ms": 2.3206,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorScope": {
+          "calls": 392,
+          "sum_ms": 2.362,
+          "self_ms": 1.8177,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 18720,
+          "allocated": 0
+        },
+        "FS_Cod1AliasWaves": {
+          "calls": 8,
+          "sum_ms": 1.7641,
+          "self_ms": 1.7641,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "CAR_Current": {
+          "calls": 44,
+          "sum_ms": 5.8285,
+          "self_ms": 0.6964,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorInvoke": {
+          "calls": 4,
+          "sum_ms": 12.319700000000001,
+          "self_ms": 0.3718,
+          "own_cycles": null,
+          "copied": 288,
+          "cleared": 144592,
+          "compared": 336,
+          "allocated": 0
+        },
+        "DropBody": {
+          "calls": 688,
+          "sum_ms": 0.3401,
+          "self_ms": 0.3401,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 82560,
+          "allocated": 0
+        },
+        "DropActorQueueCovered": {
+          "calls": 260,
+          "sum_ms": 0.5443,
+          "self_ms": 0.2871,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 2080,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorFence": {
+          "calls": 204,
+          "sum_ms": 2.0981,
+          "self_ms": 0.23450000000000001,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropScope": {
+          "calls": 216,
+          "sum_ms": 2.0719000000000003,
+          "self_ms": 0.15940000000000001,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 566880,
+          "allocated": 0
+        },
+        "DropFence": {
+          "calls": 152,
+          "sum_ms": 2.6954000000000002,
+          "self_ms": 0.08600000000000001,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "CAR_Build": {
+          "calls": 5,
+          "sum_ms": 4.2229,
+          "self_ms": 0.0443,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropModelCurrent": {
+          "calls": 16,
+          "sum_ms": 0.7928000000000001,
+          "self_ms": 0.0358,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 3072,
+          "allocated": 0
+        },
+        "DropReadRegistration": {
+          "calls": 4,
+          "sum_ms": 6.632000000000001,
+          "self_ms": 0.025400000000000002,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorFinalize": {
+          "calls": 4,
+          "sum_ms": 0.5349,
+          "self_ms": 0.0188,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropResolveModel": {
+          "calls": 4,
+          "sum_ms": 6.6405,
+          "self_ms": 0.0085,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        }
+      },
+      "metrics": {
+        "drop_actor_body_bytes": [
+          264,
+          825792,
+          0
+        ],
+        "drop_actor_native_read": [
+          204,
+          204,
+          0
+        ],
+        "drop_actor_record_bytes": [
+          264,
+          3837504,
+          0
+        ],
+        "drop_game_item": [
+          4,
+          4,
+          0
+        ],
+        "drop_owner_shared": [
+          88,
+          88,
+          0
+        ],
+        "drop_queue_complete_slots": [
+          260,
+          20954,
+          0
+        ],
+        "gs_cohort_spawn": [
+          6380,
+          6380,
+          0
+        ],
+        "drop_item_native_read": [
+          88,
+          88,
+          0
+        ],
+        "drop_registered_native": [
+          48,
+          48,
+          0
+        ],
+        "drop_root_first": [
+          247,
+          247,
+          0
+        ],
+        "drop_root_reuse": [
+          347,
+          347,
+          0
+        ],
+        "drop_scope_registered": [
+          48,
+          48,
+          0
+        ],
+        "snd_catalog_compared": [
+          8,
+          422128,
+          0
+        ],
+        "snd_catalog_decoded": [
+          8,
+          4889280,
+          0
+        ],
+        "snd_catalog_requests": [
+          8,
+          8,
+          0
+        ],
+        "snd_catalog_tables": [
+          8,
+          48,
+          0
+        ],
+        "snd_catalog_wavs": [
+          8,
+          33,
+          0
+        ],
+        "drop_session_ack": [
+          4,
+          4,
+          0
+        ],
+        "drop_vm_ack": [
+          4,
+          4,
+          0
+        ],
+        "gs_anim_face": [
+          8,
+          8,
+          0
+        ],
+        "gs_anim_other": [
+          52,
+          52,
+          0
+        ],
+        "gs_arm_flow": [
+          50,
+          50,
+          0
+        ],
+        "gs_arm_jz": [
+          316,
+          316,
+          0
+        ],
+        "gs_arm_set": [
+          142,
+          142,
+          0
+        ],
+        "gs_arm_skip": [
+          80,
+          80,
+          0
+        ],
+        "gs_child_face": [
+          20,
+          20,
+          0
+        ],
+        "gs_child_other": [
+          6,
+          6,
+          0
+        ],
+        "gs_local_next": [
+          946,
+          946,
+          0
+        ],
+        "gs_next_flow": [
+          50,
+          50,
+          0
+        ],
+        "gs_next_jz": [
+          316,
+          316,
+          0
+        ],
+        "gs_next_set": [
+          142,
+          142,
+          0
+        ],
+        "gs_next_skip": [
+          80,
+          80,
+          0
+        ],
+        "gs_op_atom": [
+          61,
+          61,
+          0
+        ],
+        "gs_op_ctl": [
+          51,
+          51,
+          0
+        ],
+        "gs_op_jz": [
+          329,
+          329,
+          0
+        ],
+        "gs_op_set": [
+          193,
+          193,
+          0
+        ],
+        "gs_operand_a": [
+          756,
+          756,
+          0
+        ],
+        "gs_operand_argument": [
+          97,
+          97,
+          0
+        ],
+        "gs_operand_b": [
+          627,
+          627,
+          0
+        ],
+        "gs_operand_direct": [
+          1500,
+          1500,
+          0
+        ],
+        "gs_operand_receiver": [
+          20,
+          20,
+          0
+        ],
+        "gs_operand_tried": [
+          2430,
+          2430,
+          0
+        ],
+        "gs_operand_var": [
+          1100,
+          1100,
+          0
+        ],
+        "gs_root_atom": [
+          1266,
+          1266,
+          0
+        ],
+        "gs_root_direct": [
+          1244,
+          1244,
+          0
+        ],
+        "gs_step_fetch": [
+          1179,
+          1179,
+          0
+        ],
+        "gs_step_loop": [
+          107,
+          107,
+          0
+        ],
+        "gs_step_resume": [
+          25,
+          25,
+          0
+        ],
+        "gs_step_return": [
+          64,
+          64,
+          0
+        ],
+        "gs_step_skip": [
+          81,
+          81,
+          0
+        ],
+        "gs_stmt_face": [
+          662,
+          662,
+          0
+        ],
+        "gs_stmt_other": [
+          332,
+          332,
+          0
+        ],
+        "gs_stmt_quad": [
+          56,
+          56,
+          0
+        ],
+        "gs_stmt_shared": [
+          164,
+          164,
+          0
+        ],
+        "gs_stmt_util": [
+          242,
+          242,
+          0
+        ],
+        "gs_tail_jz": [
+          316,
+          316,
+          0
+        ],
+        "gs_tail_set": [
+          142,
+          142,
+          0
+        ],
+        "gs_wake_other": [
+          17,
+          17,
+          0
+        ]
+      },
+      "files": {
+        "WolfSP.exe": "75b4b91e919b65a60ecaa2c35ebd85bc025f873e4ac0a4ba8ef843586070e446",
+        "cgamex86.dll": "78d5feb47d95d7a99fbc6e23e2f1b6fa8f6b2d92663354dcd18ee2f6a3fd0e67",
+        "qagamex86.dll": "6c35c573254a474abe8a04f9ff1248cae918355ba797558211a07bcb9d0bd27f",
+        "uix86.dll": "721fb95aab94c75240e2b8af6bff615215ffbba8b615ccfa31fefeccd4cc3afa"
+      },
+      "profile": {
+        "bytes": 7817650,
+        "sha256": "32b09076c6e626216d20a62408c1d4efa2a579b15e599031f051ad1c82e2ddb5"
+      },
+      "console": {
+        "bytes": 199357,
+        "sha256": "baad517a87b0c38097252a3274fad38843b6bcecd675313f264d98511ac69654"
+      }
+    },
+    {
+      "matrix": 713,
+      "source": "f4df080e767f1491c54eefb2a3ef206ab28dae31",
+      "trial": "damage-16-00",
+      "tick": 4100,
+      "state": "50f2fc8f",
+      "ticks_ms": {
+        "n": 1,
+        "mean": 266.5948,
+        "max": 266.5948,
+        "sum": 266.5948,
+        "p50": 266.5948,
+        "p95": 266.5948,
+        "p99": 266.5948,
+        "p999": 266.5948
+      },
+      "cycles": {
+        "n": 1,
+        "mean": 571143308.0,
+        "max": 571143308,
+        "sum": 571143308,
+        "p50": 571143308,
+        "p95": 571143308,
+        "p99": 571143308,
+        "p999": 571143308
+      },
+      "functions": {
+        "FS_Cod1AliasTables": {
+          "calls": 22,
+          "sum_ms": 16.3758,
+          "self_ms": 16.3758,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "CAR_CacheMatches": {
+          "calls": 192,
+          "sum_ms": 10.9487,
+          "self_ms": 10.9487,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorScope": {
+          "calls": 1574,
+          "sum_ms": 15.479800000000001,
+          "self_ms": 10.0228,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 75306,
+          "allocated": 0
+        },
+        "FS_Cod1AliasWaves": {
+          "calls": 22,
+          "sum_ms": 6.6755,
+          "self_ms": 6.6755,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropBody": {
+          "calls": 9346,
+          "sum_ms": 3.4426,
+          "self_ms": 3.4426,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 1121520,
+          "allocated": 0
+        },
+        "CAR_BuildFull": {
+          "calls": 1,
+          "sum_ms": 3.3541000000000003,
+          "self_ms": 3.3541000000000003,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 19300,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorQueueCovered": {
+          "calls": 1046,
+          "sum_ms": 5.457,
+          "self_ms": 2.7107,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 8368,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorInvoke": {
+          "calls": 16,
+          "sum_ms": 48.7561,
+          "self_ms": 1.8582,
+          "own_cycles": null,
+          "copied": 1152,
+          "cleared": 578368,
+          "compared": 1344,
+          "allocated": 0
+        },
+        "DropActorFence": {
+          "calls": 816,
+          "sum_ms": 12.2812,
+          "self_ms": 1.2571,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "CAR_Current": {
+          "calls": 176,
+          "sum_ms": 12.729700000000001,
+          "self_ms": 1.1248,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropScope": {
+          "calls": 864,
+          "sum_ms": 11.670300000000001,
+          "self_ms": 0.9419000000000001,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 2267520,
+          "allocated": 0
+        },
+        "DropFence": {
+          "calls": 608,
+          "sum_ms": 14.657900000000001,
+          "self_ms": 0.4773,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropModelCurrent": {
+          "calls": 64,
+          "sum_ms": 4.484500000000001,
+          "self_ms": 0.1953,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 12288,
+          "allocated": 0
+        },
+        "CAR_Build": {
+          "calls": 17,
+          "sum_ms": 6.1921,
+          "self_ms": 0.13240000000000002,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorFinalize": {
+          "calls": 16,
+          "sum_ms": 2.6998,
+          "self_ms": 0.0848,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropReadRegistration": {
+          "calls": 16,
+          "sum_ms": 15.609300000000001,
+          "self_ms": 0.08220000000000001,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropResolveModel": {
+          "calls": 16,
+          "sum_ms": 15.644200000000001,
+          "self_ms": 0.0349,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        }
+      },
+      "metrics": {
+        "drop_actor_body_bytes": [
+          1062,
+          3321936,
+          0
+        ],
+        "drop_actor_native_read": [
+          816,
+          816,
+          0
+        ],
+        "drop_actor_record_bytes": [
+          1062,
+          15437232,
+          0
+        ],
+        "drop_game_item": [
+          16,
+          16,
+          0
+        ],
+        "drop_owner_shared": [
+          352,
+          352,
+          0
+        ],
+        "drop_queue_complete_slots": [
+          1046,
+          103440,
+          0
+        ],
+        "gs_cohort_spawn": [
+          25302,
+          25302,
+          0
+        ],
+        "drop_item_native_read": [
+          352,
+          352,
+          0
+        ],
+        "drop_registered_native": [
+          192,
+          192,
+          0
+        ],
+        "drop_root_first": [
+          1033,
+          1033,
+          0
+        ],
+        "drop_root_reuse": [
+          7649,
+          7649,
+          0
+        ],
+        "drop_scope_registered": [
+          192,
+          192,
+          0
+        ],
+        "snd_catalog_compared": [
+          22,
+          1160852,
+          0
+        ],
+        "snd_catalog_decoded": [
+          22,
+          13445520,
+          0
+        ],
+        "snd_catalog_requests": [
+          22,
+          22,
+          0
+        ],
+        "snd_catalog_tables": [
+          22,
+          132,
+          0
+        ],
+        "snd_catalog_wavs": [
+          22,
+          119,
+          0
+        ],
+        "drop_session_ack": [
+          16,
+          16,
+          0
+        ],
+        "drop_vm_ack": [
+          16,
+          16,
+          0
+        ],
+        "gs_anim_face": [
+          32,
+          32,
+          0
+        ],
+        "gs_anim_other": [
+          208,
+          208,
+          0
+        ],
+        "gs_arm_flow": [
+          202,
+          202,
+          0
+        ],
+        "gs_arm_jz": [
+          1258,
+          1258,
+          0
+        ],
+        "gs_arm_set": [
+          568,
+          568,
+          0
+        ],
+        "gs_arm_skip": [
+          320,
+          320,
+          0
+        ],
+        "gs_child_face": [
+          80,
+          80,
+          0
+        ],
+        "gs_child_other": [
+          24,
+          24,
+          0
+        ],
+        "gs_local_next": [
+          3751,
+          3751,
+          0
+        ],
+        "gs_next_flow": [
+          202,
+          202,
+          0
+        ],
+        "gs_next_jz": [
+          1258,
+          1258,
+          0
+        ],
+        "gs_next_set": [
+          568,
+          568,
+          0
+        ],
+        "gs_next_skip": [
+          320,
+          320,
+          0
+        ],
+        "gs_op_atom": [
+          244,
+          244,
+          0
+        ],
+        "gs_op_ctl": [
+          206,
+          206,
+          0
+        ],
+        "gs_op_jz": [
+          1310,
+          1310,
+          0
+        ],
+        "gs_op_set": [
+          772,
+          772,
+          0
+        ],
+        "gs_operand_a": [
+          2980,
+          2980,
+          0
+        ],
+        "gs_operand_argument": [
+          388,
+          388,
+          0
+        ],
+        "gs_operand_b": [
+          2469,
+          2469,
+          0
+        ],
+        "gs_operand_direct": [
+          5919,
+          5919,
+          0
+        ],
+        "gs_operand_receiver": [
+          82,
+          82,
+          0
+        ],
+        "gs_operand_tried": [
+          9602,
+          9602,
+          0
+        ],
+        "gs_operand_var": [
+          4316,
+          4316,
+          0
+        ],
+        "gs_root_atom": [
+          5007,
+          5007,
+          0
+        ],
+        "gs_root_direct": [
+          4922,
+          4922,
+          0
+        ],
+        "gs_step_fetch": [
+          4678,
+          4678,
+          0
+        ],
+        "gs_step_loop": [
+          412,
+          412,
+          0
+        ],
+        "gs_step_resume": [
+          100,
+          100,
+          0
+        ],
+        "gs_step_return": [
+          246,
+          246,
+          0
+        ],
+        "gs_step_skip": [
+          321,
+          321,
+          0
+        ],
+        "gs_stmt_face": [
+          2609,
+          2609,
+          0
+        ],
+        "gs_stmt_other": [
+          1300,
+          1300,
+          0
+        ],
+        "gs_stmt_quad": [
+          222,
+          222,
+          0
+        ],
+        "gs_stmt_shared": [
+          656,
+          656,
+          0
+        ],
+        "gs_stmt_util": [
+          970,
+          970,
+          0
+        ],
+        "gs_tail_jz": [
+          1258,
+          1258,
+          0
+        ],
+        "gs_tail_set": [
+          568,
+          568,
+          0
+        ],
+        "gs_wake_other": [
+          55,
+          55,
+          0
+        ]
+      },
+      "files": {
+        "WolfSP.exe": "75b4b91e919b65a60ecaa2c35ebd85bc025f873e4ac0a4ba8ef843586070e446",
+        "cgamex86.dll": "78d5feb47d95d7a99fbc6e23e2f1b6fa8f6b2d92663354dcd18ee2f6a3fd0e67",
+        "qagamex86.dll": "6c35c573254a474abe8a04f9ff1248cae918355ba797558211a07bcb9d0bd27f",
+        "uix86.dll": "721fb95aab94c75240e2b8af6bff615215ffbba8b615ccfa31fefeccd4cc3afa"
+      },
+      "profile": {
+        "bytes": 6239274,
+        "sha256": "e817e232742652e6bbc5725c87c8eef41b92c27ce6084a9d2165069fa78d580c"
+      },
+      "console": {
+        "bytes": 212254,
+        "sha256": "204ab31c126a6b024413eb9fad38b7a5115ca036ca7c31fadfbfc45cad2556d5"
+      }
+    },
+    {
+      "matrix": 713,
+      "source": "f4df080e767f1491c54eefb2a3ef206ab28dae31",
+      "trial": "damage-32-00",
+      "tick": 4100,
+      "state": "2b69b00e",
+      "ticks_ms": {
+        "n": 1,
+        "mean": 592.0745000000001,
+        "max": 592.0745000000001,
+        "sum": 592.0745000000001,
+        "p50": 592.0745000000001,
+        "p95": 592.0745000000001,
+        "p99": 592.0745000000001,
+        "p999": 592.0745000000001
+      },
+      "cycles": {
+        "n": 1,
+        "mean": 1195031121.0,
+        "max": 1195031121,
+        "sum": 1195031121,
+        "p50": 1195031121,
+        "p95": 1195031121,
+        "p99": 1195031121,
+        "p999": 1195031121
+      },
+      "functions": {
+        "FS_Cod1AliasTables": {
+          "calls": 38,
+          "sum_ms": 31.1715,
+          "self_ms": 31.1715,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorScope": {
+          "calls": 3140,
+          "sum_ms": 44.603500000000004,
+          "self_ms": 24.509700000000002,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 150044,
+          "allocated": 0
+        },
+        "CAR_CacheMatches": {
+          "calls": 384,
+          "sum_ms": 20.0517,
+          "self_ms": 20.0517,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropBody": {
+          "calls": 36174,
+          "sum_ms": 12.821900000000001,
+          "self_ms": 12.821900000000001,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 4340880,
+          "allocated": 0
+        },
+        "FS_Cod1AliasWaves": {
+          "calls": 38,
+          "sum_ms": 11.799000000000001,
+          "self_ms": 11.799000000000001,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorQueueCovered": {
+          "calls": 2084,
+          "sum_ms": 20.0938,
+          "self_ms": 9.1975,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 16672,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorInvoke": {
+          "calls": 32,
+          "sum_ms": 106.5429,
+          "self_ms": 4.1241,
+          "own_cycles": null,
+          "copied": 2304,
+          "cleared": 1156736,
+          "compared": 2688,
+          "allocated": 0
+        },
+        "CAR_BuildFull": {
+          "calls": 1,
+          "sum_ms": 3.5465,
+          "self_ms": 3.5465,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 19300,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorFence": {
+          "calls": 1632,
+          "sum_ms": 29.7191,
+          "self_ms": 2.3817,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropScope": {
+          "calls": 1728,
+          "sum_ms": 26.810000000000002,
+          "self_ms": 1.6289,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 4535040,
+          "allocated": 0
+        },
+        "CAR_Current": {
+          "calls": 352,
+          "sum_ms": 19.8652,
+          "self_ms": 1.5058,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropFence": {
+          "calls": 1216,
+          "sum_ms": 32.388400000000004,
+          "self_ms": 0.7964,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropModelCurrent": {
+          "calls": 128,
+          "sum_ms": 10.9497,
+          "self_ms": 0.3512,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 24576,
+          "allocated": 0
+        },
+        "CAR_Build": {
+          "calls": 33,
+          "sum_ms": 9.0763,
+          "self_ms": 0.28300000000000003,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorFinalize": {
+          "calls": 32,
+          "sum_ms": 6.408600000000001,
+          "self_ms": 0.1816,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropReadRegistration": {
+          "calls": 32,
+          "sum_ms": 27.281200000000002,
+          "self_ms": 0.171,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropResolveModel": {
+          "calls": 32,
+          "sum_ms": 27.349700000000002,
+          "self_ms": 0.0685,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        }
+      },
+      "metrics": {
+        "drop_actor_body_bytes": [
+          2116,
+          6618848,
+          0
+        ],
+        "drop_actor_native_read": [
+          1632,
+          1632,
+          0
+        ],
+        "drop_actor_record_bytes": [
+          2116,
+          30758176,
+          0
+        ],
+        "drop_game_item": [
+          32,
+          32,
+          0
+        ],
+        "drop_owner_shared": [
+          704,
+          704,
+          0
+        ],
+        "drop_queue_complete_slots": [
+          2084,
+          265882,
+          0
+        ],
+        "gs_cohort_spawn": [
+          52313,
+          52313,
+          0
+        ],
+        "drop_item_native_read": [
+          704,
+          704,
+          0
+        ],
+        "drop_registered_native": [
+          384,
+          384,
+          0
+        ],
+        "drop_root_first": [
+          2071,
+          2071,
+          0
+        ],
+        "drop_root_reuse": [
+          32007,
+          32007,
+          0
+        ],
+        "drop_scope_registered": [
+          384,
+          384,
+          0
+        ],
+        "snd_catalog_compared": [
+          38,
+          2005108,
+          0
+        ],
+        "snd_catalog_decoded": [
+          38,
+          23224080,
+          0
+        ],
+        "snd_catalog_requests": [
+          38,
+          38,
+          0
+        ],
+        "snd_catalog_tables": [
+          38,
+          228,
+          0
+        ],
+        "snd_catalog_wavs": [
+          38,
+          231,
+          0
+        ],
+        "drop_session_ack": [
+          32,
+          32,
+          0
+        ],
+        "drop_vm_ack": [
+          32,
+          32,
+          0
+        ],
+        "gs_anim_face": [
+          64,
+          64,
+          0
+        ],
+        "gs_anim_other": [
+          416,
+          416,
+          0
+        ],
+        "gs_arm_flow": [
+          406,
+          406,
+          0
+        ],
+        "gs_arm_jz": [
+          2571,
+          2571,
+          0
+        ],
+        "gs_arm_set": [
+          1146,
+          1146,
+          0
+        ],
+        "gs_arm_skip": [
+          640,
+          640,
+          0
+        ],
+        "gs_child_face": [
+          160,
+          160,
+          0
+        ],
+        "gs_child_other": [
+          58,
+          58,
+          0
+        ],
+        "gs_local_next": [
+          7613,
+          7613,
+          0
+        ],
+        "gs_next_flow": [
+          406,
+          406,
+          0
+        ],
+        "gs_next_jz": [
+          2571,
+          2571,
+          0
+        ],
+        "gs_next_set": [
+          1146,
+          1146,
+          0
+        ],
+        "gs_next_skip": [
+          640,
+          640,
+          0
+        ],
+        "gs_op_atom": [
+          493,
+          493,
+          0
+        ],
+        "gs_op_ctl": [
+          419,
+          419,
+          0
+        ],
+        "gs_op_jz": [
+          2680,
+          2680,
+          0
+        ],
+        "gs_op_set": [
+          1589,
+          1589,
+          0
+        ],
+        "gs_operand_a": [
+          6144,
+          6144,
+          0
+        ],
+        "gs_operand_argument": [
+          841,
+          841,
+          0
+        ],
+        "gs_operand_b": [
+          5157,
+          5157,
+          0
+        ],
+        "gs_operand_direct": [
+          12317,
+          12317,
+          0
+        ],
+        "gs_operand_receiver": [
+          175,
+          175,
+          0
+        ],
+        "gs_operand_tried": [
+          19815,
+          19815,
+          0
+        ],
+        "gs_operand_var": [
+          8985,
+          8985,
+          0
+        ],
+        "gs_root_atom": [
+          10145,
+          10145,
+          0
+        ],
+        "gs_root_direct": [
+          9971,
+          9971,
+          0
+        ],
+        "gs_step_fetch": [
+          9541,
+          9541,
+          0
+        ],
+        "gs_step_loop": [
+          867,
+          867,
+          0
+        ],
+        "gs_step_resume": [
+          205,
+          205,
+          0
+        ],
+        "gs_step_return": [
+          486,
+          486,
+          0
+        ],
+        "gs_step_skip": [
+          641,
+          641,
+          0
+        ],
+        "gs_stmt_face": [
+          5350,
+          5350,
+          0
+        ],
+        "gs_stmt_other": [
+          2694,
+          2694,
+          0
+        ],
+        "gs_stmt_quad": [
+          447,
+          447,
+          0
+        ],
+        "gs_stmt_shared": [
+          1312,
+          1312,
+          0
+        ],
+        "gs_stmt_util": [
+          1937,
+          1937,
+          0
+        ],
+        "gs_tail_jz": [
+          2571,
+          2571,
+          0
+        ],
+        "gs_tail_set": [
+          1146,
+          1146,
+          0
+        ],
+        "gs_wake_other": [
+          103,
+          103,
+          0
+        ]
+      },
+      "files": {
+        "WolfSP.exe": "75b4b91e919b65a60ecaa2c35ebd85bc025f873e4ac0a4ba8ef843586070e446",
+        "cgamex86.dll": "78d5feb47d95d7a99fbc6e23e2f1b6fa8f6b2d92663354dcd18ee2f6a3fd0e67",
+        "qagamex86.dll": "6c35c573254a474abe8a04f9ff1248cae918355ba797558211a07bcb9d0bd27f",
+        "uix86.dll": "721fb95aab94c75240e2b8af6bff615215ffbba8b615ccfa31fefeccd4cc3afa"
+      },
+      "profile": {
+        "bytes": 6182934,
+        "sha256": "053b2bece2582fa478c296b74b407f3fa45423bc84808ee95c9ccaa767349714"
+      },
+      "console": {
+        "bytes": 229201,
+        "sha256": "1f9fcc1fe0bf8739525acaea73b103a85ec0203ed66f8db371c26fc115322357"
+      }
+    },
+    {
+      "matrix": 714,
+      "source": "116f4f80044bcb1bb5448d795eddab4529ee0945",
+      "trial": "damage-04-00",
+      "tick": 4100,
+      "state": "45d1825e",
+      "ticks_ms": {
+        "n": 1,
+        "mean": 76.4277,
+        "max": 76.4277,
+        "sum": 76.4277,
+        "p50": 76.4277,
+        "p95": 76.4277,
+        "p99": 76.4277,
+        "p999": 76.4277
+      },
+      "cycles": {
+        "n": 1,
+        "mean": 166531940.0,
+        "max": 166531940,
+        "sum": 166531940,
+        "p50": 166531940,
+        "p95": 166531940,
+        "p99": 166531940,
+        "p999": 166531940
+      },
+      "functions": {
+        "FS_Cod1AliasTables": {
+          "calls": 8,
+          "sum_ms": 6.5871,
+          "self_ms": 6.5871,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "CAR_BuildFull": {
+          "calls": 1,
+          "sum_ms": 4.4175,
+          "self_ms": 4.4175,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 19300,
+          "compared": 0,
+          "allocated": 0
+        },
+        "CAR_CacheMatches": {
+          "calls": 48,
+          "sum_ms": 2.668,
+          "self_ms": 2.668,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "FS_Cod1AliasWaves": {
+          "calls": 8,
+          "sum_ms": 2.3776,
+          "self_ms": 2.3776,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorScope": {
+          "calls": 392,
+          "sum_ms": 2.3915,
+          "self_ms": 2.0443000000000002,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 18720,
+          "allocated": 0
+        },
+        "CAR_Current": {
+          "calls": 44,
+          "sum_ms": 7.7869,
+          "self_ms": 1.2872000000000001,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorInvoke": {
+          "calls": 4,
+          "sum_ms": 15.431600000000001,
+          "self_ms": 0.5171,
+          "own_cycles": null,
+          "copied": 288,
+          "cleared": 144784,
+          "compared": 336,
+          "allocated": 0
+        },
+        "DropActorFence": {
+          "calls": 204,
+          "sum_ms": 2.3008,
+          "self_ms": 0.4424,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropBody": {
+          "calls": 478,
+          "sum_ms": 0.2715,
+          "self_ms": 0.2715,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 57360,
+          "allocated": 0
+        },
+        "DropActorQueueCovered": {
+          "calls": 160,
+          "sum_ms": 0.3472,
+          "self_ms": 0.1835,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 1280,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropScope": {
+          "calls": 216,
+          "sum_ms": 2.2781000000000002,
+          "self_ms": 0.17880000000000001,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 566880,
+          "allocated": 0
+        },
+        "DropFence": {
+          "calls": 152,
+          "sum_ms": 3.0219,
+          "self_ms": 0.152,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "CAR_Build": {
+          "calls": 5,
+          "sum_ms": 5.2118,
+          "self_ms": 0.12710000000000002,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropReadRegistration": {
+          "calls": 4,
+          "sum_ms": 8.779200000000001,
+          "self_ms": 0.042100000000000005,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropModelCurrent": {
+          "calls": 16,
+          "sum_ms": 0.7855000000000001,
+          "self_ms": 0.0413,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 3072,
+          "allocated": 0
+        },
+        "DropActorFinalize": {
+          "calls": 4,
+          "sum_ms": 0.4304,
+          "self_ms": 0.035300000000000005,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropResolveModel": {
+          "calls": 4,
+          "sum_ms": 8.7901,
+          "self_ms": 0.0109,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        }
+      },
+      "metrics": {
+        "drop_actor_body_bytes": [
+          264,
+          825792,
+          0
+        ],
+        "drop_actor_native_read": [
+          204,
+          204,
+          0
+        ],
+        "drop_actor_record_bytes": [
+          264,
+          3837504,
+          0
+        ],
+        "drop_game_item": [
+          4,
+          4,
+          0
+        ],
+        "drop_owner_shared": [
+          88,
+          88,
+          0
+        ],
+        "drop_queue_complete_slots": [
+          160,
+          12909,
+          0
+        ],
+        "gs_cohort_spawn": [
+          6380,
+          6380,
+          0
+        ],
+        "drop_item_native_read": [
+          88,
+          88,
+          0
+        ],
+        "drop_registered_native": [
+          48,
+          48,
+          0
+        ],
+        "drop_root_first": [
+          157,
+          157,
+          0
+        ],
+        "drop_root_reuse": [
+          227,
+          227,
+          0
+        ],
+        "drop_scope_registered": [
+          48,
+          48,
+          0
+        ],
+        "snd_catalog_compared": [
+          8,
+          422128,
+          0
+        ],
+        "snd_catalog_decoded": [
+          8,
+          4889280,
+          0
+        ],
+        "snd_catalog_requests": [
+          8,
+          8,
+          0
+        ],
+        "snd_catalog_tables": [
+          8,
+          48,
+          0
+        ],
+        "snd_catalog_wavs": [
+          8,
+          33,
+          0
+        ],
+        "drop_session_ack": [
+          4,
+          4,
+          0
+        ],
+        "drop_vm_ack": [
+          4,
+          4,
+          0
+        ],
+        "gs_anim_face": [
+          8,
+          8,
+          0
+        ],
+        "gs_anim_other": [
+          52,
+          52,
+          0
+        ],
+        "gs_arm_flow": [
+          50,
+          50,
+          0
+        ],
+        "gs_arm_jz": [
+          316,
+          316,
+          0
+        ],
+        "gs_arm_set": [
+          142,
+          142,
+          0
+        ],
+        "gs_arm_skip": [
+          80,
+          80,
+          0
+        ],
+        "gs_child_face": [
+          20,
+          20,
+          0
+        ],
+        "gs_child_other": [
+          6,
+          6,
+          0
+        ],
+        "gs_local_next": [
+          946,
+          946,
+          0
+        ],
+        "gs_next_flow": [
+          50,
+          50,
+          0
+        ],
+        "gs_next_jz": [
+          316,
+          316,
+          0
+        ],
+        "gs_next_set": [
+          142,
+          142,
+          0
+        ],
+        "gs_next_skip": [
+          80,
+          80,
+          0
+        ],
+        "gs_op_atom": [
+          61,
+          61,
+          0
+        ],
+        "gs_op_ctl": [
+          51,
+          51,
+          0
+        ],
+        "gs_op_jz": [
+          329,
+          329,
+          0
+        ],
+        "gs_op_set": [
+          193,
+          193,
+          0
+        ],
+        "gs_operand_a": [
+          756,
+          756,
+          0
+        ],
+        "gs_operand_argument": [
+          97,
+          97,
+          0
+        ],
+        "gs_operand_b": [
+          627,
+          627,
+          0
+        ],
+        "gs_operand_direct": [
+          1500,
+          1500,
+          0
+        ],
+        "gs_operand_receiver": [
+          20,
+          20,
+          0
+        ],
+        "gs_operand_tried": [
+          2430,
+          2430,
+          0
+        ],
+        "gs_operand_var": [
+          1100,
+          1100,
+          0
+        ],
+        "gs_root_atom": [
+          1266,
+          1266,
+          0
+        ],
+        "gs_root_direct": [
+          1244,
+          1244,
+          0
+        ],
+        "gs_step_fetch": [
+          1179,
+          1179,
+          0
+        ],
+        "gs_step_loop": [
+          107,
+          107,
+          0
+        ],
+        "gs_step_resume": [
+          25,
+          25,
+          0
+        ],
+        "gs_step_return": [
+          64,
+          64,
+          0
+        ],
+        "gs_step_skip": [
+          81,
+          81,
+          0
+        ],
+        "gs_stmt_face": [
+          662,
+          662,
+          0
+        ],
+        "gs_stmt_other": [
+          332,
+          332,
+          0
+        ],
+        "gs_stmt_quad": [
+          56,
+          56,
+          0
+        ],
+        "gs_stmt_shared": [
+          164,
+          164,
+          0
+        ],
+        "gs_stmt_util": [
+          242,
+          242,
+          0
+        ],
+        "gs_tail_jz": [
+          316,
+          316,
+          0
+        ],
+        "gs_tail_set": [
+          142,
+          142,
+          0
+        ],
+        "gs_wake_other": [
+          17,
+          17,
+          0
+        ]
+      },
+      "files": {
+        "WolfSP.exe": "1d166037f174a235beaf0168274e52eb28e73d2759ab96d3802f5e8bc7f5ca23",
+        "cgamex86.dll": "b349e4fc4c3dfd70b7911fe8cc4e5ae874b53fd2576203bc8a3828f3b35b618a",
+        "qagamex86.dll": "f662b44453aad3784436a30117b487ab26b75e59090299c26459f952548f498a",
+        "uix86.dll": "721fb95aab94c75240e2b8af6bff615215ffbba8b615ccfa31fefeccd4cc3afa"
+      },
+      "profile": {
+        "bytes": 7023910,
+        "sha256": "ed303f0295dc7305422c0897e5aebc0e9b93f3abe9273866e8aff3b31c775235"
+      },
+      "console": {
+        "bytes": 199375,
+        "sha256": "abdc73ecba4687d5f2a4f5c5ffbe992febe21ab0c54b2b2d001a2cc2466f9981"
+      }
+    },
+    {
+      "matrix": 714,
+      "source": "116f4f80044bcb1bb5448d795eddab4529ee0945",
+      "trial": "damage-16-00",
+      "tick": 4100,
+      "state": "50f2fc8f",
+      "ticks_ms": {
+        "n": 1,
+        "mean": 233.85590000000002,
+        "max": 233.85590000000002,
+        "sum": 233.85590000000002,
+        "p50": 233.85590000000002,
+        "p95": 233.85590000000002,
+        "p99": 233.85590000000002,
+        "p999": 233.85590000000002
+      },
+      "cycles": {
+        "n": 1,
+        "mean": 502325609.0,
+        "max": 502325609,
+        "sum": 502325609,
+        "p50": 502325609,
+        "p95": 502325609,
+        "p99": 502325609,
+        "p999": 502325609
+      },
+      "functions": {
+        "FS_Cod1AliasTables": {
+          "calls": 22,
+          "sum_ms": 14.0531,
+          "self_ms": 14.0531,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorScope": {
+          "calls": 1574,
+          "sum_ms": 13.1837,
+          "self_ms": 9.771700000000001,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 75306,
+          "allocated": 0
+        },
+        "CAR_CacheMatches": {
+          "calls": 192,
+          "sum_ms": 9.105500000000001,
+          "self_ms": 9.105500000000001,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "FS_Cod1AliasWaves": {
+          "calls": 22,
+          "sum_ms": 6.524500000000001,
+          "self_ms": 6.524500000000001,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "CAR_BuildFull": {
+          "calls": 1,
+          "sum_ms": 3.1461,
+          "self_ms": 3.1461,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 19300,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropBody": {
+          "calls": 6106,
+          "sum_ms": 2.4565,
+          "self_ms": 2.4565,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 732720,
+          "allocated": 0
+        },
+        "DropActorQueueCovered": {
+          "calls": 646,
+          "sum_ms": 3.4120000000000004,
+          "self_ms": 1.5626,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 5168,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorInvoke": {
+          "calls": 16,
+          "sum_ms": 41.769800000000004,
+          "self_ms": 1.4679,
+          "own_cycles": null,
+          "copied": 1152,
+          "cleared": 579136,
+          "compared": 1344,
+          "allocated": 0
+        },
+        "CAR_Current": {
+          "calls": 176,
+          "sum_ms": 11.043800000000001,
+          "self_ms": 1.0947,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorFence": {
+          "calls": 816,
+          "sum_ms": 9.7805,
+          "self_ms": 1.0144,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropScope": {
+          "calls": 864,
+          "sum_ms": 9.701600000000001,
+          "self_ms": 0.7467,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 2267520,
+          "allocated": 0
+        },
+        "DropFence": {
+          "calls": 608,
+          "sum_ms": 12.097800000000001,
+          "self_ms": 0.3753,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropModelCurrent": {
+          "calls": 64,
+          "sum_ms": 4.3238,
+          "self_ms": 0.1826,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 12288,
+          "allocated": 0
+        },
+        "CAR_Build": {
+          "calls": 17,
+          "sum_ms": 5.5566,
+          "self_ms": 0.1013,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorFinalize": {
+          "calls": 16,
+          "sum_ms": 1.7212,
+          "self_ms": 0.0772,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropReadRegistration": {
+          "calls": 16,
+          "sum_ms": 13.2451,
+          "self_ms": 0.06810000000000001,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropResolveModel": {
+          "calls": 16,
+          "sum_ms": 13.2729,
+          "self_ms": 0.027800000000000002,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        }
+      },
+      "metrics": {
+        "drop_actor_body_bytes": [
+          1062,
+          3321936,
+          0
+        ],
+        "drop_actor_native_read": [
+          816,
+          816,
+          0
+        ],
+        "drop_actor_record_bytes": [
+          1062,
+          15437232,
+          0
+        ],
+        "drop_game_item": [
+          16,
+          16,
+          0
+        ],
+        "drop_owner_shared": [
+          352,
+          352,
+          0
+        ],
+        "drop_queue_complete_slots": [
+          646,
+          63965,
+          0
+        ],
+        "gs_cohort_spawn": [
+          25302,
+          25302,
+          0
+        ],
+        "drop_item_native_read": [
+          352,
+          352,
+          0
+        ],
+        "drop_registered_native": [
+          192,
+          192,
+          0
+        ],
+        "drop_root_first": [
+          643,
+          643,
+          0
+        ],
+        "drop_root_reuse": [
+          4799,
+          4799,
+          0
+        ],
+        "drop_scope_registered": [
+          192,
+          192,
+          0
+        ],
+        "snd_catalog_compared": [
+          22,
+          1160852,
+          0
+        ],
+        "snd_catalog_decoded": [
+          22,
+          13445520,
+          0
+        ],
+        "snd_catalog_requests": [
+          22,
+          22,
+          0
+        ],
+        "snd_catalog_tables": [
+          22,
+          132,
+          0
+        ],
+        "snd_catalog_wavs": [
+          22,
+          119,
+          0
+        ],
+        "drop_session_ack": [
+          16,
+          16,
+          0
+        ],
+        "drop_vm_ack": [
+          16,
+          16,
+          0
+        ],
+        "gs_anim_face": [
+          32,
+          32,
+          0
+        ],
+        "gs_anim_other": [
+          208,
+          208,
+          0
+        ],
+        "gs_arm_flow": [
+          202,
+          202,
+          0
+        ],
+        "gs_arm_jz": [
+          1258,
+          1258,
+          0
+        ],
+        "gs_arm_set": [
+          568,
+          568,
+          0
+        ],
+        "gs_arm_skip": [
+          320,
+          320,
+          0
+        ],
+        "gs_child_face": [
+          80,
+          80,
+          0
+        ],
+        "gs_child_other": [
+          24,
+          24,
+          0
+        ],
+        "gs_local_next": [
+          3751,
+          3751,
+          0
+        ],
+        "gs_next_flow": [
+          202,
+          202,
+          0
+        ],
+        "gs_next_jz": [
+          1258,
+          1258,
+          0
+        ],
+        "gs_next_set": [
+          568,
+          568,
+          0
+        ],
+        "gs_next_skip": [
+          320,
+          320,
+          0
+        ],
+        "gs_op_atom": [
+          244,
+          244,
+          0
+        ],
+        "gs_op_ctl": [
+          206,
+          206,
+          0
+        ],
+        "gs_op_jz": [
+          1310,
+          1310,
+          0
+        ],
+        "gs_op_set": [
+          772,
+          772,
+          0
+        ],
+        "gs_operand_a": [
+          2980,
+          2980,
+          0
+        ],
+        "gs_operand_argument": [
+          388,
+          388,
+          0
+        ],
+        "gs_operand_b": [
+          2469,
+          2469,
+          0
+        ],
+        "gs_operand_direct": [
+          5919,
+          5919,
+          0
+        ],
+        "gs_operand_receiver": [
+          82,
+          82,
+          0
+        ],
+        "gs_operand_tried": [
+          9602,
+          9602,
+          0
+        ],
+        "gs_operand_var": [
+          4316,
+          4316,
+          0
+        ],
+        "gs_root_atom": [
+          5007,
+          5007,
+          0
+        ],
+        "gs_root_direct": [
+          4922,
+          4922,
+          0
+        ],
+        "gs_step_fetch": [
+          4678,
+          4678,
+          0
+        ],
+        "gs_step_loop": [
+          412,
+          412,
+          0
+        ],
+        "gs_step_resume": [
+          100,
+          100,
+          0
+        ],
+        "gs_step_return": [
+          246,
+          246,
+          0
+        ],
+        "gs_step_skip": [
+          321,
+          321,
+          0
+        ],
+        "gs_stmt_face": [
+          2609,
+          2609,
+          0
+        ],
+        "gs_stmt_other": [
+          1300,
+          1300,
+          0
+        ],
+        "gs_stmt_quad": [
+          222,
+          222,
+          0
+        ],
+        "gs_stmt_shared": [
+          656,
+          656,
+          0
+        ],
+        "gs_stmt_util": [
+          970,
+          970,
+          0
+        ],
+        "gs_tail_jz": [
+          1258,
+          1258,
+          0
+        ],
+        "gs_tail_set": [
+          568,
+          568,
+          0
+        ],
+        "gs_wake_other": [
+          55,
+          55,
+          0
+        ]
+      },
+      "files": {
+        "WolfSP.exe": "1d166037f174a235beaf0168274e52eb28e73d2759ab96d3802f5e8bc7f5ca23",
+        "cgamex86.dll": "b349e4fc4c3dfd70b7911fe8cc4e5ae874b53fd2576203bc8a3828f3b35b618a",
+        "qagamex86.dll": "f662b44453aad3784436a30117b487ab26b75e59090299c26459f952548f498a",
+        "uix86.dll": "721fb95aab94c75240e2b8af6bff615215ffbba8b615ccfa31fefeccd4cc3afa"
+      },
+      "profile": {
+        "bytes": 6301254,
+        "sha256": "7573cc8cfea934d4c0920d7a90852bed8d280830867d1180a86d8ccbc2fc34ea"
+      },
+      "console": {
+        "bytes": 212261,
+        "sha256": "2149be31fda6bb3749d0b1bd1588b4cb833580507f581067173d043de4761de9"
+      }
+    },
+    {
+      "matrix": 714,
+      "source": "116f4f80044bcb1bb5448d795eddab4529ee0945",
+      "trial": "damage-32-00",
+      "tick": 4100,
+      "state": "2b69b00e",
+      "ticks_ms": {
+        "n": 1,
+        "mean": 462.1539,
+        "max": 462.1539,
+        "sum": 462.1539,
+        "p50": 462.1539,
+        "p95": 462.1539,
+        "p99": 462.1539,
+        "p999": 462.1539
+      },
+      "cycles": {
+        "n": 1,
+        "mean": 1000467012.0,
+        "max": 1000467012,
+        "sum": 1000467012,
+        "p50": 1000467012,
+        "p95": 1000467012,
+        "p99": 1000467012,
+        "p999": 1000467012
+      },
+      "functions": {
+        "FS_Cod1AliasTables": {
+          "calls": 38,
+          "sum_ms": 23.7207,
+          "self_ms": 23.7207,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorScope": {
+          "calls": 3140,
+          "sum_ms": 30.9005,
+          "self_ms": 19.691300000000002,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 150044,
+          "allocated": 0
+        },
+        "CAR_CacheMatches": {
+          "calls": 384,
+          "sum_ms": 17.7758,
+          "self_ms": 17.7758,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "FS_Cod1AliasWaves": {
+          "calls": 38,
+          "sum_ms": 9.8741,
+          "self_ms": 9.8741,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropBody": {
+          "calls": 23294,
+          "sum_ms": 7.770300000000001,
+          "self_ms": 7.770300000000001,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 2795280,
+          "allocated": 0
+        },
+        "DropActorQueueCovered": {
+          "calls": 1284,
+          "sum_ms": 11.209200000000001,
+          "self_ms": 5.3009,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 10272,
+          "compared": 0,
+          "allocated": 0
+        },
+        "CAR_BuildFull": {
+          "calls": 1,
+          "sum_ms": 4.3084,
+          "self_ms": 4.3084,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 19300,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorInvoke": {
+          "calls": 32,
+          "sum_ms": 84.2104,
+          "self_ms": 3.2182,
+          "own_cycles": null,
+          "copied": 2304,
+          "cleared": 1158272,
+          "compared": 2688,
+          "allocated": 0
+        },
+        "DropActorFence": {
+          "calls": 1632,
+          "sum_ms": 21.0529,
+          "self_ms": 1.9493,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "CAR_Current": {
+          "calls": 352,
+          "sum_ms": 19.2027,
+          "self_ms": 1.7185000000000001,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropScope": {
+          "calls": 1728,
+          "sum_ms": 19.7299,
+          "self_ms": 1.5902,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 4535040,
+          "allocated": 0
+        },
+        "DropFence": {
+          "calls": 1216,
+          "sum_ms": 24.346400000000003,
+          "self_ms": 0.6874,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "CAR_Build": {
+          "calls": 33,
+          "sum_ms": 9.1914,
+          "self_ms": 0.2619,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropModelCurrent": {
+          "calls": 128,
+          "sum_ms": 6.9941,
+          "self_ms": 0.2594,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 24576,
+          "allocated": 0
+        },
+        "DropReadRegistration": {
+          "calls": 32,
+          "sum_ms": 24.748900000000003,
+          "self_ms": 0.1423,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorFinalize": {
+          "calls": 32,
+          "sum_ms": 3.8124000000000002,
+          "self_ms": 0.133,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropResolveModel": {
+          "calls": 32,
+          "sum_ms": 24.802200000000003,
+          "self_ms": 0.0533,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        }
+      },
+      "metrics": {
+        "drop_actor_body_bytes": [
+          2116,
+          6618848,
+          0
+        ],
+        "drop_actor_native_read": [
+          1632,
+          1632,
+          0
+        ],
+        "drop_actor_record_bytes": [
+          2116,
+          30758176,
+          0
+        ],
+        "drop_game_item": [
+          32,
+          32,
+          0
+        ],
+        "drop_owner_shared": [
+          704,
+          704,
+          0
+        ],
+        "drop_queue_complete_slots": [
+          1284,
+          164042,
+          0
+        ],
+        "gs_cohort_spawn": [
+          52313,
+          52313,
+          0
+        ],
+        "drop_item_native_read": [
+          704,
+          704,
+          0
+        ],
+        "drop_registered_native": [
+          384,
+          384,
+          0
+        ],
+        "drop_root_first": [
+          1281,
+          1281,
+          0
+        ],
+        "drop_root_reuse": [
+          19917,
+          19917,
+          0
+        ],
+        "drop_scope_registered": [
+          384,
+          384,
+          0
+        ],
+        "snd_catalog_compared": [
+          38,
+          2005108,
+          0
+        ],
+        "snd_catalog_decoded": [
+          38,
+          23224080,
+          0
+        ],
+        "snd_catalog_requests": [
+          38,
+          38,
+          0
+        ],
+        "snd_catalog_tables": [
+          38,
+          228,
+          0
+        ],
+        "snd_catalog_wavs": [
+          38,
+          231,
+          0
+        ],
+        "drop_session_ack": [
+          32,
+          32,
+          0
+        ],
+        "drop_vm_ack": [
+          32,
+          32,
+          0
+        ],
+        "gs_anim_face": [
+          64,
+          64,
+          0
+        ],
+        "gs_anim_other": [
+          416,
+          416,
+          0
+        ],
+        "gs_arm_flow": [
+          406,
+          406,
+          0
+        ],
+        "gs_arm_jz": [
+          2571,
+          2571,
+          0
+        ],
+        "gs_arm_set": [
+          1146,
+          1146,
+          0
+        ],
+        "gs_arm_skip": [
+          640,
+          640,
+          0
+        ],
+        "gs_child_face": [
+          160,
+          160,
+          0
+        ],
+        "gs_child_other": [
+          58,
+          58,
+          0
+        ],
+        "gs_local_next": [
+          7613,
+          7613,
+          0
+        ],
+        "gs_next_flow": [
+          406,
+          406,
+          0
+        ],
+        "gs_next_jz": [
+          2571,
+          2571,
+          0
+        ],
+        "gs_next_set": [
+          1146,
+          1146,
+          0
+        ],
+        "gs_next_skip": [
+          640,
+          640,
+          0
+        ],
+        "gs_op_atom": [
+          493,
+          493,
+          0
+        ],
+        "gs_op_ctl": [
+          419,
+          419,
+          0
+        ],
+        "gs_op_jz": [
+          2680,
+          2680,
+          0
+        ],
+        "gs_op_set": [
+          1589,
+          1589,
+          0
+        ],
+        "gs_operand_a": [
+          6144,
+          6144,
+          0
+        ],
+        "gs_operand_argument": [
+          841,
+          841,
+          0
+        ],
+        "gs_operand_b": [
+          5157,
+          5157,
+          0
+        ],
+        "gs_operand_direct": [
+          12317,
+          12317,
+          0
+        ],
+        "gs_operand_receiver": [
+          175,
+          175,
+          0
+        ],
+        "gs_operand_tried": [
+          19815,
+          19815,
+          0
+        ],
+        "gs_operand_var": [
+          8985,
+          8985,
+          0
+        ],
+        "gs_root_atom": [
+          10145,
+          10145,
+          0
+        ],
+        "gs_root_direct": [
+          9971,
+          9971,
+          0
+        ],
+        "gs_step_fetch": [
+          9541,
+          9541,
+          0
+        ],
+        "gs_step_loop": [
+          867,
+          867,
+          0
+        ],
+        "gs_step_resume": [
+          205,
+          205,
+          0
+        ],
+        "gs_step_return": [
+          486,
+          486,
+          0
+        ],
+        "gs_step_skip": [
+          641,
+          641,
+          0
+        ],
+        "gs_stmt_face": [
+          5350,
+          5350,
+          0
+        ],
+        "gs_stmt_other": [
+          2694,
+          2694,
+          0
+        ],
+        "gs_stmt_quad": [
+          447,
+          447,
+          0
+        ],
+        "gs_stmt_shared": [
+          1312,
+          1312,
+          0
+        ],
+        "gs_stmt_util": [
+          1937,
+          1937,
+          0
+        ],
+        "gs_tail_jz": [
+          2571,
+          2571,
+          0
+        ],
+        "gs_tail_set": [
+          1146,
+          1146,
+          0
+        ],
+        "gs_wake_other": [
+          103,
+          103,
+          0
+        ]
+      },
+      "files": {
+        "WolfSP.exe": "1d166037f174a235beaf0168274e52eb28e73d2759ab96d3802f5e8bc7f5ca23",
+        "cgamex86.dll": "b349e4fc4c3dfd70b7911fe8cc4e5ae874b53fd2576203bc8a3828f3b35b618a",
+        "qagamex86.dll": "f662b44453aad3784436a30117b487ab26b75e59090299c26459f952548f498a",
+        "uix86.dll": "721fb95aab94c75240e2b8af6bff615215ffbba8b615ccfa31fefeccd4cc3afa"
+      },
+      "profile": {
+        "bytes": 6014542,
+        "sha256": "07ee73c3a760417dc61052488ea2c6112cc780ed4cca109e11e826ffc0607936"
+      },
+      "console": {
+        "bytes": 229197,
+        "sha256": "4bb3761fe760510dbf879e040cef0d6d632245f3ccf68aa3f8850ada4bc21a96"
+      }
+    },
+    {
+      "matrix": 715,
+      "source": "028f91273aa680cc68efc2849b05ce6a070229d9",
+      "trial": "damage-04-00",
+      "tick": 4100,
+      "state": "45d1825e",
+      "ticks_ms": {
+        "n": 1,
+        "mean": 62.730700000000006,
+        "max": 62.730700000000006,
+        "sum": 62.730700000000006,
+        "p50": 62.730700000000006,
+        "p95": 62.730700000000006,
+        "p99": 62.730700000000006,
+        "p999": 62.730700000000006
+      },
+      "cycles": {
+        "n": 1,
+        "mean": 137119601.0,
+        "max": 137119601,
+        "sum": 137119601,
+        "p50": 137119601,
+        "p95": 137119601,
+        "p99": 137119601,
+        "p999": 137119601
+      },
+      "functions": {
+        "FS_Cod1AliasTables": {
+          "calls": 8,
+          "sum_ms": 4.6527,
+          "self_ms": 4.6527,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "CAR_BuildFull": {
+          "calls": 1,
+          "sum_ms": 3.3029,
+          "self_ms": 3.3029,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 19300,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorScope": {
+          "calls": 392,
+          "sum_ms": 2.4006000000000003,
+          "self_ms": 2.0435000000000003,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 18720,
+          "allocated": 0
+        },
+        "FS_Cod1AliasWaves": {
+          "calls": 8,
+          "sum_ms": 2.0298000000000003,
+          "self_ms": 2.0298000000000003,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "CAR_CacheMatches": {
+          "calls": 40,
+          "sum_ms": 1.8555000000000001,
+          "self_ms": 1.8555000000000001,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "CAR_Current": {
+          "calls": 36,
+          "sum_ms": 5.445,
+          "self_ms": 0.8416,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorInvoke": {
+          "calls": 4,
+          "sum_ms": 12.201400000000001,
+          "self_ms": 0.3512,
+          "own_cycles": null,
+          "copied": 288,
+          "cleared": 144784,
+          "compared": 336,
+          "allocated": 0
+        },
+        "DropBody": {
+          "calls": 478,
+          "sum_ms": 0.3121,
+          "self_ms": 0.3121,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 57360,
+          "allocated": 0
+        },
+        "DropActorFence": {
+          "calls": 204,
+          "sum_ms": 2.1921,
+          "self_ms": 0.2822,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorQueueCovered": {
+          "calls": 160,
+          "sum_ms": 0.35710000000000003,
+          "self_ms": 0.1743,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 1280,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropScope": {
+          "calls": 216,
+          "sum_ms": 1.5718,
+          "self_ms": 0.1627,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 566880,
+          "allocated": 0
+        },
+        "DropFence": {
+          "calls": 152,
+          "sum_ms": 2.1725000000000003,
+          "self_ms": 0.0918,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "CAR_Build": {
+          "calls": 5,
+          "sum_ms": 3.9037,
+          "self_ms": 0.0378,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropModelCurrent": {
+          "calls": 16,
+          "sum_ms": 0.5267000000000001,
+          "self_ms": 0.0351,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 3072,
+          "allocated": 0
+        },
+        "DropReadRegistration": {
+          "calls": 4,
+          "sum_ms": 6.4194,
+          "self_ms": 0.0222,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorFinalize": {
+          "calls": 4,
+          "sum_ms": 0.3808,
+          "self_ms": 0.0205,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropResolveModel": {
+          "calls": 4,
+          "sum_ms": 6.4393,
+          "self_ms": 0.0199,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        }
+      },
+      "metrics": {
+        "drop_actor_body_bytes": [
+          264,
+          825792,
+          0
+        ],
+        "drop_actor_native_read": [
+          204,
+          204,
+          0
+        ],
+        "drop_actor_record_bytes": [
+          264,
+          3837504,
+          0
+        ],
+        "drop_game_item": [
+          4,
+          4,
+          0
+        ],
+        "drop_owner_shared": [
+          88,
+          88,
+          0
+        ],
+        "drop_queue_complete_slots": [
+          160,
+          12909,
+          0
+        ],
+        "gs_cohort_spawn": [
+          6380,
+          6380,
+          0
+        ],
+        "drop_item_native_read": [
+          88,
+          88,
+          0
+        ],
+        "drop_registered_native": [
+          48,
+          48,
+          0
+        ],
+        "drop_root_first": [
+          157,
+          157,
+          0
+        ],
+        "drop_root_reuse": [
+          227,
+          227,
+          0
+        ],
+        "drop_scope_registered": [
+          48,
+          48,
+          0
+        ],
+        "snd_catalog_compared": [
+          8,
+          422128,
+          0
+        ],
+        "snd_catalog_decoded": [
+          8,
+          4889280,
+          0
+        ],
+        "snd_catalog_requests": [
+          8,
+          8,
+          0
+        ],
+        "snd_catalog_tables": [
+          8,
+          48,
+          0
+        ],
+        "snd_catalog_wavs": [
+          8,
+          33,
+          0
+        ],
+        "drop_session_ack": [
+          4,
+          4,
+          0
+        ],
+        "drop_vm_ack": [
+          4,
+          4,
+          0
+        ],
+        "gs_anim_face": [
+          8,
+          8,
+          0
+        ],
+        "gs_anim_other": [
+          52,
+          52,
+          0
+        ],
+        "gs_arm_flow": [
+          50,
+          50,
+          0
+        ],
+        "gs_arm_jz": [
+          316,
+          316,
+          0
+        ],
+        "gs_arm_set": [
+          142,
+          142,
+          0
+        ],
+        "gs_arm_skip": [
+          80,
+          80,
+          0
+        ],
+        "gs_child_face": [
+          20,
+          20,
+          0
+        ],
+        "gs_child_other": [
+          6,
+          6,
+          0
+        ],
+        "gs_local_next": [
+          946,
+          946,
+          0
+        ],
+        "gs_next_flow": [
+          50,
+          50,
+          0
+        ],
+        "gs_next_jz": [
+          316,
+          316,
+          0
+        ],
+        "gs_next_set": [
+          142,
+          142,
+          0
+        ],
+        "gs_next_skip": [
+          80,
+          80,
+          0
+        ],
+        "gs_op_atom": [
+          61,
+          61,
+          0
+        ],
+        "gs_op_ctl": [
+          51,
+          51,
+          0
+        ],
+        "gs_op_jz": [
+          329,
+          329,
+          0
+        ],
+        "gs_op_set": [
+          193,
+          193,
+          0
+        ],
+        "gs_operand_a": [
+          756,
+          756,
+          0
+        ],
+        "gs_operand_argument": [
+          97,
+          97,
+          0
+        ],
+        "gs_operand_b": [
+          627,
+          627,
+          0
+        ],
+        "gs_operand_direct": [
+          1500,
+          1500,
+          0
+        ],
+        "gs_operand_receiver": [
+          20,
+          20,
+          0
+        ],
+        "gs_operand_tried": [
+          2430,
+          2430,
+          0
+        ],
+        "gs_operand_var": [
+          1100,
+          1100,
+          0
+        ],
+        "gs_root_atom": [
+          1266,
+          1266,
+          0
+        ],
+        "gs_root_direct": [
+          1244,
+          1244,
+          0
+        ],
+        "gs_step_fetch": [
+          1179,
+          1179,
+          0
+        ],
+        "gs_step_loop": [
+          107,
+          107,
+          0
+        ],
+        "gs_step_resume": [
+          25,
+          25,
+          0
+        ],
+        "gs_step_return": [
+          64,
+          64,
+          0
+        ],
+        "gs_step_skip": [
+          81,
+          81,
+          0
+        ],
+        "gs_stmt_face": [
+          662,
+          662,
+          0
+        ],
+        "gs_stmt_other": [
+          332,
+          332,
+          0
+        ],
+        "gs_stmt_quad": [
+          56,
+          56,
+          0
+        ],
+        "gs_stmt_shared": [
+          164,
+          164,
+          0
+        ],
+        "gs_stmt_util": [
+          242,
+          242,
+          0
+        ],
+        "gs_tail_jz": [
+          316,
+          316,
+          0
+        ],
+        "gs_tail_set": [
+          142,
+          142,
+          0
+        ],
+        "gs_wake_other": [
+          17,
+          17,
+          0
+        ]
+      },
+      "files": {
+        "WolfSP.exe": "056f605000942cf6a6a56b40e65a8cc24e4270b9f245c71672b37af5bf8d20d9",
+        "cgamex86.dll": "b7c5433ebd35be6118db491a64140db94cf8f3d8da12c374ffe8e89c54cba5a0",
+        "qagamex86.dll": "84391d3bc2ec72eb0ef02c837f4f46266e7a1b5ae419f09f11505ae420e8fa62",
+        "uix86.dll": "721fb95aab94c75240e2b8af6bff615215ffbba8b615ccfa31fefeccd4cc3afa"
+      },
+      "profile": {
+        "bytes": 7267038,
+        "sha256": "d8ecb31735dd4cddf63b3f0dd0e43c067dea5208270c7d5200be04100ec54e9d"
+      },
+      "console": {
+        "bytes": 199376,
+        "sha256": "effe9a1193e613463e813821a80232829c9e0dab1162eb548fc7d6523c1b2bcf"
+      }
+    },
+    {
+      "matrix": 715,
+      "source": "028f91273aa680cc68efc2849b05ce6a070229d9",
+      "trial": "damage-16-00",
+      "tick": 4100,
+      "state": "50f2fc8f",
+      "ticks_ms": {
+        "n": 1,
+        "mean": 290.6846,
+        "max": 290.6846,
+        "sum": 290.6846,
+        "p50": 290.6846,
+        "p95": 290.6846,
+        "p99": 290.6846,
+        "p999": 290.6846
+      },
+      "cycles": {
+        "n": 1,
+        "mean": 597772928.0,
+        "max": 597772928,
+        "sum": 597772928,
+        "p50": 597772928,
+        "p95": 597772928,
+        "p99": 597772928,
+        "p999": 597772928
+      },
+      "functions": {
+        "FS_Cod1AliasTables": {
+          "calls": 22,
+          "sum_ms": 15.350700000000002,
+          "self_ms": 15.350700000000002,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorScope": {
+          "calls": 1574,
+          "sum_ms": 13.9541,
+          "self_ms": 10.2611,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 75306,
+          "allocated": 0
+        },
+        "CAR_CacheMatches": {
+          "calls": 160,
+          "sum_ms": 8.9044,
+          "self_ms": 8.9044,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "FS_Cod1AliasWaves": {
+          "calls": 22,
+          "sum_ms": 7.5528,
+          "self_ms": 7.5528,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "CAR_BuildFull": {
+          "calls": 1,
+          "sum_ms": 4.1046000000000005,
+          "self_ms": 4.1046000000000005,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 19300,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropBody": {
+          "calls": 6106,
+          "sum_ms": 2.7582,
+          "self_ms": 2.7582,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 732720,
+          "allocated": 0
+        },
+        "DropActorInvoke": {
+          "calls": 16,
+          "sum_ms": 47.7912,
+          "self_ms": 2.3438000000000003,
+          "own_cycles": null,
+          "copied": 1152,
+          "cleared": 579136,
+          "compared": 1344,
+          "allocated": 0
+        },
+        "DropActorFence": {
+          "calls": 816,
+          "sum_ms": 11.734300000000001,
+          "self_ms": 1.7038,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorQueueCovered": {
+          "calls": 646,
+          "sum_ms": 3.693,
+          "self_ms": 1.6455000000000002,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 5168,
+          "compared": 0,
+          "allocated": 0
+        },
+        "CAR_Current": {
+          "calls": 144,
+          "sum_ms": 11.4022,
+          "self_ms": 1.2063000000000001,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropScope": {
+          "calls": 864,
+          "sum_ms": 8.2635,
+          "self_ms": 0.7413000000000001,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 2267520,
+          "allocated": 0
+        },
+        "DropFence": {
+          "calls": 608,
+          "sum_ms": 11.4741,
+          "self_ms": 0.4559,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropModelCurrent": {
+          "calls": 64,
+          "sum_ms": 2.8697,
+          "self_ms": 0.1864,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 12288,
+          "allocated": 0
+        },
+        "CAR_Build": {
+          "calls": 17,
+          "sum_ms": 7.106800000000001,
+          "self_ms": 0.17,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorFinalize": {
+          "calls": 16,
+          "sum_ms": 1.9031,
+          "self_ms": 0.08310000000000001,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropReadRegistration": {
+          "calls": 16,
+          "sum_ms": 16.7022,
+          "self_ms": 0.0765,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropResolveModel": {
+          "calls": 16,
+          "sum_ms": 16.729100000000003,
+          "self_ms": 0.0269,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        }
+      },
+      "metrics": {
+        "drop_actor_body_bytes": [
+          1062,
+          3321936,
+          0
+        ],
+        "drop_actor_native_read": [
+          816,
+          816,
+          0
+        ],
+        "drop_actor_record_bytes": [
+          1062,
+          15437232,
+          0
+        ],
+        "drop_game_item": [
+          16,
+          16,
+          0
+        ],
+        "drop_owner_shared": [
+          352,
+          352,
+          0
+        ],
+        "drop_queue_complete_slots": [
+          646,
+          63965,
+          0
+        ],
+        "gs_cohort_spawn": [
+          25302,
+          25302,
+          0
+        ],
+        "drop_item_native_read": [
+          352,
+          352,
+          0
+        ],
+        "drop_registered_native": [
+          192,
+          192,
+          0
+        ],
+        "drop_root_first": [
+          643,
+          643,
+          0
+        ],
+        "drop_root_reuse": [
+          4799,
+          4799,
+          0
+        ],
+        "drop_scope_registered": [
+          192,
+          192,
+          0
+        ],
+        "snd_catalog_compared": [
+          22,
+          1160852,
+          0
+        ],
+        "snd_catalog_decoded": [
+          22,
+          13445520,
+          0
+        ],
+        "snd_catalog_requests": [
+          22,
+          22,
+          0
+        ],
+        "snd_catalog_tables": [
+          22,
+          132,
+          0
+        ],
+        "snd_catalog_wavs": [
+          22,
+          119,
+          0
+        ],
+        "drop_session_ack": [
+          16,
+          16,
+          0
+        ],
+        "drop_vm_ack": [
+          16,
+          16,
+          0
+        ],
+        "gs_anim_face": [
+          32,
+          32,
+          0
+        ],
+        "gs_anim_other": [
+          208,
+          208,
+          0
+        ],
+        "gs_arm_flow": [
+          202,
+          202,
+          0
+        ],
+        "gs_arm_jz": [
+          1258,
+          1258,
+          0
+        ],
+        "gs_arm_set": [
+          568,
+          568,
+          0
+        ],
+        "gs_arm_skip": [
+          320,
+          320,
+          0
+        ],
+        "gs_child_face": [
+          80,
+          80,
+          0
+        ],
+        "gs_child_other": [
+          24,
+          24,
+          0
+        ],
+        "gs_local_next": [
+          3751,
+          3751,
+          0
+        ],
+        "gs_next_flow": [
+          202,
+          202,
+          0
+        ],
+        "gs_next_jz": [
+          1258,
+          1258,
+          0
+        ],
+        "gs_next_set": [
+          568,
+          568,
+          0
+        ],
+        "gs_next_skip": [
+          320,
+          320,
+          0
+        ],
+        "gs_op_atom": [
+          244,
+          244,
+          0
+        ],
+        "gs_op_ctl": [
+          206,
+          206,
+          0
+        ],
+        "gs_op_jz": [
+          1310,
+          1310,
+          0
+        ],
+        "gs_op_set": [
+          772,
+          772,
+          0
+        ],
+        "gs_operand_a": [
+          2980,
+          2980,
+          0
+        ],
+        "gs_operand_argument": [
+          388,
+          388,
+          0
+        ],
+        "gs_operand_b": [
+          2469,
+          2469,
+          0
+        ],
+        "gs_operand_direct": [
+          5919,
+          5919,
+          0
+        ],
+        "gs_operand_receiver": [
+          82,
+          82,
+          0
+        ],
+        "gs_operand_tried": [
+          9602,
+          9602,
+          0
+        ],
+        "gs_operand_var": [
+          4316,
+          4316,
+          0
+        ],
+        "gs_root_atom": [
+          5007,
+          5007,
+          0
+        ],
+        "gs_root_direct": [
+          4922,
+          4922,
+          0
+        ],
+        "gs_step_fetch": [
+          4678,
+          4678,
+          0
+        ],
+        "gs_step_loop": [
+          412,
+          412,
+          0
+        ],
+        "gs_step_resume": [
+          100,
+          100,
+          0
+        ],
+        "gs_step_return": [
+          246,
+          246,
+          0
+        ],
+        "gs_step_skip": [
+          321,
+          321,
+          0
+        ],
+        "gs_stmt_face": [
+          2609,
+          2609,
+          0
+        ],
+        "gs_stmt_other": [
+          1300,
+          1300,
+          0
+        ],
+        "gs_stmt_quad": [
+          222,
+          222,
+          0
+        ],
+        "gs_stmt_shared": [
+          656,
+          656,
+          0
+        ],
+        "gs_stmt_util": [
+          970,
+          970,
+          0
+        ],
+        "gs_tail_jz": [
+          1258,
+          1258,
+          0
+        ],
+        "gs_tail_set": [
+          568,
+          568,
+          0
+        ],
+        "gs_wake_other": [
+          55,
+          55,
+          0
+        ]
+      },
+      "files": {
+        "WolfSP.exe": "056f605000942cf6a6a56b40e65a8cc24e4270b9f245c71672b37af5bf8d20d9",
+        "cgamex86.dll": "b7c5433ebd35be6118db491a64140db94cf8f3d8da12c374ffe8e89c54cba5a0",
+        "qagamex86.dll": "84391d3bc2ec72eb0ef02c837f4f46266e7a1b5ae419f09f11505ae420e8fa62",
+        "uix86.dll": "721fb95aab94c75240e2b8af6bff615215ffbba8b615ccfa31fefeccd4cc3afa"
+      },
+      "profile": {
+        "bytes": 6003230,
+        "sha256": "848587fb5c4a185db12f9748bf7aa78866d8e435f1102f28081437a09d31d037"
+      },
+      "console": {
+        "bytes": 212263,
+        "sha256": "140d268a50441a238ab904a36cfe7101144fa21b5db09640bf4381dc79424ad2"
+      }
+    },
+    {
+      "matrix": 715,
+      "source": "028f91273aa680cc68efc2849b05ce6a070229d9",
+      "trial": "damage-32-00",
+      "tick": 4100,
+      "state": "2b69b00e",
+      "ticks_ms": {
+        "n": 1,
+        "mean": 633.4501,
+        "max": 633.4501,
+        "sum": 633.4501,
+        "p50": 633.4501,
+        "p95": 633.4501,
+        "p99": 633.4501,
+        "p999": 633.4501
+      },
+      "cycles": {
+        "n": 1,
+        "mean": 1365101109.0,
+        "max": 1365101109,
+        "sum": 1365101109,
+        "p50": 1365101109,
+        "p95": 1365101109,
+        "p99": 1365101109,
+        "p999": 1365101109
+      },
+      "functions": {
+        "FS_Cod1AliasTables": {
+          "calls": 38,
+          "sum_ms": 37.1013,
+          "self_ms": 37.1013,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorScope": {
+          "calls": 3140,
+          "sum_ms": 34.0586,
+          "self_ms": 22.2676,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 150044,
+          "allocated": 0
+        },
+        "CAR_CacheMatches": {
+          "calls": 320,
+          "sum_ms": 19.414,
+          "self_ms": 19.414,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "FS_Cod1AliasWaves": {
+          "calls": 38,
+          "sum_ms": 13.028,
+          "self_ms": 13.028,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropBody": {
+          "calls": 23294,
+          "sum_ms": 8.3979,
+          "self_ms": 8.3979,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 2795280,
+          "allocated": 0
+        },
+        "DropActorQueueCovered": {
+          "calls": 1284,
+          "sum_ms": 11.791,
+          "self_ms": 5.3881000000000006,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 10272,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorInvoke": {
+          "calls": 32,
+          "sum_ms": 93.77380000000001,
+          "self_ms": 3.9929,
+          "own_cycles": null,
+          "copied": 2304,
+          "cleared": 1158272,
+          "compared": 2688,
+          "allocated": 0
+        },
+        "CAR_BuildFull": {
+          "calls": 1,
+          "sum_ms": 3.3294,
+          "self_ms": 3.3294,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 19300,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorFence": {
+          "calls": 1632,
+          "sum_ms": 24.999100000000002,
+          "self_ms": 2.6184000000000003,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropScope": {
+          "calls": 1728,
+          "sum_ms": 20.860500000000002,
+          "self_ms": 2.0648,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 4535040,
+          "allocated": 0
+        },
+        "CAR_Current": {
+          "calls": 288,
+          "sum_ms": 18.930500000000002,
+          "self_ms": 1.2779,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropFence": {
+          "calls": 1216,
+          "sum_ms": 26.691200000000002,
+          "self_ms": 0.9096000000000001,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropModelCurrent": {
+          "calls": 128,
+          "sum_ms": 6.7391000000000005,
+          "self_ms": 0.3249,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 24576,
+          "allocated": 0
+        },
+        "CAR_Build": {
+          "calls": 33,
+          "sum_ms": 8.7057,
+          "self_ms": 0.2523,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorFinalize": {
+          "calls": 32,
+          "sum_ms": 4.5124,
+          "self_ms": 0.1641,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropReadRegistration": {
+          "calls": 32,
+          "sum_ms": 25.6305,
+          "self_ms": 0.15,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropResolveModel": {
+          "calls": 32,
+          "sum_ms": 25.7069,
+          "self_ms": 0.07640000000000001,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        }
+      },
+      "metrics": {
+        "drop_actor_body_bytes": [
+          2116,
+          6618848,
+          0
+        ],
+        "drop_actor_native_read": [
+          1632,
+          1632,
+          0
+        ],
+        "drop_actor_record_bytes": [
+          2116,
+          30758176,
+          0
+        ],
+        "drop_game_item": [
+          32,
+          32,
+          0
+        ],
+        "drop_owner_shared": [
+          704,
+          704,
+          0
+        ],
+        "drop_queue_complete_slots": [
+          1284,
+          164042,
+          0
+        ],
+        "gs_cohort_spawn": [
+          52313,
+          52313,
+          0
+        ],
+        "drop_item_native_read": [
+          704,
+          704,
+          0
+        ],
+        "drop_registered_native": [
+          384,
+          384,
+          0
+        ],
+        "drop_root_first": [
+          1281,
+          1281,
+          0
+        ],
+        "drop_root_reuse": [
+          19917,
+          19917,
+          0
+        ],
+        "drop_scope_registered": [
+          384,
+          384,
+          0
+        ],
+        "snd_catalog_compared": [
+          38,
+          2005108,
+          0
+        ],
+        "snd_catalog_decoded": [
+          38,
+          23224080,
+          0
+        ],
+        "snd_catalog_requests": [
+          38,
+          38,
+          0
+        ],
+        "snd_catalog_tables": [
+          38,
+          228,
+          0
+        ],
+        "snd_catalog_wavs": [
+          38,
+          231,
+          0
+        ],
+        "drop_session_ack": [
+          32,
+          32,
+          0
+        ],
+        "drop_vm_ack": [
+          32,
+          32,
+          0
+        ],
+        "gs_anim_face": [
+          64,
+          64,
+          0
+        ],
+        "gs_anim_other": [
+          416,
+          416,
+          0
+        ],
+        "gs_arm_flow": [
+          406,
+          406,
+          0
+        ],
+        "gs_arm_jz": [
+          2571,
+          2571,
+          0
+        ],
+        "gs_arm_set": [
+          1146,
+          1146,
+          0
+        ],
+        "gs_arm_skip": [
+          640,
+          640,
+          0
+        ],
+        "gs_child_face": [
+          160,
+          160,
+          0
+        ],
+        "gs_child_other": [
+          58,
+          58,
+          0
+        ],
+        "gs_local_next": [
+          7613,
+          7613,
+          0
+        ],
+        "gs_next_flow": [
+          406,
+          406,
+          0
+        ],
+        "gs_next_jz": [
+          2571,
+          2571,
+          0
+        ],
+        "gs_next_set": [
+          1146,
+          1146,
+          0
+        ],
+        "gs_next_skip": [
+          640,
+          640,
+          0
+        ],
+        "gs_op_atom": [
+          493,
+          493,
+          0
+        ],
+        "gs_op_ctl": [
+          419,
+          419,
+          0
+        ],
+        "gs_op_jz": [
+          2680,
+          2680,
+          0
+        ],
+        "gs_op_set": [
+          1589,
+          1589,
+          0
+        ],
+        "gs_operand_a": [
+          6144,
+          6144,
+          0
+        ],
+        "gs_operand_argument": [
+          841,
+          841,
+          0
+        ],
+        "gs_operand_b": [
+          5157,
+          5157,
+          0
+        ],
+        "gs_operand_direct": [
+          12317,
+          12317,
+          0
+        ],
+        "gs_operand_receiver": [
+          175,
+          175,
+          0
+        ],
+        "gs_operand_tried": [
+          19815,
+          19815,
+          0
+        ],
+        "gs_operand_var": [
+          8985,
+          8985,
+          0
+        ],
+        "gs_root_atom": [
+          10145,
+          10145,
+          0
+        ],
+        "gs_root_direct": [
+          9971,
+          9971,
+          0
+        ],
+        "gs_step_fetch": [
+          9541,
+          9541,
+          0
+        ],
+        "gs_step_loop": [
+          867,
+          867,
+          0
+        ],
+        "gs_step_resume": [
+          205,
+          205,
+          0
+        ],
+        "gs_step_return": [
+          486,
+          486,
+          0
+        ],
+        "gs_step_skip": [
+          641,
+          641,
+          0
+        ],
+        "gs_stmt_face": [
+          5350,
+          5350,
+          0
+        ],
+        "gs_stmt_other": [
+          2694,
+          2694,
+          0
+        ],
+        "gs_stmt_quad": [
+          447,
+          447,
+          0
+        ],
+        "gs_stmt_shared": [
+          1312,
+          1312,
+          0
+        ],
+        "gs_stmt_util": [
+          1937,
+          1937,
+          0
+        ],
+        "gs_tail_jz": [
+          2571,
+          2571,
+          0
+        ],
+        "gs_tail_set": [
+          1146,
+          1146,
+          0
+        ],
+        "gs_wake_other": [
+          103,
+          103,
+          0
+        ]
+      },
+      "files": {
+        "WolfSP.exe": "056f605000942cf6a6a56b40e65a8cc24e4270b9f245c71672b37af5bf8d20d9",
+        "cgamex86.dll": "b7c5433ebd35be6118db491a64140db94cf8f3d8da12c374ffe8e89c54cba5a0",
+        "qagamex86.dll": "84391d3bc2ec72eb0ef02c837f4f46266e7a1b5ae419f09f11505ae420e8fa62",
+        "uix86.dll": "721fb95aab94c75240e2b8af6bff615215ffbba8b615ccfa31fefeccd4cc3afa"
+      },
+      "profile": {
+        "bytes": 5720338,
+        "sha256": "82cb905da9f02d1611ad751455111805864104f21decb838fed627e0365d2349"
+      },
+      "console": {
+        "bytes": 229177,
+        "sha256": "301159a2991dedf85436dd76265f26bfc1f85137412c440c8ad809eb26e68088"
+      }
+    },
+    {
+      "matrix": 717,
+      "source": "0bb68d86c50d706453980cd8f00f9f8222592130",
+      "trial": "damage-04-00",
+      "tick": 4100,
+      "state": "45d1825e",
+      "ticks_ms": {
+        "n": 1,
+        "mean": 64.20100000000001,
+        "max": 64.20100000000001,
+        "sum": 64.20100000000001,
+        "p50": 64.20100000000001,
+        "p95": 64.20100000000001,
+        "p99": 64.20100000000001,
+        "p999": 64.20100000000001
+      },
+      "cycles": {
+        "n": 1,
+        "mean": 137852098.0,
+        "max": 137852098,
+        "sum": 137852098,
+        "p50": 137852098,
+        "p95": 137852098,
+        "p99": 137852098,
+        "p999": 137852098
+      },
+      "functions": {
+        "CAR_BuildFull": {
+          "calls": 1,
+          "sum_ms": 3.6701,
+          "self_ms": 3.6701,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 19300,
+          "compared": 0,
+          "allocated": 0
+        },
+        "FS_Cod1AliasTables": {
+          "calls": 8,
+          "sum_ms": 2.4432,
+          "self_ms": 2.4432,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "CAR_CacheMatches": {
+          "calls": 40,
+          "sum_ms": 2.301,
+          "self_ms": 2.301,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorScope": {
+          "calls": 392,
+          "sum_ms": 2.5104,
+          "self_ms": 2.1049,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 18720,
+          "allocated": 0
+        },
+        "FS_Cod1AliasWaves": {
+          "calls": 8,
+          "sum_ms": 1.7942,
+          "self_ms": 1.7942,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "CAR_Current": {
+          "calls": 36,
+          "sum_ms": 6.2019,
+          "self_ms": 0.8701000000000001,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorInvoke": {
+          "calls": 4,
+          "sum_ms": 13.4473,
+          "self_ms": 0.45570000000000005,
+          "own_cycles": null,
+          "copied": 288,
+          "cleared": 144784,
+          "compared": 336,
+          "allocated": 0
+        },
+        "DropBody": {
+          "calls": 478,
+          "sum_ms": 0.36710000000000004,
+          "self_ms": 0.36710000000000004,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 57360,
+          "allocated": 0
+        },
+        "DropActorFence": {
+          "calls": 204,
+          "sum_ms": 2.3414,
+          "self_ms": 0.2878,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropScope": {
+          "calls": 216,
+          "sum_ms": 2.0777,
+          "self_ms": 0.265,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 566880,
+          "allocated": 0
+        },
+        "DropActorQueueCovered": {
+          "calls": 160,
+          "sum_ms": 0.4055,
+          "self_ms": 0.20750000000000002,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 1280,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropFence": {
+          "calls": 152,
+          "sum_ms": 2.7814,
+          "self_ms": 0.1129,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropModelCurrent": {
+          "calls": 16,
+          "sum_ms": 0.6358,
+          "self_ms": 0.0453,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 3072,
+          "allocated": 0
+        },
+        "DropActorFinalize": {
+          "calls": 4,
+          "sum_ms": 0.4545,
+          "self_ms": 0.0453,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "CAR_Build": {
+          "calls": 5,
+          "sum_ms": 4.3582,
+          "self_ms": 0.042,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropReadRegistration": {
+          "calls": 4,
+          "sum_ms": 7.034400000000001,
+          "self_ms": 0.0296,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropResolveModel": {
+          "calls": 4,
+          "sum_ms": 7.0446,
+          "self_ms": 0.0102,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        }
+      },
+      "metrics": {
+        "drop_actor_body_bytes": [
+          264,
+          825792,
+          0
+        ],
+        "drop_actor_native_read": [
+          204,
+          204,
+          0
+        ],
+        "drop_actor_record_bytes": [
+          264,
+          3837504,
+          0
+        ],
+        "drop_game_item": [
+          4,
+          4,
+          0
+        ],
+        "drop_owner_shared": [
+          88,
+          88,
+          0
+        ],
+        "drop_queue_complete_slots": [
+          160,
+          12909,
+          0
+        ],
+        "gs_cohort_spawn": [
+          6380,
+          6380,
+          0
+        ],
+        "drop_item_native_read": [
+          88,
+          88,
+          0
+        ],
+        "drop_registered_native": [
+          48,
+          48,
+          0
+        ],
+        "drop_root_first": [
+          157,
+          157,
+          0
+        ],
+        "drop_root_reuse": [
+          227,
+          227,
+          0
+        ],
+        "drop_scope_registered": [
+          48,
+          48,
+          0
+        ],
+        "snd_catalog_compared": [
+          1,
+          52766,
+          0
+        ],
+        "snd_catalog_decoded": [
+          8,
+          4889280,
+          0
+        ],
+        "snd_catalog_requests": [
+          8,
+          8,
+          0
+        ],
+        "snd_catalog_reused": [
+          7,
+          369362,
+          0
+        ],
+        "snd_catalog_tables": [
+          8,
+          48,
+          0
+        ],
+        "snd_catalog_wav_reused": [
+          4,
+          12,
+          0
+        ],
+        "snd_catalog_wavs": [
+          8,
+          33,
+          0
+        ],
+        "drop_session_ack": [
+          4,
+          4,
+          0
+        ],
+        "drop_vm_ack": [
+          4,
+          4,
+          0
+        ],
+        "gs_anim_face": [
+          8,
+          8,
+          0
+        ],
+        "gs_anim_other": [
+          52,
+          52,
+          0
+        ],
+        "gs_arm_flow": [
+          50,
+          50,
+          0
+        ],
+        "gs_arm_jz": [
+          316,
+          316,
+          0
+        ],
+        "gs_arm_set": [
+          142,
+          142,
+          0
+        ],
+        "gs_arm_skip": [
+          80,
+          80,
+          0
+        ],
+        "gs_child_face": [
+          20,
+          20,
+          0
+        ],
+        "gs_child_other": [
+          6,
+          6,
+          0
+        ],
+        "gs_local_next": [
+          946,
+          946,
+          0
+        ],
+        "gs_next_flow": [
+          50,
+          50,
+          0
+        ],
+        "gs_next_jz": [
+          316,
+          316,
+          0
+        ],
+        "gs_next_set": [
+          142,
+          142,
+          0
+        ],
+        "gs_next_skip": [
+          80,
+          80,
+          0
+        ],
+        "gs_op_atom": [
+          61,
+          61,
+          0
+        ],
+        "gs_op_ctl": [
+          51,
+          51,
+          0
+        ],
+        "gs_op_jz": [
+          329,
+          329,
+          0
+        ],
+        "gs_op_set": [
+          193,
+          193,
+          0
+        ],
+        "gs_operand_a": [
+          756,
+          756,
+          0
+        ],
+        "gs_operand_argument": [
+          97,
+          97,
+          0
+        ],
+        "gs_operand_b": [
+          627,
+          627,
+          0
+        ],
+        "gs_operand_direct": [
+          1500,
+          1500,
+          0
+        ],
+        "gs_operand_receiver": [
+          20,
+          20,
+          0
+        ],
+        "gs_operand_tried": [
+          2430,
+          2430,
+          0
+        ],
+        "gs_operand_var": [
+          1100,
+          1100,
+          0
+        ],
+        "gs_root_atom": [
+          1266,
+          1266,
+          0
+        ],
+        "gs_root_direct": [
+          1244,
+          1244,
+          0
+        ],
+        "gs_step_fetch": [
+          1179,
+          1179,
+          0
+        ],
+        "gs_step_loop": [
+          107,
+          107,
+          0
+        ],
+        "gs_step_resume": [
+          25,
+          25,
+          0
+        ],
+        "gs_step_return": [
+          64,
+          64,
+          0
+        ],
+        "gs_step_skip": [
+          81,
+          81,
+          0
+        ],
+        "gs_stmt_face": [
+          662,
+          662,
+          0
+        ],
+        "gs_stmt_other": [
+          332,
+          332,
+          0
+        ],
+        "gs_stmt_quad": [
+          56,
+          56,
+          0
+        ],
+        "gs_stmt_shared": [
+          164,
+          164,
+          0
+        ],
+        "gs_stmt_util": [
+          242,
+          242,
+          0
+        ],
+        "gs_tail_jz": [
+          316,
+          316,
+          0
+        ],
+        "gs_tail_set": [
+          142,
+          142,
+          0
+        ],
+        "gs_wake_other": [
+          17,
+          17,
+          0
+        ]
+      },
+      "files": {
+        "WolfSP.exe": "5342b1bf1d1325a28c3077f60f27b08bbd87d95410d6bcb0262f22f4d99f281d",
+        "cgamex86.dll": "3b64f9cdd3943df33e103d945da91a098e15e7ee82107a7412774ed7ca23cd03",
+        "qagamex86.dll": "d9e6f8503acc92facd7fc691523978f1a1d2b641b8d87978394979a87d2396d0",
+        "uix86.dll": "721fb95aab94c75240e2b8af6bff615215ffbba8b615ccfa31fefeccd4cc3afa"
+      },
+      "profile": {
+        "bytes": 7340422,
+        "sha256": "50f597fe6736ca18c19553180f31b991f97fdee4045a4c82051c0b686f7c28fe"
+      },
+      "console": {
+        "bytes": 199351,
+        "sha256": "475399f512911c703f99c081ea2405181172248056823231e8ed8afe6071f2d0"
+      }
+    },
+    {
+      "matrix": 717,
+      "source": "0bb68d86c50d706453980cd8f00f9f8222592130",
+      "trial": "damage-16-00",
+      "tick": 4100,
+      "state": "50f2fc8f",
+      "ticks_ms": {
+        "n": 1,
+        "mean": 227.5146,
+        "max": 227.5146,
+        "sum": 227.5146,
+        "p50": 227.5146,
+        "p95": 227.5146,
+        "p99": 227.5146,
+        "p999": 227.5146
+      },
+      "cycles": {
+        "n": 1,
+        "mean": 491378608.0,
+        "max": 491378608,
+        "sum": 491378608,
+        "p50": 491378608,
+        "p95": 491378608,
+        "p99": 491378608,
+        "p999": 491378608
+      },
+      "functions": {
+        "DropActorScope": {
+          "calls": 1574,
+          "sum_ms": 11.7283,
+          "self_ms": 8.5089,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 75306,
+          "allocated": 0
+        },
+        "FS_Cod1AliasTables": {
+          "calls": 22,
+          "sum_ms": 8.363900000000001,
+          "self_ms": 8.363900000000001,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "CAR_CacheMatches": {
+          "calls": 160,
+          "sum_ms": 7.9111,
+          "self_ms": 7.9111,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "FS_Cod1AliasWaves": {
+          "calls": 22,
+          "sum_ms": 6.1471,
+          "self_ms": 6.1471,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "CAR_BuildFull": {
+          "calls": 1,
+          "sum_ms": 3.5149000000000004,
+          "self_ms": 3.5149000000000004,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 19300,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropBody": {
+          "calls": 6106,
+          "sum_ms": 2.2785,
+          "self_ms": 2.2785,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 732720,
+          "allocated": 0
+        },
+        "DropActorInvoke": {
+          "calls": 16,
+          "sum_ms": 38.338100000000004,
+          "self_ms": 1.5678,
+          "own_cycles": null,
+          "copied": 1152,
+          "cleared": 579136,
+          "compared": 1344,
+          "allocated": 0
+        },
+        "DropActorQueueCovered": {
+          "calls": 646,
+          "sum_ms": 3.2194000000000003,
+          "self_ms": 1.5407000000000002,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 5168,
+          "compared": 0,
+          "allocated": 0
+        },
+        "CAR_Current": {
+          "calls": 144,
+          "sum_ms": 10.0325,
+          "self_ms": 0.9237000000000001,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorFence": {
+          "calls": 816,
+          "sum_ms": 9.3324,
+          "self_ms": 0.9214,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropScope": {
+          "calls": 864,
+          "sum_ms": 7.308400000000001,
+          "self_ms": 0.8019000000000001,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 2267520,
+          "allocated": 0
+        },
+        "DropFence": {
+          "calls": 608,
+          "sum_ms": 9.4669,
+          "self_ms": 0.38380000000000003,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropModelCurrent": {
+          "calls": 64,
+          "sum_ms": 2.4232,
+          "self_ms": 0.1327,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 12288,
+          "allocated": 0
+        },
+        "CAR_Build": {
+          "calls": 17,
+          "sum_ms": 5.9415000000000004,
+          "self_ms": 0.1008,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorFinalize": {
+          "calls": 16,
+          "sum_ms": 1.5530000000000002,
+          "self_ms": 0.06760000000000001,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropReadRegistration": {
+          "calls": 16,
+          "sum_ms": 13.4505,
+          "self_ms": 0.0639,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropResolveModel": {
+          "calls": 16,
+          "sum_ms": 13.488000000000001,
+          "self_ms": 0.0375,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        }
+      },
+      "metrics": {
+        "drop_actor_body_bytes": [
+          1062,
+          3321936,
+          0
+        ],
+        "drop_actor_native_read": [
+          816,
+          816,
+          0
+        ],
+        "drop_actor_record_bytes": [
+          1062,
+          15437232,
+          0
+        ],
+        "drop_game_item": [
+          16,
+          16,
+          0
+        ],
+        "drop_owner_shared": [
+          352,
+          352,
+          0
+        ],
+        "drop_queue_complete_slots": [
+          646,
+          63965,
+          0
+        ],
+        "gs_cohort_spawn": [
+          25302,
+          25302,
+          0
+        ],
+        "drop_item_native_read": [
+          352,
+          352,
+          0
+        ],
+        "drop_registered_native": [
+          192,
+          192,
+          0
+        ],
+        "drop_root_first": [
+          643,
+          643,
+          0
+        ],
+        "drop_root_reuse": [
+          4799,
+          4799,
+          0
+        ],
+        "drop_scope_registered": [
+          192,
+          192,
+          0
+        ],
+        "snd_catalog_compared": [
+          1,
+          52766,
+          0
+        ],
+        "snd_catalog_decoded": [
+          22,
+          13445520,
+          0
+        ],
+        "snd_catalog_requests": [
+          22,
+          22,
+          0
+        ],
+        "snd_catalog_reused": [
+          21,
+          1108086,
+          0
+        ],
+        "snd_catalog_tables": [
+          22,
+          132,
+          0
+        ],
+        "snd_catalog_wav_reused": [
+          17,
+          81,
+          0
+        ],
+        "snd_catalog_wavs": [
+          22,
+          119,
+          0
+        ],
+        "drop_session_ack": [
+          16,
+          16,
+          0
+        ],
+        "drop_vm_ack": [
+          16,
+          16,
+          0
+        ],
+        "gs_anim_face": [
+          32,
+          32,
+          0
+        ],
+        "gs_anim_other": [
+          208,
+          208,
+          0
+        ],
+        "gs_arm_flow": [
+          202,
+          202,
+          0
+        ],
+        "gs_arm_jz": [
+          1258,
+          1258,
+          0
+        ],
+        "gs_arm_set": [
+          568,
+          568,
+          0
+        ],
+        "gs_arm_skip": [
+          320,
+          320,
+          0
+        ],
+        "gs_child_face": [
+          80,
+          80,
+          0
+        ],
+        "gs_child_other": [
+          24,
+          24,
+          0
+        ],
+        "gs_local_next": [
+          3751,
+          3751,
+          0
+        ],
+        "gs_next_flow": [
+          202,
+          202,
+          0
+        ],
+        "gs_next_jz": [
+          1258,
+          1258,
+          0
+        ],
+        "gs_next_set": [
+          568,
+          568,
+          0
+        ],
+        "gs_next_skip": [
+          320,
+          320,
+          0
+        ],
+        "gs_op_atom": [
+          244,
+          244,
+          0
+        ],
+        "gs_op_ctl": [
+          206,
+          206,
+          0
+        ],
+        "gs_op_jz": [
+          1310,
+          1310,
+          0
+        ],
+        "gs_op_set": [
+          772,
+          772,
+          0
+        ],
+        "gs_operand_a": [
+          2980,
+          2980,
+          0
+        ],
+        "gs_operand_argument": [
+          388,
+          388,
+          0
+        ],
+        "gs_operand_b": [
+          2469,
+          2469,
+          0
+        ],
+        "gs_operand_direct": [
+          5919,
+          5919,
+          0
+        ],
+        "gs_operand_receiver": [
+          82,
+          82,
+          0
+        ],
+        "gs_operand_tried": [
+          9602,
+          9602,
+          0
+        ],
+        "gs_operand_var": [
+          4316,
+          4316,
+          0
+        ],
+        "gs_root_atom": [
+          5007,
+          5007,
+          0
+        ],
+        "gs_root_direct": [
+          4922,
+          4922,
+          0
+        ],
+        "gs_step_fetch": [
+          4678,
+          4678,
+          0
+        ],
+        "gs_step_loop": [
+          412,
+          412,
+          0
+        ],
+        "gs_step_resume": [
+          100,
+          100,
+          0
+        ],
+        "gs_step_return": [
+          246,
+          246,
+          0
+        ],
+        "gs_step_skip": [
+          321,
+          321,
+          0
+        ],
+        "gs_stmt_face": [
+          2609,
+          2609,
+          0
+        ],
+        "gs_stmt_other": [
+          1300,
+          1300,
+          0
+        ],
+        "gs_stmt_quad": [
+          222,
+          222,
+          0
+        ],
+        "gs_stmt_shared": [
+          656,
+          656,
+          0
+        ],
+        "gs_stmt_util": [
+          970,
+          970,
+          0
+        ],
+        "gs_tail_jz": [
+          1258,
+          1258,
+          0
+        ],
+        "gs_tail_set": [
+          568,
+          568,
+          0
+        ],
+        "gs_wake_other": [
+          55,
+          55,
+          0
+        ]
+      },
+      "files": {
+        "WolfSP.exe": "5342b1bf1d1325a28c3077f60f27b08bbd87d95410d6bcb0262f22f4d99f281d",
+        "cgamex86.dll": "3b64f9cdd3943df33e103d945da91a098e15e7ee82107a7412774ed7ca23cd03",
+        "qagamex86.dll": "d9e6f8503acc92facd7fc691523978f1a1d2b641b8d87978394979a87d2396d0",
+        "uix86.dll": "721fb95aab94c75240e2b8af6bff615215ffbba8b615ccfa31fefeccd4cc3afa"
+      },
+      "profile": {
+        "bytes": 6585806,
+        "sha256": "b44bbe31ca05ce2fa42650d1406b0c707c4f9698cbc39707d743198ec761c5ee"
+      },
+      "console": {
+        "bytes": 212277,
+        "sha256": "ad6befb2a4e20ef4d6459cd1a58282d545318d04333f07355e69e97fa80d5ff4"
+      }
+    },
+    {
+      "matrix": 717,
+      "source": "0bb68d86c50d706453980cd8f00f9f8222592130",
+      "trial": "damage-32-00",
+      "tick": 4100,
+      "state": "2b69b00e",
+      "ticks_ms": {
+        "n": 1,
+        "mean": 560.0158,
+        "max": 560.0158,
+        "sum": 560.0158,
+        "p50": 560.0158,
+        "p95": 560.0158,
+        "p99": 560.0158,
+        "p999": 560.0158
+      },
+      "cycles": {
+        "n": 1,
+        "mean": 1109024964.0,
+        "max": 1109024964,
+        "sum": 1109024964,
+        "p50": 1109024964,
+        "p95": 1109024964,
+        "p99": 1109024964,
+        "p999": 1109024964
+      },
+      "functions": {
+        "DropActorScope": {
+          "calls": 3140,
+          "sum_ms": 35.3693,
+          "self_ms": 23.6298,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 150044,
+          "allocated": 0
+        },
+        "CAR_CacheMatches": {
+          "calls": 320,
+          "sum_ms": 18.152,
+          "self_ms": 18.152,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "FS_Cod1AliasWaves": {
+          "calls": 38,
+          "sum_ms": 16.0283,
+          "self_ms": 16.0283,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "FS_Cod1AliasTables": {
+          "calls": 38,
+          "sum_ms": 15.060300000000002,
+          "self_ms": 15.060300000000002,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropBody": {
+          "calls": 23294,
+          "sum_ms": 8.1304,
+          "self_ms": 8.1304,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 2795280,
+          "allocated": 0
+        },
+        "DropActorQueueCovered": {
+          "calls": 1284,
+          "sum_ms": 11.739500000000001,
+          "self_ms": 5.4934,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 10272,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorInvoke": {
+          "calls": 32,
+          "sum_ms": 92.80680000000001,
+          "self_ms": 3.7589,
+          "own_cycles": null,
+          "copied": 2304,
+          "cleared": 1158272,
+          "compared": 2688,
+          "allocated": 0
+        },
+        "CAR_BuildFull": {
+          "calls": 1,
+          "sum_ms": 3.6430000000000002,
+          "self_ms": 3.6430000000000002,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 19300,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorFence": {
+          "calls": 1632,
+          "sum_ms": 26.274900000000002,
+          "self_ms": 2.4059,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropScope": {
+          "calls": 1728,
+          "sum_ms": 19.415200000000002,
+          "self_ms": 1.8475000000000001,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 4535040,
+          "allocated": 0
+        },
+        "CAR_Current": {
+          "calls": 288,
+          "sum_ms": 18.1945,
+          "self_ms": 1.4739,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropFence": {
+          "calls": 1216,
+          "sum_ms": 24.9919,
+          "self_ms": 0.9695,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropModelCurrent": {
+          "calls": 128,
+          "sum_ms": 6.8954,
+          "self_ms": 0.4338,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 24576,
+          "allocated": 0
+        },
+        "CAR_Build": {
+          "calls": 33,
+          "sum_ms": 8.9977,
+          "self_ms": 0.27140000000000003,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropActorFinalize": {
+          "calls": 32,
+          "sum_ms": 4.3457,
+          "self_ms": 0.14300000000000002,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropReadRegistration": {
+          "calls": 32,
+          "sum_ms": 26.093700000000002,
+          "self_ms": 0.1241,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        },
+        "DropResolveModel": {
+          "calls": 32,
+          "sum_ms": 26.154600000000002,
+          "self_ms": 0.0609,
+          "own_cycles": null,
+          "copied": 0,
+          "cleared": 0,
+          "compared": 0,
+          "allocated": 0
+        }
+      },
+      "metrics": {
+        "drop_actor_body_bytes": [
+          2116,
+          6618848,
+          0
+        ],
+        "drop_actor_native_read": [
+          1632,
+          1632,
+          0
+        ],
+        "drop_actor_record_bytes": [
+          2116,
+          30758176,
+          0
+        ],
+        "drop_game_item": [
+          32,
+          32,
+          0
+        ],
+        "drop_owner_shared": [
+          704,
+          704,
+          0
+        ],
+        "drop_queue_complete_slots": [
+          1284,
+          164042,
+          0
+        ],
+        "gs_cohort_spawn": [
+          52313,
+          52313,
+          0
+        ],
+        "drop_item_native_read": [
+          704,
+          704,
+          0
+        ],
+        "drop_registered_native": [
+          384,
+          384,
+          0
+        ],
+        "drop_root_first": [
+          1281,
+          1281,
+          0
+        ],
+        "drop_root_reuse": [
+          19917,
+          19917,
+          0
+        ],
+        "drop_scope_registered": [
+          384,
+          384,
+          0
+        ],
+        "snd_catalog_compared": [
+          1,
+          52766,
+          0
+        ],
+        "snd_catalog_decoded": [
+          38,
+          23224080,
+          0
+        ],
+        "snd_catalog_requests": [
+          38,
+          38,
+          0
+        ],
+        "snd_catalog_reused": [
+          37,
+          1952342,
+          0
+        ],
+        "snd_catalog_tables": [
+          38,
+          228,
+          0
+        ],
+        "snd_catalog_wav_reused": [
+          33,
+          174,
+          0
+        ],
+        "snd_catalog_wavs": [
+          38,
+          231,
+          0
+        ],
+        "drop_session_ack": [
+          32,
+          32,
+          0
+        ],
+        "drop_vm_ack": [
+          32,
+          32,
+          0
+        ],
+        "gs_anim_face": [
+          64,
+          64,
+          0
+        ],
+        "gs_anim_other": [
+          416,
+          416,
+          0
+        ],
+        "gs_arm_flow": [
+          406,
+          406,
+          0
+        ],
+        "gs_arm_jz": [
+          2571,
+          2571,
+          0
+        ],
+        "gs_arm_set": [
+          1146,
+          1146,
+          0
+        ],
+        "gs_arm_skip": [
+          640,
+          640,
+          0
+        ],
+        "gs_child_face": [
+          160,
+          160,
+          0
+        ],
+        "gs_child_other": [
+          58,
+          58,
+          0
+        ],
+        "gs_local_next": [
+          7613,
+          7613,
+          0
+        ],
+        "gs_next_flow": [
+          406,
+          406,
+          0
+        ],
+        "gs_next_jz": [
+          2571,
+          2571,
+          0
+        ],
+        "gs_next_set": [
+          1146,
+          1146,
+          0
+        ],
+        "gs_next_skip": [
+          640,
+          640,
+          0
+        ],
+        "gs_op_atom": [
+          493,
+          493,
+          0
+        ],
+        "gs_op_ctl": [
+          419,
+          419,
+          0
+        ],
+        "gs_op_jz": [
+          2680,
+          2680,
+          0
+        ],
+        "gs_op_set": [
+          1589,
+          1589,
+          0
+        ],
+        "gs_operand_a": [
+          6144,
+          6144,
+          0
+        ],
+        "gs_operand_argument": [
+          841,
+          841,
+          0
+        ],
+        "gs_operand_b": [
+          5157,
+          5157,
+          0
+        ],
+        "gs_operand_direct": [
+          12317,
+          12317,
+          0
+        ],
+        "gs_operand_receiver": [
+          175,
+          175,
+          0
+        ],
+        "gs_operand_tried": [
+          19815,
+          19815,
+          0
+        ],
+        "gs_operand_var": [
+          8985,
+          8985,
+          0
+        ],
+        "gs_root_atom": [
+          10145,
+          10145,
+          0
+        ],
+        "gs_root_direct": [
+          9971,
+          9971,
+          0
+        ],
+        "gs_step_fetch": [
+          9541,
+          9541,
+          0
+        ],
+        "gs_step_loop": [
+          867,
+          867,
+          0
+        ],
+        "gs_step_resume": [
+          205,
+          205,
+          0
+        ],
+        "gs_step_return": [
+          486,
+          486,
+          0
+        ],
+        "gs_step_skip": [
+          641,
+          641,
+          0
+        ],
+        "gs_stmt_face": [
+          5350,
+          5350,
+          0
+        ],
+        "gs_stmt_other": [
+          2694,
+          2694,
+          0
+        ],
+        "gs_stmt_quad": [
+          447,
+          447,
+          0
+        ],
+        "gs_stmt_shared": [
+          1312,
+          1312,
+          0
+        ],
+        "gs_stmt_util": [
+          1937,
+          1937,
+          0
+        ],
+        "gs_tail_jz": [
+          2571,
+          2571,
+          0
+        ],
+        "gs_tail_set": [
+          1146,
+          1146,
+          0
+        ],
+        "gs_wake_other": [
+          103,
+          103,
+          0
+        ]
+      },
+      "files": {
+        "WolfSP.exe": "5342b1bf1d1325a28c3077f60f27b08bbd87d95410d6bcb0262f22f4d99f281d",
+        "cgamex86.dll": "3b64f9cdd3943df33e103d945da91a098e15e7ee82107a7412774ed7ca23cd03",
+        "qagamex86.dll": "d9e6f8503acc92facd7fc691523978f1a1d2b641b8d87978394979a87d2396d0",
+        "uix86.dll": "721fb95aab94c75240e2b8af6bff615215ffbba8b615ccfa31fefeccd4cc3afa"
+      },
+      "profile": {
+        "bytes": 5867622,
+        "sha256": "7be901d2694e7c45d80ea6b1fba7541c95f9a8f9ccaa15ffc476a7d220f44b46"
+      },
+      "console": {
+        "bytes": 229187,
+        "sha256": "7df603b65a0debd26d2a9b6a1298494e47951e24aadb4603aeb05b54146e1de5"
+      }
+    }
+  ]
+}
