@@ -204,14 +204,20 @@ static int ceFlags(ceLexer *p,char v[CEFX_VALUES][CEFX_TOKEN],int n,int spawn,in
     }
     return 1;
 }
-static int ceParseCurve(ceLexer *p,ceCurve *c,int components,int allowNonlinear) {
+/* ENGINE 492F9D and 4927C0 parse length separately. The Particle
+ * constructor at 48A5C8 reads size and size2, never the length ranges
+ * at +22C..+240 sampled by Tail at 48ACF1. Preserve both authored
+ * bits on this field without sampling it or changing another curve. */
+typedef enum { CE_CURVE_DEFAULT, CE_CURVE_NONLINEAR, CE_PARTICLE_LENGTH } ceCurveRead;
+static int ceParseCurve(ceLexer *p,ceCurve *c,int components,ceCurveRead policy) {
     char key[CEFX_TOKEN],v[CEFX_VALUES][CEFX_TOKEN];int n,keyLine,valueLine;
     if(!ceSkipLines(p)||p->kind!=CE_OPEN) return ceError(p,"expected curve '{'");
     if(!ceNext(p)) return 0;
     for(;;) {
         if(!ceSkipLines(p)) return 0;
         if(p->kind==CE_CLOSE) {
-            if(c->nonlinear&&(c->linear||c->random||c->clamp||c->parmCount))
+            if(c->nonlinear && (c->random || c->clamp || c->parmCount ||
+               (c->linear && policy!=CE_PARTICLE_LENGTH)))
                 return ceError(p,"unsupported mixed/parameterized nonlinear curve");
             return ceNext(p);
         }
@@ -234,7 +240,7 @@ static int ceParseCurve(ceLexer *p,ceCurve *c,int components,int allowNonlinear)
             int i;
             for(i=0;i<n;++i) {
                 if(ceEqual(v[i],"linear")) c->linear=1;
-                else if(allowNonlinear && ceEqual(v[i],"nonlinear")) c->nonlinear=1;
+                else if(policy!=CE_CURVE_DEFAULT && ceEqual(v[i],"nonlinear")) c->nonlinear=1;
                 else if(p->muzzle && ceEqual(v[i],"random")) c->random=1;
                 else if((p->muzzle==4 || p->muzzle==6) && ceEqual(v[i],"clamp")) c->clamp=1;
                 else {
@@ -341,8 +347,15 @@ static int ceParsePrimitive(ceLexer *p,cePrimitive *e) {
         else if(ceEqual(key,"size")) curve=&e->size;
         else if(ceEqual(key,"size2")) curve=&e->size2;
         else if(ceEqual(key,"length")) curve=&e->length;
-        if(curve) { if(!ceParseCurve(p,curve,curve==&e->rgb?3:1,
-            p->muzzle==6 && e->type==CE_PARTICLE && (curve==&e->size || curve==&e->alpha))) return 0;continue; }
+        if(curve) {
+            ceCurveRead policy=CE_CURVE_DEFAULT;
+            if(p->muzzle==6 && e->type==CE_PARTICLE) {
+                if(curve==&e->length)policy=CE_PARTICLE_LENGTH;
+                else if(curve==&e->size || curve==&e->alpha)policy=CE_CURVE_NONLINEAR;
+            }
+            if(!ceParseCurve(p,curve,curve==&e->rgb?3:1,policy))return 0;
+            continue;
+        }
         if(ceEqual(key,"shaders")) { if(!ceParseList(p,e->shaders,&e->shaderCount,0)) return 0;continue; }
         if(ceEqual(key,"playfx")) { if(!ceParseList(p,e->play,&e->playCount,1)) return 0;continue; }
         if(ceEqual(key,"emitfx")) { if(!ceParseList(p,e->emit,&e->emitCount,1)) return 0;continue; }
