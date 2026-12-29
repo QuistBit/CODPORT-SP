@@ -61,6 +61,31 @@ int gsc_execute_placed_postcohort(GscRuntime*r,const void*authority,uint64_t own
  w->phase=PLACED_COHORT_LATE_DONE;return 1;
 }
 
+/* The cohort creates waittill and endon subscriptions before the map
+ * enables the notification index. Admit those same physical slots once,
+ * after consumption of the immutable image and before the first map
+ * instruction. Leave the whole scan available outside the index. */
+static void notify_index_cohort(GscRuntime *r) {
+    int i,k;
+    if(!r->expand_map_tasks||!r->lifetime_enabled||!r->r237_frame_buckets_enabled||
+       r->notify_untracked||r->task_count>NOTIFY_SLOTS)return;
+    for(i=0;i<r->task_count;i++){
+        Task *t=task_at(r,i);
+        if(t->status==TASK_DEAD)continue;
+        if(t->directory_slot!=(unsigned)i+1u||t->endon_count<0||
+           t->endon_count>GSC_ENDON_CAPACITY){
+            r->notify_untracked=1;
+            return;
+        }
+        t->notify_slot=(uint16_t)(i+1);
+        if(t->status==TASK_EVENT)notify_register(r,t,t->event_scope,&t->event_owner);
+        for(k=0;k<t->endon_count;k++){
+            const EndonSubscription *sub=t->endon+k;
+            notify_register(r,t,sub->scope,&sub->owner);
+        }
+    }
+}
+
 int gsc_start_configured_main_after_cohort(GscRuntime *r,const GscMapExecutionCertificate *input,
  uint64_t owner,uint32_t rows){
  PlacedCohortWitness *w=r?r->placed_cohort:NULL;GscMapExecutionCertificate map;
@@ -77,5 +102,6 @@ int gsc_start_configured_main_after_cohort(GscRuntime *r,const GscMapExecutionCe
  /* Consume the exact continuation once. A child belongs to the runtime.
   * Only the separately allocated witness copies are released here. */
  r->placed_cohort=NULL;placed_cohort_free(r,w);
+ notify_index_cohort(r);
  return runtime_start_configured_main(r,&map,1);
 }
