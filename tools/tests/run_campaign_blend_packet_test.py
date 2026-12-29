@@ -16,6 +16,7 @@ static int cmd_argc;
 static const char*cmd_argv[MAX_STRING_TOKENS];
 static char cmd_tokenized[2048];
 /* tokenizer */
+/* sound profile */
 
 static const char csv[]=
  "name,file,vol_min,pitch_min,channel,type,dist_min,dist_max,loop,masterslave,loadspec\n"
@@ -45,6 +46,43 @@ static void check(const C1LPacket*p,const char*version){
   cmd_argv[22]="00000001";assert(!C1L_Decode(cmd_argc,cmd_argv,&copy));cmd_argv[22]="00000003";
   cmd_argv[23]="00000000";assert(!C1L_Decode(cmd_argc,cmd_argv,&copy));
  }
+}
+/* An empty type defaults to loaded even when channel is voice.
+ * This is a local synthetic alias and goes through the production parser. */
+static void residentVoice(void){
+ static const char data[]=
+  "name,file,vol_min,vol_max,channel,type,dist_min,dist_max,loop,loadspec\n"
+  "fall,env/first take.wav,1,1,voice,,1200,3600,looping,alpha\n";
+ Cod1SSPlan a={0};Cod1SSDiagnostic diag;Cod1SSVariant v;
+ C1LPacket p={0},q={0};
+ assert(Cod1LoopSoundParseTable(data,strlen(data),"fall","beta",&a,&diag)==0);
+ assert(Cod1LoopSoundParseTable(data,strlen(data),"fall","alpha",&a,&diag)==1&&a.count==1);
+ v=a.variants[0];assert(!v.streamed&&v.pitch_min==1&&v.pitch_max==1);
+ assert(GscLoopSoundProfile(&v)==C1L_SAMPLE);
+ p.native_parameters=GscLoopSoundProfile(&v);
+ p.sound.channel=Cod1SS_LoopChannel(v.channel);assert(p.sound.channel==3);
+ p.sound.epoch=42;p.sound.sequence=78;p.entity_epoch=5;p.generation=3;p.sound.entity=170;p.live=1;
+ strcpy(p.alias,"fall");strcpy(p.sound.path,v.path);
+ p.sound.dist_min=v.dist_min;p.sound.dist_max=v.dist_max;
+ p.range.volume_min=v.volume_min;p.range.volume_max=v.volume_max;
+ p.range.pitch_min=v.pitch_min;p.range.pitch_max=v.pitch_max;p.refresh_gain=.8f;
+ assert(C1L_IsSample(&p));check(&p,"c1o 7 ");
+ assert(!C1L_Decode(C1L_SOUND_ARGC,cmd_argv,&q));
+ cmd_argv[1]="4";assert(!C1L_Decode(cmd_argc,cmd_argv,&q));
+ cmd_argv[1]="5";assert(!C1L_Decode(cmd_argc,cmd_argv,&q));
+ cmd_argv[1]="6";assert(!C1L_Decode(cmd_argc,cmd_argv,&q));
+ cmd_argv[1]="70";assert(!C1L_Decode(cmd_argc,cmd_argv,&q));
+ cmd_argv[1]="7";cmd_argv[22]="00000001";assert(!C1L_Decode(cmd_argc,cmd_argv,&q));
+ cmd_argv[22]="00000002";cmd_argv[23]="00000000";assert(!C1L_Decode(cmd_argc,cmd_argv,&q));
+ cmd_argv[23]="00000002";assert(!C1L_Decode(cmd_argc,cmd_argv,&q));
+ p.sound.channel=2;assert(!C1L_Valid(&p));p.sound.channel=3;
+ p.live=0;assert(!C1L_Valid(&p));p.live=1;
+ memset(p.sound.path,'a',64);p.sound.path[64]=0;assert(!C1L_Valid(&p));
+ v.streamed=1;assert(GscLoopSoundProfile(&v)==1);v.streamed=0;
+ v.mix_mode=1;assert(!GscLoopSoundProfile(&v));v.mix_mode=0;
+ v.subtitle[0]='x';assert(!GscLoopSoundProfile(&v));v.subtitle[0]=0;
+ strcpy(v.channel,"weapon");assert(!GscLoopSoundProfile(&v));
+ strcpy(v.channel,"auto");assert(GscLoopSoundProfile(&v)==C1L_SAMPLE);
 }
 static void pair(Cod1SSVariant a,Cod1SSVariant b,int channel){
  C1LPacket p={0};C1LBlend out;C1LParameters fresh,right;
@@ -95,7 +133,8 @@ int main(void){
  p.range.pitch_min=p.range.pitch_max=1;
  check(&p,"c1o 3 ");p.sound.channel=3;check(&p,"c1o 4 ");
  p.sound.channel=0;p.native_parameters=C1L_SAMPLE;check(&p,"c1o 5 ");
- puts("PASS 4004 blend packet round trips, distinct refresh rounding, old streams, samples and retirement");
+ residentVoice();
+ puts("PASS 4004 blend round trips, streams, auto/voice samples and retirement");
  return 0;
 }
 """
@@ -123,7 +162,11 @@ def main():
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         headers(path)
-        (path / "test.c").write_text(CHECK.replace("/* tokenizer */", tokenizer()), encoding="utf-8")
+        host = (CAMPAIGN / "gsc_host/g_cod1_loop_sound_host.inc").read_text(encoding="utf-8")
+        first = host.index("static int GscLoopSoundProfile(")
+        profile = host[first:host.index("\n}", first) + 2]
+        code = CHECK.replace("/* tokenizer */", tokenizer()).replace("/* sound profile */", profile)
+        (path / "test.c").write_text(code, encoding="utf-8")
         subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", "/fp:precise", *flags,
                         "/D_CRT_SECURE_NO_WARNINGS", "/I", GAME, "test.c",
                         "/link", "/incremental:no", "/stack:8388608"], cwd=path, check=True)

@@ -63,11 +63,11 @@ static int GscLoopSoundAlias(void*u,char*out,size_t n){
  memcpy(out,gscLoopSoundStage.request.alias,128);return 1;
 }
 /* A native single sample has its own decoder and owner. No implicit
- * stream conversion. The sample service admits only spatial auto. */
+ * stream conversion. Both auto and voice own spatial sample lanes. */
 static int GscLoopSoundProfile(const Cod1SSVariant *v){
  int channel=Cod1SS_LoopChannel(v->channel);
  if(v->streamed==1)return channel>=0?1:0;
- if(v->streamed || channel!=0 || !v->channel[0] || v->mix_mode ||
+ if(v->streamed || (channel!=0&&channel!=3) || !v->channel[0] || v->mix_mode ||
     v->subtitle[0] || !memchr(v->path,0,64))return 0;
  return C1L_SAMPLE;
 }

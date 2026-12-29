@@ -1,4 +1,4 @@
-/* Loaded spatial auto loops and weapon master pairs. Callers own
+/* Loaded spatial auto/voice loops and weapon master pairs. Callers own
  * the sound critical section and the outer SCL operation. File registration
  * and backend calls can retire the current scene. Keep a copied wire/key
  * pair per live entity. Sequence is the transport revision, not the sound
@@ -49,7 +49,7 @@ static int SCL_SampleUpdate(SCLLease *l, const cod1LoopStreamRequest *r) {
     SLDLoop a;
     C1LRange second;
     int h,paired=p->native_parameters==C1L_BLEND;
-    if (!C1L_IsSample(p) || p->sound.channel!=(paired?2u:0u) ||
+    if (!C1L_IsSample(p) || (paired ? p->sound.channel!=2u : (p->sound.channel && p->sound.channel!=3u)) ||
         seq == UINT64_MAX || seq < sclLastSequence[i] ||
         !memchr(p->sound.path, 0, MAX_QPATH) ||
         (b->frame && r->frame < b->frame)) return 0;
@@ -79,11 +79,11 @@ static int SCL_SampleUpdate(SCLLease *l, const cod1LoopStreamRequest *r) {
     a.key.entity_epoch = p->entity_epoch;
     a.key.entity = i;
     a.key.generation = p->generation;
-    a.key.channel = paired ? CHAN_WEAPON : CHAN_AUTO;
+    a.key.channel = paired ? CHAN_WEAPON : (p->sound.channel==3 ? CHAN_VOICE : CHAN_AUTO);
     /* The alias table lives for the authenticated map effects epoch. */
     a.key.alias_generation = p->sound.epoch;
     strcpy(a.key.alias, p->alias);
-    if (b->frame && SCL_SameOwner(&b->accepted, p) &&
+    if (b->frame && SCL_SameOwner(&b->accepted, p) && b->accepted.sound.channel==p->sound.channel &&
         !strcmp(b->accepted.alias, p->alias) &&
         !strcmp(b->accepted.sound.path, p->sound.path)) {
         h = b->key.handle;
@@ -95,7 +95,7 @@ static int SCL_SampleUpdate(SCLLease *l, const cod1LoopStreamRequest *r) {
     a.key.handle = h;
     a.key.resource = S_Cod1LoadedResource(h);
     if (!a.key.resource || Q_stricmp(s_knownSfx[h].soundName, p->sound.path)) return 0;
-    a.native_channel = paired ? C1SC_WEAPON : C1SC_AUTO;
+    a.native_channel = paired ? C1SC_WEAPON : (p->sound.channel==3 ? C1SC_VOICE : C1SC_AUTO);
     a.spatial = 1;
     if(paired){
         a.mix_mode=1;

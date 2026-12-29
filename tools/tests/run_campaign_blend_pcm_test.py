@@ -135,6 +135,44 @@ static void endFrame(int frame){
     r.operation=C1L_END_FRAME;r.packet.sound.epoch=72;r.frame=frame;r.incarnation=1;
     assert(S_Cod1LoopStream(&r)&&!lockDepth);
 }
+static void singleVoice(int frame){
+    SLDLane*l=sldLanes;
+    cod1LoopStreamRequest r=make(2,frame,0),prior;
+    C1LPacket*p=&r.packet;
+    int start=s_paintedtime,wasDraws=draws,wasOpens=opens,wasRegistered=registered,j;
+    uint64_t cursor;
+    p->native_parameters=C1L_SAMPLE;p->sound.channel=3;
+    strcpy(p->alias,"water_loop");
+    p->range.volume_min=p->range.volume_max=p->range.pitch_min=p->range.pitch_max=1;
+    p->refresh_gain=.8f;p->sound.dist_min=1200;p->sound.dist_max=3600;p->sound.origin[0]=3601;
+    assert(C1L_RequestValid(&r)&&S_Cod1LoopStream(&r)==C1L_OUT_OF_RANGE);
+    assert(draws==wasDraws&&registered==wasRegistered&&!l->active);endFrame(frame);
+    r.frame++;p->sound.sequence++;p->sound.origin[0]=32;
+    assert(S_Cod1LoopStream(&r)==C1L_PLAYING);prior=r;
+    cursor=l->playback;
+    assert(l->active&&cursor&&l->request.key.channel==CHAN_VOICE&&l->request.native_channel==C1SC_VOICE);
+    assert(l->request.spatial&&!l->request.mix_mode&&!S_Cod1LoadedMasterActive());
+    assert(draws==wasDraws+2&&registered==wasRegistered+1&&opens==wasOpens&&!numStreamingSounds);
+    endFrame(frame+1);
+    memset(paintbuffer,0,sizeof(paintbuffer));
+    S_Cod1LoadedMix(s_paintedtime,64);
+    assert(l->channel.master_vol>0);
+    for(j=0;j<64;j++)assert(paintbuffer[j].left==chunks[0].sndChunk[j]*l->channel.master_vol);
+    s_soundtime+=64;s_paintedtime+=64;
+    r.frame++;p->sound.sequence++;p->sound.origin[0]=48;
+    assert(S_Cod1LoopStream(&r)==C1L_PLAYING);
+    assert(l->playback==cursor&&l->start==start&&l->request.origin[0]==48);
+    assert(draws==wasDraws+2&&registered==wasRegistered+1&&opens==wasOpens&&!numStreamingSounds);
+    p->generation++;assert(!S_Cod1LoopStream(&r)&&l->playback==cursor);p->generation--;
+    prior.operation=C1L_STOP;prior.frame=r.frame;assert(!S_Cod1LoopStream(&prior)&&l->active);
+    endFrame(frame+2);
+    memset(paintbuffer,0,sizeof(paintbuffer));
+    S_Cod1LoadedMix(s_paintedtime,64);
+    for(j=0;j<64;j++)assert(paintbuffer[j].left==chunks[0].sndChunk[64+j]*l->channel.master_vol);
+    s_soundtime+=64;s_paintedtime+=64;
+    r.frame++;r.operation=C1L_STOP;assert(S_Cod1LoopStream(&r)&&!l->active);
+    endFrame(frame+3);
+}
 int main(void){
     int i,j,base,n=301;uint64_t cursor=0;
     cod1LoopStreamRequest a,b,bad,prior;
@@ -188,7 +226,8 @@ int main(void){
     assert(sldLanes[0].playback!=cursor);
     endFrame(n+3);endFrame(n+4);
     assert(!numStreamingSounds&&!S_Cod1LoadedUsesSfx(NULL)&&closes==2&&started==ended);
-    puts("PASS 301 paired PCM blocks, stable resident and streaming cursors, 4 fresh draws, 0 refresh draws, stop and expiry");
+    singleVoice(n+5);
+    puts("PASS 301 paired PCM blocks and single loaded voice, stable cursors, stop and expiry");
     return 0;
 }
 """

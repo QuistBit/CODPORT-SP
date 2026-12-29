@@ -7,8 +7,9 @@
 #include "bg_cod1_loop_parameters.h"
 /* Canonical v3 remains byte-identical for auto and retirement.
  * Paired v4 carries one additional, explicit spatial voice channel. */
-/* v5 carries one loaded spatial auto sample with native ranges.
- * It cannot be decoded as either a stream or a retirement. */
+/* v5 carries a resident auto sample, v7 a resident voice sample with
+ * explicit channel 3. Both retain native ranges and the sample clock.
+ * Neither can be decoded as a stream or a retirement. */
 #define C1L_SAMPLE 2u
 /* v6 carries two fixed-volume endpoints for a shared sample at one pitch.
  * A voice stream (3) and resident weapon master (2) are distinct owners.
@@ -67,7 +68,7 @@ static int C1L_Valid(const C1LPacket*p){
   v.pitch=params.pitch;v.gain=params.gain;
   return C1S_Valid(&v)&&Cod1SS_Token(p->alias,sizeof(p->alias));
  }
- if(p->native_parameters==C1L_SAMPLE && (!p->live||p->sound.channel||
+ if(p->native_parameters==C1L_SAMPLE && (!p->live||(p->sound.channel&&p->sound.channel!=3)||
     !memchr(p->sound.path,0,64)))return 0;
  if(p->live){Cod1SoundPacket v=p->sound;C1LRange z;memset(&z,0,sizeof(z));
   if(p->native_parameters){if(!C1L_RangeValid(&p->range)||CQ_FloatBits(v.gain)||CQ_FloatBits(v.pitch)||CQ_FloatBits(p->refresh_gain)!=CQ_FloatBits((float)((double)p->range.volume_min*(double).8f)))return 0;v.pitch=1;}
@@ -77,9 +78,15 @@ static int C1L_Valid(const C1LPacket*p){
  memset(&zero,0,sizeof(zero));zero.epoch=p->sound.epoch;zero.sequence=p->sound.sequence;zero.entity=p->sound.entity;
  {C1LRange z;memset(&z,0,sizeof(z));return !memcmp(&zero,&p->sound,sizeof(zero))&&!p->alias[0]&&CQ_FloatBits(p->refresh_gain)==0&&!p->native_parameters&&!memcmp(&z,&p->range,sizeof(z));}
 }
+/* Each canonical version selects exactly one transport and field count. */
+static char C1L_Version(const C1LPacket*p){
+ if(p->native_parameters==C1L_BLEND)return '6';
+ if(p->native_parameters==C1L_SAMPLE)return p->sound.channel?'7':'5';
+ return p->sound.channel?'4':'3';
+}
 static int C1L_Encode(char*out,size_t cap,const C1LPacket*p){
  char text[C1L_SOUND_CAPACITY];uint64_t fields[6];float vals[12];size_t at=6,n;int i;
- if(!out||!C1L_Valid(p))return 0;memcpy(text,p->native_parameters==C1L_BLEND?"c1o 6 ":p->native_parameters==C1L_SAMPLE?"c1o 5 ":p->sound.channel?"c1o 4 ":"c1o 3 ",6);
+ if(!out||!C1L_Valid(p))return 0;memcpy(text,"c1o 0 ",6);text[4]=C1L_Version(p);
  fields[0]=p->sound.epoch;fields[1]=p->sound.sequence;fields[2]=p->entity_epoch;fields[3]=p->sound.entity;fields[4]=p->generation;fields[5]=p->live;
  for(i=0;i<6;i++){int w=i<3?16:8;CQ_WriteHex(text+at,w,fields[i]);at+=w;text[at++]=' ';}
  n=p->live?strlen(p->alias):1;memcpy(text+at,p->live?p->alias:"-",n);at+=n;text[at++]=' ';
@@ -97,9 +104,9 @@ static int C1L_Encode(char*out,size_t cap,const C1LPacket*p){
 static int C1L_Decode(int argc,const char*const*a,C1LPacket*out){
  C1LPacket p;uint64_t f[6],v;float vals[12];size_t n;int i;
  if(!a||!out||(argc!=C1L_SOUND_ARGC&&argc!=C1L_CHANNEL_ARGC))return 0;for(i=0;i<argc;i++)if(!a[i])return 0;
- if(strcmp(a[0],"c1o")||(argc==C1L_CHANNEL_ARGC?(strcmp(a[1],"4")&&strcmp(a[1],"6")):(strcmp(a[1],"3")&&strcmp(a[1],"5"))))return 0;memset(&p,0,sizeof(p));
+ if(strcmp(a[0],"c1o")||!a[1][0]||a[1][1])return 0;memset(&p,0,sizeof(p));
  if(argc==C1L_CHANNEL_ARGC){
-  if(!CQ_ParseHex(a[C1L_SOUND_ARGC],8,&v)||(v!=3&&(v!=2||strcmp(a[1],"6"))))return 0;
+  if(!CQ_ParseHex(a[C1L_SOUND_ARGC],8,&v)||(v!=3&&v!=2))return 0;
   p.sound.channel=(uint32_t)v;
  }
  for(i=0;i<6;i++)if(!CQ_ParseHex(a[i+2],i<3?16:8,&f[i]))return 0;
@@ -109,8 +116,7 @@ static int C1L_Decode(int argc,const char*const*a,C1LPacket*out){
  for(i=0;i<12;i++){if(!CQ_ParseHex(a[10+i],8,&v))return 0;vals[i]=CQ_FloatFromBits((uint32_t)v);}
  memcpy(p.sound.origin,vals,12);p.sound.gain=vals[3];p.sound.pitch=vals[4];p.sound.dist_min=vals[5];p.sound.dist_max=vals[6];
  p.refresh_gain=vals[7];if(!CQ_ParseHex(a[22],8,&v))return 0;p.native_parameters=(unsigned)v;
- if((p.native_parameters==C1L_BLEND)!=(!strcmp(a[1],"6"))||
-    (p.native_parameters==C1L_SAMPLE)!=(!strcmp(a[1],"5")))return 0;
+ if(C1L_Version(&p)!=a[1][0])return 0;
  if(p.native_parameters==C1L_BLEND)memcpy(&p.blend,vals+8,sizeof(p.blend));
  else memcpy(&p.range,vals+8,sizeof(p.range));
  if(!C1L_Valid(&p))return 0;*out=p;return 1;
