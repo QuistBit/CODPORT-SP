@@ -1,5 +1,19 @@
 [
   {
+    "path": "game/gsc_host/g_cod1_actor_bootstrap_host.inc",
+    "name": "Cod1ActorProgramCurrent",
+    "group": "GAME",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": " (void)unused;return Cod1ActorPrefixOwner()&&epoch==cod1ActorPrefix.epoch&&receipt==cod1ActorPrefix.receipt&&",
+        "before": " C1PERF_WORK(\"h47_native_owner\",1);\n"
+      }
+    ]
+  },
+  {
     "path": "game/gsc_host/g_cod1_gsc_test.c",
     "name": "G_Cod1GameScriptSlice",
     "group": "VM",
@@ -884,7 +898,7 @@
   },
   {
     "path": "game/gsc_host/g_cod1_early_program_handoff.inc",
-    "name": "GscNativeProgramCurrent",
+    "name": "GscNativeProgramCollect",
     "group": "VM",
     "actor": "-1",
     "hot": true,
@@ -897,6 +911,40 @@
       {
         "anchor": " for(n=0;ok&&n<gscNativeProgram.count;n++){",
         "after": "C1PERF_WORK(\"program_control_legacy\",1);"
+      },
+      {
+        "anchor": "   if(!GscEarlyTextCopy(&text)){ok=0;goto checked;}",
+        "after": "\n C1PERF_WORK(\"h47_cold\",1);"
+      },
+      {
+        "anchor": "    ok=lane!=0&&GscEarlyOwnerRead(1);",
+        "after": "\n    if(ok){C1PERF_WORK(\"h47_owner_close\",1);}"
+      },
+      {
+        "anchor": "     (exported&&!GscProgramTextAccess(GSC_TEXT_UNCHANGED,&text)))return 0;",
+        "after": "\n C1PERF_WORK(\"h47_scope_close\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_early_program_handoff.inc",
+    "name": "GscNativeProgramCurrent",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": " if(!GscNativeProgramSame(epoch))return 0;",
+        "after": "\n C1PERF_WORK(\"h47_scope_open\",1);"
+      },
+      {
+        "anchor": " if(!GscEarlyOwnerRead(nativeOwner))return 0;",
+        "after": "\n C1PERF_WORK(\"h47_owner_open\",1);"
+      },
+      {
+        "anchor": "  if(G_Cod1ProgramInputObserve(held.packet,&live)){",
+        "after": "\n C1PERF_WORK(\"program_control_batch\",1);\n C1PERF_WORK(\"h47_local\",1);\n   if(values){C1PERF_WORK(\"h47_value_local\",1);}"
       }
     ]
   },

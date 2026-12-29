@@ -258,14 +258,23 @@ static int GscNativeProgramControlsSelected(void){
     G_Cod1NativeProgramReader(gscTestEarlyProgram.current,gscTestEarlyProgram.user);
 }
 #endif
-static int GscNativeProgramCurrent(uint64_t epoch,cod1ProgramValues_t *values){
+/* Permission always comes from a fresh owner and a complete receipt.
+ * These two non-repeating identities describe the most recent matching
+ * private declaration and the independently committed input in GAME. */
+typedef struct {uint64_t declaration,packet;} GscProgramMatch;
+
+/* Writable public buffers live only across an actual comparison. Keep
+ * them off the common GAME stack, including in an optimized x86 build. */
+#if defined(_MSC_VER)
+__declspec(noinline)
+#elif defined(__GNUC__)
+__attribute__((noinline))
+#endif
+static int GscNativeProgramCollect(uint64_t epoch,cod1ProgramValues_t *values,
+    int now,int count,int nativeOwner,int selected,GscProgramMatch *held){
 #if defined(COD1_PROGRAM_VALUES_API)
  cod1ProgramValues_t live={0};
 #if defined(COD1_PROGRAM_INPUT_API)
- /* The two opaque numbers are neither a permission nor a live answer.
-  * Both sides must independently retain the very same immutable objects.
-  * No borrowed pointer, Cvar or program result is stored here. */
- static uint64_t heldDeclaration,heldPacket;
  uint64_t observedPacket=0;
 #endif
 #else
@@ -274,36 +283,15 @@ static int GscNativeProgramCurrent(uint64_t epoch,cod1ProgramValues_t *values){
  GscProgramText text;
  char value[MAX_CVAR_VALUE_STRING],trees[C1DT45_READ_CAPACITY];
  unsigned n;
- int now=level.time,count=level.num_entities,ok=1,nativeOwner=0,exported=0;
+ int ok=1,exported=0;
+ (void)held;(void)nativeOwner;(void)selected;
 #if defined(COD1_PROGRAM_CONTROLS_API)
  int readOnly=0,laneActive=0;
-#endif
- if(gscTestEarlyProgram.busy){gscTestEarlyProgram.cancelled=1;return 0;}
- if(!GscNativeProgramSame(epoch))return 0;
-#if defined(COD1_PROGRAM_CONTROLS_API)
- /* Establish the exact reader before invoking the first owner. A matching
-  * reply alone cannot vouch for a substitute or an earlier callback. */
- nativeOwner=G_Cod1ProgramControlsActive()==1&&
-     G_Cod1NativeProgramReader(gscTestEarlyProgram.current,gscTestEarlyProgram.user);
-#endif
- /* GscNativeProgramSame has just checked the live campaign lane. */
- if(!GscEarlyOwnerRead(nativeOwner))return 0;
- gscTestEarlyProgram.busy=1;
-#if defined(COD1_PROGRAM_CONTROLS_API)
- /* The bound native reader and the negotiated ENGINE comparison are
-  * synchronous pure reads. Compare every live value in one import with
-  * owner checks on both sides. Generic or older hosts keep every callback.
-  * Recheck the list order if a later revision introduces a new live key. */
+ /* A public comparison may issue an import or enter a callback. Check
+  * owners on both sides and retain exported data through the last read. */
  _Static_assert(COD1_PROGRAM_CONTROLS_TREES==C1DT45_READ_CAPACITY,"tree buffer ABI");
- if(GscNativeProgramControlsSelected()){
+ if(selected){
   int same;
-#if defined(COD1_PROGRAM_INPUT_API) && defined(COD1_PROGRAM_VALUES_API)
-  if(nativeOwner&&G_Cod1ProgramValuesActive()&&
-     heldDeclaration==gscTestEarlyProgram.declaration&&
-     G_Cod1ProgramInputObserve(heldPacket,&live)){
-   same=1;
-  }else
-#endif
   {
    if(!GscEarlyTextCopy(&text)){ok=0;goto checked;}
    exported=1;
@@ -374,7 +362,7 @@ checked:
    * returned byte and both live owners. Until the existing commit
    * changes ready to 2 this number cannot serve another consumer. */
   if(laneActive&&observedPacket&&observedPacket==G_Cod1ProgramInputIdentity()){
-   heldDeclaration=gscTestEarlyProgram.declaration;heldPacket=observedPacket;
+   held->declaration=gscTestEarlyProgram.declaration;held->packet=observedPacket;
   }
 #endif
   /* Publish no value before BOTH owner checks and the fresh lane.
@@ -388,6 +376,43 @@ checked:
 #endif
  return GscNativeProgramSame(epoch)&&
     (!exported||GscProgramTextAccess(GSC_TEXT_UNCHANGED,&text));
+}
+
+static int GscNativeProgramCurrent(uint64_t epoch,cod1ProgramValues_t *values){
+ static GscProgramMatch held;
+ int now=level.time,count=level.num_entities,nativeOwner=0,selected=0;
+ if(gscTestEarlyProgram.busy){gscTestEarlyProgram.cancelled=1;return 0;}
+ if(!GscNativeProgramSame(epoch))return 0;
+#if defined(COD1_PROGRAM_CONTROLS_API)
+ /* Establish the exact reader before invoking the first owner. A matching
+  * reply alone cannot vouch for a substitute or an earlier callback. */
+ nativeOwner=G_Cod1ProgramControlsActive()==1&&
+     G_Cod1NativeProgramReader(gscTestEarlyProgram.current,gscTestEarlyProgram.user);
+#endif
+ /* GscNativeProgramSame has just checked the live campaign lane. */
+ if(!GscEarlyOwnerRead(nativeOwner))return 0;
+ gscTestEarlyProgram.busy=1;
+#if defined(COD1_PROGRAM_CONTROLS_API)
+ selected=GscNativeProgramControlsSelected();
+#if defined(COD1_PROGRAM_INPUT_API) && defined(COD1_PROGRAM_VALUES_API)
+ /* The only recognized native reader is Cod1ActorProgramCurrent(NULL).
+  * It reads the local Actor prefix. Observe runs synchronously, increments
+  * the use count and copies the private reply, without an import, Cvar
+  * lookup, external pointer or callback. No state protected by the open
+  * can change on this path. Verify builds and misses use Collect. */
+ if(selected&&nativeOwner&&G_Cod1ProgramValuesActive()&&
+    held.declaration==gscTestEarlyProgram.declaration){
+  cod1ProgramValues_t live={0};
+  if(G_Cod1ProgramInputObserve(held.packet,&live)){
+   gscTestEarlyProgram.busy=0;
+   if(now!=level.time||count!=level.num_entities)return 0;
+   if(values&&live.bytes==sizeof(live)&&G_Cod1ProgramValuesActive())*values=live;
+   return 1;
+  }
+ }
+#endif
+#endif
+ return GscNativeProgramCollect(epoch,values,now,count,nativeOwner,selected,&held);
 }
 #endif
 

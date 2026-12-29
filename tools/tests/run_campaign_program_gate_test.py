@@ -112,7 +112,12 @@ def fixture():
     if "developer_after_program" in types:
         optional = "static int GscMapDeveloperAfterProgram(uint64_t token,uint64_t e,uint64_t id){abort();return 0;}"
         tail = "assert(readonlyContext.developer_after_program==(enabled?GscMapDeveloperAfterProgram:NULL));"
-    assert "if(GscNativeProgramControlsSelected())" in handoff
+    hot = section(handoff, "static int GscNativeProgramCurrent(", "\n}")
+    cold = section(handoff, "static int GscNativeProgramCollect(", "\n}")
+    assert hot.count("selected=GscNativeProgramControlsSelected();") == 1
+    assert hot.index("selected=GscNativeProgramControlsSelected();") < hot.index("if(selected&&nativeOwner&&")
+    assert "return GscNativeProgramCollect(epoch,values,now,count,nativeOwner,selected,&held);" in hot
+    assert cold.index("if(selected){") < cold.index("same=trap_Cod1ProgramControls(")
     return (CHECK.replace("@SYSCALLS@", section(syscalls, "static int cod1ProgramControls;", "int PASSFLOAT("))
             .replace("@TYPES@", types)
             .replace("@KEYS@", section(handoff, "static const unsigned gscEarlyKeys[]=", "};") + "};")

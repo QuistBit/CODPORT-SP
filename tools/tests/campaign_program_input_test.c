@@ -118,7 +118,7 @@ static void context(int present,int version){
     reset(0);
     gscMapDeveloper.token=19;gscMapDeveloper.session=gscTestSession;
     gscMapDeveloper.enabled=useDev;gscMapDeveloper.epoch=epoch;
-    imageChecks=ownerChecks=laneReads=textCopies=textChecks=0;
+    imageChecks=ownerChecks=laneReads=textCopies=textChecks=localReplies=0;
     requests=old=accounts=consumed=writer=fault=seen=0;
     G_Cod1ProgramInputBegin();
 }
@@ -134,7 +134,7 @@ static void run(int n,int interleave){
         else assert(GscCampaignProgramCurrent(epoch));
     }
     G_Cod1ProgramInputEnd();
-    assert(ownerChecks==2u*n&&imageChecks==(unsigned)n&&!gscTestEarlyProgram.busy&&!gscTestEarlyProgram.cancelled);
+    assert(ownerChecks+localReplies==2u*n&&imageChecks==(unsigned)n&&!gscTestEarlyProgram.busy&&!gscTestEarlyProgram.cancelled);
     /* A direct comparison hit must not export or recheck the large
      * declaration. Real imports still validate every exported byte. */
     assert(textCopies==(unsigned)(requests+old)&&textChecks==textCopies);
@@ -155,7 +155,7 @@ static void sequences(void){
                 unsigned calls=laneReads;
                 CacheSave();
                 context(d,3);run(length,interleave[k]);
-                assert(!old&&calls==laneReads);
+                assert(!old&&calls==laneReads+localReplies);
                 CacheCheck();
                 if(!k&&length==1027){
 #if defined(COD1_VERIFY_PROGRAM_INPUT) && COD1_VERIFY_PROGRAM_INPUT
@@ -260,6 +260,62 @@ static void exposed_writes(void){
     printf("PASS program transfer writes=%d lease=%u text=%u\n",checked,
            (unsigned)sizeof(gscTestEarlyProgram),(unsigned)sizeof(GscProgramText));
 }
+static void local_boundary(void){
+    enum {FAULTS=16};
+    unsigned hits=0;
+    for(int i=0;i<FAULTS;++i){
+        InstallControls(1);context(1,3);
+        assert(GscCampaignProgramCurrent(epoch)&&cod1ProgramInput.ready==2);
+        unsigned current=ownerChecks,lanes=laneReads;
+        cod1ProgramValues_t v={0};
+        assert(GscCampaignProgramRead(epoch,&v)&&v.bytes==sizeof(v)&&v.developer==1&&!v.save);
+#if defined(COD1_VERIFY_PROGRAM_INPUT) && COD1_VERIFY_PROGRAM_INPUT
+        assert(ownerChecks==current+2&&laneReads==lanes+2&&requests==2&&!localReplies);
+#else
+        assert(ownerChecks==current+1&&laneReads==lanes+1&&requests==1&&localReplies==1);
+        assert(cod1ProgramInput.uses==1&&cod1ProgramInput.ready==2);
+        ++hits;
+#endif
+        unsigned readsBefore=localReplies;
+        int queryCount=requests;
+        switch(i){
+        case 0: valid=0;break;
+        case 1: ready=0;break;
+        case 2: bsp=0;break;
+        case 3: gscTestSession=pool+1;break;
+        case 4: ++gscTestId;break;
+        case 5: ++gscTestEarlyProgram.receipt;break;
+        case 6: ++gscTestEarlyProgram.declaration;break;
+        case 7: gscTestEarlyProgram.current=custom;break;
+        case 8: gscTestEarlyProgram.user=pool;break;
+        case 9: ++gscTestEarlyProgram.epoch;break;
+        case 10: ++gscCampaignOwner47.epoch;break;
+        case 11: gscCampaignOwner47.profile=0;break;
+        case 12: gscTestEarlyProgram.cancelled=1;break;
+        case 13: gscTestEarlyProgram.busy=1;break;
+        case 14: gscTestEarlyProgram.attempted=0;break;
+        case 15: gscTestEarlyProgram.consumed=0;break;
+        }
+        v.bytes=0;
+        assert(!GscCampaignProgramRead(epoch,&v)&&!v.bytes&&!cod1ProgramInput.ready);
+        assert(requests==queryCount&&readsBefore==localReplies);
+        if(i==13)assert(gscTestEarlyProgram.cancelled);
+        G_Cod1ProgramInputEnd();
+    }
+    InstallControls(1);context(1,3);
+    assert(GscCampaignProgramCurrent(epoch)&&cod1ProgramInput.ready==2);
+    /* Observe must leave a saturated counter and its output alone. */
+    cod1ProgramValues_t v={0};
+    cod1ProgramInput.uses=~0u;
+    assert(!G_Cod1ProgramInputObserve(G_Cod1ProgramInputIdentity(),&v)&&!v.bytes);
+    assert(cod1ProgramInput.uses==~0u);
+    cod1ProgramInput.uses=0;
+    ++cod1ProgramInput.nested;
+    assert(!G_Cod1ProgramInputObserve(cod1ProgramInput.identity,&v)&&!v.bytes);
+    --cod1ProgramInput.nested;
+    G_Cod1ProgramInputEnd();
+    printf("PASS program local reads=%u revoked=%d saturation and nested reads\n",hits,FAULTS);
+}
 static void receipt_lifetime(void){
     cod1ProgramValues_t reply={0};
     uint64_t before,current;
@@ -308,6 +364,7 @@ int main(void){
     G_Cod1ProgramInputEnd();EngineWriter(8);
     puts("PASS mismatching fresh ENGINE controls rejected by verifier");
 #endif
+    local_boundary();
     receipt_lifetime();
     return 0;
 }

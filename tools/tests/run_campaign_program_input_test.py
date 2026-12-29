@@ -57,6 +57,8 @@ def fixture(w,asan=False,verify=False):
     keep=replace(keep,'return R242ExactATRBytesEqual(','++imageChecks;return R242ExactATRBytesEqual(')
     keep=replace(keep,'memcpy(transfer,&text,sizeof(text));','++textCopies;memcpy(transfer,&text,sizeof(text));')
     keep=replace(keep,'return !memcmp(transfer,&text,sizeof(text));','return ++textChecks,!memcmp(transfer,&text,sizeof(text));')
+    keep='static unsigned localReplies;\n'+replace(keep,'if(G_Cod1ProgramInputObserve(held.packet,&live)){',
+        'if(G_Cod1ProgramInputObserve(held.packet,&live)){++localReplies;')
     emit('handoff.inc',keep)
     sysgate=read(SY)
     code=portion(sysgate,'static int cod1ProgramControls;','void    trap_Printf(') if 'void    trap_Printf(' in sysgate else portion(sysgate,'static int cod1ProgramControls;','void\ttrap_Printf(')
