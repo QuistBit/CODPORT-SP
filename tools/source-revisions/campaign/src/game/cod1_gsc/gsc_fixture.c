@@ -93,11 +93,6 @@ enum { E_NUMBER, E_STRING, E_LOCALIZED_STRING, E_VAR, E_UNARY, E_BINARY, E_ISDEF
  * and is not accepted as a switch label. No VM can run this profile. */
 enum {T_AUDIT_DECIMAL=T_BIT_AND_ASSIGN+1,E_AUDIT_DECIMAL=E_THREAD_CALL+1};
 #endif
-/* Experimental comparison. Only the private linked Results expressions
- * use these two descriptors. A paired build can override the switch. */
-#ifndef COD1_GSC_RESULTS_PLAN
-#define COD1_GSC_RESULTS_PLAN 1
-#endif
 typedef struct { int kind, op, a, b, integer, argc, line, target, owner_module, float_arithmetic,
                  args[MAX_PARAMS];
                  float number; int32_t integer_value; char name[128], module[MAX_MODULE_PATH];
