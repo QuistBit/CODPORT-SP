@@ -107,6 +107,16 @@ int gsc_session_spawn_unissued_current(const GscSession*s,uint64_t id,const GscE
         gsc_actor_spawn_unissued_current(s->runtime,q,s->view.logical_ms,preparing);
 }
 
+int gsc_session_spawn_retire(GscSession *s,uint64_t id,const GscEntityFieldInheritance *q,
+    const GscEntityRef *victim,int host){
+    if(!s||!q||!victim||
+       !gsc_session_spawn_entry_storage_separate(s,q,sizeof(*q))||
+       !gsc_session_spawn_entry_storage_separate(s,victim,sizeof(*victim))||
+       !gsc_session_spawn_unissued_current(s,id,&q->source,host,1))return 0;
+    return gsc_actor_spawn_retire(s->runtime,s->actor_spawn_prepare_request,q,victim,s->view.logical_ms)&&
+        gsc_session_spawn_unissued_current(s,id,&q->source,host,1);
+}
+
 /* Delivery/cancellation scope is proof of what already happened; health is
  * separate so a late abort still consumes its actual published attempt. */
 uint64_t gsc_session_spawn_commit_program(const GscSession*s,uint64_t id,const GscActorSpawnTicket*t){

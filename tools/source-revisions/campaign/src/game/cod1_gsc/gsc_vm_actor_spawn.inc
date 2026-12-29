@@ -43,7 +43,7 @@ static int actor_spawn_expression(GscRuntime *r,int descriptor,const Value *rece
     int argc,int line,Value *out) {
     GscActorSpawnRequest request,borrowed;
     GscActorSpawnTicket produced,ticket;Value payload,result;
-    char error[256];int created=-1,ok,alive,prior_used;
+    char error[256];int created=-1,ok,alive,prior_used,prior_line;
     Task *prior_preparing;const GscActorSpawnRequest *prior_request;uint64_t prior_serial;GscEntityRef prior_source;
     GscEntityExecutionCertificate prior_issued;int prior_init_used;
     if(!r->actor_spawners_enabled||!r->actor_spawners.prepare||!r->actor_spawners.finish||
@@ -89,6 +89,7 @@ static int actor_spawn_expression(GscRuntime *r,int descriptor,const Value *rece
      * exact source and caller. Finish and arbitrary callbacks receive no such
      * authority. A nested script task cannot borrow the suspended caller. */
     prior_request=r->actor_spawn_preparing_request;r->actor_spawn_preparing_request=&request;
+    prior_line=r->actor_spawn_preparing_line;r->actor_spawn_preparing_line=line;
     prior_preparing=r->actor_spawn_preparing;prior_serial=r->actor_spawn_preparing_serial;
     prior_source=r->actor_spawn_preparing_source;prior_used=r->actor_spawn_preparing_used;
     prior_init_used=r->actor_spawn_init_used;r->actor_spawn_init_used=0;
@@ -98,6 +99,7 @@ static int actor_spawn_expression(GscRuntime *r,int descriptor,const Value *rece
     r->actor_spawn_preparing_source=request.spawner;r->actor_spawn_preparing_used=0;
     ok=r->actor_spawners.prepare(r->actor_spawners.user,&borrowed,&produced,&created,error,sizeof(error));
     r->actor_spawn_preparing_request=prior_request;
+    r->actor_spawn_preparing_line=prior_line;
     r->actor_spawn_preparing=prior_preparing;r->actor_spawn_preparing_serial=prior_serial;
     r->actor_spawn_preparing_source=prior_source;r->actor_spawn_preparing_used=prior_used;
     r->actor_spawn_issued=prior_issued;r->actor_spawn_init_used=prior_init_used;
@@ -180,6 +182,39 @@ int gsc_actor_spawn_unissued_current(const GscRuntime*r,const GscActorSpawnReque
         r->entity_sequence_busy==preparing&&r->entity_prepare_busy==preparing&&
         !r->entity_certificate_busy&&!r->entity_inheritance_busy&&!r->entity_field_busy&&
         !r->entity_method_busy&&state_ref_equal(&q->spawner,&r->actor_spawn_preparing_source);
+}
+/* One inherited spawn may have to retire a different Actor before
+ * reservation. Only the borrowed post-copy prepare has this authority.
+ * Keep entity_sequence_busy for the entire operation, including death
+ * callbacks. The transaction owns the method guard until it returns. */
+struct ActorSpawnRoom {
+    const GscEntityFieldInheritance *expected,*offered;
+};
+int gsc_actor_spawn_retire(GscRuntime *r,const GscActorSpawnRequest *q,
+    const GscEntityFieldInheritance *entry,const GscEntityRef *victim,int logical) {
+    const struct ActorSpawnRoom *room;
+    GscEntityRef owner;
+    Value self;
+    int ok;
+    if(!r||!q||!entry||!victim||!(room=r->actor_spawn_room)||entry!=room->offered||
+       !r->delete_transactions_enabled||r->delete_transaction_scope||
+       !gsc_actor_spawn_unissued_current(r,q,logical,1)||
+       !state_ref_equal(&entry->source,&room->expected->source)||
+       !state_ref_equal(&entry->destination,&room->expected->destination)||
+       !state_ref_equal(&entry->source,&q->spawner)||
+       !gsc_runtime_storage_separate(r,victim,sizeof(*victim)))return 0;
+    owner=*victim;
+    if(!owner.generation||owner.epoch!=entry->source.epoch||
+       owner.slot==entry->source.slot||owner.slot==entry->destination.slot)return 0;
+    memset(&self,0,sizeof(self));self.kind=V_ENTITY;self.entity=owner;
+    r->actor_spawn_room=NULL;
+    r->entity_prepare_busy=0;
+    ok=delete_transaction_invoke(r,&self,r->actor_spawn_preparing_line,NULL);
+    r->entity_prepare_busy=1;
+    return ok&&state_ref_equal(&owner,victim)&&
+        state_ref_equal(&entry->source,&room->expected->source)&&
+        state_ref_equal(&entry->destination,&room->expected->destination)&&
+        gsc_actor_spawn_unissued_current(r,q,logical,1);
 }
 uint64_t gsc_actor_spawn_commit_program(const GscRuntime*r,const GscActorSpawnTicket*t){
  return r&&!r->error[0]?gsc_actor_spawn_finish_program(r,t,1):0;

@@ -535,6 +535,7 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; Stac
                     GscEntityExecutionCertificate actor_spawn_issued;int actor_spawn_init_used;const GscEntityScriptEntry *factory_init_entry;uint64_t factory_init_serial;
                     const GscActorSpawnTicket *actor_spawn_finishing;int actor_spawn_finish_published;
                     const GscActorSpawnRequest *actor_spawn_preparing_request;
+                    struct ActorSpawnRoom *actor_spawn_room;int actor_spawn_preparing_line;
                     int scalar_switch_enabled, names_enabled, music_enabled; GscMusicHost music;
                     int resources_enabled, resources_closed;uint64_t resources_entry_serial; GscResourceHost resources;
                     int objectives_enabled; GscObjectiveHost objectives;

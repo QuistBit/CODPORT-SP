@@ -147,6 +147,7 @@ static int execute_inherited_entity_entry(GscRuntime *r,const GscInheritedEntity
     char *error,size_t size,
     int (*before_copy)(void *,const GscEntityFieldInheritance *,char *,size_t),int *projected,int spawning) {
     GscInheritedEntityEntry request;GscInheritedEntityEntryHost host;
+    struct ActorSpawnRoom room;
     GscInheritedEntityEntryRun result;GscEntityExecutionCertificate certificate,produced;
     GscEntityFieldInheritance borrowed;
     char why[256];int module,ok=0,prepared,was_advancing;
@@ -204,7 +205,11 @@ static int execute_inherited_entity_entry(GscRuntime *r,const GscInheritedEntity
     result.stage=GSC_INHERITED_ENTRY_FIELDS;
     memset(&produced,0,sizeof(produced));memset(why,0,sizeof(why));borrowed=request.inheritance;
     r->advancing=1;r->entity_prepare_busy=1;
+    if(spawning){
+        room.expected=&request.inheritance;room.offered=&borrowed;r->actor_spawn_room=&room;
+    }
     prepared=host.prepare(host.user,&borrowed,&produced,why,sizeof(why));
+    if(spawning)r->actor_spawn_room=NULL;
     certificate=produced;
     r->entity_prepare_busy=0;r->advancing=was_advancing;why[sizeof(why)-1]=0;
     if(prepared!=1||r->error[0]) {
