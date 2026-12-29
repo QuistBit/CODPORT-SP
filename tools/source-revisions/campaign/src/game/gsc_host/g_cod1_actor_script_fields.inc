@@ -168,8 +168,9 @@ static int ActorDamageFieldOwner(const GscEntityRef *ref,const char *name,cod1Ac
         cod1ActorEngineSceneBusyEpoch!=ref->epoch;
 }
 /* A waittill or note track can resume on the lethal frame before the
- * controller switches to death. Copied scalar and string fields remain
- * allocated. A reference, inventory or pose still needs its own owner. */
+ * controller switches to death. FC/108/114 are stored direction cells,
+ * just like the other copied values. These reads do not request a DObj,
+ * derive a new pose or admit a write to the dying Actor. */
 static int ActorRetainedFieldOwner(const GscEntityRef*ref,const char*name,cod1ActorLease_t*lease){
     const cod1ActorRecord_t*a;
     if(!ref||!name||
@@ -177,6 +178,7 @@ static int ActorRetainedFieldOwner(const GscEntityRef*ref,const char*name,cod1Ac
        !ActorClockLease(ref,lease))return 0;
     a=cod1Actors+lease->actorIndex;
     if(!ActorDeathLifetime(a)||!a->spatial.linked||a->motion.busy)return 0;
+    if(!Q_stricmp(name,"lookforward")||!Q_stricmp(name,"lookright")||!Q_stricmp(name,"lookup"))return 1;
     return !Q_stricmp(name,"weapon")||!Q_stricmp(name,"name")||!Q_stricmp(name,"groundtype")||
         !Q_stricmp(name,"health")||!Q_stricmp(name,"maxhealth")||!Q_stricmp(name,"team")||
         ActorScriptInt32Cell(lease,name)||ActorScriptShort16Cell(lease,name)||ActorScriptByteCell(lease,name);

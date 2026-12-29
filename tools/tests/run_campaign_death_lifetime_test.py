@@ -433,8 +433,16 @@ int main(void){
   assert(ActorRetainedFieldOwner(&ref,"chainfallback",&k)&&ActorRetainedFieldOwner(&ref,"useable",&k));
   assert(!ActorRetainedFieldOwner(&ref,"grenade",&k)&&!ActorRetainedFieldOwner(&ref,"node",&k));
   assert(!ActorRetainedFieldOwner(&ref,"anim_pose",&k));
+  assert(ActorRetainedFieldOwner(&ref,"lookForward",&k)&&ActorRetainedFieldOwner(&ref,"LOOKRIGHT",&k)&&
+         ActorRetainedFieldOwner(&ref,"lookup",&k)&&!memcmp(&k,&l,sizeof(k)));
+  assert(!ActorScriptFlagWrite(&ref,"lookforward",&setDrop)&&
+         !ActorScriptFlagWrite(&ref,"lookright",&setDrop)&&!ActorScriptFlagWrite(&ref,"lookup",&setDrop));
+  assert(!ActorRetainedFieldOwner(&ref,"lookat",&k)&&!ActorPoseLease(&ref,&k));
+  assert(!memcmp(a,&b,sizeof(*a)));
   cod1ActorEngineSceneBusyEpoch=ref.epoch;assert(!ActorRetainedFieldOwner(&ref,"weapon",&k));
+  assert(!ActorRetainedFieldOwner(&ref,"lookforward",&k));
   cod1ActorEngineSceneBusyEpoch=0;a->motion.busy=1;assert(!ActorRetainedFieldOwner(&ref,"weapon",&k));
+  assert(!ActorRetainedFieldOwner(&ref,"lookup",&k));
   assert(!ActorScriptFlagWrite(&ref,"dropweapon",&setDrop));
   a->motion.busy=0;
   level.restarted=1;assert(!ActorScriptFlagWrite(&ref,"dropweapon",&setDrop));level.restarted=0;
@@ -442,7 +450,7 @@ int main(void){
   cod1ActorEngineSceneBusyEpoch=ref.epoch;assert(!ActorScriptFlagWrite(&ref,"dropweapon",&setDrop));
   cod1ActorEngineSceneBusyEpoch=0;
   assert(!memcmp(&b,a,sizeof(b)));
-#define BAD(expr) do{expr;assert(!ActorScriptFlagWrite(&ref,"dropweapon",&setDrop)&&!G_Cod1BspLinkedOwner(&l)&&!ActorClockLease(&ref,&k)&&!ActorFloatReceiver(&ref,COD1_ACTOR_MOTION_ANGLE,&k));*a=b;++cases;}while(0)
+#define BAD(expr) do{expr;assert(!ActorRetainedFieldOwner(&ref,"lookright",&k)&&!ActorScriptFlagWrite(&ref,"dropweapon",&setDrop)&&!G_Cod1BspLinkedOwner(&l)&&!ActorClockLease(&ref,&k)&&!ActorFloatReceiver(&ref,COD1_ACTOR_MOTION_ANGLE,&k));*a=b;++cases;}while(0)
   BAD(a->damageLocation230=0);BAD(a->damageTaken21c=0);BAD(a->damageStateUnavailable=1);
   BAD(a->dataInitialized=0);BAD(a->nativeDataInitialized=0);BAD(a->nativeData.entity.health=1);
   BAD(a->defaults.lifeWords[(0x2a4-0x26c)/4]=1);BAD(a->turretMount.currentTop=1);BAD(a->owner.epoch=0);
@@ -455,11 +463,11 @@ int main(void){
   a->damageAttacker.owner.generation=0;assert(!ActorClockLease(&ref,&k));*a=b;
   if(!j){BAD(a->critical.commands[0].state=7);BAD(a->critical.commands[0].operation=2);BAD(a->critical.command_count=0);}
   else BAD(a->critical.command_count=1);
-  a->spatial.linked=0;assert(!G_Cod1BspLinkedOwner(&l));*a=b;
+  a->spatial.linked=0;assert(!G_Cod1BspLinkedOwner(&l)&&!ActorRetainedFieldOwner(&ref,"lookforward",&k));*a=b;
   a->dobj.busy=1;assert(!ActorClockLease(&ref,&k)&&!ActorFloatReceiver(&ref,R243_ACTOR_FLOAT_ENEMY,&k)&&
                    !ActorFloatReceiver(&ref,COD1_ACTOR_MOTION_ANGLE,&k));*a=b;
   k=l;++k.serial;assert(!G_Cod1BspLinkedOwner(&k));
-  k=l;++k.entity.generation;assert(!ActorScriptFlagWrite(&k.entity,"dropweapon",&setDrop));assert(!G_Cod1BspLinkedOwner(&k)&&!ActorClockLease(&k.entity,&l));
+  k=l;++k.entity.generation;assert(!ActorRetainedFieldOwner(&k.entity,"lookright",&l));assert(!ActorScriptFlagWrite(&k.entity,"dropweapon",&setDrop));assert(!G_Cod1BspLinkedOwner(&k)&&!ActorClockLease(&k.entity,&l));
   assert(!ActorFloatReceiver(&k.entity,COD1_ACTOR_MOTION_ANGLE,&l));
  }
  puts("PASS head-only sight across pending SET 6 and action 400, both frames, detach and changed owner");
