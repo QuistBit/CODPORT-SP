@@ -559,6 +559,7 @@ def source():
         routine(host, "int G_Cod1EntitySameAllocation("),
         routine(host, "int G_Cod1EntityCapture("),
         routine(registry, "static int Cod1PathEntityOverlap("),
+        routine(registry, "static int Cod1PathRecordOwns("),
         routine(ROOT / "src/game/g_cod1_path_world.inc", "static int Cod1PathWorldOverlap("),
     ])
     return "\n".join([

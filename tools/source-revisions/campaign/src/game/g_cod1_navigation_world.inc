@@ -157,9 +157,9 @@ static int C1NW_Empty(C1NWView*view,C1NWAction action){
  if(action==C1NW_CURRENT)return !memcmp(view,&blank,C1NW_EMPTY_BYTES);
  memcpy(view,&blank,C1NW_EMPTY_BYTES);return 1;
 }
-/* Prove the current all-zero representation from the live bytes on
- * every visit. Nonzero spans still require a complete copy on capture
- * and full exact comparison on replay, including after reentry. */
+/* Capture and every unowned replay prove the all-zero representation
+ * from the live bytes. Nonzero spans are always copied on capture and
+ * compared exactly whenever the caller can have changed their bytes. */
 #if C1EXACT242_VECTOR_PATH || defined(__SSE2__)
 #include <emmintrin.h>
 #if C1EXACT242_VECTOR_PATH && defined(_MSC_VER) && _MSC_VER >= 1800 && (defined(_M_X64) || defined(_M_IX86))
@@ -590,9 +590,22 @@ flagsAvailable:
   const unsigned char*head=(const unsigned char*)e+offsetof(gentity_t,s);
   const unsigned char*tail=(const unsigned char*)e+offsetof(gentity_t,r)+C1NW_TAIL;
   const unsigned char*span=head+C1NW_HEAD;
-  /* Recompute from all live bytes on every pass, including the final
-   * check in Begin. A prior span cannot authorize a different representation.
-   * For all-zero values the retained representation has no span to read. */
+#ifdef C1NW_PRIVATE_SPAN
+  /* Only Begin can arm first for its immediate Current. The receipt
+   * and busy guard have already been checked on entry.
+   * Do not skip any classifier, side reader or allocation check. The
+   * registered configstring reader can change its answer but cannot
+   * write GAME. The other local readers may update their private state,
+   * never the entity storage or these snapshot bytes. A new opaque reader
+   * must disarm first before entry, as for the model/FX fallbacks above. */
+  if(action==C1NW_CURRENT&&first){
+   int same=view->full<=1u&&C1NW_ImagesMatch(view,&v,head,tail);
+   if(!G_Cod1EntitySameAllocation(&v.ref)||!same)return 0;
+   goto next;
+  }
+#endif
+  /* Every capture, every public check and an unqualified private replay
+   * derive the representation from the live bytes, including zero spans. */
   const unsigned full=
 #if C1EXACT242_VECTOR_PATH && defined(_MSC_VER) && _MSC_VER >= 1800 && (defined(_M_X64) || defined(_M_IX86))
    action==C1NW_CURRENT&&C1NW_SPAN>=64&&R325_HasAvx2()?!C1NW_SpanClear256(span):
@@ -695,7 +708,8 @@ int G_Cod1NavigationWorldBegin(unsigned mask,uint64_t*out){
   * vehicle, trigger, brush and link readers inspect local state. Neither
   * a script-thread rejection nor an expired player writes CW or CAR.
   * A new external reader in this sweep must disarm the pair before entry.
-  * All bodies, configuration strings and owner comparisons still run. */
+  * The same closed interval can lend the private span in full GAME.
+  * All role probes, configuration strings and owner comparisons run. */
  cod1NavigationWorld.first=(C1NWFirstRead){0};
  if(G_Cod1ModelReadsActive()&&G_Cod1NavigationDefinitionReadersReady())
   cod1NavigationWorld.first.phase=C1NW_CAPTURE;

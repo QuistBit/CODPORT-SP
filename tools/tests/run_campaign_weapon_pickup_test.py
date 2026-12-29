@@ -68,6 +68,7 @@ def fixture(overrides=None):
              f(path, "static int Cod1PathEntityOverlap("),
              f(health.source("g_cod1_mapspawn.h"), "static gitem_t *G_Cod1MapWeaponItem("),
              mask[mask.index("typedef struct {"):mask.index("/* Read existing exact initial ownership")],
+             f(path, "static int Cod1PathRecordOwns("),
              f(path, "static int Cod1PathFlagsCurrent("),
              f(path, "static int Cod1PathEntityReadRun("),
              f(path, "int G_Cod1PathEntityRead("),

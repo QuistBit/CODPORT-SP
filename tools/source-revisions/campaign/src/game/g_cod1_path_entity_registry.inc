@@ -1041,5 +1041,11 @@ fail:Cod1PathNodeWorldReset();return 0;
 #endif
 
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+/* Only this GAME composition has the audited entity/owner readers and
+ * the non-reentrant model import. Standalone providers cannot lend bytes. */
+#if defined(C1WM_NAVIGATION_READ) && defined(COD1_MODEL_READ_API)
+#define C1NW_PRIVATE_SPAN 1
+#endif
 #include "g_cod1_navigation_world.inc"
+#undef C1NW_PRIVATE_SPAN
 #endif

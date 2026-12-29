@@ -292,7 +292,9 @@ def source(overrides=None, vehicle=1, player=1):
     row = block(world, "typedef struct {int active,kind;", "/* Keep the original constructor receipt.")
     row += block(world, "enum { C1NW_TRIGGER=", '#include "g_cod1_contact_world.inc"')
     nav = NAV.replace("@FORECAST@",block(forecast,"int G_Cod1NativeGrenadeFrameRef(","\n}")+"\n}\n")
-    nav=nav.replace("@PATH@",block(registry,"static int Cod1PathFlagsCurrent(","cod1PathContact_t G_Cod1PathPhysicalContact("))
+    owner=block(registry,"static int Cod1PathRecordOwns(","static int Cod1PathVehicle(")
+    nav=nav.replace("@PATH@",owner+block(registry,"static int Cod1PathFlagsCurrent(",
+                                         "cod1PathContact_t G_Cod1PathPhysicalContact("))
     navigation=""
     if '#include "g_cod1_rocket_navigation.inc"' in missile:
         navigation=block(missile,"#define MISSILE_PRESTEP_TIME","\n")+"\n"+read("g_cod1_rocket_navigation.inc",overrides)

@@ -5,6 +5,7 @@ With --main or --manifest the fixture uses the pickup inventory subset
 and repeats one installed BSP weapon across the same test layout. Add
 --table for the complete 48-definition SP table via CW_LoadOriginalTable.
 Use --full to inject failures at each of the 12 positions.
+Use --private-span to test the integrated GAME capture-to-replay ownership.
 """
 from pathlib import Path
 import tempfile, struct, subprocess, argparse
@@ -16,6 +17,10 @@ HEADER=r"""
 #include "g_cod1_navigation_world.h"
 static int scans,compared,adjacent,sideReads,probeReads,bodyReads,scriptReads,failures;
 static int healthScans;
+static int spanFull,spanOwned,spanVisits,spanFault;
+static unsigned spanActor;
+static void changeSpan(void);
+static int selectedProbe(void);
 static void changeSavedHealth(void);
 static void selectDuringRead(void);
 static int lateActor;
@@ -54,6 +59,7 @@ static void setupRows(void){
  player.inuse=0;weaponSlot=SLOT;activeReceipt=0;
 }
 static void reset(void){
+ spanFull=spanOwned=spanVisits=0;
  healthScans=scans=compared=queries=adjacent=sideReads=probeReads=bodyReads=scriptReads=selectedReads=failures=0;
 }
 static void observed(int n,int loads,int reused){
@@ -96,7 +102,7 @@ static void cases(unsigned mask){
     else if(i==2)cod1EntityLinkBusy=1;
     else cod1LiveItemGuard.active=1;
     reset();CHECK(G_Cod1NavigationWorldBegin(mask,&id)&&id);observed(24,8,16);
-    CHECK(!cod1NavigationWorld.first.phase);G_Cod1NavigationWorldEnd(id);
+    CHECK(!cod1NavigationWorld.first.phase&&!spanOwned&&spanFull==24);G_Cod1NavigationWorldEnd(id);
     cod1TurretWatches[0].base=cod1TurretWatches[1].base=NULL;
     cod1EntityLinkBusy=cod1LiveItemGuard.active=0;
    }
@@ -253,6 +259,100 @@ static void damage(unsigned mask){
  CHECK(Cod1NavigationInspect(SLOT,mask,&row,NULL));
  printf("projection bytes=%u mask=%u restored, sidecars=4\n",(unsigned)sizeof(r->shape),mask);
 }
+static unsigned char *liveSpan(void){
+ return (unsigned char*)(g_entities+spanActor)+offsetof(gentity_t,s)+C1NW_HEAD;
+}
+static void changeSpan(void){liveSpan()[C1NW_SPAN-1]^=1;}
+static int selectedProbe(void){
+ ++selectedReads;
+ if(!spanFault||!spanActor)return 1;
+ CHECK(!cod1NavigationWorld.first.phase);
+ if(spanFault==1&&selectedReads==1)changeSpan();
+ if(selectedReads==2){
+  uint64_t id=cod1NavigationWorld.receipt;
+  CHECK(id&&cod1NavigationWorld.busy);
+  if(spanFault==2)changeSpan();
+  if(spanFault==3)CHECK(!G_Cod1NavigationWorldCurrent(id));
+  if(spanFault==4)G_Cod1NavigationWorldEnd(id);
+  if(spanFault==3||spanFault==4)CHECK(cod1NavigationWorld.cancelled);
+ }
+ return 1;
+}
+static void spanRefused(unsigned mask){
+ uint64_t id=912;
+ reset();
+ CHECK(!G_Cod1NavigationWorldBegin(mask,&id)&&id==912&&!failures);
+ CHECK(!cod1NavigationWorld.receipt&&!cod1NavigationWorld.busy&&!cod1NavigationWorld.first.phase);
+}
+static void privateSpan(unsigned mask){
+ uint64_t id;
+ unsigned i,full;
+ const unsigned offsets[]={0,15,C1NW_SPAN/2,C1NW_SPAN-1};
+ int owned=0;
+ gentity_t*e;
+ spanActor=SLOT+1;e=g_entities+spanActor;
+ memset(e,0,sizeof(*e));e->s.number=spanActor;e->classname="actor";
+ e->inuse=qtrue;e->r.linked=qtrue;cod1EntityGeneration[spanActor]++;
+ for(agreement=0;agreement<=1;agreement++){
+#ifdef C1NW_PRIVATE_SPAN
+  owned=agreement?13:0;
+#endif
+  for(full=0;full<=1;++full){
+   memset(liveSpan(),0,C1NW_SPAN);
+   if(full)liveSpan()[C1NW_SPAN-1]=1;
+   reset();
+   CHECK(G_Cod1NavigationWorldBegin(mask,&id));
+   CHECK(queries==24&&spanVisits==2&&spanOwned==owned&&spanFull==26-owned);
+   CHECK(cod1NavigationWorld.rows[spanActor].full==full&&!cod1NavigationWorld.first.phase);
+   CHECK(G_Cod1NavigationWorldCurrent(id)&&G_Cod1NavigationWorldCurrent(id));
+   CHECK(queries==48&&spanVisits==4&&spanOwned==owned&&spanFull==52-owned);
+   G_Cod1NavigationWorldEnd(id);
+   for(i=0;i<sizeof(offsets)/sizeof(offsets[0]);i++){
+    unsigned char*live=liveSpan()+offsets[i];
+    CHECK(G_Cod1NavigationWorldBegin(mask,&id));
+    *live^=1;reset();
+    CHECK(!G_Cod1NavigationWorldCurrent(id)&&!cod1NavigationWorld.receipt&&!spanOwned);
+    *live^=1;
+    if(full){
+     CHECK(G_Cod1NavigationWorldBegin(mask,&id));
+     cod1NavigationWorld.span[spanActor][offsets[i]]^=1;
+     CHECK(!G_Cod1NavigationWorldCurrent(id)&&!cod1NavigationWorld.receipt);
+    }
+   }
+  }
+  /* Independently falsify the lease, allocation, state or shape. */
+  for(spanFault=9;spanFault<=12;spanFault++){
+   spanRefused(mask);CHECK(spanVisits==2);
+   if(spanFault==10)--cod1EntityGeneration[spanActor];
+   if(spanFault==11)e->s.modelindex2^=1;
+   if(spanFault==12)e->r.currentOrigin[1]=0;
+  }
+  spanFault=0;
+  if(!agreement){
+   /* Third ordinary lookup mutates a completed earlier Actor row. */
+   fallbackMutation=5;spanRefused(mask);
+   CHECK(spanVisits==2&&!spanOwned);changeSpan();fallbackMutation=0;
+  }
+ }
+ agreement=1;
+ selectedSlot=GAP;cod1HealthMasks[GAP].phase=5;
+ spanFault=1;spanRefused(mask);
+ CHECK(selectedReads==1&&spanVisits==2&&!spanOwned);
+ changeSpan();
+ /* A late write in the replay itself is detected on the next public
+  * check, not by moving that check earlier or adding a third sweep. */
+ spanFault=2;reset();CHECK(G_Cod1NavigationWorldBegin(mask,&id));
+ CHECK(selectedReads==2&&!spanOwned&&!G_Cod1NavigationWorldCurrent(id));
+ CHECK(!cod1NavigationWorld.receipt);changeSpan();
+ for(spanFault=3;spanFault<=4;spanFault++){
+  spanRefused(mask);CHECK(selectedReads==2&&!spanOwned);
+ }
+ spanFault=0;selectedSlot=0;cod1HealthMasks[GAP].phase=4;
+ reset();CHECK(G_Cod1NavigationWorldBegin(mask,&id)&&G_Cod1NavigationWorldCurrent(id));
+ G_Cod1NavigationWorldEnd(id);
+ memset(e,0,sizeof(*e));spanActor=0;
+ printf("PASS immediate span ownership, fallback, reentry and late write mask=%u\n",mask);
+}
 int main(void){
  int n,final;
  load();g_gametype.integer=GT_SINGLE_PLAYER;
@@ -264,6 +364,7 @@ int main(void){
  cases(0x820011u);cases(0x2820011u);
  CHECK(!cod1NavigationWorld.receipt);
  final=level.num_entities;
+ privateSpan(0x820011u);privateSpan(0x2820011u);
  damage(0x820011u);damage(0x2820011u);
  CHECK(passed==(FULL?706:90));
  printf("refusals=%d final=%d\n",passed,final);
@@ -277,7 +378,7 @@ def one(text, old, new):
     return text.replace(old, new)
 
 
-def fixture(full):
+def fixture(full, private_span=False):
     c = pickup.fixture()
     c=c[:c.index("static int contacts(void)")]
     setup=c[c.index("static gitem_t *setup(void)"):]
@@ -295,12 +396,26 @@ def fixture(full):
   if(fallbackMutation==2)CHECK(!G_Cod1NavigationWorldCurrent(activeReceipt));
   if(fallbackMutation==3)changeSavedHealth();
   if(fallbackMutation==4)selectDuringRead();
+  if(fallbackMutation==5)changeSpan();
  }
  strcpy(out,queries==forgedModel?"xmodel/changed":model);
 """)
     c=one(c,"#define G_Cod1ActorPathRead(...) 0",r"""
 static int actorPathProbe(const GscEntityRef*ref,cod1ActorPathView_t*out){
  ++sideReads;
+ if(spanActor&&ref->slot==spanActor){
+  ++spanVisits;
+  memset(out,0,sizeof(*out));
+  out->lease.entity=*ref;
+  out->lease.serial=1+(spanFault==9&&spanVisits==2);
+  if(spanVisits==2){
+   if(spanFault==10)++cod1EntityGeneration[ref->slot];
+   if(spanFault==11)g_entities[ref->slot].s.modelindex2^=1;
+   if(spanFault==12)g_entities[ref->slot].r.currentOrigin[1]=1;
+  }
+  out->linked=1;
+  return 1;
+ }
  if(!lateActor)return 0;
  CHECK(!memcmp(ref,&lateOwner,sizeof(lateOwner)));
  if(lateActor==1){CHECK(sideReads==1&&!bodyReads&&!scriptReads);return 0;}
@@ -328,7 +443,7 @@ static int runtimeContents(const GscEntityRef*r){
     c=one(c,"#define G_Cod1ItemLifecycleOwns(r) ownedLifecycle",
             "#define G_Cod1ItemLifecycleOwns(r) (ownedLifecycle||((r)->slot==selectedSlot))")
     c=one(c,"#define G_Cod1ItemLifecycleMaskCurrent(...) 0",
-            "#define G_Cod1ItemLifecycleMaskCurrent(...) (++selectedReads,1)")
+            "#define G_Cod1ItemLifecycleMaskCurrent(...) selectedProbe()")
     c=one(c,"#define G_Printf(...) abort()","#define G_Printf(...) (++failures)")
     nav=health.source("g_cod1_navigation_world.inc")
     c=one(c,"#define Cod1PathProjectionRecord(...) 0","")
@@ -345,7 +460,10 @@ static int runtimeContents(const GscEntityRef*r){
     c=one(c,"static int Cod1NavigationObserveRun(",helpers+"static int Cod1NavigationObserveRun(")
     rows=nav[nav.index("static int C1NW_Visit("):nav.index('#include "g_cod1_contact_world.inc"')]
     c=one(c,"#define player g_entities[0]",rows+"\n#define player g_entities[0]")
-    return "#define FULL %d\n"%full+c+DRIVER
+    c=one(c,"const unsigned full=\n", "++spanFull;\n  const unsigned full=\n")
+    c=one(c,"int same=view->full<=1u&&", "++spanOwned;\n   int same=view->full<=1u&&")
+    prefix="#define C1NW_PRIVATE_SPAN 1\n" if private_span else ""
+    return prefix+"#define FULL %d\n"%full+c+DRIVER
 
 
 def synthetic():
@@ -385,7 +503,7 @@ static void load(void){
 
 def run(args):
     raw=pickup.inputs(args) if args.main or args.manifest else synthetic()
-    src=fixture(args.full)
+    src=fixture(args.full,args.private_span)
     if args.table:
         src,raw=original_table(src,raw,args)
     with tempfile.TemporaryDirectory(prefix="c1_navigation_") as name:
@@ -411,6 +529,7 @@ if __name__=="__main__":
     source.add_argument("--manifest",type=Path)
     parser.add_argument("--asan",action="store_true")
     parser.add_argument("--full",action="store_true")
+    parser.add_argument("--private-span",action="store_true")
     parser.add_argument("--table", action="store_true")
     args = parser.parse_args()
     if args.table and not (args.main or args.manifest):
