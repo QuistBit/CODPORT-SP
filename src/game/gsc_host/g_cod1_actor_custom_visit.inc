@@ -31,6 +31,24 @@ static int ActorCustomPop(cod1ActorRecord_t*a,int now){
  ++a->scriptedController.revision;
  return ActorCustomReturned(a,a->customReturn.frame);
 }
+/* Inspect only the active 8. A pending replacement enters with a
+ * new timestamp. A scripted leave already owns the single POP. */
+static int ActorCustomCriticalTimeout(cod1ActorRecord_t*a,int now){
+ cod1ActorCriticalState_t queue;
+ int limit;
+ if(a->turretMount.currentTop!=2||a->critical.command_count)return 1;
+ if(!ActorCustomStack(a))return 0;
+ limit=ActorMapCriticalLimit(now,a->scriptedController.criticalEnteredMs);
+ if(limit<0)return 0;
+ if(limit>0)G_Printf("[map critical] owner=%u tick=%d entered=%d limit=%d abort=%d label=%s\n",
+   a->owner.slot,now,a->scriptedController.criticalEnteredMs,limit,limit==10000,
+   a->criticalHasLabel?a->criticalLabel:"");
+ if(limit!=10000)return 1;
+ queue=ActorStateQueueKernel(a);
+ if(Cod1ActorCriticalEnd(&queue,0)!=COD1_CRITICAL_LEFT)return 0;
+ ActorStateQueueCommit(a,&queue);
+ return ActorCustomStack(a);
+}
 static int ActorCustomVisit(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCPrepared*row,
                             char*error,size_t cap){
  const cod1ActorLease_t*l=&row->lease;
@@ -40,7 +58,7 @@ static int ActorCustomVisit(GscSession*s,uint64_t id,const C1MCRequest*q,const C
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const GscActorCallable fn=a->custom244;
  const uint64_t selection=m->selectionSerial;
- const int replace=ActorCustomSet(a);
+ int replace;
  GscEntityExecutionCertificate cert={0};
  GscLocomotionMainResult run;
  C1MapPathOperation*c=NULL;
@@ -55,7 +73,7 @@ static int ActorCustomVisit(GscSession*s,uint64_t id,const C1MCRequest*q,const C
  if(a->turretMount.currentStack[1]==9){
   const C1NormalRecord*n=cod1NormalRecords[i];
   gate="scripted owner";
-  if(!replace||m->currentSource!=4||!n||!n->value.clip||!n->mapRegistration||
+  if(!ActorCustomSet(a)||m->currentSource!=4||!n||!n->value.clip||!n->mapRegistration||
      n->mapIdentity!=row->identity||n->updated!=level.previousTime||
      n->mapSelection!=selection||memcmp(&n->lease,l,sizeof(*l))||
      a->mapPath.frame||a->mapPath.source||a->mapPath.goal||
@@ -71,10 +89,14 @@ static int ActorCustomVisit(GscSession*s,uint64_t id,const C1MCRequest*q,const C
  }else if(!ActorCustomCurrent(a)||cod1NormalRecords[i])goto done;
  gate="goal";
  if(!ActorMapRouteGoal(l,a)||!G_Cod1GscMapPoseCurrent(q,row)||!ActorLeaseValid(l))goto done;
+ gate="critical";
+ if(!ActorCustomCriticalTimeout(a,q->now))goto done;
+ replace=ActorCustomSet(a)||(a->turretMount.currentTop==2&&a->critical.top==1);
  c=calloc(1,sizeof(*c));if(!c)goto done;
  a->mapPath.frame=q->generation;a->mapPath.goal=a->goal.assignment;
  a->mapPath.source=GSC_MAP_CUSTOM;a->mapPath.kind=1;
- a->mapPath.category=a->nativeMode264?a->nativeMode264:4;
+ a->mapPath.category=a->critical.top==2?a->defaults.allocation.cell025c:
+    a->nativeMode264?a->nativeMode264:4;
  gate="MAIN";
  cert.owner=l->entity;cert.serial=l->serial;cert.current=ActorInheritedCertificate;
  run=gsc_session_owned_custom_main(s,id,cert,fn);

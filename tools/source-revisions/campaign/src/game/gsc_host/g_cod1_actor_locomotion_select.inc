@@ -888,7 +888,7 @@ static int ActorLocomotionSelect(const GscActorControllerRequest*input,GscActorC
   stage="custom state queue";
   if(!service||!service->run||!ActorCustomConsume(o))goto done;
   source=GSC_MAP_CUSTOM;
-  ActorSelectCategory(a,4,1,0);
+  ActorSelectCategory(a,4,1,a->turretMount.currentTop==2);
  }else{
  stage="state queue";
  ActorControllerActualRead(a,&actual);queue=ActorStateQueueKernel(a);

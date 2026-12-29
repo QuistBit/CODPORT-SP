@@ -1073,7 +1073,7 @@ def main():
                     read_function(controller, "static void ActorControllerActualRead("),
                     read_function(controller, "static void ActorControllerActualCommit(")]
         imported += [read_function(select, "static int " + name + "(") for name in
-                     ("ActorCustomSet", "ActorCustomShape", "ActorCustomBody", "ActorCustomCurrent",
+                     ("ActorCustomSet", "ActorCustomStack", "ActorCustomShape", "ActorCustomBody", "ActorCustomCurrent",
                       "ActorCustomLinked", "ActorCustomReturned", "ActorCustomResumeSelection")]
         imported += [read_function(visit, "static int " + name + "(") for name in
                      ("ActorCustomPopState", "ActorCustomPop")]

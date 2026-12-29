@@ -13,16 +13,31 @@ static int ActorCustomSet(const cod1ActorRecord_t*a){
         a->critical.commands[0].state==10;
 }
 static int ActorCustomRequested(const cod1ActorRecord_t*a){
- return a->alive&&((a->critical.top==1&&a->critical.stack[1]==10)||
-        (a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==10));
+ return a->alive&&((a->critical.top>=1&&a->critical.stack[1]==10)||
+        (a->turretMount.currentTop>=1&&a->turretMount.currentStack[1]==10));
 }
-/* First recovery boundary: a linked passenger on the original, empty
- * base-4 path. Physical 9 -> 10, 10 -> 10 and retained 10 only. */
+/* Actual and planned state are distinct. A MAIN may push 8 inside
+ * PlayTransition and still set its flagged animation in this dispatch.
+ * Only the canonical push, reduced replace, pop or unchanged stack can
+ * keep this particular 4/10 owner. A new SET 10 is a replacement. */
+static int ActorCustomStack(const cod1ActorRecord_t*a){
+ const int actual=a->turretMount.currentTop,planned=a->critical.top;
+ const cod1ActorStateCommand_t*command=a->critical.commands;
+ if((actual!=1&&actual!=2)||(planned!=1&&planned!=2)||
+    a->turretMount.currentStack[0]!=4||a->critical.stack[0]!=4||a->critical.stack[1]!=10||
+    (actual==2&&a->turretMount.currentStack[2]!=COD1_CRITICAL_STATE)||
+    (planned==2&&a->critical.stack[2]!=COD1_CRITICAL_STATE))return 0;
+ if(a->turretMount.currentStack[1]==9)
+  return actual==1&&planned==1&&ActorCustomSet(a);
+ if(a->turretMount.currentStack[1]!=10)return 0;
+ if(!a->critical.command_count)return actual==planned;
+ if(a->critical.command_count!=1)return 0;
+ if(actual==planned)return command->operation==1&&command->state==a->critical.stack[planned];
+ return planned==2?(command->operation==2&&command->state==COD1_CRITICAL_STATE):
+                   (command->operation==3&&!command->state);
+}
 static int ActorCustomShape(const cod1ActorRecord_t*a){
- const int top=a->turretMount.currentStack[1];
- return a->turretMount.currentTop==1&&a->turretMount.currentStack[0]==4&&
-   a->critical.top==1&&a->critical.stack[0]==4&&a->critical.stack[1]==10&&
-   ((top==9&&ActorCustomSet(a))||(top==10&&(!a->critical.command_count||ActorCustomSet(a))))&&
+ return ActorCustomStack(a)&&
    a->custom244.program&&a->custom244.runtime&&a->custom244.module>=0&&a->custom244.function>=0&&
    !memcmp(a->customLabel248,"<custom>",sizeof(a->customLabel248));
 }
@@ -111,10 +126,29 @@ static int ActorCustomDomain(const C1ControllerOperation*o,const cod1ActorRecord
    a->mapPath.releasedFrame==m->lastSelectionFrame&&a->mapPath.releasedSelection==m->selectionSerial;
  return m->currentSource==GSC_MAP_CUSTOM&&m->nativeClass268==1&&!o->map.exited9;
 }
+static int ActorLocomotionState(void*,int,int,int,int*);
+/* 5C700 suspends 10 through its empty EXIT. 5C720 resumes it through
+ * 577A0, including the empty-route reset and the forced MAIN change.
+ * State 8 owns only its entry clock. Its selector keeps the selected
+ * class and category just as for a transition on an ordinary route. */
+static int ActorCustomCriticalTransition(cod1ActorRecord_t*a,int phase,int state,int related,int*out){
+ if(!out||a->turretMount.currentStack[1]!=10)return 0;
+ if(state==COD1_CRITICAL_STATE)
+  return (phase==COD1_ACTOR_STATE_ENTER||phase==COD1_ACTOR_STATE_EXIT)&&
+     ActorLocomotionState(a,phase,state,related,out);
+ if(state!=10||related!=COD1_CRITICAL_STATE)return 0;
+ if(phase==COD1_ACTOR_STATE_RESUME){
+  ActorControllerRouteEmptyEnter(a);
+  a->scriptedController.force250=1;
+ }else if(phase!=COD1_ACTOR_STATE_SUSPEND)return 0;
+ *out=0;
+ return 1;
+}
 static int ActorCustomTransition(void*ctx,int phase,int state,int related,int*out){
  C1ControllerOperation*o=ctx;
  cod1ActorRecord_t*a=o->stage;
- if(!out||!ActorCustomSet(a))return 0;
+ if(!ActorCustomSet(a))return ActorCustomCriticalTransition(a,phase,state,related,out);
+ if(!out)return 0;
  *out=0;
  if(phase==COD1_ACTOR_STATE_EXIT&&related==10){
   if(state==10)return !o->recordPointerBefore&&a->scriptedAux.record==FRESH_AUX_EMPTY;
@@ -146,8 +180,9 @@ static int ActorCustomConsume(C1ControllerOperation*o){
  cod1ActorStateCallbacks_t cb={o,ActorCustomTransition};
  if(!ActorCustomDomain(o,a)||a->scriptedController.force250)return 0;
  ActorControllerActualRead(a,&actual);
- if(!Cod1ActorStateConsume(&actual,&queue,o->now,&cb)||actual.top!=1||queue.top!=1||
-    actual.stack[0]!=4||actual.stack[1]!=10||queue.command_count||queue.stack[1]!=10)return 0;
+ if(!Cod1ActorStateConsume(&actual,&queue,o->now,&cb)||actual.top!=queue.top||
+    (actual.top!=1&&actual.top!=2)||actual.stack[0]!=4||actual.stack[1]!=10||
+    (actual.top==2&&actual.stack[2]!=COD1_CRITICAL_STATE)||queue.command_count)return 0;
  ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
  *o->before=cod1Actors[o->lease.actorIndex]=*a;
  return ActorControllerCurrent(o);
